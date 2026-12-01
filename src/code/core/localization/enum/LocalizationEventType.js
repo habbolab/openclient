@@ -1,0 +1,8 @@
+var LocalizationEventType = class {
+  static {
+    __name(this, "HabboLocalizationEventType");
+  }
+  static LANGUAGE_CHANGED = "LOCALIZATION_EVENT_LANGUAGE_CHANGED";
+  static LOCALIZATION_FAILED = "LOCALIZATION_EVENT_LOCALIZATION_FAILED";
+  static LOCALIZATION_LOADED = "LOCALIZATION_EVENT_LOCALIZATION_LOADED";
+};

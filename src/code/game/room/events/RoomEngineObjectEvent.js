@@ -1,0 +1,34 @@
+var RoomEngineObjectEvent = class extends RoomEngineEvent {
+  constructor(t, r, a, s, o = false, d = false, c = false) {
+    super(t, r, o, d);
+    this._objectId = a;
+    this._category = s;
+    this._modifierKey = c;
+    this._modifierKey = !!this._modifierKey;
+  }
+  static {
+    __name(this, "RoomEngineObjectEvent");
+  }
+  static SELECTED = "REOE_SELECTED";
+  static DESELECTED = "REOE_DESELECTED";
+  static ADDED = "REOE_ADDED";
+  static REMOVED = "REOE_REMOVED";
+  static UPDATED = "REOE_UPDATED";
+  static PLACED = "REOE_PLACED";
+  static PLACED_ON_USER = "REOE_PLACED_ON_USER";
+  static CONTENT_UPDATED = "REOE_CONTENT_UPDATED";
+  static REQUEST_MOVE = "REOE_REQUEST_MOVE";
+  static REQUEST_ROTATE = "REOE_REQUEST_ROTATE";
+  static REQUEST_PICKUP = "REOE_REQUEST_PICKUP";
+  static MOUSE_ENTER = "REOE_MOUSE_ENTER";
+  static MOUSE_LEAVE = "REOE_MOUSE_LEAVE";
+  get objectId() {
+    return this._objectId;
+  }
+  get category() {
+    return this._category;
+  }
+  get modifierKey() {
+    return this._modifierKey;
+  }
+};

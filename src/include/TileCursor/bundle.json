@@ -1,0 +1,7 @@
+{
+ "meta": {"format":"hab","version":1,"name":"TileCursor"},
+ "entries": [
+  {"name":"TileCursor.json","file":"TileCursor.json.json","mimeType":"application/json"},
+  {"name":"TileCursor.png","file":"TileCursor.png.png","mimeType":"image/png"}
+ ]
+}

@@ -1,0 +1,20 @@
+var FederatedWheelEvent;
+var initFederatedWheelEvent = __esm(() => {
+  "use strict";
+
+  initFederatedMouseEvent();
+  FederatedWheelEvent = class extends FederatedMouseEvent {
+    static {
+      __name(this, "FederatedWheelEvent");
+    }
+    constructor() {
+      super(...arguments);
+      this.DOM_DELTA_PIXEL = 0;
+      this.DOM_DELTA_LINE = 1;
+      this.DOM_DELTA_PAGE = 2;
+    }
+  };
+  FederatedWheelEvent.DOM_DELTA_PIXEL = 0;
+  FederatedWheelEvent.DOM_DELTA_LINE = 1;
+  FederatedWheelEvent.DOM_DELTA_PAGE = 2;
+});

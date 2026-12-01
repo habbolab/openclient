@@ -1,0 +1,272 @@
+var WiredTradingModel = class WiredTradingModel {
+  constructor(e, t, r, a, s, o, d, c) {
+    this._inventory = e;
+    this._communication = r;
+    this._localization = o;
+    this._notifications = c;
+    this._tradingView = new WiredTradingView(this, t, a, s, this._localization, d);
+    this._tradeRequirementsModel = new WiredTradeRequirementsModel(this);
+  }
+  static {
+    __name(this, "WiredTradingModel");
+  }
+  static CANCEL_REASON_NONE = 0;
+  static STATE_READY = 0;
+  static STATE_ADDING_ITEMS = 1;
+  static STATE_COUNTDOWN = 2;
+  static STATE_CONFIRMING = 3;
+  static STATE_CONFIRMED = 4;
+  _running = false;
+  _disposed = false;
+  _state = WiredTradingModel.STATE_READY;
+  _ownUserItems = new HabboMap();
+  _ownUserNumItems = 0;
+  _ownUserNumCredits = 0;
+  _wiredItems = new HabboMap();
+  _wiredNumItems = 0;
+  _wiredNumCredits = 0;
+  _canAccept = false;
+  _extra = 0;
+  _timeoutSeconds = 0;
+  _tradeStartTime = 0;
+  _tradeRequirementsModel;
+  _tradingView;
+  get disposed() {
+    return this._disposed;
+  }
+  get inventory() {
+    if (this._inventory == null) throw new Error("WiredTradingModel has been disposed.");
+    return this._inventory;
+  }
+  get running() {
+    return this._running;
+  }
+  get state() {
+    return this._state;
+  }
+  set state(e) {
+    this._state = e;
+    this._tradingView?.tradeStateUpdated();
+  }
+  get ownUserItems() {
+    return this._ownUserItems;
+  }
+  get ownUserNumItems() {
+    return this._ownUserNumItems;
+  }
+  get ownUserNumCredits() {
+    return this._ownUserNumCredits;
+  }
+  get wiredItems() {
+    return this._wiredItems;
+  }
+  get wiredNumItems() {
+    return this._wiredNumItems;
+  }
+  get wiredNumCredits() {
+    return this._wiredNumCredits;
+  }
+  get canAccept() {
+    return this._canAccept;
+  }
+  get extra() {
+    return this._extra;
+  }
+  get localization() {
+    if (this._localization == null) throw new Error("WiredTradingModel has been disposed.");
+    return this._localization;
+  }
+  get tradeRequirementsModel() {
+    return this._tradeRequirementsModel;
+  }
+  get tradeTypeLocalization() {
+    return (
+      this._localization?.getLocalization(
+        this.isPayment() ? "inventory.wired_trading.payment" : "inventory.wired_trading.trade",
+      ) ?? ""
+    );
+  }
+  get paymentLayoutType() {
+    return this._tradeRequirementsModel?.requirement?.layoutType ?? null;
+  }
+  get secondsLeft() {
+    if (this._timeoutSeconds <= 0 || this._tradeStartTime <= 0) return -1;
+    let e = Math.trunc((getTimer() - this._tradeStartTime) / 1e3);
+    return Math.max(this._timeoutSeconds - e, 0);
+  }
+  get ownUserCanTrade() {
+    return true;
+  }
+  get ownUserNftItems() {
+    return new HabboMap();
+  }
+  get tradingView() {
+    return this._tradingView;
+  }
+  onWiredTradeInitiate(e, t, r, a) {
+    if (r) {
+      this.close(false, false, false);
+    }
+    this._running = false;
+    if (this._state !== WiredTradingModel.STATE_READY) {
+      this.clear();
+      this.state = WiredTradingModel.STATE_READY;
+    }
+    this._timeoutSeconds = a;
+    this._tradeStartTime = getTimer();
+    this._tradingView?.startSecondsLeftTimer();
+    this._tradeRequirementsModel?.setRequirements(e, t);
+    this._inventory?.toggleInventorySubPage(InventorySubCategory.WIRED_TRADING);
+    if (r) {
+      this._tradeRequirementsModel?.highlightRefresh();
+    }
+  }
+  requestInitialization() {}
+  categorySwitch(e) {}
+  subCategorySwitch(e) {
+    if (!this._running && e === InventorySubCategory.WIRED_TRADING) {
+      this.initializeNewTrade();
+    } else {
+      if (this._running && e !== InventorySubCategory.WIRED_TRADING && this._state !== WiredTradingModel.STATE_READY) {
+        this.close(false, true);
+      }
+    }
+  }
+  closingInventoryView() {
+    if (this._running) {
+      this.close(true, true);
+    }
+  }
+  initializeNewTrade() {
+    this._running = true;
+    this.clear();
+    this.state = WiredTradingModel.STATE_ADDING_ITEMS;
+    this._inventory?.onWiredTradeActiveChanged();
+    this._inventory?.view?.activate();
+    this._inventory?.furniModel?.updateView();
+  }
+  requestAddItemsToTrading(e, t, r, a, s, o) {
+    if (this._state === WiredTradingModel.STATE_ADDING_ITEMS) {
+      this.send(new WiredTradeAddDeleteItemsMessageComposer(false, e));
+    }
+  }
+  requestAddNftsToTrading(e) {}
+  requestRemoveItemFromTrading(e) {
+    if (this._state !== WiredTradingModel.STATE_ADDING_ITEMS) return;
+    let r = this.ownUserItems.getWithIndex(e)?.peek();
+    if (r != null) {
+      this._communication?.connection.send(new WiredTradeAddDeleteItemsMessageComposer(true, [r.id]));
+    }
+  }
+  requestAccept() {
+    return this._state === WiredTradingModel.STATE_ADDING_ITEMS
+      ? (this.send(new WiredTradeConfirmMessageComposer(false)), (this.state = WiredTradingModel.STATE_COUNTDOWN), true)
+      : false;
+  }
+  confirmCountdownReady() {
+    if (this._state === WiredTradingModel.STATE_COUNTDOWN) {
+      this.state = WiredTradingModel.STATE_CONFIRMING;
+    }
+  }
+  requestConfirm() {
+    return this._state === WiredTradingModel.STATE_CONFIRMING
+      ? (this.send(new WiredTradeConfirmMessageComposer(true)), (this.state = WiredTradingModel.STATE_CONFIRMED), true)
+      : false;
+  }
+  send(e) {
+    this._communication?.connection.send(e);
+  }
+  close(e, t, r = true) {
+    if (this._running) {
+      this._tradingView?.stopSecondsLeftTimer();
+      if (this._state !== WiredTradingModel.STATE_READY && t) {
+        this.requestCancelTrading();
+      }
+      this.clear();
+      this.state = WiredTradingModel.STATE_READY;
+      this._running = false;
+      this._inventory?.onWiredTradeActiveChanged();
+      if (e) {
+        this._inventory?.toggleInventorySubPage(InventorySubCategory.EMPTY);
+      }
+      if (r) {
+        this._inventory?.furniModel?.updateView();
+      }
+    }
+  }
+  requestCancelTrading() {
+    this._communication?.connection.send(new WiredTradeCancelMessageComposer());
+  }
+  updateItemGroupMaps(e, t, r, a, s) {
+    if (!(this._inventory == null || !this._running)) {
+      this._ownUserItems = t;
+      this._ownUserNumItems = e.firstUserNumItems;
+      this._ownUserNumCredits = e.firstUserNumCredits;
+      this._wiredItems = r;
+      this._wiredNumItems = e.secondUserNumItems;
+      this._wiredNumCredits = e.secondUserNumCredits;
+      this._canAccept = a;
+      this._extra = s;
+      this._tradingView?.updateAllUI();
+      this._tradeRequirementsModel?.requirementsStateUpdated();
+      this._inventory.furniModel?.updateItemLocks();
+    }
+  }
+  tradeIsCancelled(e) {
+    this._inventory?.wiredTradingModel?.close(true, false);
+    this._tradingView?.alertTradeCancelled(e);
+  }
+  tradeIsCompleted() {
+    this._inventory?.wiredTradingModel?.close(true, false);
+  }
+  updateView() {}
+  selectItemById(e) {}
+  getInventory() {
+    return this.inventory;
+  }
+  getWindowContainer() {
+    return this._tradingView?.getWindowContainer() ?? null;
+  }
+  getOwnItemIdsInTrade() {
+    let e = [];
+    if (this._ownUserItems == null || this._ownUserItems.disposed) return e;
+    for (let t = 0; t < this._ownUserItems.length; t++) {
+      let r = this._ownUserItems.getWithIndex(t);
+      if (r != null)
+        for (let a = 0; a < r.getTotalCount(); a++) {
+          let s = r.getAt(a);
+          if (s != null) {
+            e.push(s.ref);
+          }
+        }
+    }
+    return e;
+  }
+  isPayment() {
+    return this._tradeRequirementsModel?.requirement?.isPaymentOnly() ?? true;
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._tradeRequirementsModel?.dispose();
+      this._tradeRequirementsModel = null;
+      this._tradingView?.dispose();
+      this._tradingView = null;
+      this._inventory = null;
+      this._communication = null;
+      this._localization = null;
+      this._notifications = null;
+      this._disposed = true;
+    }
+  }
+  clear() {
+    this._ownUserItems = new HabboMap();
+    this._ownUserNumCredits = 0;
+    this._ownUserNumItems = 0;
+    this._wiredItems = new HabboMap();
+    this._wiredNumCredits = 0;
+    this._wiredNumItems = 0;
+    this._canAccept = false;
+    this._extra = 0;
+    this._tradingView?.updateAllUI();
+  }
+};

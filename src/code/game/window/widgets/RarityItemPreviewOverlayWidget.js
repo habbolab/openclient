@@ -1,0 +1,67 @@
+var RarityItemPreviewOverlayWidget = class RarityItemPreviewOverlayWidget {
+  constructor(e, t) {
+    this._widgetWindow = e;
+    this._windowManager = t;
+    let r = this._windowManager?.assets.getAssetByName("rarity_item_overlay_preview_xml")?.content;
+    this._widgetRoot = r != null && this._windowManager != null ? this._windowManager.buildFromXML(r) : null;
+    this._levelText = this._widgetRoot?.findChildByName("level");
+    if (this._widgetWindow != null) {
+      this._widgetWindow.rootWindow = this._widgetRoot ?? null;
+    }
+  }
+  static {
+    __name(this, "RarityItemPreviewOverlayWidget");
+  }
+  static TYPE = "rarity_item_overlay_preview";
+  static RARITY_LEVEL_KEY = `${RarityItemPreviewOverlayWidget.TYPE}:level`;
+  static RARITY_LEVEL_DEFAULT = new PropertyStruct(
+    RarityItemPreviewOverlayWidget.RARITY_LEVEL_KEY,
+    0,
+    PropertyStruct.INT,
+  );
+  _rarityLevel = 0;
+  _disposed = false;
+  _widgetRoot = null;
+  _levelText = null;
+  set rarityLevel(e) {
+    this._rarityLevel = e;
+    if (this._levelText != null) {
+      this._levelText.caption = String(e);
+    }
+  }
+  get rarityLevel() {
+    return this._rarityLevel;
+  }
+  get properties() {
+    let e = [];
+    if (!this._disposed) {
+      e.push(RarityItemPreviewOverlayWidget.RARITY_LEVEL_DEFAULT.withValue(this.rarityLevel));
+    }
+    return e;
+  }
+  set properties(e) {
+    for (let t of e)
+      if (t.key === RarityItemPreviewOverlayWidget.RARITY_LEVEL_KEY) {
+        this.rarityLevel = Number(t.value);
+      }
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._widgetRoot?.dispose();
+      this._widgetRoot = null;
+      this._levelText = null;
+      if (this._widgetWindow != null) {
+        this._widgetWindow.rootWindow = null;
+        this._widgetWindow = null;
+      }
+      this._windowManager = null;
+      this._disposed = true;
+    }
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  get iterator() {
+    return EmptyIterator.INSTANCE;
+  }
+};

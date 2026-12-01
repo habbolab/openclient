@@ -1,0 +1,12 @@
+var Keyboard = {
+  BACKSPACE: 8,
+  ENTER: 13,
+  ESCAPE: 27,
+  SPACE: 32,
+  TAB: 9,
+  SHIFT: 16,
+  UP: 38,
+  DOWN: 40,
+  NUMPAD_ADD: 107,
+  NUMPAD_SUBTRACT: 109,
+};

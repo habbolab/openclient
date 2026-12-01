@@ -1,0 +1,402 @@
+@import url("./fonts.css");
+
+:root {
+  --oc-page: #0e151c;
+  --oc-page-rule: #24333f;
+  --oc-page-ink: #eef2f4;
+  --oc-page-muted: #8fa3b1;
+  --oc-head: #377998;
+  --oc-head-ink: #ffffff;
+  --oc-window: #e9e9e1;
+  --oc-window-ink: #1b1d1f;
+  --oc-window-muted: #5a5f63;
+  --oc-edge: #0b0b0b;
+  --oc-field: #ffffff;
+  --oc-field-edge: #8a8f93;
+  --oc-button: #f3f3f3;
+  --oc-button-hover: #ffffff;
+  --oc-button-press: #d6d6d0;
+  --oc-play: #3f9b4c;
+  --oc-play-hover: #48ad56;
+  --oc-play-press: #357f40;
+  --oc-play-ink: #ffffff;
+  --oc-link: #9fc2d6;
+  --oc-error: #b3261e;
+  --oc-ok: #2c6e33;
+  --oc-focus: #f7c600;
+  --oc-mark-top: #f3f3ee;
+  --oc-mark-left: #9fc2d6;
+  --oc-mark-right: #377998;
+  --oc-button-shade: rgb(0 0 0 / 0.14);
+  --oc-font: "Ubuntu", ui-sans-serif, system-ui, sans-serif;
+}
+
+.oc-start {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  overflow-y: auto;
+  overflow-x: clip;
+  background: var(--oc-page);
+  color: var(--oc-page-ink);
+  font: 15px/1.5 var(--oc-font);
+}
+
+.oc-start *,
+.oc-start *::before,
+.oc-start *::after {
+  box-sizing: border-box;
+}
+
+.oc-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: 1fr auto;
+  grid-template-areas: "about window" "foot foot";
+  column-gap: 72px;
+  max-width: 960px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 32px 40px;
+}
+
+.oc-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 28px;
+}
+
+.oc-mark {
+  width: 30px;
+  height: 34px;
+  stroke: var(--oc-edge);
+}
+
+.oc-mark-top {
+  fill: var(--oc-mark-top);
+}
+
+.oc-mark-left {
+  fill: var(--oc-mark-left);
+}
+
+.oc-mark-right {
+  fill: var(--oc-mark-right);
+}
+
+.oc-wordmark {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.oc-about {
+  grid-area: about;
+  align-self: start;
+  margin-top: max(0px, calc(50vh - 260px));
+  max-width: 420px;
+}
+
+.oc-title {
+  margin: 0;
+  text-wrap: balance;
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.oc-lead {
+  margin: 16px 0 0;
+  color: var(--oc-page-muted);
+  font-size: 16px;
+}
+
+.oc-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 20px;
+  margin: 32px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--oc-page-rule);
+  font-size: 13px;
+}
+
+.oc-facts dt {
+  color: var(--oc-page-muted);
+}
+
+.oc-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.oc-facts a {
+  color: var(--oc-link);
+  text-underline-offset: 3px;
+}
+
+.oc-facts a:hover {
+  color: var(--oc-page-ink);
+}
+
+.oc-facts a:focus-visible {
+  outline: 2px solid var(--oc-focus);
+  outline-offset: 2px;
+}
+
+.oc-window {
+  grid-area: window;
+  align-self: start;
+  margin-top: max(0px, calc(50vh - 260px));
+  border: 1px solid var(--oc-edge);
+  border-radius: 7px;
+  background: var(--oc-window);
+  color: var(--oc-window-ink);
+  overflow: hidden;
+  box-shadow: 0 2px 0 var(--oc-edge);
+}
+
+.oc-window-head {
+  margin: 0;
+  padding: 7px 12px;
+  background: var(--oc-head);
+  color: var(--oc-head-ink);
+  border-bottom: 1px solid var(--oc-edge);
+  font-weight: 700;
+  font-size: 14px;
+  text-align: center;
+}
+
+.oc-window-body {
+  padding: 16px;
+}
+
+.oc-form {
+  display: grid;
+  gap: 14px;
+}
+
+.oc-field {
+  display: grid;
+  gap: 6px;
+}
+
+.oc-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oc-label {
+  display: block;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.oc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 8px;
+}
+
+.oc-select {
+  position: relative;
+  display: block;
+}
+
+.oc-select select {
+  appearance: none;
+  padding-right: 30px;
+  cursor: pointer;
+}
+
+.oc-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  margin-top: -5px;
+  border-right: 2px solid var(--oc-window-muted);
+  border-bottom: 2px solid var(--oc-window-muted);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.oc-input {
+  width: 100%;
+  height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--oc-field-edge);
+  border-radius: 4px;
+  background: var(--oc-field);
+  color: var(--oc-window-ink);
+  font: 13px/1.3 var(--oc-font);
+}
+
+.oc-input::placeholder {
+  color: var(--oc-window-muted);
+}
+
+.oc-input:hover {
+  border-color: var(--oc-edge);
+}
+
+.oc-input:focus-visible {
+  outline: 2px solid var(--oc-head);
+  outline-offset: 0;
+  border-color: var(--oc-edge);
+}
+
+.oc-input[aria-invalid="true"] {
+  border-color: var(--oc-error);
+}
+
+.oc-status {
+  margin: 0;
+  color: var(--oc-window-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.oc-status[data-state="ready"] {
+  color: var(--oc-ok);
+}
+
+.oc-status[data-state="invalid"],
+.oc-status[data-state="failed"] {
+  color: var(--oc-error);
+}
+
+.oc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 14px;
+  border: 1px solid var(--oc-edge);
+  border-radius: 5px;
+  background: var(--oc-button);
+  color: var(--oc-window-ink);
+  box-shadow: inset 0 -2px 0 var(--oc-button-shade);
+  font: 700 13px/1 var(--oc-font);
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+
+.oc-button:hover {
+  background: var(--oc-button-hover);
+}
+
+.oc-button:active {
+  background: var(--oc-button-press);
+  box-shadow: inset 0 1px 0 var(--oc-button-shade);
+}
+
+.oc-button:focus-visible {
+  outline: 2px solid var(--oc-head);
+  outline-offset: 2px;
+  transition: none;
+}
+
+.oc-row--fit {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.oc-row > .oc-button {
+  height: 38px;
+}
+
+.oc-play {
+  background: var(--oc-play);
+  color: var(--oc-play-ink);
+  font-size: 15px;
+}
+
+.oc-play:hover:enabled {
+  background: var(--oc-play-hover);
+}
+
+.oc-play:active:enabled {
+  background: var(--oc-play-press);
+}
+
+.oc-play:disabled {
+  background: var(--oc-button-press);
+  color: var(--oc-window-muted);
+  cursor: default;
+}
+
+.oc-more {
+  margin-top: 14px;
+  border-top: 1px solid var(--oc-field-edge);
+  padding-top: 12px;
+  font-size: 13px;
+}
+
+.oc-more + .oc-more {
+  margin-top: 12px;
+}
+
+.oc-more summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--oc-window-ink);
+}
+
+.oc-more summary:hover {
+  color: var(--oc-head);
+}
+
+.oc-more summary:focus-visible {
+  outline: 2px solid var(--oc-head);
+  outline-offset: 2px;
+}
+
+.oc-help {
+  margin: 8px 0 0;
+  color: var(--oc-window-ink);
+}
+
+.oc-more-body {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.oc-foot {
+  grid-area: foot;
+  padding-top: 24px;
+  color: var(--oc-page-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .oc-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "about" "window" "foot";
+    row-gap: 32px;
+    padding: 24px 20px;
+  }
+
+  .oc-title {
+    font-size: 28px;
+  }
+
+  .oc-about,
+  .oc-window {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-button {
+    transition: none;
+  }
+}

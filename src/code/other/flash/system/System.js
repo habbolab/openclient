@@ -1,0 +1,12 @@
+var System = class System {
+  static {
+    __name(this, "System");
+  }
+  static totalMemory = 256 * 1024 * 1024;
+  static freeMemory = 128 * 1024 * 1024;
+  static privateMemory = System.totalMemory;
+  static pauseForGCIfCollectionImminent(e = 0.75) {}
+  static setClipboard(e) {
+    globalThis.navigator?.clipboard?.writeText(e).catch(() => {});
+  }
+};

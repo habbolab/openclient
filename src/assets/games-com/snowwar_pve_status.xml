@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="snowwar_pve_status" width="170" height="60" version="0.1" uid="730A19C8-7E86-4DE6-A7E6-63D404D00E13">
+  <window>
+    <container x="0" y="0" width="170" height="60" params="64" style="8" background="true">
+      <children>
+        <text x="8" y="5" width="154" height="22" params="16" style="0" name="pve_wave_stroke" caption="" tags="stroke">
+          <variables>
+            <var key="antialias_type" value="advanced" type="String"/>
+            <var key="auto_size" value="left" type="String"/>
+            <var key="font_face" value="UbuntuThick" type="String"/>
+            <var key="font_size" value="16" type="uint"/>
+            <var key="grid_fit_type" value="subpixel" type="String"/>
+            <var key="text_color" value="0x1077ac" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="thickness" value="200" type="Number"/>
+            <var key="bold" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <text x="8" y="5" width="154" height="22" params="16" style="0" name="pve_wave" caption="">
+          <variables>
+            <var key="antialias_type" value="advanced" type="String"/>
+            <var key="auto_size" value="left" type="String"/>
+            <var key="font_face" value="Ubuntu" type="String"/>
+            <var key="font_size" value="16" type="uint"/>
+            <var key="grid_fit_type" value="subpixel" type="String"/>
+            <var key="text_color" value="0xffffff" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="bold" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <text x="8" y="30" width="154" height="20" params="16" style="0" name="pve_enemies" caption="" >
+          <variables>
+            <var key="font_face" value="Ubuntu" type="String"/>
+            <var key="font_size" value="14" type="uint"/>
+            <var key="text_color" value="0xffffff" type="hex"/>
+          </variables>
+        </text>
+      </children>
+    </container>
+  </window>
+</layout>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="cursed_dragon_adoption" width="788" height="626" version="0.1" uid="E3CB73C0-02FF-DEBD-CE56-EA3BF8C3E5D4">
+  <window>
+    <frame x="30" y="36" width="788" height="626" params="32769" style="3" name="cursed_dragon_adoption" caption="%24%7Bcursed_dragon_adoption.title%7D" color="0xff302b39">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <static_bitmap x="0" y="0" width="788" height="593" params="16" style="3" name="scene_background">
+          <variables>
+            <var key="asset_uri" value="cursed_dragon_adoption_background" type="String"/>
+            <var key="stretched_x" value="false" type="Boolean"/>
+            <var key="stretched_y" value="false" type="Boolean"/>
+          </variables>
+        </static_bitmap>
+        <container x="0" y="180" width="788" height="413" params="16" style="3" name="dragon_scene">
+          <children>
+            <border x="105" y="13" width="578" height="30" params="16" style="2" color="0xff231f2c" blend="0.9"/>
+            <text x="119" y="18" width="550" height="17" params="16" style="3" name="choice_hint" caption="%24%7Bcursed_dragon_adoption.choose%7D">
+              <variables>
+                <var key="auto_size" value="center" type="String"/>
+                <var key="text_color" value="0xe8e1ee" type="hex"/>
+                <var key="text_style" value="u_bold" type="String"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <container x="5" y="42" width="389" height="370" params="16" style="3" name="blue_preview">
+              <children>
+                <static_bitmap x="127" y="151" width="136" height="150" params="16" style="3" name="blue_package">
+                  <variables>
+                    <var key="asset_uri" value="cursed_dragon_adoption_blue_package" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                    <var key="zoom_x" value="2" type="Number"/>
+                    <var key="zoom_y" value="2" type="Number"/>
+                  </variables>
+                </static_bitmap>
+              </children>
+            </container>
+            <container x="394" y="42" width="389" height="370" params="16" style="3" name="purple_preview">
+              <children>
+                <static_bitmap x="127" y="151" width="136" height="150" params="16" style="3" name="purple_package">
+                  <variables>
+                    <var key="asset_uri" value="cursed_dragon_adoption_purple_package" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                    <var key="zoom_x" value="2" type="Number"/>
+                    <var key="zoom_y" value="2" type="Number"/>
+                    <var key="fit_size_to_contents" value="true" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+              </children>
+            </container>
+            <widget x="1" y="44" width="786" height="248" params="16" style="3" name="dragon_live_preview">
+              <variables>
+                <var key="widget_type" value="room_previewer" type="String"/>
+                <var key="room_previewer:scale" value="64" type="int"/>
+              </variables>
+            </widget>
+            <container x="57" y="292" width="286" height="84" params="16" style="3" name="blue_choice">
+              <children>
+                <border x="0" y="0" width="286" height="84" params="16" style="2" color="0xff1e2029" blend="0.9"/>
+                <background x="14" y="0" width="258" height="2" params="16" style="3" color="0xffff6acdd2" background="true"/>
+                <text x="14" y="10" width="258" height="21" params="16" style="3" name="blue_name" caption="%24%7Bcursed_dragon_adoption.blue%7D">
+                  <variables>
+                    <var key="auto_size" value="center" type="String"/>
+                    <var key="font_size" value="16" type="uint"/>
+                    <var key="text_color" value="0xb9f0ee" type="hex"/>
+                    <var key="text_style" value="u_bold" type="String"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+                <button x="62" y="43" width="162" height="32" params="131089" style="6" name="blue_adopt" caption="%24%7Bcursed_dragon_adoption.adopt%7D" color="0xff278b91" width_min="162" width_max="162" height_min="32" height_max="32">
+                  <variables>
+                    <var key="text_style" value="button_shiny_regular" type="String"/>
+                  </variables>
+                </button>
+              </children>
+            </container>
+            <container x="446" y="292" width="286" height="84" params="16" style="3" name="purple_choice">
+              <children>
+                <border x="0" y="0" width="286" height="84" params="16" style="2" color="0xff251f2c" blend="0.9"/>
+                <background x="14" y="0" width="258" height="2" params="16" style="3" color="0xffffba91db" background="true"/>
+                <text x="14" y="10" width="258" height="21" params="16" style="3" name="purple_name" caption="%24%7Bcursed_dragon_adoption.purple%7D">
+                  <variables>
+                    <var key="auto_size" value="center" type="String"/>
+                    <var key="font_size" value="16" type="uint"/>
+                    <var key="text_color" value="0xe7c6f9" type="hex"/>
+                    <var key="text_style" value="u_bold" type="String"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+                <button x="62" y="43" width="162" height="32" params="131089" style="6" name="purple_adopt" caption="%24%7Bcursed_dragon_adoption.adopt%7D" color="0xff8b5fa6" width_min="162" width_max="162" height_min="32" height_max="32">
+                  <variables>
+                    <var key="text_style" value="button_shiny_regular" type="String"/>
+                  </variables>
+                </button>
+              </children>
+            </container>
+          </children>
+        </container>
+        <container x="0" y="0" width="788" height="180" params="16" style="3" name="introduction">
+          <children>
+            <background x="1" y="0" width="786" height="180" params="16" style="3" name="intro_background" color="0xdada25212e" background="true"/>
+            <text x="29" y="15" width="532" height="19" params="16" style="3" name="intro_eyebrow" caption="%24%7Bcursed_dragon_adoption.eyebrow%7D">
+              <variables>
+                <var key="font_size" value="11" type="uint"/>
+                <var key="text_color" value="0xb9a8cd" type="hex"/>
+                <var key="text_style" value="u_bold" type="String"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <text x="29" y="37" width="730" height="32" params="16" style="3" name="intro_title" caption="%24%7Bcursed_dragon_adoption.intro.title%7D">
+              <variables>
+                <var key="font_size" value="22" type="uint"/>
+                <var key="text_color" value="0xfff8ff" type="hex"/>
+                <var key="text_style" value="u_bold" type="String"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <text x="29" y="78" width="624" height="96" params="16" style="3" name="intro_body" caption="%24%7Bcursed_dragon_adoption.intro.body%7D">
+              <variables>
+                <var key="text_color" value="0xd1c8d9" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="2" type="Number"/>
+              </variables>
+            </text>
+            <static_bitmap x="699" y="18" width="66" height="170" params="16" style="3" name="evil_frank" blend="0.7">
+              <variables>
+                <var key="asset_uri" value="cursed_dragon_adoption_evil_frank" type="String"/>
+                <var key="stretched_x" value="false" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+                <var key="zoom_x" value="2" type="Number"/>
+                <var key="zoom_y" value="2" type="Number"/>
+              </variables>
+            </static_bitmap>
+            <background x="1" y="179" width="393" height="1" params="16" style="3" color="0xffff52818b" background="true"/>
+            <background x="394" y="179" width="393" height="1" params="16" style="3" color="0xffff8b6a9c" background="true"/>
+          </children>
+        </container>
+      </children>
+      <variables>
+        <var key="margin_left" value="0" type="int"/>
+        <var key="margin_top" value="33" type="int"/>
+        <var key="margin_right" value="0" type="int"/>
+        <var key="margin_bottom" value="0" type="int"/>
+      </variables>
+    </frame>
+  </window>
+</layout>

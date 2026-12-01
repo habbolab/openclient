@@ -1,0 +1,28 @@
+var AddOnBadgeViewCatalogWidget = class extends CatalogWidget {
+  static {
+    __name(this, "AddOnBadgeViewCatalogWidget");
+  }
+  constructor(e) {
+    super(e);
+  }
+  init() {
+    return super.init()
+      ? (this.attachWidgetView(CatalogWidgetEnum.ADDON_BADGE_VIEW),
+        this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onSelectProduct),
+        true)
+      : false;
+  }
+  dispose() {
+    if (!this.disposed) {
+      this.events?.removeEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onSelectProduct);
+    }
+    super.dispose();
+  }
+  onSelectProduct = __name((e) => {
+    if (this.disposed || !e.offer.badgeCode) return;
+    let t = this._window?.findChildByName("badge")?.widget;
+    if (t != null) {
+      t.badgeId = e.offer.badgeCode;
+    }
+  }, "onSelectProduct");
+};

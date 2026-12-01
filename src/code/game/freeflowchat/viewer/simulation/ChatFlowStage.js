@@ -1,0 +1,272 @@
+var ChatFlowStage = class ChatFlowStage {
+  static {
+    __name(this, "ChatFlowStage");
+  }
+  static MOVE_UP_AMOUNT_PIXELS = 19;
+  static CLEANUP_TIMER_DELAY = 5e3;
+  static MOVE_UP_TIMER_DEFAULT = 1e4;
+  static MAX_ITERATIONS = 20;
+  static MAX_COLLISION_SIDEWAYS_IMPULSE = 15;
+  static MOVE_UP_IMPULSE_LIMIT = 8;
+  MINIMUM_COLLIDER_WIDTH = ChatBubbleSimulationWithLimitedWideRect.WIDERECT_WIDTH;
+  _component;
+  _simulationTime = 0;
+  _lastMoveUpTime = 0;
+  _lastCleanupTime = 0;
+  _gravity = new ChatFlowGravity();
+  _bubbles = [];
+  _toRemove = [];
+  _lineByLineMode = false;
+  _scrollUpTimerDelay = ChatFlowStage.MOVE_UP_TIMER_DEFAULT;
+  _attractionEnabled = true;
+  _isScrolling = false;
+  _lastViewBottom = 0;
+  constructor(e) {
+    this._component = e;
+    this._component.registerUpdateReceiver(this, 2);
+    this.refreshSettings();
+  }
+  refreshSettings() {
+    let e = this._component?.roomChatSettings;
+    if (e != null)
+      switch (
+        ((this._lineByLineMode = e.mode === RoomChatSettings.CHAT_MODE_LINE_BY_LINE),
+        (this._attractionEnabled = !this._lineByLineMode),
+        e.scrollSpeed)
+      ) {
+        case RoomChatSettings.CHAT_SCROLL_SPEED_FAST:
+          this._scrollUpTimerDelay = 3e3;
+          break;
+        case RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL:
+          this._scrollUpTimerDelay = 6e3;
+          break;
+        case RoomChatSettings.CHAT_SCROLL_SPEED_SLOW:
+          this._scrollUpTimerDelay = 12e3;
+          break;
+      }
+    this._isScrolling = false;
+  }
+  dispose() {
+    if (this._component != null) {
+      this._component.removeUpdateReceiver(this);
+      this._component = null;
+    }
+    for (let e of this._bubbles)
+      if (e.isSpacer) {
+        e.dispose();
+      }
+    this._bubbles.length = 0;
+    this._toRemove.length = 0;
+  }
+  get disposed() {
+    return this._component == null;
+  }
+  insertBubble(e) {
+    let t = this._component;
+    if (this._lastViewBottom === 0) {
+      this._lastViewBottom = t.chatFlowViewer?.viewBottom ?? 0;
+    }
+    let r = t.getRoomCanvasScreenOffset(e.roomId);
+    e.roomPanOffsetX = r != null ? r.x : 0;
+    let a;
+    if (!this._lineByLineMode && e.width < this.MINIMUM_COLLIDER_WIDTH) {
+      a = new ChatBubbleSimulationWithLimitedWideRect(e);
+    } else {
+      a = new ChatBubbleSimulationEntity(e, this._lineByLineMode);
+    }
+    let s = new FlashPoint(e.userScreenPos.x - a.visualRect.width / 2, t.chatFlowViewer?.viewBottom ?? 0);
+    if (r != null) {
+      s.x -= r.x;
+    }
+    s.y -= e.overlap?.y ?? 0;
+    s.x -= e.overlap?.x ?? 0;
+    a.initializePosition(s.x, s.y);
+    if (this._attractionEnabled && !this._lineByLineMode) {
+      for (let f = 0; f < ChatFlowStage.MAX_ITERATIONS / 2; f++) {
+        let l = 0;
+        for (let b of this._bubbles)
+          l += this._gravity.getAttraction(
+            a,
+            b,
+            ChatFlowGravity.INPUT_GRAVITY_COEFFICIENT,
+            ChatFlowGravity.INPUT_GRAVITY_MAX_IMPULSE,
+          );
+        a.x += l;
+      }
+      let o = a.x;
+      let d = null;
+      let c = e.userScreenPos.x - (r?.x ?? 0);
+      if (a.x > c - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN) {
+        o = c - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN;
+        if (a.hasWideRect) {
+          d = a;
+          let f = a.x - o;
+          d.wideRectOffset += f;
+          d.wideRectOffset = Math.min(0, d.wideRectOffset);
+        }
+      } else if (
+        a.x + a.visualRect.width < c + ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN &&
+        ((o = c - a.visualRect.width + ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN), a.hasWideRect)
+      ) {
+        d = a;
+        let f = a.x - o;
+        d.wideRectOffset += f;
+        d.wideRectOffset = Math.max(-(d.wideRect.width - d.visualRect.width), d.wideRectOffset);
+      }
+      a.x = o;
+      s.x = o;
+    }
+    this._bubbles.push(a);
+    s.x -= e.overlap?.x ?? 0;
+    if (this._lineByLineMode) {
+      this._lastMoveUpTime = this._simulationTime;
+    }
+    return s;
+  }
+  update(e) {
+    this._simulationTime += e;
+    for (let t of this._bubbles)
+      if (!t.isSpacer) {
+        t.syncToUserScreenPosition();
+      }
+    this.simulate();
+    if (this._lastMoveUpTime + this._scrollUpTimerDelay < this._simulationTime) {
+      this.scrollUp();
+      this._lastMoveUpTime = this._simulationTime;
+    }
+    for (let t = 0; t < this._bubbles.length; t++) {
+      let r = this._bubbles[t];
+      r.syncToVisualization();
+      if (!r.isSpacer) {
+        r.fullHeightCollision = false;
+        if (t > 0 && r.visualizationHasHitMargin) {
+          r.fullHeightCollision = true;
+          this._bubbles[t - 1].fullHeightCollision = true;
+        }
+      }
+    }
+    if (this._lastCleanupTime + ChatFlowStage.CLEANUP_TIMER_DELAY < this._simulationTime) {
+      this.cleanup();
+      this._lastCleanupTime = this._simulationTime;
+    }
+  }
+  clear() {
+    let e = this._component;
+    for (let t of this._bubbles) t.readyToRecycle = true;
+    this.update(0);
+    e?.chatFlowViewer?.update(0);
+  }
+  resize(e, t) {
+    let r = this._component;
+    if (r?.chatFlowViewer == null) return;
+    let a = r.chatFlowViewer.viewBottom;
+    if (this._lastViewBottom !== a)
+      if (this._lastViewBottom < a) {
+        let s = a - this._lastViewBottom;
+        for (let o of this._bubbles) {
+          o.y += s;
+          o.syncToVisualization(true);
+        }
+      } else {
+        let s = this._lastViewBottom - a;
+        for (let o of this._bubbles) {
+          o.y -= s;
+          o.syncToVisualization(true);
+        }
+      }
+    this._lastViewBottom = a;
+  }
+  simulate() {
+    for (let e = 0; e < ChatFlowStage.MAX_ITERATIONS; e++) {
+      let t = [];
+      for (let r of this._bubbles) {
+        r.resetSimulationStep();
+        for (let a of this._bubbles)
+          if (r !== a && r.intersectsWith(a)) {
+            t.push(new ChatBubbleCollisionEvent(r, a));
+          }
+      }
+      if (t.length === 0) break;
+      if (this._lineByLineMode)
+        for (let r of t) {
+          if (!r.first.hasCollidedWith(r.second) && !r.second.hasCollidedWith(r.first))
+            if (r.areSameY) r.older.addVerticalImpulse(-r.older.wideRect.height);
+            else {
+              let a = r.first.visualIntertersectsWith(r.second) ? r.top.visualRect.bottom : r.top.wideRect.bottom;
+              r.top.addVerticalImpulse(-(a - r.bottom.y + 1));
+            }
+          r.first.addCollisionHandled(r.second);
+          r.second.addCollisionHandled(r.first);
+        }
+      else
+        for (let r of t)
+          if (!r.first.hasCollidedWith(r.second) && !r.second.hasCollidedWith(r.first)) {
+            let a =
+              r.left instanceof ChatBubbleSimulationWithLimitedWideRect ? r.left.wideRectOffset + r.left.x : r.left.x;
+            let s =
+              r.right instanceof ChatBubbleSimulationWithLimitedWideRect
+                ? r.right.wideRectOffset + r.right.x
+                : r.right.x;
+            let o =
+              r.left instanceof ChatBubbleSimulationWithLimitedWideRect
+                ? r.left.wideRect.width
+                : r.left.visualRect.width;
+            let d = Math.abs(a + o - s) / 2;
+            if (d <= ChatFlowStage.MAX_COLLISION_SIDEWAYS_IMPULSE) {
+              r.left.addHorizontalImpulse(-d);
+              r.right.addHorizontalImpulse(d + 1);
+            } else {
+              if (r.areSameY) {
+                r.older.addVerticalImpulse(-r.older.visualRect.height);
+              } else {
+                r.top.addVerticalImpulse(-(r.top.visualRect.bottom - r.bottom.y + 1));
+              }
+            }
+            r.first.addCollisionHandled(r.second);
+            r.second.addCollisionHandled(r.first);
+          }
+      for (let r of this._bubbles) r.applyImpulseForces(ChatFlowStage.MOVE_UP_IMPULSE_LIMIT);
+    }
+  }
+  scrollUp() {
+    let e = this._component;
+    if (e?.chatFlowViewer != null) {
+      for (let t of this._bubbles) {
+        if (this._attractionEnabled)
+          for (let r of this._bubbles)
+            if (t !== r) {
+              t.x += this._gravity.getAttraction(t, r);
+            }
+        t.y -= ChatFlowStage.MOVE_UP_AMOUNT_PIXELS;
+      }
+      if (this._lineByLineMode) {
+        let t = e.chatBubbleFactory?.getNewEmptySpace(ChatFlowStage.MOVE_UP_AMOUNT_PIXELS);
+        if (t != null) {
+          this.insertBubble(t);
+          this._bubbles[this._bubbles.length - 1].fullHeightCollision = true;
+          this._bubbles[this._bubbles.length - 1].isSpacer = true;
+        }
+      }
+      this.simulate();
+    }
+  }
+  cleanup() {
+    for (let e of this._bubbles)
+      if (e.visualRect.bottom < -10 || e.readyToRecycle) {
+        e.readyToRecycle = true;
+        if (!this._toRemove.includes(e)) {
+          this._toRemove.push(e);
+        }
+      }
+    if (this._toRemove.length > 0) {
+      for (let e of this._toRemove) {
+        let t = this._bubbles.indexOf(e);
+        e.dispose();
+        if (t >= 0) {
+          this._bubbles.splice(t, 1);
+        }
+      }
+      this._toRemove = [];
+    }
+  }
+};

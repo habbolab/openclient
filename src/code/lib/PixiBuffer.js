@@ -1,0 +1,112 @@
+var PixiBuffer;
+var initBuffer = __esm(() => {
+  "use strict";
+
+  initEventEmitter();
+  initUid();
+  initBufferUsage();
+  PixiBuffer = class extends EventEmitter {
+    static {
+      __name(this, "Buffer");
+    }
+    constructor(e) {
+      let { data: t, size: r } = e;
+      let { usage: a, label: s, shrinkToFit: o } = e;
+      super();
+      this._gpuData = Object.create(null);
+      this._gcLastUsed = -1;
+      this.autoGarbageCollect = true;
+      this.uid = uid("buffer");
+      this._resourceType = "buffer";
+      this._resourceId = uid("resource");
+      this._updateID = 1;
+      this._updateOffset = 0;
+      this._dataInt32 = null;
+      this.shrinkToFit = true;
+      this.destroyed = false;
+      if (t instanceof Array) {
+        t = new Float32Array(t);
+      }
+      this._data = t;
+      r ?? (r = t?.byteLength);
+      let d = !!t;
+      this.descriptor = { size: r, usage: a, mappedAtCreation: d, label: s };
+      this.shrinkToFit = o ?? true;
+    }
+    get data() {
+      return this._data;
+    }
+    set data(e) {
+      this.setDataWithSize(e, e.length, true);
+    }
+    get dataInt32() {
+      if (!this._dataInt32) {
+        this._dataInt32 = new Int32Array(this.data.buffer);
+      }
+      return this._dataInt32;
+    }
+    get static() {
+      return !!(this.descriptor.usage & BufferUsage.STATIC);
+    }
+    set static(e) {
+      if (e) {
+        this.descriptor.usage |= BufferUsage.STATIC;
+      } else {
+        this.descriptor.usage &= ~BufferUsage.STATIC;
+      }
+    }
+    setDataWithSize(e, t, r) {
+      this._updateID++;
+      this._updateSize = t * e.BYTES_PER_ELEMENT;
+      this._updateOffset = 0;
+      if (this._data === e) {
+        if (r) {
+          this.emit("update", this);
+        }
+        return;
+      }
+      let a = this._data;
+      this._data = e;
+      this._dataInt32 = null;
+      if (!a || a.length !== e.length) {
+        if (!this.shrinkToFit && a && e.byteLength < a.byteLength) {
+          if (r) {
+            this.emit("update", this);
+          }
+        } else {
+          this.descriptor.size = e.byteLength;
+          this._resourceId = uid("resource");
+          this.emit("change", this);
+        }
+        return;
+      }
+      if (r) {
+        this.emit("update", this);
+      }
+    }
+    update(e, t) {
+      this._updateSize = e ?? this._updateSize;
+      this._updateOffset = t || 0;
+      this._updateID++;
+      this.emit("update", this);
+    }
+    unload() {
+      this.emit("unload", this);
+      for (let e in this._gpuData) this._gpuData[e]?.destroy();
+      this._gpuData = Object.create(null);
+      if (!this.destroyed) {
+        this._resourceId = uid("resource");
+        this.emit("change", this);
+      }
+    }
+    destroy() {
+      this.destroyed = true;
+      this.unload();
+      this.emit("destroy", this);
+      this.emit("change", this);
+      this._data = null;
+      this.descriptor = null;
+      this.removeAllListeners();
+    }
+  };
+});

@@ -1,0 +1,114 @@
+var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHandler {
+  static {
+    __name(this, "FurnitureClothingChangeWidgetHandler");
+  }
+  static DEFAULT_BOY_CLOTHES = "hd-99999-99999.lg-270-62";
+  static DEFAULT_GIRL_CLOTHES = "hd-99999-99999.ch-630-62.lg-695-62";
+  static MALE = "M";
+  static FEMALE = "F";
+  _previewerDisposed = false;
+  _container = null;
+  _objectId = -1;
+  get disposed() {
+    return this._previewerDisposed;
+  }
+  get type() {
+    return RoomWidgetEnum.CLOTHING_CHANGE;
+  }
+  set container(e) {
+    this._container = e;
+  }
+  dispose() {
+    this._container?.avatarEditor?.close(AvatarEditorInstanceId.FURNITURE_AVATAR_EDITOR);
+    this._previewerDisposed = true;
+    this._container = null;
+  }
+  getWidgetMessages() {
+    return [
+      RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_CLOTHING_CHANGE_WIDGET,
+      RoomWidgetClothingChangeMessage.REQUEST_EDITOR,
+      RoomWidgetAvatarEditorMessage.WIDGET_MESSAGE_OPEN_AVATAR_EDITOR,
+    ];
+  }
+  processWidgetMessage(e) {
+    switch (e.type) {
+      case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_CLOTHING_CHANGE_WIDGET: {
+        if (!(e instanceof RoomWidgetFurniToWidgetMessage)) break;
+        let t = e;
+        if (this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel() == null) return null;
+        if (
+          (this._container?.roomSession?.isRoomOwner ?? false) ||
+          (this._container?.sessionDataManager?.isAnyRoomController ?? false) ||
+          (this._container?.roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >=
+            RoomControllerLevelEnum.ROOM_CONTROLLER
+        ) {
+          this._container?.events?.dispatchEvent?.(
+            new RoomWidgetClothingChangeUpdateEvent(
+              RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION,
+              t.id,
+              t.category,
+              t.roomId,
+            ),
+          );
+        }
+        break;
+      }
+      case RoomWidgetClothingChangeMessage.REQUEST_EDITOR: {
+        if (!(e instanceof RoomWidgetClothingChangeMessage)) break;
+        let t = e;
+        let a = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.objectCategory)?.getModel();
+        if (a == null || this._container?.avatarEditor == null) return null;
+        this._objectId = t.objectId;
+        let s = FurnitureClothingChangeWidgetHandler.MALE;
+        let o = a.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY);
+        if (o == null || o === "") {
+          o = FurnitureClothingChangeWidgetHandler.DEFAULT_BOY_CLOTHES;
+        }
+        if (t.gender === FurnitureClothingChangeWidgetHandler.FEMALE) {
+          s = FurnitureClothingChangeWidgetHandler.FEMALE;
+          o = a.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL);
+          if (o == null || o === "") {
+            o = FurnitureClothingChangeWidgetHandler.DEFAULT_GIRL_CLOTHES;
+          }
+        }
+        if (
+          this._container.avatarEditor.openEditor(
+            AvatarEditorInstanceId.FURNITURE_AVATAR_EDITOR,
+            this,
+            [AvatarEditorFigureCategory.TORSO, AvatarEditorFigureCategory.LEGS],
+            false,
+            "${widget.furni.clothingchange.editor.title}",
+          ) != null
+        ) {
+          this._container.avatarEditor.loadAvatarInEditor(
+            AvatarEditorInstanceId.FURNITURE_AVATAR_EDITOR,
+            o,
+            s,
+            HabboClubLevelEnum.NO_CLUB,
+          );
+          this._container.events?.dispatchEvent?.(
+            new RoomWidgetClothingChangeUpdateEvent(
+              RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION,
+              t.objectId,
+              t.objectCategory,
+              t.roomId,
+            ),
+          );
+        }
+        break;
+      }
+    }
+    return null;
+  }
+  update() {}
+  getProcessedEvents() {
+    return [];
+  }
+  processEvent(e) {}
+  saveFigure(e, t) {
+    if (this._container != null) {
+      this._container.roomSession?.sendUpdateClothingChangeFurniture(this._objectId, t, e);
+      this._container.avatarEditor?.close(AvatarEditorInstanceId.FURNITURE_AVATAR_EDITOR);
+    }
+  }
+};

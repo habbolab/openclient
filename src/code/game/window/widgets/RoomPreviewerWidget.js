@@ -1,0 +1,193 @@
+var RoomPreviewerWidget = class RoomPreviewerWidget {
+  constructor(e, t) {
+    this._widgetWindow = e;
+    this._windowManager = t;
+    this._windowManager?.roomEngine?.events.addEventListener?.(
+      RoomEngineEvent.ROOM_INITIALIZED,
+      this.onRoomInitialized,
+    );
+    this._widgetRoot = this._windowManager?.buildFromXML(
+      this._windowManager.assets.getAssetByName("room_previewer_xml")?.content,
+    );
+    this._roomCanvas = this._widgetRoot?.findChildByName("room_canvas");
+    this._roomPreviewer = new RoomPreviewer(
+      this._windowManager?.roomEngine ?? null,
+      RoomPreviewerWidget.ROOM_ID_COUNTER++,
+    );
+    this._roomPreviewer.createRoomForPreviews();
+    this._widgetRoot?.addEventListener(WindowMouseEvent.CLICK, this.onClickRoomView);
+    this._widgetRoot?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZE, this.onResizeCanvas);
+    if (this._widgetWindow != null) {
+      this._widgetWindow.rootWindow = this._widgetRoot;
+      if (this._widgetRoot != null) {
+        this._widgetRoot.width = this._widgetWindow.width;
+        this._widgetRoot.height = this._widgetWindow.height;
+        this._roomPreviewer.modifyRoomCanvas(this._widgetRoot.width, this._widgetRoot.height);
+      }
+    }
+  }
+  static {
+    __name(this, "RoomPreviewerWidget");
+  }
+  static TYPE = "room_previewer";
+  static SCALE_KEY = `${RoomPreviewerWidget.TYPE}:scale`;
+  static OFFSET_X_KEY = `${RoomPreviewerWidget.TYPE}:offsetx`;
+  static OFFSET_Y_KEY = `${RoomPreviewerWidget.TYPE}:offsety`;
+  static ZOOM_KEY = `${RoomPreviewerWidget.TYPE}:zoom`;
+  static SCALE_DEFAULT = new PropertyStruct(
+    RoomPreviewerWidget.SCALE_KEY,
+    RoomPreviewer.SCALE_NORMAL,
+    PropertyStruct.INT,
+    false,
+    [RoomPreviewer.SCALE_SMALL, RoomPreviewer.SCALE_NORMAL],
+  );
+  static OFFSET_X_DEFAULT = new PropertyStruct(RoomPreviewerWidget.OFFSET_X_KEY, 0, PropertyStruct.INT, false);
+  static OFFSET_Y_DEFAULT = new PropertyStruct(RoomPreviewerWidget.OFFSET_Y_KEY, 0, PropertyStruct.INT, false);
+  static ZOOM_DEFAULT = new PropertyStruct(RoomPreviewerWidget.ZOOM_KEY, 1, PropertyStruct.INT, false);
+  static ROOM_ID_COUNTER = 2;
+  _disposed = false;
+  _widgetRoot = null;
+  _roomCanvas = null;
+  _roomPreviewer = null;
+  _scale = Number(RoomPreviewerWidget.SCALE_DEFAULT.value);
+  _offsetX = 0;
+  _offsetY = 0;
+  _zoom = Number(RoomPreviewerWidget.ZOOM_DEFAULT.value);
+  get scale() {
+    return this._scale;
+  }
+  set scale(e) {
+    this._scale = Math.trunc(e);
+    this.refresh();
+  }
+  get offsetX() {
+    return this._offsetX;
+  }
+  set offsetX(e) {
+    this._offsetX = Math.trunc(e);
+    this.refresh();
+  }
+  get offsetY() {
+    return this._offsetY;
+  }
+  set offsetY(e) {
+    this._offsetY = Math.trunc(e);
+    this.refresh();
+  }
+  get zoom() {
+    return this._zoom;
+  }
+  set zoom(e) {
+    this._zoom = Math.trunc(e);
+    this.refresh();
+  }
+  get properties() {
+    return this._disposed
+      ? []
+      : [
+          RoomPreviewerWidget.SCALE_DEFAULT.withValue(this._scale),
+          RoomPreviewerWidget.OFFSET_X_DEFAULT.withValue(this._offsetX),
+          RoomPreviewerWidget.OFFSET_Y_DEFAULT.withValue(this._offsetY),
+          RoomPreviewerWidget.ZOOM_DEFAULT.withValue(this._zoom),
+        ];
+  }
+  set properties(e) {
+    for (let t of e)
+      switch (t.key) {
+        case RoomPreviewerWidget.SCALE_KEY:
+          this.scale = Number(t.value);
+          break;
+        case RoomPreviewerWidget.OFFSET_X_KEY:
+          this.offsetX = Number(t.value);
+          break;
+        case RoomPreviewerWidget.OFFSET_Y_KEY:
+          this.offsetY = Number(t.value);
+          break;
+        case RoomPreviewerWidget.ZOOM_KEY:
+          this.zoom = Number(t.value);
+          break;
+      }
+  }
+  dispose() {
+    if (this._disposed) return;
+    let e = this._roomPreviewer?.previewRoomId;
+    this._roomPreviewer?.dispose();
+    this._roomPreviewer = null;
+    if (e != null) {
+      this._windowManager?.roomEngine?.disposeRoom(e);
+    }
+    this._widgetRoot?.removeEventListener(WindowMouseEvent.CLICK, this.onClickRoomView);
+    this._widgetRoot?.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZE, this.onResizeCanvas);
+    this._widgetRoot?.dispose();
+    this._widgetRoot = null;
+    this._roomCanvas = null;
+    if (this._widgetWindow != null) {
+      this._widgetWindow.rootWindow = null;
+      this._widgetWindow = null;
+    }
+    this._windowManager?.roomEngine?.events.removeEventListener?.(
+      RoomEngineEvent.ROOM_INITIALIZED,
+      this.onRoomInitialized,
+    );
+    this._windowManager = null;
+    this._disposed = true;
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  get iterator() {
+    return EmptyIterator.INSTANCE;
+  }
+  get roomPreviewer() {
+    return this._roomPreviewer;
+  }
+  showPreview(e) {
+    if (e == null || this._roomCanvas == null) return;
+    let t = new Bitmap();
+    t.bitmapData = e;
+    t.scaleX = 2;
+    t.scaleY = 2;
+    this._roomCanvas.setDisplayObject(t);
+  }
+  toString() {
+    return "RoomPreviewerWidget";
+  }
+  onRoomInitialized = __name((e) => {
+    if (
+      e.type !== RoomEngineEvent.ROOM_INITIALIZED ||
+      this._roomPreviewer == null ||
+      e.roomId !== this._roomPreviewer.previewRoomId
+    )
+      return;
+    this._roomPreviewer.reset(false);
+    let t = this._roomPreviewer.getRoomCanvas(this._roomCanvas?.width ?? 0, this._roomCanvas?.height ?? 0);
+    if (t != null) {
+      this._roomCanvas?.setDisplayObject(t);
+    }
+  }, "onRoomInitialized");
+  refresh() {
+    if (this._roomPreviewer == null || !this._roomPreviewer.isRoomEngineReady) return;
+    if (this._scale === RoomPreviewer.SCALE_NORMAL) {
+      this._roomPreviewer.zoomIn();
+    } else {
+      this._roomPreviewer.zoomOut();
+    }
+    this._roomPreviewer.addViewOffset = new FlashPoint(this._offsetX, this._offsetY);
+    let e = this._roomCanvas?.getDisplayObject() ?? null;
+    if (e != null) {
+      e.scaleX = this._zoom;
+      e.scaleY = this._zoom;
+      e.x = this.offsetX;
+      e.y = this.offsetY;
+    }
+  }
+  onResizeCanvas = __name((e) => {
+    let t = e.window;
+    if (t != null) {
+      this._roomPreviewer?.modifyRoomCanvas(t.width, t.height);
+    }
+  }, "onResizeCanvas");
+  onClickRoomView = __name(() => {
+    this._roomPreviewer?.changeRoomObjectState();
+  }, "onClickRoomView");
+};

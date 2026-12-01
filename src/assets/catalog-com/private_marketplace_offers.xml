@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="private_marketplace_offers" width="360" height="358" version="0.1">
+  <window>
+    <container x="0" y="0" width="360" height="358" params="2192" style="3" name="private_marketplace_offers">
+      <children>
+        <border x="0" y="0" width="174" height="25" params="16" style="105" name="search_border">
+          <children>
+            <input x="6" y="3" width="142" height="19" params="129" style="3" name="search_input">
+              <variables>
+                <var key="max_chars" value="40" type="int"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+              </variables>
+            </input>
+            <region x="150" y="3" width="20" height="19" params="81" style="3" name="clear_search" visible="false">
+              <children>
+                <static_bitmap x="5" y="4" width="11" height="12" params="16" style="3">
+                  <variables><var key="asset_uri" value="icons_close" type="String"/></variables>
+                </static_bitmap>
+              </children>
+            </region>
+          </children>
+        </border>
+        <button x="180" y="0" width="70" height="25" params="17" style="3" name="search_button"/>
+        <button x="256" y="0" width="84" height="25" params="17" style="3" name="refresh"/>
+        <text x="3" y="35" width="232" height="20" params="16" style="100" name="status"/>
+        <dropmenu x="190" y="30" width="150" height="25" params="17" style="3" name="price_sort" visible="false"/>
+        <button x="242" y="30" width="98" height="25" params="17" style="3" name="recall_all_button" visible="false"/>
+        <scrollable_itemlist_vertical x="0" y="62" width="360" height="294" params="2192" style="3" name="offers" height_max="294">
+          <variables><var key="spacing" value="1" type="int"/></variables>
+        </scrollable_itemlist_vertical>
+      </children>
+    </container>
+  </window>
+</layout>

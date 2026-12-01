@@ -1,0 +1,127 @@
+var MeMenuSoundSettingsView = class {
+  static {
+    __name(this, "MeMenuSoundSettingsView");
+  }
+  _widget = null;
+  _window = null;
+  _uiVolumeItem = null;
+  _furniVolumeItem = null;
+  _traxVolumeItem = null;
+  _soundsOffIconColor = null;
+  _soundsOffIconWhite = null;
+  _soundsOnIconColor = null;
+  _soundsOnIconWhite = null;
+  _genericVolume = 1;
+  _furniVolume = 1;
+  _traxVolume = 1;
+  init(e, t) {
+    this._widget = e;
+    this.createWindow(t);
+  }
+  dispose() {
+    this.saveVolume(this._genericVolume, this._furniVolume, this._traxVolume);
+    this._widget = null;
+    this._window?.dispose();
+    this._window = null;
+    this._uiVolumeItem?.dispose();
+    this._uiVolumeItem = null;
+    this._furniVolumeItem?.dispose();
+    this._furniVolumeItem = null;
+    this._traxVolumeItem?.dispose();
+    this._traxVolumeItem = null;
+    this._soundsOffIconColor?.dispose();
+    this._soundsOffIconColor = null;
+    this._soundsOffIconWhite?.dispose();
+    this._soundsOffIconWhite = null;
+    this._soundsOnIconColor?.dispose();
+    this._soundsOnIconColor = null;
+    this._soundsOnIconWhite?.dispose();
+    this._soundsOnIconWhite = null;
+  }
+  get window() {
+    return this._window;
+  }
+  get uiVolumeContainer() {
+    return this._window?.findChildByName("ui_volume_container");
+  }
+  get furniVolumeContainer() {
+    return this._window?.findChildByName("furni_volume_container");
+  }
+  get traxVolumeContainer() {
+    return this._window?.findChildByName("trax_volume_container");
+  }
+  get widget() {
+    return this._widget;
+  }
+  get soundsOffIconColor() {
+    return this._soundsOffIconColor;
+  }
+  get soundsOffIconWhite() {
+    return this._soundsOffIconWhite;
+  }
+  get soundsOnIconColor() {
+    return this._soundsOnIconColor;
+  }
+  get soundsOnIconWhite() {
+    return this._soundsOnIconWhite;
+  }
+  updateSettings(e) {
+    this._genericVolume = e.uiVolume;
+    this._furniVolume = e.furniVolume;
+    this._traxVolume = e.traxVolume;
+    this._uiVolumeItem?.setValue(this._genericVolume);
+    this._furniVolumeItem?.setValue(this._furniVolume);
+    this._traxVolumeItem?.setValue(this._traxVolume);
+  }
+  saveVolume(e, t, r, a = true) {
+    let s = new RoomWidgetStoreSettingsMessage(
+      a ? RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING : RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING,
+    );
+    s.genericVolume = e !== -1 ? e : this._genericVolume;
+    s.furniVolume = t !== -1 ? t : this._furniVolume;
+    s.traxVolume = r !== -1 ? r : this._traxVolume;
+    this._widget?.messageListener?.processWidgetMessage(s);
+  }
+  updateUnseenItemCount(e, t) {}
+  createWindow(e) {
+    let t = this._widget?.assets?.getAssetByName("memenu_settings");
+    if (t != null) {
+      this._window = this._widget?.windowManager?.buildFromXML(t.content);
+    }
+    if (this._window == null) throw new Error("Failed to construct sound settings window from XML!");
+    this._window.name = e;
+    for (let r = 0; r < this._window.numChildren; r++)
+      this._window.getChildAt(r)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    this._soundsOffIconColor = this._widget?.assets?.getAssetByName("sounds_off_color")?.content?.clone() ?? null;
+    this._soundsOffIconWhite = this._widget?.assets?.getAssetByName("sounds_off_white")?.content?.clone() ?? null;
+    this._soundsOnIconColor = this._widget?.assets?.getAssetByName("sounds_on_color")?.content?.clone() ?? null;
+    this._soundsOnIconWhite = this._widget?.assets?.getAssetByName("sounds_on_white")?.content?.clone() ?? null;
+    this._uiVolumeItem = new MeMenuSoundSettingsItem(
+      this,
+      MeMenuSoundSettingsItem.TYPE_UI_VOLUME,
+      this.uiVolumeContainer,
+    );
+    this._furniVolumeItem = new MeMenuSoundSettingsItem(
+      this,
+      MeMenuSoundSettingsItem.TYPE_FURNI_VOLUME,
+      this.furniVolumeContainer,
+    );
+    this._traxVolumeItem = new MeMenuSoundSettingsItem(
+      this,
+      MeMenuSoundSettingsItem.TYPE_TRAX_VOLUME,
+      this.traxVolumeContainer,
+    );
+    this._widget?.messageListener?.processWidgetMessage(
+      new RoomWidgetGetSettingsMessage(RoomWidgetGetSettingsMessage.GET_SETTINGS),
+    );
+  }
+  onButtonClicked = __name((e) => {
+    switch (e.target?.name) {
+      case "back_btn":
+        this._widget?.changeView(MeMenuWidget.SETTINGS_VIEW);
+        break;
+      default:
+        break;
+    }
+  }, "onButtonClicked");
+};

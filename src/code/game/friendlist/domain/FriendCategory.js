@@ -1,0 +1,149 @@
+var FriendCategory = class FriendCategory {
+  static {
+    __name(this, "FriendCategory");
+  }
+  static PAGE_SIZE = 100;
+  static CATID_ONLINE = 0;
+  static CATID_OFFLINE = -1;
+  _id;
+  _name;
+  _open;
+  _friends = new HabboMap();
+  _filteredFriends = null;
+  _received = false;
+  _disposed = false;
+  _view = null;
+  _pageIndex = 0;
+  _filter = "";
+  constructor(e, t) {
+    this._id = e;
+    this._name = t;
+    this._open = this._id !== FriendCategory.CATID_OFFLINE;
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._disposed = true;
+      this._view = null;
+    }
+  }
+  addFriend(e) {
+    this.removeFriend(e.id);
+    this._friends.add(e.id, e);
+    if (this._filteredFriends != null && this.acceptFilter(e)) {
+      this._filteredFriends.add(e.id, e);
+    }
+  }
+  sort() {
+    let e = this._friends.getValues();
+    e.sort((t, r) => t.name.localeCompare(r.name, void 0, { sensitivity: "accent" }));
+    this._friends = new HabboMap();
+    for (let t of e) this._friends.add(t.id, t);
+    this.updateFilteredFriends();
+  }
+  getSelectedFriends(e) {
+    for (let t of this._friends.getValues())
+      if (t.selected) {
+        e.push(t);
+      }
+  }
+  getFriendCount(e, t = false) {
+    if (!e && !t) return this._friends.length;
+    let r = 0;
+    for (let a of this._friends.getValues())
+      if ((!e || a.online) && (!t || a.followingAllowed)) {
+        r++;
+      }
+    return r;
+  }
+  removeFriend(e) {
+    let t = this._friends.remove(e);
+    return t == null
+      ? null
+      : (this._filteredFriends != null && this.acceptFilter(t) && this._filteredFriends.remove(e), t);
+  }
+  checkPageIndex() {
+    if (this._pageIndex >= this.getPageCount()) {
+      this._pageIndex = Math.max(0, this.getPageCount() - 1);
+    }
+  }
+  getPageCount() {
+    return Math.ceil(this.filteredFriends.length / FriendCategory.PAGE_SIZE);
+  }
+  getStartFriendIndex() {
+    this.checkPageIndex();
+    return this._pageIndex * FriendCategory.PAGE_SIZE;
+  }
+  getEndFriendIndex() {
+    this.checkPageIndex();
+    return Math.min((this._pageIndex + 1) * FriendCategory.PAGE_SIZE, this.filteredFriends.length);
+  }
+  setOpen(e) {
+    this._open = e;
+    if (!e) for (let t of this._friends.getValues()) t.selected = false;
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  get received() {
+    return this._received;
+  }
+  set received(e) {
+    this._received = e;
+  }
+  get id() {
+    return this._id;
+  }
+  set id(e) {
+    this._id = e;
+  }
+  get name() {
+    return this._name;
+  }
+  set name(e) {
+    this._name = e;
+  }
+  get friends() {
+    return this._friends.getValues();
+  }
+  get view() {
+    return this._view;
+  }
+  set view(e) {
+    this._view = e;
+  }
+  get open() {
+    return this._open;
+  }
+  get pageIndex() {
+    return this._pageIndex;
+  }
+  set pageIndex(e) {
+    this._pageIndex = e;
+  }
+  get filter() {
+    return this._filter;
+  }
+  set filter(e) {
+    if (e !== this._filter) {
+      this._filter = e;
+      this.updateFilteredFriends();
+    }
+  }
+  acceptFilter(e) {
+    return this._filter.length === 0 || e.name.toLowerCase().indexOf(this._filter) !== -1;
+  }
+  updateFilteredFriends() {
+    if (this._filter.length === 0) {
+      this._filteredFriends = null;
+      return;
+    }
+    this._filteredFriends = new HabboMap();
+    for (let e of this._friends.getValues())
+      if (this.acceptFilter(e)) {
+        this._filteredFriends.add(e.id, e);
+      }
+  }
+  get filteredFriends() {
+    return this._filteredFriends == null ? this._friends.getValues() : this._filteredFriends.getValues();
+  }
+};

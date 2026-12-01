@@ -1,0 +1,30 @@
+var UsersChooserTableObject = class {
+  constructor(e) {
+    this._chooserItem = e;
+  }
+  static {
+    __name(this, "UsersChooserTableObject");
+  }
+  get chooserItem() {
+    return this._chooserItem;
+  }
+  get identifier() {
+    return `${this._chooserItem.type}-${this._chooserItem.id}`;
+  }
+  getTableCell(e) {
+    switch (e) {
+      case UsersView.COLUMN_USER_NAME:
+        return new TableCell(TableCell.TYPE_TEXT, this._chooserItem.name, false, true);
+      case UsersView.COLUMN_TYPE:
+        return new TableCell(TableCell.TYPE_TEXT, `\${new_user_chooser.usertype.${this._chooserItem.type}}`);
+      default:
+        return new TableCell(TableCell.TYPE_TEXT, "");
+    }
+  }
+  isPropertyUpdated(e, t) {
+    return false;
+  }
+  isUpdated(e) {
+    return false;
+  }
+};

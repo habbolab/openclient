@@ -1,0 +1,46 @@
+var VariablePickerPreset = class extends WiredUIPreset {
+  static {
+    __name(this, "VariablePickerPreset");
+  }
+  _picker;
+  constructor(e, t, r) {
+    super(e, t, r);
+  }
+  setupPreset(e = null, t = null) {
+    this._picker = new NewVariablePicker(
+      this._roomEvents,
+      this._presetManager.createLayout("search_tree_dropdown"),
+      e,
+      t,
+      this._presetWiredStyle,
+    );
+  }
+  init(e, t, r) {
+    this._picker.init(e, t, r);
+  }
+  set variableTarget(e) {
+    this._picker.variableTarget = e;
+  }
+  get selected() {
+    return this._picker.selected;
+  }
+  get finalizeSelection() {
+    let e = this.selected;
+    this._picker.finalize();
+    return e == null ? WiredVariable.NO_VARIABLE_ID : e.variableId;
+  }
+  resizeToWidth(e) {
+    super.resizeToWidth(e);
+    this._picker.width = e;
+  }
+  get window() {
+    return this._picker.window;
+  }
+  dispose() {
+    if (!this.disposed) {
+      super.dispose();
+      this._picker.dispose();
+      this._picker = null;
+    }
+  }
+};

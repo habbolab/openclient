@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="teleport_relink" width="320" height="146" version="0.1">
+  <window>
+    <frame x="0" y="0" width="320" height="146" params="33025" style="3" name="teleport_relink">
+      <children>
+        <text x="12" y="8" width="292" height="30" params="16" style="100" name="teleport_relink_label">
+          <variables>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <dropmenu x="12" y="40" width="292" height="24" params="17" style="3" name="teleport_relink_target"/>
+        <container x="12" y="71" width="292" height="1" params="16" style="0" color="0xffd3d3c9" background="true"/>
+        <button x="104" y="79" width="96" width_min="96" width_max="96" height="25" params="131089" style="3" name="teleport_relink_cancel" caption="%24%7Bgeneric.cancel%7D"/>
+        <button x="208" y="79" width="96" width_min="96" width_max="96" height="25" params="131089" style="3" name="teleport_relink_confirm"/>
+      </children>
+    </frame>
+  </window>
+</layout>

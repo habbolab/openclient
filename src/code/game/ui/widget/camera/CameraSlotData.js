@@ -1,0 +1,23 @@
+var CameraSlotData = class {
+  static {
+    __name(this, "CameraSlotData");
+  }
+  image = null;
+  isEmpty = false;
+  _date = null;
+  setDate(e) {
+    this._date = e;
+  }
+  get dateString() {
+    return this._date == null
+      ? ""
+      : `${this._date.getDate()}/${this._date.getMonth() + 1}/${this._date.getFullYear()} ${this._date.getHours()}:${this.addLeadingZero(this._date.getMinutes())}`;
+  }
+  getDateTime() {
+    return this._date?.getTime() ?? 0;
+  }
+  addLeadingZero(e) {
+    let t = e.toString();
+    return t.length === 1 ? `0${t}` : t;
+  }
+};

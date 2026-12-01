@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<manifest>
+
+	<component class="com.sulake.bootstrap.HabboUserDefinedRoomEventsBootstrap" version="0.0" >
+	  <interface iid="com.sulake.iid.IIDHabboUserDefinedRoomEvents" />
+	  <assets>
+        <asset mimeType="text/xml" name="chest_generic_xml"/>
+        <asset mimeType="text/xml" name="coins_chest_contents_xml"/>
+        <asset mimeType="text/xml" name="furni_chest_contents_xml"/>
+        <asset mimeType="text/xml" name="chest_upgrade_xml"/>
+        <asset mimeType="text/xml" name="chest_wired_upgrade_xml"/>
+
+        <asset mimeType="text/xml" name="transaction_overview_xml"/>
+        <asset mimeType="text/xml" name="transaction_details_xml"/>
+
+        <asset mimeType="text/xml" name="wired_menu_view_xml"/>
+        <asset mimeType="text/xml" name="wired_link_view_xml" source="wired_link/wired_link_view.xml"/>
+        <asset mimeType="text/xml" name="wired_link_connections_view_xml" source="wired_link/wired_link_connections_view.xml"/>
+        <asset mimeType="text/xml" name="error_info_view_xml"/>
+        <asset mimeType="text/xml" name="variable_value_info_bubble_xml"/>
+        <asset mimeType="text/xml" name="variables_management_overview_xml"/>
+        <asset mimeType="text/xml" name="variables_management_detail_xml"/>
+        <asset mimeType="text/xml" name="logs_overview_xml"/>
+        <asset mimeType="text/xml" name="variable_leaderboard_panel_xml" source="variable_leaderboard/variable_leaderboard_panel.xml"/>
+
+        <asset mimeType="image/png" name="icon_action_png"/>
+        <asset mimeType="image/png" name="icon_addon_png"/>
+        <asset mimeType="image/png" name="icon_condition_png"/>
+        <asset mimeType="image/png" name="icon_trigger_png"/>
+        <asset mimeType="image/png" name="icon_selector_png"/>
+        <asset mimeType="image/png" name="icon_variable_png"/>
+        <asset mimeType="image/png" name="icon_variable_reference_png" source="icon_variable_reference.png"/>
+        <asset mimeType="image/png" name="icon_source_context_png"/>
+        <asset mimeType="image/png" name="icon_source_global_png"/>
+        <asset mimeType="image/png" name="icon_source_furni_png"/>
+        <asset mimeType="image/png" name="icon_source_users_png"/>
+        <asset mimeType="image/png" name="move_0_png"/>
+        <asset mimeType="image/png" name="move_1_png"/>
+        <asset mimeType="image/png" name="move_2_png"/>
+        <asset mimeType="image/png" name="move_3_png"/>
+        <asset mimeType="image/png" name="move_4_png"/>
+        <asset mimeType="image/png" name="move_5_png"/>
+        <asset mimeType="image/png" name="move_6_png"/>
+        <asset mimeType="image/png" name="move_7_png"/>
+        <asset mimeType="image/png" name="move_diag_png"/>
+        <asset mimeType="image/png" name="move_rnd_png"/>
+        <asset mimeType="image/png" name="move_vrt_png"/>
+        <asset mimeType="image/png" name="rotate_ccw_png"/>
+        <asset mimeType="image/png" name="rotate_cw_png"/>
+        <asset mimeType="image/png" name="slider_bg_png"/>
+        <asset mimeType="image/png" name="slider_obj_png"/>
+        <asset mimeType="image/png" name="floor_editor_tile_base_png"/>
+        <asset mimeType="image/png" name="floor_editor_tile_entry_png"/>
+        <asset mimeType="image/png" name="fp_border_N_png"/>
+        <asset mimeType="image/png" name="fp_border_NE_png"/>
+        <asset mimeType="image/png" name="fp_border_E_png"/>
+        <asset mimeType="image/png" name="fp_border_SE_png"/>
+        <asset mimeType="image/png" name="fp_border_S_png"/>
+        <asset mimeType="image/png" name="fp_border_SW_png"/>
+        <asset mimeType="image/png" name="fp_border_W_png"/>
+        <asset mimeType="image/png" name="fp_border_NW_png"/>
+
+        <asset mimeType="text/xml" name="wired_style_volter_xml" />
+        <asset mimeType="text/xml" name="wired_style_volter_yellow_xml" />
+        <asset mimeType="text/xml" name="wired_style_volter_green_xml" />
+        <asset mimeType="text/xml" name="wired_style_volter_blue_xml" />
+        <asset mimeType="text/xml" name="wired_style_illumina_xml" />
+        <asset mimeType="text/xml" name="wired_style_ubuntu_xml" />
+        <asset mimeType="text/xml" name="horizontal_list_view_xml" />
+        <asset mimeType="text/xml" name="vertical_list_view_xml" />
+        <asset mimeType="text/xml" name="vertical_scroll_list_view_xml" />
+        <asset mimeType="text/xml" name="radio_group_view_xml" />
+        <asset mimeType="text/xml" name="search_tree_dropdown_xml" />
+        <asset mimeType="text/xml" name="value_or_variable_input_icons_xml" source="presets/value_or_variable_input_icons.xml"/>
+        <asset mimeType="text/xml" name="growing_container_view_xml" />
+        <asset mimeType="text/xml" name="container_view_xml" />
+        <asset mimeType="text/xml" name="border_view_xml" />
+        <asset mimeType="text/xml" name="static_bitmap_view_xml" />
+        <asset mimeType="text/xml" name="bitmap_wrapper_view_xml" />
+        <asset mimeType="text/xml" name="avatar_image_view_xml" />
+      </assets>
+	 </component>
+</manifest>

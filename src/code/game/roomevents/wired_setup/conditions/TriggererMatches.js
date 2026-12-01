@@ -1,0 +1,54 @@
+var TriggererMatches = class extends DefaultConditionType {
+  static {
+    __name(this, "TriggererMatches");
+  }
+  _userTypeGroup = null;
+  _pickTriggererGroup = null;
+  _avatarNameInput = null;
+  get code() {
+    return ConditionCodes.TRIGGERER_MATCHES;
+  }
+  get negativeCode() {
+    return ConditionCodes.NOT_TRIGGERER_MATCHES;
+  }
+  get inputMode() {
+    return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
+  }
+  buildInputs(e, t, r) {
+    this._userTypeGroup = e.createRadioGroup([
+      new RadioButtonParam(1, this.l("usertype.1")),
+      new RadioButtonParam(2, this.l("usertype.2")),
+      new RadioButtonParam(4, this.l("usertype.4")),
+    ]);
+    this._avatarNameInput = e.createTextInput(
+      new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.avatarname")),
+    );
+    this._pickTriggererGroup = e.createRadioGroup([
+      new RadioButtonParam(0, this.l("anyavatar")),
+      new RadioButtonParam(1, this.l("certainavatar"), null, this._avatarNameInput),
+    ]);
+    r.addElements(
+      e.createSection(this.l("usertype"), this._userTypeGroup),
+      e.createSection(this.l("picktriggerer"), this._pickTriggererGroup),
+    );
+  }
+  onEditStart(e) {
+    this._userTypeGroup.selected = e.intParams[0];
+    if (e.stringParam !== "") {
+      this._pickTriggererGroup.selected = 1;
+      this._avatarNameInput.text = e.stringParam;
+    } else {
+      this._pickTriggererGroup.selected = 0;
+      this._avatarNameInput.text = "";
+    }
+  }
+  readIntParamsFromForm() {
+    return [this._userTypeGroup.selected];
+  }
+  readStringParamFromForm() {
+    return this._pickTriggererGroup.selected === 1 ? this._avatarNameInput.text : "";
+  }
+  userSelectionTitle(e) {
+    return `wiredfurni.params.sources.users.title.match.${e}`;
+  }
+};

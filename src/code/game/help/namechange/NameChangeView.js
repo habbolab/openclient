@@ -1,0 +1,293 @@
+var NameChangeView = class NameChangeView {
+  constructor(e) {
+    this._controller = e;
+  }
+  static {
+    __name(this, "NameChangeView");
+  }
+  static NAME_SUGGESTION_BG_COLOR = 13232628;
+  static NAME_SUGGESTION_BG_COLOR_OVER = 11129827;
+  static NAME_UPDATE_FUNCTION = "FlashExternalInterface.updateName";
+  _window = null;
+  _checkedName = null;
+  _pendingName = null;
+  _mainView = null;
+  _nameSelectionWindow = null;
+  _confirmationView = null;
+  _currentView = null;
+  _nameCheckPending = false;
+  _nameSuggestionListRenderer = null;
+  _disposed = false;
+  get id() {
+    return NameChangeController.NAME_CHANGE;
+  }
+  set checkedName(e) {
+    this._checkedName = e;
+    if (this._pendingName === this._checkedName) {
+      this.showConfirmationView();
+      return;
+    }
+    this.setNameAvailableView();
+  }
+  dispose() {
+    if (!this._disposed) {
+      this.disposeWindow();
+      this._nameSuggestionListRenderer?.dispose();
+      this._nameSuggestionListRenderer = null;
+      this._controller = null;
+      this._disposed = true;
+    }
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  showMainView() {
+    if (this._window == null) {
+      this._window = this._controller?.buildXmlWindow("welcome_name_change");
+      if (this._window == null) return;
+      this._window.center();
+      this._window.procedure = this.windowEventHandler;
+      this._mainView = this._window.content?.getChildAt(0);
+    }
+    this._controller?.localization?.registerParameter("tutorial.name_change.current", "name", this._controller.myName);
+    this._window.caption = this._controller?.localization?.getLocalization("tutorial.name_change.title.main") ?? "";
+    this.showView(this._mainView);
+  }
+  setNormalView() {
+    let e = this._window?.findChildByName("info_text");
+    if (e != null) {
+      e.text = this._controller?.localization?.getLocalization("help.tutorial.name.info") ?? "";
+    }
+    let t = this._window?.findChildByName("suggestions");
+    if (t != null) {
+      t.visible = false;
+    }
+  }
+  setNameAvailableView() {
+    if (this._window == null) return;
+    this.nameCheckWaitEnd(true);
+    if (this._checkedName != null) {
+      this._controller?.localization?.registerParameter("help.tutorial.name.available", "name", this._checkedName);
+    }
+    let e = this._window.findChildByName("info_text");
+    if (e != null) {
+      e.text = this._controller?.localization?.getLocalization("help.tutorial.name.available") ?? "";
+    }
+    let t = this._window.findChildByName("input");
+    if (t != null && this._checkedName != null) {
+      t.text = this._checkedName;
+    }
+    let r = this._window.findChildByName("suggestions");
+    if (r != null) {
+      r.visible = false;
+    }
+  }
+  setNameNotAvailableView(e, t, r) {
+    this.nameCheckWaitEnd(false);
+    if (this._currentView !== this._nameSelectionWindow) {
+      this.showSelectionView();
+    }
+    this._pendingName = null;
+    this._checkedName = null;
+    if (this._window == null) return;
+    let a = this._window.findChildByName("info_text");
+    if (a != null)
+      switch (e) {
+        case ChangeUserNameResultMessageEvent.ERROR_NAME_IN_USE:
+          this._controller?.localization?.registerParameter("help.tutorial.name.taken", "name", t);
+          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.taken") ?? "";
+          break;
+        case ChangeUserNameResultMessageEvent.ERROR_NAME_NOT_VALID:
+          this._controller?.localization?.registerParameter("help.tutorial.name.invalid", "name", t);
+          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.invalid") ?? "";
+          break;
+        case ChangeUserNameResultMessageEvent.ERROR_NAME_TOO_LONG:
+          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.long") ?? "";
+          break;
+        case ChangeUserNameResultMessageEvent.ERROR_NAME_TOO_SHORT:
+          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.short") ?? "";
+          break;
+        case ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED:
+          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.change_not_allowed") ?? "";
+          break;
+        case ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN:
+          a.text = this._controller?.localization?.getLocalization("help.tutorial.name.merge_hotel_down") ?? "";
+          break;
+      }
+    let s = this._window.findChildByName("suggestions");
+    if (s != null) {
+      if (
+        e === ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN ||
+        e === ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED
+      ) {
+        s.visible = false;
+        return;
+      }
+      s.visible = true;
+      this._nameSuggestionListRenderer?.dispose();
+      this._nameSuggestionListRenderer = new NameSuggestionListRenderer(this._controller);
+      this._nameSuggestionListRenderer.render(r ?? [], s);
+      for (let o = 0; o < s.numChildren; o += 1) {
+        let d = s.getChildAt(o);
+        if (d != null) {
+          d.color = NameChangeView.NAME_SUGGESTION_BG_COLOR;
+          d.addEventListener(WindowMouseEvent.CLICK, this.nameSelected);
+          d.addEventListener(WindowMouseEvent.OVER, this.nameOver);
+          d.addEventListener(WindowMouseEvent.OUT, this.nameOut);
+        }
+      }
+    }
+  }
+  nameCheckWaitBegin() {
+    if (this._window != null && !this._window.disposed) {
+      this._window.findChildByName("select_name_button")?.disable();
+      this._window.findChildByName("check_name_button")?.disable();
+      this._window.findChildByName("input")?.disable();
+      let e = this._window.findChildByName("info_text");
+      if (e != null) {
+        e.caption = this._controller?.localization?.getLocalization("help.tutorial.name.wait_while_checking") ?? "";
+      }
+    }
+    this._nameCheckPending = true;
+  }
+  nameCheckWaitEnd(e) {
+    if (this._window != null && !this._window.disposed) {
+      if (e) {
+        this._window.findChildByName("select_name_button")?.enable();
+      }
+      this._window.findChildByName("check_name_button")?.enable();
+      this._window.findChildByName("input")?.enable();
+    }
+    this._nameCheckPending = false;
+  }
+  disposeWindow() {
+    this._mainView = null;
+    this._nameSelectionWindow = null;
+    this._confirmationView = null;
+    this._currentView = null;
+    this._window?.dispose();
+    this._window = null;
+  }
+  showView(e) {
+    this._nameCheckPending = false;
+    if (this._currentView != null) {
+      this._currentView.visible = false;
+    }
+    this._currentView = e;
+    if (this._currentView != null) {
+      this._currentView.visible = true;
+    }
+    if (this._window?.content != null && this._currentView != null) {
+      this._window.content.width = this._currentView.width;
+      this._window.content.height = this._currentView.height;
+    }
+  }
+  showSelectionView() {
+    if (this._window != null) {
+      if (this._nameSelectionWindow == null) {
+        this._nameSelectionWindow = this._controller?.buildXmlWindow("welcome_name_selection");
+        if (this._nameSelectionWindow == null) return;
+        this._window.content?.addChild(this._nameSelectionWindow);
+      }
+      this._window.caption = this._controller?.localization?.getLocalization("tutorial.name_change.title.select") ?? "";
+      this.selectNameButton?.disable();
+      this.setNormalView();
+      this.showView(this._nameSelectionWindow);
+    }
+  }
+  showConfirmationView() {
+    if (this._window == null) return;
+    if (this._confirmationView == null) {
+      this._confirmationView = this._controller?.buildXmlWindow("welcome_name_confirmation");
+      if (this._confirmationView == null) return;
+      this._window.content?.addChild(this._confirmationView);
+    }
+    this._window.caption = this._controller?.localization?.getLocalization("tutorial.name_change.title.confirm") ?? "";
+    let e = this._confirmationView.findChildByName("final_name");
+    if (e != null) {
+      e.text = this._checkedName ?? "";
+    }
+    this.showView(this._confirmationView);
+    if (ExternalInterface.available) {
+      ExternalInterface.call(NameChangeView.NAME_UPDATE_FUNCTION, this._checkedName ?? "");
+    }
+  }
+  nameSelected = __name((e) => {
+    this.nameCheckWaitEnd(true);
+    let t = e.target;
+    if (t == null) return;
+    this.setNormalView();
+    let r = this._window?.findChildByName("input");
+    if (r != null) {
+      r.text = t.text;
+    }
+  }, "nameSelected");
+  nameOver = __name((e) => {
+    let t = e.target;
+    if (t != null) {
+      t.color = NameChangeView.NAME_SUGGESTION_BG_COLOR_OVER;
+    }
+  }, "nameOver");
+  nameOut = __name((e) => {
+    let t = e.target;
+    if (t != null) {
+      t.color = NameChangeView.NAME_SUGGESTION_BG_COLOR;
+    }
+  }, "nameOut");
+  windowEventHandler = __name((e, t) => {
+    if (!this._nameCheckPending && e.type === WindowEvent.WINDOW_EVENT_CHANGE && t.name === "input") {
+      let r = t;
+      if (r != null) {
+        if (r.text.length > 2) {
+          this.selectNameButton?.enable();
+        } else {
+          this.selectNameButton?.disable();
+        }
+      }
+    }
+    if (e.type === WindowMouseEvent.CLICK)
+      switch (t.name) {
+        case "change_name_button":
+          this.showSelectionView();
+          break;
+        case "keep_name_button":
+          this._checkedName = this._controller?.myName ?? "";
+          this.showConfirmationView();
+          break;
+        case "check_name_button":
+          this._controller?.checkName(this.getName());
+          this.nameCheckWaitBegin();
+          break;
+        case "select_name_button": {
+          let r = this.getName();
+          if (r.length < 1) return;
+          if (this._checkedName !== r) {
+            this._pendingName = r;
+            this._controller?.checkName(r);
+            this.nameCheckWaitBegin();
+          } else {
+            this.showConfirmationView();
+          }
+          break;
+        }
+        case "cancel_selection_button":
+          this._controller?.hideView();
+          break;
+        case "confirm_name_button":
+          if (this._checkedName != null) {
+            this._controller?.changeName(this._checkedName);
+          }
+          break;
+        case "cancel_confirmation_button":
+        case "header_button_close":
+          this._controller?.hideView();
+          break;
+      }
+  }, "windowEventHandler");
+  get selectNameButton() {
+    return this._window?.findChildByName("select_name_button");
+  }
+  getName() {
+    return this._window?.findChildByName("input")?.text ?? "";
+  }
+};

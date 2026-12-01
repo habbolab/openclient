@@ -1,0 +1,609 @@
+var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
+  static {
+    __name(this, "GuildManagementWindowCtrl");
+  }
+  static VIEW_IDENTITY = 1;
+  static VIEW_BADGE = 2;
+  static VIEW_COLORS = 3;
+  static VIEW_CONFIRM = 4;
+  static VIEW_SETTINGS = 5;
+  static HEADER_CAPTION_Y = 43;
+  static HEADER_DESC_Y = 69;
+  static EDIT_HEADER_TEXTS_OFFSET = -20;
+  static CREATE_HEADER_BITMAP_OFFSET = 36;
+  static STEP_TITLE_Y_OFFSET_ACTIVE = 5;
+  static STEP_TITLE_Y_OFFSET_INACTIVE = 9;
+  static STEP_TITLE_CREDIT_Y_OFFSET_ACTIVE = 6;
+  static STEP_TITLE_CREDIT_Y_OFFSET_INACTIVE = 10;
+  static MAX_DESCRIPTION_LENGTH = 255;
+  static MAX_NAME_LENGTH = 30;
+  _manager;
+  _window = null;
+  _badgeEditorCtrl;
+  _primaryColorGridCtrl;
+  _secondaryColorGridCtrl;
+  _settingsCtrl;
+  _alertShown = false;
+  _warnedControllersRoomId = 0;
+  _data = null;
+  _step = GuildManagementWindowCtrl.VIEW_IDENTITY;
+  constructor(e) {
+    this._manager = e;
+    this._badgeEditorCtrl = new BadgeEditorCtrl(e);
+    this._primaryColorGridCtrl = new ColorGridCtrl(e, this.onPrimaryColorSelected);
+    this._secondaryColorGridCtrl = new ColorGridCtrl(e, this.onSecondaryColorSelected);
+    this._settingsCtrl = new GuildSettingsCtrl();
+  }
+  dispose() {
+    this._manager = null;
+    this._window?.dispose();
+    this._window = null;
+    this._badgeEditorCtrl?.dispose();
+    this._badgeEditorCtrl = null;
+    this._primaryColorGridCtrl?.dispose();
+    this._primaryColorGridCtrl = null;
+    this._secondaryColorGridCtrl?.dispose();
+    this._secondaryColorGridCtrl = null;
+    this._settingsCtrl = null;
+    this._data = null;
+  }
+  get disposed() {
+    return this._manager == null;
+  }
+  get data() {
+    return this._data;
+  }
+  onFlatCreated(e, t) {
+    if (this._window != null && this._window.visible && this._data != null && !this._data.exists) {
+      this._data.ownedRooms.splice(0, 0, new RoomEntryData(e, t, false));
+      this.prepareRoomSelection();
+      let r = this.getBaseDropMenu();
+      if (r != null) {
+        r.selection = 0;
+      }
+    }
+  }
+  onSubscriptionChange() {
+    if (
+      this._window != null &&
+      this._window.visible &&
+      this._data != null &&
+      !this._data.exists &&
+      this._step === GuildManagementWindowCtrl.VIEW_CONFIRM
+    ) {
+      this.refresh();
+    }
+  }
+  onGuildCreationInfo(e) {
+    this._data = e;
+    this._step = GuildManagementWindowCtrl.VIEW_IDENTITY;
+    this._warnedControllersRoomId = 0;
+    this.refresh();
+    this.refreshBadgeImage();
+    this.setupInputs();
+    this._manager?.localization.registerParameter("group.create.confirm.buyinfo", "amount", `${e.costInCredits}`);
+    if (this._window != null) {
+      this._window.visible = true;
+      this._window.activate();
+    }
+  }
+  onGuildEditInfo(e) {
+    this._data = e;
+    this._step = GuildManagementWindowCtrl.VIEW_IDENTITY;
+    this._warnedControllersRoomId = 0;
+    this.refresh();
+    this.refreshBadgeImage();
+    this.setupInputs();
+    let t = this._window?.findChildByName("edit_guild_tab_context");
+    let r = this._window?.findChildByName(`edit_tab_${this._step}`);
+    if (t?.selector != null && r != null) {
+      t.selector.setSelected(r);
+    }
+    if (this._window != null) {
+      this._window.visible = true;
+      this._window.activate();
+    }
+  }
+  refresh() {
+    this.prepare();
+    if (this._window == null || this._data == null || this._manager == null) return;
+    let e = !this._data.exists || this._data.isOwner;
+    this._window.findChildByName("edit_tab_1").visible = e;
+    this._window.findChildByName("edit_tab_2").visible = e;
+    this._window.findChildByName("edit_tab_3").visible = e;
+    this._window.findChildByName("edit_tab_5").visible = e;
+    for (let t = 1; t <= GuildManagementWindowCtrl.VIEW_SETTINGS; t++) {
+      this.getStepContainer(t).visible = this._step === t;
+      let r = this._window.findChildByName(`header_pic_bitmap_step_${t}`);
+      if (r != null) {
+        r.y = this._data.exists ? 0 : GuildManagementWindowCtrl.CREATE_HEADER_BITMAP_OFFSET;
+        r.visible = this._step === t;
+      }
+    }
+    this._window.findChildByName("header_caption_txt").caption = this.getStepCaption();
+    this._window.findChildByName("header_desc_txt").caption = this.getStepDesc();
+    this._window.findChildByName("header_caption_txt").y =
+      GuildManagementWindowCtrl.HEADER_CAPTION_Y + this.getHeaderTextOffset();
+    this._window.findChildByName("header_desc_txt").y =
+      GuildManagementWindowCtrl.HEADER_DESC_Y + this.getHeaderTextOffset();
+    this._window.findChildByName("edit_guild_tab_context").visible = this._data.exists;
+    this._window.findChildByName("footer_cont").visible = !this._data.exists;
+    this._window.findChildByName("reset_badge").visible = false;
+    this._window.findChildByName("reset_colors").visible = false;
+    if (this._step === GuildManagementWindowCtrl.VIEW_BADGE) {
+      if (!this._data.exists) {
+        this._manager.trackGoogle("groupPurchase", "step2_badge");
+      }
+      if (!this._badgeEditorCtrl?.isIntialized) {
+        this._badgeEditorCtrl?.createWindow(
+          this.getStepContainer(GuildManagementWindowCtrl.VIEW_BADGE),
+          this._data.badgeSettings,
+        );
+        this._badgeEditorCtrl?.resetLayerOptions(this._data.badgeSettings);
+      }
+      this._window.findChildByName("reset_badge").visible = this._data.exists;
+    }
+    if (this._step === GuildManagementWindowCtrl.VIEW_COLORS) {
+      if (!this._data.exists) {
+        this._manager.trackGoogle("groupPurchase", "step3_colors");
+      }
+      if (!this._primaryColorGridCtrl?.isInitialized && this._manager.guildEditorData != null) {
+        this._primaryColorGridCtrl?.createAndAttach(
+          this.getStepContainer(GuildManagementWindowCtrl.VIEW_COLORS),
+          "guild_primary_color_selector",
+          this._manager.guildEditorData.guildPrimaryColors,
+        );
+        if (this._data.exists) {
+          this._primaryColorGridCtrl?.setSelectedColorById(this._data.primaryColorId);
+        } else {
+          this._primaryColorGridCtrl?.setSelectedColorById(
+            this._manager.guildEditorData.findMatchingPrimaryColorId(this._badgeEditorCtrl?.primaryColorIndex ?? 0),
+          );
+        }
+      }
+      if (!this._secondaryColorGridCtrl?.isInitialized && this._manager.guildEditorData != null) {
+        this._secondaryColorGridCtrl?.createAndAttach(
+          this.getStepContainer(GuildManagementWindowCtrl.VIEW_COLORS),
+          "guild_secondary_color_selector",
+          this._manager.guildEditorData.guildSecondaryColors,
+        );
+        if (this._data.exists) {
+          this._secondaryColorGridCtrl?.setSelectedColorById(this._data.secondaryColorId);
+        } else {
+          this._secondaryColorGridCtrl?.setSelectedColorById(
+            this._manager.guildEditorData.findMatchingSecondaryColorId(this._badgeEditorCtrl?.secondaryColorIndex ?? 0),
+          );
+        }
+      }
+      this._window.findChildByName("reset_colors").visible = this._data.exists;
+    }
+    if (this._step === GuildManagementWindowCtrl.VIEW_SETTINGS && !this._settingsCtrl?.isInitialized) {
+      this._settingsCtrl?.refresh(this._data);
+    }
+    if (this._step === GuildManagementWindowCtrl.VIEW_CONFIRM) {
+      if (!this._data.exists) {
+        this._manager.trackGoogle("groupPurchase", "step4_confirm");
+      }
+      this.updateConfirmPreview();
+    }
+    if (this._step === GuildManagementWindowCtrl.VIEW_IDENTITY) {
+      if (this._data.exists) {
+        this._manager.windowManager.registerLocalizationParameter(
+          "group.membercount",
+          "totalMembers",
+          `${this._data.membershipCount}`,
+        );
+        this._window.findChildByName("step_1_members_txt").caption =
+          this._manager.localization.getLocalization("group.membercount");
+      } else {
+        this._manager.trackGoogle("groupPurchase", "step1_identity");
+      }
+      this._window.findChildByName("base_label").visible = !this._data.exists;
+      this._window.findChildByName("base_dropmenu").visible = !this._data.exists;
+      this._window.findChildByName("base_warning").visible = !this._data.exists;
+      this._window.findChildByName("create_room_link_region").visible = !this._data.exists;
+      this._window.findChildByName("step_1_members_region").visible = this.data?.exists ?? false;
+    }
+    this.refreshCreateHeader();
+  }
+  close() {
+    if (this._window != null) {
+      this._window.visible = false;
+    }
+  }
+  prepare() {
+    if (this._window == null) {
+      this._window = this._manager?.getXmlWindow("group_management_window");
+      if (this._window != null) {
+        this._window.findChildByTag("close").procedure = this.onCloseWindow;
+        this._window.center();
+        this._window.findChildByName("create_room_link_region").procedure = this.onCreateRoomLink;
+        this._window.findChildByName("cancel_link_region").procedure = this.onCancelLink;
+        this._window.findChildByName("next_step_button").procedure = this.onNextStep;
+        this._window.findChildByName("previous_step_link_region").procedure = this.onPreviousStep;
+        this._window.findChildByName("buy_button").procedure = this.onBuy;
+        this._window.findChildByName("vip_required_region").procedure = this.onGetVip;
+        this._window.addEventListener(WindowEvent.WINDOW_EVENT_DEACTIVATED, this.onWindowUnActivated);
+        this._window.findChildByName("edit_tab_1").procedure = this.onTab;
+        this._window.findChildByName("edit_tab_2").procedure = this.onTab;
+        this._window.findChildByName("edit_tab_3").procedure = this.onTab;
+        this._window.findChildByName("edit_tab_5").procedure = this.onTab;
+        this._window.findChildByName("reset_badge").procedure = this.onBadgeReset;
+        this._window.findChildByName("reset_colors").procedure = this.onColorReset;
+        this._window.findChildByName("step_1_members_region").procedure = this.onMembersClick;
+        this._settingsCtrl?.prepare(this._window);
+      }
+    }
+  }
+  setupInputs() {
+    if (!(this._window == null || this._data == null)) {
+      this._window.findChildByName("name_txt").text = this._data.groupName;
+      this._window.findChildByName("desc_txt").text = this._data.groupDesc;
+      this.prepareRoomSelection();
+      this._badgeEditorCtrl?.resetLayerOptions(this._data.badgeSettings);
+      this._primaryColorGridCtrl?.setSelectedColorById(this._data.primaryColorId);
+      this._secondaryColorGridCtrl?.setSelectedColorById(this._data.secondaryColorId);
+      this._settingsCtrl?.refresh(this._data);
+    }
+  }
+  updateConfirmPreview() {
+    if (this._manager?.guildEditorData == null || this._window == null) return;
+    if (this._badgeEditorCtrl?.isIntialized) {
+      let t = this._badgeEditorCtrl.getBadgeBitmap();
+      let r = this._window.findChildByName("badge_preview_image");
+      if (r != null) {
+        r.bitmap = t;
+      }
+    }
+    if (this._primaryColorGridCtrl?.isInitialized) {
+      let t = this._primaryColorGridCtrl.getSelectedColorData();
+      let r = this._window.findChildByName("badge_preview_primary_color_top");
+      if (t != null && r != null) {
+        r.color = t.color;
+      }
+    }
+    if (this._secondaryColorGridCtrl?.isInitialized) {
+      let t = this._secondaryColorGridCtrl.getSelectedColorData();
+      let r = this._window.findChildByName("badge_preview_secondary_color_top");
+      if (t != null && r != null) {
+        r.color = t.color;
+      }
+    }
+    let e = this._manager.sessionDataManager?.hasVip ?? false;
+    if (e) {
+      this._window.findChildByName("buy_button")?.enable();
+      this._window.findChildByName("buy_border").color = 16761600;
+    } else {
+      this._window.findChildByName("buy_border").color = 11184810;
+      this._window.findChildByName("buy_button")?.disable();
+    }
+    this._window.findChildByName("vip_required_border").visible = !e;
+    this._window.findChildByName("confirmation_caption").caption = this._window.findChildByName("name_txt")?.text ?? "";
+  }
+  refreshCreateHeader() {
+    if (
+      !(this._window == null || this._data == null) &&
+      ((this._window.findChildByName("steps_header_cont").visible = !this._data.exists), !this._data.exists)
+    ) {
+      this._window.findChildByName("next_step_button").visible = this.hasNextStep();
+      this._window.findChildByName("previous_step_link_region").visible = this.hasPreviousStep();
+      this._window.findChildByName("cancel_link_region").visible = !this.hasPreviousStep();
+      this._window.findChildByName("buy_border").visible = !this.hasNextStep();
+      for (let e = 1; e <= GuildManagementWindowCtrl.VIEW_CONFIRM; e++) {
+        this.getStepHeader(e, false).visible = e !== this._step;
+        this.getStepHeader(e, true).visible = e === this._step;
+        this._window.findChildByName(`step_title_${e}`).y =
+          e === this._step
+            ? GuildManagementWindowCtrl.STEP_TITLE_Y_OFFSET_ACTIVE
+            : GuildManagementWindowCtrl.STEP_TITLE_Y_OFFSET_INACTIVE;
+      }
+      this._window.findChildByName("gcreate_icon_credit").y =
+        this._step === GuildManagementWindowCtrl.VIEW_CONFIRM
+          ? GuildManagementWindowCtrl.STEP_TITLE_CREDIT_Y_OFFSET_ACTIVE
+          : GuildManagementWindowCtrl.STEP_TITLE_CREDIT_Y_OFFSET_INACTIVE;
+    }
+  }
+  prepareRoomSelection() {
+    if (this._data == null || this._manager == null) return;
+    let e = this.getBaseDropMenu();
+    if (e == null) return;
+    let t = [this._manager.localization.getLocalization("group.edit.base.select.room", "group.edit.base.select.room")];
+    let r = 0;
+    for (let a = 0; a < this._data.ownedRooms.length; a++) {
+      let s = this._data.ownedRooms[a];
+      t.push(s.roomName);
+      if (s.roomId === this._data.baseRoomId) {
+        r = a + 1;
+      }
+    }
+    e.populate(t);
+    if (t.length > 0) {
+      e.selection = r;
+    }
+  }
+  resolveBaseRoom() {
+    let e = this.getBaseDropMenu();
+    if (e == null || this._data == null) return null;
+    let t = e.selection - 1;
+    return t >= 0 && t < this._data.ownedRooms.length ? (this._data.ownedRooms[t] ?? null) : null;
+  }
+  showAlert(e, t) {
+    if (!this._alertShown) {
+      this._alertShown = true;
+      this._manager?.windowManager.alert(e, t, 0, this.onAlertClose);
+    }
+  }
+  validateView() {
+    if (this._window == null || this._data == null) return false;
+    switch (this._step) {
+      case GuildManagementWindowCtrl.VIEW_IDENTITY: {
+        let e = this._window.findChildByName("name_txt")?.text ?? "";
+        if (!this._data.exists) {
+          let r = this.resolveBaseRoom();
+          if (e.length === 0 || r == null || r.roomId === 0) {
+            this.showAlert("${group.edit.error.title}", "${group.edit.error.no.name.or.room.selected}");
+            return false;
+          }
+          if (r.hasControllers && this._warnedControllersRoomId !== r.roomId) {
+            this._warnedControllersRoomId = r.roomId;
+            this.showAlert("${group.edit.error.warning}", "${group.edit.error.controllers}");
+            return false;
+          }
+        }
+        return e.length > GuildManagementWindowCtrl.MAX_NAME_LENGTH
+          ? (this.showAlert("${group.edit.error.title}", "${group.edit.error.name.length}"), false)
+          : (this._window.findChildByName("desc_txt")?.text ?? "").length >=
+              GuildManagementWindowCtrl.MAX_DESCRIPTION_LENGTH
+            ? (this.showAlert("${group.edit.error.title}", "${group.edit.error.desc.length}"), false)
+            : true;
+      }
+      case GuildManagementWindowCtrl.VIEW_BADGE:
+        this._badgeEditorCtrl?.onViewChange();
+        return true;
+      case GuildManagementWindowCtrl.VIEW_COLORS:
+        return this._primaryColorGridCtrl?.getSelectedColorData() == null ||
+          this._secondaryColorGridCtrl?.getSelectedColorData() == null
+          ? (this.showAlert("${group.edit.error.title}", "${group.edit.error.no.color.selected}"), false)
+          : true;
+      default:
+        return true;
+    }
+  }
+  saveView() {
+    if (!(this._window == null || this._data == null || this._manager == null))
+      switch (this._step) {
+        case GuildManagementWindowCtrl.VIEW_IDENTITY: {
+          let e = this._window.findChildByName("name_txt")?.text ?? "";
+          let t = this._window.findChildByName("desc_txt")?.text ?? "";
+          if (this._data.isOwner) {
+            this._manager.send(new UpdateGuildIdentityMessageComposer(this._data.groupId, e, t));
+          }
+          this._manager.events.dispatchEvent?.(
+            new GuildSettingsChangedInManageEvent(
+              GuildSettingsChangedInManageEvent.GUILD_VISUAL_SETTINGS_CHANGED,
+              this._data.groupId,
+            ),
+          );
+          return;
+        }
+        case GuildManagementWindowCtrl.VIEW_BADGE: {
+          let e = this._badgeEditorCtrl?.isIntialized ? this._badgeEditorCtrl.getBadgeSettings() : [];
+          if (this._data.isOwner) {
+            this._manager.send(new UpdateGuildBadgeMessageComposer(this._data.groupId, e));
+          }
+          this._manager.events.dispatchEvent?.(
+            new GuildSettingsChangedInManageEvent(
+              GuildSettingsChangedInManageEvent.GUILD_VISUAL_SETTINGS_CHANGED,
+              this._data.groupId,
+            ),
+          );
+          return;
+        }
+        case GuildManagementWindowCtrl.VIEW_COLORS: {
+          let e = this._primaryColorGridCtrl?.isInitialized
+            ? this._primaryColorGridCtrl.getSelectedColorId()
+            : this._data.primaryColorId;
+          let t = this._secondaryColorGridCtrl?.isInitialized
+            ? this._secondaryColorGridCtrl.getSelectedColorId()
+            : this._data.secondaryColorId;
+          if (this._data.isOwner) {
+            this._manager.send(new UpdateGuildColorsMessageComposer(this._data.groupId, e, t));
+          }
+          this._manager.events.dispatchEvent?.(
+            new GuildSettingsChangedInManageEvent(
+              GuildSettingsChangedInManageEvent.GUILD_VISUAL_SETTINGS_CHANGED,
+              this._data.groupId,
+            ),
+          );
+          return;
+        }
+        case GuildManagementWindowCtrl.VIEW_SETTINGS:
+          if (this._data.isOwner) {
+            this._manager.send(
+              new UpdateGuildSettingsMessageComposer(
+                this._data.groupId,
+                this._settingsCtrl?.guildType ?? GuildSettingsCtrl.TYPE_REGULAR,
+                this._settingsCtrl?.rightsLevel ?? GuildSettingsCtrl.RIGHTS_ADMINS,
+              ),
+            );
+          }
+          this._settingsCtrl?.resetModified();
+          return;
+        default:
+          return;
+      }
+  }
+  sendCreateGuildMessage() {
+    if (this._window == null || this._data == null || this._manager == null) return;
+    let e = this.resolveBaseRoom();
+    if (e == null) return;
+    let t = this._window.findChildByName("name_txt")?.text ?? "";
+    let r = this._window.findChildByName("desc_txt")?.text ?? "";
+    let a = this._badgeEditorCtrl?.isIntialized ? this._badgeEditorCtrl.getBadgeSettings() : [];
+    let s = this._primaryColorGridCtrl?.isInitialized
+      ? this._primaryColorGridCtrl.getSelectedColorId()
+      : this._data.primaryColorId;
+    let o = this._secondaryColorGridCtrl?.isInitialized
+      ? this._secondaryColorGridCtrl.getSelectedColorId()
+      : this._data.secondaryColorId;
+    this._warnedControllersRoomId = 0;
+    this._manager.send(new CreateGuildMessageComposer(t, r, e.roomId, s, o, a));
+  }
+  hasPreviousStep() {
+    return this._step !== this.limitStep(this._step - 1);
+  }
+  hasNextStep() {
+    return this._step !== this.limitStep(this._step + 1);
+  }
+  limitStep(e) {
+    return Math.max(1, Math.min(e, GuildManagementWindowCtrl.VIEW_CONFIRM));
+  }
+  getBaseDropMenu() {
+    return this._window?.findChildByName("base_dropmenu");
+  }
+  getStepHeader(e, t) {
+    return this._window?.findChildByName(`gcreate_${e}_${t ? "1" : "0"}`) ?? null;
+  }
+  getStepContainer(e) {
+    return this._window?.findChildByName(`step_cont_${e}`);
+  }
+  getStepCaption() {
+    let e = `${this._data?.exists ? "group.edit.tabcaption." : "group.create.stepcaption."}${this._step}`;
+    return this._manager?.localization.getLocalization(e, e) ?? e;
+  }
+  getStepDesc() {
+    let e = `${this._data?.exists ? "group.edit.tabdesc." : "group.create.stepdesc."}${this._step}`;
+    return this._manager?.localization.getLocalization(e, e) ?? e;
+  }
+  getHeaderTextOffset() {
+    return this._data?.exists ? GuildManagementWindowCtrl.EDIT_HEADER_TEXTS_OFFSET : 0;
+  }
+  refreshBadgeImage() {
+    if (this._window == null || this._data == null) return;
+    let e = this._window.findChildByName("step_1_badge");
+    let t = this._window.findChildByName("group_logo")?.widget;
+    if (!(t == null || e == null)) {
+      if (!this._data.exists) {
+        e.visible = false;
+        e.invalidate();
+        return;
+      }
+      t.badgeId = this._data.badgeCode;
+      t.groupId = this._data.groupId;
+      e.visible = true;
+      e.invalidate();
+    }
+  }
+  onTab = __name((e, t) => {
+    if (!(e.type !== WindowEvent.WINDOW_EVENT_SELECT || t.id === this._step)) {
+      if (!this.validateView()) {
+        e.preventDefault();
+        return;
+      }
+      this.saveView();
+      this._step = t.id;
+      this.refresh();
+    }
+  }, "onTab");
+  onColorReset = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+      if (this._primaryColorGridCtrl?.isInitialized) {
+        this._primaryColorGridCtrl.setSelectedColorById(this._data.primaryColorId);
+      }
+      if (this._secondaryColorGridCtrl?.isInitialized) {
+        this._secondaryColorGridCtrl.setSelectedColorById(this._data.secondaryColorId);
+      }
+    }
+  }, "onColorReset");
+  onBadgeReset = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK && this._badgeEditorCtrl?.isIntialized && this._data != null) {
+      this._badgeEditorCtrl.resetLayerOptions(this._data.badgeSettings);
+    }
+  }, "onBadgeReset");
+  onMembersClick = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK && this._data?.exists && this._manager?.guildMembersWindowCtrl != null) {
+      this._manager.trackGoogle("groupManagement", "groupMembers");
+      this._manager.guildMembersWindowCtrl.onMembersClick(this._data.groupId, GetGuildMembersMessageComposer.LEVEL_ALL);
+    }
+  }, "onMembersClick");
+  onCancelLink = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      this.close();
+    }
+  }, "onCancelLink");
+  onCreateRoomLink = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      this._manager?.navigator?.startRoomCreation();
+    }
+  }, "onCreateRoomLink");
+  onNextStep = __name((e, t) => {
+    if (!(e.type !== WindowMouseEvent.CLICK || !this.validateView())) {
+      this._step = this.limitStep(this._step + 1);
+      this.refresh();
+    }
+  }, "onNextStep");
+  onPreviousStep = __name((e, t) => {
+    if (!(e.type !== WindowMouseEvent.CLICK || !this.validateView())) {
+      this._step = this.limitStep(this._step - 1);
+      this.refresh();
+    }
+  }, "onPreviousStep");
+  onBuy = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      if (this._data != null && !this._data.exists) {
+        this._manager?.trackGoogle("groupPurchase", "buyGroup");
+      }
+      this.sendCreateGuildMessage();
+    }
+  }, "onBuy");
+  onGetVip = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      if (this._data != null && !this._data.exists) {
+        this._manager?.trackGoogle("groupPurchase", "buyVip");
+      }
+      this._manager?.openVipPurchase("GuildManagementWindowCtrl");
+    }
+  }, "onGetVip");
+  onAlertClose = __name((e, t) => {
+    e.dispose();
+    this._alertShown = false;
+  }, "onAlertClose");
+  onCloseWindow = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      if (this._data?.exists) {
+        if (!this.validateView()) return;
+        this.saveView();
+      }
+      this.close();
+    }
+  }, "onCloseWindow");
+  onPrimaryColorSelected = __name((e) => {
+    if (this._window == null || this._manager?.guildEditorData == null) return;
+    let t = this._window.findChildByName("guild_color_primary_color_top");
+    if (
+      t != null &&
+      e.selectedColorIndex >= 0 &&
+      e.selectedColorIndex < this._manager.guildEditorData.guildPrimaryColors.length
+    ) {
+      let r = this._manager.guildEditorData.guildPrimaryColors[e.selectedColorIndex];
+      t.color = r.color;
+    }
+  }, "onPrimaryColorSelected");
+  onSecondaryColorSelected = __name((e) => {
+    if (this._window == null || this._manager?.guildEditorData == null) return;
+    let t = this._window.findChildByName("guild_color_secondary_color_top");
+    if (
+      t != null &&
+      e.selectedColorIndex >= 0 &&
+      e.selectedColorIndex < this._manager.guildEditorData.guildSecondaryColors.length
+    ) {
+      let r = this._manager.guildEditorData.guildSecondaryColors[e.selectedColorIndex];
+      t.color = r.color;
+    }
+  }, "onSecondaryColorSelected");
+  onWindowUnActivated = __name((e) => {
+    if (this._data != null && this._data.exists && this._window?.visible) {
+      this.saveView();
+    }
+  }, "onWindowUnActivated");
+};

@@ -1,0 +1,166 @@
+var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationView {
+  constructor(e) {
+    this._widget = e;
+    this._windowManager = e?.windowManager ?? null;
+    this._assets = e?.assets ?? null;
+  }
+  static {
+    __name(this, "PurchasableClothingConfirmationView");
+  }
+  static PRODUCT_PAGE_UKNOWN = -1;
+  static PRODUCT_PAGE_CLOTHING = 0;
+  static ELEM_CLOSE_BUTTON = "header_button_close";
+  static ELEM_SAVE_BUTTON = "save_button";
+  static ELEM_CANCEL = "cancel_text";
+  static ELEM_OK_BUTTON = "ok_button";
+  static ELEM_AVATAR_PREVIEW = "avatar_preview";
+  _window = null;
+  _previewerDisposed = false;
+  _requestObjectId = -1;
+  _furnitureData = null;
+  _newFigureString = "";
+  _windowManager;
+  _assets;
+  get disposed() {
+    return this._previewerDisposed;
+  }
+  dispose() {
+    this._previewerDisposed = true;
+  }
+  open(e) {
+    let t = this._widget?.handler.roomSession?.roomId ?? 0;
+    let r = this._widget?.handler.roomEngine?.getRoomObject(t, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+    if (r == null) return;
+    this._furnitureData = this._widget?.handler.getFurniData(r) ?? null;
+    this._requestObjectId = r.getId();
+    let a = PurchasableClothingConfirmationView.PRODUCT_PAGE_UKNOWN;
+    let s = [];
+    switch (this._furnitureData?.category) {
+      case FurniCategory.FIGURE_PURCHASABLE_SET: {
+        a = PurchasableClothingConfirmationView.PRODUCT_PAGE_CLOTHING;
+        let o = this._furnitureData.customParams.split(",");
+        for (let d of o) {
+          let c = Number.parseInt(d, 10);
+          if (
+            this._widget?.handler.container?.avatarRenderManager_?.isValidFigureSetForGender(
+              c,
+              this._widget.handler.container.sessionDataManager?.gender ?? "",
+            )
+          ) {
+            s.push(c);
+          }
+        }
+        break;
+      }
+      default:
+        break;
+    }
+    this._newFigureString =
+      this._widget?.handler.container?.avatarRenderManager_?.getFigureStringWithFigureIds(
+        this._widget.handler.container.sessionDataManager?.figure ?? "",
+        this._widget.handler.container.sessionDataManager?.gender ?? "",
+        s,
+      ) ?? "";
+    if (this._widget?.handler.container?.inventory?.hasBoundFigureSetFurniture(this._furnitureData?.className ?? "")) {
+      this._widget.handler.container.connection?.send(
+        new UpdateFigureDataMessageComposer(
+          this._newFigureString,
+          this._widget.handler.container.sessionDataManager?.gender ?? "",
+        ),
+      );
+      return;
+    }
+    this.setWindowContent(a);
+    if (this._window != null) {
+      this._window.visible = true;
+    }
+  }
+  close() {
+    if (this._window != null) {
+      this._window.visible = false;
+    }
+  }
+  setWindowContent(e) {
+    if (this._widget == null || this._windowManager == null || this._assets == null || this._furnitureData == null)
+      return;
+    this._widget.localizations?.registerParameter(
+      "useproduct.widget.title.bind_clothing",
+      "name",
+      this._furnitureData.localizedName,
+    );
+    if (this._window == null) {
+      let r = this._assets.getAssetByName("use_product_widget_frame_plant_seed_xml")?.content;
+      if (r == null) return;
+      this._window = this._windowManager.buildFromXML(r);
+      this.addClickListener(PurchasableClothingConfirmationView.ELEM_CLOSE_BUTTON);
+      this._window?.center();
+    }
+    if (this._window != null) {
+      this._window.caption = "${useproduct.widget.title.bind_clothing}";
+    }
+    this._widget.localizations?.registerParameter(
+      "useproduct.widget.text.bind_clothing",
+      "productName",
+      this._furnitureData.localizedName,
+    );
+    let t = this._window;
+    if (t?.content != null) {
+      if (t.content.numChildren > 0) {
+        t.content.removeChildAt(0);
+      }
+      let r = this.createWindow(e);
+      if (r != null) {
+        t.content.addChild(r);
+      }
+    }
+    switch (e) {
+      case PurchasableClothingConfirmationView.PRODUCT_PAGE_CLOTHING:
+        this.addClickListener(PurchasableClothingConfirmationView.ELEM_SAVE_BUTTON);
+        this.addClickListener(PurchasableClothingConfirmationView.ELEM_CANCEL);
+        break;
+      default:
+        throw new Error(`Invalid type for use product confirmation content apply: ${e}`);
+    }
+    this.refreshAvatar();
+    this._window?.invalidate();
+  }
+  createWindow(e) {
+    let t = null;
+    switch (e) {
+      case PurchasableClothingConfirmationView.PRODUCT_PAGE_CLOTHING:
+        t = "use_product_controller_purchasable_clothing_xml";
+        break;
+      default:
+        throw new Error(`Invalid type for view content creation: ${e}`);
+    }
+    let r = this._assets?.getAssetByName(t)?.content;
+    return r == null ? null : this._windowManager?.buildFromXML(r);
+  }
+  refreshAvatar() {
+    let t = this._window?.findChildByName(PurchasableClothingConfirmationView.ELEM_AVATAR_PREVIEW)?.widget;
+    if (t != null) {
+      t.figure = this._newFigureString;
+    }
+  }
+  addClickListener(e) {
+    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  }
+  onMouseClick = __name((e) => {
+    switch (e.target?.name) {
+      case PurchasableClothingConfirmationView.ELEM_CLOSE_BUTTON:
+      case PurchasableClothingConfirmationView.ELEM_CANCEL:
+      case PurchasableClothingConfirmationView.ELEM_OK_BUTTON:
+        this.close();
+        break;
+      case PurchasableClothingConfirmationView.ELEM_SAVE_BUTTON:
+        this._widget?.handler.redeemPurchasableClothing(
+          this._requestObjectId,
+          this._furnitureData?.className ?? "",
+          this._newFigureString,
+          this._widget?.handler.container?.sessionDataManager?.gender ?? "",
+        );
+        this.close();
+        break;
+    }
+  }, "onMouseClick");
+};

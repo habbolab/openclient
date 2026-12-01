@@ -1,0 +1,63 @@
+var OfferView = class {
+  constructor(e, t) {
+    this._controller = e;
+    this._offer = t;
+  }
+  static {
+    __name(this, "OfferView");
+  }
+  _window = null;
+  _periodicUpdateTimer = null;
+  _disposed = false;
+  _timeLeftText = "";
+  get disposed() {
+    return this._disposed;
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._disposed = true;
+      if (this._periodicUpdateTimer != null) {
+        this._periodicUpdateTimer.stop();
+        this._periodicUpdateTimer.removeEventListener(TimerEvent.TIMER, this.onUpdateTimer);
+        this._periodicUpdateTimer = null;
+      }
+      this._window?.dispose();
+      this._window = null;
+    }
+  }
+  startUpdateTimer() {
+    this._periodicUpdateTimer = new Timer(1e3);
+    this._periodicUpdateTimer.addEventListener(TimerEvent.TIMER, this.onUpdateTimer);
+    this._periodicUpdateTimer.start();
+    this.updateRemainingTime();
+  }
+  updateRemainingTime() {
+    if (this._offer != null) {
+      this.setTimeLeft(
+        OfferTimeFormatter.getStringFromSeconds(
+          this._controller?.catalog.localization ?? null,
+          this._offer.getSecondsRemaining(),
+        ),
+      );
+      if (this._offer.getSecondsRemaining() === 0) {
+        this._controller?.destroyView();
+      }
+    }
+  }
+  setTimeLeft(e) {
+    let t = this._window?.findChildByName("txt_time_left");
+    if (t != null) {
+      t.text = this._timeLeftText !== "" ? this._timeLeftText.replace("%timeleft%", e) : e;
+    }
+  }
+  getLocalization(e, t = null) {
+    let r = this._controller?.catalog.localization?.getLocalization(e, t ?? e) ?? t ?? e;
+    if (this._offer != null) {
+      r = r.replace("%itemsleft%", String(this._offer.purchaseLimit));
+    }
+    return r;
+  }
+  onUpdateTimer = __name((e) => {
+    this.updateRemainingTime();
+  }, "onUpdateTimer");
+};

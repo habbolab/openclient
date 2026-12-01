@@ -1,0 +1,71 @@
+var WebCaptchaView = class WebCaptchaView extends FlashSprite {
+  constructor(t) {
+    super();
+    this._controller = t;
+    this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
+  }
+  static {
+    __name(this, "WebCaptchaView");
+  }
+  static CAPTCHA_ENDPOINT = "/api/public/captcha";
+  static TOKEN_KEY = "token=";
+  _overlayElement = null;
+  _captchaFrame = null;
+  _pollId = 0;
+  _disposed = false;
+  dispose() {
+    if (!this._disposed) {
+      this._disposed = true;
+      this.removeEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
+      if (this._pollId !== 0) {
+        clearInterval(this._pollId);
+        this._pollId = 0;
+      }
+      this._captchaFrame?.remove();
+      this._overlayElement?.remove();
+      this._captchaFrame = null;
+      this._overlayElement = null;
+      this._controller = null;
+    }
+  }
+  onAddedToStage = __name((t) => {
+    if (this._controller == null) return;
+    let r = `${this._controller.getProperty(HabboProperty.WEB_API)}${WebCaptchaView.CAPTCHA_ENDPOINT}`;
+    if (typeof document > "u") {
+      this._controller.handleCaptchaError();
+      return;
+    }
+    this._overlayElement = document.createElement("div");
+    this._overlayElement.style.position = "fixed";
+    this._overlayElement.style.left = "0";
+    this._overlayElement.style.top = "100px";
+    this._overlayElement.style.width = "100vw";
+    this._overlayElement.style.height = "calc(100vh - 100px)";
+    this._overlayElement.style.background = "rgba(0, 0, 0, 0.75)";
+    this._overlayElement.style.zIndex = "2147483647";
+    this._captchaFrame = document.createElement("iframe");
+    this._captchaFrame.src = r;
+    this._captchaFrame.style.border = "0";
+    this._captchaFrame.style.width = "100%";
+    this._captchaFrame.style.height = "100%";
+    this._overlayElement.appendChild(this._captchaFrame);
+    document.body.appendChild(this._overlayElement);
+    this._pollId = window.setInterval(() => {
+      let a = this.resolveToken();
+      if (a != null && this._controller != null) {
+        this._controller.handleCaptchaResult(a);
+      }
+    }, 250);
+  }, "onAddedToStage");
+  resolveToken() {
+    let t = this._captchaFrame;
+    if (t == null) return null;
+    try {
+      let r = t.contentWindow?.location?.href ?? "";
+      let a = r.indexOf(WebCaptchaView.TOKEN_KEY);
+      return a < 0 ? null : r.substring(a + WebCaptchaView.TOKEN_KEY.length);
+    } catch {
+      return null;
+    }
+  }
+};

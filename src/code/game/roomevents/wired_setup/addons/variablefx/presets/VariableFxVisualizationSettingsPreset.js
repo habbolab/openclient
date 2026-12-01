@@ -1,0 +1,429 @@
+var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSettingsPreset extends WiredUIPreset {
+  static {
+    __name(this, "VariableFxVisualizationSettingsPreset");
+  }
+  static NOT_APPLICABLE_OPTION_ID = -1;
+  static METALLIC_COLOR_PREFIX_KEY = "wiredfurni.params.variablefx.color.prefix.metallic";
+  static DYNAMIC_COLOR_PREFIX_KEY = "wiredfurni.params.variablefx.color.prefix.dynamic";
+  static ICON_LOCALIZATION_PREFIX = "wiredfurni.params.variablefx.icon.";
+  static CAMPAIGN_ICONS_ENABLED_KEY = [
+    "",
+    "battery",
+    "burning",
+    "cash",
+    "cooldown",
+    "droplet",
+    "energy",
+    "eye",
+    "fish",
+    "food",
+    "freezing",
+    "gems",
+    "gold",
+    "health",
+    "honor",
+    "magic",
+    "mana",
+    "poison",
+    "repairing",
+    "reputation",
+    "shield",
+    "stamina",
+    "star_power",
+    "stealth",
+    "timeleft",
+    "upgrading",
+    "wooden_logs",
+    "ranch.aubergine",
+    "ranch.carrot",
+    "ranch.corn",
+    "ranch.egg",
+    "ranch.grape",
+    "ranch.potato",
+    "ranch.pumpkin",
+    "ranch.sapling",
+    "ranch.tomato",
+    "ranch.wheat",
+    "xmas26.bauble_red",
+    "xmas26.bauble_blue",
+    "xmas26.bauble_green",
+    "xmas26.bauble_gold",
+    "xmas26.bell",
+    "xmas26.candycane",
+    "xmas26.coal",
+    "xmas26.cookie",
+    "xmas26.gingerbreadman",
+    "xmas26.ice_cube",
+    "xmas26.key",
+    "xmas26.list",
+    "xmas26.present_green",
+    "xmas26.present_red",
+    "xmas26.present_blue",
+    "xmas26.present_purple",
+    "xmas26.present_pink",
+    "xmas26.present_orange",
+    "xmas26.present_gold",
+    "xmas26.santahat",
+    "xmas26.snowball",
+    "xmas26.stocking",
+    "xmas26.ticket_red",
+    "xmas26.ticket_blue",
+    "xmas26.ticket_orange",
+    "xmas26.ticket_green",
+    "xmas26.tree",
+  ];
+  _messageListener;
+  _state = null;
+  _refreshing = false;
+  _section;
+  _content;
+  _styleDropdown;
+  _previewPreset;
+  _previewBlock;
+  _sectionContent;
+  _settingsBox;
+  _borderContainer;
+  _settingsContainer;
+  _visualizationLabel;
+  _widthDropdown;
+  _rendererDropdown;
+  _subRendererDropdown;
+  _segmentsDropdown;
+  _iconSelector;
+  _iconLabel;
+  _iconDropdown;
+  _iconAlignmentDropdown;
+  _namedSelectors;
+  setupPreset(e) {
+    this._messageListener = e;
+    this._styleDropdown = this._presetManager.createHierarchicalDropdownPreset(this.onDropdownChange);
+    this._previewPreset = this._presetManager.createVariableFxPreview();
+    this._previewBlock = this._presetManager.createVariableFxPreviewPreset(
+      this._previewPreset,
+      this.onRandomizePreview,
+    );
+    this._visualizationLabel = this._presetManager.createNamedDropdown(
+      new DropdownParam("", null, this.onDropdownChange),
+      "${wiredfurni.params.variablefx.visualization.color}",
+    );
+    this._widthDropdown = this._presetManager.createNamedDropdown(
+      new DropdownParam("", null, this.onDropdownChange),
+      "${wiredfurni.params.variablefx.visualization.width}",
+    );
+    this._rendererDropdown = this._presetManager.createNamedDropdown(
+      new DropdownParam("", null, this.onDropdownChange),
+      "${wiredfurni.params.variablefx.visualization.renderer}",
+    );
+    this._subRendererDropdown = this._presetManager.createNamedDropdown(
+      new DropdownParam("", null, this.onDropdownChange),
+      "${wiredfurni.params.variablefx.visualization.sub_renderer}",
+    );
+    this._segmentsDropdown = this._presetManager.createNamedDropdown(
+      new DropdownParam("", this.segmentsOptions(), this.onDropdownChange),
+      "${wiredfurni.params.variablefx.visualization.segments}",
+    );
+    this._iconSelector = this._presetManager.createHierarchicalDropdownPreset(this.onDropdownChange);
+    this._iconLabel = this._presetManager.createText(
+      "${wiredfurni.params.variablefx.visualization.icon}",
+      new TextParam(TextParam.MODE_STRETCH),
+    );
+    this._iconDropdown = this._presetManager.createSimpleListView(false, [this._iconLabel, this._iconSelector], true);
+    this._iconAlignmentDropdown = this._presetManager.createNamedDropdown(
+      new DropdownParam("", this.iconAlignmentOptions(), this.onDropdownChange),
+      "${wiredfurni.params.variablefx.visualization.icon_alignment}",
+    );
+    this._namedSelectors = [
+      this._visualizationLabel,
+      this._widthDropdown,
+      this._rendererDropdown,
+      this._subRendererDropdown,
+      this._segmentsDropdown,
+      this._iconDropdown,
+      this._iconAlignmentDropdown,
+    ];
+    this._settingsContainer = this._presetManager.createSimpleListView(true, this._namedSelectors);
+    this._settingsContainer.spacing = this._presetWiredStyle.genericVerticalSpacing;
+    let t = new TextParam(TextParam.MODE_MULTILINE, true);
+    t.textColor = this._presetWiredStyle.softTextColor;
+    this._borderContainer = this._presetManager.createText("${wiredfurni.params.variablefx.visualization}", t);
+    let r = this._presetManager.createSimpleListView(true, [this._borderContainer, this._settingsContainer]);
+    r.spacing = this._presetWiredStyle.genericVerticalSpacing;
+    this._settingsBox = this._presetManager.createPaddedContainerPreset(
+      r,
+      6,
+      5,
+      6,
+      5,
+      this._presetWiredStyle.createBorder(),
+    );
+    this._content = this._presetManager.createSimpleListView(true, [this._previewBlock, this._settingsBox]);
+    this._content.spacing = this._presetWiredStyle.genericVerticalSpacing;
+    this._sectionContent = this._presetManager.createSurroundingBorderContainerPreset(this._content, 5, 5, 5, 5);
+    let a = new SectionParam();
+    a.headerOptionLeft = this._styleDropdown;
+    a.titleYOffset = this._presetWiredStyle.namedDropdownOffset;
+    this._section = this._presetManager.createSection(
+      "${wiredfurni.params.variablefx.visualization.style}",
+      this._sectionContent,
+      a,
+    );
+  }
+  init(e) {
+    this._state = e;
+    this._styleDropdown.setOptions(this.styleOptions(VariableFxEditorMetadata.getCategory(e.categoryId)));
+    if (VariableFxEditorMetadata.categoryUsesIconSelector(e.categoryId)) {
+      this._iconSelector.setOptions(this.iconOptions());
+      this._iconSelector.select(
+        VariableFxVisualizationSettingsPreset.CAMPAIGN_ICONS_ENABLED_KEY.includes(e.icon) ? e.icon : "",
+      );
+    }
+    this._previewPreset.init(e);
+    this.refreshForStyle();
+    this.refreshPreview();
+  }
+  applyToState(e) {
+    e.styleId = Number(this._styleDropdown.value) | 0;
+    if (this._visualizationLabel.visible && !this._visualizationLabel.disabled) {
+      e.colorId = this._visualizationLabel.selectedId;
+    }
+    if (this._widthDropdown.visible && !this._widthDropdown.disabled) {
+      e.widthId = this._widthDropdown.selectedId;
+    }
+    if (this._rendererDropdown.visible && !this._rendererDropdown.disabled) {
+      e.rendererId = this._rendererDropdown.selectedId;
+    }
+    if (this._subRendererDropdown.visible && !this._subRendererDropdown.disabled) {
+      e.subRendererId = this._subRendererDropdown.selectedId;
+    }
+    if (this._segmentsDropdown.visible) {
+      e.segments = this._segmentsDropdown.disabled ? 0 : this._segmentsDropdown.selectedId;
+    }
+    e.icon = this._iconDropdown.visible && !this._iconDropdown.disabled ? this._iconSelector.value : "";
+    if (this._iconAlignmentDropdown.visible && !this._iconAlignmentDropdown.disabled) {
+      e.iconAlignment = this._iconAlignmentDropdown.selectedId;
+    }
+  }
+  refreshForStyle() {
+    let e = this._state;
+    let t = e.currentStyle();
+    this._refreshing = true;
+    this._styleDropdown.select(String(e.styleId));
+    this._visualizationLabel.reinit(this.colorOptionVectorWithDefault(t.colorOptions, t.defaultColor), e.colorId);
+    this._widthDropdown.reinit(this.optionVectorWithDefault(t.widthOptions, t.defaultWidth), e.widthId);
+    this._rendererDropdown.reinit(this.optionVectorWithDefault(t.rendererOptions, t.defaultRenderer), e.rendererId);
+    let r = VariableFxEditorMetadata.getSubRendererOptions(t);
+    this._subRendererDropdown.reinit(
+      r.length > 0 ? this.optionVector(r) : this.notApplicableOptions(),
+      r.length > 0 ? e.subRendererId : -1,
+    );
+    this._iconAlignmentDropdown.reinit(
+      t.supportsIcon ? this.iconAlignmentOptions() : this.notApplicableOptions(),
+      t.supportsIcon ? e.iconAlignment : -1,
+    );
+    let a =
+      e.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID &&
+      e.rendererId === VariableFxRendererType.LEVEL_WITH_PROGRESS_ID
+        ? e.subRendererId
+        : e.rendererId;
+    let s = VariableFxEditorMetadata.rendererSupportsSegments(a);
+    let o = s && e.segments > 0;
+    this._segmentsDropdown.reinit(s ? this.segmentsOptions() : this.notApplicableOptions(), s ? e.segments : -1);
+    this._visualizationLabel.visible = VariableFxEditorMetadata.categoryUsesColorSelector(e.categoryId);
+    this._widthDropdown.visible = VariableFxEditorMetadata.categoryUsesWidthSelector(e.categoryId);
+    this._rendererDropdown.visible = VariableFxEditorMetadata.categoryUsesRendererSelector(e.categoryId);
+    this._subRendererDropdown.visible = VariableFxEditorMetadata.categoryUsesSubRendererSelector(e.categoryId);
+    this._segmentsDropdown.visible = VariableFxEditorMetadata.categoryUsesSegmentsSelector(e.categoryId);
+    this._iconDropdown.visible = VariableFxEditorMetadata.categoryUsesIconSelector(e.categoryId);
+    this._iconAlignmentDropdown.visible = this._iconDropdown.visible;
+    this._visualizationLabel.disabled = !this.selectorHasEditableOptions(t.colorOptions, t.defaultColor.id);
+    this._widthDropdown.disabled = !this.selectorHasEditableOptions(t.widthOptions, t.defaultWidth.id) || o;
+    this._rendererDropdown.disabled = !this.selectorHasEditableOptions(t.rendererOptions, t.defaultRenderer.id);
+    this._subRendererDropdown.disabled = !this.selectorHasEditableOptions(r, e.subRendererId);
+    this._segmentsDropdown.disabled = !s;
+    this._iconDropdown.disabled = !t.supportsIcon;
+    this._iconAlignmentDropdown.disabled = !t.supportsIcon;
+    this.alignSelectorNames();
+    this._refreshing = false;
+  }
+  refreshPreview() {
+    if (this._state != null) {
+      this._previewPreset.refresh(this._state);
+      this._previewBlock.refreshZoomLabel();
+    }
+  }
+  onDropdownChange = __name((e) => {
+    this.stateChanged();
+  }, "onDropdownChange");
+  onRandomizePreview = __name(() => {
+    this.applyToState(this._state);
+    this._state.sanitize();
+    this._previewPreset.randomize(this._state);
+    this._previewBlock.refreshZoomLabel();
+    this._messageListener.variableFxStateChanged(this._state, false);
+  }, "onRandomizePreview");
+  stateChanged() {
+    if (!this._refreshing) {
+      this.applyToState(this._state);
+      this._state.sanitize();
+      this.refreshForStyle();
+      this._messageListener.variableFxStateChanged(this._state, true);
+    }
+  }
+  alignSelectorNames() {
+    let e = this._iconDropdown.visible ? this._iconLabel.width : 0;
+    for (let t of this._namedSelectors) e = VariableFxVisualizationSettingsPreset.maxVisibleNameWidth(t, e);
+    for (let t of this._namedSelectors) VariableFxVisualizationSettingsPreset.applyVisibleNameWidth(t, e);
+    if (this._iconDropdown.visible) {
+      this._iconLabel.width = e;
+      this._iconDropdown.resize();
+    }
+    this._settingsContainer.resize();
+  }
+  static maxVisibleNameWidth(e, t) {
+    return e.visible && e instanceof NamedDropdownPreset ? Math.max(t, e.nameWidth) : t;
+  }
+  static applyVisibleNameWidth(e, t) {
+    if (e.visible && e instanceof NamedDropdownPreset) {
+      e.nameWidth = t;
+    }
+  }
+  styleOptions(e) {
+    let t = [];
+    let r = new Map();
+    for (let a of e.styles) {
+      let s = a.extra.getValue("icon");
+      this.iconDisplayString(
+        t,
+        r,
+        typeof s == "string" ? s : "",
+        new HierarchicalDropdownOption(this.localized(a.localizationKey), String(a.id)),
+      );
+    }
+    return t;
+  }
+  optionVectorWithDefault(e, t) {
+    return this.optionVector(e.length > 0 ? e : [t]);
+  }
+  colorOptionVectorWithDefault(e, t) {
+    return this.colorOptionVector(e.length > 0 ? e : [t]);
+  }
+  selectorHasEditableOptions(e, t) {
+    return e.length > 1 && t !== VariableFxVisualizationSettingsPreset.NOT_APPLICABLE_OPTION_ID;
+  }
+  notApplicableOptions() {
+    return [new ExpandableDropdownOption(-1, "${wiredfurni.params.variablefx.not_applicable}")];
+  }
+  optionVector(e) {
+    return e.map((t) => new ExpandableDropdownOption(t.id, "${" + t.key + "}"));
+  }
+  colorOptionVector(e) {
+    return e.map((t) => new ExpandableDropdownOption(t.id, this.colorDisplayString(t)));
+  }
+  colorDisplayString(e) {
+    let t = null;
+    if (this.isDynamicColor(e)) {
+      t = VariableFxVisualizationSettingsPreset.DYNAMIC_COLOR_PREFIX_KEY;
+    } else {
+      if (this.isMetallicColor(e) && this._state.categoryId !== VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID) {
+        t = VariableFxVisualizationSettingsPreset.METALLIC_COLOR_PREFIX_KEY;
+      }
+    }
+    return t == null ? this.localized(e.key) : this.localized(t) + " " + this.localized(e.key);
+  }
+  localized(e) {
+    return this.localizations.getLocalization(e, e);
+  }
+  isDynamicColor(e) {
+    return [
+      VariableFxColorType.DYNAMIC_RED_TO_GREEN,
+      VariableFxColorType.DYNAMIC_LEVELLING,
+      VariableFxColorType.DYNAMIC_TEAM_COLOR,
+    ].includes(e.runtimeValue);
+  }
+  isMetallicColor(e) {
+    return VariableFxColorType.resolve(e.runtimeValue).isMetallic;
+  }
+  segmentsOptions() {
+    let e = [new ExpandableDropdownOption(0, "${wiredfurni.params.variablefx.visualization.segments.not_specified}")];
+    for (let t = 1; t <= 100; t++) e.push(new ExpandableDropdownOption(t, String(t)));
+    return e;
+  }
+  iconOptions() {
+    let e = [];
+    let t = new Map();
+    for (let r of VariableFxVisualizationSettingsPreset.CAMPAIGN_ICONS_ENABLED_KEY) {
+      let a = this.localized(VariableFxVisualizationSettingsPreset.ICON_LOCALIZATION_PREFIX + (r || "none"));
+      this.iconDisplayString(e, t, r, new HierarchicalDropdownOption(a, r));
+    }
+    return e;
+  }
+  iconDisplayString(e, t, r, a) {
+    let s = r.indexOf(".");
+    if (s < 0) {
+      e.push(a);
+      return;
+    }
+    let o = r.substring(0, s);
+    let d = t.get(o);
+    if (d == null) {
+      d = new HierarchicalDropdownOption(
+        this.localized(VariableFxVisualizationSettingsPreset.ICON_LOCALIZATION_PREFIX + o),
+      );
+      t.set(o, d);
+      e.push(d);
+    }
+    d.children.push(a);
+  }
+  iconAlignmentOptions() {
+    return [
+      new ExpandableDropdownOption(
+        VariableFxIconAlignmentIds.LEFT,
+        "${wiredfurni.params.variablefx.icon_alignment.left}",
+      ),
+      new ExpandableDropdownOption(
+        VariableFxIconAlignmentIds.RIGHT,
+        "${wiredfurni.params.variablefx.icon_alignment.right}",
+      ),
+      new ExpandableDropdownOption(
+        VariableFxIconAlignmentIds.DOUBLE,
+        "${wiredfurni.params.variablefx.icon_alignment.double}",
+      ),
+    ];
+  }
+  get window() {
+    return this._section.window;
+  }
+  resizeToWidth(e) {
+    super.resizeToWidth(e);
+    this._section.resizeToWidth(e);
+  }
+  get childPresets() {
+    return [this._section];
+  }
+  dispose() {
+    if (!this.disposed) {
+      super.dispose();
+      this._messageListener = null;
+      this._state = null;
+      this._section = null;
+      this._content = null;
+      this._styleDropdown = null;
+      this._previewPreset = null;
+      this._previewBlock = null;
+      this._sectionContent = null;
+      this._settingsBox = null;
+      this._borderContainer = null;
+      this._settingsContainer = null;
+      this._visualizationLabel = null;
+      this._widthDropdown = null;
+      this._rendererDropdown = null;
+      this._subRendererDropdown = null;
+      this._segmentsDropdown = null;
+      this._iconSelector = null;
+      this._iconLabel = null;
+      this._iconDropdown = null;
+      this._iconAlignmentDropdown = null;
+      this._namedSelectors = null;
+    }
+  }
+};

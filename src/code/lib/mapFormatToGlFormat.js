@@ -1,0 +1,51 @@
+function mapFormatToGlFormat(i) {
+  return {
+    r8unorm: i.RED,
+    r8snorm: i.RED,
+    r8uint: i.RED_INTEGER,
+    r8sint: i.RED_INTEGER,
+    r16uint: i.RED_INTEGER,
+    r16sint: i.RED_INTEGER,
+    r16float: i.RED,
+    rg8unorm: i.RG,
+    rg8snorm: i.RG,
+    rg8uint: i.RG_INTEGER,
+    rg8sint: i.RG_INTEGER,
+    r32uint: i.RED_INTEGER,
+    r32sint: i.RED_INTEGER,
+    r32float: i.RED,
+    rg16uint: i.RG_INTEGER,
+    rg16sint: i.RG_INTEGER,
+    rg16float: i.RG,
+    rgba8unorm: i.RGBA,
+    "rgba8unorm-srgb": i.RGBA,
+    rgba8snorm: i.RGBA,
+    rgba8uint: i.RGBA_INTEGER,
+    rgba8sint: i.RGBA_INTEGER,
+    bgra8unorm: i.RGBA,
+    "bgra8unorm-srgb": i.RGBA,
+    rgb9e5ufloat: i.RGB,
+    rgb10a2unorm: i.RGBA,
+    rg11b10ufloat: i.RGB,
+    rg32uint: i.RG_INTEGER,
+    rg32sint: i.RG_INTEGER,
+    rg32float: i.RG,
+    rgba16uint: i.RGBA_INTEGER,
+    rgba16sint: i.RGBA_INTEGER,
+    rgba16float: i.RGBA,
+    rgba32uint: i.RGBA_INTEGER,
+    rgba32sint: i.RGBA_INTEGER,
+    rgba32float: i.RGBA,
+    stencil8: i.STENCIL_INDEX8,
+    depth16unorm: i.DEPTH_COMPONENT,
+    depth24plus: i.DEPTH_COMPONENT,
+    "depth24plus-stencil8": i.DEPTH_STENCIL,
+    depth32float: i.DEPTH_COMPONENT,
+    "depth32float-stencil8": i.DEPTH_STENCIL,
+  };
+}
+var initMapFormatToGlFormat = __esm(() => {
+  "use strict";
+
+  __name(mapFormatToGlFormat, "mapFormatToGlFormat");
+});

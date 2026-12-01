@@ -1,0 +1,31 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboGroupsCom","manifest":null},
+ "entries": [
+  {"name":"group_info_window","file":"group_info_window.xml","mimeType":"text/xml"},
+  {"name":"guild_members_window","file":"guild_members_window.xml","mimeType":"text/xml"},
+  {"name":"group_management_window","file":"group_management_window.xml","mimeType":"text/xml"},
+  {"name":"new_extended_profile","file":"new_extended_profile.xml","mimeType":"text/xml"},
+  {"name":"group_entry","file":"group_entry.xml","mimeType":"text/xml"},
+  {"name":"member_entry","file":"member_entry.xml","mimeType":"text/xml"},
+  {"name":"group","file":"group.xml","mimeType":"text/xml"},
+  {"name":"club_required","file":"club_required.xml","mimeType":"text/xml"},
+  {"name":"group_created_window","file":"group_created_window.xml","mimeType":"text/xml"},
+  {"name":"group_room_info","file":"group_room_info.xml","mimeType":"text/xml"},
+  {"name":"no_groups","file":"no_groups.xml","mimeType":"text/xml"},
+  {"name":"extended_profile_badge_details","file":"extended_profile_badge_details.xml","mimeType":"text/xml"},
+  {"name":"badge_leaderboard_view","file":"badge_leaderboard_view.xml","mimeType":"text/xml"},
+  {"name":"badge_color_item","file":"badge_color_item.xml","mimeType":"text/xml"},
+  {"name":"badge_editor","file":"badge_editor.xml","mimeType":"text/xml"},
+  {"name":"badge_layer","file":"badge_layer.xml","mimeType":"text/xml"},
+  {"name":"badge_part_item","file":"badge_part_item.xml","mimeType":"text/xml"},
+  {"name":"color_chooser_bg","file":"color_chooser_bg.png","mimeType":"image/png"},
+  {"name":"color_chooser_fg","file":"color_chooser_fg.png","mimeType":"image/png"},
+  {"name":"color_chooser_selected","file":"color_chooser_selected.png","mimeType":"image/png"},
+  {"name":"part_preview_bg","file":"part_preview_bg.png","mimeType":"image/png"},
+  {"name":"position_grid","file":"position_grid.png","mimeType":"image/png"},
+  {"name":"position_picker","file":"position_picker.png","mimeType":"image/png"},
+  {"name":"badge_part_picker","file":"badge_part_picker.png","mimeType":"image/png"},
+  {"name":"badge_part_empty","file":"badge_part_empty.png","mimeType":"image/png"},
+  {"name":"badge_part_add","file":"badge_part_add.png","mimeType":"image/png"}
+ ]
+}

@@ -1,0 +1,362 @@
+var WiredTradeRequirementsView = class WiredTradeRequirementsView {
+  constructor(e) {
+    this._model = e;
+    this.claimRequirementsBubble();
+    this.requirementsButton?.addEventListener(WindowMouseEvent.CLICK, this.onRequirementsClicked);
+    this._offeringsTemplate = this.youGiveContainer?.getChildByName("offering_requirements_template");
+    this.initializeStretchingWithParent(this._offeringsTemplate, false);
+    this._offeringBorderMargins =
+      (this._offeringsTemplate?.height ?? 0) -
+      (this._offeringsTemplate?.findChildByName("requirements_definition")?.height ?? 0);
+    this._offeringsTemplate?.parent?.removeChild(this._offeringsTemplate);
+  }
+  static {
+    __name(this, "WiredTradeRequirementsView");
+  }
+  static _requirementViewPool = [];
+  static MIN_BORDER_HEIGHT = 80;
+  static BORDER_TOP_BOTTOM_OFFSET = 18;
+  static MINIMALIZED_BORDER_WIDTH = 122;
+  static NORMAL_BORDER_WIDTH = 180;
+  _disposed = false;
+  _bubble = null;
+  _offeringsTemplate = null;
+  _requirement = null;
+  _youGiveRequirementsView = null;
+  _youGetRequirementsView = null;
+  _offeringBorderMargins = 0;
+  _transitionTimer = null;
+  get disposed() {
+    return this._disposed;
+  }
+  get tradingModel() {
+    if (this._model == null) throw new Error("WiredTradeRequirementsView has been disposed.");
+    return this._model.tradingModel;
+  }
+  requirementsUpdated(e, t) {
+    this.clear();
+    this._requirement = e;
+    let r = e.isPaymentOnly();
+    let a = this.tradingModel.tradeTypeLocalization;
+    if (this.bubbleTitle != null) {
+      this.bubbleTitle.text = this.localization.getLocalizationWithParams(
+        "inventory.wired_trading.requirements.title",
+        "",
+        "type",
+        a,
+      );
+    }
+    let s = !r || (this._requirement.youGetText != null && this._requirement.youGetText.length > 0);
+    if (this.offeringContainersSeparator != null) {
+      this.offeringContainersSeparator.visible = s;
+    }
+    if (this.youGetContainer != null) {
+      this.youGetContainer.visible = s;
+    }
+    this._youGiveRequirementsView = WiredTradeRequirementsView.claimRequirementView(this._offeringsTemplate);
+    this._youGiveRequirementsView.initialize(
+      this._model,
+      e.type,
+      e.rules?.youGiveRule ?? null,
+      null,
+      OfferingRequirementsView.TYPE_GIVE,
+    );
+    if (this.youGiveContainer != null && this._youGiveRequirementsView.window != null) {
+      this.youGiveContainer.addChild(this._youGiveRequirementsView.window);
+      this.initializeStretchingWithParent(this._youGiveRequirementsView.window);
+    }
+    if (s) {
+      let o = [];
+      if (this._requirement.rules?.youGetRule != null) {
+        o.push(this._requirement.rules.youGetRule);
+      }
+      this._youGetRequirementsView = WiredTradeRequirementsView.claimRequirementView(this._offeringsTemplate);
+      this._youGetRequirementsView.initialize(
+        this._model,
+        e.type,
+        o,
+        this._requirement.youGetText,
+        OfferingRequirementsView.TYPE_RECEIVE,
+      );
+      if (this.youGetContainer != null && this._youGetRequirementsView.window != null) {
+        this.youGetContainer.addChild(this._youGetRequirementsView.window);
+        this.initializeStretchingWithParent(this._youGetRequirementsView.window);
+      }
+    }
+    this.requirementsStateUpdated();
+    if (this.disclaimerTextHtml != null) {
+      this.disclaimerTextHtml.visible = r && s;
+      if (this.disclaimerTextHtml.visible) {
+        this.disclaimerTextHtml.text = this.localization.getLocalizationWithParams(
+          "inventory.wired_trading.requirements.receive_text_disclaimer",
+          "",
+          "you_get_name",
+          this.localization.getLocalization("inventory.wired_trading.requirements.receiving"),
+        );
+        this.resizeHtml(this.disclaimerTextHtml);
+      }
+    }
+    if (this._bubble != null) {
+      this._bubble.visible = t;
+    }
+  }
+  requirementsStateUpdated() {
+    if (this._requirement == null) return;
+    let e = this.tradingModel.canAccept;
+    let t = this.tradingModel.extra;
+    if (this._requirement.rules?.type === TradeRequirementRulesType.MULTIPLIER) {
+      if (this.requirementsMetHtml != null) {
+        this.requirementsMetHtml.text = this.localization.getLocalizationWithParams(
+          "inventory.wired_trading.requirements.indicator.multi",
+          "",
+          "times",
+          String(this._requirement.rules.multiplier),
+          "amount",
+          String(t),
+        );
+      }
+    } else {
+      if (e) {
+        if (this.requirementsMetHtml != null) {
+          if (this._requirement.rules?.type === TradeRequirementRulesType.AUTO_MULTIPLIER && t > 1) {
+            this.requirementsMetHtml.text = this.localization.getLocalizationWithParams(
+              "inventory.wired_trading.requirements.indicator.met_numbered",
+              "",
+              "amount",
+              String(t),
+            );
+          } else {
+            this.requirementsMetHtml.text = this.localization.getLocalization(
+              "inventory.wired_trading.requirements.indicator.met",
+            );
+          }
+        }
+      } else {
+        if (this.requirementsMetHtml != null) {
+          this.requirementsMetHtml.text = this.localization.getLocalization(
+            "inventory.wired_trading.requirements.indicator.not_met",
+          );
+        }
+      }
+    }
+    if (this.requirementsMetHtml != null) {
+      this.resizeHtml(this.requirementsMetHtml);
+    }
+    if (this.requirementsMetIcon != null) {
+      this.requirementsMetIcon.assetUri = e ? "common_check_mark" : "common_cross_mark";
+    }
+    if (
+      this.additionalTextHtml != null &&
+      ((this.additionalTextHtml.visible = false),
+      this._requirement.rules?.type === TradeRequirementRulesType.AUTO_MULTIPLIER)
+    ) {
+      this.additionalTextHtml.visible = true;
+      let r = this._requirement.isPaymentOnly()
+        ? "inventory.wired_trading.requirements.auto_mode_hint_payment"
+        : "inventory.wired_trading.requirements.auto_mode_hint_trade";
+      this.additionalTextHtml.text = this.localization.getLocalizationWithParams(
+        r,
+        "",
+        "amount",
+        String(this._requirement.rules.autoMultiplierMax),
+      );
+      this.resizeHtml(this.additionalTextHtml);
+    }
+    this.resizeRequirementContainers();
+    this.recenter();
+  }
+  highlightRefresh() {
+    this.highlight();
+  }
+  dispose() {
+    if (!this._disposed) {
+      this.clear();
+      if (this._transitionTimer != null) {
+        this._transitionTimer.reset();
+        this._transitionTimer.removeEventListener(TimerEvent.TIMER, this.onTransitionTimer);
+        this._transitionTimer.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onTransitionTimerComplete);
+        this._transitionTimer = null;
+      }
+      if (this.youGiveContainer != null && this._offeringsTemplate != null) {
+        this.youGiveContainer.addChild(this._offeringsTemplate);
+      }
+      this.requirementsButton?.removeEventListener(WindowMouseEvent.CLICK, this.onRequirementsClicked);
+      this._offeringsTemplate = null;
+      this._bubble = null;
+      this._model = null;
+      this._requirement = null;
+      this._disposed = true;
+    }
+  }
+  claimRequirementsBubble() {
+    let e = this.tradingModel.getWindowContainer();
+    this._bubble = e?.findChildByName("trade_requirements_bubble");
+    if (this._bubble != null) {
+      this._bubble.visible = false;
+      this.recenter();
+    }
+  }
+  static claimRequirementView(e) {
+    let t = WiredTradeRequirementsView._requirementViewPool.pop();
+    return t ?? new OfferingRequirementsView(e?.clone());
+  }
+  static releaseRequirementView(e) {
+    e.recycle();
+    WiredTradeRequirementsView._requirementViewPool.push(e);
+  }
+  onRequirementsClicked = __name(() => {
+    this.toggleVisibility();
+  }, "onRequirementsClicked");
+  toggleVisibility() {
+    if (this._bubble != null) {
+      this._bubble.visible = !this._bubble.visible;
+    }
+  }
+  recenter() {
+    let e = this.requirementsButton;
+    if (!(this._bubble == null || e == null)) {
+      this._bubble.x = e.x + e.width + 4;
+      this._bubble.y = e.y + e.height / 2 - this._bubble.height / 2;
+    }
+  }
+  clear() {
+    if (this._youGiveRequirementsView != null) {
+      if (this.youGiveContainer != null && this._youGiveRequirementsView.window != null) {
+        this.youGiveContainer.removeChild(this._youGiveRequirementsView.window);
+      }
+      WiredTradeRequirementsView.releaseRequirementView(this._youGiveRequirementsView);
+      this._youGiveRequirementsView = null;
+    }
+    if (this._youGetRequirementsView != null) {
+      if (this.youGetContainer != null && this._youGetRequirementsView.window != null) {
+        this.youGetContainer.removeChild(this._youGetRequirementsView.window);
+      }
+      WiredTradeRequirementsView.releaseRequirementView(this._youGetRequirementsView);
+      this._youGetRequirementsView = null;
+    }
+    this._requirement = null;
+  }
+  resizeRequirementContainers() {
+    let e = WiredTradeRequirementsView.NORMAL_BORDER_WIDTH;
+    if (
+      this.youGiveContainer?.visible &&
+      this.youGetContainer?.visible &&
+      this._youGiveRequirementsView?.canMinimalizeWidth &&
+      this._youGetRequirementsView?.canMinimalizeWidth
+    ) {
+      e = WiredTradeRequirementsView.MINIMALIZED_BORDER_WIDTH;
+    }
+    if (this.youGiveContainer != null) {
+      this.youGiveContainer.width = e;
+    }
+    if (this.youGetContainer != null) {
+      this.youGetContainer.width = e;
+    }
+    let t = this._youGiveRequirementsView?.minBorderHeight ?? 0;
+    if ((this._youGetRequirementsView?.minBorderHeight ?? 0) > t) {
+      t = this._youGetRequirementsView?.minBorderHeight ?? t;
+    }
+    t += 2 * WiredTradeRequirementsView.BORDER_TOP_BOTTOM_OFFSET;
+    if (t < WiredTradeRequirementsView.MIN_BORDER_HEIGHT) {
+      t = WiredTradeRequirementsView.MIN_BORDER_HEIGHT;
+    }
+    if (this.offeringContainersSeparator != null) {
+      this.offeringContainersSeparator.height = t;
+    }
+    t += this._offeringBorderMargins;
+    if (this.youGiveContainer != null) {
+      this.youGiveContainer.height = t;
+    }
+    if (this.youGetContainer != null) {
+      this.youGetContainer.height = t;
+    }
+    this._youGiveRequirementsView?.centerActiveElement();
+    this._youGetRequirementsView?.centerActiveElement();
+  }
+  resizeHtml(e) {
+    e.height = e.numLines * 15 + 2;
+  }
+  initializeStretchingWithParent(e, t = true) {
+    if (e != null) {
+      if (t && e.parent != null) {
+        e.width = e.parent.width;
+        e.height = e.parent.height;
+      }
+      e.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH, t);
+      e.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, t);
+    }
+  }
+  static easeInOutCubic(e, t, r, a) {
+    let s = e / a;
+    let o = -(s * 1.75 - 0.7) * (s * 1.75 - 0.7) + 1;
+    return t + r * o;
+  }
+  highlight() {
+    if (this._transitionTimer?.running) {
+      this._transitionTimer.stop();
+    }
+    let e = this.highlightBorder;
+    if (e == null) return;
+    let t = 500;
+    let r = 1e3 / 60;
+    let a = t / r;
+    e.visible = true;
+    e.blend = 0;
+    if (this._transitionTimer != null) {
+      this._transitionTimer.reset();
+    } else {
+      this._transitionTimer = new Timer(r, a);
+      this._transitionTimer.addEventListener(TimerEvent.TIMER, this.onTransitionTimer);
+      this._transitionTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onTransitionTimerComplete);
+    }
+    this._transitionTimer.start();
+  }
+  onTransitionTimer = __name(() => {
+    if (!(this._transitionTimer == null || this.highlightBorder == null)) {
+      this.highlightBorder.blend = WiredTradeRequirementsView.easeInOutCubic(
+        this._transitionTimer.currentCount,
+        0,
+        0.35,
+        this._transitionTimer.repeatCount,
+      );
+    }
+  }, "onTransitionTimer");
+  onTransitionTimerComplete = __name(() => {
+    if (this.highlightBorder != null) {
+      this.highlightBorder.visible = false;
+    }
+  }, "onTransitionTimerComplete");
+  get localization() {
+    return this.tradingModel.localization;
+  }
+  get requirementsButton() {
+    return this._model?.tradingModel.tradingView?.requirementsButton ?? null;
+  }
+  get bubbleTitle() {
+    return this._bubble?.findChildByName("bubble_title");
+  }
+  get highlightBorder() {
+    return this._bubble?.findChildByName("highlight_border");
+  }
+  get youGiveContainer() {
+    return this._bubble?.findChildByName("you_give_container");
+  }
+  get offeringContainersSeparator() {
+    return this._bubble?.findChildByName("offering_containers_separator");
+  }
+  get youGetContainer() {
+    return this._bubble?.findChildByName("you_get_container");
+  }
+  get requirementsMetHtml() {
+    return this._bubble?.findChildByName("req_met_text");
+  }
+  get requirementsMetIcon() {
+    return this._bubble?.findChildByName("req_met_icon");
+  }
+  get additionalTextHtml() {
+    return this._bubble?.findChildByName("additional_text");
+  }
+  get disclaimerTextHtml() {
+    return this._bubble?.findChildByName("disclaimer_text");
+  }
+};

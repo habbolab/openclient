@@ -1,0 +1,31 @@
+var ResizeTo = class extends Interval {
+  static {
+    __name(this, "ResizeTo");
+  }
+  _startWidth = 0;
+  _startHeight = 0;
+  _endWidth;
+  _endHeight;
+  _deltaWidth = 0;
+  _deltaHeight = 0;
+  constructor(e, t, r, a) {
+    super(e, t);
+    this._endWidth = r;
+    this._endHeight = a;
+  }
+  start() {
+    super.start();
+    if (this.target) {
+      this._startWidth = this.target.width;
+      this._startHeight = this.target.height;
+      this._deltaWidth = this._endWidth - this._startWidth;
+      this._deltaHeight = this._endHeight - this._startHeight;
+    }
+  }
+  update(e) {
+    if (this.target) {
+      this.target.width = this._startWidth + this._deltaWidth * e;
+      this.target.height = this._startHeight + this._deltaHeight * e;
+    }
+  }
+};

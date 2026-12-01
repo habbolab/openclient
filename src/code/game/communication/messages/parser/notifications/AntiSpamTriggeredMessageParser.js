@@ -1,0 +1,20 @@
+var AntiSpamTriggeredMessageParser = class {
+  static {
+    __name(this, "AntiSpamTriggeredMessageParser");
+  }
+  _triggeringMessageId = 0;
+  flush() {
+    this._triggeringMessageId = 0;
+    return true;
+  }
+  parse(e) {
+    this._triggeringMessageId = e.readInteger();
+    return true;
+  }
+  get triggeringMessageId() {
+    return this._triggeringMessageId;
+  }
+  get blockedMessageId() {
+    return this._triggeringMessageId;
+  }
+};

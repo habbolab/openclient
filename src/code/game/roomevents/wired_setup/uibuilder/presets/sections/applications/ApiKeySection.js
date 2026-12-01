@@ -1,0 +1,70 @@
+var ApiKeySection = class extends AbstractSectionPreset {
+  static {
+    __name(this, "ApiKeySection");
+  }
+  _onGenerateKey = null;
+  _onKeyChange = null;
+  _mainContainer = null;
+  _buttons = null;
+  _generateButton = null;
+  _clearButton = null;
+  _copyButton = null;
+  _key = null;
+  constructor(e, t, r) {
+    super(e, t, r);
+  }
+  setupPreset(e, t, r = null) {
+    this._onGenerateKey = t;
+    this._onKeyChange = r;
+    this._generateButton = this._presetManager.createButton("${wiredfurni.params.web_api.generate}", t);
+    this._clearButton = this._presetManager.createButton("${wiredfurni.params.web_api.clear}", this.onClearKey);
+    this._copyButton = this._presetManager.createButton("${wiredfurni.params.web_api.copy}", this.onCopyKey);
+    this._buttons = this._presetManager.createButtonRow([this._generateButton, this._clearButton, this._copyButton]);
+    let a = new TextAreaParam(30, -1, -1, -1, -1, "", null, null, false, true);
+    this._key = this._presetManager.createTextArea(a);
+    this._mainContainer = this._presetManager.createSimpleListView(true, [this._buttons, this._key]);
+    let s = e ? "${wiredfurni.params.web_api.write.title}" : "${wiredfurni.params.web_api.read.title}";
+    this.initializeSection(s, this._mainContainer);
+    this.onKeyTextChanged();
+  }
+  set key(e) {
+    this._key.text = e;
+    this.onKeyTextChanged();
+  }
+  get key() {
+    return this._key.text;
+  }
+  dispose() {
+    if (!this.disposed) {
+      super.dispose();
+      this._onGenerateKey = null;
+      this._onKeyChange = null;
+      this._mainContainer = null;
+      this._buttons = null;
+      this._generateButton = null;
+      this._clearButton = null;
+      this._copyButton = null;
+      this._key = null;
+    }
+  }
+  onClearKey = __name(() => {
+    this._key.text = "";
+    this.onKeyTextChanged();
+  }, "onClearKey");
+  onCopyKey = __name(() => {
+    System.setClipboard(this._key.text);
+    this._roomEvents.notifications.addItem("${notification.wired.copied_api_key}", NotificationType.WIRED);
+  }, "onCopyKey");
+  onKeyTextChanged() {
+    if (this._key.text.length > 0) {
+      this._generateButton.buttonText = "${wiredfurni.params.web_api.regenerate}";
+      this._clearButton.disabled = false;
+      this._copyButton.disabled = false;
+    } else {
+      this._generateButton.buttonText = "${wiredfurni.params.web_api.generate}";
+      this._clearButton.disabled = true;
+      this._copyButton.disabled = true;
+    }
+    this._onKeyChange?.(this._key.text);
+  }
+};

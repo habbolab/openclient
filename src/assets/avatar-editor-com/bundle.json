@@ -1,0 +1,13 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboAvatarEditorCom","manifest":null},
+ "entries": [
+  {"name":"AvatarEditor","file":"AvatarEditor.xml","mimeType":"text/xml"},
+  {"name":"AvatarEditorFrame","file":"AvatarEditorFrame.xml","mimeType":"text/xml"},
+  {"name":"AvatarEditorContent","file":"AvatarEditorContent.xml","mimeType":"text/xml"},
+  {"name":"StripClubItemsInfo","file":"StripClubItemsInfo.xml","mimeType":"text/xml"},
+  {"name":"Outfit","file":"Outfit.xml","mimeType":"text/xml"},
+  {"name":"avatareditor_wardrobe_base","file":"avatareditor_wardrobe_base.xml","mimeType":"text/xml"},
+  {"name":"avatar_editor_effect_griditem_xml","file":"avatar_editor_effect_griditem.xml","mimeType":"text/xml"},
+  {"name":"avatar_editor_paid_name_change","file":"avatar_editor_paid_name_change.xml","mimeType":"text/xml"}
+ ]
+}

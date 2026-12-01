@@ -1,0 +1,7 @@
+{
+ "meta": {"format":"hab","version":1,"name":"PlaceHolderFurniture"},
+ "entries": [
+  {"name":"PlaceHolderFurniture.json","file":"PlaceHolderFurniture.json.json","mimeType":"application/json"},
+  {"name":"PlaceHolderFurniture.png","file":"PlaceHolderFurniture.png.png","mimeType":"image/png"}
+ ]
+}

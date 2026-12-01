@@ -1,0 +1,288 @@
+var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
+  constructor(t, r, a) {
+    super();
+    this._avatarRenderManager = t;
+    this._localizationManager = r;
+    this._communicationManager = a;
+  }
+  static {
+    __name(this, "OnBoardingHcFlow");
+  }
+  static NEW_USER_FLOW_FINISHED_EVENT = "NewUserFlowFinished";
+  static AVATAR_NAME_CHANGE = 0;
+  static NEW_ROOM_SELECT = 1;
+  static LOGO_AREA_HEIGHT = 95;
+  static MAIN_AREA_MARGIN = 0;
+  _background = null;
+  _avatarEditor = null;
+  _nameChangeContainer = null;
+  _dialogFrame = null;
+  _roomPickerContainer = null;
+  _roomPicker = null;
+  _previewerDisposed = false;
+  _errorBalloon = null;
+  _hcMember = false;
+  _nameChangeCompleted = false;
+  _mainSprite = null;
+  habbo_logo_png = null;
+  _selectedName = "";
+  _isFemale = false;
+  _headerTextField = null;
+  _subHeaderTextField = null;
+  _showHcItems = false;
+  _nameAreaX = 535;
+  _nameAreaWidth = 400;
+  _suggestedLoginActions = [];
+  get disposed() {
+    return this._previewerDisposed;
+  }
+  get avatarRenderManager_() {
+    return this._avatarRenderManager;
+  }
+  get communicationManager() {
+    return this._communicationManager;
+  }
+  get selectedName() {
+    return this._selectedName;
+  }
+  get isFemale() {
+    return this._isFemale;
+  }
+  get debugText() {
+    return null;
+  }
+  init(t) {
+    this._suggestedLoginActions = t ?? [];
+    this.stage?.addEventListener(FlashEvent.RESIZE, this.onStageResize);
+    this._background = new HcOnboardingBackground();
+    this.addChild(this._background);
+    this.habbo_logo_png = new FlashSprite();
+    this.addChild(this.habbo_logo_png);
+    let r = createOnboardingBitmap("logo_new_png");
+    r.x = 40;
+    r.y = 40;
+    this.habbo_logo_png.addChild(r);
+    this._mainSprite = new FlashSprite();
+    this.addChild(this._mainSprite);
+    this._mainSprite.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT;
+    this._mainSprite.x = OnBoardingHcFlow.MAIN_AREA_MARGIN;
+    this._avatarEditor = new AvatarEditor(this);
+    this._avatarEditor.showHcItems(this._showHcItems);
+    this._mainSprite.addChild(this._avatarEditor);
+    this._nameChangeContainer = new FlashSprite();
+    this._nameChangeContainer.x = this._nameAreaX;
+    this._nameChangeContainer.y = 95;
+    this._nameChangeContainer.visible = true;
+    this._mainSprite.addChild(this._nameChangeContainer);
+    this._roomPickerContainer = new FlashSprite();
+    this._roomPickerContainer.x = 0;
+    this._roomPickerContainer.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT;
+    this._roomPickerContainer.visible = false;
+    this._mainSprite.addChild(this._roomPickerContainer);
+    if (this.isRoomPickingNeeded) {
+      this._roomPicker = new RoomPicker(this, this._roomPickerContainer);
+      this._roomPicker.fetchThumbnails();
+    }
+    if (this._suggestedLoginActions.length === 0) {
+      this.dispatchEvent(new FlashEvent(OnBoardingHcFlow.NEW_USER_FLOW_FINISHED_EVENT));
+      return;
+    }
+    if (this._suggestedLoginActions.includes(OnBoardingHcFlow.AVATAR_NAME_CHANGE)) {
+      this.startNameChange();
+    } else {
+      this.startRoomPicking();
+    }
+    this.layoutMainElements();
+  }
+  dispose() {
+    if (!this._previewerDisposed) {
+      this.stage?.removeEventListener(FlashEvent.RESIZE, this.onStageResize);
+      this._roomPicker?.dispose();
+      this._roomPicker = null;
+      this._avatarEditor?.dispose();
+      this._avatarEditor = null;
+      this._dialogFrame?.dispose();
+      this._dialogFrame = null;
+      this._background?.dispose();
+      this._background = null;
+      if (this._mainSprite != null && this.contains(this._mainSprite)) {
+        this.removeChild(this._mainSprite);
+      }
+      this._mainSprite = null;
+      this.habbo_logo_png = null;
+      this._nameChangeContainer = null;
+      this._roomPickerContainer = null;
+      this._errorBalloon = null;
+      this._headerTextField = null;
+      this._subHeaderTextField = null;
+      this._avatarRenderManager = null;
+      this._localizationManager = null;
+      this._communicationManager = null;
+      if (this.parent?.contains(this)) {
+        this.parent.removeChild(this);
+      }
+      this._previewerDisposed = true;
+    }
+  }
+  setHcVisibility(t) {
+    this._showHcItems = t;
+  }
+  getLocalization(t, r = null) {
+    return this._localizationManager == null ? (r ?? t) : this._localizationManager.getLocalization(t, r ?? t);
+  }
+  getProperty(t, r = null) {
+    return this._localizationManager == null ? (r ?? "") : this._localizationManager.getProperty(t) || r || "";
+  }
+  showErrorMessage(t) {
+    let r = LoaderUI.createTextField(t, 9, 16777215, true);
+    let a = LoaderUI.createBalloon(r.width + 30, r.height + 17, -1, true, 11411485);
+    LoaderUI.addEtching(r);
+    if (this._errorBalloon != null && this._mainSprite?.contains(this._errorBalloon)) {
+      this._mainSprite.removeChild(this._errorBalloon);
+    }
+    this._errorBalloon = new FlashSprite();
+    this._errorBalloon.addChild(a);
+    this._errorBalloon.addChild(r);
+    r.x = 15;
+    r.y = 14;
+    this._errorBalloon.x = 766;
+    this._errorBalloon.y = 577;
+    this._errorBalloon.filters = [new GlowFilter(0, 0.24, 6, 6)];
+    this._mainSprite?.addChild(this._errorBalloon);
+  }
+  editorFinished() {
+    if (this.isRoomPickingNeeded) {
+      this.startRoomPicking();
+      return;
+    }
+    this.dispatchEvent(new FlashEvent(OnBoardingHcFlow.NEW_USER_FLOW_FINISHED_EVENT));
+  }
+  setHcMembership(t) {
+    this._hcMember = t;
+  }
+  submitName() {
+    if (this._dialogFrame != null && this._nameChangeContainer?.visible) {
+      this._dialogFrame.submitName();
+      return;
+    }
+    this.nameChangeCompleted();
+    this.editorFinished();
+  }
+  setNameGender(t, r) {
+    this._selectedName = t;
+    this._isFemale = r;
+  }
+  setIsFemale(t) {
+    this._isFemale = t;
+  }
+  nameChangeCompleted(t = true) {
+    this._nameChangeCompleted = t;
+    this._avatarEditor?.nameChangeCompleted(t);
+  }
+  showHideButtons(t) {
+    this._avatarEditor?.showHideButtons(t);
+  }
+  showPickRoomHeader() {
+    if (this._headerTextField != null) {
+      this._headerTextField.width = 650;
+      this._headerTextField.htmlText = this.getLocalization("onboarding.choose.your.room", "Choose your room");
+    }
+  }
+  showChooseStyleHeader() {
+    if (this._headerTextField != null) {
+      this._headerTextField.width = 650;
+      this._headerTextField.htmlText = this.getLocalization("onboarding.choose.your.style", "My looks");
+    }
+  }
+  roomPickingCompleted() {
+    this.dispatchEvent(new FlashEvent(OnBoardingHcFlow.NEW_USER_FLOW_FINISHED_EVENT));
+  }
+  getNameAreaX() {
+    return this._nameAreaX;
+  }
+  getNameAreaWidth() {
+    return this._nameAreaWidth;
+  }
+  get isRoomPickingNeeded() {
+    return this._suggestedLoginActions.includes(OnBoardingHcFlow.NEW_ROOM_SELECT);
+  }
+  onStageResize = __name((t) => {
+    if (!this._previewerDisposed) {
+      this.layoutMainElements();
+    }
+  }, "onStageResize");
+  layoutMainElements() {
+    this._background?.resize();
+    if (this._roomPickerContainer != null) {
+      this._roomPickerContainer.x = 0;
+    }
+    if (this.habbo_logo_png != null && this._headerTextField == null) {
+      let r = LoaderUI.createTextField(
+        "intro",
+        40,
+        LoaderUI.HITCH_TEXT_HIGHLIGHT_COLOUR,
+        false,
+        true,
+        false,
+        false,
+        TextFormatAlign.LEFT,
+      );
+      r.x = 185;
+      r.y = 45;
+      r.width = 500;
+      r.multiline = false;
+      r.thickness = 50;
+      this.habbo_logo_png.addChild(r);
+      this._headerTextField = r;
+    }
+    if (this._mainSprite == null) return;
+    let t = this._mainSprite.width + 20;
+    if ((this.stage?.stageWidth ?? 0) > t) {
+      let r = Math.trunc(((this.stage?.stageWidth ?? 0) - t) / 2);
+      if (r < OnBoardingHcFlow.MAIN_AREA_MARGIN) {
+        r = OnBoardingHcFlow.MAIN_AREA_MARGIN;
+      }
+      this._mainSprite.x = r;
+    } else this._mainSprite.x = OnBoardingHcFlow.MAIN_AREA_MARGIN;
+    if (this._avatarEditor != null) {
+      this._avatarEditor.x = OnBoardingHcFlow.MAIN_AREA_MARGIN;
+      this._nameAreaX = this._avatarEditor.x + this._avatarEditor.width - 125;
+    }
+    if (this._nameChangeContainer != null) {
+      this._nameChangeContainer.x = this._nameAreaX;
+    }
+    this._mainSprite.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT;
+  }
+  startNameChange() {
+    if (this._nameChangeContainer != null) {
+      if (this._dialogFrame == null) {
+        this._dialogFrame = new HitchNameChangeDialog(this, this._nameChangeContainer, this.getNameAreaWidth());
+      }
+      if (this._roomPickerContainer != null) {
+        this._roomPickerContainer.visible = false;
+      }
+      this._nameChangeContainer.visible = true;
+      this._nameChangeContainer.x = this._nameAreaX;
+      this._dialogFrame.preSelectedGender = this._avatarEditor?.gender ?? AvatarEditor.GENDER_MALE;
+      this.layoutMainElements();
+      this.showChooseStyleHeader();
+    }
+  }
+  startRoomPicking() {
+    if (this._roomPicker != null) {
+      if (this._avatarEditor != null) {
+        this._avatarEditor.visible = false;
+        this._avatarEditor.showHideGrid(false);
+      }
+      if (this._nameChangeContainer != null) {
+        this._nameChangeContainer.visible = false;
+      }
+      if (this._roomPickerContainer != null) {
+        this._roomPickerContainer.visible = true;
+      }
+      this._roomPicker.init();
+      this.layoutMainElements();
+      this.showPickRoomHeader();
+    }
+  }
+};

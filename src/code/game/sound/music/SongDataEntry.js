@@ -1,0 +1,45 @@
+var SongDataEntry = class extends PlayListEntry {
+  static {
+    __name(this, "SongDataEntry");
+  }
+  _soundObject = null;
+  _songData = "";
+  _diskId = -1;
+  get id() {
+    return this._songId;
+  }
+  get length() {
+    return this._songLength;
+  }
+  get name() {
+    return this._songName;
+  }
+  get creator() {
+    return this._creator;
+  }
+  get loaded() {
+    return this._soundObject == null ? false : this._soundObject.ready;
+  }
+  get soundObject() {
+    return this._soundObject;
+  }
+  get songData() {
+    return this._songData;
+  }
+  get diskId() {
+    return this._diskId;
+  }
+  set soundObject(e) {
+    this._soundObject = e;
+  }
+  set songData(e) {
+    this._songData = e;
+  }
+  set diskId(e) {
+    this._diskId = e;
+  }
+  constructor(e, t, r, a, s) {
+    super(e, t, r, a);
+    this._soundObject = s;
+  }
+};

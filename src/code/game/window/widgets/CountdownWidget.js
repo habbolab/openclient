@@ -1,0 +1,186 @@
+var CountdownWidget = class CountdownWidget {
+  constructor(e, t) {
+    this._widgetWindow = e;
+    this._windowManager = t;
+    this._widgetRoot = this._windowManager?.buildFromXML(
+      this._windowManager.assets.getAssetByName("clock_base_xml")?.content,
+    );
+    this._counterTemplate = this._widgetRoot?.getListItemByName("counter");
+    this._countdownWidgetSeparatorTemplate = this._widgetRoot?.getListItemByName("separator");
+    this.digits = Number(CountdownWidget.DIGITS_DEFAULT.value);
+    this._windowManager?.registerUpdateReceiver(this, 10);
+    this._widgetWindow?.setParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN);
+    if (this._widgetWindow != null) {
+      this._widgetWindow.rootWindow = this._widgetRoot;
+    }
+  }
+  static {
+    __name(this, "CountdownWidget");
+  }
+  static TYPE = "countdown";
+  static RUNNING_KEY = `${CountdownWidget.TYPE}:running`;
+  static DIGITS_KEY = `${CountdownWidget.TYPE}:digits`;
+  static SECONDS_KEY = `${CountdownWidget.TYPE}:seconds`;
+  static COLOR_STYLE_KEY = `${CountdownWidget.TYPE}:color_style`;
+  static RUNNING_DEFAULT = new PropertyStruct(CountdownWidget.RUNNING_KEY, false, PropertyStruct.BOOLEAN);
+  static DIGITS_DEFAULT = new PropertyStruct(CountdownWidget.DIGITS_KEY, 3, PropertyStruct.UINT);
+  static SECONDS_DEFAULT = new PropertyStruct(CountdownWidget.SECONDS_KEY, 0, PropertyStruct.INT);
+  static COLOR_STYLE_DEFAULT = new PropertyStruct(CountdownWidget.COLOR_STYLE_KEY, 0, PropertyStruct.INT);
+  static UNIT_KEY_PREFIX = "countdown_clock_unit_";
+  static UNIT_KEYS = ["weeks", "days", "hours", "minutes", "seconds"];
+  static UNIT_SECONDS = [604800, 86400, 3600, 60, 1];
+  static UNIT_MAX_VALUES = [100, 7, 24, 60, 60];
+  static COLOR_STYLES_VALUES = [0, 16777215];
+  static COLOR_STYLES_ETCHING_VALUES = [3003121663, 0];
+  _disposed = false;
+  _widgetRoot = null;
+  _counterTemplate = null;
+  _countdownWidgetSeparatorTemplate = null;
+  _running = !!CountdownWidget.RUNNING_DEFAULT.value;
+  _startSeconds = Number(CountdownWidget.SECONDS_DEFAULT.value);
+  _startTime = getTimer();
+  _colorStyle = Number(CountdownWidget.COLOR_STYLE_DEFAULT.value);
+  _displayedTime = -1;
+  dispose() {
+    if (!this._disposed) {
+      this._widgetRoot?.dispose();
+      this._widgetRoot = null;
+      this._counterTemplate?.dispose();
+      this._counterTemplate = null;
+      this._countdownWidgetSeparatorTemplate?.dispose();
+      this._countdownWidgetSeparatorTemplate = null;
+      if (this._widgetWindow != null) {
+        this._widgetWindow.rootWindow = null;
+        this._widgetWindow = null;
+      }
+      this._windowManager?.removeUpdateReceiver(this);
+      this._windowManager = null;
+      this._disposed = true;
+    }
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  get iterator() {
+    return EmptyIterator.INSTANCE;
+  }
+  update(e) {
+    this.updateTime();
+  }
+  get properties() {
+    return this._disposed
+      ? []
+      : [
+          CountdownWidget.RUNNING_DEFAULT.withValue(this._running),
+          CountdownWidget.DIGITS_DEFAULT.withValue(this.digits),
+          CountdownWidget.SECONDS_DEFAULT.withValue(this.seconds),
+          CountdownWidget.COLOR_STYLE_DEFAULT.withValue(this.colorStyle),
+        ];
+  }
+  set properties(e) {
+    if (!this._disposed)
+      for (let t of e)
+        switch (t.key) {
+          case CountdownWidget.RUNNING_KEY:
+            this.running = !!t.value;
+            break;
+          case CountdownWidget.DIGITS_KEY:
+            this.digits = Number(t.value);
+            break;
+          case CountdownWidget.SECONDS_KEY:
+            this.seconds = Number(t.value);
+            break;
+          case CountdownWidget.COLOR_STYLE_KEY:
+            this.colorStyle = Number(t.value);
+            break;
+        }
+  }
+  get colorStyle() {
+    return this._colorStyle;
+  }
+  set colorStyle(e) {
+    this._colorStyle = Math.trunc(e);
+    let t = this._widgetRoot?.numListItems ?? 0;
+    for (let r = 0; r < t; r++) {
+      let s = this._widgetRoot?.getListItemAt(r)?.getChildByName("unit");
+      if (s == null) continue;
+      let o = s.textColor;
+      let d = s.etchingColor;
+      if (this._colorStyle >= 0 && this._colorStyle < CountdownWidget.COLOR_STYLES_VALUES.length) {
+        o = CountdownWidget.COLOR_STYLES_VALUES[this._colorStyle];
+        d = CountdownWidget.COLOR_STYLES_ETCHING_VALUES[this._colorStyle];
+      }
+      s.textColor = o;
+      s.etchingColor = d;
+    }
+  }
+  get running() {
+    return this._running;
+  }
+  set running(e) {
+    if (this._running && !e) {
+      this._startSeconds = this.seconds;
+    }
+    if (!this._running && e) {
+      this._startTime = getTimer();
+    }
+    this._running = e;
+  }
+  get digits() {
+    return ((this._widgetRoot?.numListItems ?? 0) + 1) / 2;
+  }
+  set digits(e) {
+    let t = Math.max(2, Math.min(4, Math.trunc(e)));
+    if (!(
+      t === this.digits ||
+      this._widgetRoot == null ||
+      this._counterTemplate == null ||
+      this._countdownWidgetSeparatorTemplate == null
+    )) {
+      this._widgetRoot.removeListItems();
+      for (let r = 0; r < t; r++) {
+        if (r !== 0) {
+          this._widgetRoot.addListItem(this._countdownWidgetSeparatorTemplate.clone());
+        }
+        this._widgetRoot.addListItem(this._counterTemplate.clone());
+      }
+      this.updateTime(true);
+    }
+  }
+  get seconds() {
+    return this._running
+      ? Math.max(0, this._startSeconds - Math.trunc((getTimer() - this._startTime) / 1e3))
+      : this._startSeconds;
+  }
+  set seconds(e) {
+    this._startSeconds = Math.trunc(e);
+    this._startTime = getTimer();
+    this.updateTime();
+  }
+  updateTime(e = false) {
+    let t = this.seconds;
+    if (t === this._displayedTime && !e) return;
+    let r = this.digits;
+    let a = CountdownWidget.getMaxUnitIndex(r, t);
+    for (let s = 0; s < r; s++) {
+      let o = a + s;
+      let d = this._widgetRoot?.getListItemAt(s * 2);
+      if (d == null) continue;
+      let c = Math.trunc(t / CountdownWidget.UNIT_SECONDS[o]) % CountdownWidget.UNIT_MAX_VALUES[o];
+      let f = d.getChildByName("value");
+      let l = d.getChildByName("unit");
+      if (f != null) {
+        f.caption = `${c < 10 ? "0" : ""}${c}`;
+      }
+      if (l != null) {
+        l.caption = `\${${CountdownWidget.UNIT_KEY_PREFIX}${CountdownWidget.UNIT_KEYS[o]}}`;
+      }
+    }
+    this._displayedTime = t;
+  }
+  static getMaxUnitIndex(e, t) {
+    let r = 0;
+    for (; r < CountdownWidget.UNIT_SECONDS.length - e; r++) if (t >= CountdownWidget.UNIT_SECONDS[r]) return r;
+    return r;
+  }
+};

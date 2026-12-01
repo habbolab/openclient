@@ -1,0 +1,888 @@
+var HabboInventory = class extends Component {
+  static {
+    __name(this, "HabboInventory");
+  }
+  _inventories = null;
+  _currentRoomSession = null;
+  _initedInventoryCategories = [];
+  _purse = new InventoryPurse();
+  _isInitialized = false;
+  _badgesInitRequested = false;
+  _friendList = null;
+  _currentCategoryId = "";
+  _figureSetIds = [];
+  _boundFurnitureNames = [];
+  constructor(e, r = 0, t = null) {
+    super(e, r, t);
+  }
+  get dependencies() {
+    return super.dependencies.concat([
+      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
+        this._communication = e;
+      }),
+      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
+        this._windowManager = e;
+      }),
+      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
+        this._localization = e;
+      }),
+      new ComponentDependency(new IIDRoomEngine(), (e) => {
+        this._roomEngine = e;
+      }),
+      new ComponentDependency(new IIDSessionDataManager(), (e) => {
+        this._sessionDataManager = e;
+      }),
+      new ComponentDependency(new IIDHabboCatalog(), (e) => {
+        this._catalog = e;
+      }),
+      new ComponentDependency(new IIDAvatarRenderManager(), (e) => {
+        this._avatarRenderer = e;
+      }),
+      new ComponentDependency(
+        new IIDHabboNotifications(),
+        (e) => {
+          this._notifications = e;
+        },
+        false,
+      ),
+      new ComponentDependency(
+        new IIDHabboFriendList(),
+        (e) => {
+          this._friendList = e;
+        },
+        false,
+      ),
+      new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
+        { type: RoomSessionEvent.STARTED, callback: __name((e) => this.roomSessionEventHandler(e), "callback") },
+        { type: RoomSessionEvent.ENDED, callback: __name((e) => this.roomSessionEventHandler(e), "callback") },
+        {
+          type: RoomSessionPropertyUpdateEvent.ALLOW_PETS,
+          callback: __name((e) => this.roomSessionEventHandler(e), "callback"),
+        },
+      ]),
+      new ComponentDependency(new IIDHabboToolbar(), null, false, [
+        {
+          type: HabboToolbarEvent.TOOLBAR_CLICK,
+          callback: __name((e) => this.habboToolbarEventHandler(e), "callback"),
+        },
+      ]),
+      new ComponentDependency(
+        new IIDHabboSoundManager(),
+        (e) => {
+          this._soundManager = e;
+        },
+        false,
+      ),
+    ]);
+  }
+  initComponent() {
+    this._incomingMessages = new InventoryIncomingMessages(this);
+    this.context.addLinkEventTracker(this);
+    this._unseenItemTracker = new UnseenItemTracker(this._communication, this.events, this);
+    if (this._windowManager != null) {
+      this._view = new InventoryMainView(this, this._windowManager, this.assets);
+    }
+    this._communication?.connection.send(new GetCreditsInfoComposer());
+    this._communication?.connection.send(new GetNftCreditsMessageComposer());
+    this._communication?.connection.send(new GetSilverMessageComposer());
+    this._communication?.connection.send(new ScrGetUserInfoMessageComposer("habbo_club"));
+    this._communication?.connection.send(new GetBadgePointLimitsComposer());
+  }
+  dispose() {
+    if (!this.disposed) {
+      this.context.removeLinkEventTracker(this);
+      for (let e of this._inventories?.getValues() ?? []) e?.dispose?.();
+      this._inventories?.dispose();
+      this._inventories = null;
+      this._view?.dispose();
+      this._view = null;
+      this._unseenItemTracker?.dispose();
+      this._unseenItemTracker = null;
+      this._incomingMessages?.dispose();
+      this._incomingMessages = null;
+      this._currentRoomSession = null;
+      this._friendList = null;
+      this._catalog = null;
+      this._avatarRenderer = null;
+      this._notifications = null;
+      this._sessionDataManager = null;
+      this._windowManager = null;
+      this._roomEngine = null;
+      this._soundManager = null;
+      this._communication = null;
+      this._localization = null;
+      super.dispose();
+    }
+  }
+  get communication() {
+    return this._communication;
+  }
+  get isVisible() {
+    return this._view?.isVisible ?? false;
+  }
+  get isMainViewActive() {
+    return this._view?.isActive ?? false;
+  }
+  get isInitialized() {
+    return this._isInitialized;
+  }
+  get unseenItemTracker() {
+    return this._unseenItemTracker;
+  }
+  get view() {
+    return this._view;
+  }
+  get badgesModel() {
+    return this.getModel(InventoryCategory.BADGES);
+  }
+  get effectsModel() {
+    return this.getModel(InventoryCategory.EFFECTS);
+  }
+  get petsModel() {
+    return this.getModel(InventoryCategory.PETS);
+  }
+  get botsModel() {
+    return this.getModel(InventoryCategory.BOTS);
+  }
+  get collectiblesModel() {
+    return this.getModel(InventoryCategory.COLLECTIBLES);
+  }
+  get furniModel() {
+    return this.getModel(InventoryCategory.FURNITURE);
+  }
+  get recyclerModel() {
+    return this.getModel(InventorySubCategory.RECYCLER);
+  }
+  get marketplaceModel() {
+    return this.getModel(InventoryCategory.MARKETPLACE);
+  }
+  get tradingModel() {
+    return this.getModel(InventorySubCategory.TRADING);
+  }
+  get wiredTradingModel() {
+    return this.getModel(InventorySubCategory.WIRED_TRADING);
+  }
+  get sessionData() {
+    return this._sessionDataManager;
+  }
+  get roomSession() {
+    return this._currentRoomSession;
+  }
+  get friendList() {
+    return this._friendList;
+  }
+  get windowManager() {
+    return this._windowManager;
+  }
+  get localization() {
+    return this._localization;
+  }
+  get clubDays() {
+    return this._purse.clubDays;
+  }
+  get clubPeriods() {
+    return this._purse.clubPeriods;
+  }
+  get clubPastPeriods() {
+    return this._purse.clubPastPeriods;
+  }
+  get clubHasEverBeenMember() {
+    return this._purse.clubHasEverBeenMember;
+  }
+  get clubIsExpiring() {
+    return this._purse.clubIsExpiring;
+  }
+  get citizenshipVipIsExpiring() {
+    return this._purse.citizenshipVipIsExpiring;
+  }
+  get clubMinutesUntilExpiration() {
+    return this._purse.minutesUntilExpiration;
+  }
+  get hasRoomSession() {
+    return this._currentRoomSession != null;
+  }
+  get tradingActive() {
+    return this.activeTradingModel != null;
+  }
+  get catalog() {
+    return {
+      openCatalog: __name(() => {
+        this._catalog?.openCatalogPage("");
+      }, "openCatalog"),
+      getRecycler: __name(() => this._catalog?.getRecycler() ?? null, "getRecycler"),
+    };
+  }
+  get habboCatalog() {
+    return this._catalog;
+  }
+  get currentCategoryId() {
+    return this._currentCategoryId;
+  }
+  get avatarRenderer() {
+    return this._avatarRenderer;
+  }
+  get notifications() {
+    return this._notifications;
+  }
+  get mergeRentFurni() {
+    return true;
+  }
+  get web3tradeEnabled() {
+    return this.getBoolean("web3trade.enabled");
+  }
+  get furniByRoomEnabled() {
+    return this.getBoolean("enable_furni_by_room_fetching");
+  }
+  get botsMax() {
+    return this.getInteger("inventory.bots.max", 150);
+  }
+  get linkPattern() {
+    return "inventory/";
+  }
+  get activeTradingModel() {
+    return this.tradingModel != null && this.tradingModel.running
+      ? this.tradingModel
+      : this.wiredTradingModel != null && this.wiredTradingModel.running
+        ? this.wiredTradingModel
+        : null;
+  }
+  get clubLevel() {
+    return this.clubDays === 0 && this.clubPeriods === 0
+      ? HabboClubLevelEnum.NO_CLUB
+      : this._purse.isVIP
+        ? HabboClubLevelEnum.VIP
+        : HabboClubLevelEnum.CLUB;
+  }
+  getProperty(e, r) {
+    if (typeof r == "string") {
+      let t = super.getProperty(e);
+      return t.length > 0 ? t : r;
+    }
+    return super.getProperty(e, r ?? null);
+  }
+  getModel(e) {
+    if (!this._isInitialized) {
+      this.init();
+    }
+    return this._inventories?.getValue(this.resolveInventoryCategory(e)) ?? null;
+  }
+  getCategoryWindowContainer(e) {
+    return this._inventories?.getValue(this.resolveInventoryCategory(e))?.getWindowContainer?.() ?? null;
+  }
+  getCategorySubWindowContainer(e) {
+    return this.getCategoryWindowContainer(e);
+  }
+  getActivatedAvatarEffects() {
+    return this.effectsModel?.getEffects(InventoryEffectsModel.FILTER_INCLUDE_ACTIVE) ?? [];
+  }
+  getAvatarEffects() {
+    return this.effectsModel?.getEffects() ?? [];
+  }
+  setEffectSelected(e) {
+    this.effectsModel?.useEffect(e);
+    this.notifyChangedEffects();
+  }
+  setEffectDeselected(e) {
+    this.effectsModel?.stopUsingEffect(e, true);
+    this.notifyChangedEffects();
+  }
+  deselectAllEffects(e = false) {
+    this.effectsModel?.stopUsingAllEffects(true, true, e);
+    this.notifyChangedEffects();
+  }
+  getAvatarEffect(e) {
+    return this.effectsModel?.getEffectInterface(e) ?? null;
+  }
+  getLastActivatedEffect() {
+    return this.effectsModel?.lastActivatedEffect ?? -1;
+  }
+  closeView() {
+    this._view?.hideInventory();
+  }
+  showView() {
+    this._view?.showInventory();
+  }
+  get isMainViewInitialized() {
+    return this._view?.mainContainer != null;
+  }
+  initializeFurniturePage() {
+    if (this._view != null) {
+      this.toggleInventoryPage(InventoryCategory.FURNITURE);
+      this._view.hideInventory();
+    }
+  }
+  toggleInventoryPage(e, r = null, t = false) {
+    this._currentCategoryId = e;
+    if (this._view?.toggleCategoryView(e, false, t) ?? false) {
+      this.inventoryViewOpened(e);
+      if (r != null) {
+        this._inventories?.getValue(this._currentCategoryId)?.selectItemById?.(r);
+      }
+    } else {
+      this.events.dispatchEvent?.(new FlashEvent(HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_CLOSED));
+    }
+  }
+  toggleInventorySubPage(e) {
+    switch (e) {
+      case InventorySubCategory.TRADING:
+      case InventorySubCategory.WIRED_TRADING:
+        this._view?.toggleCategoryView(InventoryCategory.FURNITURE, false);
+        break;
+    }
+    this._view?.toggleSubCategoryView(e, false);
+    for (let r of this._inventories?.getValues() ?? []) r?.subCategorySwitch?.(e);
+  }
+  updateSubView() {
+    this._view?.updateSubCategoryView();
+  }
+  closingInventoryView() {
+    for (let e of this._inventories?.getValues() ?? []) e?.closingInventoryView?.();
+    this.events.dispatchEvent?.(new FlashEvent(HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_CLOSED));
+  }
+  preparingInventoryView() {
+    if (!this._isInitialized) {
+      this.init();
+    }
+  }
+  inventoryViewOpened(e) {
+    for (let r of this._inventories?.getValues() ?? []) r?.categorySwitch?.(e);
+  }
+  setupTrading(e, r) {
+    if (!this._isInitialized) {
+      this.init();
+    }
+    this.tradingModel?.requestOpenTrading(e);
+  }
+  setupRecycler(e) {
+    if (this.recyclerModel != null) {
+      if (e) {
+        this.recyclerModel.startRecycler();
+      } else {
+        this.recyclerModel.stopRecycler();
+      }
+    }
+  }
+  requestSelectedFurniToRecycler() {
+    return this.recyclerModel?.lockSelectedFurni() ?? 0;
+  }
+  recycleSelectedFurni() {
+    let e = this._catalog?.getRecycler() ?? null;
+    let r = this.furniModel?.getSelectedItem()?.peek() ?? null;
+    if (e == null || r == null) return;
+    let t = r.isWallItem
+      ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+      : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+    e.placeObjectAtSlot(-1, r.id, t, r.type, String(r.extra), true);
+  }
+  returnInventoryFurniFromRecycler(e) {
+    return this.recyclerModel?.releaseFurni(e) ?? false;
+  }
+  canUserOfferToTrade() {
+    return this.wiredTradingModel?.running ? true : (this.tradingModel?.ownUserCanTrade ?? false);
+  }
+  setInventoryCategoryInit(e, r = true) {
+    if (r) {
+      let t = this.resolveInventoryCategory(e);
+      if (!this._initedInventoryCategories.includes(t)) {
+        this._initedInventoryCategories.push(t);
+        return true;
+      }
+    } else {
+      let t = this.resolveInventoryCategory(e);
+      let i = this._initedInventoryCategories.indexOf(t);
+      if (i >= 0) {
+        this._initedInventoryCategories.splice(i, 1);
+      }
+      if (this._view?.isVisible ?? false) {
+        this.requestInventoryCategoryInit(t);
+      }
+    }
+    return false;
+  }
+  isInventoryCategoryInit(e) {
+    return this._initedInventoryCategories.includes(this.resolveInventoryCategory(e));
+  }
+  checkCategoryInitilization(e) {
+    return this.isInventoryCategoryInit(e) ? true : (this.requestInventoryCategoryInit(e), false);
+  }
+  requestInventoryCategoryInit(e) {
+    this._inventories?.getValue(this.resolveInventoryCategory(e))?.requestInitialization?.();
+  }
+  updateView(e) {
+    this._inventories?.getValue(this.resolveInventoryCategory(e))?.updateView?.();
+  }
+  notifyChangedEffects() {
+    this.events.dispatchEvent?.(new HabboInventoryEffectsEvent(HabboInventoryEffectsEvent.EFFECTS_CHANGED));
+  }
+  requestSelectedFurniToMover(e) {
+    let r = e.isWallItem
+      ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+      : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+    return e.category === FurniCategory.POSTER
+      ? (this._roomEngine?.initializeRoomObjectInsert(
+          RoomObjectPlacementSource.INVENTORY,
+          e.id,
+          r,
+          e.type,
+          e.stuffData.getLegacyString(),
+        ) ?? false)
+      : (this._roomEngine?.initializeRoomObjectInsert(
+          RoomObjectPlacementSource.INVENTORY,
+          e.id,
+          r,
+          e.type,
+          String(e.extra),
+          e.stuffData,
+        ) ?? false);
+  }
+  getFloorItemById(e) {
+    for (let r of this.furniModel?.furniData ?? []) {
+      let t = r.getItem(e);
+      if (t != null && !t.isWallItem) return t;
+    }
+    return null;
+  }
+  getWallItemById(e) {
+    for (let r of this.furniModel?.furniData ?? []) {
+      let t = r.getItem(e);
+      if (t != null && t.isWallItem) return t;
+    }
+    return null;
+  }
+  getNonRentedInventoryIds(e, r, t) {
+    return (this.furniModel?.getGroupItemByItemTypeId(r, t) ?? null)?.getNonRentedFurnitureIds() ?? null;
+  }
+  placePetToRoom(e, r = false) {
+    return this.petsModel?.placePetToRoom(e, r) ?? false;
+  }
+  updateUnseenItemCounts() {
+    this._view?.updateUnseenFurniCount(this._unseenItemTracker?.getCount(UnseenItemCategoryEnum.OWNED_FURNI) ?? 0);
+    this._view?.updateUnseenRentedFurniCount(
+      this._unseenItemTracker?.getCount(UnseenItemCategoryEnum.RENTED_FURNI) ?? 0,
+    );
+    this._view?.updateUnseenPetsCount(this._unseenItemTracker?.getCount(UnseenItemCategoryEnum.PET) ?? 0);
+    this._view?.updateUnseenBadgeCount(this._unseenItemTracker?.getCount(UnseenItemCategoryEnum.BADGE) ?? 0);
+    this._view?.updateUnseenBotCount(this._unseenItemTracker?.getCount(UnseenItemCategoryEnum.BOT) ?? 0);
+    this._view?.updateUnseenCollectiblesCount(
+      this._unseenItemTracker?.getCount(UnseenItemCategoryEnum.COLLECTIBLES) ?? 0,
+    );
+  }
+  removeUnseenFurniCounter(e) {
+    let r = this.furniModel?.removeUnseenFurniCounter(e) ?? false;
+    if (r) {
+      this.updateUnseenItemCounts();
+    }
+    return r;
+  }
+  removeUnseenPetCounter(e) {
+    let r = this.petsModel?.removeUnseenFurniCounter(e) ?? false;
+    if (r) {
+      this.updateUnseenItemCounts();
+    }
+    return r;
+  }
+  getFurnitureData(e, r) {
+    return this._sessionDataManager == null
+      ? null
+      : r === ProductTypeEnum.PRODUCT_TYPE_STUFF
+        ? this._sessionDataManager.getFloorItemData(e)
+        : r === ProductTypeEnum.PRODUCT_TYPE_ITEM
+          ? this._sessionDataManager.getWallItemData(e)
+          : null;
+  }
+  getFurnitureDataByName(e, r, t = 0) {
+    return this._sessionDataManager == null
+      ? null
+      : r === ProductTypeEnum.PRODUCT_TYPE_STUFF
+        ? this._sessionDataManager.getFloorItemDataByName(e)
+        : r === ProductTypeEnum.PRODUCT_TYPE_ITEM
+          ? this._sessionDataManager.getWallItemDataByName(e)
+          : null;
+  }
+  getItemImage(e) {
+    return e.isWallItem
+      ? this._roomEngine?.getWallItemImage(e.type, new Vector3d(180, 0, 0), 64, null, 0, e.stuffData.getLegacyString())
+          ?.data
+      : this._roomEngine?.getFurnitureImage(
+          e.type,
+          new Vector3d(180, 0, 0),
+          64,
+          null,
+          0,
+          String(e.extra),
+          -1,
+          -1,
+          e.stuffData,
+        )?.data;
+  }
+  onTradeActiveChanged(e = false) {
+    this._view?.disableNonTradingTabs(this.tradingActive);
+    if (this.web3tradeEnabled) {
+      this._view?.showCollectiblesTab(this.tradingActive);
+      if (e) {
+        this.collectiblesModel?.onTradeComplete();
+      }
+    }
+  }
+  onWiredTradeActiveChanged() {
+    this._view?.disableNonTradingTabs(this.tradingActive);
+  }
+  linkReceived(e) {
+    let r = e.split("/");
+    if (!(r.length < 2))
+      switch (r[1]) {
+        case "open":
+          if (r.length === 2) {
+            this.toggleInventoryPage(InventoryCategory.FURNITURE);
+          } else {
+            if (r.length === 3) {
+              this.toggleInventoryPage(r[2] ?? InventoryCategory.FURNITURE);
+            } else {
+              if (r.length === 4) {
+                this.toggleInventoryPage(r[2] ?? InventoryCategory.FURNITURE, r[3] ?? null);
+              }
+            }
+          }
+          break;
+      }
+  }
+  getAllMyBadgeIds(e) {
+    let r = this.badgesModel;
+    let t = [];
+    if (r == null) return t;
+    // patch 042-catalog-badges-full-list
+    if (!this.isInventoryCategoryInit(InventoryCategory.BADGES) && !this._badgesInitRequested) {
+      r.requestInitialization();
+      this._badgesInitRequested = true;
+      // end patch 042-catalog-badges-full-list
+    }
+    for (let i of r.getBadges())
+      if (e == null || !e.includes(i.badgeId)) {
+        t.push(i.badgeId);
+      }
+    return t;
+  }
+  hasFigureSetIdInInventory(e) {
+    return this._figureSetIds.includes(e);
+  }
+  hasBoundFigureSetFurniture(e) {
+    return this._boundFurnitureNames.includes(e);
+  }
+  updatePurchasedFigureSetIds(e, r) {
+    this._figureSetIds = [...e];
+    this._boundFurnitureNames = [...r];
+  }
+  setClubStatus(e, r, t, i, s, o, d, c) {
+    this._purse.clubPeriods = e;
+    this._purse.clubDays = r;
+    this._purse.clubHasEverBeenMember = t;
+    this._purse.isVIP = i;
+    this._purse.clubIsExpiring = s;
+    this._purse.citizenshipVipIsExpiring = o;
+    this._purse.minutesUntilExpiration = d;
+    this._purse.minutesSinceLastModified = c;
+    this.events.dispatchEvent?.(new HabboInventoryHabboClubEvent(HabboInventoryHabboClubEvent.HABBO_CLUB_CHANGED));
+  }
+  habboToolbarEventHandler = __name((e) => {
+    this._view?.onHabboToolbarEvent(e);
+  }, "habboToolbarEventHandler");
+  roomSessionEventHandler = __name((e) => {
+    switch (e.type) {
+      case RoomSessionEvent.STARTED:
+        this._currentRoomSession = e.session;
+        if (this._isInitialized) {
+          this.petsModel?.updatePetsAllowed();
+        }
+        break;
+      case RoomSessionEvent.ENDED:
+        this._currentRoomSession = null;
+        if (this._isInitialized) {
+          this.deselectAllEffects();
+        }
+        break;
+      case RoomSessionPropertyUpdateEvent.ALLOW_PETS:
+        if (this._isInitialized) {
+          this.petsModel?.updatePetsAllowed();
+        }
+        break;
+    }
+  }, "roomSessionEventHandler");
+  init() {
+    if (!(
+      !this.allRequiredDependenciesInjected ||
+      this._inventories != null ||
+      this._windowManager == null ||
+      this._communication == null
+    )) {
+      this._inventories = new HabboMap();
+      this._inventories.add(
+        InventoryCategory.MARKETPLACE,
+        new MarketplaceModel(
+          this,
+          this._windowManager,
+          this._communication,
+          this.assets,
+          this._roomEngine,
+          this._localization,
+        ),
+      );
+      this._inventories.add(
+        InventorySubCategory.TRADING,
+        new TradingModel(
+          this,
+          this._windowManager,
+          this._communication,
+          this.assets,
+          this._roomEngine,
+          this._localization,
+          this._soundManager,
+          this._notifications,
+        ),
+      );
+      this._inventories.add(
+        InventorySubCategory.WIRED_TRADING,
+        new WiredTradingModel(
+          this,
+          this._windowManager,
+          this._communication,
+          this.assets,
+          this._roomEngine,
+          this._localization,
+          this._soundManager,
+          this._notifications,
+        ),
+      );
+      this._inventories.add(
+        InventoryCategory.FURNITURE,
+        new FurniModel(
+          this.createFurniModelDeps(),
+          this._windowManager,
+          this._communication,
+          this.assets,
+          this._roomEngine,
+          this._catalog,
+          this._soundManager,
+          this._localization,
+        ),
+      );
+      this._inventories.add(InventoryCategory.FURNI_BY_ROOM, new FurniByRoomModel(this, this._communication));
+      this._inventories.add(
+        InventoryCategory.BADGES,
+        new BadgesModel(this, this._windowManager, this._communication, this.assets),
+      );
+      this._inventories.add(
+        InventoryCategory.EFFECTS,
+        new InventoryEffectsModel(this, this._windowManager, this._communication, this.assets, this._localization),
+      );
+      this._inventories.add(
+        InventoryCategory.PETS,
+        new PetsModel(
+          this.createPetsModelDeps(),
+          this._windowManager,
+          this._communication,
+          this.assets,
+          this._roomEngine,
+        ),
+      );
+      this._inventories.add(
+        InventoryCategory.BOTS,
+        new BotsModel(
+          this.createBotsModelDeps(),
+          this._windowManager,
+          this._communication,
+          this.assets,
+          this._roomEngine,
+          this._avatarRenderer,
+        ),
+      );
+      this._inventories.add(
+        InventoryCategory.COLLECTIBLES,
+        new CollectiblesModel(
+          this.createCollectiblesModelDeps(),
+          this._communication,
+          this.assets,
+          this._roomEngine,
+          this._catalog,
+          this._windowManager,
+        ),
+      );
+      this._inventories.add(
+        InventorySubCategory.RECYCLER,
+        new RecyclerModel(
+          this,
+          this._windowManager,
+          this._communication,
+          this.assets,
+          this._roomEngine,
+          this._localization,
+        ),
+      );
+      this._isInitialized = true;
+    }
+  }
+  createPetsModelDeps() {
+    let e = this;
+    return {
+      get events() {
+        return e.events;
+      },
+      get isVisible() {
+        return e.isVisible;
+      },
+      get view() {
+        return e.view;
+      },
+      get currentCategoryId() {
+        return e.currentCategoryId;
+      },
+      get roomSession() {
+        return e.roomSession;
+      },
+      get unseenItemTracker() {
+        return e.unseenItemTracker;
+      },
+      get localization() {
+        return e.localization;
+      },
+      closeView: __name(() => e.closeView(), "closeView"),
+      showView: __name(() => e.showView(), "showView"),
+      goToRoom: __name((t) => e.context.createLinkEvent(`navigator/goto/${t}`), "goToRoom"),
+      updateUnseenItemCounts: __name(() => e.updateUnseenItemCounts(), "updateUnseenItemCounts"),
+      setInventoryCategoryInit: __name((r, t = true) => {
+        e.setInventoryCategoryInit(r, t);
+      }, "setInventoryCategoryInit"),
+    };
+  }
+  createBotsModelDeps() {
+    let e = this;
+    return {
+      get events() {
+        return e.events;
+      },
+      get isVisible() {
+        return e.isVisible;
+      },
+      get view() {
+        return e.view;
+      },
+      get currentCategoryId() {
+        return e.currentCategoryId;
+      },
+      get roomSession() {
+        return e.roomSession;
+      },
+      get unseenItemTracker() {
+        return e.unseenItemTracker;
+      },
+      closeView: __name(() => e.closeView(), "closeView"),
+      showView: __name(() => e.showView(), "showView"),
+      updateUnseenItemCounts: __name(() => e.updateUnseenItemCounts(), "updateUnseenItemCounts"),
+    };
+  }
+  createCollectiblesModelDeps() {
+    let e = this;
+    return {
+      get events() {
+        return e.events;
+      },
+      get isVisible() {
+        return e.isVisible;
+      },
+      get view() {
+        return e.view;
+      },
+      get assets() {
+        return e.assets;
+      },
+      get windowManager() {
+        return e.windowManager;
+      },
+      get catalog() {
+        return e.habboCatalog;
+      },
+      get localization() {
+        return e.localization;
+      },
+      get currentCategoryId() {
+        return e.currentCategoryId;
+      },
+      get unseenItemTracker() {
+        return e.unseenItemTracker;
+      },
+      get tradingModel() {
+        return e._inventories?.getValue(InventorySubCategory.TRADING);
+      },
+      checkCategoryInitilization: __name((r) => e.checkCategoryInitilization(r), "checkCategoryInitilization"),
+      setInventoryCategoryInit: __name((r, t = true) => {
+        e.setInventoryCategoryInit(r, t);
+      }, "setInventoryCategoryInit"),
+      updateUnseenItemCounts: __name(() => e.updateUnseenItemCounts(), "updateUnseenItemCounts"),
+    };
+  }
+  createFurniModelDeps() {
+    let e = this;
+    return {
+      get events() {
+        return e.events;
+      },
+      get isVisible() {
+        return e.isVisible;
+      },
+      get view() {
+        return e.view;
+      },
+      get currentCategoryId() {
+        return e.currentCategoryId;
+      },
+      get roomSession() {
+        return e.roomSession;
+      },
+      get unseenItemTracker() {
+        return e.unseenItemTracker;
+      },
+      get localization() {
+        return e.localization;
+      },
+      get sessionData() {
+        return e.sessionData;
+      },
+      get mergeRentFurni() {
+        return e.mergeRentFurni;
+      },
+      get web3tradeEnabled() {
+        return e.web3tradeEnabled;
+      },
+      get marketplaceModel() {
+        return e.marketplaceModel;
+      },
+      get recyclerModel() {
+        return e.recyclerModel;
+      },
+      get activeTradingModel() {
+        return e.activeTradingModel;
+      },
+      get wiredTradingModel() {
+        return e.wiredTradingModel;
+      },
+      get wiredTradeRequirementsModel() {
+        return e.wiredTradingModel?.tradeRequirementsModel ?? null;
+      },
+      closeView: __name(() => e.closeView(), "closeView"),
+      showView: __name(() => e.showView(), "showView"),
+      updateUnseenItemCounts: __name(() => e.updateUnseenItemCounts(), "updateUnseenItemCounts"),
+      setInventoryCategoryInit: __name((r, t = true) => e.setInventoryCategoryInit(r, t), "setInventoryCategoryInit"),
+      checkCategoryInitilization: __name((r) => e.checkCategoryInitilization(r), "checkCategoryInitilization"),
+      canUserOfferToTrade: __name(() => e.canUserOfferToTrade(), "canUserOfferToTrade"),
+      requestSelectedFurniToMover: __name((r) => e.requestSelectedFurniToMover(r), "requestSelectedFurniToMover"),
+      recycleSelectedFurni: __name(() => e.recycleSelectedFurni(), "recycleSelectedFurni"),
+      getFurnitureData: __name((r, t) => e.getFurnitureData(r, t), "getFurnitureData"),
+      getFurnitureDataByName: __name((r, t, i = 0) => e.getFurnitureDataByName(r, t, i), "getFurnitureDataByName"),
+      getBoolean: __name((r) => e.getBoolean(r), "getBoolean"),
+      getInteger: __name((r, t = 0) => e.getInteger(r, t), "getInteger"),
+      getProperty: __name((r, t = "") => e.getProperty(r, t), "getProperty"),
+    };
+  }
+  resolveInventoryCategory(e) {
+    return e === InventoryCategory.RENTABLES ? InventoryCategory.FURNITURE : e;
+  }
+};

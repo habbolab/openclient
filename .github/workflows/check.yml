@@ -1,0 +1,27 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test
+      - run: node openclient.mjs build --packed
+      - name: Screens
+        run: |
+          if [ -d test/screens ]; then node tools/screens.mjs release/current screens --compare test/screens
+          else node tools/screens.mjs release/current screens; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: screens

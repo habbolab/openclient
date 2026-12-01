@@ -1,0 +1,345 @@
+var MeMenuWidgetHandler = class {
+  static {
+    __name(this, "MeMenuWidgetHandler");
+  }
+  _previewerDisposed = false;
+  _container = null;
+  _inventory = null;
+  _toolbar = null;
+  _catalog = null;
+  _messenger = null;
+  _widget = null;
+  constructor() {}
+  set widget(e) {
+    this._widget = e;
+  }
+  get disposed() {
+    return this._previewerDisposed;
+  }
+  get type() {
+    return RoomWidgetEnum.ME_MENU_WIDGET;
+  }
+  set container(e) {
+    if (this._container != null) {
+      this._inventory?.events.removeEventListener?.(
+        HabboInventoryEffectsEvent.EFFECTS_CHANGED,
+        this.onAvatarEffectsChanged,
+      );
+      this._inventory?.events.removeEventListener?.(
+        HabboInventoryHabboClubEvent.HABBO_CLUB_CHANGED,
+        this.onHabboClubSubscriptionChanged,
+      );
+      this._toolbar?.events.removeEventListener?.(HabboToolbarEvent.TOOLBAR_CLICK, this.onHabboToolbarEvent);
+      this._container.habboHelp?.events.removeEventListener?.(
+        HabboHelpTutorialEvent.LIGHT_CLOTHES_ICON,
+        this.onHelpTutorialEvent,
+      );
+      this._container.habboHelp?.events.removeEventListener?.(
+        HabboHelpTutorialEvent.AVATAR_EDITOR_TUTORIAL_START,
+        this.onHelpTutorialEvent,
+      );
+      this._container.catalog?.events.removeEventListener?.(PurseEvent.CREDIT_BALANCE, this.onCreditBalance);
+      this._messenger?.events.removeEventListener?.(
+        MiniMailMessageEvent.NEW_MESSAGE_NOTIFICATION,
+        this.onMiniMailNewMessage,
+      );
+      this._messenger?.events.removeEventListener?.(MiniMailMessageEvent.UNREAD, this.onMiniMailUnreadCount);
+    }
+    this._container = e;
+    if (this._container != null) {
+      this._inventory = this._container.inventory;
+      this._inventory?.events.addEventListener?.(
+        HabboInventoryEffectsEvent.EFFECTS_CHANGED,
+        this.onAvatarEffectsChanged,
+      );
+      this._inventory?.events.addEventListener?.(
+        HabboInventoryHabboClubEvent.HABBO_CLUB_CHANGED,
+        this.onHabboClubSubscriptionChanged,
+      );
+      this._toolbar = this._container.toolbar;
+      this._toolbar?.events.addEventListener?.(HabboToolbarEvent.TOOLBAR_CLICK, this.onHabboToolbarEvent);
+      this._container.habboHelp?.events.addEventListener?.(
+        HabboHelpTutorialEvent.LIGHT_CLOTHES_ICON,
+        this.onHelpTutorialEvent,
+      );
+      this._container.habboHelp?.events.addEventListener?.(
+        HabboHelpTutorialEvent.AVATAR_EDITOR_TUTORIAL_START,
+        this.onHelpTutorialEvent,
+      );
+      this._catalog = this._container.catalog;
+      this._catalog?.events.addEventListener?.(PurseEvent.CREDIT_BALANCE, this.onCreditBalance);
+      this._messenger = this._container.messenger;
+      this._messenger?.events.addEventListener?.(
+        MiniMailMessageEvent.NEW_MESSAGE_NOTIFICATION,
+        this.onMiniMailNewMessage,
+      );
+      this._messenger?.events.addEventListener?.(MiniMailMessageEvent.UNREAD, this.onMiniMailUnreadCount);
+    }
+  }
+  get container() {
+    return this._container;
+  }
+  dispose() {
+    this._container?.avatarEditor?.close(AvatarEditorInstanceId.OWN_AVATAR_EDITOR);
+    this._previewerDisposed = true;
+    this.container = null;
+    this._inventory = null;
+    this._toolbar = null;
+    this._catalog = null;
+    this._messenger = null;
+  }
+  getWidgetMessages() {
+    return [
+      RoomWidgetAvatarExpressionMessage.WIDGET_MESSAGE_AVATAR_EXPRESSION,
+      RoomWidgetDanceMessage.WIDGET_MESSAGE_DANCE,
+      RoomWidgetChangePostureMessage.WIDGET_MESSAGE_CHANGE_POSTURE,
+      RoomWidgetGetEffectsMessage.WIDGET_MESSAGE_GET_EFFECTS,
+      RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_SELECT_EFFECT,
+      RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_UNSELECT_EFFECT,
+      RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_UNSELECT_ALL_EFFECTS,
+      RoomWidgetOpenInventoryMessage.WIDGET_MESSAGE_OPEN_INVENTORY,
+      RoomWidgetOpenCatalogMessage.WIDGET_MESSAGE_OPEN_CATALOG,
+      RoomWidgetStopEffectMessage.WIDGET_MESSAGE_STOP_EFFECT,
+      RoomWidgetNavigateToRoomMessage.WIDGET_MESSAGE_NAVIGATE_TO_ROOM,
+      RoomWidgetNavigateToRoomMessage.WIDGET_MESSAGE_NAVIGATE_HOME,
+      RoomWidgetAvatarEditorMessage.WIDGET_MESSAGE_OPEN_AVATAR_EDITOR,
+      RoomWidgetAvatarEditorMessage.WIDGET_MESSAGE_GET_WARDROBE,
+      RoomWidgetSelectOutfitMessage.SELECT_OUTFIT,
+      RoomWidgetShowOwnRoomsMessage.SHOW_OWN_ROOMS,
+      RoomWidgetRequestWidgetMessage.REQUEST_ME_MENU,
+      RoomWidgetMeMenuMessage.WIDGET_MESSAGE_ME_MENU_OPENED,
+      RoomWidgetGetSettingsMessage.GET_SETTINGS,
+      RoomWidgetStoreSettingsMessage.STORE_ALL_SETTINGS,
+      RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING,
+      RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING,
+      RoomWidgetAvatarEditorMessage.WIDGET_MESSAGE_AVATAR_EDITOR_VIEW_DISPOSED,
+      RoomWidgetRequestWidgetMessage.REQUEST_EFFECTS,
+    ];
+  }
+  processWidgetMessage(e) {
+    if (e == null) return null;
+    switch (e.type) {
+      case RoomWidgetRequestWidgetMessage.REQUEST_ME_MENU: {
+        if (this._container?.toolbar?.events != null) {
+          let t = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
+          t.iconId = HabboToolbarIconEnum.MEMENU;
+          this._container.toolbar.events.dispatchEvent?.(t);
+        }
+        break;
+      }
+      case RoomWidgetAvatarExpressionMessage.WIDGET_MESSAGE_AVATAR_EXPRESSION: {
+        if (!(e instanceof RoomWidgetAvatarExpressionMessage)) break;
+        let t = e;
+        this._container?.roomSession?.sendAvatarExpressionMessage(t.animation.ordinal);
+        break;
+      }
+      case RoomWidgetDanceMessage.WIDGET_MESSAGE_DANCE: {
+        if (!(e instanceof RoomWidgetDanceMessage)) break;
+        let t = e;
+        this._container?.roomSession?.sendDanceMessage(t.style);
+        break;
+      }
+      case RoomWidgetChangePostureMessage.WIDGET_MESSAGE_CHANGE_POSTURE: {
+        if (!(e instanceof RoomWidgetChangePostureMessage)) break;
+        let t = e;
+        this._container?.roomSession?.sendChangePostureMessage(t.posture);
+        break;
+      }
+      case RoomWidgetGetEffectsMessage.WIDGET_MESSAGE_GET_EFFECTS: {
+        let t = this._inventory?.getAvatarEffects() ?? [];
+        this._container?.events?.dispatchEvent?.(new RoomWidgetUpdateEffectsUpdateEvent(t));
+        break;
+      }
+      case RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_SELECT_EFFECT: {
+        if (!(e instanceof RoomWidgetSelectEffectMessage)) break;
+        let t = e;
+        this._inventory?.setEffectSelected(t.effectType);
+        break;
+      }
+      case RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_UNSELECT_EFFECT: {
+        if (!(e instanceof RoomWidgetSelectEffectMessage)) break;
+        let t = e;
+        this._inventory?.setEffectDeselected(t.effectType);
+        break;
+      }
+      case RoomWidgetOpenCatalogMessage.WIDGET_MESSAGE_OPEN_CATALOG: {
+        if (!(e instanceof RoomWidgetOpenCatalogMessage)) break;
+        if (e.pageKey === RoomWidgetOpenCatalogMessage.CATALOG_CLUB) {
+          this._catalog?.openClubCenter();
+        }
+        break;
+      }
+      case RoomWidgetOpenInventoryMessage.WIDGET_MESSAGE_OPEN_INVENTORY: {
+        if (!(e instanceof RoomWidgetOpenInventoryMessage)) break;
+        switch (e.inventoryType) {
+          case RoomWidgetOpenInventoryMessage.INVENTORY_EFFECTS:
+            this._catalog?.openCatalogPage(CatalogPageName.CATALOG_PAGE_SPECIAL_EFFECTS);
+            break;
+          case RoomWidgetOpenInventoryMessage.INVENTORY_BADGES:
+            this._inventory?.toggleInventoryPage(InventoryCategory.BADGES);
+            break;
+          case RoomWidgetOpenInventoryMessage.INVENTORY_FURNITURE:
+            this._inventory?.toggleInventoryPage(InventoryCategory.FURNITURE);
+            break;
+          case RoomWidgetOpenInventoryMessage.INVENTORY_CLOTHES:
+            break;
+          default:
+            break;
+        }
+        break;
+      }
+      case RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_UNSELECT_ALL_EFFECTS:
+      case RoomWidgetStopEffectMessage.WIDGET_MESSAGE_STOP_EFFECT:
+        this._inventory?.deselectAllEffects(true);
+        break;
+      case RoomWidgetNavigateToRoomMessage.WIDGET_MESSAGE_NAVIGATE_HOME:
+        this._container?.navigator?.goToHomeRoom();
+        break;
+      case RoomWidgetShowOwnRoomsMessage.SHOW_OWN_ROOMS:
+        this._container?.navigator?.showOwnRooms();
+        break;
+      case RoomWidgetMeMenuMessage.WIDGET_MESSAGE_ME_MENU_OPENED: {
+        if (this._container?.events == null) return null;
+        if (this._inventory != null) {
+          let r = this._container.sessionDataManager?.hasClub ?? false;
+          this._container.events.dispatchEvent?.(
+            new RoomWidgetHabboClubUpdateEvent(
+              this._inventory.clubDays,
+              this._inventory.clubPeriods,
+              this._inventory.clubPastPeriods,
+              r,
+              this._inventory.clubLevel,
+            ),
+          );
+        }
+        let t = this._catalog?.getPurse();
+        if (t != null) {
+          this._container.events.dispatchEvent?.(
+            new RoomWidgetPurseUpdateEvent(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, t.credits),
+          );
+        }
+        if (this._container.roomSession?.userDataManager != null && this._container.roomEngine != null) {
+          let r = this._container.sessionDataManager?.userId ?? -1;
+          let a = this._container.roomSession.userDataManager.getUserData(r);
+          if (a == null) return null;
+          this._container.roomEngine.selectAvatar(0, a.roomObjectId);
+        }
+        break;
+      }
+      case RoomWidgetAvatarEditorMessage.WIDGET_MESSAGE_OPEN_AVATAR_EDITOR:
+        this._container?.avatarEditor?.openEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR, null, null, true);
+        this._container?.avatarEditor?.loadOwnAvatarInEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR);
+        this._container?.habboHelp?.events.dispatchEvent?.(
+          new HabboHelpTutorialEvent(HabboHelpTutorialEvent.DONE_AVATAR_EDITOR_OPENING),
+        );
+        break;
+      case RoomWidgetGetSettingsMessage.GET_SETTINGS:
+        this._container?.events?.dispatchEvent?.(
+          new RoomWidgetSettingsUpdateEvent(
+            RoomWidgetSettingsUpdateEvent.SETTINGS,
+            this._container.soundManager?.traxVolume ?? 1,
+            this._container.soundManager?.furniVolume ?? 1,
+            this._container.soundManager?.genericVolume ?? 1,
+          ),
+        );
+        break;
+      case RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING: {
+        if (!(e instanceof RoomWidgetStoreSettingsMessage)) break;
+        let t = e;
+        if (this._container?.soundManager != null) {
+          this._container.soundManager.traxVolume = t.traxVolume;
+          this._container.soundManager.furniVolume = t.furniVolume;
+          this._container.soundManager.genericVolume = t.genericVolume;
+          this._container.events?.dispatchEvent?.(
+            new RoomWidgetSettingsUpdateEvent(
+              RoomWidgetSettingsUpdateEvent.SETTINGS,
+              this._container.soundManager.traxVolume,
+              this._container.soundManager.furniVolume,
+              this._container.soundManager.genericVolume,
+            ),
+          );
+        }
+        break;
+      }
+      case RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING: {
+        if (!(e instanceof RoomWidgetStoreSettingsMessage)) break;
+        let t = e;
+        this._container?.soundManager?.previewVolume(t.genericVolume, t.furniVolume, t.traxVolume);
+        this._container?.events?.dispatchEvent?.(
+          new RoomWidgetSettingsUpdateEvent(
+            RoomWidgetSettingsUpdateEvent.SETTINGS,
+            this._container.soundManager?.traxVolume ?? 1,
+            this._container.soundManager?.furniVolume ?? 1,
+            this._container.soundManager?.genericVolume ?? 1,
+          ),
+        );
+        break;
+      }
+      case RoomWidgetAvatarEditorMessage.WIDGET_MESSAGE_AVATAR_EDITOR_VIEW_DISPOSED:
+        this._container?.habboHelp?.events.dispatchEvent?.(
+          new HabboHelpTutorialEvent(HabboHelpTutorialEvent.DONE_AVATAR_EDITOR_CLOSING),
+        );
+        break;
+      default:
+        break;
+    }
+    return null;
+  }
+  getProcessedEvents() {
+    return [];
+  }
+  processEvent(e) {}
+  update() {}
+  onHabboToolbarEvent = __name((e) => {
+    if (!(this.disposed || this._container?.events == null) && e.type === HabboToolbarEvent.TOOLBAR_CLICK)
+      switch (e.iconId) {
+        case HabboToolbarIconEnum.MEMENU:
+          break;
+      }
+  }, "onHabboToolbarEvent");
+  onAvatarEffectsChanged = __name((e = null) => {
+    let t = this._inventory?.getAvatarEffects() ?? [];
+    this._container?.events?.dispatchEvent?.(new RoomWidgetUpdateEffectsUpdateEvent(t));
+  }, "onAvatarEffectsChanged");
+  onHabboClubSubscriptionChanged = __name((e = null) => {
+    if (this._inventory != null) {
+      let t = this._container?.sessionDataManager?.hasClub ?? false;
+      this._container?.events?.dispatchEvent?.(
+        new RoomWidgetHabboClubUpdateEvent(
+          this._inventory.clubDays,
+          this._inventory.clubPeriods,
+          this._inventory.clubPastPeriods,
+          t,
+          this._inventory.clubLevel,
+        ),
+      );
+    }
+  }, "onHabboClubSubscriptionChanged");
+  onCreditBalance = __name((e) => {
+    this._container?.events?.dispatchEvent?.(
+      new RoomWidgetPurseUpdateEvent(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, e.balance),
+    );
+  }, "onCreditBalance");
+  onHelpTutorialEvent = __name((e) => {
+    switch (e.type) {
+      case HabboHelpTutorialEvent.AVATAR_EDITOR_TUTORIAL_START:
+        this._container?.events?.dispatchEvent?.(
+          new RoomWidgetTutorialEvent(RoomWidgetTutorialEvent.AVATAR_EDITOR_TUTORIAL_START),
+        );
+        break;
+      case HabboHelpTutorialEvent.LIGHT_CLOTHES_ICON:
+        this._container?.events?.dispatchEvent?.(new RoomWidgetTutorialEvent(RoomWidgetTutorialEvent.AE_HIGHLIGHT));
+        break;
+    }
+  }, "onHelpTutorialEvent");
+  onMiniMailNewMessage = __name((e) => {
+    this._container?.events?.dispatchEvent?.(
+      new RoomWidgetMiniMailUpdateEvent(RoomWidgetMiniMailUpdateEvent.NEW_MESSAGE_NOTIFICATION),
+    );
+  }, "onMiniMailNewMessage");
+  onMiniMailUnreadCount = __name((e) => {
+    this._container?.events?.dispatchEvent?.(
+      new RoomWidgetMiniMailUpdateEvent(RoomWidgetMiniMailUpdateEvent.UNREAD_MINI_MAIL),
+    );
+  }, "onMiniMailUnreadCount");
+};

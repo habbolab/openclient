@@ -1,0 +1,67 @@
+var FederatedEvent;
+var initFederatedEvent = __esm(() => {
+  "use strict";
+
+  initPoint();
+  FederatedEvent = class FederatedEvent {
+    static {
+      __name(this, "FederatedEvent");
+    }
+    constructor(e) {
+      this.bubbles = true;
+      this.cancelBubble = true;
+      this.cancelable = false;
+      this.composed = false;
+      this.defaultPrevented = false;
+      this.eventPhase = FederatedEvent.prototype.NONE;
+      this.propagationStopped = false;
+      this.propagationImmediatelyStopped = false;
+      this.layer = new Point();
+      this.page = new Point();
+      this.NONE = 0;
+      this.CAPTURING_PHASE = 1;
+      this.AT_TARGET = 2;
+      this.BUBBLING_PHASE = 3;
+      this.manager = e;
+    }
+    get layerX() {
+      return this.layer.x;
+    }
+    get layerY() {
+      return this.layer.y;
+    }
+    get pageX() {
+      return this.page.x;
+    }
+    get pageY() {
+      return this.page.y;
+    }
+    get data() {
+      return this;
+    }
+    composedPath() {
+      if (this.manager && (!this.path || this.path[this.path.length - 1] !== this.target)) {
+        this.path = this.target ? this.manager.propagationPath(this.target) : [];
+      }
+      return this.path;
+    }
+    initEvent(e, t, r) {
+      throw new Error("initEvent() is a legacy DOM API. It is not implemented in the Federated Events API.");
+    }
+    initUIEvent(e, t, r, a, s) {
+      throw new Error("initUIEvent() is a legacy DOM API. It is not implemented in the Federated Events API.");
+    }
+    preventDefault() {
+      if (this.nativeEvent instanceof Event && this.nativeEvent.cancelable) {
+        this.nativeEvent.preventDefault();
+      }
+      this.defaultPrevented = true;
+    }
+    stopImmediatePropagation() {
+      this.propagationImmediatelyStopped = true;
+    }
+    stopPropagation() {
+      this.propagationStopped = true;
+    }
+  };
+});

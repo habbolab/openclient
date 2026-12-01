@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<manifest>
+
+	<component class="com.sulake.bootstrap.HabboNotificationsBootstrap" version="0.0">
+
+		<interface iid="com.sulake.iid.IIDHabboNotifications" />
+
+		<assets>
+		    <asset mimeType="text/xml" name="motd_notification_xml" />
+		    <asset mimeType="text/xml" name="motd_notification_item_xml" />
+		    <asset mimeType="text/xml" name="habbo_notifications_config_xml" />
+            <asset mimeType="text/xml" name="layout_notification_xml" source="notification.xml" />
+            <asset mimeType="text/xml" name="layout_notification_friendonline_xml" source="notification_friendonline.xml" />
+            <asset mimeType="text/xml" name="layout_notification_nft_opening_xml" source="notification_nft_opening.xml" />
+            <asset mimeType="text/xml" name="layout_notification_treasurehunt_xml" source="notification_treasurehunt.xml" />
+            <asset mimeType="text/xml" name="layout_notification_wired_xml" source="notification_wired.xml" />
+            <asset mimeType="text/xml" name="layout_notifications_browser_xml" source="notifications_browser.xml" />
+            <asset mimeType="text/xml" name="club_gift_notification_xml" />
+            <asset mimeType="text/xml" name="new_feature_notification_xml" />
+            <asset mimeType="text/xml" name="new_feature_notification_promo_xml" />
+            <asset mimeType="text/xml" name="new_feature_notification_countdown_xml" />
+            <asset mimeType="text/xml" name="safety_locked_notification_xml" />
+            <asset mimeType="text/xml" name="feed_display_xml" source="feed/layout/feed_display.xml" />
+            <asset mimeType="text/xml" name="feed_entity_xml" source="feed/layout/feed_entity.xml" />
+            <asset mimeType="text/xml" name="layout_notification_popup_xml" source="notification_popup.xml" />
+			<asset mimeType="image/png" name="if_icon_temp_png" source="if.icon.temp.png" />
+			<asset mimeType="image/png" name="if_icon_hc_png" source="if.icon.hc.png" />
+            <asset mimeType="image/png" name="if_icon_vip_png" source="if.icon.vip.png" />
+			<asset mimeType="image/png" name="if_icon_recycler_png" source="if.icon.recycler.png" />
+			<asset mimeType="image/png" name="if_icon_friend_bg_blue_png" source="if.icon.friend.bg.blue.png" />
+            <asset mimeType="image/png" name="if_icon_duckets_png" source="if.icon.duckets.png" />
+            <asset mimeType="image/png" name="if_icon_earning_png" source="if.icon.earning.png" />
+            <asset mimeType="image/png" name="if_icon_loyalty_png" source="if.icon.loyalty.png" />
+            <asset mimeType="image/png" name="if_icon_ltd_png" source="if.icon.ltd.png" />
+			<asset mimeType="image/png" name="if_icon_diamond_png" source="if.icon.diamond.png" />
+			<asset mimeType="image/png" name="icon_curator_stamp_large_png" />
+			<asset mimeType="image/png" name="icon_wired_error_png" source="wired_icons/icon_wired_error.png" />
+			<asset mimeType="image/png" name="icon_wired_notification_png" source="wired_icons/icon_wired_notification.png" />
+            <asset mimeType="image/png" name="icon_wired_warning_png" source="wired_icons/icon_wired_warning.png" />
+            <asset mimeType="image/png" name="chests_icon_chest_capacity_exceeds" source="wired_icons/icon_chest_capacity_exceeds.png" />
+            <asset mimeType="image/png" name="chests_icon_chest_donation" source="wired_icons/icon_chest_donation.png" />
+            <asset mimeType="image/png" name="chests_icon_chest_empty" source="wired_icons/icon_chest_empty.png" />
+            <asset mimeType="image/png" name="chests_icon_chest_full" source="wired_icons/icon_chest_full.png" />
+            <asset mimeType="image/png" name="chests_icon_chest_wired_transaction" source="wired_icons/icon_chest_wired_transaction.png" />
+            <asset mimeType="image/png" name="chests_icon_chest_withdraw" source="wired_icons/icon_chest_withdraw.png" />
+            <asset mimeType="image/png" name="chests_icon_rejected" source="wired_icons/icon_rejected.png" />
+            <asset mimeType="image/png" name="chests_icon_successful" source="wired_icons/icon_successful.png" />
+            <asset mimeType="image/png" name="chests_icon_trading_error" source="wired_icons/icon_trading_error.png" />
+            <asset mimeType="image/png" name="icon_daily_tasks_png" />
+            <asset mimeType="image/png" name="moderation_badge_png" />
+		</assets>
+
+	</component>
+
+</manifest>

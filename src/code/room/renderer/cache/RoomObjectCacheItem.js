@@ -1,0 +1,30 @@
+var RoomObjectCacheItem = class {
+  static {
+    __name(this, "RoomObjectCacheItem");
+  }
+  _objectId = 0;
+  _location;
+  _sprites;
+  constructor(e) {
+    this._location = new RoomObjectLocationCacheItem(e);
+    this._sprites = new RoomObjectSortableSpriteCacheItem();
+  }
+  get location() {
+    return this._location;
+  }
+  get sprites() {
+    return this._sprites;
+  }
+  get objectId() {
+    return this._objectId;
+  }
+  set objectId(e) {
+    this._objectId = e;
+  }
+  dispose() {
+    this._location?.dispose();
+    this._location = null;
+    this._sprites?.dispose();
+    this._sprites = null;
+  }
+};

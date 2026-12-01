@@ -1,0 +1,131 @@
+var TextFieldManager = class {
+  constructor(e, t, r = 1e3, a = null, s = null) {
+    this._navigator = e;
+    this._input = t;
+    this._maxTextLen = r;
+    this._enterPressCallback = a;
+    if (this._input == null) {
+      this._originalTextBackground = false;
+      this._orgTextBackgroundColor = 0;
+      return;
+    }
+    this._input.maxChars = r;
+    if (s != null) {
+      this._includeInfo = true;
+      this._infoText = s;
+      this._input.text = s;
+    }
+    NavigatorUtil.setProcDirectly(this._input, this.onInputClick);
+    this._input.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.checkEnterPress);
+    this._input.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.checkMaxLen);
+    this._originalTextBackground = this._input.textBackground;
+    this._orgTextBackgroundColor = this._input.textBackgroundColor;
+  }
+  static {
+    __name(this, "TextFieldManager");
+  }
+  _includeInfo = false;
+  _infoText = "";
+  _invalidText = "";
+  _errorPopup = null;
+  _originalTextBackground;
+  _orgTextBackgroundColor;
+  dispose() {
+    this._input?.dispose();
+    this._input = null;
+    this._errorPopup?.dispose();
+    this._errorPopup = null;
+    this._navigator = null;
+  }
+  get input() {
+    return this._input;
+  }
+  checkMandatory(e) {
+    return this.isInputValid() ? (this.restoreBackground(), true) : (this.displayError(e), false);
+  }
+  restoreBackground() {
+    if (this._input != null) {
+      this._input.textBackground = this._originalTextBackground;
+      this._input.textBackgroundColor = this._orgTextBackgroundColor;
+    }
+  }
+  displayError(e) {
+    if (this._input == null || this._navigator == null) return;
+    this._input.textBackground = true;
+    this._input.textBackgroundColor = 4294021019;
+    if (this._errorPopup == null) {
+      this._errorPopup = this._navigator.getXmlWindow("nav_error_popup");
+      if (this._errorPopup == null) return;
+      this._navigator.refreshButton(this._errorPopup, "popup_arrow_down", true, null, 0);
+      this._input.parent?.addChild(this._errorPopup);
+    }
+    let t = this._errorPopup.findChildByName("error_text");
+    if (t == null) return;
+    t.text = e;
+    t.width = t.textWidth + 5;
+    let r = this._errorPopup.findChildByName("border");
+    if (r != null) {
+      r.width = t.width + 15;
+    }
+    this._errorPopup.width = t.width + 15;
+    let a = new FlashPoint();
+    this._input.getLocalPosition(a);
+    this._errorPopup.x = a.x;
+    this._errorPopup.y = a.y - this._errorPopup.height + 3;
+    let s = this._errorPopup.findChildByName("popup_arrow_down");
+    if (s != null) {
+      s.x = this._errorPopup.width / 2 - s.width / 2;
+    }
+    this._errorPopup.x += (this._input.width - this._errorPopup.width) / 2;
+    this._errorPopup.visible = true;
+  }
+  goBackToInitialState() {
+    this.clearErrors();
+    if (this._input != null) {
+      if (this._infoText !== "") {
+        this._input.text = this._infoText;
+        this._includeInfo = true;
+      } else {
+        this._input.text = "";
+        this._includeInfo = false;
+      }
+    }
+  }
+  getText() {
+    return this._includeInfo ? this._invalidText : (this._input?.text ?? "");
+  }
+  setText(e) {
+    this._includeInfo = false;
+    if (this._input != null) {
+      this._input.text = e;
+    }
+  }
+  clearErrors() {
+    this.restoreBackground();
+    if (this._errorPopup != null) {
+      this._errorPopup.visible = false;
+    }
+  }
+  isInputValid() {
+    return !this._includeInfo && (NavigatorUtil.trim(this.getText())?.length ?? 0) > 2;
+  }
+  onInputClick = __name((...e) => {
+    if (!(e[0].type !== WindowEvent.WINDOW_EVENT_FOCUSED || !this._includeInfo || this._input == null)) {
+      this._input.text = this._invalidText;
+      this._includeInfo = false;
+      this.restoreBackground();
+    }
+  }, "onInputClick");
+  checkEnterPress = __name((...e) => {
+    if (e[0].charCode === Keyboard.ENTER) {
+      this._enterPressCallback?.();
+    }
+  }, "checkEnterPress");
+  checkMaxLen = __name((...e) => {
+    if (this._input == null) return;
+    let t = this._input.text;
+    if (t.length > this._maxTextLen) {
+      this._input.text = t.substring(0, this._maxTextLen);
+    }
+  }, "checkMaxLen");
+};

@@ -1,0 +1,48 @@
+var RoomObjectVisualizationEnum = class {
+  static {
+    __name(this, "RoomObjectVisualizationEnum");
+  }
+  static BOT = "bot";
+  static FURNITURE_ANIMATED = "furniture_animated";
+  static FURNITURE_BACKGROUND = "furniture_bg";
+  static FURNITURE_BADGE_DISPLAY = "furniture_badge_display";
+  static FURNITURE_BILLBOARD = "furniture_bb";
+  static FURNITURE_BOTTLE = "furniture_bottle";
+  static FURNITURE_BUILDER_PLACEHOLDER = "furniture_builder_placeholder";
+  static FURNITURE_RECOLORABLE = "furniture_recolorable";
+  static FURNITURE_LABEL = "furniture_label";
+  static FURNITURE_REGION = "furniture_region";
+  static FURNITURE_COINS_CHEST = "furniture_coinschest";
+  static FURNITURE_COUNTER_CLOCK = "furniture_counter_clock";
+  static FURNITURE_CUBOID = "furniture_cuboid";
+  static FURNITURE_EXTERNAL_IMAGE = "furniture_external_image";
+  static FURNITURE_FIREWORKS = "furniture_fireworks";
+  static FURNITURE_FURNI_CHEST = "furniture_furnichest";
+  static FURNITURE_GIFT_WRAPPED = "furniture_gift_wrapped";
+  static FURNITURE_GIFT_WRAPPED_FIREWORKS = "furniture_gift_wrapped_fireworks";
+  static FURNITURE_GUILD_CUSTOMIZED = "furniture_guild_customized";
+  static FURNITURE_GUILD_ISOMETRIC_BADGE = "furniture_guild_isometric_badge";
+  static FURNITURE_HABBOWHEEL = "furniture_habbowheel";
+  static FURNITURE_MANNEQUIN = "furniture_mannequin";
+  static FURNITURE_PARTY_BEAMER = "furniture_party_beamer";
+  static FURNITURE_PLANET_SYSTEM = "furniture_planet_system";
+  static FURNITURE_POSTER = "furniture_poster";
+  static FURNITURE_QUEUE_TILE = "furniture_queue_tile";
+  static FURNITURE_RESETTING_ANIMATED = "furniture_resetting_animated";
+  static FURNITURE_SCORE_BOARD = "furniture_score_board";
+  static FURNITURE_SOUNDBLOCK = "furniture_soundblock";
+  static FURNITURE_STATIC = "furniture_static";
+  static FURNITURE_STICKIE = "furniture_stickie";
+  static FURNITURE_VAL_RANDOMIZER = "furniture_val_randomizer";
+  static FURNITURE_VOTE_COUNTER = "furniture_vote_counter";
+  static FURNITURE_VOTE_MAJORITY = "furniture_vote_majority";
+  static FURNITURE_WATER_AREA = "furniture_water_area";
+  static FURNITURE_YOUTUBE = "furniture_youtube";
+  static PET_ANIMATED = "pet_animated";
+  static RENTABLE_BOT = "rentable_bot";
+  static ROOM = "room";
+  static SNOW_SPLASH = "game_snowsplash";
+  static SNOWBALL = "game_snowball";
+  static TILE_CURSOR = "tile_cursor";
+  static USER = "user";
+};

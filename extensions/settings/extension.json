@@ -1,0 +1,20 @@
+{
+ "name": "openclient",
+ "description": "This window, your extensions and the store. It is always on.",
+ "author": "habbolab",
+ "icon": "icon.png",
+ "color": "#1d5a75",
+ "homepage": "https://github.com/habbolab/openclient",
+ "uses": [
+  "storage"
+ ],
+ "images": [
+  "nav/extensions.png",
+  "nav/store.png",
+  "nav/updates.png",
+  "nav/settings.png"
+ ],
+ "files": [
+  "settings.js"
+ ]
+}

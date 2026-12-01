@@ -1,0 +1,23 @@
+var RoomWidgetRoomObjectMessage = class extends RoomWidgetMessage {
+  static {
+    __name(this, "RoomWidgetRoomObjectMessage");
+  }
+  static GET_AVATAR_LIST = "RWROM_GET_AVATAR_LIST";
+  static GET_OBJECT_INFO = "RWROM_GET_OBJECT_INFO";
+  static GET_OBJECT_NAME = "RWROM_GET_OBJECT_NAME";
+  static GET_OWN_CHARACTER_INFO = "RWROM_GET_OWN_CHARACTER_INFO";
+  static SELECT_OBJECT = "RWROM_SELECT_OBJECT";
+  _id;
+  _category;
+  constructor(e, t, r) {
+    super(e);
+    this._id = t;
+    this._category = r;
+  }
+  get id() {
+    return this._id;
+  }
+  get category() {
+    return this._category;
+  }
+};

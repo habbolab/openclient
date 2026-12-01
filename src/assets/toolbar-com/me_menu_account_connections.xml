@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="me_menu_account_connections_xml" width="420" height="260" version="0.1">
+  <window>
+    <frame x="0" y="0" width="420" height="260" params="33025" style="3" name="account_connections" color="0xff418db0">
+      <children>
+        <text x="15" y="10" width="387" height="18" params="16" style="100" name="methods_heading">
+          <variables><var key="text_style" value="u_bold" type="String"/></variables>
+        </text>
+        <container x="14" y="33" width="392" height="116" params="16" style="0" color="0xffddddcf" background="true"/>
+        <scrollable_itemlist_vertical x="15" y="34" width="390" height="114" params="16" style="3" name="accounts">
+          <children>
+            <container x="0" y="0" width="372" height="56" params="16" style="0" name="linked_account_row" color="0xfff3f3eb" background="true">
+              <children>
+                <bitmap x="6" y="8" width="40" height="40" params="16" style="0" name="google_icon" visible="false"/>
+                <static_bitmap x="10" y="12" width="32" height="32" params="16" style="0" name="facebook_icon" visible="false">
+                  <variables>
+                    <var key="asset_uri" value="icons_facebook" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text x="53" y="9" width="198" height="18" params="16" style="100" name="provider">
+                  <variables><var key="text_style" value="u_bold" type="String"/></variables>
+                </text>
+                <text x="53" y="28" width="198" height="19" params="16" style="100" name="email">
+                  <variables><var key="text_color" value="0xff4f534d" type="hex"/></variables>
+                </text>
+                <button x="260" y="15" width="106" height="25" params="131153" style="3" name="unlink" width_min="106" width_max="106"/>
+              </children>
+            </container>
+          </children>
+          <variables><var key="spacing" value="2" type="int"/></variables>
+        </scrollable_itemlist_vertical>
+        <text x="24" y="78" width="370" height="35" params="16" style="100" name="account_empty" visible="false">
+          <variables>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <container x="15" y="154" width="389" height="1" params="16" style="0" color="0xffd3d3c9" background="true"/>
+        <text x="15" y="161" width="390" height="32" params="16" style="100" name="account_help">
+          <variables>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <text x="15" y="200" width="390" height="27" params="16" style="100" name="account_status">
+          <variables>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+          </variables>
+        </text>
+      </children>
+    </frame>
+  </window>
+</layout>

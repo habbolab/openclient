@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="wired_link_connections" width="660" height="328" version="0.1" uid="C431993D-D8F4-D406-6C75-D3BC74713EBA">
+  <window>
+    <frame x="0" y="0" width="660" height="328" params="98305" style="3" name="wired_link_connections" caption="%24%7Bwiredlink.details%7D" color="0xff418db0" width_min="660" width_max="660" height_min="270" height_max="700">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <container x="14" y="12" width="632" height="226" params="2064" style="3" name="connections_table"/>
+        <itemlist_horizontal x="14" y="249" width="382" height="30" params="1040" style="3" name="rename_network">
+          <children>
+            <text x="0" y="6" width="87" height="17" params="16" style="3" name="network_name_label" caption="%24%7Bwiredlink.column.name%7D">
+              <variables>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <border x="97" y="1" width="210" height="28" params="16" style="4" name="name_border">
+              <children>
+                <input x="6" y="5" width="198" height="20" params="129" style="3" name="network_name">
+                  <variables>
+                    <var key="max_chars" value="255" type="int"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </input>
+              </children>
+            </border>
+            <button x="317" y="0" width="65" height="30" params="131089" style="3" name="rename_btn" caption="%24%7Bwiredlink.rename%7D">
+              <variables>
+                <var key="text_style" value="button_shiny_regular" type="String"/>
+              </variables>
+            </button>
+          </children>
+          <variables>
+            <var key="spacing" value="10" type="int"/>
+            <var key="resize_on_item_update" value="true" type="Boolean"/>
+          </variables>
+        </itemlist_horizontal>
+        <text x="18" y="290" width="624" height="34" params="1040" style="3" name="status_text">
+          <variables>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="1" type="Number"/>
+          </variables>
+        </text>
+        <region x="545" y="253" width="96" height="24" params="263249" style="3" name="delete_btn" treshold="0">
+          <children>
+            <text x="2" y="3" width="92" height="17" params="4194320" style="3" name="delete_caption" caption="%24%7Bwiredlink.delete%7D">
+              <variables>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="text_color" value="0x934343" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="underline" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+          </children>
+        </region>
+      </children>
+      <variables>
+        <var key="margin_left" value="0" type="int"/>
+        <var key="margin_top" value="33" type="int"/>
+        <var key="margin_right" value="0" type="int"/>
+        <var key="margin_bottom" value="0" type="int"/>
+      </variables>
+    </frame>
+  </window>
+</layout>

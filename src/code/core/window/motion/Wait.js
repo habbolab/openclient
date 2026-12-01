@@ -1,0 +1,26 @@
+var Wait = class extends Motion {
+  static {
+    __name(this, "Wait");
+  }
+  _startTimeMs = 0;
+  _waitTimeMs;
+  constructor(e) {
+    super(null);
+    this._waitTimeMs = e;
+  }
+  get running() {
+    return this._running;
+  }
+  start() {
+    super.start();
+    this._complete = false;
+    this._startTimeMs = getTimer();
+  }
+  tick(e) {
+    this._complete = e - this._startTimeMs >= this._waitTimeMs;
+    if (this._complete) {
+      this.stop();
+    }
+    super.tick(e);
+  }
+};

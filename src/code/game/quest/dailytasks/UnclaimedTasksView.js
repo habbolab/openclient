@@ -1,0 +1,82 @@
+var UnclaimedTasksView = class {
+  constructor(e, t) {
+    this._controller = e;
+    this._windowManager = t;
+    this._window = this._windowManager.buildFromXML(
+      this._controller.assets.getAssetByName("dailytasks_unclaimed_xml")?.content,
+    );
+    this.closeButton?.addEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
+    this.show();
+    this.hide();
+    if (this.tasksList != null) {
+      this.tasksList.autoHideScrollBar = false;
+    }
+  }
+  static {
+    __name(this, "UnclaimedTasksView");
+  }
+  _window;
+  _taskViews = [];
+  _disposed = false;
+  tasksCleared() {
+    this.tasksList?.removeListItems();
+    for (let e of this._taskViews) e.dispose();
+    this._taskViews = [];
+  }
+  taskAdded(e) {
+    let t = new DailyTaskView(e, this._controller);
+    this._taskViews.push(t);
+    this.tasksList?.addListItem(t.window);
+  }
+  taskUpdated(e) {
+    this.getTaskViewById(e)?.updateStatusAndRepeatsUI();
+  }
+  getTaskViewById(e) {
+    return this._taskViews.find((t) => t.dailyTask.taskId === e) ?? null;
+  }
+  show() {
+    if (this._window != null) {
+      this._window.x = Math.max(this._window.x, 0);
+      this._window.y = Math.max(this._window.y, 0);
+      if (this._window.parent == null) {
+        this._windowManager.getDesktop(DailyTasksView.DESKTOP_WINDOW_LAYER)?.addChild(this._window);
+      }
+      this._window.activate();
+    }
+  }
+  hide() {
+    if (!(this._window == null || this._window.parent == null)) {
+      this._windowManager.getDesktop(DailyTasksView.DESKTOP_WINDOW_LAYER)?.removeChild(this._window);
+    }
+  }
+  get taskViews() {
+    return this._taskViews;
+  }
+  dispose() {
+    if (!this._disposed) {
+      for (let e of this._taskViews) e.dispose();
+      this._taskViews = [];
+      this.hide();
+      this.closeButton?.removeEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
+      this._window?.dispose();
+      this._window = null;
+      this._windowManager = null;
+      this._controller = null;
+      this._disposed = true;
+    }
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  onWindowClose = __name((e) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      this.hide();
+    }
+  }, "onWindowClose");
+  get closeButton() {
+    return this._window?.findChildByName("header_button_close") ?? null;
+  }
+  get tasksList() {
+    return this._window?.findChildByName("tasks_list");
+  }
+};

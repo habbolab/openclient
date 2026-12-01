@@ -1,0 +1,14 @@
+{
+ "name": "Admin mode",
+ "description": "Shows ids, types, owners and positions in the info panel of furni and users.",
+ "author": "habbolab",
+ "icon": "icon.png",
+ "color": "#7d59a8",
+ "homepage": "https://github.com/habbolab/openclient",
+ "uses": [
+  "game"
+ ],
+ "files": [
+  "admin.js"
+ ]
+}

@@ -1,0 +1,95 @@
+var VariableFxPreviewBlockPreset = class VariableFxPreviewBlockPreset extends WiredUIPreset {
+  static {
+    __name(this, "VariableFxPreviewBlockPreset");
+  }
+  static HEIGHT = 112;
+  static LABEL_LEFT = 6;
+  static LABEL_TOP = 6;
+  static ZOOM_RIGHT = 6;
+  static BUTTON_RIGHT = 5;
+  static BUTTON_BOTTOM = 5;
+  _window;
+  _previewPreset;
+  _previewLabel;
+  _zoomLabel;
+  _randomizeButton;
+  setupPreset(e, t) {
+    this._previewPreset = e;
+    let r = new TextParam(TextParam.MODE_MULTILINE, true);
+    r.textColor = this._presetWiredStyle.softTextColor;
+    let a = new TextParam(TextParam.MODE_STRETCH, false);
+    a.textColor = this._presetWiredStyle.softTextColor;
+    this._window = this._presetManager.createLayout("growing_container_view");
+    this._previewLabel = this._presetManager.createText("${wiredfurni.params.variablefx.preview}", r);
+    this._zoomLabel = this._presetManager.createText("", a);
+    this._randomizeButton = this._presetManager.createAssetButtonPreset(
+      "variablefx_randomize",
+      "${wiredfurni.params.variablefx.preview.randomize}",
+      t,
+    );
+    for (let s of this.childPresets) this._window.addChild(s.window);
+  }
+  refreshZoomLabel() {
+    this._zoomLabel.text = this.localizations.getLocalizationWithParams(
+      "wiredfurni.params.variablefx.preview.zoom",
+      "zoom: %level%",
+      "level",
+      String(this._previewPreset.zoom),
+    );
+    this._zoomLabel.window.x = Math.max(
+      6,
+      this._window.width - this._zoomLabel.window.width - VariableFxPreviewBlockPreset.ZOOM_RIGHT,
+    );
+  }
+  resizeToWidth(e) {
+    super.resizeToWidth(e);
+    this._window.width = e;
+    this._window.height = VariableFxPreviewBlockPreset.HEIGHT;
+    this._previewPreset.resizeToWidth(this._previewPreset.staticWidth);
+    this._previewPreset.window.x = Math.max(0, ((e - this._previewPreset.staticWidth) / 2) | 0);
+    this._previewPreset.window.y = Math.max(
+      0,
+      ((VariableFxPreviewBlockPreset.HEIGHT - this._previewPreset.window.height) / 2) | 0,
+    );
+    this._randomizeButton.resizeToWidth(this._randomizeButton.staticWidth);
+    this._randomizeButton.window.x = Math.max(
+      0,
+      e - this._randomizeButton.window.width - VariableFxPreviewBlockPreset.BUTTON_RIGHT,
+    );
+    this._randomizeButton.window.y = Math.max(
+      0,
+      VariableFxPreviewBlockPreset.HEIGHT -
+        this._randomizeButton.window.height -
+        VariableFxPreviewBlockPreset.BUTTON_BOTTOM,
+    );
+    this._previewLabel.window.x = VariableFxPreviewBlockPreset.LABEL_LEFT;
+    this._previewLabel.window.y = VariableFxPreviewBlockPreset.LABEL_TOP;
+    this._zoomLabel.window.y = VariableFxPreviewBlockPreset.LABEL_TOP;
+    this.refreshZoomLabel();
+    this._previewLabel.resizeToWidth(
+      Math.max(
+        0,
+        this._zoomLabel.window.x -
+          VariableFxPreviewBlockPreset.LABEL_LEFT -
+          this._presetWiredStyle.genericHorizontalSpacing,
+      ),
+    );
+  }
+  get window() {
+    return this._window;
+  }
+  get childPresets() {
+    return [this._previewPreset, this._previewLabel, this._zoomLabel, this._randomizeButton];
+  }
+  dispose() {
+    if (!this.disposed) {
+      super.dispose();
+      this._window.dispose();
+      this._window = null;
+      this._previewPreset = null;
+      this._previewLabel = null;
+      this._zoomLabel = null;
+      this._randomizeButton = null;
+    }
+  }
+};

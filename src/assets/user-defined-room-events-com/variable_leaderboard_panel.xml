@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="variable_leaderboard_panel" width="460" height="400" version="0.1" uid="4977944D-3038-A1DE-C2FD-1BB810F19B8E">
+  <window>
+    <container x="0" y="0" width="460" height="400" params="786432" style="3" name="variable_leaderboard_panel" color="0x00" clipping="false">
+      <children>
+        <border x="0" y="0" width="460" height="400" params="2192" style="2" name="panel_border"/>
+        <border x="4" y="4" width="452" height="392" params="2192" style="5" name="panel_background" color="0x0252525"/>
+        <shape x="8" y="8" width="444" height="47" params="144" style="3" color="0x02d2d2d" visible="false">
+          <variables>
+            <var key="shape" value="round_rectangle" type="String"/>
+            <var key="radius" value="4" type="Number"/>
+          </variables>
+        </shape>
+        <text x="16" y="10" width="410" height="24" params="144" style="3" name="title_text" caption="Leaderboard">
+          <variables>
+            <var key="font_size" value="17" type="uint"/>
+            <var key="text_color" value="0xffffff" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="overflow_replace" value="..." type="String"/>
+            <var key="bold" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+        <region x="429" y="9" width="20" height="25" params="65" style="3" dynamic_style="button" name="choice_toggle" treshold="0">
+          <children>
+            <icon x="5" y="10" width="10" height="5" params="208" style="7" name="choice_triangle" tags="%23icon"/>
+          </children>
+        </region>
+        <text x="16" y="36" width="428" height="18" params="144" style="3" name="description_text" caption="abc%20desc%20123">
+          <variables>
+            <var key="font_size" value="11" type="uint"/>
+            <var key="text_color" value="0xcfcfcf" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="overflow_replace" value="..." type="String"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+        <shape x="5" y="59" width="450" height="336" params="2192" style="3" name="content_bg" color="0x0252525">
+          <variables>
+            <var key="shape" value="round_rectangle" type="String"/>
+            <var key="radius" value="4" type="Number"/>
+            <var key="stroke_color" value="0xff505050" type="hex"/>
+            <var key="stroke_thickness" value="2" type="Number"/>
+          </variables>
+        </shape>
+        <container x="10" y="63" width="440" height="27" params="144" style="3" name="headers_container">
+          <children>
+            <border x="0" y="0" width="440" height="27" params="2192" style="3" color="0x0fafafa"/>
+            <container x="0" y="19" width="440" height="8" params="1168" style="3" color="0xfffffafafa" background="true"/>
+            <gradient x="0" y="2" width="440" height="25" params="2192" style="3" blend="0.5"/>
+            <shape x="2" y="2" width="436" height="23" params="2192" style="3" color="0x0c8c8c8">
+              <variables>
+                <var key="shape" value="round_rectangle" type="String"/>
+                <var key="radius" value="3" type="Number"/>
+                <var key="stroke_color" value="0xff9b9b9b" type="hex"/>
+                <var key="stroke_thickness" value="1" type="Number"/>
+              </variables>
+            </shape>
+            <text x="0" y="5" width="38" height="17" params="16" style="3" name="rank_header" caption="%23">
+              <variables>
+                <var key="auto_size" value="center" type="String"/>
+                <var key="text_color" value="0x202020" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="bold" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <container x="38" y="0" width="100" height="27" params="16" style="3" name="header_template">
+              <children>
+                <text x="0" y="5" width="100" height="17" params="16" style="3" name="header_text" caption="Column">
+                  <variables>
+                    <var key="text_color" value="0x202020" type="hex"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="overflow_replace" value="..." type="String"/>
+                    <var key="bold" value="true" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+              </children>
+            </container>
+          </children>
+        </container>
+        <itemlist x="10" y="92" width="440" height="250" params="144" style="3" name="rows_list">
+          <children>
+            <container x="0" y="0" width="440" height="25" params="144" style="3" name="row_template">
+              <children>
+                <container x="0" y="0" width="440" height="25" params="144" style="3" name="row_background" color="0xffff1c1c1c" background="true"/>
+                <text x="0" y="4" width="38" height="17" params="16" style="3" name="rank_text" caption="1">
+                  <variables>
+                    <var key="auto_size" value="center" type="String"/>
+                    <var key="text_color" value="0xffffff" type="hex"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="bold" value="true" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+                <region x="38" y="0" width="160" height="25" params="129" style="0" dynamic_style="button" name="profile_region" color="0x00" treshold="0">
+                  <children>
+                    <bitmap x="3" y="1" width="24" height="24" params="16" style="0" name="face_bitmap"/>
+                    <text x="31" y="4" width="126" height="18" params="16" style="3" name="username_text" caption="Username">
+                      <variables>
+                        <var key="text_color" value="0xffffff" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="overflow_replace" value="..." type="String"/>
+                        <var key="bold" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <text x="198" y="4" width="78" height="4" params="16" style="3" name="data_cell_1">
+                  <variables>
+                    <var key="auto_size" value="center" type="String"/>
+                    <var key="text_color" value="0xffffff" type="hex"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="overflow_replace" value="..." type="String"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+                <text x="280" y="4" width="78" height="4" params="16" style="3" name="data_cell_2">
+                  <variables>
+                    <var key="auto_size" value="center" type="String"/>
+                    <var key="text_color" value="0xffffff" type="hex"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="overflow_replace" value="..." type="String"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+                <text x="362" y="4" width="78" height="4" params="16" style="3" name="data_cell_3">
+                  <variables>
+                    <var key="auto_size" value="center" type="String"/>
+                    <var key="text_color" value="0xffffff" type="hex"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="overflow_replace" value="..." type="String"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+              </children>
+            </container>
+          </children>
+        </itemlist>
+        <text x="10" y="92" width="440" height="4" params="144" style="3" name="body_state_text">
+          <variables>
+            <var key="auto_size" value="center" type="String"/>
+            <var key="font_size" value="13" type="uint"/>
+            <var key="text_color" value="0xdddddd" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="bold" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+        <container x="10" y="347" width="440" height="42" params="1168" style="3" name="pager_container">
+          <children>
+            <border x="0" y="0" width="440" height="42" params="2192" style="3" color="0x0fafafa"/>
+            <gradient x="0" y="2" width="440" height="40" params="2192" style="3" blend="0.5"/>
+            <shape x="2" y="2" width="436" height="38" params="2192" style="3" color="0x0c8c8c8">
+              <variables>
+                <var key="shape" value="round_rectangle" type="String"/>
+                <var key="radius" value="3" type="Number"/>
+                <var key="stroke_color" value="0xff9b9b9b" type="hex"/>
+                <var key="stroke_thickness" value="1" type="Number"/>
+              </variables>
+            </shape>
+            <button x="12" y="9" width="27" height="25" params="131089" style="3" name="previous_button" caption="%3C">
+              <variables>
+                <var key="text_style" value="button_shiny_regular" type="String"/>
+              </variables>
+            </button>
+            <text x="50" y="12" width="340" height="18" params="144" style="3" name="page_text" caption="Page%201%20/%201">
+              <variables>
+                <var key="auto_size" value="center" type="String"/>
+                <var key="font_size" value="13" type="uint"/>
+                <var key="text_color" value="0x303030" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="bold" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <button x="400" y="9" width="27" height="25" params="131153" style="3" name="next_button" caption="%3E">
+              <variables>
+                <var key="text_style" value="button_shiny_regular" type="String"/>
+              </variables>
+            </button>
+          </children>
+        </container>
+        <border x="225" y="38" width="225" height="224" params="64" style="2" name="choice_dropdown" color="0xffffd7d7d7" visible="false" background="true">
+          <children>
+            <itemlist x="2" y="2" width="221" height="220" params="16" style="3" name="choice_list">
+              <children>
+                <region x="0" y="0" width="221" height="22" params="1" style="3" dynamic_style="button" name="choice_template" color="0xffffeeeeee" background="true" treshold="0">
+                  <children>
+                    <icon x="6" y="5" width="16" height="13" params="16" style="8" name="choice_selection" color="0xff202020" visible="false"/>
+                    <text x="26" y="3" width="188" height="17" params="16" style="3" name="choice_text" caption="Variable">
+                      <variables>
+                        <var key="text_color" value="0x202020" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="overflow_replace" value="..." type="String"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                    <text x="26" y="3" width="188" height="17" params="16" style="3" name="selected_choice_text" caption="Variable" visible="false">
+                      <variables>
+                        <var key="text_color" value="0x202020" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="overflow_replace" value="..." type="String"/>
+                        <var key="bold" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+              </children>
+            </itemlist>
+          </children>
+        </border>
+      </children>
+    </container>
+  </window>
+</layout>

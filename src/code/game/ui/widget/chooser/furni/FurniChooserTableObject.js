@@ -1,0 +1,36 @@
+var FurniChooserTableObject = class {
+  constructor(e) {
+    this._chooserItem = e;
+  }
+  static {
+    __name(this, "FurniChooserTableObject");
+  }
+  get chooserItem() {
+    return this._chooserItem;
+  }
+  get identifier() {
+    return `${this._chooserItem.category}-${this._chooserItem.id}`;
+  }
+  getTableCell(e) {
+    switch (e) {
+      case ChooserFurniView.COLUMN_FURNI_NAME:
+        return new TableCell(TableCell.TYPE_TEXT, this._chooserItem.name, false, true);
+      case ChooserFurniView.COLUMN_FURNI_OWNER:
+        return this._chooserItem.owner == null ||
+          FurniId.isBuilderClubId(this._chooserItem.id) ||
+          FurniId.isTempId(this._chooserItem.id)
+          ? new TableCell(TableCell.TYPE_TEXT, "-")
+          : new TableCell(TableCell.TYPE_TEXT, this._chooserItem.owner, false, true);
+      case ChooserFurniView.COLUMN_ID:
+        return new TableCell(TableCell.TYPE_TEXT, `${this._chooserItem.id}`, false, true);
+      default:
+        return new TableCell(TableCell.TYPE_TEXT, "");
+    }
+  }
+  isPropertyUpdated(e, t) {
+    return false;
+  }
+  isUpdated(e) {
+    return false;
+  }
+};

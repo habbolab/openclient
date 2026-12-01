@@ -1,0 +1,514 @@
+var IlluminaBorderWidget = class IlluminaBorderWidget {
+  constructor(e, t) {
+    this._widgetWindow = e;
+    this._windowManager = t;
+    this._widgetRoot = this._windowManager?.buildFromXML(
+      this._windowManager.assets.getAssetByName("illumina_border_xml")?.content,
+    );
+    this._canvas = this._widgetRoot?.getChildByName("canvas");
+    this._children = this._widgetRoot?.getChildByName("children");
+    let r =
+      this._widgetWindow?.getDefaultProperty(IlluminaBorderWidget.BORDER_STYLE_KEY) ??
+      IlluminaBorderWidget.BORDER_STYLE_DEFAULT;
+    this.borderStyle = String(r.value);
+    this._widgetWindow?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZE, this.onChange);
+    this._widgetWindow?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onChange);
+    this._children?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_ADDED, this.onChange);
+    this._children?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, this.onChange);
+    this._children?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, this.onChange);
+    this._children?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this.onChange);
+    if (this._widgetWindow != null) {
+      this._widgetWindow.rootWindow = this._widgetRoot;
+    }
+    if (this._widgetRoot != null && this._widgetWindow != null) {
+      this._widgetRoot.width = this._widgetWindow.width;
+      this._widgetRoot.height = this._widgetWindow.height;
+    }
+  }
+  static {
+    __name(this, "IlluminaBorderWidget");
+  }
+  static TYPE = "illumina_border";
+  static BORDER_STYLE_ILLUMINA_LIGHT = "illumina_light";
+  static BORDER_STYLE_ILLUMINA_DARK = "illumina_dark";
+  static BORDER_STYLES = [
+    IlluminaBorderWidget.BORDER_STYLE_ILLUMINA_LIGHT,
+    IlluminaBorderWidget.BORDER_STYLE_ILLUMINA_DARK,
+  ];
+  static BORDER_STYLE_KEY = `${IlluminaBorderWidget.TYPE}:border_style`;
+  static CONTENT_CHILD_KEY = `${IlluminaBorderWidget.TYPE}:content_child`;
+  static CONTENT_PADDING_KEY = `${IlluminaBorderWidget.TYPE}:content_padding`;
+  static SIDE_PADDING_KEY = `${IlluminaBorderWidget.TYPE}:side_padding`;
+  static CHILD_MARGIN_KEY = `${IlluminaBorderWidget.TYPE}:child_margin`;
+  static TOP_LEFT_CHILD_KEY = `${IlluminaBorderWidget.TYPE}:top_left_child`;
+  static TOP_CENTER_CHILD_KEY = `${IlluminaBorderWidget.TYPE}:top_center_child`;
+  static TOP_RIGHT_CHILD_KEY = `${IlluminaBorderWidget.TYPE}:top_right_child`;
+  static BOTTOM_LEFT_CHILD_KEY = `${IlluminaBorderWidget.TYPE}:bottom_left_child`;
+  static BOTTOM_CENTER_CHILD_KEY = `${IlluminaBorderWidget.TYPE}:bottom_center_child`;
+  static BOTTOM_RIGHT_CHILD_KEY = `${IlluminaBorderWidget.TYPE}:bottom_right_child`;
+  static LANDING_VIEW_MODE_KEY = `${IlluminaBorderWidget.TYPE}:landing_view_mode`;
+  static BORDER_STYLE_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.BORDER_STYLE_KEY,
+    IlluminaBorderWidget.BORDER_STYLE_ILLUMINA_LIGHT,
+    PropertyStruct.STRING,
+    false,
+    IlluminaBorderWidget.BORDER_STYLES,
+  );
+  static CONTENT_CHILD_DEFAULT = new PropertyStruct(IlluminaBorderWidget.CONTENT_CHILD_KEY, "", PropertyStruct.STRING);
+  static CONTENT_PADDING_DEFAULT = new PropertyStruct(IlluminaBorderWidget.CONTENT_PADDING_KEY, 5, PropertyStruct.UINT);
+  static SIDE_PADDING_DEFAULT = new PropertyStruct(IlluminaBorderWidget.SIDE_PADDING_KEY, 15, PropertyStruct.UINT);
+  static CHILD_MARGIN_DEFAULT = new PropertyStruct(IlluminaBorderWidget.CHILD_MARGIN_KEY, 3, PropertyStruct.UINT);
+  static TOP_LEFT_CHILD_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.TOP_LEFT_CHILD_KEY,
+    "",
+    PropertyStruct.STRING,
+  );
+  static TOP_CENTER_CHILD_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.TOP_CENTER_CHILD_KEY,
+    "",
+    PropertyStruct.STRING,
+  );
+  static TOP_RIGHT_CHILD_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.TOP_RIGHT_CHILD_KEY,
+    "",
+    PropertyStruct.STRING,
+  );
+  static BOTTOM_LEFT_CHILD_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.BOTTOM_LEFT_CHILD_KEY,
+    "",
+    PropertyStruct.STRING,
+  );
+  static BOTTOM_CENTER_CHILD_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.BOTTOM_CENTER_CHILD_KEY,
+    "",
+    PropertyStruct.STRING,
+  );
+  static BOTTOM_RIGHT_CHILD_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.BOTTOM_RIGHT_CHILD_KEY,
+    "",
+    PropertyStruct.STRING,
+  );
+  static LANDING_VIEW_MODE_DEFAULT = new PropertyStruct(
+    IlluminaBorderWidget.LANDING_VIEW_MODE_KEY,
+    false,
+    PropertyStruct.BOOLEAN,
+  );
+  static MATRIX = new FlashMatrix();
+  static TOP_LEFT = "top_left";
+  static TOP = "top_center";
+  static TOP_RIGHT = "top_right";
+  static RIGHT = "center_right";
+  static BOTTOM_RIGHT = "bottom_right";
+  static BOTTOM = "bottom_center";
+  static BOTTOM_LEFT = "bottom_left";
+  static LEFT = "center_left";
+  static BORDER_PIECES = [
+    IlluminaBorderWidget.TOP_LEFT,
+    IlluminaBorderWidget.TOP,
+    IlluminaBorderWidget.TOP_RIGHT,
+    IlluminaBorderWidget.RIGHT,
+    IlluminaBorderWidget.BOTTOM_RIGHT,
+    IlluminaBorderWidget.BOTTOM,
+    IlluminaBorderWidget.BOTTOM_LEFT,
+    IlluminaBorderWidget.LEFT,
+  ];
+  _borderPieces = new Map();
+  _disposed = false;
+  _widgetRoot = null;
+  _canvas = null;
+  _canvasBitmap = null;
+  _children = null;
+  _settingProperties = false;
+  _isResizing = false;
+  _borderStyle = String(IlluminaBorderWidget.BORDER_STYLE_DEFAULT.value);
+  _contentChild = String(IlluminaBorderWidget.CONTENT_CHILD_DEFAULT.value);
+  _contentPadding = Number(IlluminaBorderWidget.CONTENT_PADDING_DEFAULT.value) >>> 0;
+  _sidePadding = Number(IlluminaBorderWidget.SIDE_PADDING_DEFAULT.value) >>> 0;
+  _childMargin = Number(IlluminaBorderWidget.CHILD_MARGIN_DEFAULT.value) >>> 0;
+  _topLeftChild = String(IlluminaBorderWidget.TOP_LEFT_CHILD_DEFAULT.value);
+  _topCenterChild = String(IlluminaBorderWidget.TOP_CENTER_CHILD_DEFAULT.value);
+  _topRightChild = String(IlluminaBorderWidget.TOP_RIGHT_CHILD_DEFAULT.value);
+  _bottomLeftChild = String(IlluminaBorderWidget.BOTTOM_LEFT_CHILD_DEFAULT.value);
+  _bottomCenterChild = String(IlluminaBorderWidget.BOTTOM_CENTER_CHILD_DEFAULT.value);
+  _bottomRightChild = String(IlluminaBorderWidget.BOTTOM_RIGHT_CHILD_DEFAULT.value);
+  _landingViewMode = !!IlluminaBorderWidget.LANDING_VIEW_MODE_DEFAULT.value;
+  get disposed() {
+    return this._disposed;
+  }
+  get iterator() {
+    return this._children?.iterator ?? EmptyIterator.INSTANCE;
+  }
+  get properties() {
+    return this._disposed
+      ? []
+      : [
+          this._widgetWindow?.createProperty(IlluminaBorderWidget.BORDER_STYLE_KEY, this._borderStyle) ??
+            IlluminaBorderWidget.BORDER_STYLE_DEFAULT.withValue(this._borderStyle),
+          IlluminaBorderWidget.CONTENT_CHILD_DEFAULT.withValue(this._contentChild),
+          IlluminaBorderWidget.CONTENT_PADDING_DEFAULT.withValue(this._contentPadding),
+          IlluminaBorderWidget.SIDE_PADDING_DEFAULT.withValue(this._sidePadding),
+          IlluminaBorderWidget.CHILD_MARGIN_DEFAULT.withValue(this._childMargin),
+          IlluminaBorderWidget.TOP_LEFT_CHILD_DEFAULT.withValue(this._topLeftChild),
+          IlluminaBorderWidget.TOP_CENTER_CHILD_DEFAULT.withValue(this._topCenterChild),
+          IlluminaBorderWidget.TOP_RIGHT_CHILD_DEFAULT.withValue(this._topRightChild),
+          IlluminaBorderWidget.BOTTOM_LEFT_CHILD_DEFAULT.withValue(this._bottomLeftChild),
+          IlluminaBorderWidget.BOTTOM_CENTER_CHILD_DEFAULT.withValue(this._bottomCenterChild),
+          IlluminaBorderWidget.BOTTOM_RIGHT_CHILD_DEFAULT.withValue(this._bottomRightChild),
+          IlluminaBorderWidget.LANDING_VIEW_MODE_DEFAULT.withValue(this._landingViewMode),
+        ];
+  }
+  set properties(e) {
+    if (!this._disposed) {
+      this._settingProperties = true;
+      for (let t of e)
+        switch (t.key) {
+          case IlluminaBorderWidget.BORDER_STYLE_KEY:
+            this.borderStyle = String(t.value);
+            break;
+          case IlluminaBorderWidget.CONTENT_CHILD_KEY:
+            this.contentChild = String(t.value);
+            break;
+          case IlluminaBorderWidget.CONTENT_PADDING_KEY:
+            this.contentPadding = Number(t.value) >>> 0;
+            break;
+          case IlluminaBorderWidget.SIDE_PADDING_KEY:
+            this.sidePadding = Number(t.value) >>> 0;
+            break;
+          case IlluminaBorderWidget.CHILD_MARGIN_KEY:
+            this.childMargin = Number(t.value) >>> 0;
+            break;
+          case IlluminaBorderWidget.TOP_LEFT_CHILD_KEY:
+            this.topLeftChild = String(t.value);
+            break;
+          case IlluminaBorderWidget.TOP_CENTER_CHILD_KEY:
+            this.topCenterChild = String(t.value);
+            break;
+          case IlluminaBorderWidget.TOP_RIGHT_CHILD_KEY:
+            this.topRightChild = String(t.value);
+            break;
+          case IlluminaBorderWidget.BOTTOM_LEFT_CHILD_KEY:
+            this.bottomLeftChild = String(t.value);
+            break;
+          case IlluminaBorderWidget.BOTTOM_CENTER_CHILD_KEY:
+            this.bottomCenterChild = String(t.value);
+            break;
+          case IlluminaBorderWidget.BOTTOM_RIGHT_CHILD_KEY:
+            this.bottomRightChild = String(t.value);
+            break;
+          case IlluminaBorderWidget.LANDING_VIEW_MODE_KEY:
+            this.landingViewMode = !!t.value;
+            break;
+        }
+      this._settingProperties = false;
+      this.refresh();
+    }
+  }
+  get borderStyle() {
+    return this._borderStyle;
+  }
+  set borderStyle(e) {
+    this._borderStyle = e;
+    this._borderPieces = new Map();
+    for (let t of IlluminaBorderWidget.BORDER_PIECES)
+      this._borderPieces.set(t, this._windowManager?.assets.getAssetByName(`${this._borderStyle}_border_${t}`));
+    this.refresh();
+  }
+  get contentChild() {
+    return this._contentChild;
+  }
+  set contentChild(e) {
+    this._contentChild = e ?? "";
+    this.refresh();
+  }
+  get contentPadding() {
+    return this._contentPadding;
+  }
+  set contentPadding(e) {
+    this._contentPadding = e >>> 0;
+    this.refresh();
+  }
+  get sidePadding() {
+    return this._sidePadding;
+  }
+  set sidePadding(e) {
+    this._sidePadding = e >>> 0;
+    this.refresh();
+  }
+  get childMargin() {
+    return this._childMargin;
+  }
+  set childMargin(e) {
+    this._childMargin = e >>> 0;
+    this.refresh();
+  }
+  get topLeftChild() {
+    return this._topLeftChild;
+  }
+  set topLeftChild(e) {
+    this._topLeftChild = e ?? "";
+    this.refresh();
+  }
+  get topCenterChild() {
+    return this._topCenterChild;
+  }
+  set topCenterChild(e) {
+    this._topCenterChild = e ?? "";
+    this.refresh();
+  }
+  get topRightChild() {
+    return this._topRightChild;
+  }
+  set topRightChild(e) {
+    this._topRightChild = e ?? "";
+    this.refresh();
+  }
+  get bottomLeftChild() {
+    return this._bottomLeftChild;
+  }
+  set bottomLeftChild(e) {
+    this._bottomLeftChild = e ?? "";
+    this.refresh();
+  }
+  get bottomCenterChild() {
+    return this._bottomCenterChild;
+  }
+  set bottomCenterChild(e) {
+    this._bottomCenterChild = e ?? "";
+    this.refresh();
+  }
+  get bottomRightChild() {
+    return this._bottomRightChild;
+  }
+  set bottomRightChild(e) {
+    this._bottomRightChild = e ?? "";
+    this.refresh();
+  }
+  get landingViewMode() {
+    return this._landingViewMode;
+  }
+  set landingViewMode(e) {
+    this._landingViewMode = e;
+    this.refresh();
+  }
+  dispose() {
+    if (!this._disposed) {
+      if (this._canvasBitmap != null) {
+        this._canvasBitmap.dispose();
+        this._canvasBitmap = null;
+      }
+      this._widgetWindow?.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZE, this.onChange);
+      this._widgetWindow?.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onChange);
+      this._children?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_ADDED, this.onChange);
+      this._children?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, this.onChange);
+      this._children?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, this.onChange);
+      this._children?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this.onChange);
+      this._canvas = null;
+      this._children = null;
+      this._widgetRoot?.dispose();
+      this._widgetRoot = null;
+      if (this._widgetWindow != null) {
+        this._widgetWindow.rootWindow = null;
+        this._widgetWindow = null;
+      }
+      this._borderPieces.clear();
+      this._windowManager = null;
+      this._disposed = true;
+    }
+  }
+  onChange = __name((e) => {
+    this.refresh();
+  }, "onChange");
+  getPiece(e) {
+    return this._borderPieces.get(e) ?? null;
+  }
+  getChildHeight(e) {
+    return (e.length > 0 ? (this._children?.getChildByName(e) ?? null) : null)?.height ?? 0;
+  }
+  get topPadding() {
+    return Math.trunc(
+      Math.max(
+        this.getChildHeight(this._topCenterChild),
+        Math.max(this.getChildHeight(this._topLeftChild), this.getChildHeight(this._topRightChild)),
+      ) / 2,
+    );
+  }
+  get bottomPadding() {
+    return Math.trunc(
+      Math.max(
+        this.getChildHeight(this._bottomCenterChild),
+        Math.max(this.getChildHeight(this._bottomLeftChild), this.getChildHeight(this._bottomRightChild)),
+      ) / 2,
+    );
+  }
+  refresh() {
+    if (
+      this._settingProperties ||
+      this._isResizing ||
+      this._disposed ||
+      this._widgetRoot == null ||
+      this._canvas == null ||
+      this._children == null
+    )
+      return;
+    this._widgetRoot.limits.setEmpty();
+    if (this._widgetWindow != null) {
+      this._widgetRoot.width = this._widgetWindow.width;
+      this._widgetRoot.height = this._widgetWindow.height;
+    }
+    let e = this._children.getChildByName(this._contentChild);
+    if (e != null && this._widgetWindow != null) {
+      let s = Math.max(1, e.width + 2 * this._contentPadding);
+      let o = Math.max(1, e.height + 2 * this._contentPadding + this.topPadding + this.bottomPadding);
+      this._isResizing = true;
+      if (this._widgetWindow.testParamFlag(WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN)) {
+        this._widgetRoot.limits.minWidth = s;
+        this._widgetRoot.limits.minHeight = o;
+      }
+      if (this._widgetWindow.testParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN)) {
+        this._widgetRoot.limits.minWidth = s;
+        this._widgetRoot.limits.minHeight = o;
+        this._widgetRoot.limits.maxWidth = s;
+        this._widgetRoot.limits.maxHeight = o;
+      }
+      this._isResizing = false;
+    }
+    if (
+      this._canvasBitmap == null ||
+      this._canvasBitmap.width !== this._widgetRoot.width ||
+      this._canvasBitmap.height !== this._widgetRoot.height
+    ) {
+      this._canvas.width = this._widgetRoot.width;
+      this._canvas.height = this._widgetRoot.height;
+      this._children.width = this._widgetRoot.width;
+      this._children.height = this._widgetRoot.height;
+      this._canvasBitmap?.dispose();
+      this._canvasBitmap = new BitmapData(this._canvas.width, this._canvas.height, true, 0);
+      this._canvas.bitmap = this._canvasBitmap;
+    }
+    let t = this._canvas.rectangle.clone();
+    t.y += this.topPadding;
+    t.height -= this.topPadding + this.bottomPadding;
+    this._canvasBitmap.lock();
+    this._canvasBitmap.fillRect(new FlashRectangle(0, 0, this._canvas.width, this._canvas.height), 0);
+    for (let s of IlluminaBorderWidget.BORDER_PIECES) {
+      let o = this.getPiece(s);
+      if (
+        o == null ||
+        (this._landingViewMode &&
+          (s === IlluminaBorderWidget.TOP_LEFT ||
+            s === IlluminaBorderWidget.LEFT ||
+            s === IlluminaBorderWidget.BOTTOM_LEFT))
+      )
+        continue;
+      let d = o.content;
+      let c = o.rectangle;
+      if (d == null || c.width <= 0 || c.height <= 0) continue;
+      let f = new FlashRectangle(t.x, t.y, c.width, c.height);
+      switch (s) {
+        case IlluminaBorderWidget.TOP_LEFT:
+          break;
+        case IlluminaBorderWidget.TOP:
+          f.x += this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.width ?? 0;
+          f.width =
+            t.width -
+            (this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.width ?? 0) -
+            (this.getPiece(IlluminaBorderWidget.TOP_RIGHT)?.rectangle.width ?? 0);
+          break;
+        case IlluminaBorderWidget.TOP_RIGHT:
+          f.x += t.width - c.width;
+          break;
+        case IlluminaBorderWidget.RIGHT:
+          f.x += t.width - c.width;
+          f.y += this.getPiece(IlluminaBorderWidget.TOP_RIGHT)?.rectangle.height ?? 0;
+          f.height =
+            t.height -
+            (this.getPiece(IlluminaBorderWidget.TOP_RIGHT)?.rectangle.height ?? 0) -
+            (this.getPiece(IlluminaBorderWidget.BOTTOM_RIGHT)?.rectangle.height ?? 0);
+          break;
+        case IlluminaBorderWidget.BOTTOM_RIGHT:
+          f.x += t.width - c.width;
+          f.y += t.height - c.height;
+          break;
+        case IlluminaBorderWidget.BOTTOM:
+          f.x += this.getPiece(IlluminaBorderWidget.BOTTOM_LEFT)?.rectangle.width ?? 0;
+          f.y += t.height - c.height;
+          f.width =
+            t.width -
+            (this.getPiece(IlluminaBorderWidget.BOTTOM_LEFT)?.rectangle.width ?? 0) -
+            (this.getPiece(IlluminaBorderWidget.BOTTOM_RIGHT)?.rectangle.width ?? 0);
+          if (this._landingViewMode) {
+            let l = Math.trunc(f.width / 2);
+            f.x += l;
+            f.width -= l;
+          }
+          break;
+        case IlluminaBorderWidget.BOTTOM_LEFT:
+          f.y += t.height - c.height;
+          break;
+        case IlluminaBorderWidget.LEFT:
+          f.y += this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.height ?? 0;
+          f.height =
+            t.height -
+            (this.getPiece(IlluminaBorderWidget.TOP_LEFT)?.rectangle.height ?? 0) -
+            (this.getPiece(IlluminaBorderWidget.BOTTOM_LEFT)?.rectangle.height ?? 0);
+          break;
+        default:
+          continue;
+      }
+      IlluminaBorderWidget.MATRIX.a = f.width / c.width;
+      IlluminaBorderWidget.MATRIX.d = f.height / c.height;
+      IlluminaBorderWidget.MATRIX.tx = f.x - c.x * IlluminaBorderWidget.MATRIX.a;
+      IlluminaBorderWidget.MATRIX.ty = f.y - c.y * IlluminaBorderWidget.MATRIX.d;
+      this._canvasBitmap.draw(d, IlluminaBorderWidget.MATRIX, null, null, f, false);
+    }
+    let r = [
+      this._topLeftChild,
+      this._topCenterChild,
+      this._topRightChild,
+      this._bottomLeftChild,
+      this._bottomCenterChild,
+      this._bottomRightChild,
+    ];
+    let a = this._children.iterator;
+    for (let s = 0; s < a.length; s += 1) {
+      let o = a[s] ?? null;
+      if (o != null)
+        if (o.name.length > 0) {
+          let d = r.indexOf(o.name);
+          if (d < 0) {
+            if (o.name === this._contentChild) {
+              o.x = t.x + this._contentPadding;
+              o.y = t.y + this._contentPadding;
+              o.visible = true;
+            } else {
+              o.visible = false;
+            }
+          } else {
+            switch (d % 3) {
+              case 0:
+                o.x = Math.min(this._sidePadding, this._canvas.width - o.width);
+                break;
+              case 1:
+                o.x = Math.trunc(Math.max(this._canvas.width - o.width, 0) / 2);
+                break;
+              case 2:
+                o.x = Math.max(this._canvas.width - o.width - this._sidePadding, 0);
+                break;
+            }
+            if (d < 3) {
+              o.y = this.topPadding - Math.trunc(o.height / 2);
+            } else {
+              o.y = this._canvas.height - (this.bottomPadding + Math.trunc(o.height / 2));
+            }
+            o.visible = true;
+            this._canvasBitmap.fillRect(
+              new FlashRectangle(o.x - this._childMargin, o.y, o.width + this._childMargin * 2, o.height),
+              0,
+            );
+          }
+        } else o.visible = false;
+    }
+    this._canvasBitmap.unlock();
+    this._canvas.invalidate();
+  }
+};

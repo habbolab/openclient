@@ -1,0 +1,17 @@
+var WiredTradeTransactionNotificationMessageParser = class {
+  static {
+    __name(this, "WiredTradeTransactionNotificationMessageParser");
+  }
+  _tradeTransactionNotificationId = 0;
+  flush() {
+    this._tradeTransactionNotificationId = 0;
+    return true;
+  }
+  parse(e) {
+    this._tradeTransactionNotificationId = e.readInteger();
+    return true;
+  }
+  get tradeTransactionNotificationId() {
+    return this._tradeTransactionNotificationId;
+  }
+};

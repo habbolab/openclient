@@ -1,0 +1,17 @@
+var RaidProtectionSettingsParser = class {
+  static {
+    __name(this, "RaidProtectionSettingsParser");
+  }
+  _settings = null;
+  parse(e) {
+    this._settings = RaidProtectionSettingsSnapshot.readFromMessage(e);
+    return true;
+  }
+  flush() {
+    this._settings = null;
+    return true;
+  }
+  get settings() {
+    return this._settings;
+  }
+};

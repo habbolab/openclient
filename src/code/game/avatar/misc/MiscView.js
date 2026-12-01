@@ -1,0 +1,66 @@
+var MiscView = class MiscView extends CategoryBaseView {
+  static {
+    __name(this, "MiscView");
+  }
+  static DEFAULT_CATEGORY = AvatarFigurePartType.PET;
+  constructor(e) {
+    super(e);
+  }
+  init() {
+    if (this._window == null) {
+      this._window = this._model?.controller.view.getCategoryContainer(AvatarEditorFigureCategory.MISC);
+      if (this._window != null) {
+        this._window.visible = false;
+        this._window.procedure = this.windowEventProc;
+      }
+    }
+    this._isInitialized = true;
+    if (this._model != null && this._currentCategoryId === "") {
+      this._model.switchCategory(MiscView.DEFAULT_CATEGORY);
+    }
+  }
+  switchCategory(e) {
+    if (!(this._window == null || this._window.disposed)) {
+      switch (((e = e === "" ? this._currentCategoryId : e), this.inactivateTab(this._currentTabName), e)) {
+        case AvatarFigurePartType.PET:
+          this._currentTabName = "tab_pets";
+          break;
+        case AvatarFigurePartType.MISC:
+          this._currentTabName = "tab_misc";
+          break;
+        default:
+          throw new Error(`[MiscView] Unknown item category: "${e}"`);
+      }
+      this._currentCategoryId = e;
+      this.activateTab(this._currentTabName);
+      if (!this._isInitialized) {
+        this.init();
+      }
+      this.updateGridView(e);
+    }
+  }
+  windowEventProc = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK)
+      switch (t.name) {
+        case "tab_pets":
+          this.switchCategory(AvatarFigurePartType.PET);
+          break;
+        case "tab_misc":
+          this.switchCategory(AvatarFigurePartType.MISC);
+          break;
+      }
+    else if (e.type === WindowMouseEvent.OVER) {
+      if (["tab_pets", "tab_misc"].includes(t.name)) {
+        this.activateTab(t.name);
+      }
+    } else {
+      if (
+        e.type === WindowMouseEvent.OUT &&
+        ["tab_pets", "tab_misc"].includes(t.name) &&
+        this._currentTabName !== t.name
+      ) {
+        this.inactivateTab(t.name);
+      }
+    }
+  }, "windowEventProc");
+};

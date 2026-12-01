@@ -1,0 +1,244 @@
+var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPreset extends WiredUIPreset {
+  static {
+    __name(this, "VariableFxVisibilitySettingsPreset");
+  }
+  _messageListener;
+  _state = null;
+  _variables = null;
+  _refreshing = false;
+  _section;
+  _audiencePopup;
+  _visibilityAudienceDropdown;
+  _showModeGroup;
+  _changeOptionsContainer;
+  _showDurationInput;
+  _mouseHoverCheckbox;
+  _updateMaskSplitter;
+  _showDurationSplitter;
+  _updateMaskCheckboxes;
+  setupPreset(e) {
+    this._messageListener = e;
+    this._visibilityAudienceDropdown = this._presetManager.createNamedDropdown(
+      new DropdownParam("", this.createAudienceOptions(), this.onAudienceChange),
+      "${wiredfurni.params.variablefx.visibility.audience}",
+    );
+    this._audiencePopup = this._presetManager.createVariableFxAudienceVariablePopup(this.onAudienceVariableSaved);
+    this._updateMaskCheckboxes = this._presetManager.createCheckboxGroup(
+      [
+        new CheckboxOptionParam("${wiredfurni.params.variablefx.update_mask.1}", 0),
+        new CheckboxOptionParam("${wiredfurni.params.variablefx.update_mask.2}", 1),
+        new CheckboxOptionParam("${wiredfurni.params.variablefx.update_mask.3}", 2),
+        new CheckboxOptionParam("${wiredfurni.params.variablefx.update_mask.4}", 3),
+      ],
+      this.onCheckboxGroupChange,
+      2,
+    );
+    this._mouseHoverCheckbox = this._presetManager.createCheckboxGroup(
+      [new CheckboxOptionParam("${wiredfurni.params.variablefx.mouse_hover}", 0)],
+      this.onCheckboxGroupChange,
+    );
+    this._showDurationInput = this._presetManager.createNamedNumberInput(
+      new NumberInputParam(3e3, 1500, 2e4, 45),
+      "${wiredfurni.params.variablefx.show_duration}",
+    );
+    this._showDurationInput.onValueChange = this.onShowDurationChange;
+    this._updateMaskSplitter = this._presetManager.createSplitter();
+    this._showDurationSplitter = this._presetManager.createSplitter();
+    let t = this._presetManager.createSimpleListView(true, [
+      this._updateMaskCheckboxes,
+      this._updateMaskSplitter,
+      this._showDurationInput,
+      this._showDurationSplitter,
+      this._mouseHoverCheckbox,
+    ]);
+    this._changeOptionsContainer = this._presetManager.createPaddedContainerPreset(
+      t,
+      6,
+      5,
+      6,
+      5,
+      this._presetWiredStyle.createBorder(),
+    );
+    this._showModeGroup = this._presetManager.createRadioGroup(
+      [
+        new RadioButtonParam(VariableFxShowModeIds.ALWAYS, "${wiredfurni.params.variablefx.show_mode.always}"),
+        new RadioButtonParam(
+          VariableFxShowModeIds.WHEN_VARIABLE_CHANGES,
+          "${wiredfurni.params.variablefx.show_mode.when_variable_changes}",
+          null,
+          this._changeOptionsContainer,
+        ),
+        new RadioButtonParam(VariableFxShowModeIds.NEVER, "${wiredfurni.params.variablefx.show_mode.never}"),
+      ],
+      this.onShowModeChange,
+    );
+    this._section = this._presetManager.createSection(
+      "${wiredfurni.params.variablefx.visibility}",
+      this._presetManager.createSimpleListView(true, [this._showModeGroup, this._visibilityAudienceDropdown]),
+      SectionParam.COLLAPSED,
+    );
+  }
+  init(e, t) {
+    this._state = e;
+    this._variables = t;
+    this.refreshForState(e);
+  }
+  applyToState(e) {
+    e.visibility = this._visibilityAudienceDropdown.selectedId;
+    e.showMode = this._showModeGroup.selected;
+    e.showOnMouseHover = this._mouseHoverCheckbox.get(0).selected;
+    e.showOnChangeMask = this._updateMaskCheckboxes.mask;
+    e.showDuration = this._showDurationInput.value;
+  }
+  refreshForState(e) {
+    this._refreshing = true;
+    this._visibilityAudienceDropdown.reinit(this.createAudienceOptions(), e.visibility);
+    this._showModeGroup.selected = e.showMode;
+    this._mouseHoverCheckbox.get(0).selected = e.showOnMouseHover;
+    this._updateMaskCheckboxes.mask = e.showOnChangeMask;
+    this._showDurationInput.value = e.showDuration;
+    this._visibilityAudienceDropdown.visible = true;
+    this._changeOptionsContainer.disabled = e.showMode !== VariableFxShowModeIds.WHEN_VARIABLE_CHANGES;
+    this._refreshing = false;
+  }
+  onAudienceChange = __name((e) => {
+    if (this._refreshing) return;
+    let t = e;
+    if (t != null && VariableFxVisibilitySettingsPreset.isVariableAudience(t.id)) {
+      this._audiencePopup.open(
+        this._variables,
+        this._state.audienceVariableId,
+        this._state.visibility === VariableFxVisibilityIds.HAS_VARIABLE_VALUE,
+        this._state.audienceVariableValue,
+      );
+      this.refreshForState(this._state);
+      return;
+    }
+    this.stateChanged();
+  }, "onAudienceChange");
+  onAudienceVariableSaved = __name((e, t, r) => {
+    this._state.visibility = t ? VariableFxVisibilityIds.HAS_VARIABLE_VALUE : VariableFxVisibilityIds.HAS_VARIABLE;
+    this._state.audienceVariableId = e;
+    this._state.audienceVariableValue = t ? r : 0;
+    this._state.sanitize();
+    this.refreshForState(this._state);
+    this._messageListener.variableFxStateChanged(this._state, false);
+  }, "onAudienceVariableSaved");
+  onShowModeChange = __name((e) => {
+    this.stateChanged();
+  }, "onShowModeChange");
+  onCheckboxGroupChange = __name((e, t) => {
+    this.stateChanged();
+  }, "onCheckboxGroupChange");
+  onShowDurationChange = __name((e) => {
+    this.stateChanged();
+  }, "onShowDurationChange");
+  stateChanged() {
+    if (!this._refreshing) {
+      this.applyToState(this._state);
+      this._state.sanitize();
+      this.refreshForState(this._state);
+      this._messageListener.variableFxStateChanged(this._state, false);
+    }
+  }
+  get window() {
+    return this._section.window;
+  }
+  resizeToWidth(e) {
+    super.resizeToWidth(e);
+    this._section.resizeToWidth(e);
+  }
+  get childPresets() {
+    return [this._section, this._audiencePopup];
+  }
+  closePopups() {
+    this._audiencePopup.hide();
+  }
+  createAudienceOptions() {
+    let e = [];
+    if (this._state == null || this._state.sourceType === WiredInputSourcePicker.USER_SOURCE) {
+      e.push(
+        new ExpandableDropdownOption(
+          VariableFxVisibilityIds.ONLY_USER,
+          "${wiredfurni.params.variablefx.visibility.only_user}",
+        ),
+      );
+      e.push(
+        new ExpandableDropdownOption(
+          VariableFxVisibilityIds.GAME_TEAM,
+          "${wiredfurni.params.variablefx.visibility.game_team}",
+        ),
+      );
+    }
+    e.push(new ExpandableDropdownOption(this.variableAudienceOptionId, this.variableAudienceOptionText()));
+    e.push(
+      new ExpandableDropdownOption(
+        VariableFxVisibilityIds.EVERYONE,
+        "${wiredfurni.params.variablefx.visibility.everyone}",
+      ),
+    );
+    return e;
+  }
+  get variableAudienceOptionId() {
+    return this._state != null && this._state.visibility === VariableFxVisibilityIds.HAS_VARIABLE_VALUE
+      ? VariableFxVisibilityIds.HAS_VARIABLE_VALUE
+      : VariableFxVisibilityIds.HAS_VARIABLE;
+  }
+  variableAudienceOptionText() {
+    if (this._state == null || this._state.audienceVariableId == null || this._state.audienceVariableId === "")
+      return this.loc("wiredfurni.params.variablefx.visibility.has_variable");
+    let e = this.audienceVariable;
+    if (e == null)
+      return this.localizations.getLocalizationWithParams(
+        "wiredfurni.params.variablefx.visibility.has_variable.named",
+        "",
+        "variable",
+        this._state.audienceVariableId,
+      );
+    if (this._state.visibility === VariableFxVisibilityIds.HAS_VARIABLE_VALUE) {
+      let t =
+        RoomEventsUtil.variableValueWithString(e, this._state.audienceVariableValue) ??
+        String(this._state.audienceVariableValue);
+      return this.localizations.getLocalizationWithParams(
+        "wiredfurni.params.variablefx.visibility.has_variable.value",
+        "",
+        "variable",
+        e.variableName,
+        "value",
+        t,
+      );
+    }
+    return this.localizations.getLocalizationWithParams(
+      "wiredfurni.params.variablefx.visibility.has_variable.named",
+      "",
+      "variable",
+      e.variableName,
+    );
+  }
+  get audienceVariable() {
+    return this._variables == null
+      ? null
+      : RoomEventsUtil.findVariableById(this._variables.variables, this._state.audienceVariableId);
+  }
+  static isVariableAudience(e) {
+    return e === VariableFxVisibilityIds.HAS_VARIABLE || e === VariableFxVisibilityIds.HAS_VARIABLE_VALUE;
+  }
+  dispose() {
+    if (!this.disposed) {
+      super.dispose();
+      this._messageListener = null;
+      this._state = null;
+      this._variables = null;
+      this._section = null;
+      this._audiencePopup = null;
+      this._visibilityAudienceDropdown = null;
+      this._showModeGroup = null;
+      this._changeOptionsContainer = null;
+      this._showDurationInput = null;
+      this._mouseHoverCheckbox = null;
+      this._updateMaskSplitter = null;
+      this._showDurationSplitter = null;
+      this._updateMaskCheckboxes = null;
+    }
+  }
+};

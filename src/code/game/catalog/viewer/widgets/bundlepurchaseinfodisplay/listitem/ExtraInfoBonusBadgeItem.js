@@ -1,0 +1,20 @@
+var ExtraInfoBonusBadgeItem = class extends ExtraInfoListItem {
+  constructor(t, r, a) {
+    super(null, t, r, ExtraInfoListItem.ALIGN_TOP);
+    this._catalog = a;
+  }
+  static {
+    __name(this, "ExtraInfoBonusBadgeItem");
+  }
+  _window = null;
+  getRenderedWindow() {
+    if (this._window == null) {
+      this._window = this._catalog.utils.createWindow("discountPromoItem");
+      let t = this._window?.findChildByName("promo_text");
+      if (t != null) {
+        t.caption = this.data.badgeCode;
+      }
+    }
+    return this._window;
+  }
+};

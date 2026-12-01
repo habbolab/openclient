@@ -1,0 +1,187 @@
+var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPreset {
+  static {
+    __name(this, "MessageEditorPopupPreset");
+  }
+  static WIDTH = 700;
+  static EDITOR_HEIGHT = 140;
+  static DESKTOP_WINDOW_LAYER = 1;
+  _onTextChanged;
+  _previewStyle;
+  _previewBubbleWidth;
+  _previewChatType;
+  _previewUsername;
+  _syncingText = false;
+  _centeredOnce = false;
+  _swatchHovered = false;
+  _referenceDropdownOpen = false;
+  _editor;
+  _toolbar;
+  _palette;
+  _preview;
+  _list;
+  _content;
+  _frame;
+  constructor(e, t, r) {
+    super(e, t, r);
+  }
+  setupPreset(e, t, r, a, s, o, d, c, f) {
+    this._onTextChanged = a;
+    this._previewStyle = s;
+    this._previewBubbleWidth = o;
+    this._previewChatType = d;
+    this._previewUsername = c;
+    let l = this._presetManager;
+    this._editor = l.createTextArea(
+      new TextAreaParam(MessageEditorPopupPreset.EDITOR_HEIGHT, -1, t | 0, -1, e | 0, "", null, null, true, !!r),
+      f,
+    );
+    this._toolbar = l.createMessageEditorToolbar(
+      (b) => this.onTagRequested(b),
+      () => this.onColorRequested(),
+      () => this.onAlign(),
+      (b) => this.onPlaceholderSelected(b),
+      (b) => this.onReferenceDropdownOpenChanged(b),
+    );
+    this._palette = l.createMessageEditorPalette(
+      (b, _) => this.onColorSelected(b, _),
+      (b) => this.onSwatchHoverChanged(b),
+    );
+    this._preview = l.createMessageEditorPreview();
+    this._list = l.createSimpleListView(true, [this._toolbar, this._editor, this._preview]);
+    this._list.spacing = this._presetWiredStyle.genericVerticalSpacing;
+    this._content = l.createPaddedContainerPreset(this._list, 8, 8, 8, 8);
+    this._frame = l.createFramePreset([this._content], () => this.hide());
+    this._frame.title = this.loc("wiredfurni.params.message_editor.title");
+    this._frame.resizeToWidth(MessageEditorPopupPreset.WIDTH);
+    this.frameContent.addChild(this._palette.window);
+    this._frame.window.visible = false;
+    this._editor.addChangeListener(this.onEditorTextChanged);
+    this._toolbar.updateCounter(this._editor.currentLength, this._editor.maxCharacters);
+  }
+  open(e) {
+    this.syncText(e);
+    this.refreshPreview();
+    if (this._frame.window.parent == null) {
+      this._roomEvents.windowManager
+        .getDesktop(MessageEditorPopupPreset.DESKTOP_WINDOW_LAYER)
+        .addChild(this._frame.window);
+    }
+    this._frame.window.visible = true;
+    if (!this._centeredOnce) {
+      this._frame.window.center();
+      this._centeredOnce = true;
+    }
+    this._frame.window.activate();
+  }
+  syncText(e) {
+    this._syncingText = true;
+    try {
+      this._editor.text = e;
+    } finally {
+      this._syncingText = false;
+    }
+    this._toolbar.updateCounter(this._editor.currentLength, this._editor.maxCharacters);
+  }
+  setTextReferences(e) {
+    this._toolbar.setTextReferences(e);
+  }
+  hide() {
+    this._palette.hide();
+    if (this._frame.window.parent != null) {
+      this._roomEvents.windowManager
+        .getDesktop(MessageEditorPopupPreset.DESKTOP_WINDOW_LAYER)
+        .removeChild(this._frame.window);
+    }
+    this._frame.window.visible = false;
+  }
+  get isOpen() {
+    return this._frame.window.parent != null && this._frame.window.visible;
+  }
+  refreshPreview() {
+    this._preview.update(
+      this._editor.text,
+      this._previewUsername(),
+      this._previewStyle() | 0,
+      this._previewChatType() | 0,
+      this._previewBubbleWidth() | 0,
+    );
+  }
+  onEditorTextChanged = __name((e) => {
+    this._toolbar.updateCounter(this._editor.currentLength, this._editor.maxCharacters);
+    if (this.isOpen) {
+      this.refreshPreview();
+    }
+    if (!this._syncingText) {
+      this._onTextChanged(e);
+    }
+  }, "onEditorTextChanged");
+  onTagRequested(e) {
+    this.applyTag(e);
+  }
+  onColorRequested() {
+    if (this._palette.isOpen) {
+      this._palette.hide();
+      return;
+    }
+    let e = new FlashPoint();
+    let t = new FlashPoint();
+    this._toolbar.colorButtonWindow.getGlobalPosition(e);
+    this.frameContent.getGlobalPosition(t);
+    this._palette.window.x = e.x - t.x;
+    this._palette.window.y = e.y - t.y + this._toolbar.colorButtonWindow.height;
+    this._palette.toggle();
+  }
+  onColorSelected(e, t) {
+    if (this.applyTag(e)) {
+      this._toolbar.colorIndicator = t;
+    }
+  }
+  onAlign() {
+    this._editor.insertText("[a]");
+    this._editor.focus();
+  }
+  onPlaceholderSelected(e) {
+    this._editor.insertText(`$(${e})`);
+    this._editor.focus();
+  }
+  onSwatchHoverChanged(e) {
+    this._swatchHovered = !!e;
+    this.updateEditorSelectable();
+  }
+  onReferenceDropdownOpenChanged(e) {
+    this._referenceDropdownOpen = !!e;
+    this.updateEditorSelectable();
+  }
+  updateEditorSelectable() {
+    this._editor.selectable = !this._swatchHovered && !this._referenceDropdownOpen;
+  }
+  applyTag(e) {
+    let t = this._editor.wrapSelection(`[${e}]`, `[/${e}]`);
+    this._editor.focus();
+    return t;
+  }
+  get window() {
+    return this._frame.window;
+  }
+  get childPresets() {
+    return [this._frame, this._palette];
+  }
+  dispose() {
+    if (!this.disposed) {
+      this.hide();
+      this._editor.removeChangeListener(this.onEditorTextChanged);
+      this._onTextChanged =
+        this._previewStyle =
+        this._previewBubbleWidth =
+        this._previewChatType =
+        this._previewUsername =
+          null;
+      this.frameContent.removeChild(this._palette.window);
+      super.dispose();
+      this._editor = this._toolbar = this._palette = this._preview = this._list = this._content = this._frame = null;
+    }
+  }
+  get frameContent() {
+    return this._frame.window.content;
+  }
+};

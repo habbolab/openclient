@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="wired_link" width="620" height="467" version="0.1" uid="F880C0C1-CA3F-A621-AA2F-0CC1BCAA13A5">
+  <window>
+    <frame x="0" y="0" width="620" height="467" params="98305" style="3" name="wired_link" caption="%24%7Bwiredlink.title%7D" color="0xff418db0" width_min="620" width_max="620" height_min="380" height_max="800">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <container x="14" y="12" width="592" height="451" params="2064" style="3">
+          <children>
+            <border x="0" y="0" width="592" height="48" params="144" style="4" name="connection_summary" color="0x0dce8ec">
+              <children>
+                <text x="14" y="15" width="420" height="22" params="16" style="3" name="selected_text" caption="%24%7Bwiredlink.selected.none%7D">
+                  <variables>
+                    <var key="font_size" value="13" type="uint"/>
+                    <var key="text_color" value="0x285568" type="hex"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="overflow_replace" value="..." type="String"/>
+                    <var key="bold" value="true" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+                <region x="474" y="12" width="104" height="24" params="262225" style="3" name="clear_btn" treshold="0">
+                  <children>
+                    <text x="2" y="3" width="98" height="17" params="4194320" style="3" name="clear_caption" caption="%24%7Bwiredlink.clear%7D">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x365f70" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="underline" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+              </children>
+            </border>
+            <container x="0" y="58" width="592" height="242" params="2192" style="3" name="networks">
+              <children>
+                <text x="2" y="0" width="92" height="19" params="16" style="3" name="networks_title" caption="%24%7Bwiredlink.networks.title%7D">
+                  <variables>
+                    <var key="auto_size" value="left" type="String"/>
+                    <var key="font_size" value="14" type="uint"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="bold" value="true" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+                <container x="0" y="28" width="592" height="214" params="2192" style="3" name="table_view"/>
+              </children>
+            </container>
+            <border x="0" y="310" width="380" height="45" params="1040" style="10">
+              <children>
+                <itemlist_horizontal x="8" y="7" width="362" height="30" params="4194320" style="3" name="create_network">
+                  <children>
+                    <text x="0" y="6" width="80" height="17" params="16" style="3" name="new_name_label" caption="%24%7Bwiredlink.new_name%7D">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="bold" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                    <border x="92" y="1" width="152" height="28" params="16" style="4" name="name_border">
+                      <children>
+                        <input x="6" y="5" width="140" height="20" params="129" style="3" name="network_name">
+                          <variables>
+                            <var key="max_chars" value="255" type="int"/>
+                            <var key="spacing" value="0" type="Number"/>
+                            <var key="leading" value="0" type="Number"/>
+                          </variables>
+                        </input>
+                      </children>
+                    </border>
+                    <button x="256" y="0" width="106" height="30" params="131089" style="3" name="create_btn" caption="%24%7Bwiredlink.create%7D">
+                      <variables>
+                        <var key="text_style" value="button_shiny_regular" type="String"/>
+                      </variables>
+                    </button>
+                  </children>
+                  <variables>
+                    <var key="spacing" value="12" type="int"/>
+                    <var key="resize_on_item_update" value="true" type="Boolean"/>
+                  </variables>
+                </itemlist_horizontal>
+              </children>
+            </border>
+            <border x="0" y="365" width="592" height="44" params="1168" style="2" name="footer" color="0x0deded7">
+              <children>
+                <container x="14" y="12" width="564" height="20" params="16" style="3" name="receive_container">
+                  <children>
+                    <checkbox x="0" y="0" width="17" height="17" params="17" style="3" name="receive_local"/>
+                    <region x="24" y="0" width="540" height="20" params="17" style="3" name="receive_label_region" treshold="0">
+                      <children>
+                        <text x="0" y="0" width="540" height="20" params="16" style="3" name="receive_label" caption="%24%7Bwiredlink.receive%7D">
+                          <variables>
+                            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                            <var key="spacing" value="0" type="Number"/>
+                            <var key="leading" value="0" type="Number"/>
+                          </variables>
+                        </text>
+                      </children>
+                    </region>
+                  </children>
+                </container>
+              </children>
+            </border>
+            <text x="14" y="419" width="564" height="32" params="1040" style="3" name="status_text" visible="false">
+              <variables>
+                <var key="text_color" value="0xad3434" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="1" type="Number"/>
+              </variables>
+            </text>
+          </children>
+        </container>
+      </children>
+      <variables>
+        <var key="margin_left" value="0" type="int"/>
+        <var key="margin_top" value="33" type="int"/>
+        <var key="margin_right" value="0" type="int"/>
+        <var key="margin_bottom" value="0" type="int"/>
+      </variables>
+    </frame>
+  </window>
+</layout>

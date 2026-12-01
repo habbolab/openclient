@@ -1,0 +1,687 @@
+var HabboToolbar = class extends Component {
+  static {
+    __name(this, "HabboToolbar");
+  }
+  _isInitialized = false;
+  _clubDiscountPromoExtension = null;
+  _citizenshipVipQuestsPromoExtension = null;
+  _citizenshipVipDiscountPromoExtension = null;
+  _purseExtension = null;
+  _seasonalCurrencyIndicators = null;
+  _settingsExtension = null;
+  _videoOfferExtension = null;
+  _offerExtension = null;
+  _removeDimmerTimer = null;
+  _userRightsListener = null;
+  _removeDimmerListener = null;
+  onShowClientPromo = null;
+  onShowOwnRoomPromo = null;
+  constructor(e, t = 0, r = null) {
+    super(e, t, r);
+    e.attachComponent(new HabboPhoneNumber(e, 0, r), [new IIDHabboPhoneNumber()]);
+    e.attachComponent(new HabboNuxDialogs(e, 0, r), [new IIDHabboNuxDialogs()]);
+    e.attachComponent(new HabboCampaigns(e, 0, r), [new IIDHabboCampaigns()]);
+  }
+  get dependencies() {
+    return super.dependencies.concat([
+      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
+        this._communicationManager = e;
+      }),
+      new ComponentDependency(
+        new IIDHabboWindowManager(),
+        (e) => {
+          this._windowManager = e;
+        },
+        true,
+      ),
+      new ComponentDependency(
+        new IIDHabboCatalog(),
+        (e) => {
+          this._catalog = e;
+        },
+        true,
+        [
+          { type: CatalogEvent.CATALOG_INITIALIZED, callback: __name((...e) => this.onCatalogEvent(...e), "callback") },
+          { type: CatalogEvent.CATALOG_NOT_READY, callback: __name((...e) => this.onCatalogEvent(...e), "callback") },
+          {
+            type: CatalogEvent.CATALOG_NEW_ITEMS_SHOW,
+            callback: __name((...e) => this.onCatalogEvent(...e), "callback"),
+          },
+          {
+            type: CatalogEvent.CATALOG_NEW_ITEMS_HIDE,
+            callback: __name((...e) => this.onCatalogEvent(...e), "callback"),
+          },
+        ],
+      ),
+      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
+        this._localization = e;
+      }),
+      new ComponentDependency(
+        new IIDHabboInventory(),
+        (e) => {
+          this._inventory = e;
+        },
+        false,
+        [
+          {
+            type: HabboUnseenItemsUpdatedEvent.UNSEEN_ITEMS_CHANGED,
+            callback: __name((...e) => this.onUnseenItemsUpdate(...e), "callback"),
+          },
+          {
+            type: HabboInventoryHabboClubEvent.HABBO_CLUB_CHANGED,
+            callback: __name((...e) => this.onClubChanged(...e), "callback"),
+          },
+        ],
+      ),
+      new ComponentDependency(new IIDHabboSoundManager(), (e) => {
+        this._soundManager = e;
+      }),
+      new ComponentDependency(
+        new IIDSessionDataManager(),
+        (e) => {
+          this._sessionDataManager = e;
+        },
+        true,
+        [{ type: PerksUpdatedEvent.PERKS_UPDATED, callback: __name((...e) => this.onPerksUpdated(...e), "callback") }],
+      ),
+      new ComponentDependency(
+        new IIDHabboHelp(),
+        (e) => {
+          this._habboHelp = e;
+        },
+        false,
+      ),
+      new ComponentDependency(new IIDHabboFreeFlowChat(), (e) => {
+        this._freeFlowChat = e;
+      }),
+      new ComponentDependency(
+        new IIDHabboRoomUI(),
+        (e) => {
+          this._roomUI = e;
+        },
+        false,
+      ),
+      new ComponentDependency(new IIDAvatarRenderManager(), (e) => {
+        this._avatarRenderManager = e;
+      }),
+      new ComponentDependency(
+        new IIDHabboQuestEngine(),
+        (e) => {
+          this._questEngine = e;
+        },
+        false,
+        [
+          {
+            type: UnseenAchievementsCountUpdateEvent.TYPE,
+            callback: __name((...e) => this.onUnseenAchievementsCountUpdate(...e), "callback"),
+          },
+          {
+            type: UnseenDailyTasksCountUpdateEvent.TYPE,
+            callback: __name((...e) => this.onUnseenDailyTasksCountUpdate(...e), "callback"),
+          },
+          {
+            type: UnseenRewardTrackRewardsCountUpdateEvent.TYPE,
+            callback: __name((...e) => this.onUnseenRewardTrackRewardsCountUpdate(...e), "callback"),
+          },
+        ],
+      ),
+      new ComponentDependency(
+        new IIDHabboMessenger(),
+        (e) => {
+          this._messenger = e;
+        },
+        false,
+        [
+          {
+            type: MiniMailMessageEvent.NEW_MESSAGE_NOTIFICATION,
+            callback: __name((...e) => this.onMiniMailUpdate(...e), "callback"),
+          },
+          { type: MiniMailMessageEvent.UNREAD, callback: __name((...e) => this.onMiniMailUpdate(...e), "callback") },
+          {
+            type: HabboUnseenItemsUpdatedEvent.UNSEEN_ITEMS_CHANGED,
+            callback: __name((...e) => this.onUnseenItemsUpdate(...e), "callback"),
+          },
+        ],
+      ),
+      new ComponentDependency(new IIDHabboNavigator(), (e) => {
+        this._navigator = e;
+      }),
+      new ComponentDependency(new IIDHabboNewNavigator(), (e) => {
+        this._habboNewNavigator = e;
+      }),
+      new ComponentDependency(
+        new IIDHabboUserDefinedRoomEvents(),
+        (e) => {
+          this._roomEvents = e;
+        },
+        false,
+        [
+          {
+            type: WiredMenuEvent.WIRED_MENU_BUTTON_PREFERENCE_CHANGED,
+            callback: __name((...e) => this.onWiredMenuEvent(...e), "callback"),
+          },
+        ],
+      ),
+    ]);
+  }
+  initComponent() {
+    this._connection = this._communicationManager?.connection ?? null;
+    this._userRightsListener ??= (t) => {
+      this.onUserRights(t);
+    };
+    this.onShowClientPromo ??= (t) => {
+      this.showClientPromo(t);
+    };
+    this.onShowOwnRoomPromo ??= (t) => {
+      this.showOwnRoomPromo(t);
+    };
+    this._removeDimmerListener ??= (t) => {
+      this.onRemoveDimmer(t);
+    };
+    if (this._communicationManager != null) {
+      this._communicationManager.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this._userRightsListener));
+    }
+    if (this._windowManager == null) return;
+    this._bottomBackgroundBorder = new BottomBackgroundBorder(this);
+    this._view = new BottomBarLeft(this, this._windowManager, this.assets, this.events);
+    this._view.window.visible = false;
+    this.initRoomEnterEffect();
+    this._extensionView = new ExtensionView(this._windowManager, this);
+    let e = this.getProperty("new.user.wing");
+    if (e !== "") {
+      let t = this.getInteger("new.user.promo.delay", 10) * 1e3;
+      if (t > 0 && this._clientPromoTimer == null) {
+        this._clientPromoTimer = new Timer(t, 1);
+        this._clientPromoTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onShowClientPromo);
+        this._clientPromoTimer.start();
+      }
+      if (
+        e === NewUserPromoTypeEnum.SOCIAL ||
+        e === NewUserPromoTypeEnum.QUEST ||
+        e === NewUserPromoTypeEnum.GROUP ||
+        e === NewUserPromoTypeEnum.GAME
+      ) {
+        let r = this.getInteger("new.user.promo.room.delay", 180) * 1e3;
+        if (r > 0 && this._ownRoomPromoTimer == null) {
+          this._ownRoomPromoTimer = new Timer(r, 1);
+          this._ownRoomPromoTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onShowOwnRoomPromo);
+          this._ownRoomPromoTimer.start();
+        }
+      }
+    }
+  }
+  dispose() {
+    this._isInitialized = false;
+    this._connection = null;
+    this.destroyClientPromoTimer();
+    this.destroyDimmerTimer();
+    this.destroyOwnRoomPromoTimer();
+    this._extensionView?.dispose();
+    this._extensionView = null;
+    this._bottomBackgroundBorder?.dispose();
+    this._bottomBackgroundBorder = null;
+    this._view?.dispose();
+    this._view = null;
+    this._clubDiscountPromoExtension?.dispose();
+    this._clubDiscountPromoExtension = null;
+    this._citizenshipVipQuestsPromoExtension?.dispose();
+    this._citizenshipVipQuestsPromoExtension = null;
+    this._citizenshipVipDiscountPromoExtension?.dispose();
+    this._citizenshipVipDiscountPromoExtension = null;
+    this._purseExtension?.dispose();
+    this._purseExtension = null;
+    if (this._seasonalCurrencyIndicators != null) for (let e of this._seasonalCurrencyIndicators) e.dispose();
+    this._seasonalCurrencyIndicators = null;
+    this._settingsExtension?.dispose();
+    this._settingsExtension = null;
+    this._videoOfferExtension?.dispose();
+    this._videoOfferExtension = null;
+    this._offerExtension?.dispose();
+    this._offerExtension = null;
+    this._communicationManager = null;
+    this._windowManager = null;
+    this._catalog = null;
+    this._messenger = null;
+    this._navigator = null;
+    this._habboNewNavigator = null;
+    this._roomEvents = null;
+    this._localization = null;
+    this._inventory = null;
+    this._soundManager = null;
+    this._sessionDataManager = null;
+    this._habboHelp = null;
+    this._avatarRenderManager = null;
+    this._questEngine = null;
+    this._freeFlowChat = null;
+    this._roomUI = null;
+    super.dispose();
+  }
+  get events() {
+    return super.events;
+  }
+  get windowManager() {
+    if (this._windowManager == null) throw new Error("Window manager is not available.");
+    return this._windowManager;
+  }
+  get communicationManager() {
+    if (this._communicationManager == null) throw new Error("Communication manager is not available.");
+    return this._communicationManager;
+  }
+  get connection() {
+    return this._connection;
+  }
+  get sessionDataManager() {
+    return this._sessionDataManager;
+  }
+  get avatarRenderManager_() {
+    return this._avatarRenderManager;
+  }
+  get catalog() {
+    return this._catalog;
+  }
+  get navigator() {
+    return this._habboNewNavigator?.legacyNavigator ?? this._navigator;
+  }
+  get questEngine() {
+    return this._questEngine;
+  }
+  get freeFlowChat() {
+    return this._freeFlowChat;
+  }
+  get roomUI() {
+    return this._roomUI;
+  }
+  get inventory() {
+    return this._inventory;
+  }
+  get localization() {
+    return this._localization;
+  }
+  get messenger() {
+    return this._messenger;
+  }
+  get roomEvents() {
+    return this._roomEvents;
+  }
+  get extensionView() {
+    return this._extensionView;
+  }
+  get soundManager() {
+    return this._soundManager;
+  }
+  getIconLocation(e) {
+    return e === HabboToolbarIconEnum.EXT_GROUP
+      ? (this._extensionView?.getIconLocation(e) ?? null)
+      : (this._view?.getIconLocation(e) ?? this._purseExtension?.getIconLocation(e) ?? null);
+  }
+  getIcon(e) {
+    return e === HabboToolbarIconEnum.EXT_GROUP
+      ? (this._extensionView?.getIcon(e) ?? null)
+      : (this._view?.geIcon(e) ?? this._purseExtension?.getIcon(e) ?? null);
+  }
+  setToolbarState(e) {
+    if (this._extensionView != null) {
+      this._extensionView.landingView = e === HabboToolbarEnum.TOOLBAR_STATE_HOTEL_VIEW;
+      this.showExtensions(e !== HabboToolbarEnum.TOOLBAR_STATE_HIDDEN);
+    }
+    this._view?.setToolbarState(e);
+    if (this._view != null) {
+      this._view.window.visible = true;
+    }
+    if (this._habboHelp != null) {
+      this._habboHelp.outsideRoom = e !== HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW;
+    }
+    this.events.dispatchEvent?.(new HabboToolbarEvent(HabboToolbarEvent.RESIZED));
+  }
+  getToolbarState() {
+    return this._view?.getToolbarState() ?? "";
+  }
+  setIconBitmap(e, t) {
+    this._view?.setIconBitmap(e, t);
+  }
+  getRect() {
+    return this._view != null ? this._view.window.rectangle : new FlashRectangle();
+  }
+  setIconVisibility(e, t) {
+    this._view?.iconVisibility(e, t);
+  }
+  toggleWindowVisibility(e) {
+    let t = HabboToolbarIconEnum[e];
+    let r = new HabboToolbarEvent(
+      t === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_TOGGLE : HabboToolbarEvent.TOOLBAR_CLICK,
+    );
+    r.iconId = t;
+    r.iconName = t === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_TOOLBAR : e;
+    this.events.dispatchEvent?.(r);
+    if (this._connection != null) {
+      this._connection.send(new EventLogMessageComposer("Toolbar", e, "client.toolbar.clicked"));
+    }
+  }
+  set onDuty(e) {
+    if (this._view != null) {
+      this._view.onDuty = e;
+    }
+  }
+  get toolbarAreaWidth() {
+    return this._view?.getToolbarAreaWidth() ?? 0;
+  }
+  refreshPurseAreaIndicators() {
+    this._purseExtension?.refreshIndicators();
+  }
+  toggleSettingVisibility() {
+    if (this._settingsExtension?.window != null) {
+      this._settingsExtension.window.visible = !this._settingsExtension.window.visible;
+      this._extensionView?.refreshItemWindow();
+    }
+  }
+  createTransitionToIcon(e, t, r, a) {
+    return this._view != null && !this._view.disposed ? this._view.animateToIcon(e, t, r, a) : (t?.dispose(), null);
+  }
+  createAndAttachDimmerWindow(e) {
+    if (!RoomEnterEffect.isRunning()) return;
+    let t = this.windowManager.createWindow(
+      ToolbarDisplayExtensionIds.TOOLBAR_DIMMER,
+      "",
+      0,
+      0,
+      0,
+      new FlashRectangle(0, 0, e.width, e.height),
+      null,
+      0,
+    );
+    if (t != null) {
+      t.color = 0;
+      t.blend = 0.3;
+      e.addChild(t);
+      e.invalidate();
+    }
+  }
+  removeDimmer(e) {
+    let t = e.findChildByName("toolbar_dimmer");
+    if (t != null) {
+      e.removeChild(t);
+      e.invalidate();
+      this.windowManager.destroy(t);
+    }
+  }
+  reboot() {
+    this.context.reboot?.();
+  }
+  onPerksUpdated = __name((e) => {
+    if (this._extensionView != null && !this._isInitialized) {
+      this.initPurseAreaExtension();
+      this.initSeasonalCurrencyExtension();
+      this.initVipExtendExtension();
+      this.initCitizenshipVipExtendExtension();
+      this.initCitizenshipVipQuestsExtension();
+      this.initVideoOfferExtension();
+      this.initOfferExtension();
+      this.initSettingsExtension();
+      this._isInitialized = true;
+    }
+  }, "onPerksUpdated");
+  onCatalogEvent = __name((e) => {
+    this._view?.onCatalogEvent(e);
+  }, "onCatalogEvent");
+  onWiredMenuEvent = __name((e) => {
+    this._view?.onWiredMenuEvent(e);
+  }, "onWiredMenuEvent");
+  onUserRights = __name((e) => {
+    if (this._videoOfferExtension == null) {
+      this.initVideoOfferExtension();
+    }
+  }, "onUserRights");
+  showClientPromo = __name((e) => {
+    this.destroyClientPromoTimer();
+    let t = this.getProperty("new.user.wing");
+    let r = "";
+    let a = "";
+    let s = WelcomeScreenAlignmentEnum.LEFT;
+    let o = null;
+    switch (t) {
+      case NewUserPromoTypeEnum.SOCIAL:
+        r = "new.user.promo.social";
+        a = HabboToolbarIconEnum.NAVIGATOR;
+        o = "NAVIGATOR";
+        break;
+      case NewUserPromoTypeEnum.GROUP:
+        r = "new.user.promo.group";
+        a = HabboToolbarIconEnum.EXT_GROUP;
+        s = WelcomeScreenAlignmentEnum.RIGHT;
+        break;
+      case NewUserPromoTypeEnum.QUEST:
+        r = "new.user.promo.quest";
+        a = HabboToolbarIconEnum.PROGRESSION;
+        o = "QUESTS";
+        break;
+      case NewUserPromoTypeEnum.GAME:
+        r = "new.user.promo.game";
+        a = HabboToolbarIconEnum.GAMES;
+        o = "GAMES";
+        break;
+      default:
+        return;
+    }
+    if (this.getIconLocation(a) != null) {
+      this._habboHelp?.showWelcomeScreen(a, r, s, o);
+    }
+  }, "showClientPromo");
+  showOwnRoomPromo = __name((e) => {
+    this.destroyOwnRoomPromoTimer();
+    this._habboHelp?.showWelcomeScreen(
+      HabboToolbarIconEnum.NAVIGATOR,
+      "new.user.promo.room",
+      WelcomeScreenAlignmentEnum.LEFT,
+      "NAVIGATOR_ME_TAB",
+    );
+  }, "showOwnRoomPromo");
+  initRoomEnterEffect() {
+    if (this.isNewIdentity() && this.getBoolean("room.enter.effect.enabled")) {
+      let e = this.getInteger("room.enter.effect.delay", 4e3);
+      let t = this.getInteger("room.enter.effect.duration", 2e3);
+      RoomEnterEffect.init(e, t);
+      if (this._view != null) {
+        this.createAndAttachDimmerWindow(this._view.window);
+      }
+      if (this._removeDimmerTimer == null) {
+        this._removeDimmerTimer = new Timer(e + t, 1);
+        this._removeDimmerTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this._removeDimmerListener);
+        this._removeDimmerTimer.start();
+      }
+    }
+  }
+  onRemoveDimmer = __name((e) => {
+    this.destroyDimmerTimer();
+    if (this._view != null) {
+      this.removeDimmer(this._view.window);
+    }
+    this._extensionView?.removeDimmers();
+  }, "onRemoveDimmer");
+  onMiniMailUpdate = __name((e) => {
+    if (!(this._messenger == null || this._view == null)) {
+      this._view.unseenMiniMailMessageCount = this._messenger.getOnlineIndicatorPreference();
+      this._view.memenu.unseenMinimailsCount = this._messenger.getOnlineIndicatorPreference();
+      this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
+    }
+  }, "onMiniMailUpdate");
+  onUnseenAchievementsCountUpdate = __name((e) => {
+    if (this._view != null) {
+      this._view.unseenAchievementCount = e.count;
+      this._view.progmenu.unseenAchievementsCount = e.count;
+      this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
+    }
+  }, "onUnseenAchievementsCountUpdate");
+  onUnseenDailyTasksCountUpdate = __name((e) => {
+    if (this._view != null) {
+      this._view.unseenDailyTasksCount = e.count;
+      this._view.progmenu.unseenDailyTaskCount = e.count;
+      this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
+    }
+  }, "onUnseenDailyTasksCountUpdate");
+  onUnseenRewardTrackRewardsCountUpdate(e) {
+    if (this._view != null) {
+      this._view.unseenRewardTrackRewardsCount = e.count;
+      this._view.progmenu.unseenRewardTrackRewardsCounts = e.trackCounts;
+      this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
+    }
+  }
+  onUnseenItemsUpdate = __name((e) => {
+    this._view?.setUnseenItemCount(HabboToolbarIconEnum.INVENTORY, e.inventoryCount);
+    this._view?.setUnseenItemCount(HabboToolbarIconEnum.GAMES, e.getCategoryCount(UnseenItemCategoryEnum.GAMES));
+  }, "onUnseenItemsUpdate");
+  onClubChanged = __name((e) => {
+    this._purseExtension?.clubArea.onClubChanged(e);
+    this._citizenshipVipDiscountPromoExtension?.onClubChanged(e);
+    this._videoOfferExtension?.onClubChanged(e);
+    this._clubDiscountPromoExtension?.onClubChanged(e);
+  }, "onClubChanged");
+  showExtensions(e) {
+    if (this._extensionView != null) {
+      this._extensionView.visible = e;
+    }
+  }
+  initOfferExtension() {
+    let e = !this.isNewIdentity() || !this.getBoolean("new.identity.hide.ui");
+    if (
+      this._offerExtension == null &&
+      this.getBoolean("offers.enabled") &&
+      e &&
+      !this.getBoolean("offers.habboclub.enabled") &&
+      this._windowManager != null &&
+      this._catalog != null
+    ) {
+      this._offerExtension = new OfferExtension(this, this._windowManager, this.assets, this._catalog);
+    }
+  }
+  initPurseAreaExtension() {
+    if (this._purseExtension == null && this._catalog != null) {
+      this._purseExtension = new PurseAreaExtension(this, this._catalog);
+      this._purseExtension.clubArea.onClubChanged();
+    }
+  }
+  initSettingsExtension() {
+    if (this._settingsExtension == null) {
+      this._settingsExtension = new SettingsExtension(this);
+    }
+  }
+  initSeasonalCurrencyExtension() {
+    if (
+      this._seasonalCurrencyIndicators != null ||
+      !this.getBoolean("seasonalcurrencyindicator.enabled") ||
+      this._windowManager == null ||
+      this._catalog == null ||
+      this._localization == null
+    )
+      return;
+    let e = this.getSeasonalCurrencyTypes();
+    this._seasonalCurrencyIndicators = [];
+    for (let t = 0; t < e.length; t++) {
+      let r = e[t];
+      let a = new SeasonalCurrencyIndicator(
+        this,
+        this._windowManager,
+        this.assets,
+        this._catalog,
+        this._localization,
+        r,
+        ExtensionFixedSlotsEnum.SLOT_SEASONAL_CURRENCY + t,
+      );
+      let s = new PurseEvent(
+        PurseEvent.ACTIVITY_POINT_BALANCE,
+        this._catalog.getPurse().getActivityPointsForType(r),
+        r,
+      );
+      a.onBalance(s);
+      this._seasonalCurrencyIndicators.push(a);
+    }
+  }
+  getSeasonalCurrencyTypes() {
+    let e = [];
+    let t = this.getProperty("seasonalcurrencyindicator.active");
+    if (t == null || t === "") return e;
+    let r = t.split(",");
+    for (let a of r) {
+      let s = a.replace(/^\s+|\s+$/g, "");
+      if (s === "") continue;
+      let o = Number(s);
+      if (Number.isNaN(o)) continue;
+      let d = Math.trunc(o);
+      if (!e.includes(d)) {
+        e.push(d);
+      }
+    }
+    return e;
+  }
+  initVipExtendExtension() {
+    if (this._clubDiscountPromoExtension == null && this.getBoolean("club.membership.extend.vip.promotion.enabled")) {
+      this._clubDiscountPromoExtension = new ClubDiscountPromoExtension(this);
+    }
+  }
+  initCitizenshipVipQuestsExtension() {
+    if (
+      this._citizenshipVipQuestsPromoExtension == null &&
+      this.getBoolean("citizenship.vip.quest.promotion.enabled") &&
+      this._windowManager != null &&
+      this._localization != null &&
+      this._connection != null
+    ) {
+      this._citizenshipVipQuestsPromoExtension = new CitizenshipVipQuestsPromoExtension(
+        this,
+        this._windowManager,
+        this.assets,
+        this.events,
+        this._localization,
+        this._connection,
+      );
+    }
+  }
+  initCitizenshipVipExtendExtension() {
+    if (
+      this._citizenshipVipDiscountPromoExtension == null &&
+      this.getBoolean("club.membership.extend.vip.promotion.enabled")
+    ) {
+      this._citizenshipVipDiscountPromoExtension = new CitizenshipVipDiscountPromoExtension(this);
+    }
+  }
+  initVideoOfferExtension() {
+    let e = !this.isNewIdentity() || !this.getBoolean("new.identity.hide.ui");
+    if (
+      this._videoOfferExtension == null &&
+      this._catalog?.videoOffers.enabled === true &&
+      this.getBoolean("toolbar.extension.video.promo.enabled") &&
+      e
+    ) {
+      this._videoOfferExtension = new VideoOfferExtension(this);
+    }
+  }
+  destroyDimmerTimer() {
+    if (this._removeDimmerTimer != null) {
+      if (this._removeDimmerListener != null) {
+        this._removeDimmerTimer.removeEventListener(TimerEvent.TIMER_COMPLETE, this._removeDimmerListener);
+      }
+      this._removeDimmerTimer.stop();
+      this._removeDimmerTimer = null;
+    }
+  }
+  destroyClientPromoTimer() {
+    if (this._clientPromoTimer != null) {
+      if (this.onShowClientPromo != null) {
+        this._clientPromoTimer.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onShowClientPromo);
+      }
+      this._clientPromoTimer.stop();
+      this._clientPromoTimer = null;
+    }
+  }
+  destroyOwnRoomPromoTimer() {
+    if (this._ownRoomPromoTimer != null) {
+      if (this.onShowOwnRoomPromo != null) {
+        this._ownRoomPromoTimer.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onShowOwnRoomPromo);
+      }
+      this._ownRoomPromoTimer.stop();
+      this._ownRoomPromoTimer = null;
+    }
+  }
+  isNewIdentity() {
+    return this.getInteger("new.identity", 0) > 0;
+  }
+};

@@ -1,0 +1,7 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboConfigurationCom","manifest":null},
+ "entries": [
+  {"name":"common_configuration","file":"common_configuration.txt","mimeType":"text/plain"},
+  {"name":"localization_configuration","file":"localization_configuration.txt","mimeType":"text/plain"}
+ ]
+}

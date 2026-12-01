@@ -1,0 +1,19 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboLocalizationCom","manifest":null},
+ "entries": [
+  {"name":"development_localizations","file":"development_localizations.txt","mimeType":"text/plain"},
+  {"name":"default_localizations","file":"default_localizations.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_pt","file":"default_localizations_pt.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_de","file":"default_localizations_de.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_dk","file":"default_localizations_dk.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_es","file":"default_localizations_es.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_fi","file":"default_localizations_fi.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_fr","file":"default_localizations_fr.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_it","file":"default_localizations_it.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_nl","file":"default_localizations_nl.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_no","file":"default_localizations_no.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_se","file":"default_localizations_se.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_en","file":"default_localizations_en.txt","mimeType":"text/plain"},
+  {"name":"default_localizations_tr","file":"default_localizations_tr.txt","mimeType":"text/plain"}
+ ]
+}

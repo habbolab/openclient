@@ -1,0 +1,9 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboNewNavigatorCom","manifest":null},
+ "entries": [
+  {"name":"navigator_frame_2_xml","file":"navigator_frame_2.xml","mimeType":"text/xml"},
+  {"name":"room_info_popup_bubble_xml","file":"room_info_popup_bubble.xml","mimeType":"text/xml"},
+  {"name":"property_xml","file":"property.xml","mimeType":"text/xml"},
+  {"name":"tag_xml","file":"tag.xml","mimeType":"text/xml"}
+ ]
+}

@@ -1,0 +1,62 @@
+var RedeemItemCodeCatalogWidget = class extends CatalogWidget {
+  constructor(t, r) {
+    super(t);
+    this._catalog = r;
+  }
+  static {
+    __name(this, "RedeemItemCodeCatalogWidget");
+  }
+  _redeemButton = null;
+  _voucherCodeInput = null;
+  dispose() {
+    this._redeemButton?.removeEventListener?.(WindowMouseEvent.CLICK, this.onRedeem);
+    this._voucherCodeInput?.removeEventListener?.(
+      WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN,
+      this.windowKeyEventProcessor,
+    );
+    this._redeemButton = null;
+    this._voucherCodeInput = null;
+    this._catalog = null;
+    super.dispose();
+  }
+  init() {
+    return super.init()
+      ? ((this._redeemButton = this.window?.findChildByName("redeem")),
+        this._redeemButton?.addEventListener?.(WindowMouseEvent.CLICK, this.onRedeem),
+        (this._voucherCodeInput = this.window?.findChildByName("voucher_code")),
+        this._voucherCodeInput?.addEventListener?.(
+          WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN,
+          this.windowKeyEventProcessor,
+        ),
+        true)
+      : false;
+  }
+  onRedeem = __name((t) => {
+    this.redeem();
+  }, "onRedeem");
+  windowKeyEventProcessor = __name((t, r) => {
+    let a = t;
+    if (a?.charCode === 13 || a?.keyCode === 13) {
+      this.redeem();
+    }
+  }, "windowKeyEventProcessor");
+  redeem() {
+    let t = this.window?.findChildByName("voucher_code");
+    if (t == null) return;
+    let r = t.caption;
+    if (r.length > 0) {
+      this._catalog?.redeemVoucher(r);
+      t.caption = "";
+      return;
+    }
+    this._catalog?.windowManager.alert(
+      "${catalog.voucher.empty.title}",
+      "${catalog.voucher.empty.desc}",
+      0,
+      this.onErrorAlertClose,
+    );
+  }
+  onErrorAlertClose = __name((t, r) => {
+    t?.dispose();
+  }, "onErrorAlertClose");
+};

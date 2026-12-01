@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self' data:; media-src 'self' blob: https:; manifest-src 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e151c">
+  <meta name="description" content="An open client for Habbo that you can extend.">
+  <title>openclient</title>
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="icon" href="./icons/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon32.png">
+  <link rel="apple-touch-icon" href="./icons/icon256.png">
+  <style>
+    :root { --color-page: #0e151c; --color-error-paper: oklch(22% 0.07 25); --color-error-ink: oklch(95% 0.014 315); --color-error-rule: oklch(60% 0.14 25); --font-page: ui-sans-serif, system-ui, sans-serif; --space-md: 16px; }
+    html, body, #app { margin: 0; width: 100%; height: 100%; overflow: hidden; overflow-x: clip; background: var(--color-page); }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .fatal-error { margin: var(--space-md); padding: var(--space-md); max-width: 960px; white-space: pre-wrap; font-family: var(--font-page); color: var(--color-error-ink); background: var(--color-error-paper); border: 1px solid var(--color-error-rule); }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="./launcher.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+var RoomSessionQueueEvent = class RoomSessionQueueEvent extends RoomSessionEvent {
+  constructor(t, r, a, s = false, o = false, d = false) {
+    super(RoomSessionQueueEvent.QUEUE_STATUS, t, o, d);
+    this._name = r;
+    this._target = a;
+    this._isActive = s;
+  }
+  static {
+    __name(this, "RoomSessionQueueEvent");
+  }
+  static QUEUE_STATUS = "RSQE_QUEUE_STATUS";
+  static QUEUE_TYPE_CLUB = "c";
+  static QUEUE_TYPE_NORMAL = "d";
+  static QUEUE_TARGET_VISITOR = 2;
+  static QUEUE_TARGET_SPECTATOR = 1;
+  _queues = new HabboMap();
+  get isActive() {
+    return this._isActive;
+  }
+  get queueSetName() {
+    return this._name;
+  }
+  get queueSetTarget() {
+    return this._target;
+  }
+  get queueTypes() {
+    return this._queues.getKeys();
+  }
+  getQueueSize(t) {
+    return this._queues.getValue(t) ?? 0;
+  }
+  addQueue(t, r) {
+    this._queues.add(t, r);
+  }
+};

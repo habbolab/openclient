@@ -1,0 +1,45 @@
+var AvatarDragRotation = class AvatarDragRotation {
+  constructor(e, t, r, a) {
+    this._mixStartPosition = e;
+    this._dragRotationStartTime = t;
+    this._startDirection = r;
+    this._startHeadDirection = a;
+  }
+  static {
+    __name(this, "AvatarDragRotation");
+  }
+  static MIN_HOLD_TIME_MS = 250;
+  static DRAG_THRESHOLD = 4;
+  static PIXELS_PER_DIRECTION_STEP = 50;
+  _anchor = null;
+  _direction = null;
+  _isDefaultPrevented = false;
+  get direction() {
+    return this._direction;
+  }
+  get cancelled() {
+    return this._isDefaultPrevented;
+  }
+  move(e, t) {
+    if (this._anchor == null) {
+      if (
+        !(
+          Math.hypot(e.x - this._mixStartPosition.x, e.y - this._mixStartPosition.y) >=
+          AvatarDragRotation.DRAG_THRESHOLD
+        )
+      )
+        return null;
+      if (t - this._dragRotationStartTime < AvatarDragRotation.MIN_HOLD_TIME_MS) {
+        this._isDefaultPrevented = true;
+        return null;
+      }
+      this._anchor = e;
+    }
+    let r = e.x - this._anchor.x;
+    let a = e.y - this._anchor.y;
+    let s = Math.hypot(r, a) * (r < 0 ? -1 : 1);
+    let o = Math.floor(s / AvatarDragRotation.PIXELS_PER_DIRECTION_STEP);
+    this._direction = (((Math.round(this._startDirection / 45) + o) % 8) + 8) % 8;
+    return this._direction;
+  }
+};

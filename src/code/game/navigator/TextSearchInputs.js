@@ -1,0 +1,91 @@
+var TextSearchInputs = class {
+  constructor(e, t) {
+    this._navigator = e;
+    let r = t.findChildByName("search_str");
+    this._searchStr = new TextFieldManager(
+      this._navigator,
+      r,
+      35,
+      this.searchRooms,
+      this._navigator?.getText("navigator.search.info") ?? null,
+    );
+    NavigatorUtil.setProc(t, "search_but", this.onSearchButtonClick);
+    true &&
+      ((this._searchType = t.findChildByName("search_type")),
+      this._searchType != null &&
+        (this._searchType.populate([
+          this._navigator?.getText("${navigator.navisel.bydefault}") ?? "",
+          this._navigator?.getText("${navigator.navisel.byowner}") ?? "",
+          this._navigator?.getText("${navigator.navisel.byroomname}") ?? "",
+          this._navigator?.getText("${navigator.navisel.bytag}") ?? "",
+          this._navigator?.getText("${navigator.navisel.bygroupname}") ?? "",
+        ]),
+        (this._searchType.selection = 0)));
+  }
+  static {
+    __name(this, "TextSearchInputs");
+  }
+  _searchStr = null;
+  _searchType = null;
+  dispose() {
+    this._searchStr?.dispose();
+    this._searchStr = null;
+    this._navigator = null;
+  }
+  get searchStr() {
+    return this._searchStr;
+  }
+  setText(e, t) {
+    this._searchStr?.setText(e);
+    if (this._searchType != null)
+      switch (t) {
+        case 8:
+          this._searchType.selection = 0;
+          break;
+        case 20:
+          this._searchType.selection = 1;
+          break;
+        case 10:
+          this._searchType.selection = 2;
+          break;
+        case 9:
+          this._searchType.selection = 3;
+          break;
+        case 13:
+          this._searchType.selection = 4;
+          break;
+      }
+  }
+  onSearchButtonClick = __name((...e) => {
+    let t = e[0];
+    let r = e[1];
+    if (t.type === WindowMouseEvent.CLICK) {
+      this.searchRooms();
+    }
+  }, "onSearchButtonClick");
+  searchRooms = __name(() => {
+    let e = this._searchStr?.getText() ?? "";
+    if (!(e === "" || this._navigator?.mainViewCtrl == null)) {
+      if (this._searchType != null)
+        switch (this._searchType.selection) {
+          case 0:
+            this._navigator.mainViewCtrl.startSearch(5, 8, e);
+            break;
+          case 1:
+            this._navigator.mainViewCtrl.startSearch(5, 20, e);
+            break;
+          case 2:
+            this._navigator.mainViewCtrl.startSearch(5, 10, e);
+            break;
+          case 3:
+            this._navigator.mainViewCtrl.startSearch(5, 9, e);
+            break;
+          case 4:
+            this._navigator.mainViewCtrl.startSearch(5, 13, e);
+            break;
+        }
+      else this._navigator.mainViewCtrl.startSearch(5, 8, e);
+      this._navigator.trackNavigationDataPoint("Search", "search", e);
+    }
+  }, "searchRooms");
+};

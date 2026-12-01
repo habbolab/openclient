@@ -1,0 +1,97 @@
+var VariableFilter = class VariableFilter extends DefaultAddonType {
+  static {
+    __name(this, "VariableFilter");
+  }
+  _section1 = null;
+  _sortSelector = null;
+  _section2 = null;
+  _sortByDropdown = null;
+  _section3 = null;
+  get variableType() {
+    return -1;
+  }
+  get isFilter() {
+    return true;
+  }
+  readIntParamsFromForm() {
+    return [this._section3.numberValue, this._sortByDropdown.selectedId, this._section3.option, this._section3.target];
+  }
+  readVariableIdsFromForm() {
+    return [this._sortSelector.finalizeSelection, this._section3.finalizeSelection];
+  }
+  onEditStart(e) {
+    let t = e.intParams;
+    let r = e.variableIds[0] ?? "";
+    let a = e.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
+    let s = t[0] ?? 0;
+    let o = t[1] ?? 0;
+    let d = t[2] ?? 0;
+    let c = t[3] ?? 0;
+    this._sortSelector.init(e.wiredContext.roomVariablesList, r, this.variableType);
+    if (d === 0) {
+      a = WiredVariable.NO_VARIABLE_ID;
+    } else {
+      s = 1;
+    }
+    this._section3.init(e.wiredContext.roomVariablesList, a, c, d, s);
+    this.initSortingDropdown(this._sortSelector.selected, o);
+  }
+  onEditInitialized() {
+    this._section3.onEditInitialized();
+  }
+  get inputMode() {
+    return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
+  }
+  buildInputs(e, t, r) {
+    this._sortSelector = e.createVariablePicker(VariableFilter.variableSelectionFilter, this.initSortingDropdown);
+    this._section1 = e.createSection(this.loc("wiredfurni.params.variables.variable_selection"), this._sortSelector);
+    this._sortByDropdown = e.createDropdown(new DropdownParam(this.l("variables.sort_by.caption"), []));
+    this._section2 = e.createSection(this.l("variables.sort_by"), this._sortByDropdown);
+    this._section3 = e.createValueOrVariableSection(0, this.mergedSourceOptions(0), this.l("setfilter"), 1, 1e3);
+    r.addElements(this._section1, this._section2, this._section3);
+  }
+  mergedSelectionTitle(e) {
+    return "wiredfurni.params.sources.merged.title.variables_reference";
+  }
+  mergedSelections() {
+    return [[0, 0]];
+  }
+  setMergedType(e, t) {
+    this._section3.target = t;
+  }
+  getMergedType(e) {
+    return this._section3.target;
+  }
+  getCustomSourcesForMergedType(e) {
+    return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
+  }
+  hasCustomTypePicker(e) {
+    return true;
+  }
+  get forceHidePickFurniInstructions() {
+    return true;
+  }
+  initSortingDropdown = __name((e, t = -1) => {
+    if (t === -1) {
+      t = this._sortByDropdown.selectedId;
+    }
+    let r = [];
+    let a = "variables.sort_by.";
+    if (e == null || e.hasValue) {
+      r.push(new ExpandableDropdownOption(0, this.l(a + "0")));
+      r.push(new ExpandableDropdownOption(1, this.l(a + "1")));
+    }
+    if (e == null || e.canReadCreationTime) {
+      r.push(new ExpandableDropdownOption(2, this.l(a + "2")));
+      r.push(new ExpandableDropdownOption(3, this.l(a + "3")));
+    }
+    if (e == null || e.canReadLastUpdateTime) {
+      r.push(new ExpandableDropdownOption(4, this.l(a + "4")));
+      r.push(new ExpandableDropdownOption(5, this.l(a + "5")));
+    }
+    this._sortByDropdown.reinit(r, t);
+  }, "initSortingDropdown");
+  static variableSelectionFilter(e) {
+    return e.hasValue || e.canReadCreationTime || e.canReadLastUpdateTime;
+  }
+};

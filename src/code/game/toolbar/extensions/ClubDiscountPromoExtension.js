@@ -1,0 +1,216 @@
+var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
+  static {
+    __name(this, "ClubDiscountPromoExtension");
+  }
+  static EXTENSION_ID = "club_promo";
+  static ICON_STYLE_VIP = 14;
+  static LINK_COLOR_NORMAL = 16777215;
+  static LINK_COLOR_HIGHLIGHT = 12247545;
+  _toolbar;
+  _view = null;
+  _disposed = false;
+  _flashingAnimation = null;
+  _animTimer = null;
+  _flashAnimFrame = 0;
+  _animBlockMoveAmount = 0;
+  _triggerTimer = null;
+  _flashBitmap = null;
+  _expirationTimer = null;
+  constructor(e) {
+    this._toolbar = e;
+  }
+  dispose() {
+    if (!(this._disposed || this._toolbar == null)) {
+      this._toolbar.extensionView?.detachExtension(ClubDiscountPromoExtension.EXTENSION_ID);
+      this.clearAnimation();
+      this.destroyWindow();
+      this._toolbar = null;
+      this._disposed = true;
+    }
+  }
+  onClubChanged(e) {
+    if (this._toolbar != null)
+      if (this._toolbar.inventory?.clubIsExpiring && this._view == null && this.isExtensionEnabled()) {
+        this._view = this.createWindow();
+        if (this._expirationTimer != null) {
+          this.destroyExpirationTimer();
+        }
+        let t = this._toolbar.inventory.clubMinutesUntilExpiration;
+        if (t < 1440 && t > 0) {
+          this._expirationTimer = new Timer(t * 60 * 1e3, 1);
+          this._expirationTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onExtendOfferExpire);
+          this._expirationTimer.start();
+        }
+        this.assignState();
+        this._toolbar.extensionView?.attachExtension(
+          ClubDiscountPromoExtension.EXTENSION_ID,
+          this._view,
+          ExtensionFixedSlotsEnum.SLOT_CLUB_PROMO,
+        );
+      } else {
+        this._toolbar.extensionView?.detachExtension(ClubDiscountPromoExtension.EXTENSION_ID);
+        this.destroyWindow();
+      }
+  }
+  createWindow() {
+    if (this._toolbar == null) throw new Error("Toolbar is not available.");
+    let e = this._toolbar.assets.getAssetByName("club_discount_promotion_xml");
+    let t = this._toolbar.windowManager.buildFromXML(e?.content, 1);
+    if (t == null) throw new Error("Failed to construct club discount promo from XML.");
+    this._flashingAnimation = t.findChildByName("flashing_animation");
+    if (this._flashingAnimation != null) {
+      let a = this._toolbar.assets.getAssetByName("extend_hilite_png");
+      this._flashBitmap = a?.content;
+      if (this._flashBitmap != null) {
+        this._flashingAnimation.bitmap = this._flashBitmap.clone();
+      }
+      this._flashingAnimation.visible = false;
+    }
+    let r = t.findChildByName("text_region");
+    r?.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClicked);
+    r?.addEventListener(WindowMouseEvent.OVER, this.onTextRegionMouseOver);
+    r?.addEventListener(WindowMouseEvent.OUT, this.onTextRegionMouseOut);
+    this.assignState(t);
+    return t;
+  }
+  destroyWindow() {
+    this._view?.dispose();
+    this._view = null;
+    this._flashingAnimation = null;
+    this.animate(false);
+    this.destroyExpirationTimer();
+  }
+  assignState(e = this._view) {
+    if (!(e == null || this._toolbar?.inventory == null)) {
+      switch (this._toolbar.inventory.clubLevel) {
+        case HabboClubLevelEnum.NO_CLUB:
+          this.setText("${discount.bar.no.club.promo}");
+          this.setClubIcon(ClubDiscountPromoExtension.ICON_STYLE_VIP);
+          break;
+        case HabboClubLevelEnum.VIP:
+          this.setText("${discount.bar.vip.expiring}");
+          this.setClubIcon(ClubDiscountPromoExtension.ICON_STYLE_VIP);
+          break;
+      }
+      this.animate(true);
+    }
+  }
+  destroyExpirationTimer() {
+    if (this._expirationTimer != null) {
+      this._expirationTimer.stop();
+      this._expirationTimer.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onExtendOfferExpire);
+      this._expirationTimer = null;
+    }
+  }
+  onExtendOfferExpire = __name((e) => {
+    this._toolbar?.extensionView?.detachExtension(ClubDiscountPromoExtension.EXTENSION_ID);
+    this.destroyWindow();
+  }, "onExtendOfferExpire");
+  isExtensionEnabled() {
+    return (
+      this._toolbar?.inventory?.clubLevel === HabboClubLevelEnum.VIP &&
+      this._toolbar.getBoolean("club.membership.extend.vip.promotion.enabled")
+    );
+  }
+  setText(e) {
+    if (this._view == null) return;
+    let t = this._view.findChildByName("promo_text");
+    let r = this._view.findChildByName("promo_text_shadow");
+    if (t != null) {
+      t.text = e;
+    }
+    if (r != null) {
+      r.text = e;
+    }
+  }
+  animate(e) {
+    if (e) {
+      this._triggerTimer?.stop();
+      this._triggerTimer = new Timer(15e3);
+      this._triggerTimer.addEventListener(TimerEvent.TIMER, this.onTriggerTimer);
+      this._triggerTimer.start();
+    } else {
+      this._triggerTimer?.stop();
+      this._triggerTimer = null;
+      this.clearAnimation();
+    }
+  }
+  clearAnimation() {
+    if (this._flashingAnimation != null) {
+      this._flashingAnimation.visible = false;
+      this._flashingAnimation.bitmap = null;
+      this._view?.invalidate();
+      this._animTimer?.stop();
+      this._animTimer = null;
+    }
+  }
+  onTriggerTimer = __name((e) => {
+    if (this._flashingAnimation?.context != null) {
+      this._flashingAnimation.visible = true;
+      this.resetAnimationVariables();
+      this.startAnimationTimer();
+    }
+  }, "onTriggerTimer");
+  resetAnimationVariables() {
+    if (!(this._flashingAnimation == null || this._flashBitmap == null || this._view == null)) {
+      this._flashingAnimation.x = 3;
+      this._flashingAnimation.y = 3;
+      this._flashingAnimation.bitmap = this._flashBitmap.clone();
+      this._flashingAnimation.height = this._view.height - 6;
+      this._flashingAnimation.width = this._flashingAnimation.bitmap.width;
+      this._flashingAnimation.invalidate();
+      this._animBlockMoveAmount = this._view.width - 7 - this._flashingAnimation.bitmap.width;
+      this._flashAnimFrame = 0;
+    }
+  }
+  startAnimationTimer() {
+    this._animTimer = new Timer(25, 26);
+    this._animTimer.addEventListener(TimerEvent.TIMER, this.onAnimationTimer);
+    this._animTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAnimationTimerComplete);
+    this._animTimer.start();
+  }
+  onAnimationTimer = __name((e) => {
+    if (!(this._flashingAnimation == null || this._flashBitmap == null || this._view == null)) {
+      this._flashingAnimation.x = 3 + (this._flashAnimFrame / 20) * this._animBlockMoveAmount;
+      if (this._flashingAnimation.x > this._animBlockMoveAmount) {
+        let t = this._view.width - 4 - this._flashingAnimation.x;
+        let r = new BitmapData(t, this._flashBitmap.height, true, 0);
+        r.copyPixels(this._flashBitmap, new FlashRectangle(0, 0, t, this._flashBitmap.height), new FlashPoint(0, 0));
+        this._flashingAnimation.bitmap = r;
+        this._flashingAnimation.width = t;
+      }
+      this._flashingAnimation.invalidate();
+      this._flashAnimFrame++;
+    }
+  }, "onAnimationTimer");
+  onAnimationTimerComplete = __name((e) => {
+    this.clearAnimation();
+  }, "onAnimationTimerComplete");
+  setClubIcon(e) {
+    let t = this._view?.findChildByName("club_icon");
+    if (t != null) {
+      t.style = e;
+      t.invalidate();
+    }
+  }
+  onTextRegionClicked = __name((e) => {
+    if (this._toolbar?.inventory?.clubLevel === HabboClubLevelEnum.VIP) {
+      this._toolbar.connection?.send(
+        new EventLogMessageComposer("DiscountPromo", "discount", "client.club.extend.discount.clicked"),
+      );
+      this._toolbar.connection?.send(new GetHabboClubExtendOfferMessageComposer());
+    }
+  }, "onTextRegionClicked");
+  onTextRegionMouseOver = __name((e) => {
+    let t = this._view?.findChildByName("promo_text");
+    if (t != null) {
+      t.textColor = ClubDiscountPromoExtension.LINK_COLOR_HIGHLIGHT;
+    }
+  }, "onTextRegionMouseOver");
+  onTextRegionMouseOut = __name((e) => {
+    let t = this._view?.findChildByName("promo_text");
+    if (t != null) {
+      t.textColor = ClubDiscountPromoExtension.LINK_COLOR_NORMAL;
+    }
+  }, "onTextRegionMouseOut");
+};

@@ -1,0 +1,101 @@
+var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
+  constructor(e) {
+    this._landingView = e;
+  }
+  static {
+    __name(this, "ExpiringCatalogPageWidget");
+  }
+  static REFRESH_PERIOD_IN_MILLIS = 30 * 1e3;
+  _container = null;
+  _pageName = "";
+  _secondsToExpiry = 0;
+  _pageImage = "";
+  _lastRequestTime = null;
+  get container() {
+    return this._container;
+  }
+  get disposed() {
+    return this._landingView == null;
+  }
+  dispose() {
+    this._landingView = null;
+    this._container = null;
+  }
+  initialize() {
+    this._container = this._landingView?.getXmlWindow("expiring_catalog_page");
+    !(this._container == null || this._landingView == null) &&
+      ((this._container.findChildByName("open_catalog_button").procedure = this.onOpenCatalogButton),
+      (this._container.visible = false),
+      this._landingView.communicationManager?.addHabboConnectionMessageEvent(
+        new CatalogPageWithEarliestExpiryMessageEvent((e) => {
+          this.onCatalogPage(e);
+        }),
+      ),
+      HabboLandingView.positionAfterAndStretch(this._container, "page_expiry_title", "hdr_line"));
+  }
+  refresh() {
+    if (
+      this._lastRequestTime == null ||
+      this._lastRequestTime.getTime() + ExpiringCatalogPageWidget.REFRESH_PERIOD_IN_MILLIS < Date.now()
+    ) {
+      this._landingView?.send(new GetCatalogPageWithEarliestExpiryComposer());
+      this._lastRequestTime = new Date();
+    }
+  }
+  set settings(e) {
+    WidgetContainerLayout.applyCommonWidgetSettings(this._container, e);
+  }
+  refreshContent() {
+    if (this._container == null) return;
+    if (this._pageName === "") {
+      this._container.visible = false;
+      return;
+    }
+    this._container.visible = true;
+    this._container.findChildByName("page_header_txt").caption = this.getText(
+      "landing.view.pageexpiry",
+      `page.${this._pageName}`,
+      "header",
+    );
+    this._container.findChildByName("page_desc_txt").caption = this.getText(
+      "landing.view.pageexpiry",
+      `page.${this._pageName}`,
+      "desc",
+    );
+    let e = this._container.findChildByName("promo_bitmap");
+    if (e != null) {
+      e.assetUri =
+        this._pageImage.length > 0
+          ? "${image.library.url}" + this._pageImage
+          : "${image.library.url}reception/catalog_teaser_" + this._pageName + ".png";
+    }
+    this.refreshTimer();
+  }
+  refreshTimer() {
+    let t = this._container?.findChildByName("countdown_widget")?.widget;
+    if (t != null) {
+      t.seconds = this._secondsToExpiry;
+    }
+  }
+  getText(e, t, r) {
+    return "${" + (e + (this.useDefaultLocalization ? "" : "." + t) + "." + r) + "}";
+  }
+  get useDefaultLocalization() {
+    return false;
+  }
+  onOpenCatalogButton = __name((e) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      this._landingView?.catalog?.openCatalogPage(this._pageName);
+      this._landingView?.tracking?.trackGoogle("landingView", "click_goToExpiringCatalogPage");
+    }
+  }, "onOpenCatalogButton");
+  onCatalogPage(e) {
+    let t = ClassUtils.getParserAs(e, CatalogPageWithEarliestExpiryMessageParser);
+    if (t != null && t != null) {
+      this._pageName = t.pageName;
+      this._secondsToExpiry = t.secondsToExpiry;
+      this._pageImage = t.image;
+      this.refreshContent();
+    }
+  }
+};

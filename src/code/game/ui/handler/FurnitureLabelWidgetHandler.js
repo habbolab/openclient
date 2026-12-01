@@ -1,0 +1,87 @@
+var FurnitureLabelWidgetHandler = class {
+  static {
+    __name(this, "FurnitureLabelWidgetHandler");
+  }
+  _disposed = false;
+  _container = null;
+  _widget = null;
+  get type() {
+    return RoomWidgetEnum.FURNITURE_LABEL;
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  get container() {
+    return this._container;
+  }
+  set container(e) {
+    if (this._container !== e) {
+      if (this._container != null) {
+        this._container.wiredMenu?.events?.removeEventListener(
+          WiredMenuEvent.PERMISSIONS_CHANGED,
+          this.onPermissionsChanged,
+        );
+        this._container.removeUpdateListener(this);
+      }
+      this._container = e;
+      if (this._container != null) {
+        this._container.addUpdateListener(this);
+        this._container.wiredMenu?.events?.addEventListener(
+          WiredMenuEvent.PERMISSIONS_CHANGED,
+          this.onPermissionsChanged,
+        );
+      }
+      this._widget?.permissionsChanged(this.canRead, this.canModify);
+    }
+  }
+  set widget(e) {
+    this._widget = e;
+    this._widget?.permissionsChanged(this.canRead, this.canModify);
+  }
+  get canRead() {
+    return this._container?.wiredMenu?.hasReadPermission ?? false;
+  }
+  get canModify() {
+    return this._container?.wiredMenu?.hasWritePermission ?? false;
+  }
+  saveLabel(e, t) {
+    if (this.canModify) {
+      this._container.connection.send(new SetFurnitureLabelDataMessageComposer(e, t));
+    }
+  }
+  saveLabelSettings(e, t, r, a) {
+    if (this.canModify) {
+      this._container.connection.send(new SetFurnitureLabelSettingsMessageComposer(e, t, r, a));
+    }
+  }
+  getWidgetMessages() {
+    return null;
+  }
+  processWidgetMessage(e) {
+    return null;
+  }
+  getProcessedEvents() {
+    return null;
+  }
+  processEvent(e) {}
+  update() {
+    this._widget?.updatePositions();
+  }
+  onPermissionsChanged = __name((e) => {
+    this._widget?.permissionsChanged(this.canRead, this.canModify);
+  }, "onPermissionsChanged");
+  dispose() {
+    if (!this._disposed) {
+      if (this._container != null) {
+        this._container.wiredMenu?.events?.removeEventListener(
+          WiredMenuEvent.PERMISSIONS_CHANGED,
+          this.onPermissionsChanged,
+        );
+        this._container.removeUpdateListener(this);
+      }
+      this._widget = null;
+      this._container = null;
+      this._disposed = true;
+    }
+  }
+};

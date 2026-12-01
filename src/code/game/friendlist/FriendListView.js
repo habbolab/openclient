@@ -1,0 +1,170 @@
+var FriendListView = class FriendListView {
+  static {
+    __name(this, "FriendListView");
+  }
+  static DEFAULT_LOCATION = new FlashPoint(110, 50);
+  static MIN_LEFT_MARGIN = 110;
+  static WINDOW_CONTEXT_LAYER = 1;
+  _friendList;
+  _friendListTabsView;
+  _mainWindow = null;
+  _mainContent = null;
+  _customFooter = null;
+  _infoText = null;
+  _savedWindowHeight = -1;
+  _lastWindowWidth = -1;
+  _ignoreResizeEvents = false;
+  constructor(e) {
+    this._friendList = e;
+    this._friendListTabsView = new FriendListTabsView(e);
+  }
+  openFriendList() {
+    if (this._mainWindow == null) {
+      this.prepare();
+      let e = this._mainWindow;
+      if (e != null) {
+        e.x = FriendListView.DEFAULT_LOCATION.x;
+        e.y = FriendListView.DEFAULT_LOCATION.y;
+      }
+    } else {
+      this._mainWindow.visible = true;
+      this._mainWindow.activate();
+    }
+  }
+  showInfo(e, t) {
+    let r = e;
+    if (!(r == null || this._infoText == null)) {
+      if (r.type === WindowMouseEvent.OUT) {
+        this._infoText.text = "";
+      } else {
+        if (r.type === WindowMouseEvent.OVER) {
+          this._infoText.text = t;
+        }
+      }
+    }
+  }
+  refresh(e) {
+    if (this._mainWindow != null) {
+      this._friendListTabsView.refresh(e);
+      this.refreshWindowSize();
+    }
+  }
+  close() {
+    if (this._mainWindow != null) {
+      this._mainWindow.visible = false;
+    }
+  }
+  isOpen() {
+    return this._mainWindow != null && this._mainWindow.visible;
+  }
+  prepare() {
+    this._mainWindow = this._friendList.getXmlWindow("main_window");
+    if (this._mainWindow == null) return;
+    this._mainWindow.findChildByTag("close").procedure = this.onWindowClose.bind(this);
+    this._mainContent = this._mainWindow.content?.findChildByName("main_content");
+    this._customFooter = this._mainWindow.content?.findChildByName("footer");
+    if (this._mainContent != null) {
+      this._friendListTabsView.prepare(this._mainContent);
+    }
+    this._mainWindow.procedure = this.onWindow.bind(this);
+    this._mainWindow.content?.setParamFlag(HabboWindowParam.RELATIVE_VERTICAL_SCALE_MASK, false);
+    this._mainWindow.content?.setParamFlag(HabboWindowParam.RELATIVE_VERTICAL_SCALE_FIXED, true);
+    this._mainWindow.header?.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_MASK, false);
+    this._mainWindow.header?.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_FIXED, true);
+    this._mainWindow.content?.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_MASK, false);
+    this._mainWindow.content?.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_FIXED, true);
+    let e = this._friendList.getBoolean("friendship.category.management.enabled");
+    let t = this._mainWindow.findChildByName("open_edit_ctgs_but");
+    if (e && this._friendList.getInteger("spaweb", 0) !== 1) {
+      if (t != null) {
+        t.procedure = this.onEditCategoriesButtonClick.bind(this);
+      }
+    } else {
+      if (t != null) {
+        t.visible = false;
+      }
+    }
+    this._infoText = this._mainWindow.findChildByName("info_text");
+    if (this._infoText != null) {
+      this._infoText.text = "";
+    }
+    this._friendList.refreshButton(this._mainWindow, "open_edit_ctgs", true, null, 0);
+    this.refresh("prepare");
+    this._mainWindow.height = 350;
+    this._mainWindow.width = 230;
+  }
+  onWindowClose(e, t) {
+    if (!(e.type !== WindowMouseEvent.CLICK || this._mainWindow == null)) {
+      this._mainWindow.visible = false;
+      this._friendList.trackFriendListEvent(HabboFriendListTrackingEvent.HABBO_FRIENDLIST_TRACKING_EVENT_CLOSED);
+      this._friendList.categories.view?.refreshed();
+    }
+  }
+  onWindow(e, t) {
+    if (e.type === WindowEvent.WINDOW_EVENT_RELOCATE || e.type === WindowEvent.WINDOW_EVENT_RESIZED) {
+      this._friendList.categories.view?.refreshed();
+    }
+    if (
+      e.type !== WindowEvent.WINDOW_EVENT_RESIZED ||
+      t !== this._mainWindow ||
+      this._ignoreResizeEvents ||
+      this._mainWindow == null
+    )
+      return;
+    let r = this._savedWindowHeight === -1 ? 0 : this._mainWindow.height - this._savedWindowHeight;
+    let a = this._lastWindowWidth === -1 ? 0 : this._mainWindow.width - this._lastWindowWidth;
+    this._friendList.tabs.tabContentHeight = Math.max(100, this._friendList.tabs.tabContentHeight + r);
+    this._friendList.tabs.windowWidth = Math.max(147, this._friendList.tabs.windowWidth + a);
+    this.refresh(`resize: ${r}`);
+  }
+  refreshWindowSize() {
+    if (!(this._mainWindow == null || this._customFooter == null)) {
+      this._ignoreResizeEvents = true;
+      this._customFooter.visible = false;
+      this._customFooter.y = Util.getLowestPoint(this._mainWindow.content);
+      this._customFooter.width = this._friendList.tabs.windowWidth;
+      this._customFooter.visible = true;
+      this._mainWindow.content.height = Util.getLowestPoint(this._mainWindow.content);
+      this._mainWindow.content.width = this._friendList.tabs.windowWidth - 10;
+      if (this._mainWindow.header != null) {
+        this._mainWindow.header.width = this._friendList.tabs.windowWidth - 10;
+      }
+      this._mainWindow.height = this._mainWindow.content.height + 30;
+      this._mainWindow.width = this._friendList.tabs.windowWidth;
+      this._ignoreResizeEvents = false;
+      if (this._mainWindow.scaler != null) {
+        this._mainWindow.scaler.setParamFlag(HabboWindowParam.MOUSE_SCALING_TRIGGER_MASK, false);
+        this._mainWindow.scaler.setParamFlag(
+          HabboWindowParam.MOUSE_SCALING_TRIGGER,
+          this._friendList.tabs.findSelectedTab() != null,
+        );
+        this._mainWindow.scaler.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_MASK, false);
+        this._mainWindow.scaler.setParamFlag(HabboWindowParam.RELATIVE_VERTICAL_SCALE_MASK, false);
+        this._mainWindow.scaler.x = this._mainWindow.width - this._mainWindow.scaler.width;
+        this._mainWindow.scaler.y = this._mainWindow.height - this._mainWindow.scaler.height;
+      }
+      this._savedWindowHeight = this._mainWindow.height;
+      this._lastWindowWidth = this._mainWindow.width;
+    }
+  }
+  onEditCategoriesButtonClick(e, t) {
+    this.showInfo(e, "${friendlist.tip.preferences}");
+    if (e.type !== WindowMouseEvent.CLICK) return;
+    let r = e;
+    this._friendList.openHabboWebPage("link.format.friendlist.pref", new Map(), r.stageX, r.stageY);
+  }
+  get mainWindow() {
+    return this._mainWindow;
+  }
+  alignBottomLeftTo(e) {
+    if (this._mainWindow == null) return;
+    let t = e.clone();
+    t.y -= this._mainWindow.height;
+    let r =
+      this._friendList.windowManager.getWindowContext(FriendListView.WINDOW_CONTEXT_LAYER)?.getDesktopWindow().width ??
+      0;
+    t.x = Math.min(r - this._mainWindow.width, t.x);
+    t.x = Math.max(FriendListView.MIN_LEFT_MARGIN, t.x);
+    this._mainWindow.position = t;
+  }
+};

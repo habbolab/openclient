@@ -1,0 +1,42 @@
+var FurnitureRecolorSwatchView = class {
+  static {
+    __name(this, "FurnitureRecolorSwatchView");
+  }
+  _window;
+  _color = 0;
+  _onColorSelected = null;
+  constructor(e) {
+    this._window = e.clone();
+  }
+  initialize(e, t) {
+    this._color = e >>> 0;
+    this._onColorSelected = t;
+    this.swatch.color = (4278190080 | this._color) >>> 0;
+    this.selected = false;
+    this._window.addEventListener(WindowMouseEvent.CLICK, this.onClick);
+  }
+  get color() {
+    return this._color;
+  }
+  get window() {
+    return this._window;
+  }
+  set selected(e) {
+    this.selection.visible = e;
+  }
+  onClick = __name((e) => {
+    this._onColorSelected(this._color);
+  }, "onClick");
+  recycle() {
+    this._window.removeEventListener(WindowMouseEvent.CLICK, this.onClick);
+    this.selected = false;
+    this._onColorSelected = null;
+    this._color = 0;
+  }
+  get swatch() {
+    return this._window.findChildByName("color");
+  }
+  get selection() {
+    return this._window.findChildByName("selection");
+  }
+};

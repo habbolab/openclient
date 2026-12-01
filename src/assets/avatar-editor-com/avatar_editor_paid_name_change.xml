@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="avatar_editor_paid_name_change" width="480" height="270" version="0.1">
+  <window>
+    <frame name="paid_name_change" x="0" y="0" width="480" height="270" style="3" params="33025">
+      <children>
+        <container name="preview" x="10" y="7" width="162" height="178" style="0" params="0" clipping="true">
+          <children>
+            <widget name="avatar_room" x="0" y="0" width="162" height="178" style="100" params="16">
+              <variables>
+                <var key="widget_type" value="room_previewer" type="String"/>
+              </variables>
+            </widget>
+            <border name="name_balloon" x="4" y="20" width="154" height="22" style="106" params="0">
+              <children>
+                <text name="preview_name" x="3" y="1" width="148" height="18" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_bold" type="String"/>
+                    <var key="text_align" value="center" type="String"/>
+                  </variables>
+                </text>
+              </children>
+            </border>
+            <bitmap name="chat_balloon" x="0" y="0" width="162" height="48" style="100" params="0" visible="false">
+              <variables>
+                <var key="pivot_point" value="bottom center" type="String"/>
+                <var key="stretched_x" value="false" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </bitmap>
+          </children>
+        </container>
+        <container name="name_form" x="0" y="0" width="469" height="220" style="0" params="16">
+          <children>
+            <text name="new_name_label" x="184" y="6" width="275" height="25" style="100" params="16">
+              <variables>
+                <var key="text_style" value="il_heading_title" type="String"/>
+              </variables>
+            </text>
+            <text name="current_name" x="184" y="31" width="275" height="18" style="100" params="16">
+              <variables>
+                <var key="text_style" value="u_regular" type="String"/>
+              </variables>
+            </text>
+            <border name="name_field" x="184" y="53" width="275" height="25" style="105" params="16">
+              <children>
+                <input name="new_name" x="6" y="4" width="236" height="18" style="3" params="1"/>
+                <static_bitmap name="available_icon" x="249" y="2" width="20" height="20" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="common_check_mark" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+              </children>
+            </border>
+            <text name="name_length" x="184" y="81" width="179" height="18" style="100" params="16">
+              <variables>
+                <var key="text_style" value="u_regular" type="String"/>
+              </variables>
+            </text>
+            <link name="name_rules" x="373" y="82" width="87" height="18" style="100" params="17" treshold="0">
+              <variables>
+                <var key="text_style" value="il_link_regular" type="String"/>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="underline" value="true" type="Boolean"/>
+              </variables>
+            </link>
+            <static_bitmap name="price_divider" x="184" y="104" width="276" height="2" style="100" params="16">
+              <variables>
+                <var key="asset_uri" value="illumina_horizontal_separator" type="String"/>
+                <var key="pivot_point" value="top left" type="String"/>
+                <var key="stretched_x" value="true" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </static_bitmap>
+            <text name="price_label" x="184" y="110" width="275" height="17" style="100" params="16">
+              <variables>
+                <var key="text_style" value="u_regular" type="String"/>
+              </variables>
+            </text>
+            <itemlist_horizontal name="costs" x="184" y="129" width="276" height="19" style="0" params="16">
+              <children>
+                <static_bitmap name="credit_icon" x="0" y="0" width="16" height="16" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="pursearea_credits_icon" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text name="credits" x="0" y="0" width="60" height="18" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="auto_size" value="left" type="String"/>
+                  </variables>
+                </text>
+                <text name="plus" x="0" y="0" width="15" height="18" style="100" params="16" caption="%20%2B%20"/>
+                <static_bitmap name="currency_icon" x="0" y="0" width="16" height="16" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="pursearea_diamond_icon" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text name="currency" x="0" y="0" width="72" height="18" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="auto_size" value="left" type="String"/>
+                  </variables>
+                </text>
+              </children>
+            </itemlist_horizontal>
+            <text name="name_status" x="184" y="155" width="276" height="31" style="100" params="16">
+              <variables>
+                <var key="text_style" value="u_regular" type="String"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+              </variables>
+            </text>
+            <static_bitmap name="footer_rule" x="10" y="191" width="450" height="2" style="100" params="16">
+              <variables>
+                <var key="asset_uri" value="illumina_horizontal_separator" type="String"/>
+                <var key="pivot_point" value="top left" type="String"/>
+                <var key="stretched_x" value="true" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </static_bitmap>
+            <link name="show_reserved" x="10" y="201" width="146" height="18" style="100" params="17" treshold="0">
+              <variables>
+                <var key="text_style" value="il_link_regular" type="String"/>
+                <var key="underline" value="true" type="Boolean"/>
+              </variables>
+            </link>
+            <button name="check_name" x="316" y="197" width="144" height="25" style="3" params="131089" width_min="144"/>
+            <button name="purchase_name" x="316" y="197" width="144" height="25" style="3" params="131089" width_min="144" visible="false"/>
+          </children>
+        </container>
+        <container name="requirements" x="0" y="0" width="489" height="224" style="0" params="16" visible="false">
+          <children>
+            <text name="requirements_title" x="184" y="6" width="298" height="25" style="100" params="16">
+              <variables>
+                <var key="text_style" value="il_heading_title" type="String"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+              </variables>
+            </text>
+            <container name="requirement_notice" x="184" y="37" width="298" height="62" style="0" params="16" background="true" color="0xffd2d2c8">
+              <children>
+                <static_bitmap name="notice_icon" x="3" y="4" width="20" height="20" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="common_check_mark_grey" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text name="notice_title" x="28" y="4" width="262" height="21" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_bold" type="String"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                  </variables>
+                </text>
+                <text name="notice_detail" x="28" y="23" width="262" height="34" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                  </variables>
+                </text>
+              </children>
+            </container>
+            <container name="requirement_cooldown" x="184" y="109" width="298" height="24" style="0" params="16">
+              <children>
+                <static_bitmap name="mark" x="3" y="0" width="20" height="20" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="common_check_mark" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text name="label" x="28" y="1" width="265" height="20" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                  </variables>
+                </text>
+              </children>
+            </container>
+            <container name="requirement_club" x="184" y="109" width="298" height="24" style="0" params="16">
+              <children>
+                <static_bitmap name="mark" x="3" y="0" width="20" height="20" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="common_check_mark" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text name="label" x="28" y="1" width="233" height="20" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                  </variables>
+                </text>
+                <static_bitmap name="club_badge" x="274" y="1" width="18" height="18" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="pursearea_hc_icon" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+              </children>
+            </container>
+            <container name="requirement_funds" x="184" y="109" width="298" height="24" style="0" params="16">
+              <children>
+                <static_bitmap name="mark" x="3" y="0" width="20" height="20" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="common_check_mark" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+              </children>
+            </container>
+            <container name="requirement_slots" x="184" y="109" width="298" height="24" style="0" params="16">
+              <children>
+                <static_bitmap name="mark" x="3" y="0" width="20" height="20" style="100" params="16">
+                  <variables>
+                    <var key="asset_uri" value="common_check_mark" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <text name="label" x="28" y="1" width="265" height="20" style="100" params="16">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                  </variables>
+                </text>
+              </children>
+            </container>
+            <static_bitmap name="requirements_divider" x="10" y="191" width="470" height="2" style="100" params="16">
+              <variables>
+                <var key="asset_uri" value="illumina_horizontal_separator" type="String"/>
+                <var key="pivot_point" value="top left" type="String"/>
+                <var key="stretched_x" value="true" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </static_bitmap>
+            <link name="manage_reserved" x="10" y="201" width="146" height="18" style="100" params="17" treshold="0">
+              <variables>
+                <var key="text_style" value="il_link_regular" type="String"/>
+                <var key="underline" value="true" type="Boolean"/>
+              </variables>
+            </link>
+            <button name="close_requirements" x="394" y="197" width="86" height="25" style="3" params="131089" width_min="86"/>
+          </children>
+        </container>
+        <bubble name="rules_tip" x="0" y="0" width="316" height="160" style="7" params="1" visible="false">
+          <children>
+            <text name="about_title" x="4" y="1" width="288" height="20" style="3" params="16">
+              <variables>
+                <var key="text_style" value="u_bold" type="String"/>
+              </variables>
+            </text>
+            <scrollable_itemlist_vertical name="about_scroll" x="4" y="23" width="292" height="114" style="3" params="16">
+              <children>
+                <text name="about_text" x="0" y="0" width="274" height="18" style="3" params="16">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="auto_size" value="left" type="String"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                  </variables>
+                </text>
+              </children>
+            </scrollable_itemlist_vertical>
+          </children>
+        </bubble>
+        <container name="reservations" x="10" y="7" width="450" height="220" style="0" params="16" visible="false">
+          <children>
+            <static_bitmap name="reserved_lock" x="0" y="2" width="20" height="22" style="100" params="16">
+              <variables>
+                <var key="asset_uri" value="inventory_trading_trading_locked_icon" type="String"/>
+                <var key="pivot_point" value="center" type="String"/>
+                <var key="stretched_x" value="false" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </static_bitmap>
+            <text name="reserved_names_label" x="25" y="0" width="338" height="27" style="100" params="16">
+              <variables><var key="text_style" value="il_heading_title" type="String"/></variables>
+            </text>
+            <text name="reserved_count" x="370" y="5" width="78" height="18" style="100" params="16">
+              <variables>
+                <var key="text_style" value="u_bold" type="String"/>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="text_color" value="0xff565951" type="hex"/>
+              </variables>
+            </text>
+            <text name="reserved_help" x="0" y="28" width="450" height="20" style="100" params="16">
+              <variables>
+                <var key="text_style" value="u_regular" type="String"/>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="multiline" value="true" type="Boolean"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+              </variables>
+            </text>
+            <container name="names_background" x="0" y="57" width="450" height="80" style="0" params="16" color="0xffd2d2c8" background="true"/>
+            <scrollable_itemlist_vertical name="reserved_names" x="1" y="58" width="448" height="78" style="3" params="16">
+              <children>
+                <container name="reservation_row" x="0" y="0" width="432" height="38" style="0" params="16" color="0xfff5f5ee" background="true">
+                  <children>
+                    <text name="previous_name" x="12" y="9" width="276" height="20" style="100" params="16">
+                      <variables><var key="text_style" value="u_bold" type="String"/></variables>
+                    </text>
+                    <button name="free_name" x="320" y="7" width="102" height="24" style="3" params="131153" width_min="102" width_max="102"/>
+                  </children>
+                </container>
+              </children>
+              <variables><var key="spacing" value="1" type="int"/></variables>
+            </scrollable_itemlist_vertical>
+            <text name="reserved_empty" x="11" y="67" width="426" height="20" style="100" params="16" visible="false">
+              <variables>
+                <var key="text_style" value="u_regular" type="String"/>
+                <var key="text_color" value="0xff565951" type="hex"/>
+              </variables>
+            </text>
+            <button name="back_reservations" x="368" y="149" width="82" height="25" style="3" params="131089" width_min="82"/>
+          </children>
+        </container>
+      </children>
+    </frame>
+  </window>
+</layout>

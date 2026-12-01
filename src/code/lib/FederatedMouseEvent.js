@@ -1,0 +1,65 @@
+var FederatedMouseEvent;
+var initFederatedMouseEvent = __esm(() => {
+  "use strict";
+
+  initPoint();
+  initFederatedEvent();
+  FederatedMouseEvent = class extends FederatedEvent {
+    static {
+      __name(this, "FederatedMouseEvent");
+    }
+    constructor() {
+      super(...arguments);
+      this.client = new Point();
+      this.movement = new Point();
+      this.offset = new Point();
+      this.global = new Point();
+      this.screen = new Point();
+    }
+    get clientX() {
+      return this.client.x;
+    }
+    get clientY() {
+      return this.client.y;
+    }
+    get x() {
+      return this.clientX;
+    }
+    get y() {
+      return this.clientY;
+    }
+    get movementX() {
+      return this.movement.x;
+    }
+    get movementY() {
+      return this.movement.y;
+    }
+    get offsetX() {
+      return this.offset.x;
+    }
+    get offsetY() {
+      return this.offset.y;
+    }
+    get globalX() {
+      return this.global.x;
+    }
+    get globalY() {
+      return this.global.y;
+    }
+    get screenX() {
+      return this.screen.x;
+    }
+    get screenY() {
+      return this.screen.y;
+    }
+    getLocalPosition(e, t, r) {
+      return e.worldTransform.applyInverse(r || this.global, t);
+    }
+    getModifierState(e) {
+      return "getModifierState" in this.nativeEvent && this.nativeEvent.getModifierState(e);
+    }
+    initMouseEvent(e, t, r, a, s, o, d, c, f, l, b, _, u, p, m) {
+      throw new Error("Method not implemented.");
+    }
+  };
+});

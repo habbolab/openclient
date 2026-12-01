@@ -1,0 +1,189 @@
+var VariableLeaderboardOverlayState = class {
+  constructor(e) {
+    this._descriptor = e;
+    this._paging = new VariableLeaderboardPagingState(e.entriesPerPage);
+    this._renderedRows = Array(VariableLeaderboardPagingState.MAX_CLIENT_PAGE_SIZE).fill(null);
+  }
+  static {
+    __name(this, "VariableLeaderboardOverlayState");
+  }
+  _selectedVariableId = null;
+  _paging;
+  _chunkStates = {};
+  _subscribedVariableId = null;
+  _view = null;
+  _viewAttached = false;
+  _editDraft = null;
+  _descriptorDirty = true;
+  _renderedSelection = null;
+  _renderedSelectionSet = false;
+  _renderedBodyState = -1;
+  _renderedPageNumber = -1;
+  _renderedPageCount = -1;
+  _renderedPreviousEnabled = false;
+  _renderedNextEnabled = false;
+  _renderedRows;
+  _renderedRowsInitialized = false;
+  offers(e) {
+    if (e == null) return false;
+    for (let t of this._descriptor.choices) if (t.variableId === e) return true;
+    return false;
+  }
+  applyDescriptor(e) {
+    this._descriptor = e;
+    this._descriptorDirty = true;
+  }
+  resetQueryScope(e) {
+    this._selectedVariableId = e;
+    this._paging.reset();
+    this._chunkStates = {};
+    this._subscribedVariableId = null;
+    this.invalidateVisibleRendering();
+  }
+  replaceSubscription(e) {
+    let t = e.slice();
+    t.sort((a, s) => (a < s ? -1 : a > s ? 1 : 0));
+    let r = this._paging.subscribedChunkIndices;
+    if (
+      this._subscribedVariableId === this._selectedVariableId &&
+      r.length === t.length &&
+      r.every((a, s) => a === t[s])
+    )
+      return false;
+    this._subscribedVariableId = this._selectedVariableId;
+    this._paging.replaceSubscribedChunks(t);
+    for (let a in this._chunkStates)
+      if (!t.includes(Number(a) | 0)) {
+        delete this._chunkStates[a];
+      }
+    for (let a of t)
+      if (this._chunkStates[String(a)] == null) {
+        this._chunkStates[String(a)] = new VariableLeaderboardChunkState();
+      }
+    return true;
+  }
+  clearSubscription() {
+    this._subscribedVariableId = null;
+    this._paging.replaceSubscribedChunks([]);
+    this._chunkStates = {};
+    this.invalidateVisibleRendering();
+  }
+  getChunk(e) {
+    return this._chunkStates[String(e | 0)] ?? null;
+  }
+  hasRequestedChunk(e) {
+    return this._paging.subscribedChunkIndices.includes(e | 0);
+  }
+  set view(e) {
+    this._view = e;
+    this._viewAttached = false;
+    this.invalidateViewRendering();
+  }
+  get view() {
+    return this._view;
+  }
+  invalidateViewRendering() {
+    this._descriptorDirty = true;
+    this._renderedSelection = null;
+    this._renderedSelectionSet = false;
+    this._renderedBodyState = this._renderedPageNumber = this._renderedPageCount = -1;
+    this._renderedPreviousEnabled = this._renderedNextEnabled = false;
+    this.invalidateVisibleRendering();
+  }
+  invalidateVisibleRendering() {
+    this._renderedRows = Array(VariableLeaderboardPagingState.MAX_CLIENT_PAGE_SIZE).fill(null);
+    this._renderedRowsInitialized = false;
+  }
+  disposeView() {
+    if (this._view != null) {
+      this._view.dispose();
+      this._view = null;
+    }
+    this._viewAttached = false;
+  }
+  get overlayInstanceId() {
+    return this._descriptor.overlayInstanceId;
+  }
+  get descriptor() {
+    return this._descriptor;
+  }
+  get selectedVariableId() {
+    return this._selectedVariableId;
+  }
+  get paging() {
+    return this._paging;
+  }
+  get subscribedVariableId() {
+    return this._subscribedVariableId;
+  }
+  get viewAttached() {
+    return this._viewAttached;
+  }
+  set viewAttached(e) {
+    this._viewAttached = !!e;
+  }
+  get editDraft() {
+    return this._editDraft;
+  }
+  set editDraft(e) {
+    this._editDraft = e;
+  }
+  get descriptorDirty() {
+    return this._descriptorDirty;
+  }
+  markDescriptorRendered() {
+    this._descriptorDirty = false;
+  }
+  get renderedSelection() {
+    return this._renderedSelection;
+  }
+  get renderedSelectionSet() {
+    return this._renderedSelectionSet;
+  }
+  markRenderedSelection(e) {
+    this._renderedSelection = e;
+    this._renderedSelectionSet = true;
+  }
+  get renderedBodyState() {
+    return this._renderedBodyState;
+  }
+  set renderedBodyState(e) {
+    this._renderedBodyState = e | 0;
+  }
+  get renderedPageNumber() {
+    return this._renderedPageNumber;
+  }
+  get renderedPageCount() {
+    return this._renderedPageCount;
+  }
+  get renderedPreviousEnabled() {
+    return this._renderedPreviousEnabled;
+  }
+  get renderedNextEnabled() {
+    return this._renderedNextEnabled;
+  }
+  markRenderedPager(e, t, r, a) {
+    this._renderedPageNumber = e | 0;
+    this._renderedPageCount = t | 0;
+    this._renderedPreviousEnabled = !!r;
+    this._renderedNextEnabled = !!a;
+  }
+  renderedRowAt(e) {
+    e |= 0;
+    if (e < 0 || e >= this._renderedRows.length)
+      throw new RangeError("Fixed leaderboard row vector index out of bounds");
+    return this._renderedRows[e];
+  }
+  setRenderedRowAt(e, t) {
+    e |= 0;
+    if (e < 0 || e >= this._renderedRows.length)
+      throw new RangeError("Fixed leaderboard row vector index out of bounds");
+    this._renderedRows[e] = t;
+  }
+  get renderedRowsInitialized() {
+    return this._renderedRowsInitialized;
+  }
+  markRenderedRowsInitialized() {
+    this._renderedRowsInitialized = true;
+  }
+};

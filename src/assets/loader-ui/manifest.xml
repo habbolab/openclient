@@ -1,0 +1,79 @@
+<library name="HabboLoaderUI">
+  <assets>
+    <asset name="block_dark_base_png" mimeType="image/png"><param key="source" value="hc/block_dark_base.png" /></asset>
+    <asset name="block_dark_point_down_png" mimeType="image/png"><param key="source" value="hc/block_dark_point_down.png" /></asset>
+    <asset name="block_dark_point_left_png" mimeType="image/png"><param key="source" value="hc/block_dark_point_left.png" /></asset>
+    <asset name="block_dark_point_right_png" mimeType="image/png"><param key="source" value="hc/block_dark_point_right.png" /></asset>
+    <asset name="block_dark_point_up_png" mimeType="image/png"><param key="source" value="hc/block_dark_point_up.png" /></asset>
+    <asset name="button_color_hover_png" mimeType="image/png"><param key="source" value="hc/button_color_hover.png" /></asset>
+    <asset name="button_color_normal_png" mimeType="image/png"><param key="source" value="hc/button_color_normal.png" /></asset>
+    <asset name="button_color_selected_png" mimeType="image/png"><param key="source" value="hc/button_color_selected.png" /></asset>
+    <asset name="button_grid_png" mimeType="image/png"><param key="source" value="hc/button_grid.png" /></asset>
+    <asset name="button_grid_active_png" mimeType="image/png"><param key="source" value="hc/button_grid_active.png" /></asset>
+    <asset name="button_grid_inactive_png" mimeType="image/png"><param key="source" value="hc/button_grid_inactive.png" /></asset>
+    <asset name="button_grid_over_png" mimeType="image/png"><param key="source" value="hc/button_grid_over.png" /></asset>
+    <asset name="button_grid_selected_active_png" mimeType="image/png"><param key="source" value="hc/button_grid_selected_active.png" /></asset>
+    <asset name="button_grid_selected_inactive_png" mimeType="image/png"><param key="source" value="hc/button_grid_selected_inactive.png" /></asset>
+    <asset name="button_skin_green_hc_png" mimeType="image/png"><param key="source" value="hc/button_skin_green.png" /></asset>
+    <asset name="button_skin_green_inactive_png" mimeType="image/png"><param key="source" value="hc/button_skin_green_inactive.png" /></asset>
+    <asset name="button_skin_green_pressed_png" mimeType="image/png"><param key="source" value="hc/button_skin_green_pressed.png" /></asset>
+    <asset name="button_skin_green_rollover_png" mimeType="image/png"><param key="source" value="hc/button_skin_green_rollover.png" /></asset>
+    <asset name="button_skin_pink_png" mimeType="image/png"><param key="source" value="hc/button_skin_pink.png" /></asset>
+    <asset name="button_skin_pink_inactive_png" mimeType="image/png"><param key="source" value="hc/button_skin_pink_inactive.png" /></asset>
+    <asset name="button_skin_pink_pressed_png" mimeType="image/png"><param key="source" value="hc/button_skin_pink_pressed.png" /></asset>
+    <asset name="button_skin_pink_rollover_png" mimeType="image/png"><param key="source" value="hc/button_skin_pink_rollover.png" /></asset>
+    <asset name="button_skin_yellow_png" mimeType="image/png"><param key="source" value="hc/button_skin_yellow.png" /></asset>
+    <asset name="button_skin_yellow_inactive_png" mimeType="image/png"><param key="source" value="hc/button_skin_yellow_inactive.png" /></asset>
+    <asset name="button_skin_yellow_pressed_png" mimeType="image/png"><param key="source" value="hc/button_skin_yellow_pressed.png" /></asset>
+    <asset name="button_skin_yellow_rollover_png" mimeType="image/png"><param key="source" value="hc/button_skin_yellow_rollover.png" /></asset>
+    <asset name="color_chip_round_default_png" mimeType="image/png"><param key="source" value="hc/color_chip_round_default.png" /></asset>
+    <asset name="color_chip_round_press_png" mimeType="image/png"><param key="source" value="hc/color_chip_round_press.png" /></asset>
+    <asset name="color_chip_round_selected_png" mimeType="image/png"><param key="source" value="hc/color_chip_round_selected.png" /></asset>
+    <asset name="color_round_chip_in_png" mimeType="image/png"><param key="source" value="hc/color_round_chip_in.png" /></asset>
+    <asset name="hc_small_png" mimeType="image/png"><param key="source" value="hc/hc_small.png" /></asset>
+    <asset name="input_error_hitch_hc_png" mimeType="image/png"><param key="source" value="hc/input_error_hitch.png" /></asset>
+    <asset name="rnd_button_png" mimeType="image/png"><param key="source" value="hc/rnd_button.png" /></asset>
+    <asset name="border_sunk_png" mimeType="image/png"><param key="source" value="ui/border_sunk.png" /></asset>
+    <asset name="border_text_hitch_png" mimeType="image/png"><param key="source" value="ui/border_text_hitch.png" /></asset>
+    <asset name="button_png" mimeType="image/png"><param key="source" value="ui/button.png" /></asset>
+    <asset name="button_inactive_png" mimeType="image/png"><param key="source" value="ui/button_inactive.png" /></asset>
+    <asset name="button_pressed_png" mimeType="image/png"><param key="source" value="ui/button_pressed.png" /></asset>
+    <asset name="button_skin_green_ui_png" mimeType="image/png"><param key="source" value="ui/button_skin_green.png" /></asset>
+    <asset name="dark_popup_png" mimeType="image/png"><param key="source" value="ui/dark_popup.png" /></asset>
+    <asset name="divider_png" mimeType="image/png"><param key="source" value="ui/divider.png" /></asset>
+    <asset name="frame_png" mimeType="image/png"><param key="source" value="ui/frame.png" /></asset>
+    <asset name="input_corrected_png" mimeType="image/png"><param key="source" value="ui/input_corrected.png" /></asset>
+    <asset name="input_corrected_hitch_png" mimeType="image/png"><param key="source" value="ui/input_corrected_hitch.png" /></asset>
+    <asset name="input_error_png" mimeType="image/png"><param key="source" value="ui/input_error.png" /></asset>
+    <asset name="input_error_alert_hitch_png" mimeType="image/png"><param key="source" value="ui/input_error_alert_hitch.png" /></asset>
+    <asset name="input_error_hitch_ui_png" mimeType="image/png"><param key="source" value="ui/input_error_hitch.png" /></asset>
+    <asset name="input_field_png" mimeType="image/png"><param key="source" value="ui/input_field.png" /></asset>
+    <asset name="input_field_hitch_png" mimeType="image/png"><param key="source" value="ui/input_field_hitch.png" /></asset>
+    <asset name="radio_button_off_png" mimeType="image/png"><param key="source" value="ui/radio_button_off.png" /></asset>
+    <asset name="radio_button_off_hitch_png" mimeType="image/png"><param key="source" value="ui/radio_button_off_hitch.png" /></asset>
+    <asset name="radio_button_on_png" mimeType="image/png"><param key="source" value="ui/radio_button_on.png" /></asset>
+    <asset name="radio_button_on_hitch_png" mimeType="image/png"><param key="source" value="ui/radio_button_on_hitch.png" /></asset>
+    <asset name="white_balloon_png" mimeType="image/png"><param key="source" value="ui/white_balloon.png" /></asset>
+  </assets>
+  <aliases>
+    <asset name="button_coloritem_png" ref="color_chip_round_default_png" mimeType="image/png" />
+    <asset name="button_color_selected_png" ref="color_chip_round_selected_png" mimeType="image/png" />
+    <asset name="button_color_hover_png" ref="color_chip_round_press_png" mimeType="image/png" />
+    <asset name="button_color_inside_png" ref="color_round_chip_in_png" mimeType="image/png" />
+    <asset name="button_green_png" ref="button_skin_green_ui_png" mimeType="image/png" />
+    <asset name="button_green_pressed_png" ref="button_skin_green_pressed_png" mimeType="image/png" />
+    <asset name="button_green_rollover_png" ref="button_skin_green_rollover_png" mimeType="image/png" />
+    <asset name="button_green_inactive_png" ref="button_skin_green_inactive_png" mimeType="image/png" />
+    <asset name="button_red_png" ref="button_skin_pink_png" mimeType="image/png" />
+    <asset name="button_red_pressed_png" ref="button_skin_pink_pressed_png" mimeType="image/png" />
+    <asset name="button_red_rollover_png" ref="button_skin_pink_rollover_png" mimeType="image/png" />
+    <asset name="button_red_inactive_png" ref="button_skin_pink_inactive_png" mimeType="image/png" />
+    <asset name="button_yellow_png" ref="button_skin_yellow_png" mimeType="image/png" />
+    <asset name="button_round_png" ref="button_grid_png" mimeType="image/png" />
+    <asset name="button_round_pressed_png" ref="button_grid_selected_inactive_png" mimeType="image/png" />
+    <asset name="button_round_over_png" ref="button_grid_over_png" mimeType="image/png" />
+    <asset name="button_grid_currently_active_png" ref="button_grid_selected_active_png" mimeType="image/png" />
+    <asset name="icon_hc" ref="hc_small_png" mimeType="image/png" />
+    <asset name="input_error_hitch_png" ref="input_error_hitch_hc_png" mimeType="image/png" />
+  </aliases>
+</library>

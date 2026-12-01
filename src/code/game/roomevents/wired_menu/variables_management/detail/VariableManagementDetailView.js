@@ -1,0 +1,355 @@
+var VariableManagementDetailView = class VariableManagementDetailView {
+  constructor(e, t) {
+    this._controller = e;
+    this._windowManager = t;
+    this._window = this._windowManager.buildFromXML(
+      this._controller.assets.getAssetByName("variables_management_detail_xml").content,
+      VariableManagementDetailView.DESKTOP_WINDOW_LAYER,
+    );
+    this._loadingIcon = new LoadingIcon();
+    this._variableValuesTableView = new TableView(this._windowManager, this.variableValuesTableContainer);
+    this._holderPreviewer = new PermanentVariableHolderPreviewer(
+      this.previewWindow,
+      this._controller.roomEvents.wiredMenu,
+    );
+    this.createVariableValuesTable();
+    this.createCreateVariableBubble();
+    this.refreshButton.addEventListener(WindowMouseEvent.CLICK, this.onRefreshClick);
+    this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onClose);
+    this.deleteVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onDeleteVariableClicked);
+    this.addVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onAddVariableClicked);
+    this.createVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onCreateVariableClicked);
+    this._window.procedure = this.windowProcedure;
+    this.hide();
+  }
+  static {
+    __name(this, "VariableManagementDetailView");
+  }
+  static DESKTOP_WINDOW_LAYER = 1;
+  static VARIABLES_COLUMN_VARIABLE = "variable";
+  static VARIABLES_COLUMN_VALUE = "value";
+  _disposed = false;
+  _loadingIcon;
+  _window;
+  _variableValuesTableView;
+  _newVariablePicker = null;
+  _holderPreviewer;
+  get disposed() {
+    return this._disposed;
+  }
+  hide() {
+    if (!this.isShowing()) return;
+    let e = this._windowManager.getDesktop(VariableManagementDetailView.DESKTOP_WINDOW_LAYER);
+    e?.removeChild(this._window);
+  }
+  show() {
+    if (this.isShowing()) return;
+    let e = this._windowManager.getDesktop(VariableManagementDetailView.DESKTOP_WINDOW_LAYER);
+    if (e != null) {
+      e.addChild(this._window);
+      this._window.center();
+    }
+  }
+  isShowing() {
+    return this._window.parent != null;
+  }
+  displayNewData() {
+    if (this._controller.data != null) {
+      this.updateTableviewUI();
+      this.updatePreviewUI();
+      this.updateInfoBoxUI();
+      this.updateButtonsUI();
+      this._loadingIcon.setVisible(this.loadingIconWindow, false);
+      this._variableValuesTableView.scrollToTop();
+      this._window.activate();
+    }
+  }
+  dispose() {
+    if (!this._disposed) {
+      this.refreshButton.removeEventListener(WindowMouseEvent.CLICK, this.onRefreshClick);
+      this.closeButton.removeEventListener(WindowMouseEvent.CLICK, this.onClose);
+      this.deleteVariableButton.removeEventListener(WindowMouseEvent.CLICK, this.onDeleteVariableClicked);
+      this.addVariableButton.removeEventListener(WindowMouseEvent.CLICK, this.onAddVariableClicked);
+      this.createVariableButton.removeEventListener(WindowMouseEvent.CLICK, this.onCreateVariableClicked);
+      this._newVariablePicker?.dispose();
+      this._newVariablePicker = null;
+      this._loadingIcon?.dispose();
+      this._loadingIcon = null;
+      this._variableValuesTableView?.dispose();
+      this._variableValuesTableView = null;
+      this._window?.dispose();
+      this._window = null;
+      this._holderPreviewer?.dispose();
+      this._holderPreviewer = null;
+      this._controller = null;
+      this._windowManager = null;
+      this._disposed = true;
+    }
+  }
+  createVariableValuesTable() {
+    let e = [
+      new TableColumn(
+        VariableManagementDetailView.VARIABLES_COLUMN_VARIABLE,
+        this._controller.localizationManager.getLocalization("wiredmenu.inspection.variables.variable"),
+        0.65,
+        TextFieldAutoSize.LEFT,
+      ),
+      new TableColumn(
+        VariableManagementDetailView.VARIABLES_COLUMN_VALUE,
+        this._controller.localizationManager.getLocalization("wiredmenu.inspection.variables.value"),
+        0.35,
+        TextFieldAutoSize.RIGHT,
+      ),
+    ];
+    this._variableValuesTableView.initialize(e);
+    this._variableValuesTableView.onCellEditCallback = this.onCellEdit;
+    this._variableValuesTableView.onRowSelectedCallback = this.onRowSelected;
+  }
+  createCreateVariableBubble() {
+    let e = this._controller.roomEvents;
+    let t = e.wiredCtrl.presetManager.createLayout("search_tree_dropdown");
+    this.variablePickerContainer.addChild(t);
+    this._newVariablePicker = new NewVariablePicker(e, t, this.variableFilter, this.onChangeCreateVariable);
+    this._newVariablePicker.width = this.variablePickerContainer.width;
+    this.createVariableBubble.visible = false;
+  }
+  onRefreshClick = __name((e) => {
+    let t = this._controller.data;
+    this._controller.send(new WiredGetUserPermanentVariablesComposer(t.entityType, t.entityId));
+    this._loadingIcon.setVisible(this.loadingIconWindow, true);
+  }, "onRefreshClick");
+  onClose = __name((e) => {
+    this.hide();
+  }, "onClose");
+  onCellEdit = __name((e, t, r) => {
+    if (t !== VariableManagementDetailView.VARIABLES_COLUMN_VALUE) return;
+    let a = e;
+    let s = a?.variable;
+    if (a == null || s == null || !this.hasWritePermission || !s.hasValue || !s.canWriteValue) return;
+    let o = this._controller.data;
+    let d = RoomEventsUtil.getIntFromString(r, -2147483648, true);
+    if (d !== -2147483648) {
+      this._controller.send(
+        new WiredSetUserPermanentVariableComposer(
+          o.entityType,
+          o.entityId,
+          s.variableId,
+          d,
+          WiredSetObjectVariableValueMessageComposer.ACTION_SET_VALUE,
+        ),
+      );
+      this._loadingIcon.setVisible(this.loadingIconWindow, true);
+    }
+  }, "onCellEdit");
+  get hasWritePermission() {
+    return this._controller.roomEvents.wiredMenu.hasWritePermission;
+  }
+  onAddVariableClicked = __name((e) => {
+    if (this.createVariableBubble.visible) {
+      this.createVariableBubble.visible = false;
+    } else {
+      this._controller.roomEvents.variablesSynchronizer.getAllVariables(this.initializeCreateVariableBubble, true);
+    }
+  }, "onAddVariableClicked");
+  windowProcedure = __name((e, t) => {
+    if (
+      e.type === WindowMouseEvent.CLICK &&
+      this.createVariableBubble.visible &&
+      t.name !== "add_var_btn" &&
+      !this.createVariableBubble.windowIsChild(t)
+    ) {
+      this.createVariableBubble.visible = false;
+    }
+  }, "windowProcedure");
+  initializeCreateVariableBubble = __name((e) => {
+    this._newVariablePicker.init(new VariableList(e), "", 1);
+    RoomEventsUtil.disableSection(this.createVariableButton, true);
+    this.createVariableBubble.visible = true;
+  }, "initializeCreateVariableBubble");
+  onDeleteVariableClicked = __name((e) => {
+    if (this._controller.data == null) return;
+    let t = this._variableValuesTableView.selected;
+    if (t == null) return;
+    let r = t.variable;
+    if (!this.hasWritePermission || !r.canCreateAndDelete) return;
+    let a = this._controller.data;
+    this._controller.send(
+      new WiredSetUserPermanentVariableComposer(
+        a.entityType,
+        a.entityId,
+        r.variableId,
+        0,
+        WiredSetObjectVariableValueMessageComposer.ACTION_DELETE,
+      ),
+    );
+    this._loadingIcon.setVisible(this.loadingIconWindow, true);
+  }, "onDeleteVariableClicked");
+  onCreateVariableClicked = __name((e) => {
+    if (this._controller.data == null) return;
+    let t = this._newVariablePicker.selected;
+    if (t == null) return;
+    this._newVariablePicker.finalize();
+    let r = 0;
+    if (t.hasValue) {
+      r = Number(this.valueInput.text) | 0;
+    }
+    let a = this._controller.data;
+    this._controller.send(
+      new WiredSetUserPermanentVariableComposer(
+        a.entityType,
+        a.entityId,
+        t.variableId,
+        r,
+        WiredSetObjectVariableValueMessageComposer.ACTION_CREATE,
+      ),
+    );
+    this._loadingIcon.setVisible(this.loadingIconWindow, true);
+    this.createVariableBubble.visible = false;
+    this.valueInput.text = "0";
+  }, "onCreateVariableClicked");
+  onRowSelected = __name((e) => {
+    this.updateButtonsUI();
+  }, "onRowSelected");
+  onChangeCreateVariable = __name((e) => {
+    RoomEventsUtil.disableSection(this.valueSettingContainer, e != null && !e.hasValue);
+    RoomEventsUtil.disableSection(this.createVariableButton, e == null);
+  }, "onChangeCreateVariable");
+  variableFilter = __name((e) => {
+    let t = this._controller.data;
+    return e.canCreateAndDelete && (t == null || !t.variableIds.has(e.variableId)) && e.isPersisted;
+  }, "variableFilter");
+  updateButtonsUI() {
+    let e = false;
+    let t = false;
+    if (this.hasWritePermission) {
+      let r = this._variableValuesTableView.selected;
+      if (r != null && r.variable != null && r.variable.canCreateAndDelete) {
+        e = true;
+      }
+      t = true;
+    }
+    RoomEventsUtil.disableSection(this.deleteVariableButton, !e);
+    RoomEventsUtil.disableSection(this.addVariableButton, !t);
+  }
+  updatePreviewUI() {
+    let e = this._controller.data;
+    if (e == null) {
+      this._holderPreviewer.clearPreviewer();
+      return;
+    }
+    if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
+      this._holderPreviewer.setPetPreview(e.entityFigure);
+    } else {
+      this._holderPreviewer.setUserPreview(e.entityFigure, e.entityId);
+    }
+  }
+  updateInfoBoxUI() {
+    let e = this._controller.data;
+    if (e == null) {
+      this.infoBoxText.text = "";
+      return;
+    }
+    if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_USER) {
+      this.infoBoxText.text = this._controller.localizationManager.getLocalizationWithParams(
+        "wiredmenu.variable_management_detail.info.user",
+        "",
+        "name",
+        e.entityName,
+        "id",
+        String(e.entityId),
+      );
+    } else {
+      if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
+        this.infoBoxText.text = this._controller.localizationManager.getLocalizationWithParams(
+          "wiredmenu.variable_management_detail.info.pet",
+          "",
+          "name",
+          e.entityName,
+          "id",
+          String(e.entityId),
+          "owner_name",
+          e.ownerName,
+          "owner_id",
+          String(e.ownerId),
+        );
+      } else {
+        if (e.entityType === RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT) {
+          this.infoBoxText.text = this._controller.localizationManager.getLocalizationWithParams(
+            "wiredmenu.variable_management_detail.info.bot",
+            "",
+            "name",
+            e.entityName,
+            "id",
+            String(e.entityId),
+            "owner_name",
+            e.ownerName,
+            "owner_id",
+            String(e.ownerId),
+          );
+        }
+      }
+    }
+  }
+  updateTableviewUI() {
+    let e = this._controller.data;
+    let t = [];
+    let r = new HabboMap();
+    for (let s of e.variableStorage) {
+      let o = this._controller.variablesById[s.variableId];
+      if (o != null) {
+        t.push(o);
+        r.add(o.variableId, s.value);
+      }
+    }
+    RoomEventsUtil.sortVariables(t);
+    let a = [];
+    for (let s of t) {
+      if (s.isInvisible) continue;
+      let o = this.hasWritePermission && s.hasValue && s.canWriteValue;
+      a.push(new VariableValueTableObject(s, r.getValue(s.variableId), o, false, this._controller.localizationManager));
+    }
+    this._variableValuesTableView.setObjects(a);
+  }
+  get closeButton() {
+    return this._window.findChildByName("header_button_close");
+  }
+  get refreshButton() {
+    return this._window.findChildByName("refresh_btn");
+  }
+  get loadingIconWindow() {
+    return this._window.findChildByName("searching_icon");
+  }
+  get previewWindow() {
+    return this._window.findChildByName("info_box");
+  }
+  get infoBoxText() {
+    return this._window.findChildByName("info_box_text");
+  }
+  get variableValuesTableContainer() {
+    return this._window.findChildByName("variable_values_table_container");
+  }
+  get deleteVariableButton() {
+    return this._window.findChildByName("delete_var_btn");
+  }
+  get addVariableButton() {
+    return this._window.findChildByName("add_var_btn");
+  }
+  get createVariableBubble() {
+    return this._window.findChildByName("create_var_bubble");
+  }
+  get variablePickerContainer() {
+    return this.createVariableBubble.findChildByName("var_picker_container");
+  }
+  get valueInputBorder() {
+    return this.createVariableBubble.findChildByName("value_input_border");
+  }
+  get valueInput() {
+    return this.createVariableBubble.findChildByName("value_input");
+  }
+  get createVariableButton() {
+    return this.createVariableBubble.findChildByName("create_var_btn");
+  }
+  get valueSettingContainer() {
+    return this.createVariableBubble.findChildByName("value_setting");
+  }
+};

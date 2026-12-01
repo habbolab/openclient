@@ -1,0 +1,7 @@
+{
+ "meta": {"format":"hab","version":1,"name":"PlaceHolderWallItem"},
+ "entries": [
+  {"name":"PlaceHolderWallItem.json","file":"PlaceHolderWallItem.json.json","mimeType":"application/json"},
+  {"name":"PlaceHolderWallItem.png","file":"PlaceHolderWallItem.png.png","mimeType":"image/png"}
+ ]
+}

@@ -1,0 +1,130 @@
+var BadgeEditorPartItem = class BadgeEditorPartItem {
+  static {
+    __name(this, "BadgeEditorPartItem");
+  }
+  static BASE_PART = 0;
+  static LAYER_PART = 1;
+  static IMAGE_WIDTH = 39;
+  static IMAGE_HEIGHT = 39;
+  static CELL_WIDTH = 13;
+  static CELL_HEIGHT = 13;
+  _manager;
+  _parentCtrl;
+  _partIndex;
+  _type;
+  _badgePartBaseUrl;
+  _disposed = false;
+  _fileName = null;
+  _maskFileName = null;
+  _image = null;
+  _mask = null;
+  _composite = null;
+  _colorTransform = new ColorTransform(1, 1, 1);
+  _hasMask = false;
+  _isLoaded = false;
+  _isStatic = false;
+  constructor(e, t, r, a, s = null) {
+    this._partIndex = r;
+    this._manager = e;
+    this._parentCtrl = t;
+    this._type = a;
+    this._badgePartBaseUrl = this._manager.getProperty("image.library.badgepart.url");
+    this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT);
+    if (s == null) {
+      this._isLoaded = true;
+      this._isStatic = true;
+      this._image = this._manager.getButtonImage("badge_part_empty");
+      return;
+    }
+    this._fileName = s.fileName.replace(".gif", "").replace(".png", "");
+    this._maskFileName = s.maskFileName.replace(".gif", "").replace(".png", "");
+    this._hasMask = this._maskFileName.length > 0;
+    this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT);
+    this._fileName = `${this._badgePartBaseUrl}badgepart_${this._fileName}.png`;
+    this._maskFileName = `${this._badgePartBaseUrl}badgepart_${this._maskFileName}.png`;
+    this._manager.windowManager.resourceManager?.retrieveAsset(this._fileName, this);
+    this._manager.windowManager.resourceManager?.retrieveAsset(this._maskFileName, this);
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  get partIndex() {
+    return this._partIndex;
+  }
+  receiveAsset(e, t) {
+    let r = this._manager?.windowManager.resourceManager;
+    if (r != null) {
+      if (this._fileName != null && r.isSameAsset(this._fileName, t)) {
+        this._image = e.content;
+      }
+      if (this._maskFileName != null && r.isSameAsset(this._maskFileName, t)) {
+        this._mask = e.content;
+      }
+      this.checkIsImageLoaded();
+    }
+  }
+  dispose() {
+    if (!this.disposed) {
+      this._image?.dispose();
+      this._image = null;
+      this._mask?.dispose();
+      this._mask = null;
+      this._composite?.dispose();
+      this._composite = null;
+      this._fileName = null;
+      this._maskFileName = null;
+      this._parentCtrl = null;
+      this._manager = null;
+      this._disposed = true;
+    }
+  }
+  getComposite(e) {
+    if (!this._isLoaded) return null;
+    if (this._isStatic) return this._image;
+    if (this._manager == null || this._image == null || this._composite == null) return null;
+    let t = this._manager.guildEditorData?.badgeColors[e.colorIndex];
+    if (t == null) return null;
+    this._colorTransform.redMultiplier = t.red / 255;
+    this._colorTransform.greenMultiplier = t.green / 255;
+    this._colorTransform.blueMultiplier = t.blue / 255;
+    let r = this.getPosition(e);
+    this._composite.dispose();
+    this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT, true, 0);
+    this._composite.copyPixels(this._image, this._image.rect, r);
+    this._composite.colorTransform(this._composite.rect, this._colorTransform);
+    if (this._hasMask && this._mask != null) {
+      this._composite.copyPixels(this._mask, this._mask.rect, r, null, null, true);
+    }
+    return this._composite;
+  }
+  checkIsImageLoaded() {
+    if (this._image != null) {
+      if (!(this._hasMask && this._mask == null)) {
+        this._isLoaded = true;
+        if (this._type === BadgeEditorPartItem.BASE_PART) {
+          this._parentCtrl?.onBaseImageLoaded(this);
+        } else {
+          this._parentCtrl?.onLayerImageLoaded(this);
+        }
+      }
+    }
+  }
+  getPosition(e) {
+    if (this._image == null) return new FlashPoint();
+    let t = BadgeEditorPartItem.CELL_WIDTH * e.gridX + BadgeEditorPartItem.CELL_WIDTH / 2 - this._image.width / 2;
+    let r = BadgeEditorPartItem.CELL_HEIGHT * e.gridY + BadgeEditorPartItem.CELL_HEIGHT / 2 - this._image.height / 2;
+    if (t < 0) {
+      t = 0;
+    }
+    if (t + this._image.width > BadgeEditorPartItem.IMAGE_WIDTH) {
+      t = BadgeEditorPartItem.IMAGE_WIDTH - this._image.width;
+    }
+    if (r < 0) {
+      r = 0;
+    }
+    if (r + this._image.height > BadgeEditorPartItem.IMAGE_HEIGHT) {
+      r = BadgeEditorPartItem.IMAGE_HEIGHT - this._image.height;
+    }
+    return new FlashPoint(Math.floor(t), Math.floor(r));
+  }
+};

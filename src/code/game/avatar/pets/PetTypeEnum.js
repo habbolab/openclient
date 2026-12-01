@@ -1,0 +1,43 @@
+var PetTypeEnum = class {
+  static {
+    __name(this, "PetTypeEnum");
+  }
+  static BABYBEAR = 24;
+  static BABYTERRIER = 25;
+  static BEAR = 4;
+  static BUNNY = 17;
+  static BUNNYDEPRESSED = 19;
+  static BUNNYEVIL = 18;
+  static BUNNYLOVE = 20;
+  static CAT = 1;
+  static CHICKEN = 10;
+  static COW = 35;
+  static CROCODILE = 2;
+  static DEMONMONKEY = 23;
+  static DOG = 0;
+  static DRAGON = 12;
+  static ELEPHANT = 36;
+  static FOOLS = 32;
+  static FROG = 11;
+  static GNOME = 26;
+  static HALOOMPA = 31;
+  static HORSE = 15;
+  static KITTENBABY = 28;
+  static LEPRECHAUN = 27;
+  static LION = 6;
+  static MONKEY = 14;
+  static MONSTER = 13;
+  static MONSTERPLANT = 16;
+  static PIG = 5;
+  static PIGEONEVIL = 22;
+  static PIGEONGOOD = 21;
+  static PIGLETNBABY = 30;
+  static PTEROSAUR = 33;
+  static PUPPYBABY = 29;
+  static RHINO = 7;
+  static SPIDER = 8;
+  static TERRIER = 3;
+  static TURTLE = 9;
+  static VELOCIRAPTOR = 34;
+  static CURSED_DRAGON = 37;
+};

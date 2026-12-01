@@ -1,0 +1,453 @@
+var QuestTracker = class QuestTracker {
+  constructor(e) {
+    this._questEngine = e;
+    this._trackerInstanceId = QuestTracker._trackerInstanceCount;
+    QuestTracker._trackerInstanceCount += 1;
+  }
+  static {
+    __name(this, "QuestTracker");
+  }
+  static TRACKER_ANIMATION_STATUS_NONE = 0;
+  static TRACKER_ANIMATION_STATUS_SLIDE_IN = 1;
+  static TRACKER_ANIMATION_STATUS_SLIDE_OUT = 2;
+  static TRACKER_ANIMATION_STATUS_COMPLETED_ANIMATION = 3;
+  static TRACKER_ANIMATION_STATUS_PROGRESS_NUDGE = 4;
+  static TRACKER_ANIMATION_STATUS_CLOSE_WAIT = 5;
+  static TRACKER_ANIMATION_STATUS_PROMPT_ANIMATION = 6;
+  static NUDGE_OFFSETS = [-2, -3, -2, 0, 2, 3, 2, 0, 2, 1, 0, 1];
+  static SUCCESS_FRAMES = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 4];
+  static MAX_SUCCESS_FRAME = 6;
+  static PROMPT_SEQUENCE_REPEATS = 4;
+  static PROMPT_SEQUENCE_REPEATS_QUEST_OPEN = 2;
+  static PROMPT_FRAME_LENGTH_IN_MSECS = 200;
+  static PROMPT_FRAMES = ["a", "b", "c", "d"];
+  static PROMPT_DELAY_IN_MSECS = 1e4;
+  static PROMPT_DELAY_ON_QUEST_OPEN_IN_MSECS = 0;
+  static NO_PROMPT_DELAY = -1;
+  static PROGRESS_BAR_LOC = new FlashPoint(10, 87);
+  static PROGRESS_BAR_WIDTH = 162;
+  static TRACKER_SLIDE_IN_SPEED = 0.01;
+  static TRACKER_SLIDE_OUT_SPEED = 100;
+  static COMPLETION_CLOSE_DELAY_IN_MSECS = 1e3;
+  static TOOLBAR_EXTENSION_ID_PREFIX = "quest_tracker_";
+  static OUT_SCREEN_MARGIN_X = 10;
+  static _trackerInstanceCount = 0;
+  _closeAfterAnimationsFinished = false;
+  _getNextQuestWhenCompletionAnimationFinishes = false;
+  _msecsUntilNextPromptFrame = 0;
+  _msecsUntilPrompt = QuestTracker.NO_PROMPT_DELAY;
+  _newQuestNotReceivedTimeout = null;
+  _nudgeOffsetIndex = 0;
+  _progressBar = null;
+  _promptFrameIndex = -1;
+  _promptWithNudge = false;
+  _trackedQuest = null;
+  _promptSequenceRepeatsLeft = 0;
+  _remainingWait = 0;
+  _startQuestTimeout = null;
+  _successFrame = -1;
+  _trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
+  _window = null;
+  _trackerInstanceId;
+  dispose() {
+    if (this._questEngine?.toolbar?.extensionView != null) {
+      this._questEngine.toolbar.extensionView.detachExtension(this.getToolbarExtensionId());
+    }
+    this.clearStartQuestTimeout();
+    this.clearNewQuestNotReceivedTimeout();
+    this._questEngine = null;
+    this._trackedQuest = null;
+    this._window?.dispose();
+    this._window = null;
+    this._progressBar?.dispose();
+    this._progressBar = null;
+  }
+  get disposed() {
+    return this._questEngine == null;
+  }
+  onQuestCompleted(e, t) {
+    if (this._window != null) {
+      this.clearPrompt();
+      this._trackedQuest = e;
+      this._nudgeOffsetIndex = 0;
+      this.refreshTrackerDetails();
+      this._successFrame = 0;
+      this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_COMPLETED_ANIMATION;
+      this._getNextQuestWhenCompletionAnimationFinishes = !t;
+    }
+  }
+  onQuestCancelled() {
+    this._trackedQuest = null;
+    if (this._window != null) {
+      this.clearPrompt();
+      this._progressBar?.refresh(0, 100, -1, 0);
+      this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_OUT;
+    }
+  }
+  startDefaultCampaign(e) {
+    let t = this._questEngine?.getInteger("new.identity", 0) ?? 0;
+    if (this._questEngine == null || t <= 0 || e === "" || this._startQuestTimeout != null) return;
+    let r = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
+    this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), r * 1e3);
+  }
+  onRoomExit() {
+    if (this._window == null || !this._window.visible) return;
+    let e = this._window.findChildByName("more_info_txt");
+    let t = this._window.findChildByName("more_info_region");
+    if (e != null) {
+      e.visible = false;
+    }
+    if (t != null) {
+      t.visible = false;
+    }
+  }
+  onQuest(e) {
+    this.clearStartQuestTimeout();
+    this.clearNewQuestNotReceivedTimeout();
+    let t = this._window?.visible === true;
+    if (e.waitPeriodSeconds > 0) {
+      if (t) {
+        this.setWindowVisible(false);
+      }
+      return;
+    }
+    this._trackedQuest = e;
+    this.prepareTrackerWindow();
+    this.refreshTrackerDetails();
+    this.refreshPromptFrames();
+    this.setWindowVisible(true);
+    this.hideSuccessFrames();
+    if (t) {
+      if (this._trackerAnimationStatus === QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_OUT) {
+        this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_IN;
+      }
+      this.setupPrompt(this._msecsUntilPrompt, QuestTracker.PROMPT_SEQUENCE_REPEATS, false);
+    } else {
+      if (this._window != null) {
+        this._window.x = this.getOutScreenLocationX();
+        this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_IN;
+        this.setupPrompt(
+          QuestTracker.PROMPT_DELAY_ON_QUEST_OPEN_IN_MSECS,
+          QuestTracker.PROMPT_SEQUENCE_REPEATS_QUEST_OPEN,
+          false,
+        );
+      }
+    }
+  }
+  forceWindowCloseAfterAnimationsFinished() {
+    if (this._trackerAnimationStatus === QuestTracker.TRACKER_ANIMATION_STATUS_NONE) {
+      this.setWindowVisible(false);
+      this._closeAfterAnimationsFinished = false;
+    } else {
+      this._closeAfterAnimationsFinished = true;
+    }
+  }
+  update(e) {
+    if (this._window != null)
+      switch ((this._progressBar?.updateView(e), this._trackerAnimationStatus)) {
+        case QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_IN: {
+          let t = this.getDefaultLocationX();
+          let r = this._window.x - t;
+          if (r > 0) {
+            let a = Math.max(1, Math.round(r * e * QuestTracker.TRACKER_SLIDE_IN_SPEED));
+            this._window.x -= a;
+          } else {
+            this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
+            this._window.x = t;
+          }
+          break;
+        }
+        case QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_OUT: {
+          let t = this.getOutScreenLocationX();
+          let r = this._window.width - this._window.x;
+          if (r > 0) {
+            let a = Math.max(1, Math.round((e * QuestTracker.TRACKER_SLIDE_OUT_SPEED) / r));
+            this._window.x += a;
+          } else {
+            this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
+            this._window.x = t;
+            this.setWindowVisible(false);
+          }
+          break;
+        }
+        case QuestTracker.TRACKER_ANIMATION_STATUS_COMPLETED_ANIMATION:
+          this.hideSuccessFrames();
+          {
+            let t = this.getSuccessFrame(QuestTracker.SUCCESS_FRAMES[this._successFrame]);
+            if (t != null) {
+              t.visible = true;
+            }
+          }
+          this._successFrame += 1;
+          if (this._successFrame >= QuestTracker.SUCCESS_FRAMES.length) {
+            this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_CLOSE_WAIT;
+            this._remainingWait = QuestTracker.COMPLETION_CLOSE_DELAY_IN_MSECS;
+          }
+          break;
+        case QuestTracker.TRACKER_ANIMATION_STATUS_PROMPT_ANIMATION:
+          this.setQuestImageVisible(false);
+          this.hidePromptFrames();
+          this._msecsUntilNextPromptFrame -= e;
+          {
+            let t = this.getPromptFrame(QuestTracker.PROMPT_FRAMES[this._promptFrameIndex]);
+            if (t != null) {
+              t.visible = true;
+            }
+          }
+          if (this._msecsUntilNextPromptFrame < 0) {
+            this._msecsUntilNextPromptFrame = QuestTracker.PROMPT_FRAME_LENGTH_IN_MSECS;
+            this._promptFrameIndex += 1;
+            if (this._promptFrameIndex >= QuestTracker.PROMPT_FRAMES.length) {
+              this._promptFrameIndex = 0;
+              this._promptSequenceRepeatsLeft -= 1;
+              if (this._promptSequenceRepeatsLeft < 1) {
+                this.setupPrompt(
+                  QuestTracker.PROMPT_DELAY_IN_MSECS,
+                  QuestTracker.PROMPT_SEQUENCE_REPEATS_QUEST_OPEN,
+                  true,
+                );
+                this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
+              }
+            }
+          }
+          break;
+        case QuestTracker.TRACKER_ANIMATION_STATUS_PROGRESS_NUDGE:
+          if (this._nudgeOffsetIndex >= QuestTracker.NUDGE_OFFSETS.length - 1) {
+            this._window.x = this.getDefaultLocationX();
+            this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
+            this.setupPrompt(
+              QuestTracker.PROMPT_DELAY_IN_MSECS,
+              QuestTracker.PROMPT_SEQUENCE_REPEATS_QUEST_OPEN,
+              false,
+            );
+          } else {
+            this._window.x = this.getDefaultLocationX() + QuestTracker.NUDGE_OFFSETS[this._nudgeOffsetIndex];
+            this._nudgeOffsetIndex += 1;
+          }
+          break;
+        case QuestTracker.TRACKER_ANIMATION_STATUS_CLOSE_WAIT:
+          this._remainingWait -= e;
+          if (this._remainingWait < 0) {
+            this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
+            if (
+              this._getNextQuestWhenCompletionAnimationFinishes &&
+              !this._closeAfterAnimationsFinished &&
+              this._questEngine != null
+            ) {
+              this._newQuestNotReceivedTimeout = setTimeout(() => this.onNewQuestNotReceived(), 600);
+              this._questEngine.send(new OpenQuestTrackerMessageComposer());
+            } else {
+              this.setWindowVisible(false);
+              this._closeAfterAnimationsFinished = false;
+            }
+          }
+          break;
+        case QuestTracker.TRACKER_ANIMATION_STATUS_NONE:
+          if (this._msecsUntilPrompt !== QuestTracker.NO_PROMPT_DELAY) {
+            this._msecsUntilPrompt -= e;
+            if (this._msecsUntilPrompt < 0) {
+              this._msecsUntilPrompt = QuestTracker.NO_PROMPT_DELAY;
+              if (this._trackedQuest != null && this._questEngine?.isQuestWithPrompts(this._trackedQuest)) {
+                if (this._promptWithNudge) {
+                  this.startNudge();
+                } else {
+                  this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_PROMPT_ANIMATION;
+                  this._promptFrameIndex = 0;
+                  this._msecsUntilNextPromptFrame = QuestTracker.PROMPT_FRAME_LENGTH_IN_MSECS;
+                }
+              }
+            }
+          }
+          break;
+      }
+  }
+  get campaignChainCode() {
+    return this._trackedQuest?.campaignChainCode ?? null;
+  }
+  get canBeDisposed() {
+    return this._trackedQuest == null
+      ? true
+      : this._window?.visible !== true && this._trackerAnimationStatus === QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
+  }
+  refreshPromptFrames() {
+    if (!(
+      this._questEngine == null ||
+      this._window == null ||
+      this._trackedQuest == null ||
+      !this._questEngine.isQuestWithPrompts(this._trackedQuest)
+    ))
+      for (let e of QuestTracker.PROMPT_FRAMES)
+        this._questEngine.setupPromptFrameImage(this._window, this._trackedQuest, e);
+  }
+  prepareTrackerWindow() {
+    if (
+      this._window != null ||
+      this._questEngine == null ||
+      ((this._window = this._questEngine.getXmlWindow("QuestTracker")), this._window == null)
+    )
+      return;
+    let e = this._window.findChildByName("more_info_region");
+    if (e != null) {
+      e.procedure = (...r) => this.onMoreInfo(r[0], r[1]);
+    }
+    this.hideSuccessFrames();
+    let t = this._window.findChildByName("content_cont");
+    if (t != null) {
+      this._progressBar = new ProgressBar(
+        this._questEngine,
+        t,
+        QuestTracker.PROGRESS_BAR_WIDTH,
+        "quests.tracker.progress",
+        false,
+        QuestTracker.PROGRESS_BAR_LOC,
+      );
+    }
+  }
+  hideSuccessFrames() {
+    if (this._window != null)
+      for (let e = 1; e <= QuestTracker.MAX_SUCCESS_FRAME; e++) {
+        let t = this.getSuccessFrame(e);
+        if (t != null) {
+          t.visible = false;
+        }
+      }
+  }
+  hidePromptFrames() {
+    if (this._window != null)
+      for (let e of QuestTracker.PROMPT_FRAMES) {
+        let t = this.getPromptFrame(e);
+        if (t != null) {
+          t.visible = false;
+        }
+      }
+  }
+  getSuccessFrame(e) {
+    return this._window?.findChildByName(`success_pic_${e}`) ?? null;
+  }
+  getPromptFrame(e) {
+    return this._window?.findChildByName(`prompt_pic_${e}`) ?? null;
+  }
+  refreshTrackerDetails() {
+    if (this._questEngine == null || this._window == null || this._trackedQuest == null) return;
+    let e = this._window.findChildByName("quest_header_txt");
+    let t = this._window.findChildByName("desc_txt");
+    let r = this._window.findChildByName("more_info_txt");
+    let a = this._window.findChildByName("more_info_region");
+    if (e != null) {
+      e.caption = this._questEngine.localization.getLocalizationWithParams(
+        "quests.tracker.caption",
+        "",
+        "quest_name",
+        this._questEngine.getQuestName(this._trackedQuest),
+      );
+    }
+    if (t != null) {
+      t.caption = this._questEngine.getQuestDesc(this._trackedQuest);
+    }
+    if (r != null) {
+      r.visible = this._questEngine.currentlyInRoom;
+    }
+    if (a != null) {
+      a.visible = this._questEngine.currentlyInRoom;
+    }
+    let s = Math.ceil((100 * this._trackedQuest.completedSteps) / this._trackedQuest.totalSteps);
+    this._progressBar?.refresh(s, 100, this._trackedQuest.id, 0);
+    this._questEngine.setupQuestImage(this._window, this._trackedQuest);
+  }
+  onMoreInfo(e, t) {
+    if (!(e.type !== WindowMouseEvent.CLICK || this._questEngine == null || this._trackedQuest == null)) {
+      this._questEngine.questController.questDetails.showDetails(this._trackedQuest);
+    }
+  }
+  onNewQuestNotReceived() {
+    this.setWindowVisible(false);
+    this._closeAfterAnimationsFinished = false;
+    this._newQuestNotReceivedTimeout = null;
+  }
+  getDefaultLocationX() {
+    return 0;
+  }
+  getOutScreenLocationX() {
+    return (this._window?.width ?? 0) + QuestTracker.OUT_SCREEN_MARGIN_X;
+  }
+  onStartQuestTimer() {
+    this._startQuestTimeout = null;
+    if (this._questEngine != null) {
+      if (this.hasBlockingWindow()) {
+        let e = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
+        this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), e * 1e3);
+        return;
+      }
+      this._questEngine.questController.questDetails.openForNextQuest = this._questEngine.getBoolean(
+        "questing.showDetailsForNextQuest",
+      );
+      this._questEngine.send(new StartCampaignMessageComposer(this._questEngine.questController.getDefaultCampaign()));
+    }
+  }
+  hasBlockingWindow() {
+    if (this._questEngine == null) return false;
+    for (let e = 0; e <= 2; e++) {
+      let t = this._questEngine.windowManager.getDesktop(e);
+      if (t != null && this.hasBlockingWindowInLayer(t)) return true;
+    }
+    return false;
+  }
+  hasBlockingWindowInLayer(e) {
+    for (let t = 0; t < e.numChildren; t++) {
+      let r = e.getChildAt(t);
+      if (!(r == null || !r.visible)) {
+        if (r.header != null) {
+          if (r.name !== "mod_start_panel" && r.name !== "_frame") return true;
+        } else if (r.name === "welcome_screen") return true;
+      }
+    }
+    return false;
+  }
+  setQuestImageVisible(e) {
+    let t = this._window?.findChildByName("quest_pic_bitmap");
+    if (t != null) {
+      t.visible = e;
+    }
+  }
+  clearPrompt() {
+    this.setupPrompt(QuestTracker.NO_PROMPT_DELAY, 0, false);
+  }
+  setupPrompt(e, t, r) {
+    this.setQuestImageVisible(true);
+    this.hidePromptFrames();
+    this._msecsUntilPrompt = e;
+    this._promptSequenceRepeatsLeft = t;
+    this._promptWithNudge = r;
+  }
+  startNudge() {
+    this._nudgeOffsetIndex = 0;
+    this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_PROGRESS_NUDGE;
+  }
+  setWindowVisible(e) {
+    if (this._window == null) return;
+    this._window.visible = e;
+    let t = this._questEngine?.toolbar?.extensionView;
+    if (t != null) {
+      if (e) {
+        t.attachExtension(this.getToolbarExtensionId(), this._window);
+      } else {
+        t.detachExtension(this.getToolbarExtensionId());
+      }
+    }
+  }
+  getToolbarExtensionId() {
+    return `${QuestTracker.TOOLBAR_EXTENSION_ID_PREFIX}${this._trackerInstanceId}`;
+  }
+  clearStartQuestTimeout() {
+    if (this._startQuestTimeout != null) {
+      clearTimeout(this._startQuestTimeout);
+      this._startQuestTimeout = null;
+    }
+  }
+  clearNewQuestNotReceivedTimeout() {
+    if (this._newQuestNotReceivedTimeout != null) {
+      clearTimeout(this._newQuestNotReceivedTimeout);
+      this._newQuestNotReceivedTimeout = null;
+    }
+  }
+};

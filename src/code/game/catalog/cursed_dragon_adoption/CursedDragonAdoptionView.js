@@ -1,0 +1,125 @@
+var CursedDragonAdoptionView = class CursedDragonAdoptionView {
+  constructor(e, t) {
+    this._controller = e;
+    this._windowManager = t;
+    this._window = t.buildFromXML(
+      xmlFactory(String(e.assets.getAssetByName("cursed_dragon_adoption_xml").content)),
+      CursedDragonAdoptionView.DESKTOP_WINDOW_LAYER,
+    );
+    this._window.findChildByName("header_button_help").visible = false;
+    this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onClose);
+    this.blueAdoptButton.addEventListener(WindowMouseEvent.CLICK, this.onBlueAdopt);
+    this.purpleAdoptButton.addEventListener(WindowMouseEvent.CLICK, this.onPurpleAdopt);
+    this._preview = new CursedDragonPreviewView(e, this._window);
+    this._window.center();
+    this._window.visible = false;
+  }
+  static {
+    __name(this, "CursedDragonAdoptionView");
+  }
+  static DESKTOP_WINDOW_LAYER = 1;
+  _window;
+  _preview;
+  _confirmWindow = null;
+  _selectedAdoptionType = -1;
+  _disposed = false;
+  show() {
+    this._window.visible = true;
+    this._window.activate();
+    this._preview.show();
+  }
+  hide() {
+    this.closeConfirmation();
+    this._window.visible = false;
+    this._preview.hide();
+  }
+  updateClaimState() {
+    if (!this._controller.canClaim) {
+      this.closeConfirmation();
+    }
+    let e =
+      this._controller.claimState === CursedDragonAdoptionController.CLAIM_STATE_CLAIMED
+        ? "${cursed_dragon_adoption.adopted}"
+        : "${cursed_dragon_adoption.adopt}";
+    this.blueAdoptButton.caption = e;
+    this.purpleAdoptButton.caption = e;
+    this.updateButtons();
+  }
+  updateButtons() {
+    let e = !this._controller.canClaim || this._confirmWindow !== null;
+    WindowUtils.disableSection(this.blueAdoptButton, e);
+    WindowUtils.disableSection(this.purpleAdoptButton, e);
+  }
+  onBlueAdopt = __name((e) => {
+    this.confirmAdoption(CursedDragonAdoptionController.ADOPT_BLUE);
+  }, "onBlueAdopt");
+  onPurpleAdopt = __name((e) => {
+    this.confirmAdoption(CursedDragonAdoptionController.ADOPT_PURPLE);
+  }, "onPurpleAdopt");
+  confirmAdoption(e) {
+    if (!this._controller.canClaim || this._confirmWindow !== null) return;
+    this._selectedAdoptionType = e;
+    let t =
+      e === CursedDragonAdoptionController.ADOPT_BLUE
+        ? "cursed_dragon_adoption.blue.name"
+        : "cursed_dragon_adoption.purple.name";
+    this._confirmWindow = this._windowManager.confirm(
+      "${cursed_dragon_adoption.confirm.title}",
+      this._controller.localizationManager.getLocalizationWithParams(
+        "cursed_dragon_adoption.confirm.desc",
+        "",
+        "colour",
+        this._controller.localizationManager.getLocalization(t),
+      ),
+      0,
+      this.onAdoptionConfirmed,
+    );
+    this.updateButtons();
+  }
+  onAdoptionConfirmed = __name((...e) => {
+    let t = e[1];
+    let r = this._selectedAdoptionType;
+    this.closeConfirmation();
+    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+      this._controller.makeClaim(r);
+    }
+    this.updateButtons();
+  }, "onAdoptionConfirmed");
+  closeConfirmation() {
+    if (this._confirmWindow !== null) {
+      this._confirmWindow.dispose();
+      this._confirmWindow = null;
+      this._selectedAdoptionType = -1;
+    }
+  }
+  onClose = __name((e) => {
+    this.hide();
+  }, "onClose");
+  get disposed() {
+    return this._disposed;
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._disposed = true;
+      this.closeConfirmation();
+      this.closeButton.removeEventListener(WindowMouseEvent.CLICK, this.onClose);
+      this.blueAdoptButton.removeEventListener(WindowMouseEvent.CLICK, this.onBlueAdopt);
+      this.purpleAdoptButton.removeEventListener(WindowMouseEvent.CLICK, this.onPurpleAdopt);
+      this._preview.dispose();
+      this._preview = null;
+      this._window.dispose();
+      this._window = null;
+      this._controller = null;
+      this._windowManager = null;
+    }
+  }
+  get closeButton() {
+    return this._window.findChildByName("header_button_close");
+  }
+  get blueAdoptButton() {
+    return this._window.findChildByName("blue_adopt");
+  }
+  get purpleAdoptButton() {
+    return this._window.findChildByName("purple_adopt");
+  }
+};

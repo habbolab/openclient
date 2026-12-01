@@ -1,0 +1,97 @@
+var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIPreset {
+  static {
+    __name(this, "MiniAssetIconButtonPreset");
+  }
+  static YELLOW_ASSETS = ["furni_picks_1"];
+  static BLUE_ASSETS = ["furni_picks_2"];
+  static COLOR_BLUE_CLICKED = 4409728;
+  static COLOR_YELLOW_CLICKED = 6975025;
+  _container;
+  _selected = false;
+  _hovered = false;
+  _assetName = "";
+  _onClick = null;
+  constructor(e, t, r) {
+    super(e, t, r);
+  }
+  setupPreset(e, t, r) {
+    this._assetName = e;
+    this._container = this._presetWiredStyle.createMiniButton();
+    this._onClick = r;
+    this.iconWrapper.assetUri = this.resolveAssetFullName(e);
+    this.clickArea.addEventListener(WindowMouseEvent.OVER, this.onHoverStart);
+    this.clickArea.addEventListener(WindowMouseEvent.OUT, this.onHoverEnd);
+    this.clickArea.addEventListener(WindowMouseEvent.CLICK, this.iconClicked);
+    this.clickArea.toolTipCaption = t;
+    this.updateUI();
+  }
+  onHoverEnd = __name((...e) => {
+    this._hovered = false;
+    this.updateUI();
+  }, "onHoverEnd");
+  onHoverStart = __name((...e) => {
+    this._hovered = true;
+    this.updateUI();
+  }, "onHoverStart");
+  get selected() {
+    return this._selected;
+  }
+  set selected(e) {
+    this._selected = e;
+    this.updateUI();
+  }
+  set assetName(e) {
+    if (this._assetName !== e) {
+      this._assetName = e;
+      this.iconWrapper.assetUri = this.resolveAssetFullName(e);
+      this.updateUI();
+    }
+  }
+  get selectedColor() {
+    return MiniAssetIconButtonPreset.YELLOW_ASSETS.indexOf(this._assetName) !== -1
+      ? MiniAssetIconButtonPreset.COLOR_YELLOW_CLICKED
+      : MiniAssetIconButtonPreset.BLUE_ASSETS.indexOf(this._assetName) !== -1
+        ? MiniAssetIconButtonPreset.COLOR_BLUE_CLICKED
+        : 16777215;
+  }
+  updateUI() {}
+  iconClicked = __name((...e) => {
+    if (this._onClick != null && !this._selected) {
+      this._onClick();
+    }
+  }, "iconClicked");
+  get window() {
+    return this._container;
+  }
+  resizeToWidth(e) {
+    super.resizeToWidth(e);
+    this._container.width = e;
+  }
+  hasStaticWidth() {
+    return true;
+  }
+  get staticWidth() {
+    return this._container.width;
+  }
+  dispose() {
+    if (!this.disposed) {
+      super.dispose();
+      this._container.dispose();
+      this._container = null;
+      this._assetName = null;
+      this._onClick = null;
+    }
+  }
+  get clickArea() {
+    return this._container.findChildByName("mini_button_click");
+  }
+  get iconWrapper() {
+    return this._container.findChildByName("mini_button_icon");
+  }
+  get marginLeftBg() {
+    return this._container.findChildByName("margin_item_color_left");
+  }
+  get marginRightBg() {
+    return this._container.findChildByName("margin_item_color_right");
+  }
+};

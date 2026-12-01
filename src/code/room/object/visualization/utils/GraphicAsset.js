@@ -1,0 +1,103 @@
+var GraphicAsset = class GraphicAsset {
+  static {
+    __name(this, "GraphicAsset");
+  }
+  static _pool = [];
+  _assetName = "";
+  _libraryAssetName = "";
+  _asset = null;
+  _flipH = false;
+  _flipV = false;
+  _usesPalette = false;
+  _offsetX = 0;
+  _offsetY = 0;
+  _width = 0;
+  _height = 0;
+  _initialized = true;
+  static allocate(e, t, r, a, s, o, d, c = false) {
+    let f = this._pool.pop() ?? new GraphicAsset();
+    f._assetName = e;
+    f._libraryAssetName = t;
+    f._asset = r instanceof BitmapDataAsset ? r : null;
+    f._flipH = a;
+    f._flipV = s;
+    f._offsetX = o | 0;
+    f._offsetY = d | 0;
+    f._usesPalette = c;
+    f._width = 0;
+    f._height = 0;
+    f._initialized = f._asset == null;
+    return f;
+  }
+  recycle() {
+    this._assetName = "";
+    this._libraryAssetName = "";
+    this._asset = null;
+    this._flipH = false;
+    this._flipV = false;
+    this._usesPalette = false;
+    this._offsetX = 0;
+    this._offsetY = 0;
+    this._width = 0;
+    this._height = 0;
+    this._initialized = true;
+    GraphicAsset._pool.push(this);
+  }
+  get flipV() {
+    return this._flipV;
+  }
+  get flipH() {
+    return this._flipH;
+  }
+  get width() {
+    this.initialize();
+    return this._width;
+  }
+  get height() {
+    this.initialize();
+    return this._height;
+  }
+  get assetName() {
+    return this._assetName;
+  }
+  get libraryAssetName() {
+    return this._libraryAssetName;
+  }
+  get asset() {
+    return this._asset;
+  }
+  get nativeTexture() {
+    return this._asset?.nativeTexture ?? null;
+  }
+  get usesPalette() {
+    return this._usesPalette;
+  }
+  get offsetX() {
+    return this._flipH ? -(this.width + this._offsetX) : this._offsetX;
+  }
+  get offsetY() {
+    return this._flipV ? -(this.height + this._offsetY) : this._offsetY;
+  }
+  get originalOffsetX() {
+    return this._offsetX;
+  }
+  get originalOffsetY() {
+    return this._offsetY;
+  }
+  initialize() {
+    if (this._initialized || this._asset == null) return;
+    let e = this.nativeTexture;
+    if (e != null) {
+      this._width = Math.round(e.width);
+      this._height = Math.round(e.height);
+      this._initialized = true;
+      return;
+    }
+    let t = this._asset.content;
+    if (t != null) {
+      this._width = t.width;
+      this._height = t.height;
+    }
+    this._initialized = true;
+  }
+};

@@ -1,0 +1,22 @@
+var LibraryLoaderEvent = class LibraryLoaderEvent extends FlashEvent {
+  constructor(t, r, a, s, o) {
+    super(t, false, false);
+    this.status = r;
+    this.bytesTotal = a;
+    this.bytesLoaded = s;
+    this.elapsedTime = o;
+  }
+  static {
+    __name(this, "LibraryLoaderEvent");
+  }
+  static LIBRARY_LOADER_EVENT_COMPLETE = "LIBRARY_LOADER_EVENT_COMPLETE";
+  static LIBRARY_LOADER_EVENT_PROGRESS = "LIBRARY_LOADER_EVENT_PROGRESS";
+  static LIBRARY_LOADER_EVENT_UNLOAD = "LIBRARY_LOADER_EVENT_UNLOAD";
+  static LIBRARY_LOADER_EVENT_STATUS = "LIBRARY_LOADER_EVENT_STATUS";
+  static LIBRARY_LOADER_EVENT_ERROR = "LIBRARY_LOADER_EVENT_ERROR";
+  static LIBRARY_LOADER_EVENT_DEBUG = "LIBRARY_LOADER_EVENT_DEBUG";
+  static LIBRARY_LOADER_EVENT_DISPOSE = "LIBRARY_LOADER_EVENT_DISPOSE";
+  clone() {
+    return new LibraryLoaderEvent(this.type, this.status, this.bytesTotal, this.bytesLoaded, this.elapsedTime);
+  }
+};

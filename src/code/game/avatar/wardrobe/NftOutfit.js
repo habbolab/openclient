@@ -1,0 +1,43 @@
+var NftOutfit = class NftOutfit extends Outfit {
+  static {
+    __name(this, "NftOutfit");
+  }
+  static collectionAvatar = "habbo:avatar";
+  static collectionClothes = "habbo:clothes";
+  static collectionGenesis = "habbo:avatar_genesis";
+  _id;
+  _tokenId;
+  _contractKey;
+  constructor(e, t, r, a, s, o) {
+    super(e, r, a);
+    this._id = t;
+    this._tokenId = s;
+    this._contractKey = o;
+    this.initNftColors();
+  }
+  get id() {
+    return this._id;
+  }
+  get tokenId() {
+    return this._tokenId;
+  }
+  get contractKey() {
+    return this._contractKey;
+  }
+  initNftColors() {
+    switch (this._contractKey) {
+      case NftOutfit.collectionAvatar:
+        this.view.setColors(4294928384, 4294936611, -1, -1);
+        break;
+      case NftOutfit.collectionClothes:
+        this.view.setColors(4288715443, 4289965509, -1, -1);
+        break;
+      case NftOutfit.collectionGenesis:
+        this.view.setColors(4280129447, 4282165689, 4287901875, 4289219523);
+        break;
+      default:
+        this.view.setColors(4294967295, 4294967295, -1, -1);
+        break;
+    }
+  }
+};

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="furniture_label" width="142" height="80" version="0.1" uid="6C412C6B-8EC7-C132-E4E6-C1C81E1AAA39">
+  <window>
+    <bubble x="0" y="0" width="142" height="80" params="1" style="5" name="label" color="0x0414a80" width_min="142" height_min="80">
+      <children>
+        <input x="7" y="7" width="100" height="50" params="12585089" style="3" name="input" width_min="100" width_max="220" height_min="50" height_max="250">
+          <variables>
+            <var key="font_size" value="11" type="uint"/>
+            <var key="text_color" value="0xffffff" type="hex"/>
+            <var key="max_chars" value="1000" type="int"/>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </input>
+        <scrollbar_vertical x="113" y="8" width="17" height="48" params="2113" style="100" name="scrollbar">
+          <variables>
+            <var key="scrollable" value="input" type="String"/>
+          </variables>
+        </scrollbar_vertical>
+        <text x="7" y="7" width="104" height="110" params="16" style="3" name="placeholder" caption="%24%7Bwidget.furniture_label.placeholder%7D" blend="0.5" width_min="104" height_min="110">
+          <variables>
+            <var key="font_size" value="11" type="uint"/>
+            <var key="text_color" value="0xffffff" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+      </children>
+      <variables>
+        <var key="margin_left" value="8" type="int"/>
+        <var key="margin_top" value="8" type="int"/>
+        <var key="margin_right" value="9" type="int"/>
+        <var key="margin_bottom" value="34" type="int"/>
+      </variables>
+    </bubble>
+  </window>
+</layout>

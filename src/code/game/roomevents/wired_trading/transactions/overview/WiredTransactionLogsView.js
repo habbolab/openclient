@@ -1,0 +1,245 @@
+var WiredTransactionLogsView = class WiredTransactionLogsView {
+  constructor(e, t) {
+    this._controller = e;
+    this._windowManager = t;
+    this._window = this._windowManager.buildFromXML(
+      this._controller.assets.getAssetByName("transaction_overview_xml").content,
+      WiredTransactionLogsView.DESKTOP_WINDOW_LAYER,
+    );
+    this._loadingIcon = new LoadingIcon();
+    this.pageNumberInput.restrict = "0-9";
+    this.createTransactionTable();
+    this.firstPageButton.addEventListener(WindowMouseEvent.CLICK, this.onFirstPageClick);
+    this.previousPageButton.addEventListener(WindowMouseEvent.CLICK, this.onPreviousPageClick);
+    this.nextPageButton.addEventListener(WindowMouseEvent.CLICK, this.onNextPageClick);
+    this.lastPageButton.addEventListener(WindowMouseEvent.CLICK, this.onLastPageClick);
+    this.refreshButton.addEventListener(WindowMouseEvent.CLICK, this.onRefreshClick);
+    this.pageNumberInput.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onPageInputDown);
+    this.pageNumberInput.addEventListener(WindowMouseEvent.CLICK_AWAY, this.onPageInputClickAway);
+    this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onClose);
+  }
+  static {
+    __name(this, "WiredTransactionLogsView");
+  }
+  static LOG_COLUMN_TYPE = "type";
+  static LOG_COLUMN_TIMESTAMP = "timestamp";
+  static LOG_COLUMN_USERNAME = "username";
+  static LOG_COLUMN_WITHDRAWS = "withdraws";
+  static LOG_COLUMN_DEPOSITS = "deposits";
+  static LOG_COLUMN_CHESTS = "chests";
+  static LOG_COLUMN_DETAILS = "details";
+  static DESKTOP_WINDOW_LAYER = 1;
+  static REQUEST_SAME_PAGE_TIMEOUT = 2e3;
+  static REQUEST_PAGE_RATELIMIT = 280;
+  _disposed = false;
+  _window;
+  _transactionsTableView = null;
+  _pendingPageIndex = -1;
+  _lastPageRequestTime = 0;
+  _loadingIcon;
+  get disposed() {
+    return this._disposed;
+  }
+  hide() {
+    if (this.isShowing()) {
+      let e = this._windowManager.getDesktop(WiredTransactionLogsView.DESKTOP_WINDOW_LAYER);
+      e?.removeChild(this._window);
+    }
+  }
+  show() {
+    if (!this.isShowing()) {
+      let e = this._windowManager.getDesktop(WiredTransactionLogsView.DESKTOP_WINDOW_LAYER);
+      if (e != null) {
+        e.addChild(this._window);
+        this._window.center();
+      }
+    }
+  }
+  isShowing() {
+    return this._window.parent != null;
+  }
+  displayNewPage() {
+    if (this._controller.logs == null) return;
+    this._loadingIcon.setVisible(this.loadingIconWindow, false);
+    let e = this._controller.logs;
+    if (e.currentPage === this._pendingPageIndex) {
+      this._pendingPageIndex = -1;
+    }
+    this.listTypeValueText.text = this.loc(`wiredchests.logs.type.${e.logListType}`);
+    this.idKeyText.text = this.loc(
+      e.logListType === WiredTransactionLogList.LOG_LIST_TYPE_CHEST
+        ? "wiredchests.logs.chest_id"
+        : "wiredchests.logs.room_id",
+    );
+    this.idValueText.text = `${e.logListId}`;
+    let t = this.calculateLastPage();
+    RoomEventsUtil.disableSection(this.firstPageButton, e.currentPage <= 1);
+    RoomEventsUtil.disableSection(this.previousPageButton, e.currentPage <= 1);
+    RoomEventsUtil.disableSection(this.nextPageButton, e.currentPage >= t);
+    RoomEventsUtil.disableSection(this.lastPageButton, e.currentPage >= t);
+    let a = this.loc("wiredchests.logs.bottom_text").split("%page%");
+    if (a.length === 2) {
+      let o = a[0];
+      let d = a[1];
+      this.pageTextStart.text = o.replace("%transaction_count%", `${e.totalLogs}`);
+      this.pageTextEnd.text = d.replace("%page_count%", `${t}`);
+      this.pageNumberInput.text = `${e.currentPage}`;
+    }
+    let s = [];
+    for (let o of e.logs ?? []) s.push(new TransactionTableObject(this._controller, o));
+    this._transactionsTableView.setObjects(s);
+    this._transactionsTableView.scrollToTop();
+    this._window.activate();
+  }
+  loc(e) {
+    return this._controller.localizationManager.getLocalization(e, e);
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._loadingIcon?.dispose();
+      this._loadingIcon = null;
+      this._transactionsTableView?.dispose();
+      this._transactionsTableView = null;
+      this._window?.dispose();
+      this._window = null;
+      this._controller = null;
+      this._windowManager = null;
+      this._disposed = true;
+    }
+  }
+  createTransactionTable() {
+    this._transactionsTableView = new TableView(this._windowManager, this.tableView, true, true);
+    let e = [
+      new TableColumn(WiredTransactionLogsView.LOG_COLUMN_TYPE, this.loc("wiredchests.logs.col.type"), 0.17),
+      new TableColumn(WiredTransactionLogsView.LOG_COLUMN_TIMESTAMP, this.loc("wiredchests.logs.col.timestamp"), 0.15),
+      new TableColumn(WiredTransactionLogsView.LOG_COLUMN_USERNAME, this.loc("wiredchests.logs.col.username"), 0.14),
+      new TableColumn(WiredTransactionLogsView.LOG_COLUMN_WITHDRAWS, this.loc("wiredchests.logs.col.withdraws"), 0.14),
+      new TableColumn(WiredTransactionLogsView.LOG_COLUMN_DEPOSITS, this.loc("wiredchests.logs.col.deposits"), 0.14),
+      new TableColumn(WiredTransactionLogsView.LOG_COLUMN_CHESTS, this.loc("wiredchests.logs.col.chests"), 0.12),
+      new TableColumn(WiredTransactionLogsView.LOG_COLUMN_DETAILS, this.loc("wiredchests.logs.col.details"), 0.14),
+    ];
+    this._transactionsTableView.initialize(e, true, true);
+  }
+  calculateLastPage() {
+    return this._controller.logs == null
+      ? 1
+      : Math.trunc(Math.max(this._controller.logs.totalLogs - 1, 0) / TransactionConfig.PAGE_SIZE + 1);
+  }
+  navigateToInputPage() {
+    let e = Number.parseInt(this.pageNumberInput.text || "0", 10);
+    let t = this.calculateLastPage();
+    if (e < 1) {
+      e = 1;
+      this.pageNumberInput.text = `${e}`;
+    } else {
+      if (e > t) {
+        e = t;
+        this.pageNumberInput.text = `${e}`;
+      }
+    }
+    if (this._controller.logs != null && e !== this._controller.logs.currentPage) {
+      this.requestPage(e);
+    }
+  }
+  requestPage(e) {
+    let t = getTimer();
+    if (!(
+      this._lastPageRequestTime > t - WiredTransactionLogsView.REQUEST_PAGE_RATELIMIT ||
+      (e === this._pendingPageIndex &&
+        this._lastPageRequestTime > t - WiredTransactionLogsView.REQUEST_SAME_PAGE_TIMEOUT)
+    )) {
+      this._pendingPageIndex = e;
+      this._lastPageRequestTime = t;
+      if (this._controller.logs.logListType === WiredTransactionLogList.LOG_LIST_TYPE_CHEST) {
+        this._controller.send(
+          new WiredTransactionGetChestLogsMessageComposer(
+            this._controller.logs.logListId,
+            TransactionConfig.PAGE_SIZE,
+            e,
+          ),
+        );
+      } else {
+        this._controller.send(new WiredTransactionGetRoomLogsMessageComposer(TransactionConfig.PAGE_SIZE, e));
+      }
+      this._loadingIcon.setVisible(this.loadingIconWindow, true);
+    }
+  }
+  onClose = __name((e) => {
+    this.hide();
+  }, "onClose");
+  onLastPageClick = __name((e) => {
+    if (this._controller.logs != null) {
+      this.requestPage(this.calculateLastPage());
+    }
+  }, "onLastPageClick");
+  onNextPageClick = __name((e) => {
+    if (this._controller.logs != null) {
+      this.requestPage(this._controller.logs.currentPage + 1);
+    }
+  }, "onNextPageClick");
+  onPreviousPageClick = __name((e) => {
+    if (this._controller.logs != null) {
+      this.requestPage(this._controller.logs.currentPage - 1);
+    }
+  }, "onPreviousPageClick");
+  onFirstPageClick = __name((e) => {
+    if (this._controller.logs != null) {
+      this.requestPage(1);
+    }
+  }, "onFirstPageClick");
+  onRefreshClick = __name((e) => {
+    if (this._controller.logs != null) {
+      this.requestPage(this._controller.logs.currentPage);
+    }
+  }, "onRefreshClick");
+  onPageInputClickAway = __name((e) => {
+    this.navigateToInputPage();
+  }, "onPageInputClickAway");
+  onPageInputDown = __name((e) => {
+    if (e.keyCode === 13) {
+      this.navigateToInputPage();
+    }
+  }, "onPageInputDown");
+  get closeButton() {
+    return this._window.findChildByName("header_button_close");
+  }
+  get listTypeValueText() {
+    return this._window.findChildByName("list_type_value");
+  }
+  get idKeyText() {
+    return this._window.findChildByName("id_key");
+  }
+  get idValueText() {
+    return this._window.findChildByName("id_value");
+  }
+  get refreshButton() {
+    return this._window.findChildByName("refresh_btn");
+  }
+  get loadingIconWindow() {
+    return this._window.findChildByName("searching_icon");
+  }
+  get tableView() {
+    return this._window.findChildByName("table_view");
+  }
+  get firstPageButton() {
+    return this._window.findChildByName("first_page_btn");
+  }
+  get previousPageButton() {
+    return this._window.findChildByName("prev_page_btn");
+  }
+  get nextPageButton() {
+    return this._window.findChildByName("next_page_btn");
+  }
+  get lastPageButton() {
+    return this._window.findChildByName("last_page_btn");
+  }
+  get pageTextStart() {
+    return this._window.findChildByName("pagina_text_start");
+  }
+  get pageNumberInput() {
+    return this._window.findChildByName("pagina_number_input");
+  }
+  get pageTextEnd() {
+    return this._window.findChildByName("pagina_text_end");
+  }
+};

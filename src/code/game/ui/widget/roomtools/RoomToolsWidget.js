@@ -1,0 +1,164 @@
+var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
+  static {
+    __name(this, "RoomToolsWidget");
+  }
+  static ROOM_ENTER_INFO_ENABLED_KEY = "room.enter.info.enabled";
+  static ROOM_VISIT_HISTORY = RoomVisitHistory.shared;
+  _currentRoomName = "";
+  _toolbarView;
+  _roomInfoCtrl;
+  _desktop;
+  _freeFlowChat;
+  _roomButtonTimer = null;
+  constructor(e, t, r, a, s) {
+    super(e, t, r, e.containerRef?.localization ?? null);
+    this._desktop = a;
+    this._freeFlowChat = s;
+    this._roomInfoCtrl = new RoomToolsInfoCtrl(this, t, r);
+    this._toolbarView = new RoomToolsToolbarCtrl(this, t, r);
+    this.handler.widget = this;
+    this._toolbarView.updateRoomHistoryButtons();
+    this._toolbarView.setChatHistoryButton(this._freeFlowChat != null);
+    let o = this.handler.containerRef?.config?.getProperty("camera.launch.ui.position") ?? "";
+    this._toolbarView.setCameraButton(
+      this.handler.containerRef?.sessionDataManager?.isPerkAllowed("CAMERA") === true &&
+        (o.trim() === "" || o === "room-menu"),
+    );
+    this._toolbarView.setLikeButton(this.handler.canRate);
+    this._toolbarView.setAchievementsButton(
+      (this.handler.containerRef?.userDefinedRoomEvents?.achievementsInRoom?.length ?? 0) > 0,
+    );
+    this.handler.containerRef?.userDefinedRoomEvents?.events.addEventListener?.(
+      WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED,
+      this.onAchievementsUpdated,
+    );
+    let d = this.handler.containerRef?.sessionDataManager;
+    this._toolbarView.setCollapsed(d?.isNoob === true || !((d?.uiFlags ?? 0) & UiFlagsEnum.ROOM_TOOLS_OPEN));
+  }
+  dispose() {
+    this._roomButtonTimer?.stop();
+    this._roomButtonTimer = null;
+    this.handler.containerRef?.userDefinedRoomEvents?.events.removeEventListener?.(
+      WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED,
+      this.onAchievementsUpdated,
+    );
+    this._toolbarView?.dispose();
+    this._toolbarView = null;
+    this._roomInfoCtrl?.dispose();
+    this._roomInfoCtrl = null;
+    this._freeFlowChat = null;
+    this._desktop = null;
+    super.dispose();
+  }
+  release() {
+    this._toolbarView?.release();
+    if (this._toolbarView != null) {
+      this._toolbarView.visible = false;
+    }
+    this._roomInfoCtrl?.hide();
+    if (this._freeFlowChat != null) {
+      this._freeFlowChat.visible = false;
+    }
+    super.release();
+  }
+  reuse(e) {
+    super.reuse(e);
+    this._desktop = e;
+    if (this._toolbarView != null) {
+      this._toolbarView.visible = true;
+    }
+  }
+  get handler() {
+    return this._handler;
+  }
+  get freeFlowChat() {
+    return this._freeFlowChat;
+  }
+  get roomHistory() {
+    return RoomToolsWidget.ROOM_VISIT_HISTORY;
+  }
+  get currentRoomName() {
+    return this._currentRoomName;
+  }
+  updateRoomData(e) {
+    RoomToolsWidget.ROOM_VISIT_HISTORY.updateRoomName(e.flatId, e.roomName);
+  }
+  storeRoomData(e) {
+    RoomToolsWidget.ROOM_VISIT_HISTORY.onRoomEntered(e.flatId, e.roomName);
+    this._toolbarView?.setLikeButton(this.handler.canRate);
+  }
+  showRoomInfo(e, t, r, a) {
+    this._currentRoomName = t;
+    if (this.isRoomEnterInfoEnabled()) {
+      this._roomInfoCtrl?.showRoomInfo(e, t, r, a);
+    }
+  }
+  enterNewRoom(e) {
+    if (!(this._toolbarView == null || this._roomInfoCtrl == null)) {
+      this._toolbarView.disableRoomHistoryButtons();
+      this._roomButtonTimer?.stop();
+      this._roomButtonTimer = new Timer(2e3, 1);
+      this._roomButtonTimer.addEventListener(TimerEvent.TIMER, this.roomButtonTimerEventHandler);
+      this._roomButtonTimer.start();
+      this._roomInfoCtrl.setElementVisible("tags", true);
+    }
+  }
+  setCollapsed(e) {
+    this._toolbarView?.setCollapsed(e);
+  }
+  getIconLocation(e) {
+    return this._toolbarView?.window?.findChildByName(e) ?? null;
+  }
+  getWidgetAreaWidth() {
+    return this._toolbarView?.right ?? 0;
+  }
+  getChatInputY() {
+    return this._desktop?.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET)?.getChatInputY() ?? 0;
+  }
+  getRoomToolbarRight() {
+    return this._toolbarView?.right ?? 0;
+  }
+  getCurrentRoomZoomText() {
+    let e = this._desktop != null ? this._desktop.getCurrentRoomCanvasZoomScale() : Number.NaN;
+    if (Number.isNaN(e) || e <= 0) {
+      e = 1;
+    }
+    return String(Math.round(Math.log(e) / Math.LN2) + 1);
+  }
+  canZoomRoom(e) {
+    return this._desktop != null && this._desktop.canZoomRoomCanvas(e);
+  }
+  zoomRoom(e) {
+    this._desktop?.zoomRoomCanvas(e);
+  }
+  goToNextRoom() {
+    let e = RoomToolsWidget.ROOM_VISIT_HISTORY.goForward();
+    if (e != null) {
+      this.handler.goToPrivateRoom(e.flatId);
+      this._toolbarView?.disableRoomHistoryButtons();
+    }
+  }
+  goToPreviousRoom() {
+    let e = RoomToolsWidget.ROOM_VISIT_HISTORY.goBack();
+    if (e != null) {
+      this.handler.goToPrivateRoom(e.flatId);
+      this._toolbarView?.disableRoomHistoryButtons();
+    }
+  }
+  onAchievementsUpdated = __name((e) => {
+    this._toolbarView?.setAchievementsButton(e.achievements.length > 0);
+  }, "onAchievementsUpdated");
+  roomButtonTimerEventHandler = __name((e) => {
+    let t = e.target;
+    t?.stop();
+    t?.removeEventListener(TimerEvent.TIMER, this.roomButtonTimerEventHandler);
+    this._toolbarView?.updateRoomHistoryButtons();
+  }, "roomButtonTimerEventHandler");
+  isRoomEnterInfoEnabled() {
+    let e = this.handler.containerRef?.config ?? null;
+    return (
+      e?.propertyExists(RoomToolsWidget.ROOM_ENTER_INFO_ENABLED_KEY) === true &&
+      e.getBoolean(RoomToolsWidget.ROOM_ENTER_INFO_ENABLED_KEY)
+    );
+  }
+};

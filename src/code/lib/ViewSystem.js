@@ -1,0 +1,78 @@
+var ViewSystem;
+var ViewSystemExport;
+var initViewSystem = __esm(() => {
+  "use strict";
+
+  initDOMAdapter();
+  initExtensions();
+  initRectangle();
+  initDeprecation();
+  initRenderTarget();
+  initCanvasPool();
+  initTexturePool();
+  initGetCanvasTexture();
+  ViewSystem = class ViewSystem {
+    static {
+      __name(this, "_ViewSystem");
+    }
+    get autoDensity() {
+      return this.texture.source.autoDensity;
+    }
+    set autoDensity(e) {
+      this.texture.source.autoDensity = e;
+    }
+    get resolution() {
+      return this.texture.source._resolution;
+    }
+    set resolution(e) {
+      this.texture.source.resize(this.texture.source.width, this.texture.source.height, e);
+    }
+    constructor(e) {
+      this._renderer = e;
+    }
+    init(e) {
+      e = { ...ViewSystem.defaultOptions, ...e };
+      if (e.view) {
+        deprecation(v8_0_0, "ViewSystem.view has been renamed to ViewSystem.canvas");
+        e.canvas = e.view;
+      }
+      this.screen = new Rectangle(0, 0, e.width, e.height);
+      this.canvas = e.canvas || DOMAdapter.get().createCanvas();
+      this.antialias = !!e.antialias;
+      let { depth: t, ...r } = e;
+      this.texture = getCanvasTexture(this.canvas, r);
+      this.renderTarget = new RenderTargetExport({ colorTextures: [this.texture], depth: !!t, isRoot: true });
+      this.texture.source.transparent = e.backgroundAlpha < 1;
+      this.texture.source.on("resize", this._updateScreenSize, this);
+      this.resolution = e.resolution;
+      this._updateScreenSize();
+    }
+    resize(e, t, r) {
+      this.texture.source.resize(e, t, r);
+      this.screen.width = this.texture.frame.width;
+      this.screen.height = this.texture.frame.height;
+    }
+    destroy(e = false) {
+      if ((typeof e == "boolean" ? e : !!e?.removeView) && this.canvas.parentNode) {
+        this.canvas.parentNode.removeChild(this.canvas);
+      }
+      this.texture.source.off("resize", this._updateScreenSize, this);
+      TexturePool.removeScreen(this._renderer.uid);
+      CanvasPool.removeScreen(this._renderer.uid);
+      this.texture.destroy();
+    }
+    _updateScreenSize() {
+      let { pixelWidth: e, pixelHeight: t } = this.texture.source;
+      let r = this._renderer.uid;
+      TexturePool.setScreenSize(r, e, t);
+      CanvasPool.setScreenSize(r, e, t);
+    }
+  };
+  ViewSystem.extension = {
+    type: [ExtensionType.WebGLSystem, ExtensionType.WebGPUSystem, ExtensionType.CanvasSystem],
+    name: "view",
+    priority: 0,
+  };
+  ViewSystem.defaultOptions = { width: 800, height: 600, autoDensity: false, antialias: false };
+  ViewSystemExport = ViewSystem;
+});

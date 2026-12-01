@@ -1,0 +1,396 @@
+var CollectiblesView = class CollectiblesView {
+  constructor(e, t) {
+    this._controller = e;
+    this._windowManager = t;
+    let r = this._controller.assets.getAssetByName("collectible_view_xml")?.content;
+    this._window = r != null ? this._windowManager?.buildFromXML(r, CollectiblesView.DESKTOP_WINDOW_LAYER) : null;
+    this.initTabButton(CollectiblesView.TAB_COLLECTOR_PROFILE);
+    this.initTabButton(CollectiblesView.TAB_COLLECTIONS);
+    this.initTabButton(CollectiblesView.TAB_LEVELS);
+    this.initTabButton(CollectiblesView.TAB_MINT);
+    this.initTabButton(CollectiblesView.TAB_INFO);
+    this.initTabButton(CollectiblesView.TAB_TRANSFER);
+    this.initTabButton(CollectiblesView.TAB_SHOP);
+    this.initTabButton(CollectiblesView.TAB_REWARDS);
+    this.setTabCaption(CollectiblesView.TAB_COLLECTIONS, "${collectibles.collections.title}");
+    this.setTabCaption(CollectiblesView.TAB_SHOP, "${collectibles.shop.title}");
+    this.setTabCaption(CollectiblesView.TAB_MINT, "${shop.minting.title}");
+    this.setTabCaption(CollectiblesView.TAB_TRANSFER, "${collectibles.transfer}");
+    this.setTabCaption(CollectiblesView.TAB_INFO, "${collectibles.info.title}");
+    this.setTabCaption(CollectiblesView.TAB_REWARDS, "${collectibles.claim.title}");
+    this.addMessageEvents();
+    this.refresh();
+    this.requestWalletAddresses();
+    this.showWindow();
+    let a = this.window.findChildByName(CollectiblesView.TAB_MINT);
+    let s = this.window.findChildByName(CollectiblesView.TAB_TRANSFER);
+    let o = this.window.findChildByName(CollectiblesView.TAB_SHOP);
+    if (a != null) {
+      a.visible = this._controller.context.configuration?.getBoolean("nft.minting.enabled") ?? false;
+    }
+    if (s != null) {
+      s.visible = this._controller.context.configuration?.getBoolean("collectibles.transfer.enabled") ?? false;
+    }
+    if (o != null) {
+      o.visible = this._controller.context.configuration?.getBoolean("nft.shop.enabled") ?? false;
+    }
+    if (this.levelTitle != null) {
+      this.levelTitle.caption = this._controller.localizationManager
+        .getLocalization("collectibles.level")
+        .toUpperCase();
+    }
+    this.centerTabLayout();
+    this.initWidgets();
+    this.closeButton?.addEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
+    this.infoLink?.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, this.onClickHtmlLink);
+    this.infoLink?.initializeLinkStyle();
+    this.transferLink?.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, this.onClickHtmlLink);
+    this.transferLink?.initializeLinkStyle();
+  }
+  static {
+    __name(this, "CollectiblesView");
+  }
+  static DESKTOP_WINDOW_LAYER = 1;
+  static STARDUST_WALLET_DISPLAY_NAME = "Collector Wallet";
+  static LOADING_ICON_ROTATION_SPEED = 90;
+  static TAB_COLLECTIONS = "top_view_collections_button";
+  static TAB_MINT = "top_view_minting_button";
+  static TAB_INFO = "top_view_info_button";
+  static TAB_TRANSFER = "top_view_transfer_button";
+  static TAB_SHOP = "top_view_shop_button";
+  static TAB_REWARDS = "top_view_rewards_button";
+  static TAB_COLLECTOR_PROFILE = "top_view_profile_button";
+  static TAB_LEVELS = "top_view_levels_button";
+  _window;
+  _currentTab = CollectiblesView.TAB_REWARDS;
+  _mintInventoryListWidget = null;
+  _collectionsWidget = null;
+  _shopWidget = null;
+  _transferWidget = null;
+  _rewardClaimsWidget = null;
+  _walletsLoading = false;
+  _walletAddresses = null;
+  _messageEvents = null;
+  _activeWallet = null;
+  _stardustWallet = null;
+  _disposed = false;
+  get disposed() {
+    return this._disposed;
+  }
+  get window() {
+    if (this._window == null) throw new Error("CollectiblesView window is not available.");
+    return this._window;
+  }
+  get walletAddresses() {
+    return this._walletAddresses;
+  }
+  get nonStardustWallets() {
+    return this._walletAddresses == null ? null : this._walletAddresses.filter((e) => e !== this._stardustWallet);
+  }
+  get activeWallet() {
+    return this._activeWallet;
+  }
+  get stardustWallet() {
+    return this._stardustWallet;
+  }
+  walletsLoaded() {
+    return !this._walletsLoading && this._walletAddresses != null;
+  }
+  get mintInventoryListWidget() {
+    return this._mintInventoryListWidget;
+  }
+  get transferWidget() {
+    return this._transferWidget;
+  }
+  showWindow() {
+    if (this._windowManager == null || this._window == null || this._window.parent != null) return;
+    this._windowManager.getDesktop(CollectiblesView.DESKTOP_WINDOW_LAYER)?.addChild(this._window);
+  }
+  updateBalances(e) {
+    let t = this._window?.findChildByName("emerald_currency_value");
+    if (t != null) {
+      t.caption = String(e.emeraldBalance);
+    }
+    let r = this._window?.findChildByName("silver_currency_value");
+    if (r != null) {
+      r.caption = String(e.silverBalance);
+    }
+    this._transferWidget?.onSilverBalanceUpdated();
+  }
+  setActiveWalletIndex(e) {
+    if (this._walletAddresses != null) {
+      if (!(
+        this._walletAddresses.length > 0 &&
+        (e < 0 || e >= this._walletAddresses.length || this._walletAddresses[e] === this._activeWallet)
+      )) {
+        this._activeWallet = this._walletAddresses.length > 0 ? (this._walletAddresses[e] ?? null) : null;
+        if (this._mintInventoryListWidget != null) {
+          this._mintInventoryListWidget.activeWallet = this._activeWallet;
+        }
+        if (this._collectionsWidget != null) {
+          this._collectionsWidget.activeWallet = this._activeWallet;
+        }
+        if (this._activeWallet != null) {
+          this._controller.send(new GetCollectorScoreMessageComposer(this._activeWallet));
+        }
+      }
+    }
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._disposed = true;
+      this.removeMessageEvents();
+      this._rewardClaimsWidget?.dispose();
+      this._rewardClaimsWidget = null;
+      this._shopWidget?.dispose();
+      this._shopWidget = null;
+      this._collectionsWidget?.dispose();
+      this._collectionsWidget = null;
+      this._transferWidget?.dispose();
+      this._transferWidget = null;
+      this._mintInventoryListWidget?.dispose();
+      this._mintInventoryListWidget = null;
+      this.closeButton?.removeEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
+      this.infoLink?.removeEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, this.onClickHtmlLink);
+      this.transferLink?.removeEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, this.onClickHtmlLink);
+      this._window?.dispose();
+      this._window = null;
+    }
+  }
+  initTabButton(e) {
+    let t = this._window?.findChildByName(e);
+    if (t != null) {
+      t.procedure = this.onTab;
+    }
+  }
+  setTabCaption(e, t) {
+    let r = this._window?.findChildByName(e);
+    if (r != null) {
+      r.caption = t;
+    }
+  }
+  onWindowClose = __name((e) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      this.hideWindow();
+    }
+  }, "onWindowClose");
+  hideWindow() {
+    if (this._windowManager == null || this._window == null || this._window.parent == null) return;
+    this._windowManager.getDesktop(CollectiblesView.DESKTOP_WINDOW_LAYER)?.removeChild(this._window);
+  }
+  centerTabLayout() {
+    let e = this._window?.findChildByName("top_view_select_tab_context")?.selector;
+    if (e == null || this._window == null) return;
+    let t = 0;
+    for (let a = 0; a < e.numSelectables; a++) {
+      let s = e.getSelectableAt(a);
+      if (s?.visible) {
+        t += s.width;
+      } else {
+        if (s != null) {
+          s.width = 0;
+        }
+      }
+    }
+    e.x = this._window.width / 2 - t / 2;
+    let r = this.window.findChildByName("tab_bg");
+    if (r != null) {
+      r.visible = t > 350;
+    }
+  }
+  addMessageEvents() {
+    this._messageEvents = [
+      new CollectibleWalletAddressesMessageEvent(this.onCollectableWalletAddressMessage),
+      new NftCollectionsScoreMessageEvent(this.onCollectionsScoreMessage),
+    ];
+    for (let e of this._messageEvents) this._controller.addMessageEvent(e);
+  }
+  onCollectionsScoreMessage = __name((e) => {
+    let t = ClassUtils.getParserAs(e, NftCollectionsScoreMessageEventParser);
+    if (t == null) return;
+    if (this.levelValue != null) {
+      this.levelValue.caption = String(t?.level ?? 0);
+    }
+    if (this.scoreValue != null) {
+      this.scoreValue.caption = String(t?.score ?? 0);
+    }
+    if (this.hiscoreValue != null) {
+      this.hiscoreValue.caption = String(t?.highestScore ?? 0);
+    }
+    let r = 8162450;
+    let a = t?.level ?? 0;
+    let s = Math.max(0, Math.floor((a - 1) / 5));
+    switch (s) {
+      case 1:
+        r = 2529547;
+        break;
+      case 2:
+        r = 32234;
+        break;
+      case 3:
+        r = 13828339;
+        break;
+      default:
+        if (s > 3) {
+          r = 15571457;
+        }
+        break;
+    }
+    if (this.collectorLevelBg != null) {
+      this.collectorLevelBg.color = r;
+    }
+    if (this.collectorLevelBg2 != null) {
+      this.collectorLevelBg2.color = r;
+    }
+  }, "onCollectionsScoreMessage");
+  onCollectableWalletAddressMessage = __name((e) => {
+    this._walletsLoading = false;
+    let t = ClassUtils.getParserAs(e, CollectibleWalletAddressesMessageEventParser);
+    if (t != null) {
+      this._walletAddresses = t?.walletAddresses ?? [];
+      this._stardustWallet = t?.stardustWalletAddress ?? null;
+      this._collectionsWidget?.onWalletsAddressesUpdated(this._walletAddresses);
+      this._transferWidget?.onWalletsAddressesUpdated(this.nonStardustWallets);
+      this._rewardClaimsWidget?.onWalletsAddressesUpdated(this._walletAddresses);
+      this.setActiveWalletIndex(0);
+    }
+  }, "onCollectableWalletAddressMessage");
+  requestWalletAddresses() {
+    if (!this._walletsLoading) {
+      this._walletsLoading = true;
+      this._controller.send(new GetCollectibleWalletAddressesMessageComposer());
+    }
+  }
+  refresh() {
+    switch (
+      (this._window
+        ?.findChildByName("top_view_select_tab_context")
+        ?.selector?.setSelected(this._window?.findChildByName(this._currentTab)),
+      this.hideAllTabContainers(),
+      this._currentTab)
+    ) {
+      case CollectiblesView.TAB_COLLECTOR_PROFILE:
+        this.window.findChildByName("collectorProfileContainer").visible = true;
+        break;
+      case CollectiblesView.TAB_COLLECTIONS:
+        this.window.findChildByName("collectionsContainer").visible = true;
+        if (this._collectionsWidget == null) {
+          this._collectionsWidget = new CollectionsTab(this, this._controller);
+        }
+        break;
+      case CollectiblesView.TAB_LEVELS:
+        this.window.findChildByName("levelsContainer").visible = true;
+        break;
+      case CollectiblesView.TAB_MINT:
+        this.window.findChildByName("mintingContainer").visible = true;
+        if (this._mintInventoryListWidget == null) {
+          this._mintInventoryListWidget = new MintInventoryListTab(this, this._controller);
+        }
+        break;
+      case CollectiblesView.TAB_TRANSFER:
+        this.window.findChildByName("transferContainer").visible = true;
+        if (this._transferWidget == null) {
+          this._transferWidget = new TransferNftsTab(this, this._controller);
+        }
+        break;
+      case CollectiblesView.TAB_INFO:
+        this.window.findChildByName("infoContainer").visible = true;
+        break;
+      case CollectiblesView.TAB_SHOP:
+        this.window.findChildByName("shopContainer").visible = true;
+        if (this._shopWidget == null) {
+          this._shopWidget = new ShopTab(this, this._controller);
+        }
+        break;
+      case CollectiblesView.TAB_REWARDS:
+      default:
+        this.window.findChildByName("rewardsContainer").visible = true;
+        if (this._rewardClaimsWidget == null) {
+          this._rewardClaimsWidget = new RewardClaimsTab(this, this._controller);
+        }
+        break;
+    }
+  }
+  initWidgets() {
+    if (this._collectionsWidget == null) {
+      this._collectionsWidget = new CollectionsTab(this, this._controller);
+    }
+    if (this._mintInventoryListWidget == null) {
+      this._mintInventoryListWidget = new MintInventoryListTab(this, this._controller);
+    }
+    if (this._shopWidget == null) {
+      this._shopWidget = new ShopTab(this, this._controller);
+    }
+    if (this._rewardClaimsWidget == null) {
+      this._rewardClaimsWidget = new RewardClaimsTab(this, this._controller);
+    }
+    if (this._transferWidget == null) {
+      this._transferWidget = new TransferNftsTab(this, this._controller);
+    }
+  }
+  hideAllTabContainers() {
+    for (let e of [
+      "collectorProfileContainer",
+      "collectionsContainer",
+      "levelsContainer",
+      "mintingContainer",
+      "transferContainer",
+      "infoContainer",
+      "shopContainer",
+      "rewardsContainer",
+    ]) {
+      let t = this._window?.findChildByName(e);
+      if (t != null) {
+        t.visible = false;
+      }
+    }
+  }
+  onTab = __name((e, t) => {
+    if (e.type === WindowMouseEvent.CLICK) {
+      this._currentTab = t.name;
+      this.refresh();
+    }
+  }, "onTab");
+  onClickHtmlLink = __name((e) => {
+    let t = e;
+    if (t != null) {
+      HabboWebTools.openWebPageAndMinimizeClient(t.link);
+    }
+  }, "onClickHtmlLink");
+  removeMessageEvents() {
+    if (this._messageEvents != null) {
+      for (let e of this._messageEvents) {
+        this._controller.removeMessageEvent(e);
+        e.dispose();
+      }
+      this._messageEvents = null;
+    }
+  }
+  get scoreValue() {
+    return this._window?.findChildByName("current_score_value");
+  }
+  get hiscoreValue() {
+    return this._window?.findChildByName("current_hiscore_value");
+  }
+  get levelValue() {
+    return this._window?.findChildByName("collector_level");
+  }
+  get levelTitle() {
+    return this._window?.findChildByName("level_title");
+  }
+  get collectorLevelBg() {
+    return this._window?.findChildByName("collector_level_bg");
+  }
+  get collectorLevelBg2() {
+    return this._window?.findChildByName("collector_level_bg2");
+  }
+  get infoLink() {
+    return this._window?.findChildByName("info_desc");
+  }
+  get transferLink() {
+    return this._window?.findChildByName("transfer_desc");
+  }
+  get closeButton() {
+    return this._window?.findChildByName("header_button_close");
+  }
+};

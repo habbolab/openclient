@@ -1,0 +1,22 @@
+var FirstProductSelectorCatalogWidget = class extends CatalogWidget {
+  static {
+    __name(this, "FirstProductSelectorCatalogWidget");
+  }
+  constructor(e) {
+    super(e);
+  }
+  init() {
+    return super.init()
+      ? (this.events?.addEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized), true)
+      : false;
+  }
+  dispose() {
+    this.events?.removeEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
+    super.dispose();
+  }
+  onWidgetsInitialized = __name((e) => {
+    if (!((this.page?.offers.length ?? 0) === 0 || this.page == null)) {
+      this.events?.dispatchEvent?.(new SelectProductEvent(this.page.offers[0]));
+    }
+  }, "onWidgetsInitialized");
+};

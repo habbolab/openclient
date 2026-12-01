@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="third_party_licenses" width="540" height="430" version="0.1">
+  <window>
+    <frame x="0" y="0" width="540" height="430" params="35073" style="3" name="third_party_licenses_window" caption="Third-party licenses" color="0xff418db0">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <text x="12" y="12" width="500" height="20" params="16" style="3" name="licenses_label" caption="Select a library">
+          <variables>
+            <var key="text_style" value="u_bold" type="String"/>
+          </variables>
+        </text>
+        <dropmenu x="12" y="35" width="500" height="24" params="177" style="0" name="licenses_menu"/>
+        <border x="12" y="70" width="500" height="300" params="16" style="3">
+          <children>
+            <scrollable_itemlist_vertical x="4" y="4" width="492" height="292" params="2192" style="100" name="license_scroll">
+              <children>
+                <text x="0" y="0" width="466" height="20" params="8536080" style="3" name="license_text" caption="Loading licenses..." clipping="false">
+                  <variables>
+                    <var key="auto_size" value="left" type="String"/>
+                    <var key="font_size" value="12" type="uint"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                  </variables>
+                </text>
+              </children>
+            </scrollable_itemlist_vertical>
+          </children>
+        </border>
+      </children>
+    </frame>
+  </window>
+</layout>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="worn_collectible_cards" width="184" height="48" version="0.1">
+  <window>
+    <itemlist_vertical name="worn_collectible_cards" width="184" height="48" params="1" style="0">
+      <children>
+        <border name="card" width="184" height="48" params="16" style="0" color="0xffffffff">
+          <children>
+            <bitmap name="icon" x="6" y="5" width="38" height="38" params="16" style="0">
+              <variables>
+                <var key="pivot_point" value="center" type="String"/>
+                <var key="stretched_x" value="false" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </bitmap>
+            <text name="item_name" x="49" y="7" width="129" height="16" params="16" style="0">
+              <variables>
+                <var key="text_style" value="bold" type="String"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+              </variables>
+            </text>
+            <text name="serial" x="49" y="24" width="129" height="16" params="16" style="0">
+              <variables>
+                <var key="text_style" value="regular" type="String"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+              </variables>
+            </text>
+          </children>
+        </border>
+      </children>
+      <variables>
+        <var key="spacing" value="3" type="int"/>
+      </variables>
+    </itemlist_vertical>
+  </window>
+</layout>

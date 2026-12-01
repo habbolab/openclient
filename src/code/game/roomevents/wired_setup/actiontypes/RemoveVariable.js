@@ -1,0 +1,66 @@
+var RemoveVariable = class RemoveVariable extends DefaultActionType {
+  static {
+    __name(this, "RemoveVariable");
+  }
+  _picker = null;
+  _section1 = null;
+  _variableTarget = 0;
+  get code() {
+    return ActionTypeCodes.REMOVE_VARIABLE;
+  }
+  get inputMode() {
+    return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
+  }
+  buildInputs(e, t, r) {
+    let a = new SourceTypeSelectorParam(this.mergedSourceOptions(0), this.createSourceTypeListener(0));
+    this._picker = e.createVariablePicker(RemoveVariable.variableSelectionFilter);
+    this._section1 = e.createSection(
+      this.loc("wiredfurni.params.variables.variable_selection"),
+      this._picker,
+      new SectionParam(a),
+    );
+    r.addElements(this._section1);
+  }
+  onEditStart(e) {
+    let t = e.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    this._variableTarget = e.intParams[0] ?? 0;
+    this._picker.init(e.wiredContext.roomVariablesList, t, this._variableTarget);
+  }
+  onEditInitialized() {
+    this._section1.getSourceTypeSelector().select(this._variableTarget);
+  }
+  readIntParamsFromForm() {
+    return [this._variableTarget];
+  }
+  readVariableIdsFromForm() {
+    return [this._picker.finalizeSelection];
+  }
+  mergedSelectionTitle(e) {
+    return "wiredfurni.params.sources.merged.title.variables";
+  }
+  mergedSelections() {
+    return [[0, 0]];
+  }
+  setMergedType(e, t) {
+    this._variableTarget = t;
+    this._picker.variableTarget = this._variableTarget;
+  }
+  getMergedType(e) {
+    return this._variableTarget;
+  }
+  hasCustomTypePicker(e) {
+    return true;
+  }
+  getCustomSourcesForMergedType(e) {
+    return [VariableExtraSourceTypes.CONTEXT_SOURCE];
+  }
+  advancedAlwaysVisible() {
+    return true;
+  }
+  get forceHidePickFurniInstructions() {
+    return true;
+  }
+  static variableSelectionFilter(e) {
+    return e.canCreateAndDelete;
+  }
+};

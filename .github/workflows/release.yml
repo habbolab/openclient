@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node openclient.mjs build --packed
+      - name: Zip
+        run: |
+          cp -rL release/current openclient
+          zip -qr openclient.zip openclient
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: openclient
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "openclient" --notes "Download openclient.zip, unzip it and open index.html."
+          gh release edit latest --title "$(readlink release/current)"
+          gh release upload latest openclient.zip --clobber
+          git tag -f latest && git push -f origin latest

@@ -1,0 +1,54 @@
+var CraftingProgressBarController = class {
+  constructor(e) {
+    this._widget = e;
+    this._progressTimer = new Timer(70);
+    this._progressTimer.addEventListener(TimerEvent.TIMER, this.onProgressTimerEvent);
+  }
+  static {
+    __name(this, "CraftingProgressBarController");
+  }
+  _progressTimer;
+  mProgress = 0;
+  dispose() {
+    this._progressTimer.stop();
+    this._widget = null;
+  }
+  setProgress(e) {
+    let t = this.container?.findChildByName("bar") ?? null;
+    let r = this.container?.findChildByName("btn_cancel") ?? null;
+    if (t != null && r != null) {
+      t.width = r.width * e;
+    }
+  }
+  onProgressTimerEvent = __name((e) => {
+    this.mProgress += 0.02;
+    this.setProgress(this.mProgress);
+    if (this.mProgress >= 1) {
+      this.hide();
+      this._widget?.infoCtrl?.onProgressBarComplete();
+    }
+  }, "onProgressTimerEvent");
+  hide() {
+    this._progressTimer.stop();
+    if (this.container != null) {
+      this.container.visible = false;
+      this.container.procedure = null;
+    }
+  }
+  show() {
+    this.mProgress = 0;
+    this._progressTimer.start();
+    if (this.container != null) {
+      this.container.visible = true;
+      this.container.procedure = this.onTriggered;
+    }
+  }
+  onTriggered = __name((e, t) => {
+    if (e.type === WindowMouseEvent.DOWN) {
+      this._widget?.infoCtrl?.cancelCrafting();
+    }
+  }, "onTriggered");
+  get container() {
+    return this._widget?.window?.findChildByName("progress_bar");
+  }
+};

@@ -1,0 +1,343 @@
+var MarketplaceModel = class MarketplaceModel {
+  constructor(e, t, r, a, s, o) {
+    this._controller = e;
+    this._communication = r;
+    this._view = new MarketplaceView(this, t, a, s, o, this._controller);
+  }
+  static {
+    __name(this, "MarketplaceModel");
+  }
+  static DEFAULT_BULK_OFFER_LIMIT = 500;
+  _disposed = false;
+  _offerGroup = null;
+  _offerItems = null;
+  _isEnabled = false;
+  _commission = 0;
+  _tokenBatchPrice = 0;
+  _tokenBatchSize = 0;
+  _offerMinPrice = 0;
+  _offerMaxPrice = 0;
+  _expirationHours = 0;
+  _averagePricePeriod = 0;
+  _sellingFeePercentage = 0;
+  _revenueLimit = 0;
+  _halfTaxLimit = 0;
+  _itemStatsCategory = 0;
+  _itemStatsFurniId = 0;
+  _view;
+  _tokenPurchasePending = false;
+  _nftOfferItem = null;
+  _nftOfferClassName = null;
+  _nftEnabled = false;
+  _nftOfferMinPrice = 0;
+  _nftOfferMaxPrice = 0;
+  _nftExpirationMinutes = 0;
+  _nftSellingFeePercentage = 0;
+  _nftHalfTaxLimit = 0;
+  get id() {
+    return InventoryCategory.MARKETPLACE;
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  get controller() {
+    return this._controller;
+  }
+  get isEnabled() {
+    return this._isEnabled;
+  }
+  set isEnabled(e) {
+    this._isEnabled = e;
+  }
+  get commission() {
+    return this._commission;
+  }
+  set commission(e) {
+    this._commission = e;
+  }
+  get tokenBatchPrice() {
+    return this._tokenBatchPrice;
+  }
+  set tokenBatchPrice(e) {
+    this._tokenBatchPrice = e;
+  }
+  get tokenBatchSize() {
+    return this._tokenBatchSize;
+  }
+  set tokenBatchSize(e) {
+    this._tokenBatchSize = e;
+  }
+  get offerMinPrice() {
+    return this._nftOfferItem != null ? this._nftOfferMinPrice : this._offerMinPrice;
+  }
+  set offerMinPrice(e) {
+    this._offerMinPrice = e;
+  }
+  get offerMaxPrice() {
+    return this._nftOfferItem != null ? this._nftOfferMaxPrice : this._offerMaxPrice;
+  }
+  set offerMaxPrice(e) {
+    this._offerMaxPrice = e;
+  }
+  get expirationHours() {
+    return this._nftOfferItem != null ? Math.ceil(this._nftExpirationMinutes / 60) | 0 : this._expirationHours;
+  }
+  set expirationHours(e) {
+    this._expirationHours = e;
+  }
+  get averagePricePeriod() {
+    return this._averagePricePeriod;
+  }
+  set averagePricePeriod(e) {
+    this._averagePricePeriod = e;
+  }
+  get sellingFeePercentage() {
+    return this._nftOfferItem != null ? this._nftSellingFeePercentage : this._sellingFeePercentage;
+  }
+  set sellingFeePercentage(e) {
+    this._sellingFeePercentage = e;
+  }
+  get revenueLimit() {
+    return this._revenueLimit;
+  }
+  set revenueLimit(e) {
+    this._revenueLimit = e;
+  }
+  get halfTaxLimit() {
+    return this._nftOfferItem != null ? this._nftHalfTaxLimit : this._halfTaxLimit;
+  }
+  set halfTaxLimit(e) {
+    this._halfTaxLimit = e;
+  }
+  get expirationDays() {
+    return this._nftOfferItem != null ? this._nftExpirationMinutes / 1440 : this._expirationHours / 24;
+  }
+  get isNftOffer() {
+    return this._nftOfferItem != null;
+  }
+  get nftEnabled() {
+    return this._nftEnabled;
+  }
+  set nftEnabled(e) {
+    this._nftEnabled = e;
+  }
+  set nftOfferMinPrice(e) {
+    this._nftOfferMinPrice = e | 0;
+  }
+  set nftOfferMaxPrice(e) {
+    this._nftOfferMaxPrice = e | 0;
+  }
+  set nftExpirationMinutes(e) {
+    this._nftExpirationMinutes = e | 0;
+  }
+  set nftSellingFeePercentage(e) {
+    this._nftSellingFeePercentage = e | 0;
+  }
+  set nftHalfTaxLimit(e) {
+    this._nftHalfTaxLimit = e | 0;
+  }
+  makeNftOffer(e) {
+    if (this._nftOfferItem != null) {
+      this.send(
+        new MakeNftMarketplaceOfferMessageComposer(this._nftOfferItem.isWallItem ? 2 : 1, this._nftOfferItem.ref, e),
+      );
+      this._nftOfferItem = null;
+    }
+  }
+  getNftItemStats() {
+    if (!(this._nftOfferClassName == null || this._nftOfferClassName.length === 0)) {
+      this.send(new GetNftMarketplaceItemStatsComposer(this._nftOfferClassName));
+    }
+  }
+  startOfferMaking(e, t) {
+    if (!(!this._nftEnabled || e == null || t == null || t.length === 0 || this._nftOfferItem != null)) {
+      this._nftOfferItem = e;
+      this._nftOfferClassName = t;
+      this._view.showMakeNftOffer(e);
+    }
+  }
+  setNftItemStats(e) {
+    if (!(e == null || !this.isNftOffer || !this._view)) {
+      this._view.updateItemStats(e, this._averagePricePeriod);
+    }
+  }
+  get bulkOfferLimit() {
+    let e = this._controller?.getInteger("marketplace.bulkOfferLimit", 0) ?? 0;
+    return e > 0 ? e : MarketplaceModel.DEFAULT_BULK_OFFER_LIMIT;
+  }
+  dispose() {
+    if (!this._disposed) {
+      this.releaseItems();
+      this._view?.dispose();
+      this._view = null;
+      this._controller = null;
+      this._communication = null;
+      this._disposed = true;
+    }
+  }
+  releaseItems() {
+    if (this._controller?.furniModel != null && this._offerItems != null && this._offerGroup != null) {
+      let e = new Set();
+      for (let t of this._offerItems) e.add(t.id);
+      this._controller.furniModel.removeLocksFor(this._offerGroup, e);
+    }
+    this._offerItems = null;
+    this._offerGroup = null;
+    this._nftOfferItem = null;
+    this._nftOfferClassName = null;
+  }
+  cancelOfferMaking() {
+    this.releaseItems();
+  }
+  requestOfferMaking(e) {
+    if (!(this._offerGroup != null || e == null)) {
+      if (this._controller?.furniModel != null) {
+        this._offerGroup = e;
+        this.send(new GetMarketplaceCanMakeOfferMessageComposer());
+      }
+    }
+  }
+  buyMarketplaceTokens() {
+    this.send(new BuyMarketplaceTokensMessageComposer());
+    this._tokenPurchasePending = true;
+  }
+  makeOffer(e, t, r = null) {
+    if (this._offerItems == null || this._offerItems.length === 0) return;
+    let a = Math.max(1, Math.min(Math.trunc(t), this._offerItems.length));
+    let s = [];
+    for (let d = 0; d < a; d++) s.push(this._offerItems[d].ref);
+    let o = this._offerItems[0].isWallItem
+      ? MakeOfferMessageComposer.OFFER_ITEM_TYPE_WALL
+      : MakeOfferMessageComposer.OFFER_ITEM_TYPE_FLOOR;
+    if (r == null) this.send(new MakeOfferMessageComposer(e, o, s));
+    else if (this._controller?.friendList?.getFriend(r) != null)
+      this.send(new MakePrivateOfferMessageComposer(e, o, s, r));
+    else {
+      let d = this._controller?.localization;
+      this._view?.showAlert(
+        d?.getLocalization("inventory.marketplace.result.title.failure", "Marketplace offer failed") ??
+          "Marketplace offer failed",
+        d?.getLocalization("inventory.marketplace.result.7", "Choose a friend to receive this offer.") ??
+          "Choose a friend to receive this offer.",
+      );
+    }
+    this.releaseItems();
+  }
+  getItemStats() {
+    let e = this.getOfferItem();
+    if (e == null) return;
+    let t = this.resolveStatsRequestCategory(e);
+    let r = null;
+    if (e.category === FurniCategory.POSTER) {
+      if (e.stuffData != null) {
+        r = e.stuffData.getLegacyString();
+      } else {
+        if (!Number.isNaN(e.extra)) {
+          r = String(Math.trunc(e.extra));
+        }
+      }
+    }
+    this._itemStatsCategory = t;
+    this._itemStatsFurniId = e.type;
+    this.send(new GetMarketplaceItemStatsComposer(t, e.type, r));
+  }
+  proceedOfferMaking(e, t) {
+    switch (((this._tokenPurchasePending = false), e)) {
+      case 1:
+        if (this._offerGroup == null || this._controller?.furniModel == null) {
+          this.releaseItems();
+          return;
+        }
+        this._offerItems = this._controller.furniModel.lockAllSellable(this._offerGroup);
+        if (this._offerItems == null || this._offerItems.length === 0) {
+          this.releaseItems();
+          return;
+        }
+        this._view?.showMakeOffer(this._offerItems[0], Math.min(this._offerItems.length, this.bulkOfferLimit));
+        break;
+      case 2:
+        this._view?.showAlert(
+          "${inventory.marketplace.no_trading_privilege.title}",
+          "${inventory.marketplace.no_trading_privilege.info}",
+        );
+        break;
+      case 3:
+        this._view?.showAlert(
+          "${inventory.marketplace.no_trading_pass.title}",
+          "${inventory.marketplace.no_trading_pass.info}",
+        );
+        break;
+      case 4:
+        this._view?.showBuyTokens(this._tokenBatchPrice, this._tokenBatchSize);
+        break;
+      case 5:
+        this.releaseItems();
+        break;
+      case 6:
+        this._view?.showAlert(
+          "${inventory.marketplace.trading_lock.title}",
+          "${inventory.marketplace.trading_lock.info}",
+        );
+        break;
+    }
+  }
+  endOfferMaking(e) {
+    this._view?.showResult(e);
+  }
+  setItemStats(e) {
+    if (e != null) {
+      if (!(e.furniCategoryId !== this._itemStatsCategory || e.furniTypeId !== this._itemStatsFurniId)) {
+        this._view?.updateItemStats(e, this._averagePricePeriod);
+      }
+    }
+  }
+  setAveragePrice(e, t, r) {
+    let a = new MarketplaceItemStats();
+    a.furniCategoryId = e;
+    a.furniTypeId = t;
+    a.averagePrice = r;
+    this.setItemStats(a);
+  }
+  resolveStatsRequestCategory(e) {
+    return e != null && e.stuffData != null && e.stuffData.uniqueSerialNumber > 0
+      ? GetMarketplaceItemStatsComposer.CATEGORY_UNIQUE_LIMITED
+      : e != null && e.isWallItem
+        ? GetMarketplaceItemStatsComposer.FURNITYPE_WALL
+        : GetMarketplaceItemStatsComposer.FURNITYPE_STUFF;
+  }
+  onNotEnoughCredits() {
+    if (this._tokenPurchasePending) {
+      this._tokenPurchasePending = false;
+      this.releaseItems();
+    }
+  }
+  requestInitialization() {
+    this.send(new GetMarketplaceConfigurationMessageComposer());
+  }
+  getOfferItem() {
+    return this._offerItems != null && this._offerItems.length > 0
+      ? (this._offerItems[0] ?? null)
+      : this._offerGroup != null
+        ? this._offerGroup.getOneForSelling()
+        : null;
+  }
+  getOfferItemRefs() {
+    let e = [];
+    if (this._offerItems == null) return e;
+    for (let t of this._offerItems) e.push(t.ref);
+    return e;
+  }
+  getWindowContainer() {
+    return null;
+  }
+  categorySwitch(e) {}
+  subCategorySwitch(e) {}
+  closingInventoryView() {}
+  updateView() {}
+  selectItemById(e) {}
+  send(e) {
+    if (e != null && this._communication?.connection != null) {
+      this._communication.connection.send(e);
+    }
+  }
+};

@@ -1,0 +1,195 @@
+var RenderTarget;
+var RenderTargetExport;
+var initRenderTarget = __esm(() => {
+  "use strict";
+
+  initEventEmitter();
+  initUid();
+  initTextureSource();
+  initTexture();
+  RenderTarget = class RenderTarget extends EventEmitter {
+    static {
+      __name(this, "_RenderTarget");
+    }
+    constructor(e = {}) {
+      super();
+      this.uid = uid("renderTarget");
+      this.colorAttachments = [];
+      this.dirtyId = 0;
+      this.isRoot = false;
+      this._size = new Float32Array(2);
+      this._managedColorTextures = false;
+      this._depth = false;
+      this._stencil = false;
+      this._colorTextures = null;
+      let t = "colorAttachments" in e ? e : this._normalizeOptions(e);
+      this.isRoot = t.isRoot ?? false;
+      this.label = t.label;
+      this.colorAttachments = t.colorAttachments;
+      this.depthStencilAttachment = t.depthStencilAttachment;
+      if (this.depthStencilAttachment) {
+        let r = this.depthStencilAttachment.texture.format;
+        if (!this._depth) {
+          this._depth = r.includes("depth");
+        }
+        if (!this._stencil) {
+          this._stencil = r.includes("stencil");
+        }
+      }
+      if (this.colorAttachments.length === 0 && !this.depthStencilAttachment)
+        throw new Error(
+          "[RenderTarget] no color textures or depth textures were provided. Provide a depthStencilTexture or set depth/stencil to true when using colorTextures: 0.",
+        );
+      if (this.colorAttachments.length > 0) {
+        let r = this.colorTexture;
+        this.resize(r.width, r.height, r._resolution);
+      }
+      if (this.sizeSource) {
+        this.sizeSource.on("resize", this.onSourceResize, this);
+      }
+    }
+    _normalizeOptions(e) {
+      let t = { ...RenderTarget.defaultOptions, ...e };
+      let r = [];
+      let a;
+      if (typeof t.colorTextures == "number") {
+        if (t.colorTextures > 0) {
+          this._managedColorTextures = true;
+          for (let o = 0; o < t.colorTextures; o++)
+            r.push({
+              texture: new TextureSourceRef({
+                width: t.width,
+                height: t.height,
+                resolution: t.resolution,
+                antialias: t.antialias,
+              }),
+              loadOp: "clear",
+              storeOp: "store",
+            });
+        }
+      } else
+        t.colorTextures.forEach((o) => {
+          r.push({ texture: o.source, loadOp: "clear", storeOp: "store" });
+        });
+      let s = t.depthStencilTexture === true;
+      this._depth = !!(t.depth || s);
+      this._stencil = !!(t.stencil || s);
+      if (t.depthStencilTexture instanceof Texture || t.depthStencilTexture instanceof TextureSourceRef) {
+        if (t.isRoot)
+          throw new Error(
+            "[RenderTarget] cannot attach a depth-stencil texture to the screen \u2014 the canvas owns its own depth/stencil buffers. Render to a texture target instead.",
+          );
+        a = { texture: t.depthStencilTexture.source };
+      } else if ((s && !t.isRoot) || ((t.stencil || t.depth) && r.length === 0)) {
+        a = this._createDepthStencilTexture(t.width, t.height, t.resolution);
+      }
+      return { colorAttachments: r, depthStencilAttachment: a, isRoot: t.isRoot, label: t.label };
+    }
+    get size() {
+      let e = this._size;
+      e[0] = this.pixelWidth;
+      e[1] = this.pixelHeight;
+      return e;
+    }
+    get width() {
+      return this.sizeSource.width;
+    }
+    get height() {
+      return this.sizeSource.height;
+    }
+    get pixelWidth() {
+      return this.sizeSource.pixelWidth;
+    }
+    get pixelHeight() {
+      return this.sizeSource.pixelHeight;
+    }
+    get resolution() {
+      return this.sizeSource._resolution;
+    }
+    get colorTextures() {
+      if (!this._colorTextures) {
+        this._colorTextures = this.colorAttachments.map((e) => e.texture);
+      }
+      return this._colorTextures;
+    }
+    get depthStencilTexture() {
+      return this.depthStencilAttachment?.texture ?? null;
+    }
+    get depth() {
+      return this._depth;
+    }
+    get stencil() {
+      return this._stencil;
+    }
+    get colorTexture() {
+      return this.colorAttachments[0]?.texture;
+    }
+    get sizeSource() {
+      return this.colorAttachments[0]?.texture ?? this.depthStencilAttachment?.texture;
+    }
+    onSourceResize(e) {
+      this.resize(e.width, e.height, e._resolution, true);
+    }
+    ensureDepthStencilTexture() {
+      this._createDepthStencilTexture(this.sizeSource.width, this.sizeSource.height, this.sizeSource._resolution);
+      this._depth = true;
+      this._stencil = true;
+    }
+    resize(e, t, r = this.resolution, a = false) {
+      this.dirtyId++;
+      this.colorAttachments.forEach((s, o) => {
+        if (!(a && o === 0)) {
+          s.texture.resize(e, t, r);
+        }
+      });
+      if (this.depthStencilAttachment) {
+        if (a && this.colorAttachments.length === 0) return;
+        this.depthStencilAttachment.texture.resize(e, t, r);
+      }
+    }
+    destroy() {
+      if (!(!this.colorAttachments && !this.depthStencilAttachment)) {
+        this.emit("destroy", this);
+        this.sizeSource.off("resize", this.onSourceResize, this);
+        if (this._managedColorTextures) {
+          this.colorAttachments.forEach((e) => {
+            e.texture.destroy();
+          });
+        }
+        if (this.depthStencilAttachment) {
+          this.depthStencilAttachment.texture.destroy();
+          delete this.depthStencilAttachment;
+        }
+        this.colorAttachments = null;
+        this._colorTextures = null;
+        this.removeAllListeners();
+      }
+    }
+    _createDepthStencilTexture(e, t, r) {
+      this.depthStencilAttachment ??
+        (this.depthStencilAttachment = {
+          texture: new TextureSourceRef({
+            width: e,
+            height: t,
+            resolution: r,
+            format: "depth24plus-stencil8",
+            autoGenerateMipmaps: false,
+            antialias: false,
+            mipLevelCount: 1,
+          }),
+        });
+      return this.depthStencilAttachment;
+    }
+  };
+  RenderTarget.defaultOptions = {
+    width: 0,
+    height: 0,
+    resolution: 1,
+    colorTextures: 1,
+    stencil: false,
+    depth: false,
+    antialias: false,
+    isRoot: false,
+  };
+  RenderTargetExport = RenderTarget;
+});

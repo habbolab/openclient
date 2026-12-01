@@ -1,0 +1,26 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboSoundManagerFlash10Com","manifest":null},
+ "entries": [
+  {"name":"sound_call_for_help","file":"sound_call_for_help.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_catalogue_cash","file":"sound_catalogue_cash.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_catalogue_duckets","file":"sound_catalogue_duckets.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_console_message_sent","file":"sound_console_message_sent.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_console_new_message","file":"sound_console_new_message.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_guide_received_invitation","file":"sound_guide_received_invitation.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_guide_help_requested","file":"sound_guide_help_requested.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_respect_received","file":"sound_respect_received.mp3","mimeType":"sound/mp3"},
+  {"name":"sound_camera_shutter","file":"sound_camera_shutter.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_get_snowball","file":"HBSTG_snowwar_get_snowball.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_hit1","file":"HBSTG_snowwar_hit1.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_hit2","file":"HBSTG_snowwar_hit2.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_hit3","file":"HBSTG_snowwar_hit3.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_make_snowball","file":"HBSTG_snowwar_make_snowball.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_miss","file":"HBSTG_snowwar_miss.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_throw","file":"HBSTG_snowwar_throw.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_snowwar_walk","file":"HBSTG_snowwar_walk.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_ig_countdown","file":"HBSTG_ig_countdown.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_ig_losing","file":"HBSTG_ig_losing.mp3","mimeType":"sound/mp3"},
+  {"name":"HBSTG_ig_winning","file":"HBSTG_ig_winning.mp3","mimeType":"sound/mp3"},
+  {"name":"FURNITURE_cuckoo_clock","file":"FURNITURE_cuckoo_clock.mp3","mimeType":"sound/mp3"}
+ ]
+}

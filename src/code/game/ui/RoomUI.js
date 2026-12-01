@@ -1,0 +1,790 @@
+var RoomUI = class RoomUI extends Component {
+  static {
+    __name(this, "RoomUI");
+  }
+  static _reuseRoomDesktopWidgetTypes = [
+    RoomWidgetEnum.INFOSTAND_WIDGET,
+    RoomWidgetEnum.CHAT_INPUT_WIDGET,
+    RoomWidgetEnum.ME_MENU_WIDGET,
+    RoomWidgetEnum.EXTERNAL_IMAGE,
+    RoomWidgetEnum.CAMERA,
+    RoomWidgetEnum.ROOM_TOOLS,
+    RoomWidgetEnum.FURNITURE_CONTEXT_MENU,
+  ];
+  _roomWidgetFactory;
+  _desktop = null;
+  _reusableDesktopWidgets = {};
+  _userChooserState = RoomDesktop.WIDGET_STATE_UNDEFINED;
+  _interstitialShowing = false;
+  _desktopRoomId = 0;
+  _freeFlowChatAttached = false;
+  _isInRoom = false;
+  constructor(e, r = 0, t = null) {
+    super(e, r, t);
+    this._roomWidgetFactory = new RoomWidgetFactory(this);
+    this.registerUpdateReceiver(this, 0);
+  }
+  get chatContainer() {
+    return this._desktop?.layoutManager?.getChatContainer() ?? null;
+  }
+  get desktop() {
+    return this._desktop;
+  }
+  get dependencies() {
+    let e = __name((f) => this.roomEngineEventHandler(f), "roomEngineEventHandlerCallback");
+    let r = __name((f) => this.roomEventHandler(f), "roomEventHandlerCallback");
+    let t = __name((f) => this.furnitureLabelEventHandler(f), "furnitureLabelEventHandlerCallback");
+    let i = __name((f) => this.roomObjectEventHandler(f), "roomObjectEventHandlerCallback");
+    let s = __name((f) => this.roomSessionStateEventHandler(f), "roomSessionStateEventHandlerCallback");
+    let o = __name((f) => this.roomSessionEventHandler(f), "roomSessionEventHandlerCallback");
+    let d = __name((f) => this.roomSessionDialogEventHandler(f), "roomSessionDialogEventHandlerCallback");
+    let c = __name((f) => this.friendBarEventHandler(f), "friendBarEventHandlerCallback");
+    return super.dependencies.concat([
+      new ComponentDependency(new IIDHabboWindowManager(), (f) => {
+        this._windowManager = f;
+      }),
+      new ComponentDependency(
+        new IIDRoomEngine(),
+        (f) => {
+          this._roomEngine = f;
+        },
+        true,
+        [
+          { type: RoomEngineEvent.ROOM_ENGINE_INITIALIZED, callback: e },
+          { type: RoomEngineEvent.ROOM_INITIALIZED, callback: r },
+          { type: RoomEngineEvent.ROOM_OBJECTS_INITIALIZED, callback: e },
+          { type: RoomEngineEvent.ROOM_DISPOSED, callback: r },
+          { type: RoomEngineEvent.ROOM_ENGINE_NORMAL_MODE, callback: e },
+          { type: RoomEngineEvent.ROOM_ENGINE_GAME_MODE, callback: e },
+          { type: RoomEngineEvent.ROOM_ENTRANCE_AFTER_SPECTATE, callback: r },
+          { type: RoomEngineRoomColorEvent.ROOM_COLOR, callback: r },
+          { type: RoomEngineZoomEvent.ROOM_ZOOM, callback: r },
+          { type: RoomEngineHSLColorEnableEvent.ROOM_BACKGROUND_COLOR, callback: r },
+          { type: RoomEngineDimmerStateEvent.DIMMER_STATE, callback: r },
+          { type: RoomEngineObjectEvent.SELECTED, callback: i },
+          { type: RoomEngineObjectEvent.DESELECTED, callback: i },
+          { type: RoomEngineObjectEvent.ADDED, callback: i },
+          { type: RoomEngineFurnitureLabelEvent.FURNITURE_LABEL_UPDATED, callback: t },
+          { type: RoomEngineObjectEvent.REMOVED, callback: i },
+          { type: RoomEngineObjectEvent.PLACED, callback: i },
+          { type: RoomEngineObjectEvent.REQUEST_MOVE, callback: i },
+          { type: RoomEngineObjectEvent.REQUEST_ROTATE, callback: i },
+          { type: RoomEngineObjectEvent.REQUEST_PICKUP, callback: i },
+          { type: RoomEngineObjectEvent.MOUSE_ENTER, callback: i },
+          { type: RoomEngineObjectEvent.MOUSE_LEAVE, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_OPEN_FURNI_CONTEXT_MENU, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_CLOSE_FURNI_CONTEXT_MENU, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_CREDITFURNI, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_STICKIE, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_PRESENT, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_TROPHY, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_TEASER, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_ECOTRONBOX, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_PLACEHOLDER, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_DIMMER, callback: i },
+          { type: RoomEngineToWidgetEvent.REMOVE_DIMMER, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_CLOTHING_CHANGE, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_PLAYLIST_EDITOR, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_MANNEQUIN, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_BACKGROUND_COLOR, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_AREA_HIDE, callback: i },
+          { type: RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE, callback: i },
+          { type: RoomEngineUseProductEvent.USE_PRODUCT_FROM_INVENTORY, callback: i },
+          { type: RoomEngineUseProductEvent.USE_PRODUCT_FROM_ROOM, callback: i },
+          { type: RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE, callback: i },
+          { type: RoomEngineRoomAdEvent.FURNI_CLICK, callback: i },
+          { type: RoomEngineRoomAdEvent.FURNI_DOUBLE_CLICK, callback: i },
+          { type: RoomEngineRoomAdEvent.TOOLTIP_SHOW, callback: i },
+          { type: RoomEngineRoomAdEvent.TOOLTIP_HIDE, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_ACHIEVEMENT_RESOLUTION_ENGRAVING, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_BADGE_DISPLAY_ENGRAVING, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_ACHIEVEMENT_RESOLUTION_FAILED, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_FRIEND_FURNITURE_ENGRAVING, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_HIGH_SCORE_DISPLAY, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_HIDE_HIGH_SCORE_DISPLAY, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_INTERNAL_LINK, callback: i },
+          { type: RoomEngineToWidgetEvent.REQUEST_ROOM_LINK, callback: i },
+        ],
+      ),
+      new ComponentDependency(
+        new IIDHabboRoomSessionManager(),
+        (f) => {
+          this._roomSessionManager = f;
+        },
+        true,
+        [
+          { type: RoomSessionEvent.CREATED, callback: s },
+          { type: RoomSessionEvent.STARTED, callback: s },
+          { type: RoomSessionEvent.ENDED, callback: s },
+          { type: RoomSessionEvent.SESSION_ROOM_DATA, callback: s },
+          { type: RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT, callback: o },
+          { type: RoomSessionChatEvent.ROOM_SESSION_FLOODCONTROL_EVENT, callback: o },
+          { type: RoomSessionUserBadgesEvent.USER_BADGES, callback: o },
+          { type: RoomSessionDoorbellEvent.DOORBELL, callback: o },
+          { type: RoomSessionDoorbellEvent.REJECTED, callback: o },
+          { type: RoomSessionDoorbellEvent.ACCEPTED, callback: o },
+          { type: RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED, callback: o },
+          { type: RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_REQUESTED, callback: o },
+          { type: RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT, callback: o },
+          { type: RoomSessionQueueEvent.QUEUE_STATUS, callback: o },
+          { type: RoomSessionPollEvent.CONTENT, callback: o },
+          { type: RoomSessionPollEvent.ERROR, callback: o },
+          { type: RoomSessionPollEvent.OFFER, callback: o },
+          { type: RoomSessionWordQuizEvent.QUESTION_ANSWERED, callback: o },
+          { type: RoomSessionWordQuizEvent.FINISHED, callback: o },
+          { type: RoomSessionWordQuizEvent.NEW_QUESTION, callback: o },
+          { type: RoomSessionDimmerPresetsEvent.ROOM_DIMMER_PRESETS, callback: o },
+          { type: RoomSessionFriendRequestEvent.FRIEND_REQUEST, callback: o },
+          { type: RoomSessionUserDataUpdateEvent.USER_DATA_UPDATED, callback: o },
+          { type: RoomSessionDanceEvent.DANCE, callback: o },
+          { type: RoomSessionErrorMessageEvent.MAX_NUMBER_OF_PETS, callback: d },
+          { type: RoomSessionErrorMessageEvent.MAX_NUMBER_OF_OWN_PETS, callback: d },
+          { type: RoomSessionErrorMessageEvent.KICKED_BY_OWNER, callback: d },
+          { type: RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL, callback: d },
+          { type: RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_FLAT, callback: d },
+          { type: RoomSessionErrorMessageEvent.NO_FREE_TILES_FOR_PET, callback: d },
+          { type: RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_PET, callback: d },
+          { type: RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL, callback: d },
+          { type: RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_FLAT, callback: d },
+          { type: RoomSessionErrorMessageEvent.BOT_LIMIT_REACHED, callback: d },
+          { type: RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_BOT, callback: d },
+          { type: RoomSessionErrorMessageEvent.BOT_NAME_NOT_ACCEPTED, callback: d },
+        ],
+      ),
+      new ComponentDependency(
+        new IIDSessionDataManager(),
+        (f) => {
+          this._sessionDataManager = f;
+        },
+        false,
+        [
+          { type: PerksUpdatedEvent.PERKS_UPDATED, callback: this.sessionDataEventHandler },
+          { type: SessionDataPreferencesEvent.UPDATED, callback: this.sessionDataEventHandler },
+          // patch 018-chat-style-menu-refresh
+          {
+            type: SessionDataToWidgetEvent.PURCHASABLE_STYLES_UPDATED,
+            callback: (x) => this.sessionDataEventHandler(x),
+          },
+          // end patch 018-chat-style-menu-refresh
+          { type: UserNameUpdateEvent.NAME_UPDATE, callback: this.sessionDataEventHandler },
+        ],
+      ),
+      new ComponentDependency(new IIDHabboFriendList(), (f) => {
+        this._friendList = f;
+      }),
+      new ComponentDependency(new IIDAvatarRenderManager(), (f) => {
+        this._avatarRenderManager = f;
+      }),
+      new ComponentDependency(new IIDHabboInventory(), (f) => {
+        this._inventory = f;
+      }),
+      new ComponentDependency(new IIDHabboToolbar(), (f) => {
+        this._toolbar = f;
+      }),
+      new ComponentDependency(new IIDHabboNavigator(), (f) => {
+        this._navigator = f;
+      }),
+      new ComponentDependency(new IIDHabboNewNavigator(), (f) => {
+        this._habboNewNavigator = f;
+      }),
+      new ComponentDependency(new IIDHabboGroupsManager(), (f) => {
+        this._habboGroupsManager = f;
+      }),
+      new ComponentDependency(new IIDHabboAvatarEditor(), (f) => {
+        this._avatarEditor = f;
+      }),
+      new ComponentDependency(new IIDHabboCatalog(), (f) => {
+        this._catalog = f;
+      }),
+      new ComponentDependency(new IIDHabbiconController(), (f) => {
+        this._roomUseIconListener ??= (l) => this.onRoomUseHabbicon(l);
+        this._habbiconController?.removeEventListener(
+          HabbiconControllerEvent.ROOM_USE_HABBICON,
+          this._roomUseIconListener,
+        );
+        this._habbiconController = f;
+        if (this._habbiconController != null && this.getBoolean("habbicons.enabled")) {
+          this._habbiconController.addEventListener(
+            HabbiconControllerEvent.ROOM_USE_HABBICON,
+            this._roomUseIconListener,
+          );
+        }
+      }),
+      new ComponentDependency(
+        new IIDHabboAdManager(),
+        (f) => {
+          this._adManager = f;
+        },
+        false,
+        [
+          { type: InterstitialEvent.INTERSTITIAL_NOT_SHOWN, callback: this.interstitialNotAvailableEventHandler },
+          { type: InterstitialEvent.INTERSTITIAL_COMPLETE, callback: this.interstitialCompleteEventHandler },
+          { type: InterstitialEvent.INTERSTITIAL_SHOW, callback: this.interstitialShowEventHandler },
+          { type: AdEvent.ROOM_AD_SHOW, callback: this.adEventHandler },
+        ],
+      ),
+      new ComponentDependency(new IIDHabboLocalizationManager(), (f) => {
+        this._localization = f;
+      }),
+      new ComponentDependency(new IIDHabboHelp(), (f) => {
+        this._habboHelp = f;
+      }),
+      new ComponentDependency(new IIDHabboModeration(), (f) => {
+        this._moderation = f;
+      }),
+      new ComponentDependency(new IIDHabboSoundManager(), (f) => {
+        this._soundManager = f;
+      }),
+      new ComponentDependency(new IIDHabboCommunicationManager(), (f) => {
+        this._communication = f;
+      }),
+      new ComponentDependency(new IIDWiredMenuController(), (f) => {
+        this._wiredMenu = f;
+        if (this._desktop != null) {
+          this._desktop.wiredMenu = this._wiredMenu;
+        }
+      }),
+      new ComponentDependency(new IIDHabboUserDefinedRoomEvents(), (f) => {
+        this._userDefinedRoomEvents = f;
+      }),
+      new ComponentDependency(new IIDHabboTracking(), (f) => {
+        this._habboTracking = f;
+      }),
+      new ComponentDependency(
+        new IIDHabboGameManager(),
+        (f) => {
+          this._gameManager = f;
+        },
+        false,
+        [{ type: GameChatEvent.GAME_CHAT, callback: this.gameEventHandler }],
+      ),
+      new ComponentDependency(new IIDHabboFriendBar(), (f) => {
+        this._friendBar = f;
+      }),
+      new ComponentDependency(
+        new IIDHabboFriendBarView(),
+        (f) => {
+          this._friendBarView = f;
+        },
+        false,
+        [{ type: FriendBarResizeEvent.FRIENDBAR_RESIZE_EVENT, callback: c }],
+      ),
+      new ComponentDependency(new IIDHabboLandingView(), (f) => {
+        this._landingView = f;
+      }),
+      new ComponentDependency(new IIDHabboQuestEngine(), (f) => {
+        this._questEngine = f;
+      }),
+      new ComponentDependency(new IIDHabboMessenger(), (f) => {
+        this._messenger = f;
+      }),
+      new ComponentDependency(new IIDHabboFreeFlowChat(), (f) => {
+        this._freeFlowChat = f;
+      }),
+    ]);
+  }
+  initComponent() {
+    super.initComponent();
+    let e = __name((t) => this.onPerkAllowances(t), "onPerkAllowancesCallback");
+    let r = null;
+    if (r != null && this._windowManager != null) {
+      this._avatarEffectSelector = new AvatarEffectSelector(this._windowManager);
+      this._avatarEffectSelector.avatarRenderManager_ = this._avatarRenderManager;
+      this._avatarEffectSelector.roomEngine = this._roomEngine;
+      r.insert(this._avatarEffectSelector);
+    }
+    if (this._communication != null) {
+      this._perkAllowancesMessageEvent = this._communication.addHabboConnectionMessageEvent(
+        new PerkAllowancesMessageEvent(e),
+      );
+    }
+  }
+  toolbarAreaResized() {
+    this.friendBarEventHandler(new FriendBarResizeEvent());
+  }
+  get windowManager() {
+    return this._windowManager;
+  }
+  get localization() {
+    return this._localization;
+  }
+  get catalog() {
+    return this._catalog;
+  }
+  get habbiconController() {
+    return this._habbiconController;
+  }
+  get inventory() {
+    return this._inventory;
+  }
+  get roomEngine() {
+    return this._roomEngine;
+  }
+  get soundManager() {
+    return this._soundManager;
+  }
+  get freeFlowChat() {
+    return this._freeFlowChat;
+  }
+  get activeRoomSession() {
+    let e = this._desktop?.roomSession;
+    return this._isInRoom && e && !e.isSpectatorMode ? e : null;
+  }
+  get currentChatStyle() {
+    let e = this.activeRoomSession;
+    return e == null || this._freeFlowChat?.chatStyleLibrary == null
+      ? null
+      : e.isGameSession || !this.getBoolean("custom.chat.styles.enabled")
+        ? SystemChatStyleEnum.NORMAL
+        : (ChatStyleSelector.changedStyleId ?? this._freeFlowChat.preferedChatStyle);
+  }
+  createNamePreviewBitmap(e, t, r) {
+    let a = this.activeRoomSession;
+    return a ? (this._freeFlowChat?.createNamePreviewBitmap(e, t, r, a.roomId) ?? null) : null;
+  }
+  createChatMessagePreviewBitmap(e, r, t, i, s) {
+    return this._freeFlowChat == null
+      ? null
+      : this._freeFlowChat.createChatMessagePreviewBitmap(e, r, t | 0, i | 0, s | 0);
+  }
+  get friendBarView() {
+    return this._friendBarView;
+  }
+  get toolbar() {
+    return this._toolbar;
+  }
+  get habboHelp() {
+    return this._habboHelp;
+  }
+  get habboGroupsManager() {
+    return this._habboGroupsManager;
+  }
+  get userDefinedRoomEvents() {
+    return this._userDefinedRoomEvents;
+  }
+  get habboTracking() {
+    return this._habboTracking;
+  }
+  mouseEventPositionHasContextMenu(e) {
+    return this._desktop?.mouseEventPositionHasInputEventWindow(e, 0) ?? false;
+  }
+  createDesktop(e) {
+    if (this.disposed || e == null || this._roomEngine == null) return null;
+    if (this._desktop != null) return this._desktop;
+    this._desktop = new RoomDesktop(e, this.assets, this._communication?.connection ?? null);
+    this._desktop.roomEngine = this._roomEngine;
+    this._desktop.windowManager = this._windowManager;
+    this._desktop.roomWidgetFactory = this._roomWidgetFactory;
+    this._desktop.sessionDataManager = this._sessionDataManager;
+    this._desktop.roomSessionManager = this._roomSessionManager;
+    this._desktop.communicationManager = this._communication;
+    this._desktop.friendList = this._friendList;
+    this._desktop.avatarRenderManager_ = this._avatarRenderManager;
+    this._desktop.inventory = this._inventory;
+    this._desktop.messenger = this._messenger;
+    this._desktop.toolbar = this._toolbar;
+    this._desktop.navigator = this._habboNewNavigator?.legacyNavigator ?? this._navigator;
+    this._desktop.habboGroupsManager = this._habboGroupsManager;
+    this._desktop.avatarEditor = this._avatarEditor;
+    this._desktop.catalog = this._catalog;
+    this._desktop.adManager = this._adManager;
+    this._desktop.localization = this._localization;
+    this._desktop.habboHelp = this._habboHelp;
+    this._desktop.moderation = this._moderation;
+    this._desktop.config = this;
+    this._desktop.soundManager = this._soundManager;
+    this._desktop.habboTracking = this._habboTracking;
+    this._desktop.userDefinedRoomEvents = this._userDefinedRoomEvents;
+    this._desktop.wiredMenu = this._wiredMenu;
+    this._desktop.gameManager = this._gameManager;
+    this._desktop.questEngine = this._questEngine;
+    this._desktop.freeFlowChat = this._freeFlowChat;
+    let r = this.assets.getAssetByName("room_desktop_layout_xml");
+    if (r != null) {
+      this._desktop.layout = r.content;
+    }
+    this.createDesktopWidget(RoomWidgetEnum.LOADINGBAR);
+    this.createDesktopWidget(RoomWidgetEnum.ROOM_QUEUE);
+    this._desktop.init();
+    this._desktop.requestInterstitial();
+    this._interstitialShowing = false;
+    this._desktopRoomId = e.roomId;
+    return this._desktop;
+  }
+  disposeDesktop() {
+    if (this._desktop != null) {
+      let e = this._desktop.getWidgetState(RoomWidgetEnum.USER_CHOOSER);
+      if (e !== RoomDesktop.WIDGET_STATE_UNDEFINED) {
+        this._userChooserState = e;
+      }
+    }
+    this._desktop?.dispose();
+    this._desktop = null;
+    this._isInRoom = false;
+    this._interstitialShowing = false;
+  }
+  getActiveCanvasId(e) {
+    return 1;
+  }
+  update(e) {
+    this._desktop?.update(e);
+  }
+  set visible(e) {
+    if (this._desktop != null) {
+      this._desktop.visible = e;
+    }
+  }
+  onRoomUseHabbicon(e) {
+    if (!(
+      !this.getBoolean("habbicons.enabled") ||
+      e == null ||
+      e.roomIndex < 0 ||
+      e.habbiconId <= 0 ||
+      this._desktop?.roomSession == null ||
+      this._roomEngine == null
+    )) {
+      this._roomEngine.updateObjectUserAction(
+        this._desktop.roomSession.roomId,
+        e.roomIndex,
+        RoomObjectVariableEnum.AVATAR_HABBICON,
+        e.habbiconId,
+      );
+    }
+  }
+  hideWidget(e) {
+    this._desktop?.processEvent(new HideRoomWidgetEvent(e));
+  }
+  showGamePlayerName(e, r, t, i) {
+    this._desktop?.showGamePlayerName(e, r, t, i);
+  }
+  dispose() {
+    if (!this.disposed) {
+      this._avatarEffectSelector?.dispose();
+      this._avatarEffectSelector = null;
+      if (this._communication != null && this._perkAllowancesMessageEvent != null) {
+        this._communication.removeHabboConnectionMessageEvent(this._perkAllowancesMessageEvent);
+        this._perkAllowancesMessageEvent = null;
+      }
+      if (this._habbiconController != null) {
+        this._habbiconController.removeEventListener(
+          HabbiconControllerEvent.ROOM_USE_HABBICON,
+          this._roomUseIconListener,
+        );
+        this._habbiconController = null;
+      }
+      this._roomWidgetFactory.dispose();
+      this.disposeDesktop();
+      for (let e of Object.values(this._reusableDesktopWidgets)) e?.dispose();
+      this._reusableDesktopWidgets = {};
+      this.removeUpdateReceiver(this);
+      super.dispose();
+    }
+  }
+  roomSessionStateEventHandler = __name((e) => {
+    switch (e.type) {
+      case RoomSessionEvent.CREATED:
+        this.createDesktop(e.session);
+        if (e.session.isGameSession) {
+          this._toolbar?.setToolbarState(HabboToolbarEnum.TOOLBAR_STATE_HIDDEN);
+          if (this._friendBar != null) {
+            this._friendBar.visible = false;
+          }
+        }
+        this._landingView?.disable();
+        break;
+      case RoomSessionEvent.STARTED:
+      case RoomSessionEvent.SESSION_ROOM_DATA:
+        this.defineToolbarState(e.session);
+        this._landingView?.disable();
+        break;
+      case RoomSessionEvent.ENDED:
+        this.disposeDesktop();
+        if (e.session.isGameSession) {
+          if (this._friendBar != null) {
+            this._friendBar.visible = true;
+          }
+          this._gameManager?.onSnowWarArenaSessionEnded();
+        } else {
+          if (e.openLandingPage) {
+            this._landingView?.activate();
+          }
+        }
+        break;
+    }
+  }, "roomSessionStateEventHandler");
+  roomSessionEventHandler = __name((e) => {
+    this._desktop?.processEvent(e);
+  }, "roomSessionEventHandler");
+  sessionDataEventHandler = __name((e) => {
+    this._desktop?.processEvent(e);
+  }, "sessionDataEventHandler");
+  roomSessionDialogEventHandler = __name((e) => {
+    let r = null;
+    let t = "${error.title}";
+    switch (e.type) {
+      case RoomSessionErrorMessageEvent.MAX_NUMBER_OF_PETS:
+        r = "${room.error.max_pets}";
+        break;
+      case RoomSessionErrorMessageEvent.MAX_NUMBER_OF_OWN_PETS:
+        r = "${room.error.max_own_pets}";
+        break;
+      case RoomSessionErrorMessageEvent.KICKED_BY_OWNER:
+        r = "${room.error.kicked}";
+        t = "${generic.alert.title}";
+        break;
+      case RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL:
+        r = "${room.error.pets.forbidden_in_hotel}";
+        break;
+      case RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_FLAT:
+        r = "${room.error.pets.forbidden_in_flat}";
+        break;
+      case RoomSessionErrorMessageEvent.NO_FREE_TILES_FOR_PET:
+        r = "${room.error.pets.no_free_tiles}";
+        break;
+      case RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_PET:
+        r = "${room.error.pets.selected_tile_not_free}";
+        break;
+      case RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL:
+        r = "${room.error.bots.forbidden_in_hotel}";
+        break;
+      case RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_FLAT:
+        r = "${room.error.bots.forbidden_in_flat}";
+        break;
+      case RoomSessionErrorMessageEvent.BOT_LIMIT_REACHED:
+        r = "${room.error.max_bots}";
+        break;
+      case RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_BOT:
+        r = "${room.error.bots.selected_tile_not_free}";
+        break;
+      case RoomSessionErrorMessageEvent.BOT_NAME_NOT_ACCEPTED:
+        r = "${room.error.bots.name.not.accepted}";
+        break;
+    }
+    if (r != null) {
+      this._windowManager?.alert(t, r, 0, (...i) => {
+        let [s] = i;
+        s?.dispose?.();
+      });
+    }
+  }, "roomSessionDialogEventHandler");
+  interstitialShowEventHandler = __name((e) => {
+    this._desktop?.processEvent(e);
+    this._interstitialShowing = true;
+  }, "interstitialShowEventHandler");
+  interstitialNotAvailableEventHandler = __name((e) => {
+    this._interstitialShowing = false;
+  }, "interstitialNotAvailableEventHandler");
+  interstitialCompleteEventHandler = __name((e) => {
+    this._interstitialShowing = false;
+    if (e.status === "complete") {
+      this._communication?.connection?.send(new InterstitialShownMessageComposer());
+    }
+    this._desktop?.processEvent(e);
+    this._roomSessionManager
+      ?.getSession(this._roomEngine?.activeRoomId ?? 0)
+      ?.sendChangePostureMessage(RoomWidgetChangePostureMessage.POSTURE_STAND);
+  }, "interstitialCompleteEventHandler");
+  adEventHandler = __name((e) => {
+    this._desktop?.processEvent(e);
+  }, "adEventHandler");
+  friendBarEventHandler = __name((e) => {
+    this._desktop?.processEvent(e);
+  }, "friendBarEventHandler");
+  roomEngineEventHandler = __name((e) => {
+    this._desktop?.roomEngineEventHandler(e);
+    let r = e;
+    if (r.roomId === this._desktopRoomId && r.type === RoomEngineEvent.ROOM_OBJECTS_INITIALIZED) {
+      if (this._interstitialShowing) {
+        (this._roomSessionManager?.getSession(this._desktopRoomId) ?? null)?.sendAvatarExpressionMessage(
+          AvatarExpressionEnum.IDLE.ordinal,
+        );
+      }
+      this._interstitialShowing = false;
+    }
+    if (r.roomId === this._desktopRoomId && r.type === RoomEngineEvent.ROOM_DISPOSED) {
+      this._interstitialShowing = false;
+    }
+  }, "roomEngineEventHandler");
+  furnitureLabelEventHandler(e) {
+    if (this._roomEngine != null) {
+      this._desktop?.furnitureLabelEventHandler(e);
+    }
+  }
+  roomObjectEventHandler = __name((e) => {
+    this._desktop?.roomObjectEventHandler(e);
+  }, "roomObjectEventHandler");
+  roomEventHandler = __name((e) => {
+    let r = e;
+    if (!RoomId.isRoomPreviewerId(r.roomId)) {
+      if (this._desktop == null && this._roomSessionManager != null) {
+        let t = this._roomSessionManager.getSession(r.roomId);
+        if (t != null) {
+          this.createDesktop(t);
+        }
+      }
+      if (r.type === RoomEngineEvent.ROOM_INITIALIZED && this._desktop != null) {
+        let t = this.getActiveCanvasId(r.roomId);
+        this._desktop.createRoomView(t);
+        if (this._roomEngine != null && !RoomId.isRoomPreviewerId(r.roomId)) {
+          this._roomEngine.setActiveRoom(r.roomId);
+          this._desktop.initCameraLocation(t);
+        }
+        if (this._freeFlowChat != null) {
+          this._freeFlowChatAttached = true;
+          if (this._freeFlowChat.displayObject != null) {
+            this._desktop.layoutManager?.getChatContainer()?.setDisplayObject(this._freeFlowChat.displayObject);
+          }
+        }
+        for (let i of [RoomWidgetEnum.INFOSTAND_WIDGET, RoomWidgetEnum.LOCATION_WIDGET, RoomWidgetEnum.ROOM_TOOLS])
+          this.createDesktopWidget(i);
+        if (!this._desktop.roomSession?.isSpectatorMode) {
+          for (let i of [
+            RoomWidgetEnum.ME_MENU_WIDGET,
+            RoomWidgetEnum.CHAT_INPUT_WIDGET,
+            RoomWidgetEnum.FRIEND_REQUEST,
+          ])
+            this.createDesktopWidget(i);
+          if (this.getBoolean("avatar.widget.enabled")) {
+            this.createDesktopWidget(RoomWidgetEnum.AVATAR_INFO);
+          }
+        }
+        for (let i of [
+          RoomWidgetEnum.FURNI_PLACEHOLDER_WIDGET,
+          RoomWidgetEnum.FURNI_CREDIT_WIDGET,
+          RoomWidgetEnum.FURNI_STICKIE_WIDGET,
+          RoomWidgetEnum.FURNI_PRESENT_WIDGET,
+          RoomWidgetEnum.FURNI_TROPHY_WIDGET,
+          RoomWidgetEnum.FURNI_ECOTRONBOX_WIDGET,
+          RoomWidgetEnum.FURNITURE_LABEL,
+          RoomWidgetEnum.FURNI_PET_PACKAGE_WIDGET,
+          RoomWidgetEnum.DOORBELL,
+          RoomWidgetEnum.POLL,
+          RoomWidgetEnum.DIMMER,
+          RoomWidgetEnum.CLOTHING_CHANGE,
+          RoomWidgetEnum.CONVERSION_TRACKING,
+          RoomWidgetEnum.MANNEQUIN,
+          RoomWidgetEnum.ROOM_BACKGROUND_COLOR,
+          RoomWidgetEnum.AREA_HIDE,
+          RoomWidgetEnum.CUSTOM_USER_NOTIFICATION,
+          RoomWidgetEnum.FURNI_CHOOSER,
+          RoomWidgetEnum.PLAYLIST_EDITOR_WIDGET,
+          RoomWidgetEnum.SPAMWALL_POSTIT_WIDGET,
+          RoomWidgetEnum.FURNITURE_CONTEXT_MENU,
+          RoomWidgetEnum.CAMERA,
+          RoomWidgetEnum.FURNI_ACHIEVEMENT_RESOLUTION_ENGRAVING,
+          RoomWidgetEnum.FRIEND_FURNI_CONFIRM,
+          RoomWidgetEnum.FRIEND_FURNI_ENGRAVING,
+          RoomWidgetEnum.HIGH_SCORE_DISPLAY,
+          RoomWidgetEnum.INTERNAL_LINK,
+          RoomWidgetEnum.CUSTOM_STACK_HEIGHT,
+          RoomWidgetEnum.YOUTUBE,
+          RoomWidgetEnum.RENTABLESPACE,
+          RoomWidgetEnum.VIMEO,
+          RoomWidgetEnum.EXTERNAL_IMAGE,
+          RoomWidgetEnum.UI_HELP_BUBBLE,
+          RoomWidgetEnum.WORD_QUIZZ,
+          RoomWidgetEnum.ROOM_THUMBNAIL_CAMERA,
+          RoomWidgetEnum.ROOM_LINK,
+          RoomWidgetEnum.CRAFTING,
+        ])
+          this.createDesktopWidget(i);
+        if (!this.getBoolean("memenu.effects.widget.disabled")) {
+          this.createDesktopWidget(RoomWidgetEnum.EFFECTS);
+        }
+        this.createDesktopWidget(RoomWidgetEnum.USER_CHOOSER, this._userChooserState);
+        this._isInRoom = true;
+        return;
+      }
+      if (r.type === RoomEngineEvent.ROOM_ENTRANCE_AFTER_SPECTATE && this._desktop != null) {
+        this._desktop.enterAfterSpectate();
+        this._desktop.disposeWidget(RoomWidgetEnum.ROOM_QUEUE);
+        this._desktop.createWidget(RoomWidgetEnum.ME_MENU_WIDGET);
+        this._desktop.createWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET);
+        this._desktop.createWidget(RoomWidgetEnum.FRIEND_REQUEST);
+        if (this.getBoolean("avatar.widget.enabled")) {
+          this._desktop.createWidget(RoomWidgetEnum.AVATAR_INFO);
+        }
+        return;
+      }
+      if (r.type === RoomEngineRoomColorEvent.ROOM_COLOR && this._desktop != null) {
+        let t = r;
+        if (t.bgOnly) {
+          this._desktop.setRoomViewColor(16777215, 255);
+        } else {
+          this._desktop.setRoomViewColor(t.color, t.brightness, t.dimmerLighting);
+        }
+        return;
+      }
+      if (r.type === RoomEngineZoomEvent.ROOM_ZOOM) {
+        let t = r;
+        let i = this._roomEngine?.activeRoomId ?? 0;
+        let s = this.getActiveCanvasId(i);
+        let o = t.level < 1 ? 0.5 : 1 << (Math.min(5, Math.floor(t.level)) - 1);
+        if (this._desktop != null && !t.isFlipForced) {
+          this._desktop.animateRoomCanvasScale(o);
+        } else {
+          this._roomEngine?.setRoomCanvasScale(i, s, o, null, null, t.isFlipForced);
+        }
+        return;
+      }
+      if (r.type === RoomEngineDimmerStateEvent.DIMMER_STATE) {
+        this._desktop?.processEvent(e);
+        return;
+      }
+      if (r.type === RoomEngineHSLColorEnableEvent.ROOM_BACKGROUND_COLOR && this._desktop != null) {
+        let t = r;
+        if (t.enable) {
+          this._desktop.setRoomBackgroundColor(t.hue, t.saturation, t.lightness);
+        } else {
+          this._desktop.setRoomBackgroundColor(0, 0, 0);
+        }
+        return;
+      }
+      if (r.type === RoomEngineEvent.ROOM_DISPOSED) {
+        this.disposeDesktop();
+      }
+    }
+  }, "roomEventHandler");
+  gameEventHandler = __name((e) => {
+    this._desktop?.processEvent(e);
+  }, "gameEventHandler");
+  createDesktopWidget(e, r = 0) {
+    if (this._desktop == null) return;
+    let t = RoomUI._reuseRoomDesktopWidgetTypes.indexOf(e) !== -1;
+    let i = t ? (this._reusableDesktopWidgets[e] ?? null) : null;
+    let s = this._desktop.createWidget(e, t, i);
+    if (t && i == null && s != null) {
+      this._reusableDesktopWidgets[e] = s;
+    }
+    s?.initialize(r);
+  }
+  defineToolbarState(e) {
+    if (this._toolbar != null) {
+      if (this.getBoolean("nux.lobbies.enabled") && (this._sessionDataManager?.isRealNoob ?? false)) {
+        if (e?.isNoobRoom) {
+          this._toolbar.setToolbarState(HabboToolbarEnum.TOOLBAR_STATE_NOOB_NOT_HOME);
+        } else {
+          this._toolbar.setToolbarState(HabboToolbarEnum.TOOLBAR_STATE_NOOB_HOME);
+        }
+        return;
+      }
+      this._toolbar.setToolbarState(HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW);
+    }
+  }
+  onPerkAllowances = __name((e) => {
+    if (this._freeFlowChat != null && this._isInRoom && !this._freeFlowChatAttached) {
+      setTimeout(() => this.delayedAddToStageFreeFlowChat(), 250);
+    }
+    if (this._isInRoom && this._desktop != null) {
+      this._desktop.processEvent(new RoomDesktopMouseZoomEnableEvent(e.getParser().isPerkAllowed(PerkEnum.MOUSE_ZOOM)));
+    }
+  }, "onPerkAllowances");
+  delayedAddToStageFreeFlowChat() {
+    if (this._desktop != null && this._freeFlowChat?.displayObject != null) {
+      this._desktop.layoutManager?.getChatContainer()?.setDisplayObject(this._freeFlowChat.displayObject);
+      this._freeFlowChatAttached = true;
+    }
+  }
+};

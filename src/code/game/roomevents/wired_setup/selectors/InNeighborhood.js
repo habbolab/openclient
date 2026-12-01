@@ -1,0 +1,170 @@
+var InNeighborhood = class InNeighborhood extends DefaultSelectorType {
+  static {
+    __name(this, "InNeighborhood");
+  }
+  static DRAW_MODES = ["add_tile", "remove_tile", "set_root_tile"];
+  _drawMode = "add_tile";
+  _rootTile = null;
+  _floor = null;
+  _userSourceSelected = false;
+  _floorEditor = null;
+  _floorDrawing = null;
+  _rootXInput = null;
+  _rootYInput = null;
+  _drawButtonsByMode = {};
+  _preferBigMode = false;
+  _inBigMode = false;
+  _screenSizeButton = null;
+  get inputMode() {
+    return DefaultSelectorType.INPUTS_TYPE_UI_BUILDER;
+  }
+  onInit(e) {
+    super.onInit(e);
+    this.setRootTileInternal(0, 0, false);
+    let t = SpiralUtils.parseSpiralVector([], NeighborhoodFloor.RADIUS);
+    this._floor = new NeighborhoodFloor(t, !this._preferBigMode, this.onDrawingChanged);
+  }
+  onEditStart(e) {
+    this._inBigMode = this._preferBigMode;
+    this._userSourceSelected = e.getBoolean(0);
+    this.setRootTileInternal(e.intParams[1], e.intParams[2], true);
+    this.setMode("add_tile");
+    let t = SpiralUtils.parseSpiralVector(e.intParams.slice(3), NeighborhoodFloor.RADIUS);
+    this._floor = new NeighborhoodFloor(t, !this._inBigMode, this.onDrawingChanged);
+    if (!this._inBigMode && !this._floor.smallModeAllowed()) {
+      this._floor.smallMode = false;
+      this._inBigMode = true;
+    }
+    if (this._floorDrawing != null) {
+      this._floorDrawing.setFloor(this._floor);
+      this._floorDrawing.setMode(this._drawMode);
+    }
+    this.updateResolutionButtonUI();
+    this.roomEventsCtrl.resizeFrame();
+  }
+  readIntParamsFromForm() {
+    return [this._userSourceSelected ? 1 : 0, this._rootTile.x, this._rootTile.y].concat(
+      SpiralUtils.createSpiralVector(this._floor.floorPlanCache, NeighborhoodFloor.RADIUS),
+    );
+  }
+  updateResolutionButtonUI() {
+    this._screenSizeButton.disabled = !this._floor.smallModeAllowed();
+    this._screenSizeButton.assetName = this._inBigMode ? "reduce_image" : "enlarge_image";
+  }
+  setMode(e) {
+    this._drawMode = e;
+    if (this._floorDrawing != null) {
+      this._floorDrawing.setMode(this._drawMode);
+    }
+    for (let t of InNeighborhood.DRAW_MODES) {
+      let r = this._drawButtonsByMode[t];
+      if (r != null) {
+        r.selected = this._drawMode === t;
+      }
+    }
+  }
+  mergedSelections() {
+    return [[0, 0]];
+  }
+  mergedSelectionTitle(e) {
+    return "wiredfurni.params.sources.merged.title.neighborhood";
+  }
+  setMergedType(e, t) {
+    this._userSourceSelected = t === WiredInputSourcePicker.USER_SOURCE;
+  }
+  getMergedType(e) {
+    return this._userSourceSelected ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;
+  }
+  get forceHidePickFurniInstructions() {
+    return true;
+  }
+  advancedAlwaysVisible() {
+    return true;
+  }
+  updateRootInputText() {
+    if (this._rootXInput != null) {
+      this._rootXInput.value = this._rootTile.x;
+    }
+    if (this._rootYInput != null) {
+      this._rootYInput.value = this._rootTile.y;
+    }
+  }
+  setRootTileInternal(e, t, r) {
+    let a = Math.trunc(e);
+    let s = Math.trunc(t);
+    if (this._rootTile == null) {
+      this._rootTile = new FlashPoint(a, s);
+    } else {
+      this._rootTile.x = a;
+      this._rootTile.y = s;
+    }
+    this.updateRootInputText();
+    if (r && this._floorDrawing != null) {
+      this._floorDrawing.setRootTile(a, s);
+    }
+  }
+  onRootXChanged = __name((e) => {
+    this.setRootTileInternal(e, this._rootTile.y, true);
+  }, "onRootXChanged");
+  onRootYChanged = __name((e) => {
+    this.setRootTileInternal(this._rootTile.x, e, true);
+  }, "onRootYChanged");
+  onRootTileChangedFromPreset = __name((e, t) => {
+    this.setRootTileInternal(e, t, false);
+  }, "onRootTileChangedFromPreset");
+  toggleScreenSize = __name(() => {
+    this._inBigMode = !this._inBigMode;
+    this._preferBigMode = this._inBigMode;
+    this._floor.smallMode = !this._inBigMode;
+    this._floorDrawing.setFloor(this._floor);
+    this.updateResolutionButtonUI();
+    this.roomEventsCtrl.resizeFrame();
+  }, "toggleScreenSize");
+  onDrawingChanged = __name(() => {
+    this.updateResolutionButtonUI();
+  }, "onDrawingChanged");
+  buildInputs(e, t, r) {
+    let a = [
+      new AssetButtonParam("add", "", () => {
+        this.setMode(InNeighborhood.DRAW_MODES[0]);
+      }),
+      new AssetButtonParam(
+        "remove",
+        "",
+        () => {
+          this.setMode(InNeighborhood.DRAW_MODES[1]);
+        },
+        true,
+      ),
+      new AssetButtonParam("reference", "", () => {
+        this.setMode(InNeighborhood.DRAW_MODES[2]);
+      }),
+      new AssetButtonParam("enlarge_image", "", this.toggleScreenSize, false, true),
+    ];
+    let s = e.createAssetButtonRow(a);
+    this._floorDrawing = e.createFloorDrawingPreset(this.onRootTileChangedFromPreset);
+    this._floorEditor = e.createFloorEditorPreset(s, this._floorDrawing);
+    this._screenSizeButton = s.buttons[3];
+    if (this._floor != null) {
+      this._floorDrawing.setFloor(this._floor);
+      this._floorDrawing.setRootTile(this._rootTile.x, this._rootTile.y);
+      this._floorDrawing.setMode(this._drawMode);
+    }
+    this._rootXInput = e.createNamedNumberInput(new NumberInputParam(0, -64, 64, 20), "x:");
+    this._rootYInput = e.createNamedNumberInput(new NumberInputParam(0, -64, 64, 20), "y:");
+    this._rootXInput.onValueChange = this.onRootXChanged;
+    this._rootYInput.onValueChange = this.onRootYChanged;
+    let o = e.createSimpleListView(false, [this._rootXInput, this._rootYInput]);
+    o.spacing = t.genericHorizontalSpacing;
+    let d = s.buttons;
+    for (let l = 0; l < InNeighborhood.DRAW_MODES.length && l < d.length; l += 1)
+      this._drawButtonsByMode[InNeighborhood.DRAW_MODES[l]] = d[l];
+    this.setMode(this._drawMode);
+    let c = e.createSimpleListView(true, [this._floorEditor, o.alignRight()]);
+    let f = e.createSection(this.l("neighborhood_selection"), c);
+    r.addElements(f);
+  }
+  get widthModifier() {
+    return this._inBigMode ? 1.7 : 1;
+  }
+};

@@ -1,0 +1,21 @@
+{
+ "name": "Packets",
+ "description": "Every packet both ways, inspecting, sending and repeating. Ctrl+Shift+P or :packets.",
+ "author": "habbolab",
+ "icon": "icon.png",
+ "color": "#e0862a",
+ "homepage": "https://github.com/habbolab/openclient",
+ "uses": [
+  "packets",
+  "send"
+ ],
+ "images": [
+  "nav/log.png",
+  "nav/send.png",
+  "nav/repeat.png",
+  "icon.png"
+ ],
+ "files": [
+  "packets.js"
+ ]
+}

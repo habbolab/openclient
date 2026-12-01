@@ -1,0 +1,51 @@
+function mapFormatToGlType(i) {
+  return {
+    r8unorm: i.UNSIGNED_BYTE,
+    r8snorm: i.BYTE,
+    r8uint: i.UNSIGNED_BYTE,
+    r8sint: i.BYTE,
+    r16uint: i.UNSIGNED_SHORT,
+    r16sint: i.SHORT,
+    r16float: i.HALF_FLOAT,
+    rg8unorm: i.UNSIGNED_BYTE,
+    rg8snorm: i.BYTE,
+    rg8uint: i.UNSIGNED_BYTE,
+    rg8sint: i.BYTE,
+    r32uint: i.UNSIGNED_INT,
+    r32sint: i.INT,
+    r32float: i.FLOAT,
+    rg16uint: i.UNSIGNED_SHORT,
+    rg16sint: i.SHORT,
+    rg16float: i.HALF_FLOAT,
+    rgba8unorm: i.UNSIGNED_BYTE,
+    "rgba8unorm-srgb": i.UNSIGNED_BYTE,
+    rgba8snorm: i.BYTE,
+    rgba8uint: i.UNSIGNED_BYTE,
+    rgba8sint: i.BYTE,
+    bgra8unorm: i.UNSIGNED_BYTE,
+    "bgra8unorm-srgb": i.UNSIGNED_BYTE,
+    rgb9e5ufloat: i.UNSIGNED_INT_5_9_9_9_REV,
+    rgb10a2unorm: i.UNSIGNED_INT_2_10_10_10_REV,
+    rg11b10ufloat: i.UNSIGNED_INT_10F_11F_11F_REV,
+    rg32uint: i.UNSIGNED_INT,
+    rg32sint: i.INT,
+    rg32float: i.FLOAT,
+    rgba16uint: i.UNSIGNED_SHORT,
+    rgba16sint: i.SHORT,
+    rgba16float: i.HALF_FLOAT,
+    rgba32uint: i.UNSIGNED_INT,
+    rgba32sint: i.INT,
+    rgba32float: i.FLOAT,
+    stencil8: i.UNSIGNED_BYTE,
+    depth16unorm: i.UNSIGNED_SHORT,
+    depth24plus: i.UNSIGNED_INT,
+    "depth24plus-stencil8": i.UNSIGNED_INT_24_8,
+    depth32float: i.FLOAT,
+    "depth32float-stencil8": i.FLOAT_32_UNSIGNED_INT_24_8_REV,
+  };
+}
+var initMapFormatToGlType = __esm(() => {
+  "use strict";
+
+  __name(mapFormatToGlType, "mapFormatToGlType");
+});

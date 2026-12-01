@@ -1,0 +1,51 @@
+var PhoneNumberCollectMinimizedView = class PhoneNumberCollectMinimizedView {
+  static {
+    __name(this, "PhoneNumberCollectMinimizedView");
+  }
+  static BG_COLOR_LIGHT = 4286084205;
+  static BG_COLOR_DARK = 4283781966;
+  _component;
+  _window = null;
+  constructor(e) {
+    this._component = e;
+    this.createWindow();
+  }
+  get window() {
+    if (this._window == null) throw new Error("Phone number collect minimized window is not available.");
+    return this._window;
+  }
+  dispose() {
+    this._window?.removeEventListener(WindowMouseEvent.CLICK, this.onWindowClick);
+    this._window?.dispose();
+    this._window = null;
+    this._component = null;
+  }
+  createWindow() {
+    if (this._window != null || this._component == null) return;
+    this._window = this._component.windowManager.buildFromXML(
+      this._component.assets.getAssetByName("phonenumber_collect_minimized_xml")?.content,
+    );
+    this._window?.addEventListener(WindowMouseEvent.CLICK, this.onWindowClick);
+    this._window?.addEventListener(WindowMouseEvent.OVER, this.onContainerMouseOver);
+    this._window?.addEventListener(WindowMouseEvent.OUT, this.onContainerMouseOut);
+    let e = this._window?.findChildByTag("BGCOLOR");
+    if (e != null) {
+      e.color = PhoneNumberCollectMinimizedView.BG_COLOR_DARK;
+    }
+  }
+  onWindowClick = __name((e) => {
+    this._component?.setCollectViewMinimized(false);
+  }, "onWindowClick");
+  onContainerMouseOver = __name((e) => {
+    let t = this._window?.findChildByTag("BGCOLOR");
+    if (t != null) {
+      t.color = PhoneNumberCollectMinimizedView.BG_COLOR_LIGHT;
+    }
+  }, "onContainerMouseOver");
+  onContainerMouseOut = __name((e) => {
+    let t = this._window?.findChildByTag("BGCOLOR");
+    if (t != null) {
+      t.color = PhoneNumberCollectMinimizedView.BG_COLOR_DARK;
+    }
+  }, "onContainerMouseOut");
+};

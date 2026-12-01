@@ -1,0 +1,48 @@
+var LoadingIcon = class LoadingIcon {
+  static {
+    __name(this, "LoadingIcon");
+  }
+  static FRAMES = [23, 24, 25, 26];
+  _timer;
+  _icon = null;
+  _loadingIconFrameIndex = 0;
+  constructor() {
+    this._timer = new Timer(160);
+    this._timer.addEventListener(TimerEvent.TIMER, this.onLoadingIconTimerBound);
+  }
+  dispose() {
+    if (this._timer != null) {
+      this._timer.removeEventListener(TimerEvent.TIMER, this.onLoadingIconTimerBound);
+      this._timer.stop();
+      this._timer = null;
+    }
+    this._icon = null;
+  }
+  get disposed() {
+    return this._timer == null;
+  }
+  setVisible(e, t) {
+    this._icon = e;
+    if (this._icon != null) {
+      this._icon.visible = t;
+      if (t) {
+        this._icon.style = LoadingIcon.FRAMES[this._loadingIconFrameIndex] ?? 0;
+        this._timer?.start();
+      } else {
+        this._timer?.stop();
+      }
+    }
+  }
+  onLoadingIconTimer = __name((e) => {
+    if (this._icon != null) {
+      this._loadingIconFrameIndex++;
+      if (this._loadingIconFrameIndex >= LoadingIcon.FRAMES.length) {
+        this._loadingIconFrameIndex = 0;
+      }
+      this._icon.style = LoadingIcon.FRAMES[this._loadingIconFrameIndex] ?? 0;
+    }
+  }, "onLoadingIconTimer");
+  onLoadingIconTimerBound = __name((...e) => {
+    this.onLoadingIconTimer(e[0]);
+  }, "onLoadingIconTimerBound");
+};

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="value_or_variable_input_icons" width="38" height="24" version="0.1" uid="7EA20D0B-BBFE-92A1-30A8-7C5A36F23F2B">
+  <window>
+    <container x="0" y="0" width="38" height="24" params="16" style="3" name="value_or_variable_input_icons">
+      <children>
+        <region x="0" y="0" width="19" height="24" params="17" style="3" name="target_type_region" visible="false">
+          <children>
+            <bitmap x="0" y="-1" width="19" height="24" params="0" style="3" name="target_type_bitmap"/>
+          </children>
+        </region>
+        <region x="19" y="0" width="19" height="24" params="17" style="3" name="variable_region" treshold="0">
+          <children>
+            <bitmap x="0" y="0" width="19" height="24" params="16" style="3" name="variable_bitmap"/>
+          </children>
+        </region>
+      </children>
+    </container>
+  </window>
+</layout>

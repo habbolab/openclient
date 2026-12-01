@@ -1,0 +1,14 @@
+{
+ "name": "Start page",
+ "description": "The page where you paste your login ticket.",
+ "author": "habbolab",
+ "icon": "icon.png",
+ "color": "#3f9b4c",
+ "homepage": "https://github.com/habbolab/openclient",
+ "uses": [
+  "storage"
+ ],
+ "files": [
+  "start.js"
+ ]
+}

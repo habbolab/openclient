@@ -1,0 +1,19 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboModerationCom","manifest":null},
+ "entries": [
+  {"name":"evidence_frame_xml","file":"evidence_frame.xml","mimeType":"text/xml"},
+  {"name":"issue_browser_xml","file":"issue_browser.xml","mimeType":"text/xml"},
+  {"name":"modact_summary_xml","file":"modact_summary.xml","mimeType":"text/xml"},
+  {"name":"roomtool_frame_xml","file":"roomtool_frame.xml","mimeType":"text/xml"},
+  {"name":"new_moderation_tool_xml","file":"new_moderation_tool.xml","mimeType":"text/xml"},
+  {"name":"roomvisits_frame_xml","file":"roomvisits_frame.xml","mimeType":"text/xml"},
+  {"name":"userclassification_frame_xml","file":"userclassification_frame.xml","mimeType":"text/xml"},
+  {"name":"send_msgs_xml","file":"send_msgs.xml","mimeType":"text/xml"},
+  {"name":"start_panel_xml","file":"start_panel.xml","mimeType":"text/xml"},
+  {"name":"user_info_xml","file":"user_info.xml","mimeType":"text/xml"},
+  {"name":"user_info_frame_xml","file":"user_info_frame.xml","mimeType":"text/xml"},
+  {"name":"issue_handler_xml","file":"issue_handler.xml","mimeType":"text/xml"},
+  {"name":"room_icon_png","file":"room_icon.png","mimeType":"image/png"},
+  {"name":"user_icon_png","file":"user_icon.png","mimeType":"image/png"}
+ ]
+}

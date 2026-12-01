@@ -1,0 +1,118 @@
+var CoinChestSubController = class CoinChestSubController extends AbstractChestSubController {
+  static {
+    __name(this, "CoinChestSubController");
+  }
+  static DARK_THEME_CHEST_NAMES = ["wf_storage_coins1"];
+  static CHEST_STATES = CoinChestSubController.initChestStates();
+  static initChestStates() {
+    let e = new HabboMap();
+    e.add(0, "zero");
+    e.add(1, "low");
+    e.add(20, "medium");
+    e.add(100, "high");
+    return e;
+  }
+  _view;
+  _coins = 0;
+  _chestState = "";
+  _chestTheme = "";
+  _classNameCache = null;
+  constructor(e) {
+    super(e);
+    this._view = this.roomEvents.getXmlWindow("coins_chest_contents");
+    this.addMessageEvent(new CoinsChestContentsMessageEvent((t) => this.onCoinsMessage(t)));
+    this.withdrawInput.restrict = "0-9";
+    this.withdrawButton.addEventListener(WindowMouseEvent.CLICK, this.onWithdrawClick);
+  }
+  onWithdrawClick = __name(() => {
+    let e = Number.parseInt(this.withdrawInput.text, 10);
+    if (!Number.isNaN(e)) {
+      this.parentController.send(new WithdrawCoinsFromChestMessageComposer(this.viewingChestId, e));
+    }
+  }, "onWithdrawClick");
+  onCoinsMessage(e) {
+    let t = ClassUtils.getParserAs(e, CoinsChestContentsMessageParser);
+    if (t == null) return;
+    let r = t.chestId;
+    if (t.isUpdate) {
+      if (this.parentController.activeChestId !== r) return;
+      this._coins = t.coins;
+    } else {
+      if (this.parentController.requestedChestId !== r) return;
+      this._coins = t.coins;
+      this._chestState = CoinChestSubController.CHEST_STATES.getValue(0);
+      this._classNameCache = null;
+      this.parentController.setOpenStatus(r, this);
+    }
+    this.coinAmountText.text = String(t.coins);
+    this.balanceContainerList.x = this.balanceContainerList.parent.width / 2 - this.balanceContainerList.width / 2;
+    this._chestState = CoinChestSubController.CHEST_STATES.getValue(0);
+    for (let a of CoinChestSubController.CHEST_STATES.getKeys())
+      if (t.coins >= a) {
+        this._chestState = CoinChestSubController.CHEST_STATES.getValue(a);
+      }
+    this.backgroundImage.assetUri = `wired_chests_images_${this._chestTheme}_coins_chest_balance_${this._chestState}`;
+    this.wrapperView.updateUI();
+  }
+  get type() {
+    return WiredChestType.TYPE_COIN;
+  }
+  get title() {
+    return this.localize("wiredchests.coin_chest");
+  }
+  get view() {
+    return this._view;
+  }
+  get isEmpty() {
+    return this._coins <= 0;
+  }
+  get itemCount() {
+    return this._coins;
+  }
+  clear() {
+    this._coins = 0;
+    super.clear();
+  }
+  updateUI() {
+    RoomEventsUtil.disableSection(this.withdrawButton, !this.canWithdraw || this.isEmpty);
+    this._chestTheme = CoinChestSubController.DARK_THEME_CHEST_NAMES.indexOf(this.className) !== -1 ? "dark" : "light";
+    this.backgroundImage.assetUri = `wired_chests_images_${this._chestTheme}_coins_chest_balance_${this._chestState}`;
+  }
+  get className() {
+    if (this._classNameCache != null) return this._classNameCache;
+    if (this.wrapperView.viewingChestFurni == null) {
+      this._classNameCache = "";
+      return this._classNameCache;
+    }
+    let e = this.wrapperView.viewingChestFurni.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
+    let t = this.parentController.sessionDataManager.getFloorItemData(e);
+    return t == null
+      ? ((this._classNameCache = ""), this._classNameCache)
+      : ((this._classNameCache = t.className), this._classNameCache);
+  }
+  get allowResizing() {
+    return false;
+  }
+  dispose() {
+    if (!this.disposed) {
+      this._view?.dispose();
+      this._view = null;
+      super.dispose();
+    }
+  }
+  get coinAmountText() {
+    return this._view.findChildByName("coins_amount_txt");
+  }
+  get balanceContainerList() {
+    return this._view.findChildByName("balance_container");
+  }
+  get backgroundImage() {
+    return this._view.findChildByName("bg_img");
+  }
+  get withdrawInput() {
+    return this._view.findChildByName("withdraw_input");
+  }
+  get withdrawButton() {
+    return this._view.findChildByName("withdraw_btn");
+  }
+};

@@ -1,0 +1,205 @@
+var HintManager = class HintManager {
+  constructor(e) {
+    this._windowManager = e;
+  }
+  static {
+    __name(this, "HintManager");
+  }
+  static HINT_TARGET_GAP = 10;
+  static HINT_START_DISTANCE = 400;
+  static HINT_MOVE_STEP = 15;
+  _registeredWindows = new Map();
+  _activeHint = null;
+  _hint = null;
+  _targetRect = null;
+  get disposed() {
+    return this._windowManager == null;
+  }
+  dispose() {
+    if (!this.disposed) {
+      this.hideHint();
+      this._registeredWindows.clear();
+      this._activeHint = null;
+      this._windowManager = null;
+    }
+  }
+  registerWindow(e, t, r) {
+    if (this._registeredWindows.has(e)) {
+      this.unregisterWindow(e);
+    }
+    this._registeredWindows.set(e, new RegisteredHintWindow(t, e, r));
+  }
+  unregisterWindow(e) {
+    if (this.activeKey === e) {
+      this.hideHint();
+    }
+    this._registeredWindows.delete(e);
+  }
+  showHint(e, t = null) {
+    let r = this._registeredWindows.get(e) ?? null;
+    if (
+      !(r == null || r.window == null || e === this.activeKey) &&
+      (this.hideHint(),
+      (this._hint = r.window.context?.create(
+        "",
+        "",
+        WindowType.WINDOW_TYPE_STATIC_BITMAP_WRAPPER,
+        0,
+        0,
+        null,
+        null,
+        null,
+        0,
+      )),
+      this._hint != null)
+    ) {
+      this._hint.fitSizeToContents = true;
+      this._hint.visible = false;
+      this._hint.assetUri =
+        r.style === HintArrowOrientationEnum.ARROW_VERTICAL
+          ? "common_green_arrow_vertical"
+          : "common_green_arrow_horizontal";
+      this._activeHint = r;
+      this._targetRect = this.getTargetRect(r.window);
+      if (this._targetRect == null) {
+        this.hideHint();
+        return;
+      }
+      if (t != null) {
+        this.animateHint(t);
+        return;
+      }
+      this._windowManager?.registerUpdateReceiver(this, 10);
+      this.update(0);
+    }
+  }
+  hideHint() {
+    this._windowManager?.removeUpdateReceiver(this);
+    this._activeHint = null;
+    this._targetRect = null;
+    if (this._hint == null) return;
+    let e = Motions.getMotionByTarget(this._hint);
+    if (e != null) {
+      Motions.removeMotion(e);
+    }
+    this._hint.dispose();
+    this._hint = null;
+  }
+  hideMatchingHint(e) {
+    if (e === this.activeKey) {
+      this.hideHint();
+    }
+  }
+  update(e) {
+    if (this._activeHint == null || this._hint == null) return;
+    let t = new FlashPoint();
+    this._activeHint.window.getGlobalPosition(t);
+    if (t.x === 0 && t.y === 0) return;
+    let r = this._hint.zoomX;
+    let a = this._hint.zoomY;
+    switch (this._activeHint.style) {
+      case HintArrowOrientationEnum.ARROW_VERTICAL: {
+        if (t.y - this._hint.height - HintManager.HINT_TARGET_GAP > 0) {
+          let s = t.y - this._hint.height;
+          if (this._hint.y === 0) {
+            this._hint.y = Math.max(s - HintManager.HINT_START_DISTANCE, HintManager.HINT_MOVE_STEP);
+          }
+          if (s - this._hint.y > HintManager.HINT_MOVE_STEP + HintManager.HINT_TARGET_GAP) {
+            this._hint.y += HintManager.HINT_MOVE_STEP;
+          } else {
+            this._hint.y = s - HintManager.HINT_TARGET_GAP - 5 * Math.abs(Math.sin(getTimer() * 0.003));
+          }
+          this._hint.zoomY = 1;
+        } else {
+          let s = t.y + this._activeHint.window.height;
+          if (this._hint.y === 0) {
+            let o =
+              this._windowManager?.context.displayObjectContainer_?.stage?.stageHeight ??
+              this._windowManager?.context.displayObjectContainer_?.height ??
+              this._hint.height;
+            this._hint.y = Math.min(o - this._hint.height, this._hint.y + HintManager.HINT_START_DISTANCE);
+          }
+          if (s - this._hint.y > HintManager.HINT_MOVE_STEP + HintManager.HINT_TARGET_GAP) {
+            this._hint.y -= HintManager.HINT_MOVE_STEP;
+          } else {
+            this._hint.y = s + HintManager.HINT_TARGET_GAP + 5 * Math.abs(Math.sin(getTimer() * 0.003));
+          }
+          this._hint.zoomY = -1;
+        }
+        this._hint.x = t.x + (this._activeHint.window.width - this._hint.width) / 2;
+        break;
+      }
+      default:
+        if (t.x + this._activeHint.window.width / 2 > this._activeHint.window.desktop.width / 2) {
+          this._hint.x =
+            t.x - this._hint.width - HintManager.HINT_TARGET_GAP - 5 * Math.abs(Math.sin(getTimer() * 0.003));
+          this._hint.zoomX = 1;
+        } else {
+          this._hint.x =
+            t.x +
+            this._activeHint.window.width +
+            HintManager.HINT_TARGET_GAP +
+            5 * Math.abs(Math.sin(getTimer() * 0.003));
+          this._hint.zoomX = -1;
+        }
+        this._hint.y = t.y + (this._activeHint.window.height - this._hint.height) / 2;
+        break;
+    }
+    if (this._hint.zoomX !== r || this._hint.zoomY !== a) {
+      this._hint.invalidate();
+    }
+    this._hint.visible = this._activeHint.window.visible;
+  }
+  animateHint(e) {
+    if (this._hint == null || this._targetRect == null) return;
+    this._hint.x = e.x;
+    this._hint.y = e.y;
+    this._hint.visible = true;
+    let t = e.x - this._targetRect.x;
+    let r = e.y - this._targetRect.y;
+    let a = Math.sqrt(t * t + r * r);
+    let s = 500 - Math.abs((1 / Math.max(a, 1)) * 100 * 500 * 0.5);
+    let o = this._hint.width;
+    let d = this._hint.height;
+    this._hint.width *= 0.4;
+    this._hint.height *= 0.4;
+    let c = new Queue(
+      new Combo(
+        new EaseOut(new MoveTo(this._hint, s, this._targetRect.x, this._targetRect.y), 1),
+        new ResizeTo(this._hint, s, o, d),
+      ),
+      new Callback(() => {
+        this._windowManager?.registerUpdateReceiver(this, 10);
+        this.update(0);
+      }),
+    );
+    Motions.runMotion(c);
+  }
+  getTargetRect(e) {
+    if (this._hint == null || this._activeHint == null) return null;
+    let t = new FlashRectangle();
+    let r = new FlashPoint();
+    switch ((e.getGlobalPosition(r), this._activeHint.style)) {
+      case HintArrowOrientationEnum.ARROW_VERTICAL:
+        if (r.y - this._hint.height - HintManager.HINT_TARGET_GAP > 0) {
+          t.y = r.y - this._hint.height - HintManager.HINT_TARGET_GAP;
+        } else {
+          t.y = r.y + e.height + HintManager.HINT_TARGET_GAP;
+        }
+        t.x = r.x + (e.width - this._hint.width) / 2;
+        break;
+      default:
+        if (r.x + e.width / 2 > e.desktop.width / 2) {
+          t.x = r.x - this._hint.width - HintManager.HINT_TARGET_GAP;
+        } else {
+          t.x = r.x + e.width + HintManager.HINT_TARGET_GAP;
+        }
+        t.y = r.y + (e.height - this._hint.height) / 2;
+        break;
+    }
+    return t;
+  }
+  get activeKey() {
+    return this._activeHint?.key ?? null;
+  }
+};

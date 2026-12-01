@@ -1,0 +1,9 @@
+9sliceXY = 45,21
+9sliceWH = 1,1
+pointerY = 34
+faceXY = 23,18
+textFieldMargins = 36,12,16,10
+textColorRGB = 0x000000
+fontFace = Ubuntu
+fontSize = 12
+overlapRect = 5,5,0,2

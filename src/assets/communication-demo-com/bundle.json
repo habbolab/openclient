@@ -1,0 +1,8 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboCommunicationDemo","manifest":null},
+ "entries": [
+  {"name":"login_window","file":"login_window.xml","mimeType":"text/xml"},
+  {"name":"login_environment_list_item","file":"login_environment_list_item.xml","mimeType":"text/xml"},
+  {"name":"error_popup","file":"error_popup.xml","mimeType":"text/xml"}
+ ]
+}

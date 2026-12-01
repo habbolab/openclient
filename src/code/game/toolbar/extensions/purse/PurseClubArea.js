@@ -1,0 +1,97 @@
+var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
+  static {
+    __name(this, "PurseClubArea");
+  }
+  static BG_COLOR_LIGHT = 4286084205;
+  static BG_COLOR_DARK = 4283781966;
+  static ICON_STYLE_CLUB = 13;
+  static ICON_STYLE_VIP = 14;
+  static ICON_ANIMATION = [
+    "toolbar_hc_icon_0",
+    "toolbar_hc_icon_1",
+    "toolbar_hc_icon_2",
+    "toolbar_hc_icon_1",
+    "toolbar_hc_icon_0",
+  ];
+  _clubDays = -1;
+  _clubMinutes = 0;
+  _toolbar;
+  constructor(e, t) {
+    super(e.windowManager, e.assets);
+    this._toolbar = e;
+    this._window = t;
+    this.bgColorLight = PurseClubArea.BG_COLOR_LIGHT;
+    this.bgColorDark = PurseClubArea.BG_COLOR_DARK;
+    this.textElementName = "days";
+    this.iconAnimationSequence = PurseClubArea.ICON_ANIMATION;
+    this.iconAnimationDelay = 50;
+    this.amountZeroText = e.localization?.getLocalization("purse.clubdays.zero.amount.text", "Get") ?? "Get";
+    this.onClubChanged(new HabboInventoryHabboClubEvent());
+  }
+  dispose() {
+    this._toolbar = null;
+    super.dispose();
+  }
+  onClubChanged(e = null) {
+    if (this._toolbar?.inventory == null) return;
+    let t = this._toolbar.inventory.clubPeriods * 31 + this._toolbar.inventory.clubDays;
+    let r = this._toolbar.inventory.clubMinutesUntilExpiration;
+    if (this._clubDays !== -1 && this._toolbar.inventory.clubLevel !== HabboClubLevelEnum.NO_CLUB) {
+      this.setAmount(t, r);
+      let a = this._window?.findChildByName("hc_join_button");
+      if (a != null && Motions.getMotionByTarget(a) == null) {
+        Motions.runMotion(new DropBounce(a, 900, 16));
+      }
+    }
+    switch (((this._clubDays = t), (this._clubMinutes = r), this._toolbar.inventory.clubLevel)) {
+      case HabboClubLevelEnum.NO_CLUB:
+        this.setClubIcon(PurseClubArea.ICON_STYLE_VIP);
+        this.setText(this.amountZeroText ?? "Get");
+        break;
+      case HabboClubLevelEnum.CLUB:
+        this.setClubIcon(PurseClubArea.ICON_STYLE_CLUB);
+        break;
+      case HabboClubLevelEnum.VIP:
+        this.setClubIcon(PurseClubArea.ICON_STYLE_VIP);
+        break;
+    }
+  }
+  setAmount(e, t = -1) {
+    if (e < 1) {
+      let r = this._window?.findChildByName("days") ?? null;
+      let a = this._window?.findChildByName("join") ?? null;
+      if (r != null) {
+        r.visible = false;
+      }
+      if (a != null) {
+        a.visible = true;
+      }
+      this.textElementName = "join";
+      this.setText(this.amountZeroText ?? "Get");
+    } else {
+      let r = this._window?.findChildByName("days") ?? null;
+      let a = this._window?.findChildByName("join") ?? null;
+      if (r != null) {
+        r.visible = true;
+      }
+      if (a != null) {
+        a.visible = false;
+      }
+      this.textElementName = "days";
+      if (this._toolbar?.localization != null) {
+        if (t !== -1 && t < 1440) {
+          this.setText(FriendlyTime.getShortFriendlyTime(this._toolbar.localization, t * 60));
+        } else {
+          this.setText(FriendlyTime.getShortFriendlyTime(this._toolbar.localization, e * 86400));
+        }
+      }
+    }
+  }
+  setClubIcon(e) {
+    let t = this._window?.findChildByName("club_icon");
+    if (t != null) {
+      t.style = e;
+      t.invalidate();
+    }
+  }
+};

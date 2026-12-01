@@ -1,0 +1,9 @@
+9sliceXY = 30,8
+9sliceWH = 6,10
+faceXY = 15,13
+anonymous = true
+textFieldMargins = 30,3,10,9
+textColorRGB = 0x183B43
+fontFace = Ubuntu
+fontSize = 13
+overlapRect = 0,-2,0,-4

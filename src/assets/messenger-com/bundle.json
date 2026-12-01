@@ -1,0 +1,21 @@
+{
+ "meta": {"format":"hab","version":1,"name":"HabboMessengerCom","manifest":null},
+ "entries": [
+  {"name":"close_png","file":"close.png","mimeType":"image/png"},
+  {"name":"convo_bg_png","file":"convo_bg.png","mimeType":"image/png"},
+  {"name":"follow_friend_png","file":"follow_friend.png","mimeType":"image/png"},
+  {"name":"minimail_png","file":"minimail.png","mimeType":"image/png"},
+  {"name":"next_png","file":"next.png","mimeType":"image/png"},
+  {"name":"prev_png","file":"prev.png","mimeType":"image/png"},
+  {"name":"resize_png","file":"resize.png","mimeType":"image/png"},
+  {"name":"tab_bg_hilite_png","file":"tab_bg_hilite.png","mimeType":"image/png"},
+  {"name":"tab_bg_next_png","file":"tab_bg_next.png","mimeType":"image/png"},
+  {"name":"tab_bg_sel_png","file":"tab_bg_sel.png","mimeType":"image/png"},
+  {"name":"tab_bg_unsel_png","file":"tab_bg_unsel.png","mimeType":"image/png"},
+  {"name":"main_window_xml","file":"main_window.xml","mimeType":"text/xml"},
+  {"name":"msg_entry_xml","file":"msg_entry.xml","mimeType":"text/xml"},
+  {"name":"tab_entry_xml","file":"tab_entry.xml","mimeType":"text/xml"},
+  {"name":"messenger_xml","file":"messenger.xml","mimeType":"text/xml"},
+  {"name":"messenger_habbicon_picker_xml","file":"messenger_habbicon_picker.xml","mimeType":"text/xml"}
+ ]
+}

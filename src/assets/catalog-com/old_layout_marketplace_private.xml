@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="ctlg_marketplace_private" width="360" height="460" version="0.1">
+  <window>
+    <container x="0" y="0" width="360" height="460" params="2064" style="3" name="ctlg_marketplace_private">
+      <children>
+        <container x="0" y="0" width="360" height="460" params="2064" style="3" name="marketPlacePrivateWidget"/>
+      </children>
+    </container>
+  </window>
+</layout>

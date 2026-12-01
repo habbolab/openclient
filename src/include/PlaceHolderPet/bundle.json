@@ -1,0 +1,7 @@
+{
+ "meta": {"format":"hab","version":1,"name":"PlaceHolderPet"},
+ "entries": [
+  {"name":"PlaceHolderPet.json","file":"PlaceHolderPet.json.json","mimeType":"application/json"},
+  {"name":"PlaceHolderPet.png","file":"PlaceHolderPet.png.png","mimeType":"image/png"}
+ ]
+}

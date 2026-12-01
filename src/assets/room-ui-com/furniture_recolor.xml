@@ -1,0 +1,192 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<layout name="furniture_recolor" width="388" height="551" version="0.1" uid="BC6F918E-4337-1726-BA6C-A7649EE05269">
+  <window>
+    <frame x="0" y="0" width="388" height="551" params="32769" style="3" name="recolor_frame" caption="%24%7Bfurniture.recolor.title%7D" color="0xff418db0">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4" />
+      </filters>
+      <children>
+        <itemlist x="0" y="0" width="360" height="499" params="8388624" style="3" name="content">
+          <children>
+            <container x="0" y="0" width="360" height="148" params="16" style="3" name="picker">
+              <children>
+                <text x="0" y="0" width="110" height="17" params="16" style="3" caption="%24%7Bfurniture.recolor.preview%7D">
+                  <variables>
+                    <var key="text_style" value="u_small" type="String" />
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean" />
+                    <var key="spacing" value="0" type="Number" />
+                    <var key="leading" value="0" type="Number" />
+                  </variables>
+                </text>
+                <container x="36" y="0" width="110" height="148" params="16" style="3" name="original_preview_section">
+                  <children>
+                    <container x="0" y="20" width="110" height="126" params="16" style="0" color="0x0ff0">
+                      <children>
+                        <border x="1" y="1" width="108" height="124" params="16" style="4">
+                          <children>
+                            <bitmap x="1" y="1" width="106" height="122" params="16" style="3" name="preview_image" />
+                          </children>
+                        </border>
+                      </children>
+                    </container>
+                  </children>
+                </container>
+                <static_bitmap x="157" y="60" width="46" height="46" params="16" style="0" name="preview_arrow">
+                  <variables>
+                    <var key="asset_uri" value="common_green_arrow_horizontal" type="String" />
+                  </variables>
+                </static_bitmap>
+                <container x="214" y="0" width="110" height="148" params="16" style="3" name="preview_section">
+                  <children>
+                    <container x="0" y="20" width="110" height="126" params="16" style="0" color="0x0ff0">
+                      <children>
+                        <border x="1" y="1" width="108" height="124" params="16" style="4">
+                          <children>
+                            <bitmap x="1" y="1" width="106" height="122" params="16" style="3" name="preview_image" />
+                          </children>
+                        </border>
+                      </children>
+                    </container>
+                  </children>
+                </container>
+              </children>
+            </container>
+            <itemlist x="0" y="160" width="360" height="170" params="16" style="3" name="default_colors_section">
+              <children>
+                <text x="0" y="0" width="360" height="17" params="16" style="3" caption="%24%7Bfurniture.recolor.palette%7D">
+                  <variables>
+                    <var key="text_style" value="u_small" type="String" />
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean" />
+                    <var key="spacing" value="0" type="Number" />
+                    <var key="leading" value="0" type="Number" />
+                  </variables>
+                </text>
+                <container x="0" y="22" width="360" height="148" params="16" style="6">
+                  <children>
+                    <border x="0" y="0" width="360" height="148" params="2192" style="6" blend="0.5" />
+                    <scrollable_itemgrid_vertical x="3" y="3" width="354" height="142" params="16" style="3" name="default_colors">
+                      <children>
+                        <region x="0" y="0" width="27" height="22" params="17" style="0" name="color_template" color="0xffffffffff" background="true" treshold="0">
+                          <children>
+                            <static_bitmap x="0" y="0" width="27" height="22" params="16" style="0" name="color">
+                              <variables>
+                                <var key="asset_uri" value="catalogue_color_picker_27x22_color" type="String" />
+                              </variables>
+                            </static_bitmap>
+                            <static_bitmap x="0" y="0" width="27" height="22" params="16" style="0" name="border">
+                              <variables>
+                                <var key="asset_uri" value="catalogue_color_picker_27x22_border" type="String" />
+                              </variables>
+                            </static_bitmap>
+                            <static_bitmap x="0" y="0" width="27" height="22" params="16" style="0" name="selection" visible="false">
+                              <variables>
+                                <var key="asset_uri" value="catalogue_color_picker_27x22_selection" type="String" />
+                              </variables>
+                            </static_bitmap>
+                          </children>
+                        </region>
+                      </children>
+                      <variables>
+                        <var key="spacing" value="2" type="int" />
+                        <var key="scale_to_fit_items" value="true" type="Boolean" />
+                      </variables>
+                    </scrollable_itemgrid_vertical>
+                  </children>
+                </container>
+              </children>
+              <variables>
+                <var key="spacing" value="5" type="int" />
+                <var key="resize_on_item_update" value="true" type="Boolean" />
+              </variables>
+            </itemlist>
+            <itemlist x="0" y="342" width="360" height="97" params="16" style="3" name="room_colors_section">
+              <children>
+                <text x="0" y="0" width="360" height="17" params="16" style="3" caption="%24%7Bfurniture.recolor.room_colors%7D">
+                  <variables>
+                    <var key="text_style" value="u_small" type="String" />
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean" />
+                    <var key="spacing" value="0" type="Number" />
+                    <var key="leading" value="0" type="Number" />
+                  </variables>
+                </text>
+                <container x="0" y="21" width="360" height="76" params="16" style="6">
+                  <children>
+                    <border x="0" y="0" width="360" height="76" params="2192" style="6" blend="0.5" />
+                    <scrollable_itemgrid_vertical x="3" y="3" width="354" height="70" params="16" style="3" name="room_colors">
+                      <variables>
+                        <var key="spacing" value="2" type="int" />
+                        <var key="scale_to_fit_items" value="true" type="Boolean" />
+                      </variables>
+                    </scrollable_itemgrid_vertical>
+                  </children>
+                </container>
+              </children>
+              <variables>
+                <var key="spacing" value="4" type="int" />
+                <var key="resize_on_item_update" value="true" type="Boolean" />
+              </variables>
+            </itemlist>
+            <itemlist x="0" y="451" width="360" height="48" params="16" style="3" name="scope_section">
+              <children>
+                <text x="0" y="0" width="360" height="17" params="16" style="3" caption="%24%7Bfurniture.recolor.scope%7D">
+                  <variables>
+                    <var key="text_style" value="u_small" type="String" />
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean" />
+                    <var key="spacing" value="0" type="Number" />
+                    <var key="leading" value="0" type="Number" />
+                  </variables>
+                </text>
+                <boxsizer x="0" y="18" width="360" height="30" params="144" style="3">
+                  <children>
+                    <container x="0" y="0" width="294" height="30" params="16" style="3" tags="relative%281%29">
+                      <children>
+                        <dropmenu x="0" y="3" width="294" height="25" params="145" style="3" name="scope">
+                          <variables>
+                            <var key="item_array">
+                              <value>
+                                <Array>
+                                  <var key="0" value="${furniture.recolor.scope.0}" type="String" />
+                                  <var key="1" value="${furniture.recolor.scope.1}" type="String" />
+                                  <var key="2" value="${furniture.recolor.scope.2}" type="String" />
+                                  <var key="3" value="${furniture.recolor.scope.3}" type="String" />
+                                </Array>
+                              </value>
+                            </var>
+                          </variables>
+                        </dropmenu>
+                      </children>
+                    </container>
+                    <button_thick x="304" y="0" width="56" height="30" params="131089" style="5" name="apply" caption="%24%7Bfurniture.recolor.apply%7D" color="0x0aa00">
+                      <variables>
+                        <var key="text_style" value="button_shiny_bold" type="String" />
+                      </variables>
+                    </button_thick>
+                  </children>
+                  <variables>
+                    <var key="spacing" value="10" type="int" />
+                    <var key="padding_horizontal" value="0" type="int" />
+                    <var key="padding_vertical" value="0" type="int" />
+                  </variables>
+                </boxsizer>
+              </children>
+              <variables>
+                <var key="spacing" value="1" type="int" />
+                <var key="resize_on_item_update" value="true" type="Boolean" />
+              </variables>
+            </itemlist>
+          </children>
+          <variables>
+            <var key="spacing" value="12" type="int" />
+            <var key="resize_on_item_update" value="true" type="Boolean" />
+          </variables>
+        </itemlist>
+      </children>
+      <variables>
+        <var key="margin_left" value="14" type="int" />
+        <var key="margin_top" value="38" type="int" />
+        <var key="margin_right" value="14" type="int" />
+        <var key="margin_bottom" value="14" type="int" />
+      </variables>
+    </frame>
+  </window>
+</layout>

@@ -1,0 +1,18 @@
+{
+ "name": "openclient",
+ "description": "The official Habbo HTML5 client as readable source, with extensions",
+ "private": true,
+ "type": "module",
+ "engines": {
+  "node": ">=22"
+ },
+ "scripts": {
+  "build": "node openclient.mjs build --packed",
+  "test": "node --test"
+ },
+ "devDependencies": {
+  "acorn": "8.19.0",
+  "esbuild": "0.28.2",
+  "playwright-core": "1.65.2"
+ }
+}

@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "esnext", "checkJs": false, "allowJs": true, "noEmit": true },
+  "include": ["**/*.js"]
+}

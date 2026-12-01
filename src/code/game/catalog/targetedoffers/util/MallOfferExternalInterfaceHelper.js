@@ -1,0 +1,35 @@
+var MallOfferExternalInterfaceHelper = class MallOfferExternalInterfaceHelper {
+  constructor(e) {
+    this._controller = e;
+    if (ExternalInterface.available) {
+      ExternalInterface.addCallback(
+        MallOfferExternalInterfaceHelper.GET_SHOP_OFFER_RESULT_CALLBACK,
+        this.onShopOfferResult,
+      );
+      ExternalInterface.addCallback(
+        MallOfferExternalInterfaceHelper.GET_SHOP_OFFER_FAILED_CALLBACK,
+        this.onShopOfferFailed,
+      );
+      ExternalInterface.call(MallOfferExternalInterfaceHelper.GET_SHOP_OFFER_FUNCTION);
+    }
+  }
+  static {
+    __name(this, "MallOfferExternalInterfaceHelper");
+  }
+  static GET_SHOP_OFFER_FUNCTION = "TargetedWebOffer.checkOffer";
+  static GET_SHOP_OFFER_FAILED_CALLBACK = "targetedWebOfferCheckFailed";
+  static GET_SHOP_OFFER_RESULT_CALLBACK = "targetedWebOfferCheckResponse";
+  dispose() {
+    if (ExternalInterface.available) {
+      ExternalInterface.addCallback(MallOfferExternalInterfaceHelper.GET_SHOP_OFFER_RESULT_CALLBACK, null);
+      ExternalInterface.addCallback(MallOfferExternalInterfaceHelper.GET_SHOP_OFFER_FAILED_CALLBACK, null);
+    }
+    this._controller = null;
+  }
+  onShopOfferResult = __name((e) => {
+    if (e == null) return;
+    let t = new HabboMallOffer(e);
+    this._controller?.onHabboMallOffer(t);
+  }, "onShopOfferResult");
+  onShopOfferFailed = __name(() => {}, "onShopOfferFailed");
+};

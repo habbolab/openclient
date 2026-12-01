@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="furni_area_menu" width="218" height="38" version="0.1">
+  <window>
+    <scrollable_itemlist_vertical name="furni_area_menu" x="0" y="0" width="218" height="38" params="1" style="3">
+      <children>
+        <region name="furni_row" x="0" y="0" width="218" height="38" params="17" style="0" color="0xeb373737" background="true" treshold="0">
+          <children>
+            <container x="2" y="2" width="36" height="34" params="16" style="0" color="0xff232323" background="true">
+              <children>
+                <static_bitmap name="placeholder" x="0" y="0" width="36" height="34" params="16" style="0">
+                  <variables>
+                    <var key="asset_uri" value="placeholder_furni_small_png" type="String"/>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </static_bitmap>
+                <bitmap name="furni_icon" x="0" y="0" width="36" height="34" params="16" style="0">
+                  <variables>
+                    <var key="pivot_point" value="center" type="String"/>
+                    <var key="stretched_x" value="false" type="Boolean"/>
+                    <var key="stretched_y" value="false" type="Boolean"/>
+                  </variables>
+                </bitmap>
+              </children>
+            </container>
+            <text name="furni_name" x="44" y="10" width="166" height="18" params="144" style="3">
+              <variables>
+                <var key="text_style" value="u_bold" type="String"/>
+                <var key="text_color" value="0xffffff" type="hex"/>
+                <var key="overflow_replace" value="..." type="String"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+              </variables>
+            </text>
+          </children>
+        </region>
+      </children>
+      <variables>
+        <var key="spacing" value="1" type="int"/>
+      </variables>
+    </scrollable_itemlist_vertical>
+  </window>
+</layout>

@@ -1,0 +1,171 @@
+var NftCollection = class NftCollection {
+  static {
+    __name(this, "NftCollection");
+  }
+  static CLAIM_STATUS_AWAITING = 1;
+  static CLAIM_STATUS_IDLE = 0;
+  static COLLECTION_STATUS_COMPLETE = 1;
+  static COLLECTION_STATUS_INCOMPLETE = 0;
+  static COLLECTION_STATUS_REWARD_CLAIMED = 2;
+  _items;
+  _collectionId;
+  _collectionName;
+  _collectionScore;
+  _collectionTotalScore;
+  _collectionBoostScore;
+  _bonusItem;
+  _rewardItem;
+  _releasedTime;
+  _snapshotTime;
+  _status;
+  _bonusItemClaim;
+  _rewardItemClaim;
+  _collectedItemCount;
+  _claimingBonusStatus = NftCollection.CLAIM_STATUS_IDLE;
+  _claimingRewardStatus = NftCollection.CLAIM_STATUS_IDLE;
+  constructor(e) {
+    let t = e.readInteger();
+    this._items = [];
+    this._collectedItemCount = 0;
+    for (let s = 0; s < t; s++) {
+      let o = new CollectibleItem(e);
+      this._items.push(o);
+      if (o.amount > 0) {
+        this._collectedItemCount += 1;
+      }
+    }
+    this._collectionId = e.readString();
+    this._collectionName = e.readString();
+    this._collectionScore = e.readInteger();
+    this._collectionTotalScore = e.readInteger();
+    this._collectionBoostScore = e.readInteger();
+    let r = e.readBoolean();
+    this._bonusItem = r ? new CollectibleItem(e) : null;
+    let a = e.readBoolean();
+    this._rewardItem = a ? new CollectibleItem(e) : null;
+    this._releasedTime = e.readLong();
+    this._snapshotTime = e.readLong();
+    this._status = e.readShort();
+    this._bonusItemClaim = r ? new CollectibleItemClaim(e) : null;
+    this._rewardItemClaim = a ? new CollectibleItemClaim(e) : null;
+  }
+  get items() {
+    return this._items;
+  }
+  get collectionId() {
+    return this._collectionId;
+  }
+  get collectionName() {
+    return this._collectionName;
+  }
+  get collectionScore() {
+    return this._collectionScore;
+  }
+  get collectionTotalScore() {
+    return this._collectionTotalScore;
+  }
+  get collectionBoostScore() {
+    return this._collectionBoostScore;
+  }
+  get bonusItem() {
+    return this._bonusItem;
+  }
+  get rewardItem() {
+    return this._rewardItem;
+  }
+  get releasedTime() {
+    return this._releasedTime;
+  }
+  get snapshotTime() {
+    return this._snapshotTime;
+  }
+  get status() {
+    return this._status;
+  }
+  get bonusItemClaim() {
+    return this._bonusItemClaim;
+  }
+  get rewardItemClaim() {
+    return this._rewardItemClaim;
+  }
+  get collectedItemCount() {
+    return this._collectedItemCount;
+  }
+  get totalItemCount() {
+    return this._items.length;
+  }
+  get progressPercentage() {
+    return (this.collectedItemCount * 100) / this.totalItemCount;
+  }
+  get claimingBonusStatus() {
+    return this._claimingBonusStatus;
+  }
+  get claimingRewardStatus() {
+    return this._claimingRewardStatus;
+  }
+  claimRewardAwaiting() {
+    this._claimingRewardStatus = NftCollection.CLAIM_STATUS_AWAITING;
+  }
+  claimBonusAwaiting() {
+    this._claimingBonusStatus = NftCollection.CLAIM_STATUS_AWAITING;
+  }
+  claimRewardFinished(e) {
+    this._claimingRewardStatus = NftCollection.CLAIM_STATUS_IDLE;
+    if (e && this.rewardItemClaim != null) {
+      this.rewardItemClaim.claimedAmount += 1;
+    }
+  }
+  claimBonusFinished(e) {
+    this._claimingBonusStatus = NftCollection.CLAIM_STATUS_IDLE;
+    if (e && this.bonusItemClaim != null) {
+      this.bonusItemClaim.claimedAmount += 1;
+    }
+  }
+  get hasRewardItem() {
+    return this._rewardItem != null;
+  }
+  get hasBonusItem() {
+    return this._bonusItem != null;
+  }
+  get rewardClaimed() {
+    return (
+      this.hasRewardItem &&
+      this._rewardItemClaim != null &&
+      ((this._rewardItemClaim.claimedAmount > 0 &&
+        this._rewardItemClaim.claimedAmount >= this._rewardItemClaim.claimLimit) ||
+        this._claimingRewardStatus === NftCollection.CLAIM_STATUS_AWAITING)
+    );
+  }
+  get bonusClaimed() {
+    return (
+      this.hasBonusItem &&
+      this._bonusItemClaim != null &&
+      ((this._bonusItemClaim.claimedAmount > 0 &&
+        this._bonusItemClaim.claimedAmount >= this._bonusItemClaim.claimLimit) ||
+        this._claimingBonusStatus !== NftCollection.CLAIM_STATUS_IDLE)
+    );
+  }
+  get canClaimReward() {
+    return (
+      this.hasRewardItem &&
+      this._rewardItemClaim != null &&
+      this._rewardItemClaim.status === CollectibleItemClaim.STATUS_CLAIMABLE &&
+      !this.rewardClaimed &&
+      this._rewardItemClaim.claimedAmount < this._rewardItemClaim.claimLimit &&
+      this._claimingRewardStatus === NftCollection.CLAIM_STATUS_IDLE
+    );
+  }
+  get canClaimBonus() {
+    return (
+      this.hasBonusItem &&
+      this._bonusItemClaim != null &&
+      this._bonusItemClaim.status === CollectibleItemClaim.STATUS_CLAIMABLE &&
+      !this.bonusClaimed &&
+      this._bonusItemClaim.claimedAmount < this._bonusItemClaim.claimLimit &&
+      this._claimingBonusStatus === NftCollection.CLAIM_STATUS_IDLE
+    );
+  }
+  isBonusSnapshotPassed() {
+    return this._snapshotTime < new Date().getTime();
+  }
+};

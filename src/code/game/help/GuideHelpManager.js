@@ -1,0 +1,93 @@
+var GuideHelpManager = class {
+  constructor(e) {
+    this._habboHelp = e;
+    this._helpController = new HelpController(this);
+    this._guideSessionController = new GuideSessionController(this);
+    this._chatReviewReporterFeedbackCtrl = new ChatReviewReporterFeedbackCtrl(this._habboHelp);
+    this._habboHelp.communicationManager?.addHabboConnectionMessageEvent(
+      new RoomEntryInfoMessageEvent(this.onRoomEnter),
+    );
+  }
+  static {
+    __name(this, "GuideHelpManager");
+  }
+  _helpController;
+  _guideSessionController;
+  _chatReviewReporterFeedbackCtrl;
+  _disposed = false;
+  _tourPopupOpened = false;
+  _popupDelayTimer = null;
+  get habboHelp() {
+    return this._habboHelp;
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._helpController?.dispose();
+      this._helpController = null;
+      this._guideSessionController?.dispose();
+      this._guideSessionController = null;
+      this._chatReviewReporterFeedbackCtrl?.dispose();
+      this._chatReviewReporterFeedbackCtrl = null;
+      if (this._popupDelayTimer != null) {
+        clearTimeout(this._popupDelayTimer);
+        this._popupDelayTimer = null;
+      }
+      this._disposed = true;
+    }
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  showGuideTool() {
+    this._guideSessionController?.showGuideTool();
+  }
+  showPendingTicket(e) {
+    this._helpController?.showPendingTicket(e);
+  }
+  createHelpRequest(e) {
+    this._guideSessionController?.createHelpRequest(e);
+  }
+  openReportWindow() {
+    this._guideSessionController?.openReportWindow();
+  }
+  showFeedback(e) {
+    this._chatReviewReporterFeedbackCtrl?.show(e);
+  }
+  openTourPopup() {
+    this._helpController?.openTourPopup();
+    this._tourPopupOpened = true;
+  }
+  onHabboToolbarEvent(e) {
+    if (e.type === HabboToolbarEvent.TOOLBAR_CLICK)
+      switch (e.iconId) {
+        case HabboToolbarIconEnum.HELP:
+          this._habboHelp.toggleNewHelpWindow();
+          break;
+        case HabboToolbarIconEnum.GUIDE:
+          this.showGuideTool();
+          break;
+      }
+  }
+  onRoomEnter = __name(() => {
+    if (
+      !this._habboHelp.newUserTourEnabled ||
+      !this._habboHelp.newIdentity ||
+      this._tourPopupOpened ||
+      this._habboHelp.sessionDataManager?.isRealNoob
+    )
+      return;
+    let e = this.getTourPopupDelay();
+    this._popupDelayTimer = setTimeout(() => {
+      if (!this._disposed) {
+        this._habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.show", "", e);
+        this._habboHelp.trackGoogle("newbieTourWindow", "timer_popupShown");
+        this.openTourPopup();
+      }
+    }, e);
+    this._habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.create", "", e);
+    this._habboHelp.trackGoogle("newbieTourWindow", "timer_popupCreated");
+  }, "onRoomEnter");
+  getTourPopupDelay() {
+    return this._habboHelp.getInteger("guide.help.new.user.tour.popup.delay", 30) * 1e3;
+  }
+};

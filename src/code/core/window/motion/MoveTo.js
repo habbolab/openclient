@@ -1,0 +1,31 @@
+var MoveTo = class extends Interval {
+  static {
+    __name(this, "MoveTo");
+  }
+  _initialX = 0;
+  _initialY = 0;
+  _moveToX;
+  _moveToY;
+  _deltaX = 0;
+  _deltaY = 0;
+  constructor(e, t, r, a) {
+    super(e, t);
+    this._moveToX = r;
+    this._moveToY = a;
+  }
+  start() {
+    super.start();
+    if (this.target) {
+      this._initialX = this.target.x;
+      this._initialY = this.target.y;
+      this._deltaX = this._moveToX - this._initialX;
+      this._deltaY = this._moveToY - this._initialY;
+    }
+  }
+  update(e) {
+    if (this.target) {
+      this.target.x = this._initialX + this._deltaX * e;
+      this.target.y = this._initialY + this._deltaY * e;
+    }
+  }
+};

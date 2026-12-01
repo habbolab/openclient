@@ -1,0 +1,7 @@
+{
+ "meta": {"format":"hab","version":1,"name":"SelectionArrow"},
+ "entries": [
+  {"name":"SelectionArrow.json","file":"SelectionArrow.json.json","mimeType":"application/json"},
+  {"name":"SelectionArrow.png","file":"SelectionArrow.png.png","mimeType":"image/png"}
+ ]
+}
