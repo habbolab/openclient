@@ -348,14 +348,14 @@
     const trying = read(sessionStorage, TRYING);
     if (!Array.isArray(trying?.hotels)) return;
     const rest = trying.hotels.slice(1);
-    write(sessionStorage, TRYING, rest.length ? { ...trying, hotels: rest } : { failed: true });
+    write(sessionStorage, TRYING, rest.length ? { ...trying, hotels: rest, next: true } : { failed: true });
     location.reload();
   });
 
   oc.ready(async () => {
     if (globalThis.__GAME_SESSION__) return;
     const trying = read(sessionStorage, TRYING);
-    if (trying?.ticket && trying.hotels?.length) return start(trying.ticket, trying.hotels);
+    if (trying?.next && trying.ticket && trying.hotels?.length) return start(trying.ticket, trying.hotels);
     const found = await fetch(new URL("session-config.json", oc.release.script).href, { cache: "no-store" }).catch(() => null);
     if (found?.ok) return;
     write(sessionStorage, TRYING, null);
