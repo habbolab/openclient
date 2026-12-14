@@ -321,7 +321,7 @@
         event.preventDefault();
         if (!check()) return ticket.focus();
         const chosen = field.value.trim();
-        const chosenHost = hostField.value.trim().replace(/^wss:\/\//i, "").replace(/\/.*$/, "");
+        const chosenHost = hostField.value.trim().replace(/^\w+:\/\//, "").replace(/\/+$/, "");
         save({
           source: chosen && chosen !== defaultSource() ? chosen : undefined,
           version: picker.value === "auto" ? undefined : picker.value,
