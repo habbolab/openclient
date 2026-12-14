@@ -22,11 +22,18 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Number
+        run: |
+          mkdir -p release
+          today=$(git rev-list --count --since="$(date -u +%Y-%m-%dT00:00:00Z)" HEAD)
+          echo "{\"day\": \"$(date -u +%Y.%m.%d)\", \"build\": $(( today > 0 ? today - 1 : 0 ))}" > release/build.json
       - run: node openclient.mjs build --packed
       - name: Zip
         run: |
