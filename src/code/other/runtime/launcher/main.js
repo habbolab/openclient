@@ -30,6 +30,9 @@ async function main() {
       width: o.width,
       height: o.height,
       background: "#000000",
+      // patch 079-ticket-later
+      backgroundAlpha: ocLogin.later(globalThis.__GAME_SESSION__) ? 0 : 1,
+      // end patch 079-ticket-later
       antialias: false,
       autoDensity: true,
       resolution: o.resolution,

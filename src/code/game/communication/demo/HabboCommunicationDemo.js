@@ -296,6 +296,9 @@ var HabboCommunicationDemo = class extends Component {
     this.initGameSocket();
   }
   initWithLoginView() {
+    // patch 079-ticket-later
+    if (ocLogin.later(globalThis.__GAME_SESSION__)) return ocLogin.wait((ticket) => this.initWithSSO(ticket), this._windowManager);
+    // end patch 079-ticket-later
     if (this._windowManager != null && !this.isRoomViewerMode) {
       Core.crash("Login without an SSO ticket is not supported", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
     }

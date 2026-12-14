@@ -21,7 +21,9 @@ function productionStartupArguments(a, e = false) {
   if (typeof r.server != "string" || !/^[a-z][a-z0-9]{1,17}$/.test(r.server))
     throw new Error("Invalid classic launcher hotel.");
   // end patch 078-any-server-name
-  if (typeof r.ticket != "string" || r.ticket === "")
+  // patch 079-ticket-later
+  if (typeof r.ticket != "string")
+  // end patch 079-ticket-later
     throw new Error("The classic launcher must provide an SSO ticket.");
   if (typeof r.websocketUrl != "string" || new URL(r.websocketUrl).protocol !== "wss:")
     throw new Error("The classic launcher must provide a secure WebSocket endpoint.");

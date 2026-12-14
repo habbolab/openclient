@@ -6,6 +6,6 @@ This window, with four tabs:
   link or a file.
 - **Store**: extensions made for openclient, installed in one click.
 - **Updates**: new versions of your extensions.
-- **Settings**: the gamedata copy, the store address and which build this is.
+- **Settings**: the store address and which build this is.
 
 Open it from the settings menu at the top right, or type `:openclient` in a room. `:store` opens the store.

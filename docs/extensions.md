@@ -254,6 +254,7 @@ client by name), `oc.wrap`, `oc.get` and `oc.set` (private fields too, as `"#nam
 | `oc.onAnyMessage(fn)`, `oc.onAnySend(fn)` | every message after the client read it or as it sends it, with its values and bytes; returns a function that removes it |
 | `oc.messages()` | the ids of every message class: `{ events, composers }`, by class name |
 | `oc.ready(work)` | hold the game back until `work` (a promise, or a function returning one) is done |
+| `oc.login(ticket)`, `oc.waiting` | a session with an empty ticket starts the game without logging in, so its windows work before the login; `oc.login` logs in with the ticket, and `oc.waiting` is true until then |
 | `oc.script(address, data)` | load a script, with `data` as its `data-` attributes |
 | `oc.base()`, `oc.on(type, fn)` | the address of the folder of the running script, and openclient's own `ext.on` |
 
@@ -267,6 +268,7 @@ what the window uses:
 | `resolve(source, { id, commit })`, `resolveFiles(files)` | read an extension from a link, or from picked files or a zip, without installing it |
 | `install(source, { id, commit, store })` | install it; `source` is a link or a list of files |
 | `enable(id, on)`, `restart(id)`, `remove(id)` | each returns `{ live }`, false when a reload is needed to finish |
+| `open(id)` | run the extension's menu entry, which opens its window; `opens` in `list()` says if it has one |
 | `store()`, `readme(item)`, `update(record, listed)` | the store's list, an extension's readme, and the newer version when there is one |
 | `setSetting(key, value)`, `storeAddress()`, `defaultStore()` | the window's own settings, and where the store list comes from |
 

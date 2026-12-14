@@ -13,6 +13,9 @@
   --oc-edge: #0b0b0b;
   --oc-field: #ffffff;
   --oc-field-edge: #8a8f93;
+  --oc-rule: #cfcfc5;
+  --oc-close: #de4537;
+  --oc-close-hover: #ef5a4c;
   --oc-button: #f3f3f3;
   --oc-button-hover: #ffffff;
   --oc-button-press: #d6d6d0;
@@ -344,17 +347,38 @@
   margin-top: 12px;
 }
 
-.oc-more summary {
+.oc-more summary,
+.oc-open {
   cursor: pointer;
   font-weight: 700;
   color: var(--oc-window-ink);
 }
 
-.oc-more summary:hover {
+.oc-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+}
+
+.oc-open::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin: 0 7px 1px 1px;
+  border-block: 4.5px solid transparent;
+  border-left: 6px solid currentColor;
+}
+
+.oc-more summary:hover,
+.oc-open:hover {
   color: var(--oc-head);
 }
 
-.oc-more summary:focus-visible {
+.oc-more summary:focus-visible,
+.oc-open:focus-visible {
   outline: 2px solid var(--oc-head);
   outline-offset: 2px;
 }
@@ -364,21 +388,102 @@
   color: var(--oc-window-ink);
 }
 
-.oc-more-body {
-  display: grid;
-  gap: 6px;
-  margin-top: 10px;
+.oc-button--quiet {
+  font-weight: 400;
 }
 
-.oc-row--buttons {
-  grid-template-columns: auto auto;
-  justify-content: start;
+.oc-row > .oc-button--quiet {
+  padding: 4px 12px;
+}
+
+.oc-button--danger {
+  color: var(--oc-error);
+}
+
+.oc-data {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--oc-rule);
+}
+
+.oc-data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .oc-note {
   margin: 0;
-  color: var(--oc-window-ink);
+  color: var(--oc-window-muted);
   font-size: 12px;
+}
+
+.oc-open:disabled {
+  color: var(--oc-window-muted);
+  cursor: default;
+}
+
+.oc-panel {
+  position: fixed;
+  z-index: 1;
+  width: min(380px, calc(100% - 32px));
+  margin: 0;
+}
+
+.oc-panel[hidden] {
+  display: none;
+}
+
+.oc-panel .oc-window-head {
+  position: relative;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.oc-close {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  padding: 0;
+  border: 1px solid var(--oc-edge);
+  border-radius: 4px;
+  background: var(--oc-close);
+  cursor: pointer;
+}
+
+.oc-close::before,
+.oc-close::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 3px;
+  width: 12px;
+  height: 2px;
+  background: var(--oc-head-ink);
+  transform: rotate(45deg);
+}
+
+.oc-close::after {
+  transform: rotate(-45deg);
+}
+
+.oc-close:hover {
+  background: var(--oc-close-hover);
+}
+
+.oc-close:focus-visible {
+  outline: 2px solid var(--oc-focus);
+  outline-offset: 2px;
+}
+
+.oc-settings {
+  display: grid;
+  gap: 14px;
 }
 
 .oc-foot {

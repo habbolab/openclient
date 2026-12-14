@@ -8,10 +8,11 @@
   let windowManager = null;
   let uid = 0;
 
-  oc.sdk.global.wrap("HabboWindowManagerComponent", "buildFromXML", function (original, ...args) {
-    windowManager ??= this;
-    return original(...args);
-  });
+  for (const method of ["initComponent", "buildFromXML"])
+    oc.sdk.global.wrap("HabboWindowManagerComponent", method, function (original, ...args) {
+      windowManager ??= this;
+      return original(...args);
+    });
 
   const RED = "0x0e33934";
   const attribute = (value) => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -995,6 +996,10 @@
   });
 
   const menu = [];
+  oc.sdk.menu = {
+    has: (id) => menu.some((item) => item.owner === id),
+    open: (id) => menu.find((item) => item.owner === id)?.run(),
+  };
   let settingsMenu = null;
   let separator = null;
   const SPACING = 3;
@@ -1155,7 +1160,7 @@
         return context.own(() => list.forEach((word) => commands.get(word) === entry && commands.delete(word)));
       },
       menu(caption, run) {
-        const item = { name: `oc_${++uid}`, caption, first: context.id === "settings", run: context.guard(run, `the ${caption} menu item`) };
+        const item = { name: `oc_${++uid}`, caption, owner: context.id, first: context.id === "settings", run: context.guard(run, `the ${caption} menu item`) };
         menu.push(item);
         menu.sort((a, b) => Number(b.first) - Number(a.first));
         syncMenu();

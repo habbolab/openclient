@@ -71,7 +71,12 @@
       const path = repo.path ? `${repo.path}/` : "";
       return { base: `https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/${sha}/${path}`, commit: sha, home: `https://github.com/${repo.owner}/${repo.repo}` };
     }
-    const address = new URL(source);
+    let address;
+    try {
+      address = new URL(source);
+    } catch {
+      throw new Error("this is not an address");
+    }
     if (address.protocol !== "https:" && !/^(localhost|127\.0\.0\.1)$/.test(address.hostname)) throw new Error("an extension comes from an https address");
     let base = address.href.split(/[?#]/)[0];
     if (base.endsWith("extension.json")) base = base.slice(0, -"extension.json".length);
@@ -376,7 +381,8 @@
     list: async () => [
       ...builtIn(),
       ...(await library.all()).map((item) => ({ ...item, files: undefined, dev: isLocal(item.base) })),
-    ].map((item) => ({ ...item, running: running.has(item.id), errors: contexts.get(item.id)?.errors ?? [], live: contexts.has(item.id) })),
+    ].map((item) => ({ ...item, running: running.has(item.id), errors: contexts.get(item.id)?.errors ?? [], live: contexts.has(item.id), opens: oc.sdk.menu.has(item.id) })),
+    open: (id) => oc.sdk.menu.open(id),
     info,
     readme: async (item) => {
       if (item.readme) return item.readme;

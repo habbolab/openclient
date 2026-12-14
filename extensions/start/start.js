@@ -64,65 +64,11 @@
     };
   };
 
-  const warm = (() => {
-    const asked = new Map();
-    let shown = () => {};
-    let planned = 0;
-    let loaded = 0;
-    let busy = 0;
-    let failed = false;
-    const report = () => {
-      const total = asked.size + planned;
-      shown(failed ? "Loads when you press Play" : busy || loaded < total ? `Getting ready, ${total ? Math.round((loaded / total) * 100) : 0}%` : "Ready to play");
-    };
-    const get = (address) => {
-      if (!asked.has(address)) {
-        asked.set(address, fetch(address).then((response) => {
-          if (!response.ok) throw new Error(response.status);
-          return response;
-        }).catch(() => {
-          failed = true;
-        }).finally(() => {
-          loaded++;
-          report();
-        }));
-      }
-      return asked.get(address);
-    };
-    const step = async (work) => {
-      busy++;
-      try {
-        await work();
-      } finally {
-        busy--;
-        report();
-      }
-    };
-    const gamedata = (hotel) =>
-      step(async () => {
-        const base = session(hotel, "").gamedataUrl;
-        if (!base) return;
-        const response = await get(`${base}/gamedata/hashes2`);
-        const list = await response?.clone().json().catch(() => null);
-        await Promise.all((list?.hashes ?? []).map((entry) => get(`${entry.url}/${entry.hash}`)));
-      });
-    const bundles = () =>
-      step(async () => {
-        const names = oc.release.config?.bundles ?? [];
-        planned = names.length;
-        for (const name of names) {
-          planned--;
-          await get(new URL(`bundles/${name}`, oc.release.script).href);
-        }
-      });
-    return {
-      start(hotel, show) {
-        shown = show;
-        step(() => gamedata(hotel).then(bundles));
-      },
-      hotel: gamedata,
-    };
-  })();
+  const prepare = async (hotel) => {
+    const base = session(hotel, "").gamedataUrl;
+    const list = base ? await fetch(`${base}/gamedata/hashes2`).then((response) => response.json()).catch(() => null) : null;
+    for (const entry of list?.hashes ?? []) fetch(`${entry.url}/${entry.hash}`).catch(() => {});
+  };
 
   const builtMajor = String(oc.release.config?.habbo ?? "").split("_")[0];
   const mirror = () => {
@@ -224,26 +170,40 @@
             <summary>How do I get a ticket?</summary>
             <p class="oc-help">Log in on the Habbo site, open the hotel and copy your login ticket. Paste it here and press Play. A ticket works once and only for a few minutes, so copy a new one each time.</p>
           </details>
-          <details class="oc-more">
-            <summary>Settings</summary>
-            <div class="oc-more-body">
-              <label class="oc-label" for="oc-source">Gamedata address, {hotel} becomes the hotel</label>
+          <div class="oc-more">
+            <button class="oc-open" type="button" id="oc-extensions" disabled>Extensions</button>
+          </div>
+          <div class="oc-more">
+            <button class="oc-open" type="button" id="oc-settings">Settings</button>
+          </div>
+        </div>
+      </section>
+      <section class="oc-window oc-panel" id="oc-panel" aria-labelledby="oc-panel-head" hidden>
+        <h2 class="oc-window-head" id="oc-panel-head">Settings<button class="oc-close" type="button" aria-label="Close"></button></h2>
+        <div class="oc-window-body">
+          <div class="oc-settings">
+            <div class="oc-field">
+              <label class="oc-label" for="oc-source">Gamedata</label>
               <div class="oc-row oc-row--fit">
                 <input class="oc-input" id="oc-source" name="source" autocomplete="off" spellcheck="false">
-                <button class="oc-button" type="button" id="oc-reset">Default</button>
+                <button class="oc-button oc-button--quiet" type="button" id="oc-reset">Default</button>
               </div>
-              <label class="oc-label" for="oc-host">Hotel host, {hotel} becomes the hotel</label>
+            </div>
+            <div class="oc-field">
+              <label class="oc-label" for="oc-host">Hotel host</label>
               <div class="oc-row oc-row--fit">
                 <input class="oc-input" id="oc-host" name="host" autocomplete="off" spellcheck="false">
-                <button class="oc-button" type="button" id="oc-host-reset">Default</button>
+                <button class="oc-button oc-button--quiet" type="button" id="oc-host-reset">Default</button>
               </div>
-              <div class="oc-row oc-row--buttons">
-                <button class="oc-button" type="button" id="oc-clear-cache">Clear cache</button>
-                <button class="oc-button" type="button" id="oc-clear-storage">Clear storage</button>
+            </div>
+            <div class="oc-data">
+              <div class="oc-data-actions">
+                <button class="oc-button oc-button--quiet" type="button" id="oc-clear-cache">Clear cache</button>
+                <button class="oc-button oc-button--quiet oc-button--danger" type="button" id="oc-clear-storage">Clear storage</button>
               </div>
               <p class="oc-note">Clearing storage also removes your extensions and their data.</p>
             </div>
-          </details>
+          </div>
         </div>
       </section>
       <footer class="oc-foot">Not affiliated with Habbo or Sulake.</footer>
@@ -256,7 +216,7 @@
     failed: "Did not work, get a new one",
   };
 
-  const ask = (failed) =>
+  const ask = (failed, booted) =>
     new Promise((done) => {
       const link = styles();
       const root = document.createElement("div");
@@ -273,6 +233,33 @@
         status.textContent = MESSAGES[state];
       };
       show(failed ? "failed" : "empty");
+      const extensions = $("#oc-extensions");
+      const loading = () => {
+        $("#oc-ready").textContent = oc.loading.text;
+        extensions.disabled = !oc.waiting;
+      };
+      const unwatch = oc.loading.watch(loading);
+      loading();
+      extensions.addEventListener("click", () => oc.settings());
+      const panel = $("#oc-panel");
+      const place = (x, y) => {
+        panel.style.left = `${Math.min(Math.max(0, x), innerWidth - 80)}px`;
+        panel.style.top = `${Math.min(Math.max(0, y), innerHeight - 40)}px`;
+      };
+      $("#oc-settings").addEventListener("click", () => {
+        if (panel.hidden && !panel.style.left) place((innerWidth - 380) / 2, Math.max(16, innerHeight / 2 - 200));
+        panel.hidden = !panel.hidden;
+      });
+      panel.querySelector(".oc-close").addEventListener("click", () => (panel.hidden = true));
+      const head = panel.querySelector(".oc-window-head");
+      head.addEventListener("pointerdown", (event) => {
+        if (event.target !== head) return;
+        const from = [event.clientX - panel.offsetLeft, event.clientY - panel.offsetTop];
+        const move = (next) => place(next.clientX - from[0], next.clientY - from[1]);
+        head.setPointerCapture(event.pointerId);
+        head.addEventListener("pointermove", move);
+        head.addEventListener("pointerup", () => head.removeEventListener("pointermove", move), { once: true });
+      });
       field.value = source();
       const hostField = $("#oc-host");
       hostField.value = host();
@@ -298,7 +285,6 @@
         group("Built in", shipped(), (major) => `built:${major}`);
         picker.value = [...picker.options].some((option) => option.value === saved().version) ? saved().version : "auto";
       });
-      warm.start(order()[0], (text) => ($("#oc-ready").textContent = text));
       $("#oc-reset").addEventListener("click", () => (field.value = defaultSource()));
       $("#oc-host-reset").addEventListener("click", () => (hostField.value = HOST));
       $("#oc-clear-cache").addEventListener("click", () => clearCache().then(() => location.reload()));
@@ -309,7 +295,7 @@
         ticket.setAttribute("aria-invalid", value && !found ? "true" : "false");
         show(!value ? "empty" : found ? "ready" : "invalid");
         button.disabled = !found;
-        if (found?.hotel) warm.hotel(found.hotel);
+        if (found?.hotel && found.hotel !== booted.hotel) prepare(found.hotel);
         return Boolean(found);
       };
       ticket.addEventListener("input", () => {
@@ -327,6 +313,7 @@
           version: picker.value === "auto" ? undefined : picker.value,
           host: chosenHost && chosenHost !== HOST ? chosenHost : undefined,
         });
+        unwatch();
         root.remove();
         link.remove();
         done(parse(ticket.value));
@@ -334,9 +321,20 @@
     });
 
   const start = async (ticket, hotels) => {
-    write(sessionStorage, TRYING, { ticket, hotels });
+    if (ticket) write(sessionStorage, TRYING, { ticket, hotels });
     await useVersion(hotels[0], saved().version);
     globalThis.__GAME_SESSION__ = session(hotels[0], ticket);
+  };
+  const choices = () => JSON.stringify([saved().source, saved().version, saved().host]);
+  const play = (given, booted) => {
+    const hotels = given.hotel ? [given.hotel] : order();
+    if (hotels[0] === booted.hotel && choices() === booted.choices) {
+      write(sessionStorage, TRYING, { ticket: given.ticket, hotels });
+      oc.login(given.ticket);
+    } else {
+      write(sessionStorage, TRYING, { ticket: given.ticket, hotels, next: true });
+      location.reload();
+    }
   };
 
   oc.onMessage("AuthenticationOK", () => {
@@ -359,7 +357,8 @@
     const found = await fetch(new URL("session-config.json", oc.release.script).href, { cache: "no-store" }).catch(() => null);
     if (found?.ok) return;
     write(sessionStorage, TRYING, null);
-    const given = await ask(trying?.failed === true);
-    await start(given.ticket, given.hotel ? [given.hotel] : order());
+    const booted = { hotel: order()[0], choices: choices() };
+    ask(trying?.failed === true, booted).then((given) => play(given, booted));
+    await start("", [booted.hotel]);
   });
 })();

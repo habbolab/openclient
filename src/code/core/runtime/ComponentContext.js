@@ -186,7 +186,13 @@ var ComponentContext = class extends Component {
   }
   dispose() {
     if (!this.disposed) {
-      for (; this._components.length > 0;) this._components.pop()?.dispose();
+      // patch 079-ticket-later
+      for (; this._components.length > 0;) {
+        let e = this._components.pop();
+        if (e?.allRequiredDependenciesInjected === false && !(e instanceof ComponentContext)) Component.prototype.dispose.call(e);
+        else e?.dispose();
+      }
+      // end patch 079-ticket-later
       for (; this._queuees.length > 0;) this._queuees.pop()?.dispose();
       for (; this._loaders.length > 0;) {
         let e = this._loaders.shift();

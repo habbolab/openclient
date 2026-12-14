@@ -261,6 +261,9 @@ var HabboAir = class HabboAir extends FlashSprite {
     );
     this.updateLoadingBarProgress();
     this.addChild(this._loadingScreen);
+    // patch 079-ticket-later
+    ocLogin.screen(this._loadingScreen);
+    // end patch 079-ticket-later
   }
   updateLoadingBarProgress() {
     this._loadingScreen?.updateLoadingBar(HabboAir.CORE_RATIO);

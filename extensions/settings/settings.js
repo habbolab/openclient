@@ -1,7 +1,6 @@
 (() => {
   const ext = oc.extension();
   const { node, variable, background, container, label, picture, action: button, field, card, well, banner, sidebar } = ext.ui.xml;
-  const START = "openclient.start";
   const W = 600;
   const H = 600;
   const NAV = { x: 8, y: 98, w: 168, h: 456 };
@@ -57,8 +56,9 @@
       background(10, 10, 68, 68, "ffe9e9e1", "", picture(2, 2, 64, 64, `${prefix}_icon`)) +
       label(90, 10, PAGE.w - 220, 22, "", `${prefix}_name`, { tint: "222222", style: "u_bold", size: 16 }) +
       label(90, 34, PAGE.w - 220, 17, "", `${prefix}_byline`, { tint: "777777" }) +
-      label(90, 55, PAGE.w - 110, 17, "", `${prefix}_status`, { style: "u_bold" }) +
+      label(90, 55, PAGE.w - 220, 17, "", `${prefix}_status`, { style: "u_bold" }) +
       button(PAGE.w - 112, 10, 100, primary[0], primary[1], primary[2], 30) +
+      (prefix === "ext" ? button(PAGE.w - 112, 46, 100, "ext_open", "Open", "", 28) : "") +
       label(10, 88, PAGE.w - 22, 38, "", `${prefix}_text`, { tint: "333333", wrap: true }) +
       label(10, 128, PAGE.w - 22, 30, "", `${prefix}_uses`, { tint: "888888", wrap: true }) +
       ACTIONS[prefix].map(([name, caption, kind]) => button(10, 160, 88, name, caption, kind, 28)).join(""));
@@ -106,19 +106,15 @@
 
   const settingsPage = () =>
     container(0, 0, PAGE.w, PAGE.h, "page_settings",
-      label(2, 0, 300, 17, "Gamedata", "", { tint: "666666", style: "u_bold" }) +
-      card(0, 20, PAGE.w, 84, "",
-        label(10, 8, PAGE.w - 22, 34, "Texts, settings and furni of the hotel. {hotel} becomes the hotel: com, nl, de, fr, it, es, fi, br or tr.", "", { tint: "555555", wrap: true }) +
-        field(10, 48, PAGE.w - 22, "set_gamedata")) +
-      label(2, 116, 300, 17, "Store", "", { tint: "666666", style: "u_bold" }) +
-      card(0, 136, PAGE.w, 66, "",
+      label(2, 0, 300, 17, "Store", "", { tint: "666666", style: "u_bold" }) +
+      card(0, 20, PAGE.w, 66, "",
         label(10, 8, PAGE.w - 22, 17, "The index.json the store lists extensions from.", "", { tint: "555555" }) +
         field(10, 30, PAGE.w - 22, "set_store")) +
-      button(0, 212, 110, "set_save", "Save") +
-      button(116, 212, 140, "set_defaults", "Use the defaults") +
-      label(264, 216, PAGE.w - 264, 17, "", "set_saved", { tint: "3f9b4c" }) +
-      label(2, 258, 300, 17, "This client", "", { tint: "666666", style: "u_bold" }) +
-      card(0, 278, PAGE.w, 76, "",
+      button(0, 96, 110, "set_save", "Save") +
+      button(116, 96, 140, "set_defaults", "Use the defaults") +
+      label(264, 100, PAGE.w - 264, 17, "", "set_saved", { tint: "3f9b4c" }) +
+      label(2, 142, 300, 17, "This client", "", { tint: "666666", style: "u_bold" }) +
+      card(0, 162, PAGE.w, 76, "",
         label(10, 10, PAGE.w - 22, 17, "", "set_release", { tint: "333333" }) +
         label(10, 30, PAGE.w - 22, 17, "", "set_counts", { tint: "333333" }) +
         label(10, 50, PAGE.w - 22, 17, "github.com/habbolab/openclient", "", { tint: "52819a" })), { visible: "false" });
@@ -275,7 +271,7 @@
       const waiting = Object.keys(state.updates).length;
       return ["Updates", state.note || (state.checking ? "Looking for updates." : waiting ? `${plural(waiting, "update")} ready.` : "Check if your extensions have a newer version.")];
     },
-    settings: () => ["Settings", state.note || "Where the client gets its gamedata and its extensions."],
+    settings: () => ["Settings", state.note || "Where the client gets its extensions."],
     reader: () => [state.reading?.name ?? "", byline(state.reading ?? {})],
   };
 
@@ -398,6 +394,7 @@
     const toggle = find("ext_toggle");
     if (toggle) toggle.color = item?.enabled === false ? 0x01a101 : 0xe33934;
     show("ext_toggle", Boolean(item) && !item.core);
+    show("ext_open", Boolean(item?.opens) && item.enabled !== false && !item.core);
     arrangeActions("ext", {
       ext_readme: Boolean(item),
       ext_settings: Boolean(item?.settings?.length),
@@ -569,7 +566,6 @@
     if (section === "store" && state.storeState === "idle") loadStore();
     if (section === "extensions") refreshInstalled();
     if (section === "settings") {
-      fillInput("set_gamedata", oc.sdk.read(START, {}).source ?? String(oc.release.config?.gamedata ?? ""));
       fillInput("set_store", oc.extensions.storeAddress());
       setText("set_saved", "");
     }
@@ -612,6 +608,7 @@
       await refreshInstalled();
     }));
     onClick("ext_readme", () => pickedExtension() && read(pickedExtension(), "extensions"));
+    onClick("ext_open", () => pickedExtension() && oc.extensions.open(pickedExtension().id));
     onClick("ext_settings", () => pickedExtension() && settingsWindow(pickedExtension()).open());
     onClick("ext_restart", once(async () => {
       const item = pickedExtension();
@@ -732,18 +729,14 @@
     }));
     onClick("store_readme", () => pickedStore() && read(pickedStore(), "store"));
     onClick("reader_back", () => go(state.readingFrom ?? "extensions"));
-    onChange("set_gamedata", () => show("set_gamedata_hint", !valueOf("set_gamedata")));
     onChange("set_store", () => show("set_store_hint", !valueOf("set_store")));
     onClick("set_save", () => {
-      const gamedata = valueOf("set_gamedata").trim();
       const store = valueOf("set_store").trim();
-      oc.sdk.write(START, { ...oc.sdk.read(START, {}), source: gamedata && gamedata !== String(oc.release.config?.gamedata ?? "") ? gamedata : undefined });
       oc.extensions.setSetting("store", store && store !== oc.extensions.defaultStore() ? store : "");
       state.storeState = "idle";
-      setText("set_saved", "Saved. The gamedata counts from the next login.");
+      setText("set_saved", "Saved.");
     });
     onClick("set_defaults", () => {
-      fillInput("set_gamedata", String(oc.release.config?.gamedata ?? ""));
       fillInput("set_store", oc.extensions.defaultStore());
     });
     onClick("header_button_close", () => close());

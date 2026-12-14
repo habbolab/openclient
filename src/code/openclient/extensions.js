@@ -503,6 +503,18 @@ var ocExtensions = (() => {
     get session() {
       return globalThis.__GAME_SESSION__ ?? null;
     },
+    // patch 079-ticket-later
+    login: (ticket) => ocLogin.login(ticket),
+    get waiting() {
+      return ocLogin.waiting;
+    },
+    loading: {
+      get text() {
+        return ocLoading.text;
+      },
+      watch: (listener) => ocLoading.watch(listener),
+    },
+    // end patch 079-ticket-later
     wrap,
     get: (object, field) => object[fieldOf(object, field)],
     set: (object, field, value) => {

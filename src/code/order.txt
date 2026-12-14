@@ -4,6 +4,7 @@ openclient/badges.js
 openclient/cache.js
 openclient/gamedata.js
 openclient/protocol.js
+openclient/login.js
 lib/runtime.js
 lib/extensions.js
 lib/unsafeEvalSupported.js
