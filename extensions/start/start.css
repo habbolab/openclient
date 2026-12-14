@@ -370,6 +370,17 @@
   margin-top: 10px;
 }
 
+.oc-row--buttons {
+  grid-template-columns: auto auto;
+  justify-content: start;
+}
+
+.oc-note {
+  margin: 0;
+  color: var(--oc-window-ink);
+  font-size: 12px;
+}
+
 .oc-foot {
   grid-area: foot;
   padding-top: 24px;

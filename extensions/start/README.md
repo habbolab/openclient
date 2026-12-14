@@ -6,4 +6,5 @@ Version picks the Habbo release to connect with. Latest public follows your hote
 list also has the sandbox release and every release the gamedata copy has a protocol file for.
 
 On the left it shows which release this build is, which releases the hotels run now and whether the game is loaded.
-Under Settings you can point it to another gamedata copy.
+Under Settings you can point it to another gamedata copy or another hotel host, and clear the cache or the storage.
+Clearing the storage also removes your extensions and their data.

@@ -14,6 +14,7 @@
   const TRYING = "openclient.start.trying";
   const WAIT = 8000;
   const SOURCE = "https://github.com/habbolab/openclient";
+  const HOST = "game-{hotel}.habbo.com:30001";
   const MARK = `<svg class="oc-mark" viewBox="0 0 56 64" aria-hidden="true"><g stroke-width="2.5" stroke-linejoin="round"><path d="M28 6 52 18 28 30 4 18Z" class="oc-mark-top"/><path d="M4 18 28 30v28L4 46Z" class="oc-mark-left"/><path d="M52 18 28 30v28l24-12Z" class="oc-mark-right"/></g></svg>`;
   const here = oc.base();
 
@@ -34,6 +35,21 @@
   const save = (values) => write(localStorage, KEY, { ...saved(), ...values });
   const defaultSource = () => String(oc.release.config?.gamedata ?? "");
   const source = () => saved().source ?? defaultSource();
+  const host = () => saved().host ?? HOST;
+  const forget = (name) =>
+    new Promise((done) => {
+      const request = indexedDB.deleteDatabase(name);
+      request.onsuccess = request.onerror = request.onblocked = () => done();
+    });
+  const clearCache = async () => {
+    await forget("openclient-assets");
+    if (globalThis.caches) for (const name of await caches.keys()) await caches.delete(name);
+  };
+  const clearStorage = async () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    await forget("openclient");
+  };
 
   const session = (hotel, ticket) => {
     const code = hotel.split(".").at(-1);
@@ -42,7 +58,7 @@
     return {
       server: `hh${game}`,
       ticket,
-      websocketUrl: `wss://game-${game}.habbo.com:30001/websocket`,
+      websocketUrl: `wss://${host().replace("{hotel}", game)}/websocket`,
       websiteUrl: `https://www.habbo.${hotel}`,
       ...(gamedata ? { gamedataUrl: gamedata } : {}),
     };
@@ -216,6 +232,16 @@
                 <input class="oc-input" id="oc-source" name="source" autocomplete="off" spellcheck="false">
                 <button class="oc-button" type="button" id="oc-reset">Default</button>
               </div>
+              <label class="oc-label" for="oc-host">Hotel host, {hotel} becomes the hotel</label>
+              <div class="oc-row oc-row--fit">
+                <input class="oc-input" id="oc-host" name="host" autocomplete="off" spellcheck="false">
+                <button class="oc-button" type="button" id="oc-host-reset">Default</button>
+              </div>
+              <div class="oc-row oc-row--buttons">
+                <button class="oc-button" type="button" id="oc-clear-cache">Clear cache</button>
+                <button class="oc-button" type="button" id="oc-clear-storage">Clear storage</button>
+              </div>
+              <p class="oc-note">Clearing storage also removes your extensions and their data.</p>
             </div>
           </details>
         </div>
@@ -248,6 +274,8 @@
       };
       show(failed ? "failed" : "empty");
       field.value = source();
+      const hostField = $("#oc-host");
+      hostField.value = host();
       $("#oc-release").textContent = `${oc.release.name ?? ""}${builtMajor ? ` on ${builtMajor}` : ""}`;
       const picker = $("#oc-version");
       const latest = (known) => {
@@ -272,6 +300,9 @@
       });
       warm.start(order()[0], (text) => ($("#oc-ready").textContent = text));
       $("#oc-reset").addEventListener("click", () => (field.value = defaultSource()));
+      $("#oc-host-reset").addEventListener("click", () => (hostField.value = HOST));
+      $("#oc-clear-cache").addEventListener("click", () => clearCache().then(() => location.reload()));
+      $("#oc-clear-storage").addEventListener("click", () => clearStorage().then(() => location.reload()));
       const check = () => {
         const value = ticket.value.trim();
         const found = parse(value);
@@ -290,7 +321,12 @@
         event.preventDefault();
         if (!check()) return ticket.focus();
         const chosen = field.value.trim();
-        save({ source: chosen && chosen !== defaultSource() ? chosen : undefined, version: picker.value === "auto" ? undefined : picker.value });
+        const chosenHost = hostField.value.trim().replace(/^wss:\/\//i, "").replace(/\/.*$/, "");
+        save({
+          source: chosen && chosen !== defaultSource() ? chosen : undefined,
+          version: picker.value === "auto" ? undefined : picker.value,
+          host: chosenHost && chosenHost !== HOST ? chosenHost : undefined,
+        });
         root.remove();
         link.remove();
         done(parse(ticket.value));
