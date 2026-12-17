@@ -36,6 +36,14 @@ var ConfigurationItemStatesMessageParser = class {
     if (e.bytesAvailable > 0) {
       this._invisibleFurni = e.readBoolean();
     }
+    // patch 080-protocol-140-compat
+    if (e.bytesAvailable > 0) {
+      e.readBoolean();
+    }
+    if (e.bytesAvailable > 0) {
+      e.readBoolean();
+    }
+    // end patch 080-protocol-140-compat
     return true;
   }
 };

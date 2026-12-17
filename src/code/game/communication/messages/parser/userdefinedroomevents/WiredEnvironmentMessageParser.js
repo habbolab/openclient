@@ -16,6 +16,15 @@ var WiredEnvironmentMessageParser = class {
       let t = e.readInteger();
       for (let r = 0; r < t; r += 1) this._enabledAchievements.push(e.readString());
     }
+    // patch 080-protocol-140-compat
+    if (e.bytesAvailable >= 4) {
+      let t = e.readInteger();
+      for (let r = 0; r < t; r += 1) e.readString();
+    }
+    if (e.bytesAvailable > 0) {
+      e.readBoolean();
+    }
+    // end patch 080-protocol-140-compat
     return true;
   }
   get hasClickUserWired() {

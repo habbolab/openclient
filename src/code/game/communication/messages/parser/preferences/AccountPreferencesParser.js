@@ -21,6 +21,10 @@ var AccountPreferencesParser = class {
   _chatBubbleWidth = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL;
   _chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
   _onlineIndicatorPreference = 0;
+  // patch 080-protocol-140-compat
+  _keyboardLayout = 0;
+  _wiredVolume = -1;
+  // end patch 080-protocol-140-compat
   get traxVolume() {
     return this._traxVolume;
   }
@@ -78,6 +82,14 @@ var AccountPreferencesParser = class {
   get onlineIndicatorPreference() {
     return this._onlineIndicatorPreference;
   }
+  // patch 080-protocol-140-compat
+  get keyboardLayout() {
+    return this._keyboardLayout;
+  }
+  get wiredVolume() {
+    return this._wiredVolume;
+  }
+  // end patch 080-protocol-140-compat
   flush() {
     this._freeFlowChatDisabled = false;
     this._roomCameraFollowDisabled = false;
@@ -94,6 +106,10 @@ var AccountPreferencesParser = class {
     this._chatBubbleWidth = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL;
     this._chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
     this._onlineIndicatorPreference = 0;
+    // patch 080-protocol-140-compat
+    this._keyboardLayout = 0;
+    this._wiredVolume = -1;
+    // end patch 080-protocol-140-compat
     return true;
   }
   parse(e) {
@@ -144,6 +160,18 @@ var AccountPreferencesParser = class {
     } else {
       this._onlineIndicatorPreference = 0;
     }
+    // patch 080-protocol-140-compat
+    if (e.bytesAvailable > 0) {
+      this._keyboardLayout = e.readInteger();
+    } else {
+      this._keyboardLayout = 0;
+    }
+    if (e.bytesAvailable > 0) {
+      this._wiredVolume = e.readInteger();
+    } else {
+      this._wiredVolume = -1;
+    }
+    // end patch 080-protocol-140-compat
     return true;
   }
 };

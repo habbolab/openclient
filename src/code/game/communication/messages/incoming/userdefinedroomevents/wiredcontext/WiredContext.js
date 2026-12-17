@@ -44,6 +44,38 @@ var WiredContext = class WiredContext {
         case WiredContextType.VARIABLE_LEADERBOARD:
           this._variableLeaderboardContext = new VariableLeaderboardContext(e);
           break;
+        // patch 080-protocol-140-compat
+        case WiredContextType.GROUP_LIST: {
+          let s = e.readInteger();
+          for (let o = 0; o < s; o++) {
+            e.readInteger();
+            e.readString();
+          }
+          break;
+        }
+        case WiredContextType.MENU_PATHS: {
+          let s = e.readInteger();
+          for (let o = 0; o < s; o++) e.readString();
+          break;
+        }
+        case WiredContextType.MENU_ITEMS: {
+          let s = e.readInteger();
+          for (let o = 0; o < s; o++) {
+            e.readInteger();
+            e.readString();
+            e.readBoolean();
+          }
+          break;
+        }
+        case WiredContextType.FLAG:
+          e.readBoolean();
+          break;
+        case WiredContextType.ID_LIST: {
+          let s = e.readInteger();
+          for (let o = 0; o < s; o++) e.readInteger();
+          break;
+        }
+        // end patch 080-protocol-140-compat
       }
   }
   get roomVariablesList() {
