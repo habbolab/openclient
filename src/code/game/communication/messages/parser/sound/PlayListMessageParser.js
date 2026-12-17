@@ -4,6 +4,12 @@ var PlayListMessageParser = class {
   }
   _synchronizationCount = -1;
   _playList = [];
+  // patch 080-protocol-140-compat
+  _furniId = -1;
+  get furniId() {
+    return this._furniId;
+  }
+  // end patch 080-protocol-140-compat
   get synchronizationCount() {
     return this._synchronizationCount;
   }
@@ -13,6 +19,9 @@ var PlayListMessageParser = class {
   flush() {
     this._synchronizationCount = -1;
     this._playList = [];
+    // patch 080-protocol-140-compat
+    this._furniId = -1;
+    // end patch 080-protocol-140-compat
     return true;
   }
   parse(e) {
@@ -25,6 +34,9 @@ var PlayListMessageParser = class {
       let d = e.readString();
       this._playList.push(new PlayListEntry(a, s, o, d));
     }
+    // patch 080-protocol-140-compat
+    this._furniId = e.bytesAvailable >= 4 ? e.readInteger() : -1;
+    // end patch 080-protocol-140-compat
     return true;
   }
 };
