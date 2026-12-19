@@ -20,6 +20,8 @@ const load = (...files) => {
     Response,
     TransformStream,
     DecompressionStream,
+    URL,
+    URLSearchParams,
     WebSocket: class {},
     localStorage: new Map(Object.entries({})),
     oc: {
@@ -44,7 +46,32 @@ const load = (...files) => {
   }
   vm.createContext(context);
   for (const file of files) if (typeof file == 'object') Object.assign(context.oc, file); else vm.runInContext(readFileSync(new URL(`../src/sdk/${file}`, import.meta.url), 'utf8'), context);
-  return { oc: context.oc, Counter, wrapped };
+  return { oc: context.oc, Counter, wrapped, context };
+};
+
+const memoryDatabase = () => {
+  const rows = new Map();
+  const store = {
+    getAll: () => ({ result: [...rows.values()].map((row) => structuredClone(row)) }),
+    put: (row) => (rows.set(row.id, structuredClone(row)), { result: row.id }),
+    delete: (id) => (rows.delete(id), {}),
+  };
+  const db = {
+    transaction: () => {
+      const transaction = { objectStore: () => store };
+      setTimeout(() => transaction.oncomplete());
+      return transaction;
+    },
+    close() {},
+  };
+  return {
+    rows,
+    open: () => {
+      const request = { result: db };
+      setTimeout(() => request.onsuccess());
+      return request;
+    },
+  };
 };
 
 test('a packet reads, writes and replaces the wire types, and keeps its place', () => {
@@ -227,6 +254,30 @@ test('an extension that needs a newer client is not installed', async () => {
   const files = (client) => [new File([JSON.stringify({ name: 'new', client, files: ['a.js'] })], 'extension.json'), new File([''], 'a.js')];
   await assert.rejects(oc.extensions.install(files('>=2026.12.20')), /needs openclient 2026\.12\.20 or newer/);
   assert.equal((await oc.extensions.resolveFiles(files('>=2026.12.19'))).client, '>=2026.12.19');
+});
+
+test('a temporary extension runs only in embed mode, and a normal start removes it', async () => {
+  const indexedDB = memoryDatabase();
+  const client = (search) => {
+    const ran = [];
+    const { oc, context } = load('core.js', { release: { config: {}, script: 'file:///openclient/launcher.js' }, script: async (address, data) => ran.push(data.ocId) }, 'extensions.js');
+    Object.assign(context, { indexedDB, location: { search } });
+    return { oc, ran };
+  };
+  const files = (name) => [new File([JSON.stringify({ name, files: ['a.js'] })], 'extension.json'), new File([''], 'a.js')];
+  const first = client('');
+  await first.oc.extensions.install(files('kept'));
+  await first.oc.extensions.install(files('trial'), { temporary: true });
+  assert.equal(indexedDB.rows.get('trial').temporary, true);
+  assert.equal(indexedDB.rows.get('kept').temporary, undefined);
+  const embedded = client('?embed&hotel=nl');
+  await embedded.oc.sdk.start();
+  assert.deepEqual(embedded.ran, ['trial']);
+  assert.deepEqual([...indexedDB.rows.keys()].sort(), ['kept', 'trial']);
+  const normal = client('');
+  await normal.oc.sdk.start();
+  assert.deepEqual(normal.ran, ['kept']);
+  assert.deepEqual([...indexedDB.rows.keys()], ['kept']);
 });
 
 test('a zip that unpacks bigger than it says is refused', async () => {

@@ -354,7 +354,7 @@
     if (builtIn().some((item) => item.id === record.id)) throw new Error(`${record.id} is already part of this client`);
     fits(record);
     const before = (await library.all()).find((item) => item.id === record.id);
-    const saved = { ...record, store: options.store ?? before?.store ?? null, enabled: before?.enabled ?? true, installed: new Date().toISOString() };
+    const saved = { ...record, store: options.store ?? before?.store ?? null, enabled: before?.enabled ?? true, installed: new Date().toISOString(), ...(options.temporary ? { temporary: true } : {}) };
     await library.put(saved);
     stop(record.id);
     if (saved.enabled) {
@@ -457,8 +457,13 @@
 
   oc.sdk.start = async () => {
     for (const item of builtIn().filter((entry) => entry.enabled)) await safely(item.id, () => runFolder(item));
+    const embed = new URLSearchParams(location.search).has("embed");
     for (const record of await library.all()) {
-      if (record.enabled === false) continue;
+      if (record.temporary && !embed) {
+        await library.remove(record.id);
+        continue;
+      }
+      if (record.enabled === false || (embed && !record.temporary)) continue;
       await safely(record.id, () => runRecord(record));
       hotReload(record);
     }

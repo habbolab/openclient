@@ -17,6 +17,8 @@
   const HOST = "game-{hotel}.habbo.com:30001";
   const MARK = `<svg class="oc-mark" viewBox="0 0 56 64" aria-hidden="true"><g stroke-width="2.5" stroke-linejoin="round"><path d="M28 6 52 18 28 30 4 18Z" class="oc-mark-top"/><path d="M4 18 28 30v28L4 46Z" class="oc-mark-left"/><path d="M52 18 28 30v28l24-12Z" class="oc-mark-right"/></g></svg>`;
   const here = oc.base();
+  const query = new URLSearchParams(location.search);
+  const embed = query.has("embed");
 
   const read = (store, key) => {
     try {
@@ -329,11 +331,22 @@
       });
     });
 
-  const start = async (ticket, hotels) => {
+  const start = async (ticket, hotels, version = saved().version) => {
     if (ticket) write(sessionStorage, TRYING, { ticket, hotels });
-    await useVersion(hotels[0], saved().version);
+    await useVersion(hotels[0], version);
     globalThis.__GAME_SESSION__ = session(hotels[0], ticket);
   };
+
+  if (embed) {
+    const style = document.createElement("style");
+    style.textContent = "html, body, #app { background: transparent !important; }";
+    document.head.append(style);
+    oc.ready(async () => {
+      if (globalThis.__GAME_SESSION__) return;
+      await start("", [HOTELS.includes(query.get("hotel")) ? query.get("hotel") : "com"], "auto");
+    });
+    return;
+  }
   const choices = () => JSON.stringify([saved().source, saved().version, saved().host]);
   const play = (given, booted) => {
     const hotels = given.hotel ? [given.hotel] : order();

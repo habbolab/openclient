@@ -367,11 +367,21 @@ what the window uses:
 |---|---|
 | `list()`, `info(id)` | the installed extensions, and what one's `extension.json` says |
 | `resolve(source, { id, commit })`, `resolveFiles(files)` | read an extension from a link, or from picked files or a zip, without installing it |
-| `install(source, { id, commit, store })` | install it; `source` is a link or a list of files |
+| `install(source, { id, commit, store, temporary })` | install it; `source` is a link or a list of files |
 | `enable(id, on)`, `restart(id)`, `remove(id)` | each returns `{ live }`, false when a reload is needed to finish |
 | `open(id)` | run the extension's menu entry, which opens its window; `opens` in `list()` says if it has one |
 | `store()`, `readme(item)`, `update(record, listed)` | the store's list (`needs` is the build day an entry needs when this client is older), an extension's readme, and the newer version when there is one (`update` rejects when GitHub cannot be asked) |
 | `setSetting(key, value)`, `storeAddress()`, `defaultStore()` | the window's own settings, and where the store list comes from |
+
+An extension installed with `temporary: true` runs until the next start: a normal start removes it without running it.
+Tools that try an extension out in the client, as openGlaze does, install it this way, so nothing stays behind when
+the page is closed before the tool removes it.
+
+`index.html?embed` starts the game without the start page and without a login, for a page that shows the client in
+an iframe of its own and draws windows with it. `hotel` picks the hotel (`com`, `nl`, `de`, `fr`, `it`, `es`, `fi`,
+`com.br` or `com.tr`; `com` when not given), and the page around the client shows through where the game draws
+nothing. Only the built-in extensions and temporary ones run there; the player's own extensions stay installed but do
+not start, and the start page's settings are not changed.
 
 ## Compared with traditional scripting
 

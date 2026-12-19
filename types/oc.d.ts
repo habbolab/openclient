@@ -462,7 +462,7 @@ export interface OC {
     info(id: string): Extension["info"];
     resolve(source: string, options?: { commit?: string; id?: string }): Promise<Record<string, any>>;
     resolveFiles(files: Iterable<File>): Promise<Record<string, any>>;
-    install(source: string | Iterable<File>, options?: { id?: string; commit?: string; store?: boolean | null }): Promise<Record<string, any>>;
+    install(source: string | Iterable<File>, options?: { id?: string; commit?: string; store?: boolean | null; temporary?: boolean }): Promise<Record<string, any>>;
     remove(id: string): Promise<{ live: boolean }>;
     enable(id: string, on: boolean): Promise<{ live: boolean }>;
     restart(id: string): Promise<{ live: boolean }>;
