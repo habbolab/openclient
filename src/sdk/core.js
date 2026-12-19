@@ -2,7 +2,35 @@
   const contexts = new Map();
   const listeners = new Map();
 
+  const pending = new Map();
+  const flush = (prefix = "") => {
+    for (const [key, entry] of [...pending]) {
+      if (!key.startsWith(prefix)) continue;
+      pending.delete(key);
+      clearTimeout(entry.timer);
+      entry.run();
+    }
+  };
+  const cancel = (prefix) => {
+    for (const [key, entry] of [...pending]) {
+      if (!key.startsWith(prefix)) continue;
+      pending.delete(key);
+      clearTimeout(entry.timer);
+    }
+  };
+  const later = (key, run) => {
+    const entry = pending.get(key);
+    if (entry) {
+      entry.run = run;
+      return;
+    }
+    const next = { run, timer: setTimeout(() => pending.get(key) === next && flush(key), 250) };
+    pending.set(key, next);
+  };
+  globalThis.addEventListener?.("pagehide", () => flush());
+
   const read = (key, fallback) => {
+    flush(`${key}\n`);
     try {
       return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
     } catch {
@@ -20,6 +48,12 @@
     for (const entry of [...(listeners.get(type) ?? [])]) entry.run(payload);
   };
 
+  const demands = [];
+  const demand = (test, start) => {
+    demands.push([test, start]);
+    for (const type of listeners.keys()) if (test(type)) start();
+  };
+
   const wraps = new Map();
   const dispatcher = (type, method) => {
     let methods = wraps.get(type);
@@ -35,13 +69,20 @@
         const self = this;
         call = (...a) => {
           let reached = false;
+          let thrown = null;
           const next = (...b) => {
             reached = true;
-            return inner(...b);
+            try {
+              return inner(...b);
+            } catch (error) {
+              thrown = { error };
+              throw error;
+            }
           };
           try {
             return link.fn.call(self, next, ...a);
           } catch (error) {
+            if (thrown && thrown.error === error) throw error;
             link.context.fail(error, `wrap ${method}`);
             return reached ? undefined : inner(...a);
           }
@@ -52,12 +93,14 @@
     return chain;
   };
 
-  const makeState = (initial, persist) => {
+  const pick = (values, keys) => (keys ? Object.fromEntries(keys.filter((key) => key in values).map((key) => [key, values[key]])) : { ...values });
+
+  const makeState = (initial, persist, keys) => {
     const saved = persist?.load();
-    const values = { ...initial, ...(saved && typeof saved == "object" && !Array.isArray(saved) ? saved : {}) };
+    const values = { ...initial, ...(saved && typeof saved == "object" && !Array.isArray(saved) ? pick(saved, keys) : {}) };
     const watchers = new Set();
     const notify = (key) => {
-      if (persist) persist.save({ ...values });
+      if (persist && (!keys || keys.includes(key))) persist.save(() => pick(values, keys));
       for (const watcher of [...watchers]) watcher(key, values[key]);
     };
     const methods = {
@@ -86,6 +129,66 @@
     return proxy;
   };
 
+  const makeList = (initial, { max, save, owner }) => {
+    let items = Array.isArray(initial) ? initial.slice() : [];
+    const watchers = new Set();
+    const limit = Number(max) > 0 ? Math.floor(Number(max)) : Infinity;
+    const test = (what) => (typeof what == "function" ? what : (item) => item === what);
+    const list = {
+      version: 0,
+      get length() {
+        return items.length;
+      },
+      push: (...added) => {
+        items.push(...added);
+        if (items.length > limit) items.splice(0, items.length - limit);
+        changed();
+        return items.length;
+      },
+      remove: (what) => {
+        const match = test(what);
+        const before = items.length;
+        items = items.filter((item) => !match(item));
+        if (items.length !== before) changed();
+        return before - items.length;
+      },
+      update: (what, changes) => {
+        const match = test(what);
+        let count = 0;
+        for (const item of items) {
+          if (!match(item)) continue;
+          Object.assign(item, typeof changes == "function" ? changes(item) : changes);
+          count++;
+        }
+        if (count) changed();
+        return count;
+      },
+      clear: () => {
+        if (!items.length) return;
+        items = [];
+        changed();
+      },
+      find: (fn) => items.find(fn),
+      filter: (fn) => items.filter(fn),
+      map: (fn) => items.map(fn),
+      toArray: () => items.slice(),
+      toJSON: () => items.slice(),
+      [Symbol.iterator]: () => items.slice()[Symbol.iterator](),
+      watch: (fn) => {
+        const run = owner.guard(fn, "a list watcher");
+        watchers.add(run);
+        return owner.own(() => watchers.delete(run));
+      },
+    };
+    const changed = () => {
+      list.version++;
+      if (save) save(() => items.slice());
+      for (const watcher of [...watchers]) watcher(list);
+    };
+    if (items.length > limit) items.splice(0, items.length - limit);
+    return list;
+  };
+
   class Context {
     constructor(id, info = {}) {
       this.id = id;
@@ -98,6 +201,10 @@
 
     get images() {
       return this.info?.images ?? {};
+    }
+
+    get layouts() {
+      return this.info?.layouts ?? {};
     }
 
     fail(error, what = "a callback") {
@@ -126,17 +233,24 @@
         dispose();
         return () => {};
       }
-      this._disposers.push(dispose);
-      return () => {
-        const at = this._disposers.indexOf(dispose);
-        if (at >= 0) this._disposers.splice(at, 1);
+      let done = false;
+      const once = () => {
+        if (done) return;
+        done = true;
         dispose();
+      };
+      this._disposers.push(once);
+      return () => {
+        const at = this._disposers.indexOf(once);
+        if (at >= 0) this._disposers.splice(at, 1);
+        once();
       };
     }
 
     dispose() {
       if (!this.active) return;
       this.active = false;
+      flush(`openclient.ext.${this.id}\n`);
       for (const dispose of this._disposers.splice(0).reverse()) {
         try {
           dispose();
@@ -148,6 +262,7 @@
     }
 
     on(type, fn) {
+      for (const [test, start] of demands) if (test(type)) start();
       const entry = { run: this.guard(fn, `the ${type} listener`) };
       if (!listeners.has(type)) listeners.set(type, new Set());
       listeners.get(type).add(entry);
@@ -162,13 +277,12 @@
 
     setTimeout(fn, ms) {
       const run = this.guard(fn, "a timer");
-      const dispose = () => clearTimeout(timer);
       const timer = setTimeout(() => {
-        const at = this._disposers.indexOf(dispose);
-        if (at >= 0) this._disposers.splice(at, 1);
+        off();
         run();
       }, ms);
-      return this.own(dispose);
+      const off = this.own(() => clearTimeout(timer));
+      return off;
     }
 
     setInterval(fn, ms) {
@@ -199,13 +313,53 @@
           write(key, all);
         },
         all: () => read(key, {}),
-        clear: () => write(key, undefined),
+        clear: () => {
+          cancel(`${key}\n`);
+          write(key, undefined);
+        },
       });
     }
 
-    state(initial = {}, { persist = false } = {}) {
+    persisted(name) {
+      return {
+        load: (fallback) => this.storage.get(name, fallback),
+        save: (values) => later(`openclient.ext.${this.id}\n${name}`, () => this.storage.set(name, values())),
+      };
+    }
+
+    state(initial = {}, { persist = false, keys } = {}) {
       const name = typeof persist == "string" ? persist : "state";
-      return makeState(initial, persist ? { load: () => this.storage.get(name, {}), save: (values) => this.storage.set(name, values) } : null);
+      const store = persist ? this.persisted(name) : null;
+      return makeState(initial, store && { load: () => store.load({}), save: store.save }, Array.isArray(keys) ? keys.map(String) : null);
+    }
+
+    list(name, { persist = false, max } = {}) {
+      const key = String(name ?? "list");
+      const lists = (this._lists ??= new Map());
+      if (lists.has(key)) return lists.get(key);
+      const store = persist ? this.persisted(key) : null;
+      const list = makeList(store?.load([]) ?? [], { max, save: store?.save, owner: this });
+      lists.set(key, list);
+      return list;
+    }
+
+    mapIds(map) {
+      return this.own(oc.mapIds(map) ?? (() => {}));
+    }
+
+    get tap() {
+      return (this._tap ??= {
+        incoming: (fn) => this.own(oc.tap.incoming(this.guard(fn, "an incoming tap"))),
+        outgoing: (fn) => this.own(oc.tap.outgoing(this.guard(fn, "an outgoing tap"))),
+      });
+    }
+
+    get assets() {
+      return (this._assets ??= {
+        override: (bundle, change) => this.own(oc.assets.override(bundle, typeof change == "function" ? this.guard(change, `the ${bundle} override`) : change) ?? (() => {})),
+        text: (entry) => oc.assets.text(entry),
+        setText: (entry, text) => oc.assets.setText(entry, text),
+      });
     }
 
     get settings() {
@@ -242,18 +396,9 @@
     return context;
   };
 
-  oc.sdk = { feature, emit, read, write, contexts, global };
+  oc.sdk = { feature, emit, read, write, contexts, global, demand, flush };
   oc.extension = extension;
   oc.base = (tag = document.currentScript) => tag?.dataset?.ocBase ?? new URL("./", tag?.src || location.href).href;
   oc.on = (type, fn) => global.on(type, fn);
 
-  const Socket = globalThis.WebSocket;
-  globalThis.WebSocket = class extends Socket {
-    constructor(...args) {
-      super(...args);
-      const address = String(args[0]);
-      this.addEventListener("open", () => emit("connect", { address }), { once: true });
-      this.addEventListener("close", (event) => emit("disconnect", { address, code: event.code, reason: event.reason }), { once: true });
-    }
-  };
 })();

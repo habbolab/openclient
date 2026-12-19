@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readHab, writeHab } from '../tools/hab.mjs';
 import { unpack } from '../tools/assets.mjs';
+import { bundleName } from '../tools/names.mjs';
+import vm from 'node:vm';
 
 const here = fileURLToPath(new URL('..', import.meta.url));
 
@@ -197,4 +199,54 @@ test('--out refuses a folder that holds something else, and rebuilds over an ear
   const target = join(dir, 'out');
   assert.equal(run(dir, 'build', '--out', target).status, 0);
   assert.equal(run(dir, 'build', '--out', target).status, 0, 'an earlier build may be replaced');
+});
+
+test('an extension ships the text of the layouts it lists in client.json', (t) => {
+  const dir = scratch(t);
+  tree(dir);
+  mkdirSync(join(dir, 'extensions', 'mine'), { recursive: true });
+  writeFileSync(join(dir, 'extensions', 'mine', 'extension.json'), '{"files":["a.js"],"layouts":["panel.xml","gone.xml"]}');
+  writeFileSync(join(dir, 'extensions', 'mine', 'a.js'), '');
+  writeFileSync(join(dir, 'extensions', 'mine', 'panel.xml'), '<layout name="panel"/>');
+  assert.equal(run(dir, 'build', '--with', 'mine').status, 0);
+  const { extensions } = JSON.parse(readFileSync(join(releaseOf(dir), 'client.json'), 'utf8'));
+  assert.deepEqual(extensions.mine.layouts, { 'panel.xml': '<layout name="panel"/>' });
+});
+
+test('skin.js goes before html.js, or right after core.js', (t) => {
+  const dir = scratch(t);
+  tree(dir);
+  bundle(dir, 'window-manager-com', []);
+  for (const file of ['habbo_skin_ubuntu.png', 'habbo_blue_skin.png']) writeFileSync(join(dir, 'src', 'assets', 'window-manager-com', file), Buffer.from([1]));
+  writeFileSync(join(dir, 'src', 'sdk', 'order.txt'), 'core.js\nui.js\n');
+  writeFileSync(join(dir, 'src', 'sdk', 'ui.js'), '');
+  assert.equal(run(dir, 'build').status, 0);
+  assert.deepEqual(JSON.parse(readFileSync(join(releaseOf(dir), 'client.json'), 'utf8')).sdk, ['core.js', 'skin.js', 'ui.js']);
+  writeFileSync(join(dir, 'src', 'sdk', 'order.txt'), 'core.js\nui.js\nhtml.js\n');
+  writeFileSync(join(dir, 'src', 'sdk', 'html.js'), '');
+  assert.equal(run(dir, 'build').status, 0);
+  assert.deepEqual(JSON.parse(readFileSync(join(releaseOf(dir), 'client.json'), 'utf8')).sdk, ['core.js', 'ui.js', 'skin.js', 'html.js']);
+});
+
+test('patches fails on a patch without its end', (t) => {
+  const dir = scratch(t);
+  tree(dir);
+  writeFileSync(join(dir, 'src', 'code', 'a.js'), '// patch 001-one\nx();\n// end patch 001-one\n');
+  assert.equal(run(dir, 'patches').status, 0);
+  writeFileSync(join(dir, 'src', 'code', 'b.js'), '// patch 002-two\ny();\n');
+  const r = run(dir, 'patches');
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /b\.js: patch 002-two has no end/);
+});
+
+test('the client names bundles as the build does', { skip: !existsSync(join(here, 'src', 'code')) && 'no source tree' }, () => {
+  const code = join(here, 'src', 'code');
+  const context = {};
+  vm.runInNewContext(`${readFileSync(join(code, 'other', 'runtime', 'util', 'toKebabCase.js'), 'utf8').replace(/__name\(.*\);/, '')}; this.client = (name) => toKebabCase(name).replace(/^habbo-/, "");`, context);
+  const folders = ['assets', 'include'].flatMap((from) => (existsSync(join(here, 'src', from)) ? readdirSync(join(here, 'src', from)) : []));
+  for (const name of [...folders, 'HabboRoomContent', 'HabboLoaderUI', 'HabboSoundManagerFlash10Com']) assert.equal(context.client(name), bundleName(name), name);
+  const built = new Set(folders.map((name) => `${bundleName(name)}.hab`));
+  const files = spawnSync('grep', ['-rl', '// patch 056-neutral-bundle-names', code], { encoding: 'utf8' }).stdout.trim().split('\n');
+  assert.ok(files.length > 20);
+  for (const file of files) for (const [, name] of readFileSync(file, 'utf8').matchAll(/"\.\/bundles\/([\w-]+\.hab)"/g)) assert.ok(built.has(name), `${file}: ${name} is not built`);
 });

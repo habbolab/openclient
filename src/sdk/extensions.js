@@ -15,6 +15,14 @@
     const list = read(DISABLED, []);
     return Array.isArray(list) ? list : [];
   };
+  const clientDay = /\.(\d{4}\.\d{2}\.\d{2})\./.exec(oc.release.name ?? "")?.[1] ?? "";
+  const needs = (client) => {
+    const day = /^>=\s*(\d{4}\.\d{2}\.\d{2})$/.exec(String(client ?? "").trim())?.[1] ?? "";
+    return clientDay && day > clientDay ? day : "";
+  };
+  const fits = (item) => {
+    if (needs(item.client)) throw new Error(`needs openclient ${needs(item.client)} or newer`);
+  };
   const setDisabled = (id, off) => write(DISABLED, [...disabled().filter((item) => item !== id), ...(off ? [id] : [])]);
 
   const database = () =>
@@ -85,6 +93,7 @@
   };
 
   const MAX_README = 64 * 1024;
+  const MAX_LAYOUT = 256 * 1024;
   const blobUrl = (blob, limit = 256 * 1024) => {
     if (blob.size > limit) return Promise.reject(new Error("the picture is too big"));
     return new Promise((done, failed) => {
@@ -104,6 +113,11 @@
     const text = await get(new URL(fileName(name, "README.md"), base).href).catch(() => "");
     return text.slice(0, MAX_README);
   };
+  const layoutsOf = async (list, read) =>
+    Object.fromEntries((await Promise.all((Array.isArray(list) ? list : []).slice(0, 32).map((file) => fileName(String(file), "")).filter(Boolean).map(async (file) => {
+      const text = await read(file).catch(() => "");
+      return [file, typeof text == "string" && text.length <= MAX_LAYOUT ? text : ""];
+    }))).filter(([, text]) => text));
   const looks = (manifest) => ({
     color: /^#[0-9a-f]{6}$/i.test(String(manifest.color ?? "")) ? String(manifest.color) : "",
     homepage: /^https:\/\//.test(String(manifest.homepage ?? "")) ? String(manifest.homepage) : "",
@@ -135,12 +149,14 @@
       description: String(manifest.description ?? ""),
       author: String(manifest.author ?? ""),
       version: String(manifest.version ?? ""),
+      client: String(manifest.client ?? ""),
       uses: Array.isArray(manifest.uses) ? manifest.uses.map(String) : [],
       settings: Array.isArray(manifest.settings) ? manifest.settings : [],
       ...looks(manifest),
       icon: manifest.icon ? await files.picture(fileName(manifest.icon, "")).catch(() => "") : "",
       images: Object.fromEntries(await Promise.all((Array.isArray(manifest.images) ? manifest.images : []).slice(0, 32).map((file) => fileName(String(file), "")).filter(Boolean).map(async (file) => [file, await files.picture(file).catch(() => "")]))),
       screenshots: (await Promise.all((Array.isArray(manifest.screenshots) ? manifest.screenshots : []).slice(0, 3).map((file) => fileName(String(file), "")).filter(Boolean).map((file) => files.link(file).catch(() => "")))).filter(Boolean),
+      layouts: await layoutsOf(manifest.layouts, files.text),
       readme: (await files.text(fileName(manifest.readme, "README.md")).catch(() => "")).slice(0, MAX_README),
       source: where.source,
       home: where.home,
@@ -234,6 +250,7 @@
     return describe(reader, { base: `file:///${name}/${root}`, commit: null, home: "", source: `file:${name}` });
   };
 
+  const folderLayouts = new Map();
   const builtIn = () => {
     const off = disabled();
     return Object.entries(oc.release.config?.extensions ?? {}).map(([id, meta]) => {
@@ -250,6 +267,8 @@
         ...looks(meta),
         icon: typeof meta.icon == "string" && meta.icon.startsWith("data:image/") ? meta.icon : meta.icon ? new URL(fileName(meta.icon, ""), base).href : "",
         images: meta.images && typeof meta.images == "object" && !Array.isArray(meta.images) ? meta.images : {},
+        layouts: folderLayouts.get(id) ?? (meta.layouts && typeof meta.layouts == "object" && !Array.isArray(meta.layouts) ? meta.layouts : {}),
+        layoutFiles: Array.isArray(meta.layouts) ? meta.layouts : [],
         readme: typeof meta.readme == "string" && !/^[\w./-]+\.md$/.test(meta.readme) ? meta.readme : "",
         base,
         builtIn: true,
@@ -260,7 +279,7 @@
   };
   const info = (id) => {
     const found = builtIn().find((item) => item.id === id);
-    if (found) return { name: found.name, description: found.description, version: found.version, author: found.author, settings: found.settings, images: found.images };
+    if (found) return { name: found.name, description: found.description, version: found.version, author: found.author, settings: found.settings, images: found.images, layouts: found.layouts };
     return running.get(id)?.info ?? {};
   };
 
@@ -269,15 +288,21 @@
     for (const script of scripts) await oc.script(script.address, { ocId: id, ocBase: base }).finally(() => script.done?.());
     emit("extension-started", { id });
   };
-  const runFolder = (item) => {
+  const runFolder = async (item) => {
     const base = new URL(`extensions/${item.id}/`, new URL("./", oc.release.script)).href;
+    if (item.layoutFiles?.length && !folderLayouts.has(item.id)) {
+      folderLayouts.set(item.id, await layoutsOf(item.layoutFiles, (file) => get(new URL(file, base).href)));
+      item = { ...item, layouts: folderLayouts.get(item.id) };
+    }
     return run(item.id, item.files.map((file) => ({ address: new URL(file, base).href })), base, item);
   };
-  const runRecord = (record) =>
-    run(record.id, (record.order ?? []).map((file) => {
+  const runRecord = (record) => {
+    fits(record);
+    return run(record.id, (record.order ?? []).map((file) => {
       const address = URL.createObjectURL(new Blob([`(function () {\n${record.files?.[file] ?? ""}\n}).call(globalThis);\n//# sourceURL=${record.base}${file}\n`], { type: "text/javascript" }));
       return { address, done: () => URL.revokeObjectURL(address) };
     }), record.base, record);
+  };
   const stop = (id) => {
     const context = contexts.get(id);
     const live = !running.has(id) || Boolean(context);
@@ -307,7 +332,7 @@
       try {
         const fresh = await resolve(record.source, { id: record.id });
         if (watchers.get(record.id) !== stopWatching) return;
-        if (JSON.stringify(fresh.files) !== JSON.stringify(record.files) || JSON.stringify(fresh.order) !== JSON.stringify(record.order)) {
+        if (JSON.stringify(fresh.files) !== JSON.stringify(record.files) || JSON.stringify(fresh.order) !== JSON.stringify(record.order) || JSON.stringify(fresh.layouts ?? {}) !== JSON.stringify(record.layouts ?? {})) {
           Object.assign(record, fresh);
           await library.put({ ...record });
           stop(record.id);
@@ -327,6 +352,7 @@
   const install = async (source, options = {}) => {
     const record = typeof source == "string" ? await resolve(source, options) : await resolveFiles(source);
     if (builtIn().some((item) => item.id === record.id)) throw new Error(`${record.id} is already part of this client`);
+    fits(record);
     const before = (await library.all()).find((item) => item.id === record.id);
     const saved = { ...record, store: options.store ?? before?.store ?? null, enabled: before?.enabled ?? true, installed: new Date().toISOString() };
     await library.put(saved);
@@ -350,6 +376,8 @@
         description: String(item.description ?? ""),
         author: String(item.author ?? ""),
         version: String(item.version ?? ""),
+        client: String(item.client ?? ""),
+        needs: needs(item.client),
         source: github(item.source) || /^https?:/.test(item.source) ? item.source : new URL(item.source, address).href,
         commit: typeof item.commit == "string" ? item.commit : undefined,
         reviewed: item.reviewed === true,
@@ -368,19 +396,19 @@
   const update = async (record, listed) => {
     if (record.store && listed) {
       const fresh = listed.find((item) => item.id === record.id);
-      if (!fresh) return null;
+      if (!fresh || fresh.needs) return null;
       return fresh.commit ? (fresh.commit !== record.commit ? fresh : null) : fresh.version && fresh.version !== record.version ? fresh : null;
     }
     const repo = github(record.source);
     if (!repo) return null;
-    const sha = await latestCommit(repo).catch(() => null);
+    const sha = await latestCommit(repo);
     return sha && sha !== record.commit ? { ...record, commit: sha } : null;
   };
 
   oc.extensions = {
     list: async () => [
       ...builtIn(),
-      ...(await library.all()).map((item) => ({ ...item, files: undefined, dev: isLocal(item.base) })),
+      ...(await library.all()).map((item) => ({ ...item, files: undefined, layouts: undefined, dev: isLocal(item.base) })),
     ].map((item) => ({ ...item, running: running.has(item.id), errors: contexts.get(item.id)?.errors ?? [], live: contexts.has(item.id), opens: oc.sdk.menu.has(item.id) })),
     open: (id) => oc.sdk.menu.open(id),
     info,

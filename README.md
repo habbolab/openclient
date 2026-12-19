@@ -138,7 +138,7 @@ page and the built-in windows, which are extensions themselves.
 | [src/code/openclient](src/code/openclient) | what openclient adds to it: extension hooks, the asset cache, protocol files, loading from disk |
 | [src/sdk](src/sdk) | the extension API: packets, the game, windows, the store |
 | [src/assets](src/assets) | the client's images, layouts and texts, one file per entry |
-| [extensions](extensions) | the built-in extensions: [start page](extensions/start), [openclient window](extensions/settings), [packets](extensions/packets), [admin mode](extensions/admin) |
+| [extensions](extensions) | the built-in extensions: [start page](extensions/start), [openclient window](extensions/settings), [packets](extensions/packets) |
 | [docs](docs), [types](types) | the extension guide, and types for the API and every message |
 | [tools](tools), [test](test) | the build, the screenshot check and the tests |
 

@@ -14,6 +14,7 @@ var windowFontsLoadPromise = null;
 var loadedFontFacesByKey = new Map();
 // patch 056-neutral-bundle-names
 var windowManagerComLibraryUrl = new URL("./bundles/window-manager-com.hab", import.meta.url).toString();
+// end patch 056-neutral-bundle-names
 var windowManagerComLibraryHandle = createAssetLibraryHandle("HabboWindowManagerCom", windowManagerComLibraryUrl);
 function loadWindowManagerComLibrary() {
   return windowManagerComLibraryHandle.load();

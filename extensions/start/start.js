@@ -64,9 +64,13 @@
     };
   };
 
+  const prepared = new Set();
   const prepare = async (hotel) => {
+    if (prepared.has(hotel)) return;
+    prepared.add(hotel);
     const base = session(hotel, "").gamedataUrl;
     const list = base ? await fetch(`${base}/gamedata/hashes2`).then((response) => response.json()).catch(() => null) : null;
+    if (!list) prepared.delete(hotel);
     for (const entry of list?.hashes ?? []) fetch(`${entry.url}/${entry.hash}`).catch(() => {});
   };
 
@@ -101,8 +105,12 @@
     }
     const hotels = known?.hotels ?? {};
     const major = String((wanted === "beta" ? hotels.sandbox : wanted && wanted !== "auto" ? wanted : hotels[hotel.split(".").at(-1)]) ?? "");
-    if ((known?.protocols ?? []).map(String).includes(major)) return { major };
-    return { major: shipped().includes(major) ? major : builtMajor, built: true };
+    const online = (known?.protocols ?? []).map(String);
+    if (online.includes(major)) return { major };
+    if (shipped().includes(major)) return { major, built: true };
+    const closest = [...online, ...shipped()].filter((each) => Number(each) <= Number(major)).sort((a, b) => b - a)[0];
+    if (!closest) return { major: builtMajor, built: true, wanted: major };
+    return { major: closest, built: !online.includes(closest), wanted: major };
   };
   const useVersion = async (hotel, wanted) => {
     const { major, built } = target(hotel, typeof wanted == "string" ? wanted : "auto", await versions());
@@ -135,7 +143,6 @@
       <section class="oc-about" aria-labelledby="oc-title">
         <p class="oc-brand">${MARK}<span class="oc-wordmark">openclient</span></p>
         <h1 class="oc-title" id="oc-title">Play Habbo your way.</h1>
-        <p class="oc-lead">The official client made readable, with extensions that can change any window and any packet.</p>
         <dl class="oc-facts">
           <dt>Release</dt><dd id="oc-release"></dd>
           <dt>Habbo</dt><dd id="oc-live">Checking</dd>
@@ -267,7 +274,8 @@
       const picker = $("#oc-version");
       const latest = (known) => {
         const hotel = parse(ticket.value)?.hotel ?? order()[0] ?? "com";
-        picker.options[0].text = `Latest public (${target(hotel, "auto", known).major})`;
+        const chosen = target(hotel, "auto", known);
+        picker.options[0].text = `Latest public (${chosen.wanted ? `${chosen.wanted}, using ${chosen.major}` : chosen.major})`;
       };
       const group = (label, majors, value) => {
         const list = document.createElement("optgroup");
@@ -280,7 +288,8 @@
         const hotels = known?.hotels ?? {};
         const parts = [hotels.com && `public ${hotels.com}`, hotels.sandbox && `sandbox ${hotels.sandbox}`].filter(Boolean);
         $("#oc-live").textContent = parts.length ? parts.join(", ") : "Not known";
-        if (hotels.sandbox) picker.add(new Option(`Latest beta (${target("sandbox", "beta", known).major})`, "beta"));
+        const beta = target("sandbox", "beta", known);
+        if (hotels.sandbox) picker.add(new Option(`Latest beta (${beta.wanted ? `${beta.wanted}, using ${beta.major}` : beta.major})`, "beta"));
         if (known?.protocols?.length) group("Online", known.protocols.map(String), (major) => major);
         group("Built in", shipped(), (major) => `built:${major}`);
         picker.value = [...picker.options].some((option) => option.value === saved().version) ? saved().version : "auto";

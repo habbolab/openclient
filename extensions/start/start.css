@@ -112,12 +112,6 @@
   min-width: 0;
 }
 
-.oc-lead {
-  margin: 16px 0 0;
-  color: var(--oc-page-muted);
-  font-size: 16px;
-}
-
 .oc-facts {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

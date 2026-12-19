@@ -271,6 +271,7 @@ a { color: #245d78; }
       this.options = options;
       this.build = build;
       this.effects = [];
+      this.stops = [];
       this.element = null;
       this.pending = false;
     }
@@ -430,7 +431,10 @@ a { color: #245d78; }
           event.stopPropagation();
         });
       }
-      for (const watched of [this.options.watch].flat().filter(Boolean)) this.context.own(watched.watch(() => this.refresh()));
+      for (const watched of [this.options.watch].flat().filter((item) => item && typeof item.watch == "function")) {
+        const stop = watched.watch(() => this.refresh());
+        if (typeof stop == "function") this.stops.push(this.context.own(stop));
+      }
       for (const run of this.effects) run();
     }
     raise() {
@@ -466,6 +470,8 @@ a { color: #245d78; }
     }
     dispose() {
       this.close();
+      for (const stop of this.stops.splice(0)) stop();
+      this.effects = [];
       this.element = null;
     }
   }

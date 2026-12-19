@@ -6,6 +6,8 @@ type OutName = keyof OutgoingMessages & string;
 type Filter<N extends string> = N | number | RegExp | Array<N | number> | ((message: Message) => boolean) | "*";
 type PartKind = "i" | "s" | "b" | "u" | "y" | "l" | "f" | "d" | "x";
 type Dispose = () => void;
+type Waiting<T> = Promise<T> & { cancel(): void };
+export type Color = string | number;
 
 export interface Message<V = Record<string, unknown>> {
   readonly direction: Direction;
@@ -80,8 +82,8 @@ export interface Packets {
   send(packet: Packet): boolean;
   inject<N extends InName>(name: N, values?: Partial<IncomingMessages[N]>): boolean;
   inject(target: string | number | Packet, bytes?: Uint8Array | Packet): boolean;
-  waitFor<N extends InName>(direction: "in", filter: N, options?: { timeout?: number; where?: (message: Message<IncomingMessages[N]>) => boolean }): Promise<Message<IncomingMessages[N]>>;
-  waitFor(direction: Direction, filter?: Filter<string>, options?: { timeout?: number; where?: (message: Message) => boolean }): Promise<Message>;
+  waitFor<N extends InName>(direction: "in", filter: N, options?: { timeout?: number; where?: (message: Message<IncomingMessages[N]>) => boolean }): Waiting<Message<IncomingMessages[N]>>;
+  waitFor(direction: Direction | "*", filter?: Filter<string>, options?: { timeout?: number; where?: (message: Message) => boolean }): Waiting<Message>;
   request<R extends InName>(name: OutName, values: object | unknown[] | undefined, reply: R, options?: { timeout?: number; where?: (message: Message<IncomingMessages[R]>) => boolean }): Promise<Message<IncomingMessages[R]>>;
   structure(name: string, direction?: Direction): { direction: Direction; name: string; id: number; fields: string[]; types: string[] } | null;
   id(name: string, direction?: Direction): number;
@@ -134,15 +136,26 @@ export interface Room {
 }
 
 type GameEvent = "chat" | "shout" | "whisper" | "message" | "userJoin" | "userLeave" | "furniAdd" | "furniMove" | "furniRemove" | "roomEnter" | "roomLeave" | "login" | "connect" | "disconnect";
+export interface ChatEvent { type: "chat" | "shout" | "whisper"; user: User | null; text: string; style: number; message: Message }
+export interface FurniEvent { item: Furni | null; data: unknown; message: Message }
+export interface ConnectEvent { address: string }
+export interface DisconnectEvent { address: string; code: number; reason: string }
 
 export interface Game {
   readonly ready: boolean;
   readonly me: { id: number; name: string; figure: string; gender: string; club: number; index?: number; x?: number; y?: number; z?: number; dir?: number } | null;
   readonly room: Room | null;
-  on(type: "chat" | "shout" | "whisper" | "message", fn: (event: { type: string; user: User | null; text: string; style: number; message: Message }) => void): Dispose;
+  on(type: "chat" | "shout" | "whisper" | "message", fn: (event: ChatEvent) => void): Dispose;
   on(type: "userJoin", fn: (event: { user: Partial<User>; message: Message }) => void): Dispose;
   on(type: "userLeave", fn: (event: { user: User | null; index: number; message: Message }) => void): Dispose;
-  on(type: GameEvent, fn: (event: any) => void): Dispose;
+  on(type: "furniAdd" | "furniMove", fn: (event: FurniEvent) => void): Dispose;
+  on(type: "furniRemove" | "roomEnter", fn: (event: { id: number; message: Message }) => void): Dispose;
+  on(type: "roomLeave", fn: (event: { message: Message }) => void): Dispose;
+  on(type: "login", fn: (event: {}) => void): Dispose;
+  on(type: "connect", fn: (event: ConnectEvent) => void): Dispose;
+  on(type: "disconnect", fn: (event: DisconnectEvent) => void): Dispose;
+  on(type: GameEvent | `game:${string}`, fn: (event: any) => void): Dispose;
+  watch(fn: () => void): Dispose;
   say(text: string, style?: number): void;
   shout(text: string, style?: number): void;
   whisper(to: string | User, text: string, style?: number): void;
@@ -171,11 +184,29 @@ export type State<T extends object> = T & {
   toJSON(): T;
 };
 
+export interface List<T = any> extends Iterable<T> {
+  readonly length: number;
+  readonly version: number;
+  push(...items: T[]): number;
+  remove(what: T | ((item: T) => boolean)): number;
+  update(what: T | ((item: T) => boolean), changes: Partial<T> | ((item: T) => Partial<T>)): number;
+  clear(): void;
+  find(fn: (item: T) => boolean): T | undefined;
+  filter(fn: (item: T) => boolean): T[];
+  map<U>(fn: (item: T) => U): U[];
+  toArray(): T[];
+  toJSON(): T[];
+  watch(fn: (list: List<T>) => void): Dispose;
+}
+
 type Content = string | (() => unknown);
 type PillKind = "ok" | "warn" | "bad" | "info" | "in" | "out" | "none";
 type ExtensionLook = { icon?: string; name?: string; color?: string };
-type Watchable = { watch(fn: (...args: any[]) => void): Dispose };
-type Node_ = globalThis.Node;
+type Watchable = { watch(fn: (...args: any[]) => void): Dispose | void };
+type Rows<T> = T[] | (() => T[]) | List<T>;
+type Toggle = boolean | (() => boolean);
+type Common = { width?: number; hidden?: Toggle; disabled?: Toggle };
+type Entry = { command?: string | string[]; menu?: boolean | string; shortcut?: string };
 type H = (tag: string, props?: Record<string, any> | null, ...children: any[]) => HTMLElement;
 export interface HtmlView {
   readonly isOpen: boolean;
@@ -192,27 +223,54 @@ export interface HtmlView {
   tabs(pages: Array<{ title: string; content: any; count?: () => number }>, options?: { selected?: number; onChange?: (title: string) => void }): HTMLElement & { select(target: string | number): void };
   dispose(): void;
 }
-interface Node {
+export interface UiNode {
   readonly kind: string;
+  readonly name: string;
 }
-interface TableNode<T> extends Node {
+export interface TableNode<T> extends UiNode {
   readonly selected: T | null;
   update(): void;
   scrollToTop(): void;
 }
-interface TabsNode extends Node {
+export interface TabsNode extends UiNode {
   select(index: number): void;
 }
 
-export interface Window {
+export interface UiWindow {
   readonly isOpen: boolean;
   open(): this;
   close(): this;
   toggle(): this;
   refresh(): void;
-  find(name: string): unknown;
+  find(name: string): any;
   dispose(): void;
 }
+/** @deprecated use UiWindow */
+export type Window = UiWindow;
+
+export interface LayoutWindow {
+  readonly isOpen: boolean;
+  readonly element: any;
+  open(): this;
+  close(): this;
+  toggle(): this;
+  dispose(): void;
+  find(name: string): any;
+  text(name: string): string | null;
+  text(name: string, value: unknown): this;
+  value(name: string): string | null;
+  value(name: string, value: unknown): this;
+  checked(name: string): boolean;
+  checked(name: string, on: boolean): this;
+  show(name: string, visible?: boolean): this;
+  enable(name: string, enabled?: boolean): this;
+  color(name: string, color: Color): this;
+  on(name: string, type: "click" | "change" | "select" | string, fn: (event: any, element: any) => void): Dispose;
+  click(name: string, fn: (event: any, element: any) => void): Dispose;
+  bind(name: string, target: Ref<any> | [object, string]): this;
+}
+
+export type TableColumn<T> = string | [key: string, label?: string, width?: number, align?: string] | { key?: string; label?: string; value?: string | ((row: T) => unknown); width?: number; align?: string };
 
 type XmlAttributes = Record<string, string | number | boolean>;
 export interface Xml {
@@ -240,36 +298,39 @@ export interface Xml {
 }
 
 export interface UI {
-  window(options: string | { title?: string; width?: number; header?: string; x?: number; y?: number; watch?: Watchable | Watchable[]; refresh?: number; onOpen?: () => void; onClose?: () => void }, build: (ui: UI) => Node | Node[]): Window;
-  text(content: Content, options?: { bold?: boolean; size?: number; lines?: number; align?: "left" | "center" | "right"; color?: string | (() => number); width?: number }): Node;
-  title(content: Content, options?: { lines?: number; width?: number }): Node;
-  button(label: Content, run?: () => unknown, options?: { red?: boolean; green?: boolean; width?: number; height?: number; hidden?: boolean | (() => boolean); disabled?: boolean | (() => boolean) }): Node;
-  image(source: string | ExtensionLook | (() => string | ExtensionLook), options?: { size?: number; width?: number; height?: number }): Node;
-  pill(content: Content, options?: { kind?: PillKind | (() => PillKind); width?: number; hidden?: boolean | (() => boolean) }): Node;
-  card(children: Node | Node[], options?: { onClick?: () => void; fill?: string; edge?: string; padding?: number }): Node;
-  list<T>(options: { rows: T[] | (() => T[]); item: (ui: UI, row: T, index: number) => Node | Node[]; key?: (row: T, index: number) => unknown; height?: number; gap?: number; version?: () => unknown; keepScroll?: boolean; itemGap?: number }): Node;
-  pages(target: () => string, pages: Record<string, Node | Node[]>): Node;
-  markdown(content: Content, options?: { height?: number }): Node;
-  input(label: string | null, ref: Ref<string> | Ref<number>, options?: { number?: boolean; width?: number }): Node;
-  number(label: string | null, ref: Ref<number>, options?: { min?: number; max?: number; step?: number; width?: number }): Node;
-  toggle(label: string, ref: Ref<boolean>, options?: { width?: number }): Node;
-  select<T>(label: string | null, ref: Ref<T>, choices: Array<T | [T, string]> | (() => Array<T | [T, string]>), options?: { width?: number }): Node;
-  table<T>(options: { columns: Array<string | [string, string, number?, string?] | { key: string; label?: string; width?: number; align?: string }>; rows: T[] | (() => T[]); height?: number; key?: (item: T, index: number) => unknown; format?: (item: T, column: string) => unknown; onSelect?: (item: T) => void; follow?: boolean; selectable?: boolean; width?: number }): TableNode<T>;
-  hex(bytes: Uint8Array | (() => Uint8Array), options?: { height?: number }): Node;
-  code(content: Content, options?: { height?: number; title?: string; wrap?: number }): Node;
-  avatar(figure: Content, options?: { width?: number; height?: number; head?: boolean }): Node;
-  row(...children: Node[]): Node;
-  column(...children: Node[]): Node;
-  section(title: string | null, ...children: Node[]): Node;
-  tabs(pages: Record<string, Node | Node[]>, options?: { onChange?: (title: string) => void; headers?: Record<string, string> }): TabsNode;
-  space(size?: number): Node;
-  separator(): Node;
+  window(options: string | ({ title?: string; id?: string | false; width?: number; header?: string; x?: number; y?: number; watch?: Watchable | Watchable[]; refresh?: number; onOpen?: () => void; onClose?: () => void } & Entry), build: (ui: UI) => UiNode | UiNode[]): UiWindow;
+  layout(xml: string, options?: { title?: string; x?: number; y?: number; center?: boolean } & Entry): LayoutWindow;
+  text(content: Content, options?: { bold?: boolean; size?: number; lines?: number; align?: "left" | "center" | "right"; color?: Color | (() => Color) } & Common): UiNode;
+  title(content: Content, options?: { lines?: number; size?: number; color?: Color | (() => Color) } & Common): UiNode;
+  button(label: Content, run?: () => unknown, options?: { kind?: "red" | "green"; red?: boolean; green?: boolean; height?: number } & Common): UiNode;
+  copy(label: Content, text: Content, options?: { kind?: "red" | "green"; height?: number } & Common): UiNode;
+  field(label: Content, content: UiNode | Content, options?: { labelWidth?: number } & Common): UiNode;
+  image(source: string | ExtensionLook | (() => string | ExtensionLook), options?: { size?: number; height?: number } & Common): UiNode;
+  pill(content: Content, options?: { kind?: PillKind | (() => PillKind) } & Common): UiNode;
+  card(children: UiNode | UiNode[], options?: { onClick?: () => void; fill?: Color; edge?: Color; padding?: number; gap?: number } & Common): UiNode;
+  list<T>(options: { rows: Rows<T>; item: (ui: UI, row: T, index: number) => UiNode | UiNode[]; key?: (row: T, index: number) => unknown; height?: number; gap?: number; version?: () => unknown; keepScroll?: boolean; itemGap?: number } & Common): UiNode;
+  pages(target: () => string, pages: Record<string, UiNode | UiNode[]>, options?: Common): UiNode;
+  markdown(content: Content, options?: { height?: number } & Common): UiNode;
+  input(label: string | null, ref: Ref<string> | Ref<number>, options?: { number?: boolean } & Common): UiNode;
+  number(label: string | null, ref: Ref<number>, options?: { min?: number; max?: number; step?: number } & Common): UiNode;
+  toggle(label: string, ref: Ref<boolean>, options?: Common): UiNode;
+  select<T>(label: string | null, ref: Ref<T>, choices: Array<T | [T, string]> | (() => Array<T | [T, string]>), options?: Common): UiNode;
+  table<T>(options: { columns: Array<TableColumn<T>>; rows: Rows<T>; height?: number; key?: (row: T, index: number) => unknown; selected?: Ref<T | null> | [object, string]; format?: (row: T, key: string) => unknown; onSelect?: (row: T) => void; follow?: boolean; selectable?: boolean } & Common): TableNode<T>;
+  hex(bytes: Uint8Array | (() => Uint8Array), options?: { height?: number } & Common): TableNode<unknown>;
+  code(content: Content, options?: { height?: number; title?: string; wrap?: number } & Common): TableNode<unknown>;
+  avatar(figure: Content, options?: { height?: number; head?: boolean } & Common): UiNode;
+  row(...children: UiNode[]): UiNode;
+  column(...children: UiNode[]): UiNode;
+  section(title: string | null, ...children: UiNode[]): UiNode;
+  tabs(pages: Record<string, UiNode | UiNode[]>, options?: { onChange?: (title: string) => void; headers?: Record<string, string> }): TabsNode;
+  space(size?: number): UiNode;
+  separator(): UiNode;
   command(words: string | string[], run: (rest: string, words: string[]) => void): Dispose;
   menu(caption: string, run: () => void): Dispose;
   shortcut(combo: string, run: (event: KeyboardEvent) => void): Dispose;
   toast(message: string, options?: { title?: string; duration?: number }): void;
   confirm(message: string, options?: { title?: string; yes?: string; no?: string }): Promise<boolean>;
-  html(options: string | { title?: string; id?: string; width?: number; height?: number; watch?: Watchable | Watchable[]; onOpen?: () => void; onClose?: () => void }, build: (h: H, view: HtmlView) => Node_ | Node_[]): HtmlView;
+  html(options: string | { title?: string; id?: string; width?: number; height?: number; watch?: Watchable | Watchable[]; onOpen?: () => void; onClose?: () => void }, build: (h: H, view: HtmlView) => globalThis.Node | globalThis.Node[]): HtmlView;
   h: H;
   ref<T = unknown>(target: Ref<T> | [object, string] | State<any>, key?: string): Ref<T>;
   build(xml: string): unknown;
@@ -282,7 +343,7 @@ export interface UI {
     find(name: string): any;
     setText(name: string, value: unknown): void;
     show(name: string, visible: boolean): void;
-    tint(name: string, hex: string): void;
+    tint(name: string, hex: string | number): void;
     valueOf(name: string): string;
     fill(name: string, value: unknown): void;
     check(name: string, value: boolean): void;
@@ -307,8 +368,9 @@ export interface SettingField {
 
 export interface Extension {
   readonly id: string;
-  readonly info: { name?: string; description?: string; version?: string; author?: string; settings?: SettingField[]; [key: string]: unknown };
+  readonly info: { name?: string; description?: string; version?: string; author?: string; client?: string; settings?: SettingField[]; [key: string]: unknown };
   readonly images: Record<string, string>;
+  readonly layouts: Record<string, string>;
   readonly active: boolean;
   readonly errors: Array<{ time: string; what: string; message: string; stack: string }>;
   readonly packets: Packets;
@@ -316,7 +378,15 @@ export interface Extension {
   readonly ui: UI;
   readonly storage: { get<T>(key: string, fallback?: T): T; set(key: string, value: unknown): void; remove(key: string): void; all(): Record<string, unknown>; clear(): void };
   readonly settings: State<Record<string, any>>;
-  state<T extends object>(initial: T, options?: { persist?: boolean | string }): State<T>;
+  state<T extends object>(initial: T, options?: { persist?: boolean | string; keys?: Array<keyof T & string> }): State<T>;
+  list<T = any>(name: string, options?: { persist?: boolean; max?: number }): List<T>;
+  mapIds(map: IdMap): Dispose;
+  readonly tap: Tap;
+  readonly assets: { override(bundle: string, change: BundleChange): Dispose; text(entry: object): string; setText(entry: object, text: string): void };
+  on(type: "connect", fn: (event: ConnectEvent) => void): Dispose;
+  on(type: "disconnect", fn: (event: DisconnectEvent) => void): Dispose;
+  on(type: "extension-started" | "extension-stopped", fn: (event: { id: string }) => void): Dispose;
+  on(type: "extension-error", fn: (event: { id: string; what: string; error: unknown }) => void): Dispose;
   on(type: string, fn: (event: any) => void): Dispose;
   listen(target: EventTarget, type: string, fn: (event: any) => void, options?: AddEventListenerOptions): Dispose;
   setTimeout(fn: () => void, ms: number): Dispose;
@@ -355,6 +425,9 @@ export interface TappedOutgoing extends Tapped {
 }
 
 type Section = "extensions" | "store" | "updates" | "settings";
+type IdMap = { send?: (id: number, connection: unknown, encrypted: boolean) => number | void; receive?: (id: number, connection: unknown) => number | void };
+type BundleChange = string | ((entries: any[], index: object) => any[] | void | Promise<any[] | void>);
+type Tap = { incoming(fn: (message: TappedIncoming) => void): Dispose; outgoing(fn: (message: TappedOutgoing) => void): Dispose };
 
 export interface OC {
   extension(id?: string): Extension;
@@ -365,25 +438,25 @@ export interface OC {
   base(): string;
   on(type: string, fn: (event: any) => void): Dispose;
   class(name: string): any;
-  wrap(className: string | Function, method: string, fn: (this: any, original: (...args: any[]) => any, ...args: any[]) => any): void;
+  wrap(className: string | Function, method: string, fn: (this: any, original: (...args: any[]) => any, ...args: any[]) => any): Dispose;
   get(object: object, field: string): unknown;
   set(object: object, field: string, value: unknown): void;
   ready(work: Promise<unknown> | (() => Promise<unknown>)): void;
   release: { name: string; built: string; script: string; config: Record<string, any>; protocol: object | null };
   readonly session: Record<string, unknown> | null;
   messages(): { events: Record<string, number>; composers: Record<string, number> };
-  tap: { incoming(fn: (message: TappedIncoming) => void): Dispose; outgoing(fn: (message: TappedOutgoing) => void): Dispose };
+  tap: Tap;
   onMessage(name: string, fn: (parser: any, event: unknown) => void): () => void;
   useProtocol(data: object, from?: string): void;
   onAnyMessage(fn: (message: { name: string; id: number; values: any; event: unknown; bytes: Uint8Array | null; reads: Array<[PartKind, unknown]> | null; left: Uint8Array | null; injected: boolean; blocked: boolean }) => void): Dispose;
   onAnySend(fn: (message: { name: string; id: number; values: unknown[] | null; composer: unknown; sent: unknown; bytes: Uint8Array | null; raw?: boolean }) => void): Dispose;
-  send(name: string, ...args: unknown[]): void;
+  send(name: string, ...args: unknown[]): boolean;
   inject(name: string, values?: Record<string, unknown>): number;
   script(address: string, data?: Record<string, string>): Promise<void>;
   sendRaw(id: number, bytes: Uint8Array): boolean;
   injectRaw(id: number, bytes: Uint8Array): number;
-  mapIds(map: { send?: (id: number, connection: unknown, encrypted: boolean) => number | void; receive?: (id: number, connection: unknown) => number | void }): void;
-  assets: { override(bundle: string, change: string | ((entries: any[], index: object) => any[] | Promise<any[]>)): void; text(entry: object): string; setText(entry: object, text: string): void };
+  mapIds(map: IdMap): Dispose;
+  assets: { override(bundle: string, change: BundleChange): Dispose; text(entry: object): string; setText(entry: object, text: string): void };
   extensions: {
     list(): Promise<Array<Record<string, any>>>;
     info(id: string): Extension["info"];
@@ -393,7 +466,7 @@ export interface OC {
     remove(id: string): Promise<{ live: boolean }>;
     enable(id: string, on: boolean): Promise<{ live: boolean }>;
     restart(id: string): Promise<{ live: boolean }>;
-    store(): Promise<Array<Record<string, any>>>;
+    store(): Promise<Array<Record<string, any> & { client: string; needs: string }>>;
     update(record: Record<string, any>, listed?: Array<Record<string, any>>): Promise<Record<string, any> | null>;
     readme(item: Record<string, any>): Promise<string>;
     setSetting(key: string, value: unknown): void;

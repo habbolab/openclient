@@ -49,3 +49,4 @@ var ocFrames = (() => {
     },
   };
 })();
+// end patch 047-frames-while-hidden

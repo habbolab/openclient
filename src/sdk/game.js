@@ -57,6 +57,25 @@
     };
   };
 
+  const itemOf = (data) => {
+    if (!data) return null;
+    const info = data.type >= 0 ? self()?.getFloorItemData?.(data.type) : null;
+    return {
+      id: data.id,
+      wall: false,
+      typeId: data.type,
+      className: info?.className ?? data.staticClass ?? "",
+      name: info?.localizedName ?? info?.name ?? "",
+      state: data.state ?? null,
+      ownerId: data.ownerId ?? null,
+      owner: data.ownerName ?? "",
+      x: data.x ?? null,
+      y: data.y ?? null,
+      z: data.z ?? null,
+      dir: data.dir == null ? null : ((Math.round(data.dir / 45) % 8) + 8) % 8,
+    };
+  };
+
   const users = () => values(session()?.userDataManager?._userDataByRoomIndex).filter(Boolean).map(userOf);
   const objects = (category) => (engine && engine.activeRoomId >= 0 ? engine.getRoomObjects?.(engine.activeRoomId, category) ?? [] : []);
   const find = (who) => {
@@ -117,12 +136,32 @@
     packets.intercept("in", "UserRemove", (message) => {
       emit("game:userLeave", { user: userOf(session()?.userDataManager?.getUserDataByIndex?.(Number(message.values.id))), index: Number(message.values.id), message });
     });
-    packets.intercept("in", "ObjectAdd", (message) => emit("game:furniAdd", { data: packets.plain(message.values.data), message }));
-    packets.intercept("in", "ObjectUpdate", (message) => emit("game:furniMove", { data: packets.plain(message.values.data), message }));
+    packets.intercept("in", "ObjectAdd", (message) => emit("game:furniAdd", { item: itemOf(message.values.data), data: packets.plain(message.values.data), message }));
+    packets.intercept("in", "ObjectUpdate", (message) => emit("game:furniMove", { item: itemOf(message.values.data), data: packets.plain(message.values.data), message }));
     packets.intercept("in", "ObjectRemove", (message) => emit("game:furniRemove", { id: Number(message.values.id), message }));
     packets.intercept("in", "RoomReady", (message) => emit("game:roomEnter", { id: message.values.roomId, message }));
     packets.intercept("in", "CloseConnection", (message) => emit("game:roomLeave", { message }));
     packets.intercept("in", "AuthenticationOK", () => emit("login", {}));
+  };
+  oc.sdk.demand?.((type) => type === "login" || String(type).startsWith("game:"), watch);
+
+  const CHANGES = ["RoomReady", "CloseConnection", "Users", "UserRemove", "UserUpdate", "UserChange", "UserObject", "FigureUpdate", "Objects", "ObjectAdd", "ObjectUpdate", "ObjectRemove", "ObjectRemoveMultiple", "ObjectDataUpdate", "ObjectsDataUpdate", "SlideObjectBundle", "WiredMovements", "Items", "ItemAdd", "ItemUpdate", "ItemRemove", "ItemRemoveMultiple", "YouAreController", "YouAreNotController", "YouAreOwner"];
+  const watchers = new Set();
+  let tracking = false;
+  let queued = false;
+  const frame = globalThis.requestAnimationFrame ?? ((fn) => setTimeout(fn, 16));
+  const changed = () => {
+    if (queued || !watchers.size) return;
+    queued = true;
+    frame(() => {
+      queued = false;
+      for (const watcher of [...watchers]) watcher();
+    });
+  };
+  const track = () => {
+    if (tracking) return;
+    tracking = true;
+    oc.sdk.global.packets.intercept("in", CHANGES, changed);
   };
 
   oc.sdk.feature("game", (context) => {
@@ -145,6 +184,12 @@
       },
       get room() {
         return room();
+      },
+      watch: (fn) => {
+        track();
+        const run = context.guard(fn, "a game watcher");
+        watchers.add(run);
+        return context.own(() => watchers.delete(run));
       },
       on: (type, fn) => context.on(type.includes(":") || ["login", "connect", "disconnect"].includes(type) ? type : `game:${type}`, fn),
       say: (text, style = 0) => need().sendChatMessage(String(text), style),

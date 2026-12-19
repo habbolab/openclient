@@ -117,13 +117,23 @@
       this.time = Date.now();
       this.injected = Boolean(raw.injected);
       this._packet = null;
+      this._live = true;
+    }
+    detach() {
+      this._live = false;
+      if (this.direction !== "in" || !this.raw.values) return;
+      if (this._packet?.changed) this._snapshot = null;
+      else this._snapshot = Object.assign(Object.create(Object.getPrototypeOf(this.raw.values)), this.raw.values);
     }
     get values() {
       if (this.direction === "in") {
-        if (this.raw.values || !this.raw.bytes) return this.raw.values;
+        if (this._live && this.raw.values) return this.raw.values;
+        if (this._snapshot) return this._snapshot;
+        const bytes = this._packet?.changed ? this._packet.bytes : this.raw.bytes;
+        if (!bytes) return this.raw.values;
         if (this._parsed === undefined) {
           try {
-            this._parsed = parseIncoming(this.name, this.raw.bytes);
+            this._parsed = parseIncoming(this.name, bytes);
           } catch {
             this._parsed = null;
           }
@@ -175,7 +185,7 @@
     }
     replace(values) {
       if (this.direction === "out") Object.assign(this.values, values);
-      else if (this.raw.values) assign(this.raw.values, values);
+      else if (this._live && this.raw.values) assign(this.raw.values, values);
     }
     toJSON() {
       return { direction: this.direction, name: this.name, id: this.id, time: this.time, values: plain(this.direction === "in" ? this.values : { ...this.values }) };
@@ -196,6 +206,7 @@
       handler.run(message);
     }
     if (message._packet?.changed && !raw.blocked) raw.setBytes(message._packet.bytes);
+    message.detach();
   };
 
   const ensure = () => {
@@ -224,12 +235,14 @@
   const deliver = (direction, target, values) => {
     if (typeof target == "string" && target.trim().startsWith("{")) {
       const packet = Packet.parse(target);
+      if (packet.direction !== direction) throw new Error(`${packet.name} is an ${packet.direction === "in" ? "incoming" : "outgoing"} message`);
       const id = packet.id >= 0 ? packet.id : idOf(packet.direction, packet.name);
       if (id < 0) throw new Error(`no message ${packet.name}`);
       return packet.direction === "in" ? oc.injectRaw(id, packet.bytes) > 0 : oc.sendRaw(id, packet.bytes);
     }
     if (target instanceof Packet) {
       const id = target.id >= 0 ? target.id : idOf(direction, target.name);
+      if (id < 0) throw new Error(`no message ${target.name}`);
       return direction === "in" ? oc.injectRaw(id, target.bytes) > 0 : oc.sendRaw(id, target.bytes);
     }
     const [first] = values;
@@ -240,21 +253,16 @@
       return direction === "in" ? oc.injectRaw(id, bytes) > 0 : oc.sendRaw(id, bytes);
     }
     if (direction === "in") {
-      const type = classOf("in", target);
-      if (!type) throw new Error(`no incoming message ${target}`);
-      const parser = new (new type(() => {}).parserClass)();
-      const mapped = {};
-      for (const [key, value] of Object.entries(first ?? {})) mapped[`_${key}` in parser ? `_${key}` : key] = value;
-      return oc.inject(short(target), mapped) > 0;
+      if (!classOf("in", target)) throw new Error(`no incoming message ${target}`);
+      return oc.inject(short(target), first ?? {}) > 0;
     }
     if (values.length === 1 && first && typeof first == "object" && !Array.isArray(first) && !(first instanceof Uint8Array) && !first.constructor?.name?.match(/^(Short|Byte|Long)$/)) {
       const { args } = argsFor("out", target, first);
-      oc.send(short(target), ...args);
-      return true;
+      return oc.send(short(target), ...args) !== false;
     }
-    oc.send(short(target), ...values);
-    return true;
+    return oc.send(short(target), ...values) !== false;
   };
+  const label = (filter) => (typeof filter == "function" ? "message" : Array.isArray(filter) ? filter.map(label).join(",") : String(filter));
 
   oc.sdk.feature("packets", (context) => {
     ensure();
@@ -263,7 +271,7 @@
       const directions = direction === "*" ? ["in", "out"] : [direction];
       const added = directions.map((side) => {
         if (!handlers[side]) throw new Error('the direction is "in", "out" or "*"');
-        const handler = { filter, context, run: context.guard(fn, `intercept ${side} ${Array.isArray(filter) ? filter.join(",") : String(filter)}`) };
+        const handler = { filter, context, run: context.guard(fn, `intercept ${side} ${label(filter)}`) };
         handlers[side].push(handler);
         return () => {
           const at = handlers[side].indexOf(handler);
@@ -276,19 +284,29 @@
     const waitFor = (direction, filter = "*", { timeout = 10000, where } = {}) => {
       let cancel = () => {};
       const waiting = new Promise((done, failed) => {
+        let settled = false;
         let stop = () => {};
-        const timer = timeout > 0 ? setTimeout(() => {
-          stop();
-          failed(new Error(`no ${direction} ${String(filter)} within ${timeout} ms`));
-        }, timeout) : null;
-        cancel = () => {
+        let release = () => {};
+        let timer = null;
+        const end = () => {
+          settled = true;
           clearTimeout(timer);
           stop();
+          release();
         };
+        const finish = (error, message) => {
+          if (settled) return;
+          end();
+          if (error) failed(error);
+          else done(message);
+        };
+        cancel = () => settled || end();
+        release = context.own(() => finish(new Error("the extension stopped")));
+        if (settled) return;
+        if (timeout > 0) timer = setTimeout(() => finish(new Error(`no ${direction} ${label(filter)} within ${timeout} ms`)), timeout);
         stop = intercept(direction, filter, (message) => {
           if (where && !where(message)) return;
-          cancel();
-          done(message);
+          finish(null, message);
         });
       });
       waiting.cancel = cancel;

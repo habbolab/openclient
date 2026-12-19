@@ -5,6 +5,7 @@ var ocBadges = (() => {
   const PARTS = "https://images.habbo.com/c_images/Badgeparts/";
   const BADGE = /\/habbo-imaging\/badge\/([a-z0-9]+)\.(png|gif)(?:[?#]|$)/i;
   const HABBO = /(^|\.)habbo\.[a-z.]+$/i;
+  // symbol code to GuildEditorData layer part id, read off the hotel's part list
   const LATER = { 114: 210, 141: 209, 155: 212, 158: 211 };
   const symbolId = (code) => {
     if (code <= 44) return code + 20;
@@ -15,6 +16,7 @@ var ocBadges = (() => {
     return LATER[code] ?? id;
   };
   const made = new Map();
+  const missing = new Set();
   let editor = null;
   let asking = false;
   let clientAsked = false;
@@ -81,7 +83,11 @@ var ocBadges = (() => {
     for (const [, kind, id, color, position] of code.replace(/[0-9a-f]{32}$/, "").matchAll(/([bst])(\d{2})(\d{2})(\w)/g)) {
       const code = Number(id) + (kind === "t" ? 100 : 0);
       const part = kind === "b" ? data.bases[code - 1] : data.parts.get(symbolId(code));
-      if (!part?.fileName) continue;
+      if (!part?.fileName) {
+        if (!missing.has(`${kind}${code}`)) console.warn(`[badges] no part for ${kind === "b" ? "base" : "symbol"} ${code}`);
+        missing.add(`${kind}${code}`);
+        continue;
+      }
       const [picture, mask] = await Promise.all([image(part.fileName), part.maskFileName ? image(part.maskFileName) : null]);
       const [x, y] = place(picture, /\d/.test(position) ? Number(position) : 4);
       const layer = document.createElement("canvas");

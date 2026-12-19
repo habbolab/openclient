@@ -225,14 +225,14 @@
           field(0, 0, 228, "log_filter", "Filter by name or id") +
           checkbox(240, 2, "log_in", "Incoming", 60) +
           checkbox(330, 2, "log_out", "Outgoing", 62) +
-          node("dropmenu", { x: LOG_W + 8, y: 0, width: PAGE.w - LOG_W - 152, height: 24, params: 177, style: 0, name: "log_spam" }) +
+          node("dropmenu", { x: LOG_W + 8, y: 0, width: PAGE.w - LOG_W - 152, height: 24, params: 177, style: 3, name: "log_spam" }) +
           button(PAGE.w - 136, 0, 64, "log_pause", "Pause", "", 24) +
           button(PAGE.w - 64, 0, 64, "log_clear", "Clear", "", 24) +
           well(0, 32, LOG_W, PAGE.h - 32, "log_well", container(4, 4, LOG_W - 8, PAGE.h - 40, "log_table")) +
           card(LOG_W + 8, 32, PAGE.w - LOG_W - 8, PAGE.h - 32, "inspect",
             label(10, 8, PAGE.w - LOG_W - 30, 20, "Pick a packet", "inspect_name", { tint: "222222", style: "u_bold", size: 14 }) +
-            label(10, 30, PAGE.w - LOG_W - 30, 17, "Its fields, bytes and expression show here.", "inspect_meta", { tint: "888888" }) +
-            node("dropmenu", { x: 10, y: 54, width: PAGE.w - LOG_W - 30, height: 24, params: 177, style: 0, name: "inspect_view" }) +
+            label(10, 30, PAGE.w - LOG_W - 30, 17, "", "inspect_meta", { tint: "888888" }) +
+            node("dropmenu", { x: 10, y: 54, width: PAGE.w - LOG_W - 30, height: 24, params: 177, style: 3, name: "inspect_view" }) +
             container(10, 86, PAGE.w - LOG_W - 30, PAGE.h - 32 - 132, "inspect_table") +
             button(10, PAGE.h - 32 - 36, 70, "inspect_copy", "Copy") +
             button(86, PAGE.h - 32 - 36, 92, "inspect_send", "Send again") +
@@ -299,7 +299,7 @@
   const renderInspect = () => {
     const row = state.picked;
     setText("inspect_name", row ? row.name || `Message ${row.id}` : "Pick a packet");
-    setText("inspect_meta", row ? `${row.direction === "in" ? "From the hotel" : "To the hotel"}, id ${row.id}, ${row.bytes.length} bytes${row.injected ? ", injected" : ""}` : "Its fields, bytes and expression show here.");
+    setText("inspect_meta", row ? `${row.direction === "in" ? "From the hotel" : "To the hotel"}, id ${row.id}, ${row.bytes.length} bytes${row.injected ? ", injected" : ""}` : "");
     for (const name of ["inspect_copy", "inspect_send", "inspect_repeat", "inspect_view", "inspect_table"]) show(name, Boolean(row));
     inspectTable?.setObjects(rows(inspectRows().map((line) => ({ ...line, key: `${row?.seq}:${state.view}:${line.key}` })), (line, column) => line[column]));
   };

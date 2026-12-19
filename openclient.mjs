@@ -6,10 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { pack } from './tools/assets.mjs';
 import { compile } from './tools/compile.mjs';
 import { readHab, writeHab } from './tools/hab.mjs';
+import { bundleName } from './tools/names.mjs';
 
 const BRAND = 'openclient';
 const GAMEDATA = 'https://habbolab.github.io/gamedata/{hotel}';
-const STANDARD = ['start', 'settings', 'packets', 'admin'];
+const STANDARD = ['start', 'settings', 'packets'];
 const WITH_VALUE = ['--out', '--with', '--without', '--protocol', '--gamedata'];
 const USAGE = `usage: node openclient.mjs <command>
   build                  compile src/ into release/${BRAND}.<day>.<n> and point release/current at it
@@ -81,7 +82,6 @@ async function build() {
   writeFileSync(join(out, 'launcher.js'), script);
   console.log(`launcher.js: ${script.length} bytes${readable ? ' (readable)' : ''}`);
 
-  const bundleName = (folder) => folder.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/_/g, '-').toLowerCase().replace(/^habbo-/, '');
   mkdirSync(join(out, 'bundles'), { recursive: true });
   const written = [];
   for (const from of ['assets', 'include']) {
@@ -103,7 +103,8 @@ async function build() {
   if (Object.values(skinFiles).every((file) => existsSync(join(skinFolder, file)))) {
     const skin = Object.fromEntries(Object.entries(skinFiles).map(([key, file]) => [key, `data:image/png;base64,${readFileSync(join(skinFolder, file)).toString('base64')}`]));
     writeFileSync(join(out, 'sdk', 'skin.js'), `oc.sdk.skin = ${JSON.stringify(skin)};\n`);
-    sdk.splice(Math.max(0, sdk.indexOf('html.js')), 0, 'skin.js');
+    if (!sdk.includes('core.js')) fail('src/sdk/order.txt lists no core.js to put skin.js after');
+    sdk.splice(sdk.includes('html.js') ? sdk.indexOf('html.js') : sdk.indexOf('core.js') + 1, 0, 'skin.js');
   }
   emptyDevelopmentConfiguration(out);
   cpSync(join(src, 'release-readme.md'), join(out, 'README.md'));
@@ -144,13 +145,22 @@ async function build() {
 
 function patches() {
   const found = new Map();
+  const unclosed = [];
   for (const file of walk(join(src, 'code')).filter((f) => f.endsWith('.js'))) {
-    for (const match of readFileSync(join(src, 'code', file), 'utf8').matchAll(/^\s*\/\/ patch ([\w.-]+)/gm)) {
-      (found.get(match[1]) ?? found.set(match[1], new Set()).get(match[1])).add(file);
+    const open = [];
+    for (const match of readFileSync(join(src, 'code', file), 'utf8').matchAll(/^\s*\/\/ (end )?patch ([\w.-]+)/gm)) {
+      const [, end, id] = match;
+      if (!end) {
+        open.push(id);
+        (found.get(id) ?? found.set(id, new Set()).get(id)).add(file);
+      } else if (open.at(-1) === id) open.pop();
+      else unclosed.push(`${file}: end patch ${id} without its start`);
     }
+    for (const id of open) unclosed.push(`${file}: patch ${id} has no end`);
   }
   for (const [id, files] of [...found].sort()) console.log(`${id}\n  ${[...files].sort().join('\n  ')}`);
   console.log(`${found.size} patches`);
+  if (unclosed.length) fail(unclosed.join('\n'));
 }
 
 async function types() {
@@ -175,11 +185,14 @@ function extensions(out) {
     const readme = join(from, meta.readme ?? 'README.md');
     const png = (file) => (typeof file == 'string' && existsSync(join(from, file)) ? `data:image/png;base64,${readFileSync(join(from, file)).toString('base64')}` : null);
     const images = Object.fromEntries((Array.isArray(meta.images) ? meta.images : []).map((file) => [file, png(file)]).filter(([, data]) => data));
+    const text = (file) => (typeof file == 'string' && existsSync(join(from, file)) && statSync(join(from, file)).isFile() ? readFileSync(join(from, file), 'utf8') : null);
+    const layouts = Object.fromEntries((Array.isArray(meta.layouts) ? meta.layouts : []).map((file) => [file, text(file)]).filter(([, data]) => data !== null));
     loaded[extension] = {
       files,
       ...meta,
       ...(png(meta.icon) ? { icon: png(meta.icon) } : {}),
       ...(meta.images ? { images } : {}),
+      ...(meta.layouts ? { layouts } : {}),
       ...(existsSync(readme) ? { readme: readFileSync(readme, 'utf8') } : {}),
     };
   }

@@ -54,10 +54,20 @@ var ocExtensions = (() => {
     const part = found.get ? "get" : "value";
     const original = found[part];
     if (typeof original != "function") fail(`${className}.${method} is not a method`);
-    found[part] = function (...args) {
+    const before = Object.getOwnPropertyDescriptor(holder, method);
+    let active = true;
+    const wrapped = function (...args) {
+      if (!active) return original.apply(this, args);
       return replacement.call(this, (...again) => original.apply(this, again), ...args);
     };
+    found[part] = wrapped;
     Object.defineProperty(holder, method, found);
+    return () => {
+      active = false;
+      if (Object.getOwnPropertyDescriptor(holder, method)?.[part] !== wrapped) return;
+      if (before) Object.defineProperty(holder, method, before);
+      else delete holder[method];
+    };
   }
 
   function onMessage(name, listener) {
@@ -65,7 +75,7 @@ var ocExtensions = (() => {
     const event = new type((message) => listener(message.parser, message));
     let removed = false;
     const listen = () => !removed && communication.addHabboConnectionMessageEvent(event);
-    if (communication) listen();
+    if (communication?.connection) listen();
     else waiting.push(listen);
     return () => {
       removed = true;
@@ -74,18 +84,43 @@ var ocExtensions = (() => {
   }
 
   function send(name, ...args) {
-    if (!communication) fail("nothing can be sent before the game has started");
-    communication.connection.send(new (need(name, `${name}MessageComposer`, `${name}Composer`))(...args));
+    if (!communication?.connection) fail("nothing can be sent before the game has started");
+    const link = communication.connection;
+    const composer = new (need(name, `${name}MessageComposer`, `${name}Composer`))(...args);
+    const queue = fieldOf(link, "#pendingClientMessages");
+    if (link.send(composer) !== false) return true;
+    return link[queue]?.at?.(-1) === composer;
   }
 
+  const listening = () => {
+    if (communication?.connection) for (const listen of waiting.splice(0)) attempt("a message listener", listen);
+  };
   function started(manager) {
     communication = manager;
-    const add = manager.addHabboConnectionMessageEvent;
-    manager.addHabboConnectionMessageEvent = function (event) {
-      manager.addHabboConnectionMessageEvent = add;
-      for (const listen of waiting.splice(0)) attempt("a message listener", listen);
-      return add.call(this, event);
-    };
+    listening();
+  }
+  function lifecycle() {
+    wrap(HabboCommunicationManager, "initComponent", function (original, ...args) {
+      const result = original(...args);
+      if (this === communication) listening();
+      return result;
+    });
+    const emit = (type, payload) => attempt(`the ${type} event`, () => api.sdk?.emit?.(type, payload));
+    wrap(SocketConnection, "createSocket", function (original, ...args) {
+      const result = original(...args);
+      const socket = this[fieldOf(this, "#socket")];
+      const connect = socket?.connect;
+      if (typeof connect != "function") return result;
+      socket.connect = function (...again) {
+        const value = connect.apply(this, again);
+        const link = this[fieldOf(this, "#connection")];
+        const address = String(link?.url ?? again[0]);
+        link?.addEventListener?.("open", () => emit("connect", { address }), { once: true });
+        link?.addEventListener?.("close", (event) => emit("disconnect", { address, code: event.code, reason: event.reason }), { once: true });
+        return value;
+      };
+      return result;
+    });
   }
 
   function attempt(what, run) {
@@ -158,22 +193,33 @@ var ocExtensions = (() => {
     return out;
   }
 
+  let fetching = false;
   function override(bundle, change) {
-    if (!overrides.size) {
+    if (!fetching) {
+      fetching = true;
       const plain = globalThis.fetch;
       globalThis.fetch = async (input, init) => {
         const address = typeof input == "string" ? input : (input?.url ?? String(input));
-        const wanted = overrides.get(/([^/?#]+)\.hab(?:[?#]|$)/.exec(address)?.[1].toLowerCase());
-        if (wanted === undefined) return plain(input, init);
-        if (typeof wanted == "string") return plain(new URL(wanted, base), init);
-        const response = await plain(input, init);
-        if (!response.ok) return response;
+        const wanted = overrides.get(/([^/?#]+)\.hab(?:[?#]|$)/.exec(address)?.[1].toLowerCase())?.map((entry) => entry.change);
+        if (!wanted?.length) return plain(input, init);
+        const source = wanted.findLast((item) => typeof item == "string");
+        const changes = wanted.filter((item) => typeof item == "function");
+        const response = await plain(source === undefined ? input : new URL(source, base), init);
+        if (!response.ok || !changes.length) return response;
         const read = await readBundle(new Uint8Array(await response.arrayBuffer()));
-        const entries = (await wanted(read.entries, read.index)) ?? read.entries;
+        let entries = read.entries;
+        for (const change of changes) entries = (await change(entries, read.index)) ?? entries;
         return new Response(await writeBundle({ index: read.index, entries }), { status: 200 });
       };
     }
-    overrides.set(toKebabCase(String(bundle)).replace(/^habbo-/, ""), change);
+    const key = toKebabCase(String(bundle)).replace(/^habbo-/, "");
+    const entry = { change };
+    overrides.set(key, [...(overrides.get(key) ?? []), entry]);
+    return () => {
+      const left = (overrides.get(key) ?? []).filter((item) => item !== entry);
+      if (left.length) overrides.set(key, left);
+      else overrides.delete(key);
+    };
   }
 
   const incoming = [];
@@ -215,14 +261,7 @@ var ocExtensions = (() => {
       readFloat: "f",
       readDouble: "d",
     };
-    type[parseKey] = function receive(data) {
-      if (idMaps.length && data && !repairing) {
-        const key = fieldOf(data, "#id");
-        let id = data[key];
-        for (const map of idMaps) if (map.receive) id = map.receive(id, this) ?? id;
-        data[key] = id;
-      }
-      const observed = incoming.length > 0 || inTaps.length > 0;
+    const read = (connection, data, observed, guarded) => {
       const raw = observed ? data?.[fieldOf(data, "#data")] : null;
       const bytes = raw?.toUint8Array?.().slice(raw.position) ?? null;
       const reads = [];
@@ -239,18 +278,33 @@ var ocExtensions = (() => {
       }
       const crash = Core.crash;
       let failed = null;
-      if (inTaps.length) Core.crash = (...args) => void (failed = args);
+      if (guarded) Core.crash = (...args) => void (failed = args);
       let events;
       try {
-        events = parse.call(this, data);
+        events = parse.call(connection, data);
       } finally {
         Core.crash = crash;
+        if (observed && data) for (const method of Object.keys(READS)) delete data[method];
       }
+      const event = events?.[0] ?? null;
+      const left = raw && raw.position < raw.length ? raw.toUint8Array().slice(raw.position) : null;
+      return { events, failed, bytes, reads: event?.parser ? reads : null, left, event };
+    };
+    type[parseKey] = function receive(data) {
+      const taps = untapped ? [] : inTaps;
+      untapped = false;
+      if (idMaps.length && data && !repairing) {
+        const key = fieldOf(data, "#id");
+        let id = data[key];
+        for (const map of idMaps) if (map.receive) id = map.receive(id, this) ?? id;
+        data[key] = id;
+      }
+      const observed = incoming.length > 0 || taps.length > 0;
+      let { events, failed, bytes, reads, left, event } = read(this, data, observed, taps.length > 0);
       if (failed) {
-        for (const method of Object.keys(READS)) delete data[method];
         const id = data.getID();
         const message = tapped({ name: messages().events[id]?.name ?? "", id, values: null, event: null, bytes, reads: null, left: null, failed: true, injected: injecting, connection: this });
-        for (const tap of inTaps.slice()) attempt("a packet tap", () => tap(message));
+        for (const tap of taps.slice()) attempt("a packet tap", () => tap(message));
         if (message.blocked) return null;
         if (!message.replaced || repairing) {
           Core.crash(...failed);
@@ -265,38 +319,40 @@ var ocExtensions = (() => {
         }
       }
       if (observed) {
-        for (const method of Object.keys(READS)) delete data[method];
         const id = data.getID();
-        const event = events?.[0] ?? null;
-        const name = (event?.constructor ?? messages().events[id])?.name ?? "";
-        const left = raw && raw.position < raw.length ? raw.toUint8Array().slice(raw.position) : null;
-        if (inTaps.length) {
+        const nameOf = (found) => (found?.constructor ?? messages().events[id])?.name ?? "";
+        if (taps.length) {
           const message = tapped({
-            name,
+            name: nameOf(event),
             id,
             values: event?.parser ?? null,
             event,
             bytes,
-            reads: event?.parser ? reads : null,
+            reads,
             left,
             injected: injecting,
             repaired: repairing,
             connection: this,
           });
-          for (const tap of inTaps.slice()) attempt("a packet tap", () => tap(message));
+          for (const tap of taps.slice()) attempt("a packet tap", () => tap(message));
           if (message.replaced && !message.blocked) {
             data[fieldOf(data, "#data")] = new ByteArray(message.replaced);
-            events = parse.call(this, data);
+            const again = read(this, data, incoming.length > 0, true);
+            ({ events, bytes, reads, left, event } = again);
+            if (again.failed) {
+              console.error(`oc: the replaced ${message.name || id} could not be read`, ...again.failed);
+              events = null;
+            }
           }
           if (message.blocked) events = null;
         }
         if (incoming.length) tell(incoming, {
-          name,
+          name: nameOf(event),
           id,
           values: event?.parser ?? null,
           event,
           bytes,
-          reads: event?.parser ? reads : null,
+          reads,
           left,
           injected: injecting,
           blocked: events == null,
@@ -341,6 +397,7 @@ var ocExtensions = (() => {
   }
   let injecting = false;
   let repairing = false;
+  let untapped = false;
   let sending = null;
   const idMaps = [];
   const wireId = (id, connection, encrypted) => {
@@ -370,6 +427,7 @@ var ocExtensions = (() => {
   function mapIds(map) {
     watch();
     idMaps.push(map);
+    return drop(idMaps, map);
   }
   function encode(id, values) {
     return new EvaWireFormat()
@@ -460,10 +518,36 @@ var ocExtensions = (() => {
     if (!events.length) return 0;
     const parser = events[0].parser;
     parser.flush();
-    Object.assign(parser, values);
-    tell(incoming, { name: type.name, id, values: parser, event: events[0], injected: true });
+    for (const [key, value] of Object.entries(values ?? {})) {
+      const field = [`_${key}`, key].find((name) => name in parser && !getterOnly(parser, name));
+      parser[field ?? `_${key}`] = value;
+    }
+    if (inTaps.length) {
+      const message = tapped({ name: type.name, id, values: parser, event: events[0], bytes: null, reads: null, left: null, injected: true, connection });
+      for (const tap of inTaps.slice()) attempt("a packet tap", () => tap(message));
+      if (message.blocked) {
+        tell(incoming, { name: type.name, id, values: parser, event: events[0], injected: true, blocked: true });
+        return 0;
+      }
+      if (message.replaced) {
+        untapped = true;
+        try {
+          return injectRaw(id, message.replaced);
+        } finally {
+          untapped = false;
+        }
+      }
+    }
+    tell(incoming, { name: type.name, id, values: parser, event: events[0], injected: true, blocked: false });
     connection[fieldOf(connection, "#handleReceivedMessage")](id, events);
     return events.length;
+  }
+  function getterOnly(object, name) {
+    for (let at = object; at && at !== Object.prototype; at = Object.getPrototypeOf(at)) {
+      const found = Object.getOwnPropertyDescriptor(at, name);
+      if (found) return Boolean(found.get && !found.set);
+    }
+    return false;
   }
 
   const script = (address, data = {}) =>
@@ -543,6 +627,7 @@ var ocExtensions = (() => {
   async function load(config) {
     settings = config;
     globalThis.oc = api;
+    attempt("the client hooks", lifecycle);
     for (const file of config?.sdk ?? []) {
       try {
         await script(new URL(`sdk/${file}`, base).href);

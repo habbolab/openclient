@@ -222,6 +222,13 @@ test('an extension from a file installs with any script or extension name', asyn
   assert.equal((await oc.extensions.resolveFiles(manifest('x'.repeat(80)))).id.length, 64);
 });
 
+test('an extension that needs a newer client is not installed', async () => {
+  const { oc } = load('core.js', { release: { name: 'openclient.2026.12.19.dev', config: {}, script: 'file:///openclient/launcher.js' } }, 'extensions.js');
+  const files = (client) => [new File([JSON.stringify({ name: 'new', client, files: ['a.js'] })], 'extension.json'), new File([''], 'a.js')];
+  await assert.rejects(oc.extensions.install(files('>=2026.12.20')), /needs openclient 2026\.12\.20 or newer/);
+  assert.equal((await oc.extensions.resolveFiles(files('>=2026.12.19'))).client, '>=2026.12.19');
+});
+
 test('a zip that unpacks bigger than it says is refused', async () => {
   const { oc } = load('core.js', { release: { config: {}, script: 'file:///openclient/launcher.js' } }, 'extensions.js');
   const name = Buffer.from('a.js');

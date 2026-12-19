@@ -7,7 +7,7 @@
   const PAGE = { x: 184, y: 98, w: 400, h: 456 };
   const CELL = 56;
   const LOCAL = location.protocol === "file:";
-  const SHARED = "Opened as a file: other local pages can change your extensions.";
+  const SHARED = "Local file";
   const USES = {
     packets: "Reads and changes the messages between the client and the hotel.",
     send: "Sends messages to the hotel for you.",
@@ -34,6 +34,7 @@
     picked: null,
     checking: false,
     checked: false,
+    checkError: "",
     store: [],
     storeState: "idle",
     storeError: "",
@@ -108,7 +109,7 @@
     container(0, 0, PAGE.w, PAGE.h, "page_settings",
       label(2, 0, 300, 17, "Store", "", { tint: "666666", style: "u_bold" }) +
       card(0, 20, PAGE.w, 66, "",
-        label(10, 8, PAGE.w - 22, 17, "The index.json the store lists extensions from.", "", { tint: "555555" }) +
+        label(10, 8, PAGE.w - 22, 17, "Store index", "", { tint: "555555" }) +
         field(10, 30, PAGE.w - 22, "set_store")) +
       button(0, 96, 110, "set_save", "Save") +
       button(116, 96, 140, "set_defaults", "Use the defaults") +
@@ -238,6 +239,13 @@
   const byline = (item) => [item.author && `by ${item.author}`, item.version && `version ${item.version}`, item.builtIn && "built in"].filter(Boolean).join(", ");
   const usesText = (item) => (item.uses?.length ? `Uses: ${item.uses.map((use) => SHORT_USES[use] ?? use).join(", ")}.` : "");
   const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const storeHost = () => {
+    try {
+      return new URL(oc.extensions.storeAddress()).host;
+    } catch {
+      return "";
+    }
+  };
   const once = (run) => {
     let busy = false;
     return async (...args) => {
@@ -266,12 +274,13 @@
 
   const headings = {
     extensions: () => ["Your extensions", state.note || counts()],
-    store: () => ["Extension store", state.note || "Extensions made for openclient. Pick one to see what it does and install it in one click."],
+    store: () => ["Extension store", state.note || (state.storeState === "ready" ? plural(state.store.length, "extension") : state.storeState === "failed" ? "Not loaded" : "Loading")],
     updates: () => {
       const waiting = Object.keys(state.updates).length;
-      return ["Updates", state.note || (state.checking ? "Looking for updates." : waiting ? `${plural(waiting, "update")} ready.` : "Check if your extensions have a newer version.")];
+      const checked = ext.storage.get("checked", 0);
+      return ["Updates", state.note || (state.checking ? "Checking" : waiting ? `${plural(waiting, "update")} ready` : state.checkError ? "Could not check" : checked ? "Up to date" : "Not checked yet")];
     },
-    settings: () => ["Settings", state.note || "Where the client gets its extensions."],
+    settings: () => ["Settings", state.note || storeHost()],
     reader: () => [state.reading?.name ?? "", byline(state.reading ?? {})],
   };
 
@@ -347,7 +356,7 @@
   const updateRow = (item, width) => {
     const fresh = state.updates[item.id];
     const version = item.builtIn ? "Comes with openclient" : fresh ? `${versionOf(fresh) || "A new version"}${item.version || item.commit ? `, you have ${(item.version || item.commit.slice(0, 7))}` : ""}` : versionOf(item) || "Installed";
-    const [status, colour] = item.builtIn ? ["", "999999"] : fresh ? ["Update ready", "c27c0e"] : state.checked ? ["Up to date", "3f9b4c"] : ["", "999999"];
+    const [status, colour] = item.builtIn ? ["", "999999"] : fresh ? ["Update ready", "c27c0e"] : state.checkError ? ["Could not check", "c0392b"] : state.checked ? ["Up to date", "3f9b4c"] : ["", "999999"];
     const element = ext.ui.build(`<?xml version="1.0" encoding="UTF-8"?><layout name="row" width="${width}" height="58" version="0.1"><window>${card(0, 0, width, 58, "row",
       node("region", { x: 0, y: 0, width: width - 110, height: 56, params: 17, style: 0, name: "open", treshold: 0 },
         background(4, 4, 48, 48, "ffe9e9e1", "", picture(0, 0, 48, 48, "image")) +
@@ -372,7 +381,7 @@
   };
   const renderUpdates = () => {
     const checked = ext.storage.get("checked", 0);
-    setText("upd_checked", state.checking ? "Checking" : checked ? `Checked ${new Date(checked).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}` : "Not checked yet");
+    setText("upd_checked", state.checking ? "Checking" : state.checkError ? `Could not check: ${state.checkError}` : checked ? `Checked ${new Date(checked).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}` : "Not checked yet");
     setText("upd_check", state.checking ? "Checking" : "Check now");
     const waiting = Object.keys(state.updates).length > 0;
     show("upd_all", waiting);
@@ -397,7 +406,7 @@
     show("ext_open", Boolean(item?.opens) && item.enabled !== false && !item.core);
     arrangeActions("ext", {
       ext_readme: Boolean(item),
-      ext_settings: Boolean(item?.settings?.length),
+      ext_settings: Boolean(item?.settings?.length) && Boolean(item.running),
       ext_restart: Boolean(item) && item.enabled !== false && !item.core,
       ext_remove: Boolean(item) && !item.builtIn,
     });
@@ -418,12 +427,13 @@
     if (item) state.storePicked = item.id;
     const have = installedIds();
     const installed = item && have.has(item.id);
-    renderPreview("store", item, item ? (installed ? ["Installed", "3f9b4c"] : item.reviewed ? ["Reviewed for the store", "377998"] : ["Not reviewed: it can do anything with your account", "c0392b"]) : ["", "333333"]);
-    show("store_install", Boolean(item));
+    const blocked = item && !installed && item.needs;
+    renderPreview("store", item, item ? (installed ? ["Installed", "3f9b4c"] : blocked ? [`Needs openclient ${item.needs} or newer`, "c0392b"] : item.reviewed ? ["Reviewed for the store", "377998"] : ["Not reviewed: it can do anything with your account", "c0392b"]) : ["", "333333"]);
+    show("store_install", Boolean(item) && !blocked);
     arrangeActions("store", { store_readme: Boolean(item) });
     setText("store_install", installed ? "Open" : state.confirm === item?.id ? "Install anyway" : "Install");
     tint("store_footer", LOCAL && state.confirm === item?.id ? "c0392b" : "777777");
-    setText("store_footer", LOCAL && state.confirm === item?.id ? SHARED : state.storeState === "ready" ? `${shownStore().length} of ${state.store.length} extensions, from ${new URL(oc.extensions.storeAddress()).host}` : state.storeState === "failed" ? "The store did not load." : "Loading the store");
+    setText("store_footer", LOCAL && state.confirm === item?.id ? SHARED : state.storeState === "ready" ? `${shownStore().length} of ${state.store.length} extensions, from ${storeHost()}` : state.storeState === "failed" ? "The store did not load." : "Loading the store");
     fillGrid("store_grid", shownStore(), state.storePicked, (entry) => have.has(entry.id), (entry) => {
       state.storePicked = entry.id;
       state.confirm = null;
@@ -438,7 +448,9 @@
     const plain = String(address).replace(/^https?:\/\//, "").replace(/\/$/, "");
     return plain.length > 44 ? `${plain.slice(0, 20)}...${plain.slice(-20)}` : plain;
   };
+  let readerRun = 0;
   const renderReader = async () => {
+    const run = ++readerRun;
     const item = state.reading;
     const list = find("reader_list");
     if (!item || !list) return;
@@ -461,11 +473,12 @@
     list.destroyListItems();
     add({ kind: "text", text: "Loading" });
     const readme = await oc.extensions.readme(item).catch(() => "");
-    if (state.reading !== item || !find("reader_list")) return;
+    if (run !== readerRun || !find("reader_list")) return;
     list.destroyListItems();
     for (const address of item.screenshots ?? []) {
       const image = await loadImage(address).catch(() => null);
-      if (!image || state.reading !== item || !find("reader_list")) continue;
+      if (run !== readerRun || !find("reader_list")) return;
+      if (!image) continue;
       const scale = Math.min(1, width / image.width);
       const [w, h] = [Math.round(image.width * scale), Math.round(image.height * scale)];
       let pixels;
@@ -512,13 +525,17 @@
       state.checking = true;
       render();
       try {
-        const listed = await oc.extensions.store().catch(() => null);
+        const failures = [];
+        const listed = await oc.extensions.store().catch((error) => (failures.push(error), null));
         const updates = {};
         for (const item of state.installed.filter((entry) => !entry.builtIn)) {
-          const fresh = await oc.extensions.update(item, listed).catch(() => null);
+          const fresh = await oc.extensions.update(item, listed).catch((error) => (failures.push(error), null));
           if (fresh) updates[item.id] = fresh;
         }
+        if (navigator.onLine === false) failures.push(new Error("offline"));
         state.updates = updates;
+        state.checkError = failures.length ? String(failures[0]?.message ?? failures[0]) : "";
+        if (failures.length) return Object.keys(updates).length;
         ext.storage.set("checked", Date.now());
         state.checked = true;
         return Object.keys(updates).length;
@@ -581,8 +598,10 @@
 
   const settingsWindows = new Map();
   const settingsWindow = (item) => {
+    const context = oc.sdk.contexts.get(item.id);
+    if (!context?.active) return null;
     if (settingsWindows.has(item.id)) return settingsWindows.get(item.id);
-    const values = oc.extension(item.id, item).settings;
+    const values = context.settings;
     const panel = ext.ui.window({ title: `${item.name} settings`, width: 320, watch: values }, (ui) =>
       item.settings.map((entry) => {
         const caption = entry.label ?? entry.key;
@@ -609,7 +628,7 @@
     }));
     onClick("ext_readme", () => pickedExtension() && read(pickedExtension(), "extensions"));
     onClick("ext_open", () => pickedExtension() && oc.extensions.open(pickedExtension().id));
-    onClick("ext_settings", () => pickedExtension() && settingsWindow(pickedExtension()).open());
+    onClick("ext_settings", () => pickedExtension() && settingsWindow(pickedExtension())?.open());
     onClick("ext_restart", once(async () => {
       const item = pickedExtension();
       if (!item) return;
@@ -618,7 +637,7 @@
     }));
     onClick("upd_check", async () => {
       const found = await checkUpdates();
-      say(found ? `${plural(found, "update")} ready.` : "Everything is up to date.");
+      say(found ? `${plural(found, "update")} ready.` : state.checkError ? "Could not check." : "Everything is up to date.");
     });
     onClick("upd_all", once(async () => {
       const waiting = state.installed.filter((item) => state.updates[item.id]);
@@ -707,7 +726,7 @@
     onClick("store_refresh", loadStore);
     onClick("store_install", once(async () => {
       const item = pickedStore();
-      if (!item) return;
+      if (!item || (item.needs && !installedIds().has(item.id))) return;
       if (installedIds().has(item.id)) {
         state.picked = item.id;
         return go("extensions");

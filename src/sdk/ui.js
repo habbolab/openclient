@@ -15,6 +15,13 @@
     });
 
   const RED = "0x0e33934";
+  const GREEN = "0x03f9b4c";
+  const paint = (value, opaque = false) => {
+    if (typeof value == "number") return `0x${(value >>> 0).toString(16)}`;
+    const digits = String(value ?? "").trim().replace(/^(#|0x)/i, "");
+    return `0x${opaque && digits.length === 6 ? "ff" : ""}${digits}`;
+  };
+  const toNumber = (value) => (typeof value == "number" ? value : parseInt(paint(value).slice(2), 16) || 0);
   const attribute = (value) => String(value).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const node = (tag, attributes, children = "", variables = "") => {
     const list = Object.entries(attributes).map(([key, value]) => ` ${key}="${key === "caption" ? escape(String(value)) : attribute(value)}"`).join("");
@@ -30,12 +37,12 @@
       (bold ? variable("bold", "true", "Boolean") : "") +
       (wrap ? variable("word_wrap", "true", "Boolean") + variable("multiline", "true", "Boolean") : "") +
       (align ? variable("auto_size", align, "String") : "") +
-      (color ? variable("text_color", color, "hex") : "") +
+      (color ? variable("text_color", paint(color), "hex") : "") +
       (size ? variable("font_size", size, "uint") : ""));
   const input = (x, y, width, name, caption = "", height = 22) =>
     node("border", { x, y, width, height, params: 16, style: 4, name: `${name}_border` }, node("input", { x: 5, y: Math.floor((height - 17) / 2), width: width - 9, height: 17, params: 2177, style: 3, name, caption }));
   const button = (x, y, width, name, caption, red = false, height = 25, tint = null) =>
-    node("button", { x, y, width, height, params: 131089, style: red || tint ? 5 : 3, name, caption, ...(red ? { color: RED } : tint ? { color: tint } : {}), width_min: width, width_max: width }, "", variable("text_style", "button_shiny_regular", "String"));
+    node("button", { x, y, width, height, params: 131089, style: red || tint ? 5 : 3, name, caption, ...(red ? { color: RED } : tint ? { color: paint(tint) } : {}), width_min: width, width_max: width }, "", variable("text_style", "button_shiny_regular", "String"));
   const checkbox = (x, y, name, caption, width = 120) =>
     box(x, y, width + 22, 20, `${name}_row`, node("checkbox", { x: 0, y: 1, width: 20, height: 20, params: 17, style: 3, name }) + node("region", { x: 22, y: 0, width, height: 19, params: 1, style: 3, name: `${name}_label` }, text(0, 0, width, 19, caption)));
   const panel = (x, y, width, height, children, name = "") =>
@@ -52,9 +59,9 @@
       node("text", { x: 0, y: 14, width, height: 21, params: 16, style: 3, name: "header_title", caption }, "",
         variable("auto_size", "center", "String") + variable("font_size", "16", "uint") + variable("text_color", "0xffffff", "hex") + variable("mouse_wheel_enabled", "false", "Boolean") + variable("bold", "true", "Boolean")));
   };
-  const tabStrip = (width, list, y = 2) => {
+  const tabStrip = (width, list, y = 2, name = "tab_context", x = 0) => {
     let at = 0;
-    return node("tab_context", { x: 0, y, width, height: 30, params: 16, style: 3, name: "tab_context" },
+    return node("tab_context", { x, y, width, height: 30, params: 16, style: 3, name },
       list.map(([id, caption, size]) => {
         const x = at;
         at += size;
@@ -65,9 +72,9 @@
     `<?xml version="1.0" encoding="UTF-8"?><layout name="${name}" width="${width}" height="${height}" version="0.1"><window>${node(
       "frame", { x, y, width, height, params: 1073774593, style: 3, name: `${name}_frame`, caption, color: "0xff418db0" }, children)}</window></layout>`;
 
-  const color = (value) => `0x${value}`;
+  const color = paint;
   const background = (x, y, w, h, fill, name = "", children = "", extra = {}) =>
-    node("background", { x, y, width: w, height: h, params: 16, style: 3, ...(name ? { name } : {}), color: color(fill), background: "true", ...extra }, children);
+    node("background", { x, y, width: w, height: h, params: 16, style: 3, ...(name ? { name } : {}), color: color(fill, true), background: "true", ...extra }, children);
   const holder = (x, y, w, h, name, children = "", extra = {}) => box(x, y, w, h, name, children, true, extra);
   const label = (x, y, w, h, caption, name = "", { tint = "333333", style = "", size = 0, wrap = false, align = "left", etch = "" } = {}) =>
     node("text", { x, y, width: w, height: h, params: 16, style: 3, ...(name ? { name } : {}), caption }, "",
@@ -80,7 +87,7 @@
   const picture = (x, y, w, h, name) =>
     node("bitmap", { x, y, width: w, height: h, params: 16, style: 0, name }, "",
       variable("pivot_point", "center", "String") + variable("stretched_x", "false", "Boolean") + variable("stretched_y", "false", "Boolean"));
-  const action = (x, y, w, name, caption, kind = "", h = 25) => button(x, y, w, name, caption, kind === "red", h, kind === "green" ? "0x01a101" : null);
+  const action = (x, y, w, name, caption, kind = "", h = 25) => button(x, y, w, name, caption, kind === "red", h, kind === "green" ? GREEN : null);
   const field = (x, y, w, name, hint = "") =>
     node("border", { x, y, width: w, height: 24, params: 16, style: 105 },
       label(6, 3, w - 12, 17, hint, `${name}_hint`, { tint: "999999" }) +
@@ -109,9 +116,10 @@
   const events = () => ({ click: oc.class("WindowMouseEvent").CLICK, ...oc.class("WindowEvent") });
 
   class Row {
-    constructor(data, cells) {
+    constructor(data, cells, shown = null) {
       this._data = data;
       this._cells = cells;
+      this._shown = shown;
     }
     get data() {
       return this._data;
@@ -120,10 +128,10 @@
       return String(this._data.key);
     }
     isUpdated(other) {
-      return other.data !== this._data;
+      return this._shown != null && other?._shown != null ? other._shown !== this._shown || other.data?.item !== this._data?.item : other.data !== this._data;
     }
     isPropertyUpdated(column, other) {
-      return other.data !== this._data;
+      return this._shown != null && other?._shown != null ? String(other._cells(column) ?? "") !== String(this._cells(column) ?? "") : other.data !== this._data;
     }
     getTableCell(column) {
       const TableCell = oc.class("TableCell");
@@ -141,17 +149,74 @@
 
   const value = (source) => (typeof source == "function" ? source() : source);
   const isRef = (item) => item && typeof item.get == "function" && typeof item.set == "function";
-  const lines = (content, width) => Math.max(1, ...String(value(content) ?? "").split("\n").map((line) => Math.ceil((line.length * 6.4) / Math.max(40, width))));
+  const isList = (item) => item != null && typeof item == "object" && !Array.isArray(item) && typeof item.watch == "function" && !isRef(item);
+  const itemsOf = (source) => {
+    const found = isList(source) ? source : value(source);
+    if (Array.isArray(found)) return found;
+    if (found == null) return [];
+    if (typeof found.toArray == "function") return found.toArray();
+    if (Array.isArray(found.items)) return found.items;
+    return typeof found[Symbol.iterator] == "function" ? [...found] : [];
+  };
+  const versionOf = (source) => (isList(source) ? String(source.version ?? "") : "");
+  let pen = null;
+  const measure = (line, size, bold) => {
+    if (pen === null) {
+      try {
+        pen = globalThis.document?.createElement("canvas").getContext("2d") ?? false;
+      } catch {
+        pen = false;
+      }
+    }
+    if (!pen) return (line.length * 6.4 * size) / 12;
+    pen.font = `${bold ? "bold " : ""}${size}px Ubuntu, sans-serif`;
+    return pen.measureText(line).width * 1.05;
+  };
+  const lines = (content, width, { size = 12, bold = false } = {}) => {
+    const room = Math.max(40, width);
+    let count = 0;
+    for (const paragraph of String(value(content) ?? "").split("\n")) {
+      count++;
+      let used = 0;
+      for (const word of paragraph.split(/(?<= )/)) {
+        const wide = measure(word, size, bold);
+        if (used && used + wide > room) {
+          count++;
+          used = 0;
+        }
+        used += wide;
+        while (used > room) {
+          count++;
+          used -= room;
+        }
+      }
+    }
+    return Math.max(1, count);
+  };
+  const walk = (element, run) => {
+    run(element);
+    for (const child of element?.children ?? []) walk(child, run);
+  };
+  const caption = (label, x, y, width) => (label ? text(x, y, width, LINE, String(label), "", { bold: true }) : "");
+  const below = (label) => (label ? LINE + 2 : 0);
+  const emit = (child, x, y, width) => (child.boxed ? box(x, y, width, child.height(width), `${child.name}_box`, child.xml(0, 0, width)) : child.xml(x, y, width));
+  const stacked = (pages, x, y, width, name, shown = 0) => {
+    const height = Math.max(0, ...pages.map((page) => page.stack.height(width)));
+    return pages.map((page, at) => box(x, y, width, height, name(page, at), page.stack.xml(0, 0, width), at === shown)).join("");
+  };
 
   class Node {
     constructor(kind, options = {}) {
       this.kind = kind;
-      this.options = options;
+      this.options = options ?? {};
       this.name = `oc${++uid}_${kind}`;
       this.view = null;
     }
     get width() {
       return this.options.width;
+    }
+    get boxed() {
+      return this.options.hidden !== undefined || this.options.disabled !== undefined;
     }
     height() {
       return 0;
@@ -161,6 +226,33 @@
     }
     mount() {}
     refresh() {}
+    sources() {
+      return [];
+    }
+    state() {
+      if (!this.boxed) return;
+      const element = this.find("_box");
+      if (!element) return;
+      if (this.options.hidden !== undefined) {
+        const shown = !value(this.options.hidden);
+        if (element.visible !== shown) element.visible = shown;
+      }
+      if (this.options.disabled !== undefined) {
+        const off = Boolean(value(this.options.disabled));
+        if (off === this.off) return;
+        this.off = off;
+        walk(element, (each) => {
+          if (off) each.disable?.();
+          else each.enable?.();
+        });
+        const dim = (each) => {
+          each.blend = off ? 0.5 : 1;
+          if (each.testParamFlag?.(16) ?? each !== element) for (const child of each.children ?? []) dim(child);
+        };
+        dim(element);
+        if (!off) for (const item of this.nodes()) if (item !== this) item.off = undefined;
+      }
+    }
     find(suffix = "") {
       return this.view?.find(`${this.name}${suffix}`) ?? null;
     }
@@ -178,22 +270,25 @@
       return Math.max(LINE, Math.round((this.options.size ?? 12) * 1.45));
     }
     height(width) {
-      const scale = (this.options.size ?? 12) / 12;
-      return (this.options.lines ?? (typeof this.content == "function" ? 1 : lines(this.content, width / scale))) * this.line;
+      return (this.options.lines ?? lines(this.content, width, this.options)) * this.line;
     }
     xml(x, y, width) {
-      const many = this.height(width) > this.line;
+      const height = this.height(width);
+      this.laid = { width, height };
       const color = typeof this.options.color == "function" ? undefined : this.options.color;
-      return text(x, y, width, this.height(width), String(value(this.content) ?? ""), this.name, { bold: this.options.bold, wrap: many, align: this.options.align, color, size: this.options.size });
+      return text(x, y, width, height, String(value(this.content) ?? ""), this.name, { bold: this.options.bold, wrap: height > this.line, align: this.options.align, color, size: this.options.size });
     }
     refresh() {
       const field = this.find();
       if (!field) return;
       if (typeof this.content == "function") {
         const next = String(this.content() ?? "");
-        if (field.caption !== next) field.caption = next;
+        if (field.caption !== next) {
+          field.caption = next;
+          if (this.laid && !this.options.lines && lines(next, this.laid.width, this.options) * this.line > this.laid.height) this.view?.relayout?.();
+        }
       }
-      if (typeof this.options.color == "function") field.textColor = Number(this.options.color());
+      if (typeof this.options.color == "function") field.textColor = toNumber(this.options.color());
     }
   }
 
@@ -206,11 +301,15 @@
     get width() {
       return this.options.width ?? Math.max(90, String(value(this.label)).length * 7 + 30);
     }
+    get boxed() {
+      return false;
+    }
     height() {
       return this.options.height ?? CONTROL;
     }
     xml(x, y, width) {
-      return button(x, y, width, this.name, String(value(this.label)), this.options.red, this.height(), this.options.green ? "0x03f9b4c" : null);
+      const { red, green, kind } = this.options;
+      return button(x, y, width, this.name, String(value(this.label)), red || kind === "red", this.height(), green || kind === "green" ? GREEN : null);
     }
     mount(view) {
       view.onClick(this.name, () => {
@@ -235,7 +334,7 @@
     }
   }
 
-  const labelled = (label, inner) => (label ? LINE + 2 + inner : inner);
+  const labelled = (label, inner) => below(label) + inner;
 
   class Input extends Node {
     constructor(label, ref, options = {}) {
@@ -247,8 +346,7 @@
       return labelled(this.label, CONTROL);
     }
     xml(x, y, width) {
-      const top = this.label ? LINE + 2 : 0;
-      return (this.label ? text(x, y, width, LINE, this.label, "", { bold: true }) : "") + input(x, y + top + 1, width, this.name, String(this.ref?.get() ?? this.options.value ?? ""), FIELD);
+      return caption(this.label, x, y, width) + input(x, y + below(this.label) + 1, width, this.name, String(this.ref?.get() ?? this.options.value ?? ""), FIELD);
     }
     mount(view) {
       const field = this.find();
@@ -281,8 +379,8 @@
       return Math.min(max, Math.max(min, next));
     }
     xml(x, y, width) {
-      const top = this.label ? LINE + 2 : 0;
-      return (this.label ? text(x, y, width, LINE, this.label, "", { bold: true }) : "") +
+      const top = below(this.label);
+      return caption(this.label, x, y, width) +
         input(x, y + top + 1, width - 72, this.name, String(this.ref.get() ?? 0), FIELD) +
         button(x + width - 66, y + top, 30, `${this.name}_down`, "-", false, CONTROL) +
         button(x + width - 30, y + top, 30, `${this.name}_up`, "+", false, CONTROL);
@@ -300,6 +398,7 @@
       view.on(this.name, events().WINDOW_EVENT_CHANGE, () => {
         const next = Number(this.find()?.text);
         if (!Number.isNaN(next) && next === this.clamp(next)) this.ref.set(next);
+        view.refresh(this);
       });
     }
     refresh() {
@@ -359,8 +458,7 @@
       return labelled(this.label, CONTROL);
     }
     xml(x, y, width) {
-      const top = this.label ? LINE + 2 : 0;
-      return (this.label ? text(x, y, width, LINE, this.label, "", { bold: true }) : "") + node("dropmenu", { x, y: y + top + 2, width, height: 24, params: 177, style: 0, name: this.name });
+      return caption(this.label, x, y, width) + node("dropmenu", { x, y: y + below(this.label) + 2, width, height: 24, params: 177, style: 3, name: this.name });
     }
     mount(view) {
       const menu = this.find();
@@ -388,49 +486,91 @@
   class Table extends Node {
     constructor(options) {
       super("table", options);
-      this.columns = (options.columns ?? []).map((column) =>
-        typeof column == "string" ? [column, column, 0] : Array.isArray(column) ? column : [column.key, column.label ?? column.key, column.width ?? 0, column.align]);
-      const fixed = this.columns.reduce((sum, column) => sum + (column[2] || 0), 0);
-      const open = this.columns.filter((column) => !column[2]).length;
-      this.columns = this.columns.map(([key, label, weight, align]) => [key, label, weight || (open ? Math.max(0, 1 - fixed) / open : 0), align]);
-      this.last = null;
+      this.columns = (options.columns ?? []).map((column, at) => {
+        if (typeof column == "string") return { id: column, label: column, width: 0 };
+        if (Array.isArray(column)) return { id: column[0], label: column[1] ?? column[0], width: column[2] ?? 0, align: column[3] };
+        const read = typeof column.value == "function" ? column.value : null;
+        const id = String(column.key ?? (typeof column.value == "string" ? column.value : read ? `oc_column_${at}` : column.label ?? `oc_column_${at}`));
+        return { id, label: column.label ?? id, width: column.width ?? 0, align: column.align, read };
+      });
+      this.shown = null;
       this.selected = null;
+    }
+    weights(width) {
+      const share = (size) => (size > 1 ? size / Math.max(1, width) : size || 0);
+      const fixed = this.columns.reduce((sum, column) => sum + share(column.width), 0);
+      const open = this.columns.filter((column) => !column.width).length;
+      return this.columns.map((column) => [column.id, column.label, share(column.width) || (open ? Math.max(0, 1 - fixed) / open : 0), column.align]);
     }
     height() {
       return this.options.height ?? 160;
     }
     xml(x, y, width) {
+      this.laidWidth = width;
       return box(x, y, width, this.height(), this.name);
     }
     mount(view) {
-      this.table = tableView(this.find(), this.columns, Boolean(this.options.onSelect || this.options.selectable));
+      this.shown = null;
+      this.table = tableView(this.find(), this.weights(this.laidWidth ?? 300), Boolean(this.options.onSelect || this.options.selectable || this.options.selected));
       this.table.onRowSelectedCallback = (row) => {
         this.selected = row?.data?.item ?? null;
+        if (this.syncing) return;
+        const ref = this.options.selected;
+        if (isRef(ref) && ref.get() !== this.selected) ref.set(this.selected);
         if (row) this.options.onSelect?.(this.selected);
         view.refresh();
       };
     }
+    sources() {
+      return [this.options.selected, this.options.rows].filter((source) => isRef(source) || isList(source));
+    }
     rows() {
-      return value(this.options.rows) ?? [];
+      return itemsOf(this.options.rows);
+    }
+    cell(item, column) {
+      if (column.read) return column.read(item);
+      if (this.options.format) return this.options.format(item, column.id);
+      return typeof item == "object" && item !== null ? item[column.id] : item;
     }
     refresh(force = false) {
       if (!this.table) return;
       const rows = this.rows();
-      const signature = this.options.key ? rows.map(this.options.key).join("|") : null;
-      if (!force && rows === this.last && rows.length === this.count && rows[0] === this.first && rows.at(-1) === this.end && signature === this.signature) return;
-      this.signature = signature;
-      this.last = rows;
-      this.count = rows.length;
-      this.first = rows[0];
-      this.end = rows.at(-1);
       const keyOf = this.options.key ?? ((item, index) => index);
-      const items = this.table.tableItems;
-      const follow = this.options.follow && (!items || items.scrollV == null || items.scrollV >= 0.98 || this.table.rowCount === 0);
-      this.table.setObjects(rows.map((item, index) => new Row({ key: keyOf(item, index), item }, (column) => {
-        const cell = typeof item == "object" && item !== null ? item[column] : item;
-        return this.options.format ? this.options.format(item, column) : cell;
-      })));
-      if (follow && this.table.tableItems) this.table.tableItems.scrollV = 1;
+      const keys = rows.map((item, index) => String(keyOf(item, index)));
+      const cells = rows.map((item) => this.columns.map((column) => String(this.cell(item, column) ?? "")));
+      const shown = rows.map((item, index) => `${keys[index]}\u0001${cells[index].join("\u0001")}`);
+      const version = versionOf(this.options.rows);
+      const same = !force && this.shown && version === this.version && shown.length === this.shown.length && shown.every((line, index) => line === this.shown[index]);
+      if (!same) {
+        this.shown = shown;
+        this.version = version;
+        const items = this.table.tableItems;
+        const follow = this.options.follow && (!items || items.scrollV == null || items.scrollV >= 0.98 || this.table.rowCount === 0);
+        const ids = this.columns.map((column) => column.id);
+        this.syncing = true;
+        try {
+          this.table.setObjects(rows.map((item, index) => new Row({ key: keys[index], item }, (column) => cells[index][ids.indexOf(column)], shown[index])));
+        } finally {
+          this.syncing = false;
+        }
+        if (follow && this.table.tableItems) this.table.tableItems.scrollV = 1;
+      }
+      this.sync(rows, keys);
+    }
+    sync(rows, keys) {
+      const ref = this.options.selected;
+      if (!isRef(ref)) return;
+      const wanted = ref.get();
+      const at = wanted == null ? -1 : this.options.key ? keys.indexOf(String(this.options.key(wanted, rows.indexOf(wanted)))) : rows.indexOf(wanted);
+      const current = this.table.selected;
+      if ((current ? current.identifier : null) === (at >= 0 ? keys[at] : null)) return;
+      this.syncing = true;
+      try {
+        this.table.trySelect(at >= 0 ? new Row({ key: keys[at], item: rows[at] }, () => "") : null);
+      } finally {
+        this.syncing = false;
+      }
+      this.selected = at >= 0 ? rows[at] : null;
     }
     update() {
       this.refresh(true);
@@ -499,7 +639,7 @@
       return this.children.map((child, index) => {
         if (index) at += this.options.gap ?? GAP;
         const own = child instanceof Button ? Math.min(width, child.width) : width;
-        const out = child.xml(x + width - own, at, own);
+        const out = emit(child, x + width - own, at, own);
         at += child.height(own);
         return out;
       }).join("");
@@ -534,10 +674,46 @@
       return this.children.map((child, index) => {
         const size = child.height(widths[index]);
         const top = size > CONTROL + LINE + 2 ? 0 : size < CONTROL && tall >= CONTROL ? tall - CONTROL + Math.floor((CONTROL - size) / 2) : tall - size;
-        const out = child.xml(at, y + top, widths[index]);
+        const out = emit(child, at, y + top, widths[index]);
         at += widths[index] + gap;
         return out;
       }).join("");
+    }
+  }
+
+  class Field extends Node {
+    constructor(label, content, options = {}) {
+      super("field", options);
+      this.label = label;
+      this.content = content instanceof Node ? content : new Text(content);
+    }
+    get labelWidth() {
+      return this.options.labelWidth ?? 110;
+    }
+    room(width) {
+      const room = Math.max(1, width - this.labelWidth - GAP);
+      return this.content instanceof Button ? Math.min(room, this.content.width) : room;
+    }
+    height(width) {
+      return Math.max(LINE, this.content.height(this.room(width)));
+    }
+    xml(x, y, width) {
+      const room = this.room(width);
+      const tall = this.height(width);
+      const inner = this.content.height(room);
+      const top = (size) => y + Math.max(0, Math.floor((Math.min(tall, CONTROL) - size) / 2));
+      return text(x, top(LINE), this.labelWidth, LINE, String(value(this.label) ?? ""), `${this.name}_label`, { bold: true }) +
+        emit(this.content, x + this.labelWidth + GAP, inner < CONTROL ? top(inner) : y, room);
+    }
+    refresh() {
+      const field = this.find("_label");
+      if (field && typeof this.label == "function") {
+        const next = String(this.label() ?? "");
+        if (field.caption !== next) field.caption = next;
+      }
+    }
+    nodes() {
+      return [this, ...this.content.nodes()];
     }
   }
 
@@ -562,24 +738,28 @@
       super("tabs", options);
       this.pages = Object.entries(pages).map(([title, children], at) => ({ id: `${this.name}_${at}`, title, stack: new Stack([children]) }));
       this.current = 0;
+      this.root = false;
+    }
+    get top() {
+      return this.root ? 0 : 36;
     }
     height(width) {
-      return Math.max(0, ...this.pages.map((page) => page.stack.height(width)));
+      return this.top + Math.max(0, ...this.pages.map((page) => page.stack.height(width)));
     }
-    strip(width, y = 2) {
-      return tabStrip(width, this.pages.map((page) => [page.id, page.title, Math.max(64, page.title.length * 7 + 26)]), y);
+    strip(width, y = 2, x = 0) {
+      return tabStrip(width, this.pages.map((page) => [page.id, page.title, Math.max(64, page.title.length * 7 + 26)]), y, `${this.name}_context`, x);
     }
     xml(x, y, width) {
-      const height = this.height(width);
-      return this.pages.map((page, at) => box(x, y, width, height, `${page.id}_page`, page.stack.xml(0, 0, width), at === 0)).join("");
+      const start = Math.min(this.start ?? 0, this.pages.length - 1);
+      return (this.root ? "" : this.strip(width, y, x)) + stacked(this.pages, x, y + this.top, width, (page) => `${page.id}_page`, start);
     }
     mount(view) {
       const { WINDOW_EVENT_SELECTED: selected } = events();
       this.pages.forEach((page, at) => view.on(`tab_${page.id}`, selected, () => this.show(at)));
-      this.select(0);
+      this.select(Math.max(0, Math.min(this.start ?? 0, this.pages.length - 1)));
     }
     select(at) {
-      this.view?.find("tab_context")?.selector?.setSelected(this.view.find(`tab_${this.pages[at].id}`));
+      this.view?.find(`${this.name}_context`)?.selector?.setSelected(this.view.find(`tab_${this.pages[at].id}`));
       this.show(at);
     }
     show(at) {
@@ -692,6 +872,9 @@
     get width() {
       return this.options.width ?? Math.max(30, String(value(this.content) ?? "").length * 6 + 16);
     }
+    get boxed() {
+      return false;
+    }
     height() {
       return 18;
     }
@@ -732,8 +915,8 @@
     xml(x, y, width) {
       const height = this.height(width);
       const inner = super.xml(this.padding, this.padding, width - 2 * this.padding);
-      const edge = this.options.edge ?? "0xffcfcfc5";
-      const fill = this.options.fill ?? "0xffffffff";
+      const edge = paint(this.options.edge ?? "0xffcfcfc5", true);
+      const fill = paint(this.options.fill ?? "0xffffffff", true);
       return node("container", { x, y, width, height, params: 16, style: 0, name: this.name, color: edge, background: "true" },
         node("container", { x: 1, y: 1, width: width - 2, height: height - 2, params: 16, style: 0, name: `${this.name}_fill`, color: fill, background: "true" }) +
         (this.options.onClick ? node("region", { x: 0, y: 0, width, height, params: 1, style: 3, name: `${this.name}_hit` }) : "") +
@@ -757,8 +940,7 @@
       return Math.max(0, ...this.pages.map((page) => page.stack.height(width)));
     }
     xml(x, y, width) {
-      const height = this.height(width);
-      return this.pages.map((page, at) => box(x, y, width, height, `${this.name}_${at}`, page.stack.xml(0, 0, width), at === 0)).join("");
+      return stacked(this.pages, x, y, width, (page, at) => `${this.name}_${at}`);
     }
     refresh() {
       const shown = String(value(this.target) ?? this.pages[0]?.key);
@@ -772,28 +954,44 @@
     }
   }
 
-  class ItemView {
-    constructor(parent, window) {
-      this.parent = parent;
-      this.window = window;
-      this.context = parent.context;
+  class Surface {
+    constructor(context) {
+      this.context = context;
+      this.window = null;
       this.all = [];
     }
     find(name) {
       return this.window?.name === name ? this.window : this.window?.findChildByName(name) ?? null;
     }
     on(name, type, run) {
-      this.find(name)?.addEventListener(type, this.context.guard(run, `the ${name} control`));
+      const element = this.find(name);
+      if (!element) return () => {};
+      const handler = this.context.guard((...args) => (element.isEnabled?.() === false ? undefined : run(...args)), `the ${name} control`);
+      element.addEventListener(type, handler);
+      return () => element.removeEventListener?.(type, handler);
     }
     onClick(name, run) {
-      this.on(name, events().click, run);
+      return this.on(name, events().click, run);
     }
     setHeader() {}
+    redraw(skip) {
+      for (const item of this.all)
+        if (item !== skip)
+          this.context.guard(() => {
+            item.refresh();
+            item.state();
+          }, "refreshing the window")();
+    }
+  }
+
+  class ItemView extends Surface {
+    constructor(parent, window) {
+      super(parent.context);
+      this.parent = parent;
+      this.window = window;
+    }
     refresh() {
       this.parent.refresh();
-    }
-    redraw() {
-      for (const item of this.all) this.context.guard(() => item.refresh(), "refreshing a list item")();
     }
   }
 
@@ -812,17 +1010,20 @@
     mount() {
       this.signature = null;
     }
+    sources() {
+      return isList(this.options.rows) ? [this.options.rows] : [];
+    }
     refresh() {
       const list = this.find();
       if (!list) return;
-      const rows = value(this.options.rows) ?? [];
+      const rows = itemsOf(this.options.rows);
       const keyOf = this.options.key ?? ((row, index) => index);
-      const signature = `${rows.map((row, index) => keyOf(row, index)).join("|")}#${value(this.options.version) ?? ""}`;
+      const signature = `${rows.map((row, index) => keyOf(row, index)).join("|")}#${value(this.options.version) ?? versionOf(this.options.rows)}`;
       if (signature === this.signature) {
         for (const entry of this.entries) entry.view.redraw();
         return;
       }
-      const keep = this.options.keepScroll !== false && this.signature != null && this.signature.split("#")[1] === signature.split("#")[1];
+      const keep = this.options.keepScroll !== false && this.signature != null && this.signature.split("#").at(-1) === signature.split("#").at(-1);
       const scroll = list.scrollV;
       this.signature = signature;
       list.destroyListItems();
@@ -894,68 +1095,122 @@
     return ui.text(block.text);
   };
 
-  class View {
-    constructor(context, options, make) {
-      this.context = context;
+  class View extends Surface {
+    constructor(context, options, make, views) {
+      super(context);
       this.options = options;
       this.make = make;
-      this.window = null;
+      this.views = views;
       this.pending = false;
+      this.stops = [];
+      this.extras = [];
     }
     get isOpen() {
       return this.window?.parent != null;
     }
-    find(name) {
-      return this.window?.findChildByName(name) ?? null;
+    get title() {
+      return this.options.title ?? this.context.info?.name ?? this.context.id;
     }
-    on(name, type, run) {
-      this.find(name)?.addEventListener(type, this.context.guard(run, `the ${name} control`));
-    }
-    onClick(name, run) {
-      this.on(name, events().click, run);
+    get key() {
+      const { id = this.title } = this.options;
+      return id === false || id == null ? null : `ui.window.${id}`;
     }
     setHeader(title) {
       if (title == null) return;
       const field = this.find("header_title");
       if (field) field.caption = String(title);
     }
-    create() {
-      const { width = 320, title = this.context.info?.name ?? this.context.id, header: heading, x, y } = this.options;
+    saved() {
+      const found = this.key ? this.context.storage.get(this.key, null) : null;
+      if (!Array.isArray(found) || !found.every(Number.isFinite)) return null;
+      const room = desktop();
+      return { x: Math.min(Math.max(0, found[0]), Math.max(0, (room?.width ?? 800) - 80)), y: Math.min(Math.max(0, found[1]), Math.max(0, (room?.height ?? 600) - 40)) };
+    }
+    save() {
+      clearTimeout(this.saving);
+      this.saving = null;
+      if (this.key && this.window) this.context.storage.set(this.key, [this.window.x, this.window.y]);
+    }
+    create(where, tabs = []) {
+      const { width = 320, header: heading, x, y } = this.options;
       const content = this.make(this.context.ui);
       const roots = [content].flat(Infinity).filter(Boolean);
-      const tabs = roots.length === 1 && roots[0] instanceof Tabs ? roots[0] : null;
-      const body = tabs ?? new Stack(roots);
+      const root = roots.length === 1 && roots[0] instanceof Tabs ? roots[0] : null;
+      if (root) root.root = true;
+      const body = root ?? new Stack(roots);
       let top = 0;
       let chrome = "";
-      if (tabs) {
-        chrome += tabs.strip(width, 2);
+      if (root) {
+        chrome += root.strip(width, 2);
         top = 32;
       }
       if (heading) {
         chrome += typeof heading == "string" ? header(width, heading, top) : "";
         top += 50;
       }
-      top += tabs || heading ? 12 : 6;
+      top += root || heading ? 12 : 6;
       const inner = width - 2 * PAD;
       const height = body.height(inner);
-      const xml = frame({ name: `oc${++uid}`, caption: title, width, height: top + height + PAD + FRAME, x: x ?? 80 + ((uid * 24) % 200), y: y ?? 40 + ((uid * 16) % 120) }, chrome + body.xml(PAD, top, inner));
+      const all = body.nodes();
+      all.filter((item) => item instanceof Tabs).forEach((item, at) => (item.start = tabs[at] ?? 0));
+      const place = where ?? this.saved() ?? { x: x ?? 80 + ((uid * 24) % 200), y: y ?? 40 + ((uid * 16) % 120) };
+      const xml = frame({ name: `oc${++uid}`, caption: this.title, width, height: top + height + PAD + FRAME, x: place.x, y: place.y }, chrome + body.xml(PAD, top, inner));
       this.window = build(xml);
+      this.views?.add(this);
       this.onClick("header_button_close", () => this.close());
-      this.all = body.nodes();
+      const moved = events().WINDOW_EVENT_RELOCATED;
+      if (moved && this.key) {
+        const remember = this.context.guard(() => {
+          clearTimeout(this.saving);
+          this.saving = setTimeout(() => this.context.active && this.save(), 400);
+        }, "saving the window position");
+        this.window.addEventListener?.(moved, remember);
+      }
+      this.all = all;
       for (const item of this.all) item.view = this;
       for (const item of this.all) item.mount(this);
-      const refs = new Set(this.all.flatMap((item) => [item.ref].filter(isRef)));
-      for (const ref of refs) if (ref.watch) this.context.own(ref.watch(() => this.refresh()));
-      for (const watched of [this.options.watch].flat().filter(Boolean)) this.context.own(watched.watch(() => this.refresh()));
+      const refs = this.all.flatMap((item) => [item.ref, ...item.sources()].filter((source) => isRef(source) || isList(source)));
+      const watched = [this.options.watch].flat().filter((item) => item && typeof item.watch == "function");
+      for (const source of new Set([...refs, ...watched])) {
+        if (typeof source.watch != "function") continue;
+        const stop = source.watch(() => this.refresh());
+        if (typeof stop == "function") this.stops.push(this.context.own(stop));
+      }
       this.refresh();
+    }
+    teardown() {
+      clearTimeout(this.saving);
+      this.saving = null;
+      for (const stop of this.stops.splice(0)) stop();
+      this.window?.parent?.removeChild(this.window);
+      this.window?.dispose?.();
+      this.window = null;
+      for (const item of this.all) item.view = null;
+      this.all = [];
     }
     refresh(skip) {
       if (!this.window || this.pending) return;
       this.pending = true;
       queueMicrotask(() => {
         this.pending = false;
-        if (!this.window) return;
-        for (const item of this.all) if (item !== skip) this.context.guard(() => item.refresh(), "refreshing the window")();
+        if (this.window) this.redraw(skip);
+      });
+    }
+    relayout() {
+      if (!this.window || this.moving) return;
+      this.moving = true;
+      queueMicrotask(() => {
+        this.moving = false;
+        if (!this.window || !this.context.active) return;
+        const open = this.isOpen;
+        const where = { x: this.window.x, y: this.window.y };
+        const tabs = this.all.filter((item) => item instanceof Tabs).map((item) => item.current);
+        this.teardown();
+        this.create(where, tabs);
+        if (open) {
+          desktop()?.addChild(this.window);
+          this.window.activate?.();
+        }
       });
     }
     open() {
@@ -969,6 +1224,7 @@
     }
     close() {
       const open = this.isOpen;
+      if (open) this.save();
       this.window?.parent?.removeChild(this.window);
       clearInterval(this.timer);
       this.timer = null;
@@ -980,8 +1236,9 @@
     }
     dispose() {
       this.close();
-      this.window?.dispose?.();
-      this.window = null;
+      this.teardown();
+      for (const stop of this.extras.splice(0)) stop();
+      this.views?.delete(this);
     }
   }
 
@@ -989,7 +1246,7 @@
   oc.sdk.global.wrap("ChatInputWidgetHandler", "processChatMessage", function (original, message, ...rest) {
     const typed = String(message?.text ?? "").trim();
     const [word, ...words] = typed.split(/\s+/);
-    const entry = commands.get(word.toLowerCase());
+    const entry = commands.get(word.toLowerCase())?.at(-1);
     if (!entry) return original(message, ...rest);
     entry.run(words.join(" "), words);
     return null;
@@ -1067,6 +1324,230 @@
       event.metaKey === parts.includes("meta");
   };
 
+  const ready = () => Boolean(windowManager && desktop());
+  const layoutXml = (source) => {
+    let xml = String(source ?? "").trim().replace(/^<\?xml[^>]*\?>\s*/, "").replace(/^(<!--[\s\S]*?-->\s*)+/, "");
+    if (/^<layout[\s>/]/.test(xml)) return xml;
+    if (!/^<window[\s>/]/.test(xml)) xml = `<window>${xml}</window>`;
+    return `<layout name="oc${++uid}_layout">${xml}</layout>`;
+  };
+  const rootTag = (xml) => /<window(?:\s[^>]*)?>\s*(?:<!--[\s\S]*?-->\s*)*<([\w:-]+)/.exec(xml)?.[1] ?? "";
+  const eventType = (type) => {
+    const all = events();
+    return { click: all.click, change: all.WINDOW_EVENT_CHANGE, select: all.WINDOW_EVENT_SELECTED }[type] ?? all[type] ?? type;
+  };
+  const isCheck = (element) => typeof element?.unselect == "function" && typeof element?.select == "function";
+
+  class LayoutWindow {
+    constructor(context, source, options, ref) {
+      this.context = context;
+      this.source = layoutXml(source);
+      this.root = rootTag(this.source);
+      this.options = options;
+      this.ref = ref;
+      this.element = null;
+      this.listeners = [];
+      this.binds = [];
+      this.stops = [];
+      this.extras = [];
+      this.waiting = null;
+      this.disposed = false;
+    }
+    get isOpen() {
+      return this.element?.parent != null;
+    }
+    find(name) {
+      const element = this.element;
+      if (!element) return null;
+      return element.name === name ? element : element.findChildByName?.(name) ?? null;
+    }
+    create() {
+      const parsed = new DOMParser().parseFromString(this.source, "text/xml");
+      if (parsed.getElementsByTagName?.("parsererror")?.length) throw new Error("the layout is not valid XML");
+      const element = windowManager.buildFromXML(new (oc.class("XML"))(parsed.documentElement), 1);
+      if (!element) throw new Error("the layout built nothing");
+      this.element = element;
+      const { title, center, x, y } = this.options;
+      if (title != null && this.root === "frame") element.caption = String(title);
+      const room = desktop();
+      if (center && room) {
+        element.x = Math.max(0, Math.floor((room.width - element.width) / 2));
+        element.y = Math.max(0, Math.floor((room.height - element.height) / 2));
+      } else {
+        if (x != null) element.x = x;
+        if (y != null) element.y = y;
+      }
+      this.find("header_button_close")?.addEventListener(events().click, this.context.guard(() => this.close(), "the close button"));
+      for (const entry of this.listeners) this.attach(entry);
+      for (const entry of this.binds) this.connect(entry);
+    }
+    wait() {
+      if (this.waiting) return;
+      const check = () => {
+        this.waiting = null;
+        if (this.disposed) return;
+        if (ready()) this.open();
+        else this.waiting = this.context.setTimeout(check, 250);
+      };
+      this.waiting = this.context.setTimeout(check, 250);
+    }
+    open() {
+      if (this.disposed || !this.context.active) return this;
+      if (!ready()) {
+        this.wait();
+        return this;
+      }
+      if (!this.element) this.create();
+      if (!this.isOpen) desktop().addChild(this.element);
+      this.element.activate?.();
+      return this;
+    }
+    close() {
+      this.waiting?.();
+      this.waiting = null;
+      this.element?.parent?.removeChild(this.element);
+      return this;
+    }
+    toggle() {
+      return this.isOpen || this.waiting ? this.close() : this.open();
+    }
+    dispose() {
+      if (this.disposed) return;
+      this.close();
+      this.disposed = true;
+      for (const stop of [...this.stops.splice(0), ...this.extras.splice(0)]) stop();
+      for (const entry of this.listeners) entry.off?.();
+      this.listeners = [];
+      this.binds = [];
+      this.element?.dispose?.();
+      this.element = null;
+      this.release?.();
+    }
+    text(name, next) {
+      const element = this.find(name);
+      if (next === undefined) return element ? String(element.caption ?? "") : null;
+      if (element) element.caption = String(next ?? "");
+      return this;
+    }
+    value(name, next) {
+      const element = this.find(name);
+      if (next === undefined) return element ? String(element.text ?? element.caption ?? "") : null;
+      if (element) element.caption = String(next ?? "");
+      this.sync(name);
+      return this;
+    }
+    checked(name, next) {
+      const element = this.find(name);
+      if (next === undefined) return Boolean(element?.isSelected);
+      if (next && element && !element.isSelected) element.select();
+      if (!next && element?.isSelected) element.unselect();
+      this.sync(name);
+      return this;
+    }
+    sync(name) {
+      const element = this.find(name);
+      if (element) for (const entry of this.binds) if (entry.name === name) this.pull(entry, element);
+    }
+    pull(entry, element) {
+      if (isCheck(element)) {
+        if (entry.ref.get() !== element.isSelected) entry.ref.set(Boolean(element.isSelected));
+        return;
+      }
+      const typed = String(element.text ?? element.caption ?? "");
+      const next = typeof entry.ref.get() == "number" ? Number(typed) : typed;
+      if (typeof next == "number" && Number.isNaN(next)) return;
+      if (entry.ref.get() !== next) entry.ref.set(next);
+    }
+    show(name, visible = true) {
+      const element = this.find(name);
+      if (element) element.visible = Boolean(visible);
+      return this;
+    }
+    enable(name, enabled = true) {
+      const element = this.find(name);
+      if (enabled) element?.enable?.();
+      else element?.disable?.();
+      return this;
+    }
+    color(name, rgb) {
+      const element = this.find(name);
+      if (!element) return this;
+      if ("textColor" in element) element.textColor = toNumber(rgb);
+      else element.color = toNumber(paint(rgb, true)) >>> 0;
+      return this;
+    }
+    on(name, type, fn) {
+      const entry = { name, type: eventType(type), run: this.context.guard(fn, `the ${name} control`), off: null };
+      this.listeners.push(entry);
+      if (this.element) this.attach(entry);
+      return () => {
+        const at = this.listeners.indexOf(entry);
+        if (at >= 0) this.listeners.splice(at, 1);
+        entry.off?.();
+        entry.off = null;
+      };
+    }
+    click(name, fn) {
+      return this.on(name, "click", fn);
+    }
+    attach(entry) {
+      const element = this.find(entry.name);
+      if (!element) return;
+      const handler = (event) => entry.run(event, element);
+      element.addEventListener(entry.type, handler);
+      entry.off = () => element.removeEventListener?.(entry.type, handler);
+    }
+    bind(name, target) {
+      const ref = this.ref(target);
+      if (!isRef(ref)) throw new Error(`bind ${name} needs a ref`);
+      const entry = { name, ref };
+      this.binds.push(entry);
+      const stop = ref.watch?.(() => this.push(entry));
+      if (typeof stop == "function") this.stops.push(this.context.own(stop));
+      if (this.element) this.connect(entry);
+      return this;
+    }
+    connect(entry) {
+      const element = this.find(entry.name);
+      if (!element) return;
+      const { WINDOW_EVENT_SELECTED: on, WINDOW_EVENT_UNSELECTED: off, WINDOW_EVENT_CHANGE: change } = events();
+      const guard = (run) => this.context.guard(run, `the ${entry.name} control`);
+      if (isCheck(element)) {
+        element.addEventListener(on, guard(() => entry.ref.get() !== true && entry.ref.set(true)));
+        element.addEventListener(off, guard(() => entry.ref.get() !== false && entry.ref.set(false)));
+      } else
+        element.addEventListener(change, guard(() => this.pull(entry, element)));
+      this.push(entry);
+    }
+    push(entry) {
+      const element = this.find(entry.name);
+      if (!element) return;
+      const current = entry.ref.get();
+      if (isCheck(element)) {
+        if (current && !element.isSelected) element.select();
+        if (!current && element.isSelected) element.unselect();
+        return;
+      }
+      const next = String(current ?? "");
+      const shown = String(element.text ?? element.caption ?? "");
+      if (shown !== next && !(typeof current == "number" && shown.trim() !== "" && Number(shown) === current)) element.caption = next;
+    }
+  }
+
+  const toasts = [];
+  const writeClipboard = async (content) => {
+    if (globalThis.navigator?.clipboard?.writeText) return navigator.clipboard.writeText(content);
+    const area = document.createElement("textarea");
+    area.value = content;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const done = document.execCommand("copy");
+    area.remove();
+    if (!done) throw new Error("copy failed");
+  };
+
   const api = (context) => {
     const ref = (target, key) => {
       if (isRef(target)) return target;
@@ -1081,29 +1562,79 @@
       return target?.ref && key ? target.ref(key) : target;
     };
     const views = new Set();
-    context.own(() => views.forEach((view) => view.dispose()));
-    return {
+    context.own(() => [...views].forEach((view) => view.dispose()));
+    const entrypoints = (target, { menu: entry, command: words, shortcut: combo, title }) => {
+      const label = entry === true ? title ?? context.info?.name ?? context.id : entry;
+      return [
+        label ? ui.menu(String(label), () => target.open()) : null,
+        words && [words].flat().length ? ui.command(words, () => target.open()) : null,
+        combo ? ui.shortcut(String(combo), () => target.toggle()) : null,
+      ].filter(Boolean);
+    };
+    const ui = {
       window(options, make) {
-        const view = new View(context, typeof options == "string" ? { title: options } : options, make);
+        const view = new View(context, typeof options == "string" ? { title: options } : options ?? {}, make, views);
         views.add(view);
+        view.extras = entrypoints(view, { ...view.options, title: view.title });
         return view;
+      },
+      layout(source, options = {}) {
+        const named = typeof source == "string" && !source.trim().startsWith("<") ? context.layouts?.[source.trim()] : null;
+        if (typeof source == "string" && !source.trim().startsWith("<") && named == null) throw new Error(`no layout ${source.trim()}`);
+        const win = new LayoutWindow(context, named ?? source, options, ref);
+        win.extras = entrypoints(win, options);
+        win.release = context.own(() => win.dispose());
+        return win;
       },
       text: (content, options) => new Text(content, options),
       title: (content, options) => new Text(content, { ...options, bold: true }),
       button: (label, run, options) => new Button(label, context.guard(run ?? (() => {}), `the ${typeof label == "string" ? label : ""} button`), options),
+      copy: (label, source, options) =>
+        new Button(label, context.guard(async () => {
+          try {
+            await writeClipboard(String(value(source) ?? ""));
+            ui.toast("Copied", { duration: 1500 });
+          } catch {
+            ui.toast("Copy failed", { duration: 2500 });
+          }
+        }, "the copy button"), options),
+      field: (label, content, options) => new Field(label, content, options),
       input: (label, target, options) => new Input(label, ref(target), options),
       number: (label, target, options) => new NumberInput(label, ref(target), options),
       toggle: (label, target, options) => new Toggle(label, ref(target), options),
       select: (label, target, choices, options) => new Select(label, ref(target), choices, options),
-      table: (options) => new Table({ ...options, onSelect: options.onSelect ? context.guard(options.onSelect, "a table selection") : undefined }),
-      hex: (bytes, options = {}) => new Table({ height: 160, ...options, columns: [["at", "At", 0.14, "center"], ["bytes", "Bytes", 0.58], ["text", "Text", 0.28]], rows: () => hexRows(value(bytes)) }),
-      code: (content, options = {}) =>
-        new Table({ height: 160, ...options, columns: [["line", options.title ?? "", 1]], rows: () => {
-          const out = [];
+      table: (options) => new Table({ ...options, selected: options.selected ? ref(options.selected) : undefined, onSelect: options.onSelect ? context.guard(options.onSelect, "a table selection") : undefined }),
+      hex: (bytes, options = {}) => {
+        let seen = null;
+        let rows = [];
+        const sum = (data) => {
+          let hash = 2166136261;
+          for (let at = 0; at < (data?.length ?? 0); at++) hash = Math.imul(hash ^ data[at], 16777619);
+          return `${data?.length ?? 0}:${hash >>> 0}`;
+        };
+        return new Table({ height: 160, ...options, columns: [["at", "At", 0.14, "center"], ["bytes", "Bytes", 0.58], ["text", "Text", 0.28]], rows: () => {
+          const data = value(bytes);
+          const mark = sum(data);
+          if (data !== seen?.data || mark !== seen.mark) {
+            seen = { data, mark };
+            rows = hexRows(data);
+          }
+          return rows;
+        } });
+      },
+      code: (content, options = {}) => {
+        let seen = null;
+        let rows = [];
+        return new Table({ height: 160, ...options, columns: [["line", options.title ?? "", 1]], rows: () => {
+          const source = String(value(content) ?? "");
           const size = options.wrap ?? 64;
-          for (const line of String(value(content) ?? "").split("\n")) for (let at = 0; at < Math.max(1, line.length); at += size) out.push({ line: line.slice(at, at + size) });
-          return out;
-        } }),
+          if (seen && seen.source === source && seen.size === size) return rows;
+          seen = { source, size };
+          rows = [];
+          for (const line of source.split("\n")) for (let at = 0; at < Math.max(1, line.length); at += size) rows.push({ line: line.slice(at, at + size) });
+          return rows;
+        } });
+      },
       avatar: (figure, options) => new Avatar(figure, options),
       row: (...children) => new RowNode(children),
       column: (...children) => new Stack(children),
@@ -1116,7 +1647,7 @@
       card: (children, options = {}) => new Card([children].flat(), { ...options, onClick: options.onClick ? context.guard(options.onClick, "a card") : undefined }),
       pages: (target, pages, options) => new Pages(target, pages, options),
       list: (options) => new List(options),
-      markdown: (content, options = {}) => new List({ height: 220, gap: 8, ...options, rows: () => markdownBlocks(value(content)), key: (block, index) => `${index}:${block.kind}:${block.text.length}`, item: markdownItem }),
+      markdown: (content, options = {}) => new List({ height: 220, gap: 8, ...options, rows: () => markdownBlocks(value(content)), key: (block, index) => `${index}:${block.kind}:${block.text}`, item: markdownItem }),
       ref,
       markdownBlocks,
       controls(root) {
@@ -1154,10 +1685,22 @@
         };
       },
       command(words, run) {
-        const entry = { run: context.guard(run, `the ${[words].flat()[0]} command`) };
-        const list = [words].flat().map((word) => word.toLowerCase());
-        for (const word of list) commands.set(word, entry);
-        return context.own(() => list.forEach((word) => commands.get(word) === entry && commands.delete(word)));
+        const entry = { owner: context.id, run: context.guard(run, `the ${[words].flat()[0]} command`) };
+        const list = [...new Set([words].flat().map((word) => String(word).toLowerCase()))];
+        for (const word of list) {
+          const stack = commands.get(word) ?? [];
+          const before = stack.at(-1);
+          if (before && before.owner !== context.id) console.warn(`oc: ${word} belonged to ${before.owner} and now runs ${context.id}`);
+          stack.push(entry);
+          commands.set(word, stack);
+        }
+        return context.own(() =>
+          list.forEach((word) => {
+            const stack = commands.get(word) ?? [];
+            const at = stack.indexOf(entry);
+            if (at >= 0) stack.splice(at, 1);
+            if (!stack.length) commands.delete(word);
+          }));
       },
       menu(caption, run) {
         const item = { name: `oc_${++uid}`, caption, owner: context.id, first: context.id === "settings", run: context.guard(run, `the ${caption} menu item`) };
@@ -1165,7 +1708,9 @@
         menu.sort((a, b) => Number(b.first) - Number(a.first));
         syncMenu();
         return context.own(() => {
-          menu.splice(menu.indexOf(item), 1);
+          const at = menu.indexOf(item);
+          if (at < 0) return;
+          menu.splice(at, 1);
           const owner = settingsMenu;
           const found = owner?._buttons.find((entry) => entry.name === item.name);
           if (!found) return;
@@ -1184,14 +1729,28 @@
         });
       },
       toast(message, { title = context.info?.name ?? context.id, duration = 4000 } = {}) {
-        if (!windowManager) return console.log(`[${context.id}]`, message);
+        if (!ready() || !context.active) return console.log(`[${context.id}]`, message);
         const width = 280;
         const body = String(message);
         const height = lines(body, width - 2 * PAD) * LINE;
-        const view = build(frame({ name: `oc${++uid}`, caption: title, width, height: 12 + height + PAD + FRAME, x: Math.max(0, (desktop()?.width ?? 800) - width - 16), y: 60 }, text(PAD, 12, width - 2 * PAD, height, body, "", { wrap: height > LINE })));
-        view.findChildByName("header_button_close")?.addEventListener(events().click, () => view.dispose());
+        const entry = { height: 12 + height + PAD + FRAME };
+        const y = 60 + toasts.reduce((sum, other) => sum + other.height + 8, 0);
+        const view = build(frame({ name: `oc${++uid}`, caption: title, width, height: entry.height, x: Math.max(0, (desktop()?.width ?? 800) - width - 16), y }, text(PAD, 12, width - 2 * PAD, height, body, "", { wrap: height > LINE })));
+        toasts.push(entry);
+        let gone = false;
+        let stop = null;
+        const remove = () => {
+          if (gone) return;
+          gone = true;
+          toasts.splice(toasts.indexOf(entry), 1);
+          stop?.();
+          view.parent?.removeChild(view);
+          view.dispose?.();
+        };
+        const release = context.own(remove);
+        stop = context.setTimeout(release, duration);
+        view.findChildByName("header_button_close")?.addEventListener(events().click, release);
         desktop()?.addChild(view);
-        setTimeout(() => view.dispose?.(), duration);
       },
       confirm(message, { title = context.info?.name ?? context.id, yes = "Yes", no = "Cancel" } = {}) {
         return new Promise((done) => {
@@ -1203,7 +1762,7 @@
             view.dispose();
             done(result);
           };
-          const view = ui.window({ title, width: 300, onClose: () => answer(false) }, (u) => [u.text(message), u.row(u.button(no, () => answer(false)), u.button(yes, () => answer(true)))]);
+          const view = ui.window({ title, id: false, width: 300, onClose: () => answer(false) }, (u) => [u.text(message), u.row(u.button(no, () => answer(false)), u.button(yes, () => answer(true)))]);
           view.open();
         });
       },
@@ -1219,6 +1778,7 @@
       },
       desktop,
     };
+    return ui;
   };
 
   oc.sdk.feature("ui", (context) => api(context));
