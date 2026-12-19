@@ -25,6 +25,7 @@ var ActionTypes = class {
     this._types.push(new MuteUser());
     this._types.push(new BotTeleport());
     this._types.push(new BotMove());
+    this._types.push(new RenamePet());
     this._types.push(new BotTalk());
     this._types.push(new BotGiveHandItem());
     this._types.push(new BotFollowAvatar());
@@ -44,6 +45,7 @@ var ActionTypes = class {
     this._types.push(new ChangeVariable());
     this._types.push(new MoveUser());
     this._types.push(new MoveUserToFurni());
+    this._types.push(new UserWalkToFurni());
     this._types.push(new TeleportToRoom());
     this._types.push(new GiveCurrencyFromChest());
     this._types.push(new GiveItemsFromChest());
@@ -57,12 +59,31 @@ var ActionTypes = class {
     this._types.push(new PlaceFurni());
     this._types.push(new RemoveFurni());
     this._types.push(new MoveAsGroup());
+    this._types.push(new MoveTowards());
+    this._types.push(new SetSpeechVisibility());
+    this._types.push(new SetUserEffect());
+    this._types.push(new SetSandboxUserEffect());
+    this._types.push(new PlayTraxSound());
     this._types.push(new ProgressRewardTrack());
     this._types.push(new ResetRewardTrack());
     this._types.push(new SetFurniTransparency());
     this._types.push(new SetFurniHighlight());
     this._types.push(new SendLinkMessage());
     this._types.push(new SendLinkDataframe());
+    this._types.push(new ManageGroupMembership(false));
+    this._types.push(new ManageGroupMembership(true));
+    this._types.push(new StartCinematic());
+    this._types.push(new EndCinematic());
+    this._types.push(new CinematicShake());
+    this._types.push(new CinematicMove());
+    this._types.push(new CinematicFollow());
+    this._types.push(new CinematicZoom());
+    this._types.push(new CinematicCloseSpeech());
+    this._types.push(new CinematicFx());
+    this._types.push(new CinematicSpeech());
+    this._types.push(new CinematicDarkness());
+    this._types.push(new OpenWiredUI());
+    this._types.push(new CloseWiredUI());
   }
   get types() {
     return this._types;

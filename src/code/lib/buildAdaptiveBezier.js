@@ -20,94 +20,94 @@ function recursive(i, e, t, r, a, s, o, d, c, f, l) {
   let w = (s + d) / 2;
   let I = (_ + p) / 2;
   let C = (u + m) / 2;
-  let E = (p + v) / 2;
-  let R = (m + w) / 2;
-  let k = (I + E) / 2;
-  let S = (C + R) / 2;
+  let W = (p + v) / 2;
+  let T = (m + w) / 2;
+  let k = (I + W) / 2;
+  let S = (C + T) / 2;
   if (l > 0) {
-    let G = o - i;
+    let V = o - i;
     let z = d - e;
-    let Y = Math.abs((t - o) * z - (r - d) * G);
-    let X = Math.abs((a - o) * z - (s - d) * G);
-    let ee;
+    let X = Math.abs((t - o) * z - (r - d) * V);
+    let Y = Math.abs((a - o) * z - (s - d) * V);
     let te;
-    if (Y > fltEpsilon && X > fltEpsilon) {
-      if ((Y + X) * (Y + X) <= f * (G * G + z * z)) {
+    let J;
+    if (X > fltEpsilon && Y > fltEpsilon) {
+      if ((X + Y) * (X + Y) <= f * (V * V + z * z)) {
         if (angleTolerance < ___He) {
           c.push(k, S);
           return;
         }
-        let oe = Math.atan2(s - r, a - t);
-        ee = Math.abs(oe - Math.atan2(r - e, t - i));
-        te = Math.abs(Math.atan2(d - s, o - a) - oe);
-        if (ee >= b) {
-          ee = 2 * b - ee;
-        }
+        let ce = Math.atan2(s - r, a - t);
+        te = Math.abs(ce - Math.atan2(r - e, t - i));
+        J = Math.abs(Math.atan2(d - s, o - a) - ce);
         if (te >= b) {
           te = 2 * b - te;
         }
-        if (ee + te < angleTolerance) {
+        if (J >= b) {
+          J = 2 * b - J;
+        }
+        if (te + J < angleTolerance) {
           c.push(k, S);
           return;
         }
         if (cuspLimit !== 0) {
-          if (ee > cuspLimit) {
+          if (te > cuspLimit) {
             c.push(t, r);
             return;
           }
-          if (te > cuspLimit) {
+          if (J > cuspLimit) {
             c.push(a, s);
             return;
           }
         }
       }
-    } else if (Y > fltEpsilon) {
-      if (Y * Y <= f * (G * G + z * z)) {
-        if (angleTolerance < ___He) {
-          c.push(k, S);
-          return;
-        }
-        ee = Math.abs(Math.atan2(s - r, a - t) - Math.atan2(r - e, t - i));
-        if (ee >= b) {
-          ee = 2 * b - ee;
-        }
-        if (ee < angleTolerance) {
-          c.push(t, r);
-          c.push(a, s);
-          return;
-        }
-        if (cuspLimit !== 0 && ee > cuspLimit) {
-          c.push(t, r);
-          return;
-        }
-      }
     } else if (X > fltEpsilon) {
-      if (X * X <= f * (G * G + z * z)) {
+      if (X * X <= f * (V * V + z * z)) {
         if (angleTolerance < ___He) {
           c.push(k, S);
           return;
         }
-        ee = Math.abs(Math.atan2(d - s, o - a) - Math.atan2(s - r, a - t));
-        if (ee >= b) {
-          ee = 2 * b - ee;
+        te = Math.abs(Math.atan2(s - r, a - t) - Math.atan2(r - e, t - i));
+        if (te >= b) {
+          te = 2 * b - te;
         }
-        if (ee < angleTolerance) {
+        if (te < angleTolerance) {
           c.push(t, r);
           c.push(a, s);
           return;
         }
-        if (cuspLimit !== 0 && ee > cuspLimit) {
+        if (cuspLimit !== 0 && te > cuspLimit) {
+          c.push(t, r);
+          return;
+        }
+      }
+    } else if (Y > fltEpsilon) {
+      if (Y * Y <= f * (V * V + z * z)) {
+        if (angleTolerance < ___He) {
+          c.push(k, S);
+          return;
+        }
+        te = Math.abs(Math.atan2(d - s, o - a) - Math.atan2(s - r, a - t));
+        if (te >= b) {
+          te = 2 * b - te;
+        }
+        if (te < angleTolerance) {
+          c.push(t, r);
+          c.push(a, s);
+          return;
+        }
+        if (cuspLimit !== 0 && te > cuspLimit) {
           c.push(a, s);
           return;
         }
       }
-    } else if (((G = k - (i + o) / 2), (z = S - (e + d) / 2), G * G + z * z <= f)) {
+    } else if (((V = k - (i + o) / 2), (z = S - (e + d) / 2), V * V + z * z <= f)) {
       c.push(k, S);
       return;
     }
   }
   recursive(i, e, _, u, I, C, k, S, c, f, l + 1);
-  recursive(k, S, E, R, v, w, o, d, c, f, l + 1);
+  recursive(k, S, W, T, v, w, o, d, c, f, l + 1);
 }
 var __P_r;
 var fltEpsilon;

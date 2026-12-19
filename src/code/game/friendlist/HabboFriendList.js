@@ -9,7 +9,6 @@ var HabboFriendList = class HabboFriendList extends Component {
   _friendRequests = null;
   _friendListUpdateTimer = null;
   _friendListLoaded = false;
-  _messengerInitRequested = false;
   _messengerInitialized = false;
   _avatarId = 0;
   _currentTabId = FriendListTabId.VIEW_CLOSED;
@@ -19,6 +18,7 @@ var HabboFriendList = class HabboFriendList extends Component {
   _searchResults;
   constructor(e, t = 0, r = null) {
     super(e, t, r);
+    this._messengerInitRequested ??= false;
     this._categories = new FriendCategories(new FriendCategoriesDeps(this));
     this._searchResults = new AvatarSearchResults(new AvatarSearchDeps(this));
     this._laf = new FriendListLookAndFeel();
@@ -56,17 +56,22 @@ var HabboFriendList = class HabboFriendList extends Component {
     ]);
   }
   initComponent() {
-    this._communication?.addHabboConnectionMessageEvent(new UserObjectEvent(this.onUserObject));
-    this._communication?.addHabboConnectionMessageEvent(new MessengerInitEvent(this.onMessengerInit));
-    this._communication?.addHabboConnectionMessageEvent(new FriendListFragmentMessageEvent(this.onFriendsListFragment));
-    this.context.events?.addEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.handleAuthenticated);
+    this._communication?.addHabboConnectionMessageEvent(new UserObjectEvent(this.onUserObject.bind(this)));
+    this._communication?.addHabboConnectionMessageEvent(new MessengerInitEvent(this.onMessengerInit.bind(this)));
+    this._communication?.addHabboConnectionMessageEvent(
+      new FriendListFragmentMessageEvent(this.onFriendsListFragment.bind(this)),
+    );
+    this.onAuthenticated = this.requestMessengerInit.bind(this);
+    this.context.events?.addEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
     this.context.addLinkEventTracker(this);
     this.requestMessengerInit();
   }
   dispose() {
     if (!this.disposed) {
       this.context.removeLinkEventTracker(this);
-      this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.handleAuthenticated);
+      if (this.onAuthenticated) {
+        this.context.events?.removeEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
+      }
       this._friendListUpdateTimer?.stop();
       this._friendListUpdateTimer?.removeEventListener(TimerEvent.TIMER, this.sendFriendListUpdate);
       this._friendListUpdateTimer = null;
@@ -171,11 +176,11 @@ var HabboFriendList = class HabboFriendList extends Component {
   getFriend(e) {
     return this._view == null ? null : this._categories.findFriend(e);
   }
+  getFriends() {
+    return this._categories?.getFriends() ?? [];
+  }
   getFriendNames() {
     return this._categories.getFriendNames();
-  }
-  getFriends() {
-    return [...this._categories.getAllFriends().values()];
   }
   isMessagesPersisted() {
     return this.getBoolean("friend_list.persistent_message_status.enabled");
@@ -359,14 +364,14 @@ var HabboFriendList = class HabboFriendList extends Component {
     this._communication?.addHabboConnectionMessageEvent(new RoomInviteErrorEvent(this.onRoomInviteError));
     this._communication?.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this.onUserRights));
   }
-  onUserObject = __name((e) => {
+  onUserObject(e) {
     let r = ClassUtils.asType(e, UserObjectEvent)?.getParser() ?? null;
     if (r != null) {
       this._avatarId = Number(r.id);
       this.requestMessengerInit();
     }
-  }, "onUserObject");
-  onFriendsListFragment = __name((e) => {
+  }
+  onFriendsListFragment(e) {
     let r = ClassUtils.asType(e, FriendListFragmentMessageEvent)?.getParser() ?? null;
     if (r != null) {
       for (let a of r.friendFragment) this._categories.addFriend(new Friend(a));
@@ -378,8 +383,8 @@ var HabboFriendList = class HabboFriendList extends Component {
           ?.setOpen(this._categories.getFriendCount(true, false) === 0);
       }
     }
-  }, "onFriendsListFragment");
-  onMessengerInit = __name((e) => {
+  }
+  onMessengerInit(e) {
     let t = ClassUtils.getParserAs(e, MessengerInitMessageParser);
     if (t != null) {
       this._messengerInitRequested = true;
@@ -399,7 +404,7 @@ var HabboFriendList = class HabboFriendList extends Component {
       this.send(new GetFriendRequestsMessageComposer());
       this.registerListeners();
     }
-  }, "onMessengerInit");
+  }
   sendFriendListUpdate = __name((e) => {
     this.send(new FriendListUpdateMessageComposer());
   }, "sendFriendListUpdate");
@@ -466,9 +471,6 @@ var HabboFriendList = class HabboFriendList extends Component {
       this.simpleAlert("${friendlist.alert.title}", this.getFollowFriendErrorText(r.errorCode));
     }
   }, "onFollowFriendFailed");
-  handleAuthenticated = __name((e) => {
-    this.requestMessengerInit();
-  }, "handleAuthenticated");
   onUserRights = __name((e) => {
     if (this._sessionData == null || this._friendRequests == null) return;
     let t = this._sessionData.hasVip || this._sessionData.hasClub ? this._friendRequests.clubLimit : 0;

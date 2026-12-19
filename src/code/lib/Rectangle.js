@@ -79,10 +79,10 @@ var initRectangle = __esm(() => {
     }
     intersects(e, t) {
       if (!t) {
-        let G = this.x < e.x ? e.x : this.x;
-        if ((this.right > e.right ? e.right : this.right) <= G) return false;
-        let Y = this.y < e.y ? e.y : this.y;
-        return (this.bottom > e.bottom ? e.bottom : this.bottom) > Y;
+        let V = this.x < e.x ? e.x : this.x;
+        if ((this.right > e.right ? e.right : this.right) <= V) return false;
+        let X = this.y < e.y ? e.y : this.y;
+        return (this.bottom > e.bottom ? e.bottom : this.bottom) > X;
       }
       let r = this.left;
       let a = this.right;
@@ -116,11 +116,11 @@ var initRectangle = __esm(() => {
       if (Math.max(p, m, v, w) <= _ * d.x + u * d.y || Math.min(p, m, v, w) >= _ * l.x + u * l.y) return false;
       let I = b * (d.y - f.y);
       let C = b * (f.x - d.x);
-      let E = I * r + C * s;
-      let R = I * a + C * s;
+      let W = I * r + C * s;
+      let T = I * a + C * s;
       let k = I * r + C * o;
       let S = I * a + C * o;
-      return !(Math.max(E, R, k, S) <= I * d.x + C * d.y || Math.min(E, R, k, S) >= I * l.x + C * l.y);
+      return !(Math.max(W, T, k, S) <= I * d.x + C * d.y || Math.min(W, T, k, S) >= I * l.x + C * l.y);
     }
     pad(e = 0, t = e) {
       this.x -= e;

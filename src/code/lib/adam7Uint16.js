@@ -29,10 +29,10 @@ function decodeInterlaceAdam7(i) {
       let C = new Uint8Array(p);
       applyUnfilter(w, I, C, m, p, d);
       m.set(C);
-      for (let E = 0; E < _; E++) {
-        let R = b.x + E * b.xStep;
+      for (let W = 0; W < _; W++) {
+        let T = b.x + W * b.xStep;
         let k = b.y + v * b.yStep;
-        if (!(R >= t || k >= r)) for (let S = 0; S < d; S++) c[(k * t + R) * d + S] = C[E * d + S];
+        if (!(T >= t || k >= r)) for (let S = 0; S < d; S++) c[(k * t + T) * d + S] = C[W * d + S];
       }
     }
   }

@@ -240,6 +240,7 @@ var MeMenuWidgetHandler = class {
             this._container.soundManager?.traxVolume ?? 1,
             this._container.soundManager?.furniVolume ?? 1,
             this._container.soundManager?.genericVolume ?? 1,
+            this._container.soundManager?._r9d1c425126fae4 ?? 1,
           ),
         );
         break;
@@ -248,6 +249,7 @@ var MeMenuWidgetHandler = class {
         let t = e;
         if (this._container?.soundManager != null) {
           this._container.soundManager.traxVolume = t.traxVolume;
+          this._container.soundManager._r9d1c425126fae4 = t._r9d1c425126fae4;
           this._container.soundManager.furniVolume = t.furniVolume;
           this._container.soundManager.genericVolume = t.genericVolume;
           this._container.events?.dispatchEvent?.(
@@ -256,6 +258,7 @@ var MeMenuWidgetHandler = class {
               this._container.soundManager.traxVolume,
               this._container.soundManager.furniVolume,
               this._container.soundManager.genericVolume,
+              this._container.soundManager._r9d1c425126fae4,
             ),
           );
         }
@@ -264,13 +267,14 @@ var MeMenuWidgetHandler = class {
       case RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING: {
         if (!(e instanceof RoomWidgetStoreSettingsMessage)) break;
         let t = e;
-        this._container?.soundManager?.previewVolume(t.genericVolume, t.furniVolume, t.traxVolume);
+        this._container?.soundManager?.previewVolume(t.genericVolume, t.furniVolume, t.traxVolume, t._r9d1c425126fae4);
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetSettingsUpdateEvent(
             RoomWidgetSettingsUpdateEvent.SETTINGS,
             this._container.soundManager?.traxVolume ?? 1,
             this._container.soundManager?.furniVolume ?? 1,
             this._container.soundManager?.genericVolume ?? 1,
+            this._container.soundManager?._r9d1c425126fae4 ?? 1,
           ),
         );
         break;

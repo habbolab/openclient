@@ -5,6 +5,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   static TOOLBAR_EXPAND_TARGET_X = 1;
   static ANIMATION_DURATION_MS = 140;
   static ROOM_MOUSE_BLOCK_HANDLE_ID = "room_tools_toolbar";
+  static _re78453acfdd60e = "room.zoom.text";
   _roomToolsHistory = null;
   _disposed = false;
   _isAnimating = false;
@@ -17,6 +18,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   _lastZoomText = "";
   _lastCanZoomIn = false;
   _lastCanZoomOut = false;
+  _r39afaf846fce13 = __name(() => this._r822a618a8de08b(this._lastZoomText), "_r39afaf846fce13");
   constructor(e, t, r) {
     super(e, t, r);
     let a = r.getAssetByName("room_tools_toolbar_xml")?.content;
@@ -25,6 +27,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
       this._window.procedure = this.onWindowEvent;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowEvent);
+      e.localizations?.events?.addEventListener?.(HabboLocalizationEventType.LANGUAGE_CHANGED, this._r39afaf846fce13);
       this._expandedBranchOffset = this.getCollapsedExpandedOffsetX();
       this.updateVisuals();
       this.ensureUpdateRegistration();
@@ -34,6 +37,10 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     if (this._disposed) return;
     this.removeUpdateRegistration();
     this.removeRoomMouseBlockRect();
+    this._widget?.localizations?.events?.removeEventListener?.(
+      HabboLocalizationEventType.LANGUAGE_CHANGED,
+      this._r39afaf846fce13,
+    );
     this._roomToolsHistory?.dispose();
     this._roomToolsHistory = null;
     this._widget?.windowManager?.getWindowByName("share_room_link")?.dispose();
@@ -89,15 +96,15 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   }
   setElementVisible(e, t) {
     if (this._window != null) {
-      this._window.visible = true;
+      this._window.visible = !this._widget?._rcd3705bdcee63e;
       super.setElementVisible(e, t);
       this.updatePosition();
     }
   }
   set visible(e) {
     if (this._window != null) {
-      this._window.visible = e;
-      if (e) {
+      this._window.visible = e && !this._widget?._rcd3705bdcee63e;
+      if (this._window.visible) {
         this.updatePosition();
       } else {
         this.removeRoomMouseBlockRect();
@@ -179,7 +186,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     this.updateZoomControls();
   }
   get right() {
-    if (this._window == null) return 0;
+    if (this._window == null || !this._window.visible) return 0;
     if (this._isCollapsed && !this._isAnimating) {
       let s = this._window.findChildByName("side_bar_expand");
       return s != null ? s.width + RoomToolsCtrlBase.TOOLBAR_X : 0;
@@ -250,24 +257,26 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   }
   updateZoomControls() {
     if (this._window == null || this._widget == null) return;
-    let e = this._window.findChildByName("zoom_text");
-    let t = this._widget.canZoomRoom(1);
-    let r = this._widget.canZoomRoom(-1);
-    let a = this._widget.getCurrentRoomZoomText();
+    let e = this._widget.canZoomRoom(1);
+    let t = this._widget.canZoomRoom(-1);
+    let r = this._widget.getCurrentRoomZoomText();
     if (
       this._zoomControlsUpdated &&
-      a === this._lastZoomText &&
-      t === this._lastCanZoomIn &&
-      r === this._lastCanZoomOut
+      r === this._lastZoomText &&
+      e === this._lastCanZoomIn &&
+      t === this._lastCanZoomOut
     )
       return;
-    if (e != null) {
-      e.caption =
-        this._widget.localizations?.registerParameter("room.zoom.text", "zoom_level", a) ??
-        this._widget.localizations?.getLocalization("room.zoom.text", a) ??
-        a;
+    this._r822a618a8de08b(r);
+    let a = this._window.findChildByName("zoom_in_btn");
+    if (a != null) {
+      if (e) {
+        a.enable();
+      } else {
+        a.disable();
+      }
     }
-    let s = this._window.findChildByName("zoom_in_btn");
+    let s = this._window.findChildByName("zoom_out_btn");
     if (s != null) {
       if (t) {
         s.enable();
@@ -275,18 +284,22 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
         s.disable();
       }
     }
-    let o = this._window.findChildByName("zoom_out_btn");
-    if (o != null) {
-      if (r) {
-        o.enable();
-      } else {
-        o.disable();
-      }
-    }
     this._zoomControlsUpdated = true;
-    this._lastZoomText = a;
-    this._lastCanZoomIn = t;
-    this._lastCanZoomOut = r;
+    this._lastZoomText = r;
+    this._lastCanZoomIn = e;
+    this._lastCanZoomOut = t;
+  }
+  _r822a618a8de08b(e) {
+    let t = this._window?.findChildByName("zoom_text");
+    if (t == null) return;
+    let r = RoomToolsToolbarCtrl._re78453acfdd60e;
+    let a = this._widget?.localizations;
+    let s = a?._r3d86b014dec240(r, "");
+    if (a != null && s && s !== r) {
+      a.registerParameter(r, "zoom_level", e);
+    } else {
+      t.localization = e;
+    }
   }
   applyExpandedBranchOffset(e) {
     if (this._window == null) return;

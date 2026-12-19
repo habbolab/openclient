@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<skin name="frame_dialog_skin" version="0.0">
+    <variables>
+        <variable key="asset" value="ubuntu_frame_dialog_png" type="String" />
+    </variables>
+
+    <states>
+        <state name="default" layout="frame_dialog" template="frame_dialog" />
+        <state name="default" layout="header_dialog" template="frame_dialog" />
+    </states>
+
+    <templates>
+        <template name="frame_dialog" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="0" y="0" width="64" height="47" /></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="64" y="0" width="6" height="47" /></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="70" y="0" width="10" height="47" /></region></entity>
+                <entity name="center_left" type="bitmap"><region><Rectangle x="0" y="47" width="64" height="21" /></region></entity>
+                <entity name="center_center" type="bitmap"><region><Rectangle x="64" y="47" width="6" height="21" /></region></entity>
+                <entity name="center_right" type="bitmap"><region><Rectangle x="70" y="47" width="10" height="21" /></region></entity>
+                <entity name="bottom_left" type="bitmap"><region><Rectangle x="0" y="68" width="64" height="10" /></region></entity>
+                <entity name="bottom_center" type="bitmap"><region><Rectangle x="64" y="68" width="6" height="10" /></region></entity>
+                <entity name="bottom_right" type="bitmap"><region><Rectangle x="70" y="68" width="10" height="10" /></region></entity>
+            </entities>
+        </template>
+    </templates>
+
+    <layouts>
+        <layout name="header_dialog" transparent="true">
+            <entities>
+                <entity name="top_left" id="0">
+                    <region><Rectangle x="0" y="0" width="64" height="47" /></region>
+                    <scale horizontal="fixed" vertical="fixed" />
+                </entity>
+                <entity name="top_center" id="0">
+                    <region><Rectangle x="64" y="0" width="86" height="47" /></region>
+                    <scale horizontal="strech" vertical="fixed" />
+                </entity>
+                <entity name="top_right" id="0">
+                    <region><Rectangle x="150" y="0" width="10" height="47" /></region>
+                    <scale horizontal="move" vertical="fixed" />
+                </entity>
+            </entities>
+        </layout>
+        <layout name="frame_dialog" transparent="true">
+            <entities>
+                <entity name="center_left" id="0" colorize="false">
+                    <region><Rectangle x="0" y="47" width="64" height="39" /></region>
+                    <scale horizontal="fixed" vertical="strech" />
+                </entity>
+                <entity name="center_center" id="0" colorize="false">
+                    <region><Rectangle x="64" y="47" width="86" height="39" /></region>
+                    <scale horizontal="strech" vertical="strech" />
+                </entity>
+                <entity name="center_right" id="0" colorize="false">
+                    <region><Rectangle x="150" y="47" width="10" height="39" /></region>
+                    <scale horizontal="move" vertical="strech" />
+                </entity>
+                <entity name="bottom_left" id="0" colorize="false">
+                    <region><Rectangle x="0" y="86" width="64" height="10" /></region>
+                    <scale horizontal="fixed" vertical="move" />
+                </entity>
+                <entity name="bottom_center" id="0" colorize="false">
+                    <region><Rectangle x="64" y="86" width="86" height="10" /></region>
+                    <scale horizontal="strech" vertical="move" />
+                </entity>
+                <entity name="bottom_right" id="0" colorize="false">
+                    <region><Rectangle x="150" y="86" width="10" height="10" /></region>
+                    <scale horizontal="move" vertical="move" />
+                </entity>
+            </entities>
+        </layout>
+    </layouts>
+</skin>

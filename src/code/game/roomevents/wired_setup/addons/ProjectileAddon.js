@@ -171,14 +171,15 @@ var ProjectileAddon = class extends DefaultAddonType {
       new SubVariableParam(4, "animation.position.y"),
       new SubVariableParam(5, "animation.position.altitude"),
       new SubVariableParam(6, "animation.is_travelling", true),
+      new SubVariableParam(7, "animation.position"),
     ];
     this._internalVariables = e.createSubVariableCreator("wiredfurni.params.projectile.variable.", C);
-    let E = e.createSection(
+    let W = e.createSection(
       "${wiredfurni.params.projectile.projectile.variables}",
       this._internalVariables,
       SectionParam.COLLAPSED,
     );
-    r.addElements(a, d, u, I, this._rotationOffsetSlider, E, e.createSplitter());
+    r.addElements(a, d, u, I, this._rotationOffsetSlider, W, e.createSplitter());
   }
   onEditStart(e) {
     let t = e.variableIds[0];
@@ -199,8 +200,8 @@ var ProjectileAddon = class extends DefaultAddonType {
     let w = e.getBoolean(13);
     let I = e.getInt(14);
     let C = e.getInt(15);
-    let E = e.getInt(16);
-    let R = e.getInt(17);
+    let W = e.getInt(16);
+    let T = e.getInt(17);
     let k = e.getInt(18);
     this._newDirectionCheckbox.get(0).selected = a;
     this._directionalSystemDropdown.selectedId = s;
@@ -215,7 +216,7 @@ var ProjectileAddon = class extends DefaultAddonType {
     this._shooterDirectionOverride.get(0).selected = v;
     this._bunnyHopCheckbox.get(0).selected = w;
     this._animationDistanceGroup.selected = I;
-    this._distanceSelectionSection.init(e.wiredContext.roomVariablesList, r, R, C, E);
+    this._distanceSelectionSection.init(e.wiredContext.roomVariablesList, r, T, C, W);
     this._trajectoryGroup.selected = k === 0 ? 0 : 1;
     this._trajectoryExtraInput.value = k;
     this.newDirectionStateChanged(0, a);

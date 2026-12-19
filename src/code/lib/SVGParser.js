@@ -49,30 +49,30 @@ function renderChildren(i, e, t, r) {
   let w;
   let I;
   let C;
-  let E;
-  let R;
+  let W;
+  let T;
   let k;
   let S;
-  let G;
+  let V;
   switch (i.nodeName.toLowerCase()) {
     case "path": {
-      R = i.getAttribute("d");
+      T = i.getAttribute("d");
       let z = i.getAttribute("fill-rule");
-      let Y = extractSubpaths(R);
-      let X = z === "evenodd";
-      let ee = Y.length > 1;
-      if (X && ee) {
-        let oe = Y.map((le) => ({ path: le, area: calculatePathArea(le) }));
-        oe.sort((le, Qe) => Qe.area - le.area);
-        if (Y.length > 3 || !checkForNestedPattern(oe))
-          for (let le = 0; le < oe.length; le++) {
-            let Qe = oe[le];
-            let wt = le === 0;
+      let X = extractSubpaths(T);
+      let Y = z === "evenodd";
+      let te = X.length > 1;
+      if (Y && te) {
+        let ce = X.map((me) => ({ path: me, area: calculatePathArea(me) }));
+        ce.sort((me, Ye) => Ye.area - me.area);
+        if (X.length > 3 || !checkForNestedPattern(ce))
+          for (let me = 0; me < ce.length; me++) {
+            let Ye = ce[me];
+            let Ct = me === 0;
             e.context.beginPath();
             let q = new GraphicsPath(void 0, true);
-            appendSVGPath(Qe.path, q);
+            appendSVGPath(Ye.path, q);
             e.context.path(q);
-            if (wt) {
+            if (Ct) {
               if (t) {
                 e.context.fill(t);
               }
@@ -84,14 +84,14 @@ function renderChildren(i, e, t, r) {
             }
           }
         else
-          for (let le = 0; le < oe.length; le++) {
-            let Qe = oe[le];
-            let wt = le % 2 === 1;
+          for (let me = 0; me < ce.length; me++) {
+            let Ye = ce[me];
+            let Ct = me % 2 === 1;
             e.context.beginPath();
             let q = new GraphicsPath(void 0, true);
-            appendSVGPath(Qe.path, q);
+            appendSVGPath(Ye.path, q);
             e.context.path(q);
-            if (wt) {
+            if (Ct) {
               e.context.cut();
             } else {
               if (t) {
@@ -103,8 +103,8 @@ function renderChildren(i, e, t, r) {
             }
           }
       } else {
-        let oe = z ? z === "evenodd" : true;
-        k = new GraphicsPath(R, oe);
+        let ce = z ? z === "evenodd" : true;
+        k = new GraphicsPath(T, ce);
         e.context.path(k);
         if (t) {
           e.context.fill(t);
@@ -131,13 +131,13 @@ function renderChildren(i, e, t, r) {
       c = parseSVGFloatAttribute(i, "x", 0);
       f = parseSVGFloatAttribute(i, "y", 0);
       S = parseSVGFloatAttribute(i, "width", 0);
-      G = parseSVGFloatAttribute(i, "height", 0);
+      V = parseSVGFloatAttribute(i, "height", 0);
       w = parseSVGFloatAttribute(i, "rx", 0);
       I = parseSVGFloatAttribute(i, "ry", 0);
       if (w || I) {
-        e.context.roundRect(c, f, S, G, w || I);
+        e.context.roundRect(c, f, S, V, w || I);
       } else {
-        e.context.rect(c, f, S, G);
+        e.context.rect(c, f, S, V);
       }
       if (t) {
         e.context.fill(t);
@@ -173,8 +173,8 @@ function renderChildren(i, e, t, r) {
       }
       break;
     case "polygon":
-      E = i.getAttribute("points");
-      C = E.match(/-?\d+/g).map((z) => parseInt(z, 10));
+      W = i.getAttribute("points");
+      C = W.match(/-?\d+/g).map((z) => parseInt(z, 10));
       e.context.poly(C, true);
       if (t) {
         e.context.fill(t);
@@ -184,8 +184,8 @@ function renderChildren(i, e, t, r) {
       }
       break;
     case "polyline":
-      E = i.getAttribute("points");
-      C = E.match(/-?\d+/g).map((z) => parseInt(z, 10));
+      W = i.getAttribute("points");
+      C = W.match(/-?\d+/g).map((z) => parseInt(z, 10));
       e.context.poly(C, false);
       if (r) {
         e.context.stroke(r);

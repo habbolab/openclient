@@ -161,9 +161,9 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     let w = Math.max(s, Math.round((d - a.width) / 2));
     let I = o + a.ascent;
     let C = Math.max(0, r ?? this._baselineShiftByKey.get(this.getCacheKey(e)) ?? 0);
-    let E = TextVerticalCalibration.positiveDifference(I, C);
-    let R = u.height * t;
-    let k = TextVerticalCalibration.computeProbeOffsetY(E, f, t);
+    let W = TextVerticalCalibration.positiveDifference(I, C);
+    let T = u.height * t;
+    let k = TextVerticalCalibration.computeProbeOffsetY(W, f, t);
     _.setTransform(1, 0, 0, 1, 0, 0);
     _.clearRect(0, 0, b.width, b.height);
     _.fillStyle = "#000000";
@@ -186,7 +186,7 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     v.fillRect(0, 0, d, c);
     v.imageSmoothingEnabled = true;
     v.imageSmoothingQuality = "high";
-    v.drawImage(u, 0, k, d, R);
+    v.drawImage(u, 0, k, d, T);
     return v.getImageData(0, 0, d, c);
   }
   static measureProbeGlyph(e) {

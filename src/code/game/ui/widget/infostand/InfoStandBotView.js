@@ -21,7 +21,7 @@ var InfoStandBotView = class {
     this._window = null;
     this._infostandElementList = null;
     this._border = null;
-    this.disposeBadgeDetails();
+    this._re3c3095a67286b();
   }
   get window() {
     return this._window;
@@ -145,7 +145,7 @@ var InfoStandBotView = class {
     )
       throw new Error("Failed to construct window from XML!");
   }
-  disposeBadgeDetails() {
+  _re3c3095a67286b() {
     this._badgeDetails?.dispose();
     this._badgeDetails = null;
   }
@@ -159,25 +159,28 @@ var InfoStandBotView = class {
     let s = this._border?.findChildByName(`badge_${t}`)?.widget?.badgeId ?? "";
     if (s === "") return;
     this.createBadgeDetails();
-    let o = this._badgeDetails?.getChildByName("name");
-    let d = this._badgeDetails?.getChildByName("description");
-    if (o != null) {
-      o.text = this._widget?.localizations?.getBadgeName(s) ?? "";
+    let o = this._badgeDetails;
+    if (o == null) return;
+    let d = o.findChildByName("details_list");
+    let c = o.findChildByName("name");
+    let f = o.findChildByName("description");
+    if (c != null) {
+      c.text = this._widget?.localizations?.getBadgeName(s) ?? "";
+    }
+    if (f != null) {
+      f.text = this._widget?.localizations?.getBadgeDesc(s) ?? "";
+      f.visible = f.text !== "";
     }
     if (d != null) {
-      d.text = this._widget?.localizations?.getBadgeDesc(s) ?? "";
-      if (this._badgeDetails != null) {
-        this._badgeDetails.height = d.text === "" ? 40 : 99;
-      }
+      d.arrangeListItems();
+      o.height = d.y + d.height + 6;
     }
-    let c = new FlashRectangle();
-    e.window.getGlobalRectangle(c);
-    if (this._badgeDetails != null) {
-      this._badgeDetails.x = c.left - this._badgeDetails.width;
-      this._badgeDetails.y = c.top + (c.height - this._badgeDetails.height) / 2;
-    }
+    let l = new FlashRectangle();
+    e.window.getGlobalRectangle(l);
+    o.x = l.left - o.width;
+    o.y = l.top + (l.height - o.height) / 2;
   }, "showBadgeInfo");
   hideBadgeInfo = __name((e) => {
-    this.disposeBadgeDetails();
+    this._re3c3095a67286b();
   }, "hideBadgeInfo");
 };

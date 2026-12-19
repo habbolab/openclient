@@ -1,8 +1,8 @@
-var requireInherits = __commonJS((NDi, Cje) => {
+var requireInherits = __commonJS((dVi, _Xe) => {
   "use strict";
 
   if (typeof Object.create == "function") {
-    Cje.exports = __name(function (e, t) {
+    _Xe.exports = __name(function (e, t) {
       if (t) {
         e.super_ = t;
         e.prototype = Object.create(t.prototype, {
@@ -11,7 +11,7 @@ var requireInherits = __commonJS((NDi, Cje) => {
       }
     }, "inherits");
   } else {
-    Cje.exports = __name(function (e, t) {
+    _Xe.exports = __name(function (e, t) {
       if (t) {
         e.super_ = t;
         var r = __name(function () {}, "TempCtor");

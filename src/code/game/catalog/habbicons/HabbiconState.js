@@ -5,7 +5,7 @@ var HabbiconState = class {
   static NOT_OWNED = 0;
   static CLAIMABLE = 1;
   static OWNED = 2;
-  static FAVOURITED = 3;
+  static FAVORITED = 3;
   static PURCHASABLE = 4;
   static REWARD = 5;
 };

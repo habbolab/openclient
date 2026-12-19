@@ -531,7 +531,6 @@
             <asset mimeType="image/png" name="discord_discord_box" />
             <asset mimeType="image/png" name="discord_collectibles_logo" />
             <asset mimeType="image/png" name="discord_origins_logo" />
-            <asset mimeType="image/png" name="discord_wired_logo" />
 			<asset mimeType="image/png" name="extended_profile_clear_favourite" />
 			<asset mimeType="image/png" name="extended_profile_icon_level" />
 			<asset mimeType="image/png" name="extended_profile_icon_star_gem" />
@@ -859,6 +858,7 @@
 			<asset mimeType="image/png" name="newnavigator_create_room" />
 			<asset mimeType="image/png" name="newnavigator_default_room" />
 			<asset mimeType="image/png" name="newnavigator_doormode_doorbell_small" />
+			<asset mimeType="image/png" name="newnavigator_doormode_friends_small" />
 			<asset mimeType="image/png" name="newnavigator_doormode_invisible_small" />
 			<asset mimeType="image/png" name="newnavigator_doormode_password_small" />
 			<asset mimeType="image/png" name="newnavigator_event_icon" />
@@ -1157,7 +1157,6 @@
 			<asset mimeType="image/png" name="icon_wired_error_png"/>
 			<asset mimeType="image/png" name="icon_wired_notification_png"/>
             <asset mimeType="image/png" name="icon_wired_warning_png"/>
-            <asset mimeType="image/png" name="icon_discord_png"/>
 
             <asset mimeType="image/png" name="wired_type_icons_icon_action"/>
             <asset mimeType="image/png" name="wired_type_icons_icon_addon"/>
@@ -1277,6 +1276,34 @@
             <asset mimeType="text/xml" name="pixel_limit_xml"/>
             <asset mimeType="text/xml" name="room_thumbnail_xml"/>
             <asset mimeType="text/xml" name="room_usercount_xml"/>
+            <asset mimeType="image/png" name="traxeditor_module_icons" source="shared_bitmaps/traxeditor/module_icons.png" />
+            <asset mimeType="image/png" name="traxeditor_module" source="shared_bitmaps/traxeditor/module.png" />
+            <asset mimeType="text/xml" name="habbo_window_layout_cutscene_choice_xml" source="layouts/cutscene_choice.xml" />
+            <asset mimeType="text/xml" name="habbo_window_layout_frame_dialog_xml" source="layouts/ubuntu/frame_dialog.xml" />
+            <asset mimeType="text/xml" name="habbo_skin_frame_dialog_xml" source="skins/habbo_skin_frame_dialog.xml" />
+            <asset mimeType="text/xml" name="habbo_skin_border_17_xml" source="skins/habbo_skin_border_17.xml" />
+            <asset mimeType="text/xml" name="habbo_skin_border_18_xml" source="skins/habbo_skin_border_18.xml" />
+            <asset mimeType="image/png" name="habbo_cutscene_borders_png" source="skins/bitmaps/habbo_cutscene_borders.png" />
+            <asset mimeType="image/png" name="ubuntu_frame_dialog_png" source="skins/bitmaps/ubuntu_frame_dialog.png" />
+            <asset mimeType="image/png" name="dialog_icons_confirmation" source="shared_bitmaps/dialog_icons/confirmation.png" />
+            <asset mimeType="image/png" name="dialog_icons_information" source="shared_bitmaps/dialog_icons/information.png" />
+            <asset mimeType="image/png" name="dialog_icons_warning" source="shared_bitmaps/dialog_icons/warning.png" />
+            <asset mimeType="image/png" name="dialog_icons_keyboard" source="shared_bitmaps/dialog_icons/keyboard.png" />
+            <asset mimeType="image/png" name="dialog_icons_transparency" source="shared_bitmaps/dialog_icons/transparency.png" />
+            <asset mimeType="image/png" name="illumina_light_border_etched_filled_png" source="skins/bitmaps/illumina_light_border_etched_filled.png" />
+            <asset mimeType="text/xml" name="illumina_light_skin_border_filled_xml" source="skins/illumina_light_skin_border_filled.xml" />
+            <asset mimeType="image/png" name="forum_forum_small_icon" source="shared_bitmaps/forum/forum_small_icon.png" />
+            <asset mimeType="image/png" name="group_groups_small_icon" source="shared_bitmaps/group/groups_small_icon.png" />
+            <asset mimeType="image/png" name="group_groups_new_icon" source="shared_bitmaps/group/groups_new_icon.png" />
+            <asset mimeType="image/png" name="group_groups_invites_icon" source="shared_bitmaps/group/groups_invites_icon.png" />
+            <asset mimeType="image/png" name="group_groups_header_pattern" source="shared_bitmaps/group/groups_header_pattern.png" />
+            <asset mimeType="image/png" name="group_groups_details_header_pattern" source="shared_bitmaps/group/groups_details_header_pattern.png" />
+            <asset mimeType="image/png" name="group_groups_search_icon" source="shared_bitmaps/group/groups_search_icon.png" />
+            <asset mimeType="image/png" name="group_groups_settings_icon" source="shared_bitmaps/group/groups_settings_icon.png" />
+            <asset mimeType="image/png" name="group_groups_trending_icon" source="shared_bitmaps/group/groups_trending_icon.png" />
+            <asset mimeType="image/png" name="me_menu_me_groups" source="shared_bitmaps/me_menu/me_groups.png" />
+            <asset mimeType="image/png" name="wired_input_remove" source="shared_bitmaps/wired/input_remove.png" />
+            <asset mimeType="image/png" name="wired_keyboard_background" source="shared_bitmaps/wired/keyboard_background.png" />
 
         </assets>
         <aliases>

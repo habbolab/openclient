@@ -66,7 +66,7 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     RoomEventsUtil.select(this.toolbarCheckbox, this.controller.wiredMenuButton);
     RoomEventsUtil.select(this.wiredInspectButton, this.controller.wiredInspectButton);
     RoomEventsUtil.select(this.playtestCheckbox, this.controller.playTestMode);
-    RoomEventsUtil.select(this.allNotificationsCheckbox, this.controller.showAllNotifications);
+    RoomEventsUtil.select(this.allNotificationsCheckbox, this.controller.wiredWhisperDisabled);
     this._ignoringCheckboxEvents = false;
   }
   onClickRollback = __name((e) => {
@@ -210,7 +210,7 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
       this.controller.wiredMenuButton = this.toolbarCheckbox.isSelected;
       this.controller.wiredInspectButton = this.wiredInspectButton.isSelected;
       this.controller.setPlayTestMode(this.playtestCheckbox.isSelected, true);
-      this.controller.showAllNotifications = this.allNotificationsCheckbox.isSelected;
+      this.controller.wiredWhisperDisabled = this.allNotificationsCheckbox.isSelected;
       this.controller.uiStyle = this.pickedWiredStyleName;
       this.controller.sendPreferences();
     }

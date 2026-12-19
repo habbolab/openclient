@@ -11,6 +11,42 @@ var PresetManager = class {
     r.setupPreset(...t);
     return r;
   }
+  _rb221244412ad14(e, t, r) {
+    return new ContextMenuConditionPreset(this._roomEvents, this, this.wiredStyle, e, t, r);
+  }
+  _r0a4b0c1ec8a3fa(e, t, r) {
+    return new VariablePredicateListPreset(this._roomEvents, this, this.wiredStyle, e, t, r);
+  }
+  _r22a6463506d01a() {
+    return new ContextMenuRestrictionsPreset(this._roomEvents, this, this.wiredStyle);
+  }
+  _r980a8884768755(e, t) {
+    return new TraxSampleSection(this._roomEvents, this, this.wiredStyle, e, t);
+  }
+  _r708c91cb1b02fe() {
+    return this.createPreset(CinematicEffectSettingsPreset);
+  }
+  _r36f7f842f08afe(e) {
+    return this.createPreset(CinematicSpeechCompletionPreset, e);
+  }
+  _r84d3b6347e8da2(e, t) {
+    return this.createPreset(CutsceneOptionRowPreset, e, t);
+  }
+  createVerticalSplitter(e) {
+    return this.createPreset(WiredUIInputRowPreset, e);
+  }
+  _r2055b99fa9908c() {
+    return this.createPreset(WiredUIInputListPreset);
+  }
+  _r572ba9af070afc() {
+    return this.createPreset(WiredUIDialogEditorPreset);
+  }
+  _re3b775dd25837c() {
+    return this.createPreset(WiredUIKeyboardEditorPreset);
+  }
+  _raf25bfdb91bb35() {
+    return this.createPreset(CutsceneEditorPreset);
+  }
   createSplitter() {
     return this.createPreset(SplitterPreset);
   }
@@ -20,7 +56,7 @@ var PresetManager = class {
   createSpacing(e, t) {
     return this.createPreset(SpacingPreset, e, t);
   }
-  createVerticalSplitter(e) {
+  _rbbae383c49b079(e) {
     return this.createPreset(VerticalSplitterPreset, e);
   }
   createAlignRightWrapper(e) {

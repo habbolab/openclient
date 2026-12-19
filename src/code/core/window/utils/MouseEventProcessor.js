@@ -60,7 +60,7 @@ var MouseEventProcessor = class MouseEventProcessor {
   process(e, t) {
     if (t.length === 0) return;
     this._desktopWindow = e.desktop;
-    this._entityUnderCursor = e.entityUnderCursor;
+    this._entityUnderCursor = e.hoverWindow;
     this._lastClickTarget = e.lastClickTarget;
     this._lastMouseDownTarget = e.lastMouseDownTarget;
     this._clickAwayTarget = e.clickAwayTarget;
@@ -169,7 +169,7 @@ var MouseEventProcessor = class MouseEventProcessor {
     t.end();
     MouseCursorControl.type = s;
     e.desktop = this._desktopWindow;
-    e.entityUnderCursor = this._entityUnderCursor;
+    e.hoverWindow = this._entityUnderCursor;
     e.lastClickTarget = this._lastClickTarget;
     e.lastMouseDownTarget = this._lastMouseDownTarget;
     e.clickAwayTarget = this._clickAwayTarget;

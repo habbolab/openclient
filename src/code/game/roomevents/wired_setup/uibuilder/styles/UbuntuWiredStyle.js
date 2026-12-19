@@ -99,7 +99,7 @@ var UbuntuWiredStyle = class UbuntuWiredStyle extends WiredStyle {
     return 8685354;
   }
   get softTextColor() {
-    return 3355443;
+    return 6710886;
   }
   get redTextColor() {
     return 16069173;

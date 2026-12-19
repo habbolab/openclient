@@ -1,4 +1,4 @@
-var UserMessageData = class {
+var UserMessageData = class UserMessageData {
   static {
     __name(this, "UserMessageData");
   }
@@ -18,6 +18,11 @@ var UserMessageData = class {
   _badgesRank = -1;
   _wornCollectibles = null;
   _webID = 0;
+  static _rfab19b1ad74680 = 0;
+  static _read5a1b42a25bf = 1;
+  static _r094155ca4c5f55 = 2;
+  static _rff487f12ac727e = 3;
+  _rcbbe95b3676e8a = UserMessageData._rfab19b1ad74680;
   _groupID = "";
   _groupStatus = 0;
   _groupName = "";
@@ -147,6 +152,14 @@ var UserMessageData = class {
   set webID(e) {
     if (!this._readOnly) {
       this._webID = e;
+    }
+  }
+  get _r4bf070f206f77c() {
+    return this._rcbbe95b3676e8a;
+  }
+  set _r4bf070f206f77c(e) {
+    if (!this._readOnly) {
+      this._rcbbe95b3676e8a = e;
     }
   }
   get groupID() {

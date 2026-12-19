@@ -1,17 +1,24 @@
 var GroupDetailsCtrl = class {
+  constructor(e, t) {
+    this._r8a10cc4caabde2 = t;
+    this._manager = e;
+  }
   static {
     __name(this, "GroupDetailsCtrl");
   }
   _manager;
   _window = null;
+  attachWindow = null;
   _selectedGroup = null;
-  constructor(e, t) {
-    this._manager = e;
-  }
   dispose() {
     this._manager = null;
     this._selectedGroup = null;
-    this._window?.dispose();
+    if (this.attachWindow) {
+      this.attachWindow.dispose();
+    } else {
+      this._window?.dispose();
+    }
+    this.attachWindow = null;
     this._window = null;
   }
   get disposed() {
@@ -20,7 +27,15 @@ var GroupDetailsCtrl = class {
   onGroupDetails(e, t) {
     this._selectedGroup = t;
     this.prepareWindow(e);
-    this.attachWindow(e);
+    if (this.attachWindow && this._manager) {
+      let Ye =
+        t.isGuild &&
+        this._manager.groupDeletionEnabled &&
+        (t.isOwner || (this._manager.sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR) ?? false));
+      this.attachWindow.update(t, Ye);
+      return;
+    }
+    this._r5a24c3b71c4b7f(e);
     if (this._window == null || this._manager == null) return;
     let r = this._window.findChildByName("group_decorate_icon_region");
     let a = this._window.findChildByName("group_name");
@@ -43,112 +58,115 @@ var GroupDetailsCtrl = class {
         o.visible = s.height > d.height;
       }
     }
-    let c = this._selectedGroup.hasBoard;
-    let f = this._window.findChildByName("show_forum_link_region");
-    let l = this._window.findChildByName("show_forum_link");
-    if (f != null) {
-      f.visible = c;
-      if (c) {
+    let c = this._window.findChildByName("invite_friends_link_region");
+    c.visible = t.isGuild && (t.isOwner || t.isAdmin);
+    this._window.findChildByName("show_forum_link_region").y = c.visible ? 155 : 137;
+    let f = this._selectedGroup.hasBoard;
+    let l = this._window.findChildByName("show_forum_link_region");
+    let b = this._window.findChildByName("show_forum_link");
+    if (l != null) {
+      l.visible = f;
+      if (f) {
         this.setProc("show_forum_link_region", this.onForumLink);
       }
     }
-    if (l != null) {
-      l.visible = c;
+    if (b != null) {
+      b.visible = f;
     }
     this._manager.windowManager.registerLocalizationParameter("group.created", "date", `${t.creationDate}`);
     this._manager.windowManager.registerLocalizationParameter("group.created", "owner", `${t.ownerName}`);
-    let b = this._window.findChildByName("created_txt");
-    if (b != null) {
-      b.caption = this._manager.localization.getLocalization("group.created");
+    let _ = this._window.findChildByName("created_txt");
+    if (_ != null) {
+      _.caption = this._manager.localization.getLocalization("group.created");
     }
     this._manager.windowManager.registerLocalizationParameter("group.membercount", "totalMembers", `${t.totalMembers}`);
-    let _ = this._window.findChildByName("members_txt");
-    if (_ != null) {
-      _.caption = this._manager.localization.getLocalization("group.membercount");
-    }
-    let u = this._window.findChildByName("group_room_link_region");
+    let u = this._window.findChildByName("members_txt");
     if (u != null) {
-      u.visible = t.roomId > -1;
+      u.caption = this._manager.localization.getLocalization("group.membercount");
+    }
+    let p = this._window.findChildByName("group_room_link_region");
+    if (p != null) {
+      p.visible = t.roomId > -1;
     }
     this._manager.windowManager.registerLocalizationParameter("group.linktobase", "room_name", t.roomName);
-    let p = this._window.findChildByName("group_room_link");
-    if (p != null) {
-      p.caption = this._manager.localization.getLocalization("group.linktobase");
-    }
-    let m = this._window.findChildByName("group_logo")?.widget;
+    let m = this._window.findChildByName("group_room_link");
     if (m != null) {
-      m.badgeId = this._selectedGroup.badgeCode;
-      m.groupId = this._selectedGroup.groupId;
+      m.caption = this._manager.localization.getLocalization("group.linktobase");
     }
-    let v = this._window.findChildByName("join_button");
+    let v = this._window.findChildByName("group_logo")?.widget;
     if (v != null) {
-      v.visible = t.joiningAllowed;
-      v.enable();
+      v.badgeId = this._selectedGroup.badgeCode;
+      v.groupId = this._selectedGroup.groupId;
     }
-    let w = this._window.findChildByName("request_membership_button");
+    let w = this._window.findChildByName("join_button");
     if (w != null) {
-      w.visible = t.requestMembershipAllowed;
+      w.visible = t.joiningAllowed;
+      w.enable();
     }
-    let I = this._window.findChildByName("leave_button");
+    let I = this._window.findChildByName("request_membership_button");
     if (I != null) {
-      I.visible = t.leaveAllowed;
+      I.visible = t.requestMembershipAllowed;
     }
-    let C = this._window.findChildByName("membership_pending_txt");
+    let C = this._window.findChildByName("leave_button");
     if (C != null) {
-      C.visible = t.status === HabboGroupDetailsData.STATUS_PENDING;
+      C.visible = t.leaveAllowed;
     }
-    let E = !this._selectedGroup.isGuild && t.status === HabboGroupDetailsData.STATUS_MEMBER;
-    let R = this._window.findChildByName("youaremember_txt");
-    if (R != null) {
-      R.visible = E;
+    let W = this._window.findChildByName("membership_pending_txt");
+    if (W != null) {
+      W.visible = t.status === HabboGroupDetailsData.STATUS_PENDING;
     }
-    let k = this._window.findChildByName("youaremember_icon");
+    let T = !this._selectedGroup.isGuild && t.status === HabboGroupDetailsData.STATUS_MEMBER;
+    let k = this._window.findChildByName("youaremember_txt");
     if (k != null) {
-      k.visible = E;
+      k.visible = T;
     }
-    let S = this._window.findChildByName("pending_members_region");
+    let S = this._window.findChildByName("youaremember_icon");
+    if (S != null) {
+      S.visible = T;
+    }
+    let V = this._window.findChildByName("pending_members_region");
     if (
-      S != null &&
-      ((S.visible = this._selectedGroup.pendingMemberCount > 0), this._selectedGroup.pendingMemberCount > 0)
+      V != null &&
+      ((V.visible = this._selectedGroup.pendingMemberCount > 0), this._selectedGroup.pendingMemberCount > 0)
     ) {
       this._manager.windowManager.registerLocalizationParameter(
         "group.pendingmembercount",
         "amount",
         `${t.pendingMemberCount}`,
       );
-      let le = this._window.findChildByName("pending_members_txt");
-      if (le != null) {
-        le.caption = this._manager.localization.getLocalization("group.pendingmembercount");
+      let Ye = this._window.findChildByName("pending_members_txt");
+      if (Ye != null) {
+        Ye.caption = this._manager.localization.getLocalization("group.pendingmembercount");
       }
     }
-    let G = S?.y ?? 0;
-    let z = S?.visible ?? false;
+    let z = V?.y ?? 0;
+    let X = V?.visible ?? false;
     let Y = this._window.findChildByName("manage_guild_region");
     if (Y != null) {
       Y.visible = this._selectedGroup.isOwner && this._selectedGroup.isGuild;
-      Y.y = z ? G + 16 : G;
+      Y.y = X ? z + 16 : z;
     }
-    let X = this._window.findChildByName("delete_guild_region");
-    if (X != null) {
-      let le =
+    let te = this._window.findChildByName("delete_guild_region");
+    if (te != null) {
+      let Ye =
         this._selectedGroup.isGuild &&
         this._manager.groupDeletionEnabled &&
         (this._selectedGroup.isOwner ||
           (this._manager.sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR) ?? false));
-      X.visible = le;
-      X.y = (Y?.visible ?? false) ? Y.y + 16 : G;
+      te.visible = Ye;
+      te.y = (Y?.visible ?? false) ? Y.y + 16 : z;
     }
-    let ee = this._window.findChildByName("you_are_owner_region");
-    if (ee != null) {
-      ee.visible = this._selectedGroup.isGuild && this._selectedGroup.isOwner;
+    let J = this._window.findChildByName("you_are_owner_region");
+    if (J != null) {
+      J.visible = this._selectedGroup.isGuild && this._selectedGroup.isOwner;
     }
-    let te = this._window.findChildByName("you_are_admin_region");
-    if (te != null) {
-      te.visible = this._selectedGroup.isGuild && this._selectedGroup.isAdmin && !this._selectedGroup.isOwner;
+    let ce = this._window.findChildByName("you_are_admin_region");
+    if (ce != null) {
+      ce.visible = this._selectedGroup.isGuild && this._selectedGroup.isAdmin && !this._selectedGroup.isOwner;
     }
-    let oe = this._window.findChildByName("you_are_member_region");
-    if (oe != null) {
-      oe.visible =
+    let Ue = this._window.findChildByName("you_are_member_region");
+    if (Ue != null) {
+      Ue.visible =
         this._selectedGroup.isGuild &&
         this._selectedGroup.status === HabboGroupDetailsData.STATUS_MEMBER &&
         !(this._selectedGroup.isAdmin || this._selectedGroup.isOwner);
@@ -156,29 +174,36 @@ var GroupDetailsCtrl = class {
     this.getGroupTypeRegion(0).visible = false;
     this.getGroupTypeRegion(1).visible = false;
     this.getGroupTypeRegion(2).visible = false;
-    let He = this.getGroupTypeRegion(t.type);
-    if (He != null) {
-      He.visible = true;
+    let me = this.getGroupTypeRegion(t.type);
+    if (me != null) {
+      me.visible = true;
     }
   }
   prepareWindow(e) {
     if (this._window == null) {
-      this._window = this._manager?.getXmlWindow("group");
+      if (this._r8a10cc4caabde2) {
+        this.attachWindow = new GroupDetailsView(this._manager, e);
+        this._window = this.attachWindow.window;
+        this.setProc("owner_profile_region", this._rc699f64f14b5de);
+      } else {
+        this._window = this._manager?.getXmlWindow("group");
+        this.setProc("buy_furni_link_region", this.onBuyFurni);
+      }
       if (this._window != null) {
         this.setProc("group_room_link_region", this.onRoomLink);
         this.setProc("manage_guild_region", this.onManageGuild);
         this.setProc("delete_guild_region", this.onDeleteGuild);
         this.setProc("members_region", this.onMembers);
         this.setProc("pending_members_region", this.onPendingMembers);
-        this.setProc("show_groups_link_region", this.onShowGroups);
-        this.setProc("buy_furni_link_region", this.onBuyFurni);
+        this.setProc("invite_friends_link_region", this.onShowGroups);
+        this.setProc("show_forum_link_region", this.onForumLink);
         this._window.findChildByName("leave_button").procedure = this.onLeave;
         this._window.findChildByName("join_button").procedure = this.onJoin;
         this._window.findChildByName("request_membership_button").procedure = this.onJoin;
       }
     }
   }
-  attachWindow(e) {
+  _r5a24c3b71c4b7f(e) {
     if (this._window != null && e.getChildIndex(this._window) === -1) {
       e.addChild(this._window);
     }
@@ -202,7 +227,11 @@ var GroupDetailsCtrl = class {
   onJoin = __name((e, t) => {
     if (!(e.type !== WindowMouseEvent.CLICK || this._selectedGroup == null || this._manager == null)) {
       this._manager.trackGoogle("groupDetails", "joinGroup");
-      this._window?.findChildByName("join_button")?.disable();
+      if (this.attachWindow) {
+        this.attachWindow._r0ec5396ab851ab(true);
+      } else {
+        this._window?.findChildByName("join_button")?.disable();
+      }
       this._manager.send(new JoinHabboGroupMessageComposer(this._selectedGroup.groupId));
       this._manager.send(new EventLogMessageComposer("Groups", `${this._selectedGroup.groupId}`, "join"));
     }
@@ -260,12 +289,19 @@ var GroupDetailsCtrl = class {
       );
     }
   }, "onPendingMembers");
-  onShowGroups = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._manager == null)) {
-      this._manager.trackGoogle("groupDetails", "hottestGroups");
-      this._manager.navigator?.performGuildBaseSearch();
+  onShowGroups = __name((e) => {
+    if (e.type === WindowMouseEvent.CLICK && this._selectedGroup) {
+      this._manager?._rffaf8018ec8d7c?._rcaf31cac9864bf(this._selectedGroup.groupId, this._selectedGroup.groupName);
     }
   }, "onShowGroups");
+  _rc699f64f14b5de = __name((e) => {
+    if (e.type === WindowMouseEvent.CLICK && this._selectedGroup) {
+      this._manager?.send(new GetExtendedProfileByNameMessageComposer(this._selectedGroup.ownerName));
+    }
+  }, "_rc699f64f14b5de");
+  onJoinFailed() {
+    this.attachWindow?._r0ec5396ab851ab(false);
+  }
   onBuyFurni = __name((e, t) => {
     if (!(e.type !== WindowMouseEvent.CLICK || this._manager == null)) {
       this._manager.trackGoogle("groupDetails", "groupFurni");

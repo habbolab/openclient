@@ -151,37 +151,37 @@ var initGpuRenderTargetAdaptor = __esm(() => {
           w = v;
           v = this._renderer.texture.getTextureView(C);
         }
-        let E = _.loadOp;
+        let W = _.loadOp;
         if (t !== void 0) {
-          E = t & Clear.COLOR ? "clear" : "load";
+          W = t & Clear.COLOR ? "clear" : "load";
         }
         r ?? (r = d.defaultClearColor);
-        let R = !!C?.transient;
-        let k = R && E !== "clear";
+        let T = !!C?.transient;
+        let k = T && W !== "clear";
         let S = k && !I;
         if (k) {
-          E = "clear";
+          W = "clear";
           if (S) {
             (o ?? (o = [])).push(u);
           }
         }
-        let G = { view: v, resolveTarget: w, storeOp: R ? "discard" : (_.storeOp ?? "store"), loadOp: E };
+        let V = { view: v, resolveTarget: w, storeOp: T ? "discard" : (_.storeOp ?? "store"), loadOp: W };
         if (p.dimension === "3d") {
-          G.depthSlice = s;
+          V.depthSlice = s;
         }
         if (k) {
-          G.clearValue = [0, 0, 0, 0];
+          V.clearValue = [0, 0, 0, 0];
         } else {
-          if (E === "clear") {
+          if (W === "clear") {
             r ?? (r = _.clearValue ?? d.defaultClearColor);
-            G.clearValue = r;
+            V.clearValue = r;
           }
         }
         for (let z in _)
           if (z !== "texture" && z !== "viewDescriptor" && z !== "clearValue" && z !== "loadOp" && z !== "storeOp") {
-            G[z] = _[z];
+            V[z] = _[z];
           }
-        return G;
+        return V;
       });
       let l;
       if (e.depthStencilAttachment) {

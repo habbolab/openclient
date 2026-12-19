@@ -13,7 +13,7 @@ var GiveEffect = class extends DefaultActionType {
   }
   buildInputs(e, t, r) {
     this._effectId = e.createNumberInput(new NumberInputParam(13, 0, 1e4));
-    this._priority = e.createNumberInput(new NumberInputParam(2, 0, 2));
+    this._priority = e.createNumberInput(new NumberInputParam(1, 0, 2));
     this._type = e.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredfurni.params.give_effect.type.0}"),

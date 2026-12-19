@@ -95,11 +95,11 @@ var TextFieldController = class TextFieldController extends TextController {
   set immediateClickMode(e) {
     super.immediateClickMode = e;
   }
-  get textFilter() {
-    return this._field.textFilter;
+  get inputTextFilter() {
+    return this._field.inputTextFilter;
   }
-  set textFilter(e) {
-    this._field.textFilter = e;
+  set inputTextFilter(e) {
+    this._field.inputTextFilter = e;
   }
   get selectable() {
     return this._field.selectable;

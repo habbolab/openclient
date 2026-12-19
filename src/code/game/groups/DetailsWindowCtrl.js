@@ -26,15 +26,23 @@ var DetailsWindowCtrl = class {
   onGroupDetails(e) {
     if ((this._window != null && this._window.visible && e.groupId === this._groupId) || e.openDetails) {
       this._groupId = e.groupId;
+      let t = this._window == null;
       this.prepareWindow();
-      let t = this._window?.findChildByName("group_cont");
-      if (t == null) return;
-      this._groupDetailsCtrl?.onGroupDetails(t, e);
+      let r = this._window?.findChildByName("group_cont");
+      if (r == null) return;
+      this._groupDetailsCtrl?.onGroupDetails(r, e);
+      this._window?.resizeToFitContent();
+      if (t) {
+        this._window?.center();
+      }
       if (e.openDetails && this._window != null) {
         this._window.visible = true;
         this._window.activate();
       }
     }
+  }
+  onJoinFailed() {
+    this._groupDetailsCtrl?.onJoinFailed();
   }
   close() {
     if (this._window != null) {
@@ -52,7 +60,6 @@ var DetailsWindowCtrl = class {
       this._window = this._manager?.getXmlWindow("group_info_window");
       if (this._window != null) {
         this._window.findChildByTag("close").procedure = this.onClose;
-        this._window.center();
       }
     }
   }

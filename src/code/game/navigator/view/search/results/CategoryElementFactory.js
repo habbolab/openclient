@@ -73,14 +73,14 @@ var CategoryElementFactory = class CategoryElementFactory {
     v.height = 12 + this._roomEntryElementFactory.rowEntryTemplateHeight * (e.length + 1);
     m.visible = this._navigator.currentResults?.searchCodeOriginal.indexOf(ViewMode.OFFICIAL_VIEW_CODE) === -1;
     if (this._navigator.sessionData.isPerkAllowed(PerkEnum.NAVIGATOR_ROOM_THUMBNAIL_CAMERA)) {
-      let R = this.requireListItem(l, "category_toggle_tiles");
+      let T = this.requireListItem(l, "category_toggle_tiles");
       let k = this.requireListItem(l, "category_toggle_rows");
-      R.addEventListener(
+      T.addEventListener(
         WindowMouseEvent.CLICK,
         this.wrapCallback(this._blockResultsView.onCategoryToggleModeClicked.bind(this._blockResultsView)),
       );
-      R.id = r;
-      R.visible = s === ResultsModeEnum.ROWS;
+      T.id = r;
+      T.visible = s === ResultsModeEnum.ROWS;
       k.addEventListener(
         WindowMouseEvent.CLICK,
         this.wrapCallback(this._blockResultsView.onCategoryToggleModeClicked.bind(this._blockResultsView)),
@@ -88,10 +88,10 @@ var CategoryElementFactory = class CategoryElementFactory {
       k.id = r;
       k.visible = s === ResultsModeEnum.TILES;
     } else {
-      let R = l.getListItemByName("category_toggle_tiles");
+      let T = l.getListItemByName("category_toggle_tiles");
       let k = l.getListItemByName("category_toggle_rows");
-      if (R != null) {
-        l.removeListItem(R)?.dispose();
+      if (T != null) {
+        l.removeListItem(T)?.dispose();
       }
       if (k != null) {
         l.removeListItem(k)?.dispose();
@@ -104,26 +104,26 @@ var CategoryElementFactory = class CategoryElementFactory {
     let w = 9412607;
     let I = -1;
     let C = 1;
-    let E = null;
-    for (let R of e) {
+    let W = null;
+    for (let T of e) {
       let k = C % 2 === 0 ? I : w;
       if (s === ResultsModeEnum.ROWS) {
-        f.addListItem(this._roomEntryElementFactory.getNewRowElement(R, k));
+        f.addListItem(this._roomEntryElementFactory.getNewRowElement(T, k));
         C++;
       } else {
-        if (!E) {
-          E = this._roomEntryElementFactory.getNewTileContainerElement();
-          f.addListItem(E);
-          E.addEventListener(
+        if (!W) {
+          W = this._roomEntryElementFactory.getNewTileContainerElement();
+          f.addListItem(W);
+          W.addEventListener(
             WindowMouseEvent.WHEEL,
             this.wrapCallback((S) => {
               this._blockResultsView?.itemList?.scrollWithWheel(S.delta);
             }),
           );
         }
-        E.addListItem(this._roomEntryElementFactory.getNewTileElement(R, k));
-        if (E.numListItems >= RoomEntryElementFactory.TILES_PER_CONTAINER) {
-          E = null;
+        W.addListItem(this._roomEntryElementFactory.getNewTileElement(T, k));
+        if (W.numListItems >= RoomEntryElementFactory.TILES_PER_CONTAINER) {
+          W = null;
           C++;
         }
       }

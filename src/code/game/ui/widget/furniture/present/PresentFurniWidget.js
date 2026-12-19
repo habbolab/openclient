@@ -215,37 +215,42 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     if (this._window == null || this._window.disposed) return;
     let e = this.isSpacesItem();
     let t = this._placedItemId <= 0 && isBuildersClubProductCode(this._productCode);
-    let r = e || this.isClubItem() || t;
-    let a = this._window.findChildByName("keep_in_room_button");
-    if (a != null) {
-      a.addEventListener(WindowMouseEvent.CLICK, this.onKeepInRoom);
-      a.visible = this._placedInRoom && !r;
-    }
-    let s = this._window.findChildByName("place_in_room_button");
+    let r =
+      this._placedItemId > 0 ||
+      this._itemType === ProductTypeEnum.PRODUCT_TYPE_STUFF ||
+      this._itemType === ProductTypeEnum.PRODUCT_TYPE_ITEM ||
+      this._itemType === ProductTypeEnum.PRODUCT_TYPE_PET;
+    let a = e || this.isClubItem() || t || !r;
+    let s = this._window.findChildByName("keep_in_room_button");
     if (s != null) {
-      s.addEventListener(WindowMouseEvent.CLICK, this.onPlaceInRoom);
-      s.visible = !this._placedInRoom && !r;
+      s.addEventListener(WindowMouseEvent.CLICK, this.onKeepInRoom);
+      s.visible = this._placedInRoom && !a;
+    }
+    let o = this._window.findChildByName("place_in_room_button");
+    if (o != null) {
+      o.addEventListener(WindowMouseEvent.CLICK, this.onPlaceInRoom);
+      o.visible = !this._placedInRoom && !a;
       if (e) {
-        s.disable();
+        o.disable();
       }
     }
-    let o = this._window.findChildByName("put_in_inventory_button");
-    if (o != null) {
-      o.addEventListener(WindowMouseEvent.CLICK, this.onPutInInventory);
-      o.enable();
-      o.visible = !r;
-    }
-    let d = this._window.findChildByName("close_button");
+    let d = this._window.findChildByName("put_in_inventory_button");
     if (d != null) {
-      d.visible = t;
+      d.addEventListener(WindowMouseEvent.CLICK, this.onPutInInventory);
+      d.enable();
+      d.visible = !a;
     }
-    let c = this._window.findChildByName("separator");
-    let f = this._window.findChildByName("give_container");
+    let c = this._window.findChildByName("close_button");
     if (c != null) {
-      c.visible = this.isUnknownSender();
+      c.visible = t;
     }
+    let f = this._window.findChildByName("separator");
+    let l = this._window.findChildByName("give_container");
     if (f != null) {
-      f.visible = !this.isUnknownSender();
+      f.visible = this.isUnknownSender();
+    }
+    if (l != null) {
+      l.visible = !this.isUnknownSender();
     }
     this._window.findChildByName("button_list")?.arrangeListItems();
     this._window.findChildByName("give_element_list")?.arrangeListItems();

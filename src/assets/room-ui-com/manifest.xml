@@ -305,6 +305,11 @@
             <asset mimeType="text/xml" name="iro_room_thumbnail_camera_xml"/>
 
             <asset mimeType="text/xml" name="craftingwidget_xml"/>
+            <asset mimeType="text/xml" name="wired_context_menu" source="contextmenu/wired_context_menu.xml" />
+            <asset mimeType="text/xml" name="cinematic_camera_xml" source="cinematic_camera.xml" />
+            <asset mimeType="text/xml" name="cinematic_speech_xml" source="cinematic_speech.xml" />
+            <asset mimeType="image/png" name="cinematic_camera_indicator" source="cinematic/camera_indicator.png" />
+            <asset mimeType="image/png" name="cinematic_camera_skip" source="cinematic/camera_skip.png" />
 
         </assets>
 

@@ -15,11 +15,18 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     this._mysteryTrophyOpenDialogView = new MysteryTrophyOpenDialogView(this);
     this._purchasableClothingConfirmationView = new PurchasableClothingConfirmationView(this);
     this.handler.widget = this;
-    this.handler.roomEngine?.events?.addEventListener?.(RoomEngineObjectEvent.REMOVED, this.onRoomObjectRemoved);
+    this._roomEvents = this.handler.roomEngine?.events;
+    this._roomEvents?.addEventListener?.(RoomEngineObjectEvent.SELECTED, this.showGuildFurnitureContextMenu);
+    this._roomEvents?.addEventListener?.(RoomEngineObjectEvent.DESELECTED, this.showGuildFurnitureContextMenu);
+    this._roomEvents?.addEventListener?.(RoomEngineObjectEvent.REMOVED, this.onRoomObjectRemoved);
   }
   static {
     __name(this, "FurnitureContextMenuWidget");
   }
+  _rf8246d9030ccea = 0;
+  _rdf12e3d96173c1 = 0;
+  _r37bcc5e93a3469 = null;
+  _roomEvents;
   _view = null;
   _selectedObject = null;
   _guildFurnitureContextMenuView = null;
@@ -62,7 +69,11 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       this._purchasableClothingConfirmationView = null;
       this._mysteryBoxToolbarExtension?.dispose();
       this._mysteryBoxToolbarExtension = null;
-      this.handler.roomEngine?.events?.removeEventListener?.(RoomEngineObjectEvent.REMOVED, this.onRoomObjectRemoved);
+      this._r37bcc5e93a3469?.dispose();
+      this._r37bcc5e93a3469 = null;
+      this._roomEvents?.removeEventListener?.(RoomEngineObjectEvent.SELECTED, this.showGuildFurnitureContextMenu);
+      this._roomEvents?.removeEventListener?.(RoomEngineObjectEvent.DESELECTED, this.showGuildFurnitureContextMenu);
+      this._roomEvents?.removeEventListener?.(RoomEngineObjectEvent.REMOVED, this.onRoomObjectRemoved);
       this._catalog = null;
       this._component = null;
       this._selectedObject = null;
@@ -94,18 +105,67 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       this._selectedObject = null;
     }
   }
-  showGuildFurnitureContextMenu(t, r, a, s, o, d) {
-    this._selectedObject = t;
-    this._guildFurnitureContextMenuView._guildId = r;
-    this._guildFurnitureContextMenuView._guildHomeRoomId = s;
-    this._guildFurnitureContextMenuView._userIsMember = o;
-    this._guildFurnitureContextMenuView._guildHasReadableForum = d;
-    this.removeView(this._view, false);
-    this._view = this._guildFurnitureContextMenuView;
-    if (this._view != null) {
-      FurnitureContextInfoView.setup(this._view, t, a);
+  showGuildFurnitureContextMenu = __name((t) => {
+    if (t instanceof RoomEngineObjectEvent) {
+      this._rf8246d9030ccea = 0;
+      if (t.type === RoomEngineObjectEvent.SELECTED) {
+        if (t.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
+          this._rf8246d9030ccea = t.objectId;
+        }
+        if (t.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) {
+          this._rf8246d9030ccea = -t.objectId;
+        }
+      }
+      if (this._view instanceof WiredFurniContextMenuView) {
+        this.removeView(this._view, false);
+      }
     }
+  }, "showGuildFurnitureContextMenu");
+  _r53d831e96ee6d5(t, r) {
+    let a = this.handler.roomSession;
+    if (this.disposed || a == null || t !== this._rf8246d9030ccea || r.length === 0) return;
+    let s = t < 0;
+    let o = s ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+    let d = this.roomEngine?.getRoomObject(a.roomId, Math.abs(t), o);
+    if (d == null) return;
+    let c = d.getType();
+    if (s && c.startsWith("poster")) {
+      let f = "poster_" + (Number(c.slice(6)) | 0) + "_name";
+      c = this.localizations?.getLocalization(f, f) ?? f;
+    } else {
+      let f = d.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
+      let l = this.handler.container?.sessionDataManager;
+      let b = s ? l?.getWallItemData(f) : l?.getFloorItemData(f);
+      if (b != null) {
+        c = b.localizedName;
+      }
+    }
+    this.removeView(this._view, false);
+    this._selectedObject = d;
+    this._rdf12e3d96173c1 = t;
+    this._r37bcc5e93a3469 ??= new WiredFurniContextMenuView(this);
+    this._r37bcc5e93a3469.initialize(c, r, (f) => {
+      this.handler._r02ed271505e6bb(this._rdf12e3d96173c1, f);
+      this.removeView(this._view, false);
+    });
+    this._view = this._r37bcc5e93a3469;
+    FurnitureContextInfoView.setup(this._view, d);
     this._component?.registerUpdateReceiver(this, 10);
+  }
+  _r1ddb8d53b0b3e7(t, r, a, s, o, d) {
+    if (!(this._view instanceof WiredFurniContextMenuView)) {
+      this._selectedObject = t;
+      this._guildFurnitureContextMenuView._guildId = r;
+      this._guildFurnitureContextMenuView._guildHomeRoomId = s;
+      this._guildFurnitureContextMenuView._userIsMember = o;
+      this._guildFurnitureContextMenuView._guildHasReadableForum = d;
+      this.removeView(this._view, false);
+      this._view = this._guildFurnitureContextMenuView;
+      if (this._view != null) {
+        FurnitureContextInfoView.setup(this._view, t, a);
+      }
+      this._component?.registerUpdateReceiver(this, 10);
+    }
   }
   showRandomTeleportContextMenu(t, r) {
     this._selectedObject = t;
@@ -211,10 +271,14 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
   }
   update(t) {
     if (this._view != null && this._selectedObject != null) {
-      let r = this.handler.getObjectRectangle(this._selectedObject.getId());
-      let a = this.handler.getObjectScreenLocation(this._selectedObject.getId());
-      if (r != null && a != null) {
-        this._view.update(r, a, t);
+      let r =
+        this._view instanceof WiredFurniContextMenuView && this._rdf12e3d96173c1 < 0
+          ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+          : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+      let a = this.handler.getObjectRectangle(this._selectedObject.getId(), r);
+      let s = this.handler.getObjectScreenLocation(this._selectedObject.getId(), r);
+      if (a != null && s != null) {
+        this._view.update(a, s, t);
       }
     }
   }

@@ -21,6 +21,7 @@ var FlashEvent = class FlashEvent {
   static FRAME_RATE_CHANGE = "frameRateChange";
   static MOUSE_LEAVE = "mouseLeave";
   static REMOVED_FROM_STAGE = "removedFromStage";
+  static _r33e248aabec696 = "render";
   static RESIZE = "resize";
   static SCROLL = "scroll";
   target = null;

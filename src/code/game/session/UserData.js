@@ -13,6 +13,7 @@ var UserData = class {
   _wornCollectibles = null;
   _webID = 0;
   _groupID = "";
+  _r4bf070f206f77c = UserMessageData._rfab19b1ad74680;
   _groupStatus = 0;
   _groupName = "";
   _ownerId = 0;

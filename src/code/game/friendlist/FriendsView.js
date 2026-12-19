@@ -204,7 +204,7 @@ var FriendsView = class FriendsView {
       ErrorReportStorage.addDebugData("FriendsView", "refreshFigure: child is null!");
       return;
     }
-    if (t.figure == null || t.figure === "") {
+    if (!t.online || t.figure == null || t.figure === "") {
       r.visible = false;
       return;
     }

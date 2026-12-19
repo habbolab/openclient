@@ -206,12 +206,12 @@ var TransferNftsTab = class {
     return this._previewWidgetWindow?.findChildByName("transfer_button");
   }
   get transferWalletSelection() {
-    return this._previewWidgetWindow?.findChildByName("wallet_selection");
+    return this._previewWidgetWindow?.findChildByName("transfer_wallet_selection");
   }
   get silverFeeText() {
-    return this._previewWidgetWindow?.findChildByName("silver_fee_text");
+    return this._previewWidgetWindow?.findChildByName("transfer_fee_text");
   }
   get silverIcon() {
-    return this._previewWidgetWindow?.findChildByName("silver_icon");
+    return this._previewWidgetWindow?.findChildByName("transfer_fee_icon");
   }
 };

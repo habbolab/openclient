@@ -2,6 +2,10 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
   static {
     __name(this, "CoreLocalizationManager");
   }
+  _rf32b138476ed91 = null;
+  _rd9885c21859e6c = null;
+  _ra3f4ef8c34b432 = null;
+  _rbfa8ff060207cf = 0;
   static INTERPOLATION_DEPTH_LIMIT = 3;
   constructor(e, t = 0, r = null) {
     super(e, t, r);
@@ -9,8 +13,7 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
     this._localizationDefinitions ??= new HabboMap();
     this._activeLocalizationDefinitionId ??= "";
     this._nonExistingKeys ??= null;
-    this._acceptEmptyMap ??= new HabboMap();
-    this._activeEnvironmentId ??= "";
+    this._acceptEmptyMap ??= "";
     this._gameDataResources ??= null;
   }
   initComponent() {
@@ -18,8 +21,7 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
     this._localizationDefinitions ??= new HabboMap();
     this._activeLocalizationDefinitionId ??= "";
     this._nonExistingKeys ??= null;
-    this._acceptEmptyMap ??= new HabboMap();
-    this._activeEnvironmentId ??= "";
+    this._acceptEmptyMap ??= "";
     this._gameDataResources ??= null;
   }
   dispose() {
@@ -27,8 +29,9 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
     this._localizationDefinitions?.dispose();
     this._localizationDefinitions = null;
     this._nonExistingKeys = null;
-    this._acceptEmptyMap?.dispose();
-    this._acceptEmptyMap = null;
+    this._rf32b138476ed91 = null;
+    this._rd9885c21859e6c = null;
+    this._ra3f4ef8c34b432 = null;
     super.dispose();
   }
   registerLocalizationDefinition(e, t, r, a) {
@@ -40,9 +43,7 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
   }
   activateLocalizationDefinition(e) {
     let t = this._localizationDefinitions?.getProperty(e) ?? null;
-    return t == null
-      ? false
-      : ((this._activeLocalizationDefinitionId = e), this.loadLocalizationFromURL(t.url, t.languageCode), true);
+    return t == null ? false : (this.loadLocalizationFromURL(t.url, t.languageCode, false, e), true);
   }
   getGameDataResources() {
     return this._gameDataResources;
@@ -54,52 +55,86 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
     return this._localizationDefinitions?.getProperty(e) ?? null;
   }
   getActiveLocalizationId() {
-    return this._activeEnvironmentId;
+    return this._acceptEmptyMap;
   }
   getActiveLocalizationDefinition() {
     return this.getLocalizationDefinition(this._activeLocalizationDefinitionId);
   }
-  loadLocalizationFromURL(e, t, r = false) {
+  _r199f2e8da05a52() {
+    return this._rf32b138476ed91;
+  }
+  loadLocalizationFromURL(e, t, r = false, a = "") {
+    let s = ++this._rbfa8ff060207cf;
+    let o = __name(() => !this.disposed && s === this._rbfa8ff060207cf, "_ic81c806dd56643");
+    let d = __name(() => {
+      if (o()) {
+        this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
+      }
+    }, "_i266ab50e913e63");
     if (!e) {
-      this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
+      d();
       return;
     }
-    let a = new URLLoader(new URLRequest(e));
-    a.addEventListener(FlashEvent.COMPLETE, (s) => {
-      let o = String(s.currentTarget.data ?? "");
-      if (!o) {
-        this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
-        return;
-      }
+    let c = __name((b) => {
+      let _ = __name((u) => {
+        if (!o()) return;
+        if (!CoreLocalizationManager.validateLocalizationData(u, r)) {
+          d();
+          return;
+        }
+        this._acceptEmptyMap = t;
+        this._activeLocalizationDefinitionId = a;
+        this._rf32b138476ed91 = b;
+        if (a === "") {
+          this._gameDataResources = b;
+        }
+        let p = this.parseLocalizationData(u);
+        if (a === "") {
+          this._ra3f4ef8c34b432 = p;
+        }
+        this._rd9885c21859e6c = a === "" ? null : p;
+        this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_LOADED));
+        if (a !== "" && o()) {
+          this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LANGUAGE_CHANGED));
+        }
+      }, "finishLoad");
       try {
-        let d = GameDataResources.parse(o);
-        if (!d.isValid()) {
-          this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
-          return;
-        }
-        this._gameDataResources = d;
-        let c = `localization_${t.toLowerCase()}_${d.getExternalTextsHash()}`;
-        if (this.assets.getAssetByName(c) != null && t === this._activeEnvironmentId) {
-          this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_LOADED));
-          return;
-        }
-        this._activeEnvironmentId = t;
-        this._acceptEmptyMap?.remove(c);
-        this._acceptEmptyMap?.add(c, r);
-        let l = `${d.getExternalTextsUrl()}/${d.getExternalTextsHash()}`;
-        let b = this.assets.loadAssetFromFile(c, new URLRequest(l), "text/plain");
-        b.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onLocalizationReady);
-        b.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onLocalizationLoadFailed);
+        let u = `${b.getExternalTextsUrl()}/${b.getExternalTextsHash()}`;
+        this.onLocalizationReady(u, o, _, d);
       } catch {
-        this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
+        d();
       }
-    });
-    a.addEventListener(FlashErrorEvent.ERROR, () => {
-      this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
-    });
-    a.addEventListener(IOErrorEvent.IO_ERROR, () => {
-      this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
-    });
+    }, "_ic2f30c3f112d9c");
+    let f = __name((b, _) => {
+      let u = new URLLoader();
+      u.addEventListener(FlashEvent.COMPLETE, () => {
+        if (!o()) return;
+        let p;
+        try {
+          p = GameDataResources.parse(String(u.data ?? ""));
+        } catch {
+          _();
+          return;
+        }
+        if (p.isValid()) {
+          c(p);
+        } else {
+          _();
+        }
+      });
+      u.addEventListener(IOErrorEvent.IO_ERROR, () => {
+        if (o()) {
+          _();
+        }
+      });
+      u.load(new URLRequest(b));
+    }, "_i1f93d2f765bf37");
+    let l = a === "" ? e : e.replace(/\/gamedata\/hashes(?=[?#]|$)/, "/gamedata/hashes2");
+    if (l === e) {
+      f(e, d);
+    } else {
+      f(l, () => f(e, d));
+    }
   }
   hasLocalization(e) {
     return this._localizations?.has(e) ?? false;
@@ -107,6 +142,12 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
   getLocalization(e, t = "") {
     let r = this._localizations?.get(e) ?? null;
     return r == null ? (this._nonExistingKeys?.push(e), t) : (r.value ?? t);
+  }
+  _r3d86b014dec240(e, t) {
+    return this._rd9885c21859e6c == null ? this.getLocalization(e, t) : (this._rd9885c21859e6c.get(e) ?? t);
+  }
+  _r003f477508e8e2(e, t = "") {
+    return this._ra3f4ef8c34b432?.get(e) ?? t;
   }
   updateLocalization(e, t) {
     let r = this._localizations?.get(e) ?? null;
@@ -166,42 +207,41 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
     }
     return super.interpolate(e);
   }
-  onLocalizationReady = __name((e) => {
-    let t = e.target;
-    if (t == null) return;
-    let r = t.assetName;
-    let a = "";
-    let s = t.assetLoader.content;
-    if (s instanceof ByteArray) {
-      s.position = 0;
-      a = s.readUTFBytes(s.length);
-    } else {
-      a = String(s ?? "");
-    }
-    let o = this.assets.getAssetByName(r);
-    if (o != null) {
-      this.assets.removeAsset(o)?.dispose();
-    }
-    let d = this._acceptEmptyMap?.getValue(r) ?? false;
-    if (!CoreLocalizationManager.validateLocalizationData(a, d)) {
-      this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_FAILED));
-      return;
-    }
-    this.parseLocalizationData(a);
-    this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_LOADED));
-  }, "onLocalizationReady");
-  onLocalizationLoadFailed = __name((e) => {
-    let r = e.target.assetLoader.url ?? "";
-    let a = this.assets.loadAssetFromFile(r, new URLRequest(r), "text/plain");
-    a.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onLocalizationReady);
-    a.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onLocalizationRetryFailed);
-  }, "onLocalizationLoadFailed");
-  onLocalizationRetryFailed = __name((e) => {
-    let t = e.target;
-    ErrorReportStorage.addDebugData("Localization name", t.assetName);
-    ErrorReportStorage.addDebugData("Localization url", t.assetLoader.url ?? "");
-    ErrorReportStorage.addDebugData("Localization error", `Code: ${t.assetLoader.errorCode}`);
-  }, "onLocalizationRetryFailed");
+  onLocalizationReady(e, t, r, a, s = true) {
+    let o = `localization_${e}`;
+    let d = this.assets.loadAssetFromFile(o, new URLRequest(e), "text/plain");
+    d.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, () => {
+      if (this.disposed) return;
+      let c = this.assets.getAssetByName(o);
+      if (c != null) {
+        this.assets.removeAsset(c)?.dispose();
+      }
+      if (!t()) return;
+      let f = d.assetLoader.content;
+      if (f instanceof ByteArray) {
+        f.position = 0;
+        r(f.readUTFBytes(f.length));
+      } else {
+        r(String(f ?? ""));
+      }
+    });
+    d.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, () => {
+      if (t()) {
+        if (s) {
+          queueMicrotask(() => {
+            if (t()) {
+              this.onLocalizationReady(e, t, r, a, false);
+            }
+          });
+          return;
+        }
+        ErrorReportStorage.addDebugData("Localization name", d.assetName);
+        ErrorReportStorage.addDebugData("Localization url", e);
+        ErrorReportStorage.addDebugData("Localization error", `Code: ${d.assetLoader.errorCode}`);
+        a();
+      }
+    });
+  }
   updateAllListeners() {
     for (let e of this._localizations?.values() ?? []) e.updateListeners();
   }

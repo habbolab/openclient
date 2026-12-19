@@ -35,24 +35,24 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
     ];
   }
   processWidgetMessage(e) {
-    let r = this._container;
-    if (r == null) return null;
+    let t = this._container;
+    if (t == null) return null;
     switch (e.type) {
       case RoomWidgetChatTypingMessage.TYPING_STATUS: {
         if (!(e instanceof RoomWidgetChatTypingMessage)) return null;
-        let t = e;
-        r.roomSession?.sendChatTypingMessage(t.isTyping);
+        let r = e;
+        t.roomSession?.sendChatTypingMessage(r.isTyping);
         return null;
       }
       case RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT:
-        return e instanceof RoomWidgetChatMessage ? this.processChatMessage(e, r) : null;
+        return e instanceof RoomWidgetChatMessage ? this.processChatMessage(e, t) : null;
       case RoomWidgetChatSelectAvatarMessage.WIDGET_MESSAGE_SELECT_AVATAR: {
         if (!(e instanceof RoomWidgetChatSelectAvatarMessage)) return null;
-        let t = e;
-        r.roomEngine?.selectAvatar(t.roomId, t.objectId);
-        let i = r.roomSession?.userDataManager.getUserDataByIndex(t.objectId) ?? null;
-        if (i != null) {
-          r.moderation?.userSelected(i.webID, t.userName);
+        let r = e;
+        t.roomEngine?.selectAvatar(r.roomId, r.objectId);
+        let a = t.roomSession?.userDataManager.getUserDataByIndex(r.objectId) ?? null;
+        if (a != null) {
+          t.moderation?.userSelected(a.webID, r.userName);
         }
         return null;
       }
@@ -60,20 +60,20 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         return null;
     }
   }
-  processChatMessage(e, r) {
-    if (r.roomSession == null || e.text === "") return null;
-    let t = e.text;
-    let i = e.text.split(" ");
-    let s = i.length > 1 ? (i[1] ?? "") : "";
-    if (i.length > 0) {
-      let d = i[0]?.toLowerCase() ?? "";
+  processChatMessage(e, t) {
+    if (t.roomSession == null || e.text === "") return null;
+    let r = e.text;
+    let a = e.text.split(" ");
+    let s = a.length > 1 ? (a[1] ?? "") : "";
+    if (a.length > 0) {
+      let d = a[0]?.toLowerCase() ?? "";
       if (d.startsWith(":") && s === "x") {
-        let c = r.roomEngine?.getSelectedAvatarId() ?? -1;
+        let c = t.roomEngine?.getSelectedAvatarId() ?? -1;
         if (c > -1) {
-          let f = r.roomSession.userDataManager.getUserDataByIndex(c);
+          let f = t.roomSession.userDataManager.getUserDataByIndex(c);
           if (f != null) {
             s = f.name;
-            t = e.text.replace(" x", ` ${f.name}`);
+            r = e.text.replace(" x", ` ${f.name}`);
           }
         }
       }
@@ -81,8 +81,8 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         // patch 005-zoom-command
         case ":zoom": {
           let level = Number.parseInt(s, 10);
-          r.animateRoomCanvasScale?.(Math.pow(2, (Number.isNaN(level) ? 1 : level) - 1));
-          r.getWidget?.(RoomWidgetEnum.ROOM_TOOLS)?._toolbarView?.updateZoomControls?.();
+          t.animateRoomCanvasScale?.(Math.pow(2, (Number.isNaN(level) ? 1 : level) - 1));
+          t.getWidget?.(RoomWidgetEnum.ROOM_TOOLS)?._toolbarView?.updateZoomControls?.();
           return null;
         }
         // end patch 005-zoom-command
@@ -92,119 +92,119 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           return null;
         case ":d":
         case ";d":
-          if (r.sessionDataManager?.hasVip === true) {
-            r.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.LAUGH.ordinal);
-            r.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "laugh");
+          if (t.sessionDataManager?.hasVip === true) {
+            t.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.LAUGH.ordinal);
+            t.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "laugh");
           }
           break;
         case "o/":
         case "_o/":
-          r.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.WAVE.ordinal);
+          t.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.WAVE.ordinal);
           return null;
         case ":kiss":
-          if (r.sessionDataManager?.hasVip === true) {
-            r.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.BLOW.ordinal);
-            r.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "blow");
+          if (t.sessionDataManager?.hasVip === true) {
+            t.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.BLOW.ordinal);
+            t.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "blow");
             return null;
           }
           break;
         case ":jump":
-          if (r.sessionDataManager?.hasVip === true) {
-            r.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.JUMP.ordinal);
-            r.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "jump");
+          if (t.sessionDataManager?.hasVip === true) {
+            t.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.JUMP.ordinal);
+            t.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "jump");
             return null;
           }
           break;
         case ":67":
           if (
-            r.config?.getBoolean(ChatInputWidgetHandler.EXPRESSION_67_ENABLED_KEY) &&
-            r.sessionDataManager?.hasVip === true
+            t.config?.getBoolean(ChatInputWidgetHandler.EXPRESSION_67_ENABLED_KEY) &&
+            t.sessionDataManager?.hasVip === true
           ) {
-            r.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.EXPRESSION_67.ordinal);
-            r.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "67");
+            t.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.EXPRESSION_67.ordinal);
+            t.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "67");
             return null;
           }
           break;
         case ":idle":
-          r.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.IDLE.ordinal);
-          r.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "idle");
+          t.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.IDLE.ordinal);
+          t.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "idle");
           return null;
         case "_b":
-          r.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.RESPECT.ordinal);
-          r.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "respect");
+          t.roomSession.sendAvatarExpressionMessage(AvatarExpressionEnum.RESPECT.ordinal);
+          t.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "respect");
           return null;
         case ":showstats":
-          r.roomEngine?.setFpsCounterEnabled(true);
+          t.roomEngine?.setFpsCounterEnabled(true);
           return null;
         case ":ping":
-          if (r.roomSession != null) {
-            r.roomSessionManager?.events?.dispatchEvent?.(
+          if (t.roomSession != null) {
+            t.roomSessionManager?.events?.dispatchEvent?.(
               new RoomSessionChatEvent(
                 RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-                r.roomSession,
-                r.roomSession.ownUserRoomId,
+                t.roomSession,
+                t.roomSession.ownUserRoomId,
                 "",
                 RoomSessionChatEvent.CHAT_TYPE_PING,
                 SystemChatStyleEnum.GENERIC,
                 null,
-                r.habboTracking?.latencyPingMs ?? -1,
+                t.habboTracking?.latencyPingMs ?? -1,
               ),
             );
           }
           return null;
         case ":fps": {
-          let c = r.roomEngine?.context?.displayObjectContainer_;
+          let c = t.roomEngine?.context?.displayObjectContainer_;
           if (c?.stage != null) {
             c.stage.setFrameRate(MathUtil.clamp(Number(s) | 0, 5, 1e4));
           }
           return null;
         }
         case ":sign":
-          r.roomSession.sendSignMessage(Number(s));
-          r.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "sign", "", Number(s));
+          t.roomSession.sendSignMessage(Number(s));
+          t.habboTracking?.trackEventLog("OwnAvatarMenu", "chat", "sign", "", Number(s));
           return null;
         case ":drop":
         case ":dropitem":
-          r.processWidgetMessage(new RoomWidgetRequestWidgetMessage(RoomWidgetUserActionMessage.DROP_CARRY_ITEM));
+          t.processWidgetMessage(new RoomWidgetRequestWidgetMessage(RoomWidgetUserActionMessage.DROP_CARRY_ITEM));
           return null;
         case ":chooser":
           if (
-            !(r.roomEngine?.activeRoomHasChooserDisabled ?? false) ||
-            r.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER
+            !(t.roomEngine?.activeRoomHasChooserDisabled ?? false) ||
+            t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER
           ) {
-            r.processWidgetMessage(
+            t.processWidgetMessage(
               new RoomWidgetRequestWidgetMessage(RoomWidgetRequestWidgetMessage.REQUEST_USER_CHOOSER),
             );
           }
           return null;
         case ":furni":
           if (
-            r.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
-            r.sessionDataManager?.isAmbassador === true
+            t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
+            t.sessionDataManager?.isAmbassador === true
           ) {
-            r.processWidgetMessage(
+            t.processWidgetMessage(
               new RoomWidgetRequestWidgetMessage(RoomWidgetRequestWidgetMessage.REQUEST_FURNI_CHOOSER),
             );
           }
           return null;
         case ":pickall":
-          r.sessionDataManager?.pickAllFurniture?.(r.roomSession.roomId);
+          t.sessionDataManager?.pickAllFurniture?.(t.roomSession.roomId);
           return null;
         case ":pickallbc":
-          r.sessionDataManager?.pickAllBuilderFurniture?.(r.roomSession.roomId);
+          t.sessionDataManager?.pickAllBuilderFurniture?.(t.roomSession.roomId);
           return null;
         case ":resetscores":
-          r.sessionDataManager?.resetScores?.(r.roomSession.roomId);
+          t.sessionDataManager?.resetScores?.(t.roomSession.roomId);
           return null;
         case ":ejectall":
-          r.sessionDataManager?.ejectAllFurniture?.(r.roomSession.roomId, t);
+          t.sessionDataManager?.ejectAllFurniture?.(t.roomSession.roomId, r);
           return null;
         case ":ejectpets":
-          r.sessionDataManager?.ejectPets?.(r.roomSession.roomId);
+          t.sessionDataManager?.ejectPets?.(t.roomSession.roomId);
           return null;
         case ":reload":
-          if (r.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER) {
-            r.windowManager?.confirm(
+          if (t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER) {
+            t.windowManager?.confirm(
               "${wiredmenu.settings.room_state.reload}",
               "${wiredmenu.settings.room_state.reload.warning}",
               0,
@@ -213,8 +213,8 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           }
           return null;
         case ":rollback": {
-          if (r.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER) {
-            let c = r.windowManager?.confirm(
+          if (t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER) {
+            let c = t.windowManager?.confirm(
               "${wiredmenu.settings.room_state.roll_back}",
               "${wiredmenu.settings.room_state.roll_back.warning}",
               0,
@@ -231,16 +231,16 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         case ":yyxxabxa":
         case ":mutepets":
         case ":mpgame":
-          r.sessionDataManager?.sendSpecialCommandMessage?.(d === ":mpgame" ? t : d);
+          t.sessionDataManager?.sendSpecialCommandMessage?.(d === ":mpgame" ? r : d);
           return null;
         case ":news":
-          if (r.config?.getBoolean("client.news.embed.enabled") === true) {
+          if (t.config?.getBoolean("client.news.embed.enabled") === true) {
             HabboWebTools.openNews();
             return null;
           }
           break;
         case ":mail":
-          if (r.config?.getBoolean("client.minimail.embed.enabled") === true) {
+          if (t.config?.getBoolean("client.minimail.embed.enabled") === true) {
             HabboWebTools.openMinimail("#mail/inbox/");
             return null;
           }
@@ -252,17 +252,15 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           false;
           break;
         case ":wiredreset":
-          r.userDefinedRoomEvents?.resetCache();
+          t.userDefinedRoomEvents?.resetCache();
           return null;
-        case ":ss":
-          break;
         case ":qss":
           break;
         case ":gd":
           break;
         case ":csmm":
-          if (r.sessionDataManager?.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true) {
-            r.gameManager?.forceFullStatusRequest();
+          if (t.sessionDataManager?.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true) {
+            t.gameManager?.forceFullStatusRequest();
             return null;
           }
           break;
@@ -285,149 +283,162 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
             f = 10;
           }
           let l = Math.floor(Math.random() * (c.length - f));
-          r.roomSession.sendChatMessage(c.slice(l, l + f).join(" "));
+          t.roomSession.sendChatMessage(c.slice(l, l + f).join(" "));
           return null;
         }
         case ":kick":
-          if (r.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER) {
-            let c = r.roomSession.userDataManager.getUserDataByName(s);
+          if (t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER) {
+            let c = t.roomSession.userDataManager.getUserDataByName(s);
             if (c != null) {
-              r.roomSession.kickUser(c.webID);
+              t.roomSession.kickUser(c.webID);
             }
           }
           return null;
         case ":shutup":
         case ":mute":
-          if (r.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER) {
-            let c = r.roomSession.userDataManager.getUserDataByName(s);
+          if (t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER) {
+            let c = t.roomSession.userDataManager.getUserDataByName(s);
             if (c != null) {
-              r.roomSession.muteUser(c.webID, 2);
+              t.roomSession.muteUser(c.webID, 2);
             }
           }
           return null;
         case ":ignore": {
-          let c = s.length > 0 ? r.roomSession.userDataManager.getUserDataByName(s) : null;
+          let c = s.length > 0 ? t.roomSession.userDataManager.getUserDataByName(s) : null;
           if (c != null) {
-            r.sessionDataManager?.ignoreUser?.(c.webID);
+            t.sessionDataManager?.ignoreUser?.(c.webID);
           }
           return null;
         }
         case ":unignore": {
-          let c = s.length > 0 ? r.roomSession.userDataManager.getUserDataByName(s) : null;
+          let c = s.length > 0 ? t.roomSession.userDataManager.getUserDataByName(s) : null;
           if (c != null) {
-            r.sessionDataManager?.unignoreUser?.(c.webID);
+            t.sessionDataManager?.unignoreUser?.(c.webID);
           }
           return null;
         }
         case ":floor":
         case ":bcfloor":
-          if (r.roomSession.roomControllerLevel >= RoomControllerLevelEnum.GUILD_ADMIN) {
-            r.windowManager?.displayFloorPlanEditor();
+          if (t.roomSession.roomControllerLevel >= RoomControllerLevelEnum.GUILD_ADMIN) {
+            t.windowManager?.displayFloorPlanEditor();
           }
           return null;
         case ":lang":
-          r.localization?.activateLocalizationDefinition?.(s);
+          t.localization?.activateLocalizationDefinition?.(s);
           return null;
         case ":uc":
-          if (r.sessionDataManager?.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true) {
+          if (t.sessionDataManager?.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true) {
             if (s === "hotel") {
-              r.roomSession.sendPeerUsersClassificationMessage?.(i[2] ?? "");
+              t.roomSession.sendPeerUsersClassificationMessage?.(a[2] ?? "");
             } else {
-              r.roomSession.sendRoomUsersClassificationMessage?.(s);
+              t.roomSession.sendRoomUsersClassificationMessage?.(s);
             }
           }
           return null;
         case ":visit":
-          r.roomSession.sendVisitUserMessage(s);
+          t.roomSession.sendVisitUserMessage(s);
           return null;
-        case ":roomid":
-          r.roomSession.sendVisitFlatMessage(Number.parseInt(s));
+        case ":roomid": {
+          let c = Number.parseInt(s);
+          if (c !== t.roomSession.roomId) {
+            t.roomSession.sendVisitFlatMessage(c);
+          }
           return null;
+        }
         case ":link":
-          r.roomEngine?.context?.createLinkEvent(s);
+          t.roomEngine?.context?.createLinkEvent(s);
           return null;
         case ":rewardtrack":
           break;
         case ":cam":
         case ":camera":
-          if (r.sessionDataManager?.isPerkAllowed?.("CAMERA") === true) {
+          if (t.sessionDataManager?.isPerkAllowed?.("CAMERA") === true) {
             let c = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
             c.iconName = HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_CHAT;
-            r.toolbar?.events.dispatchEvent?.(c);
+            t.toolbar?.events.dispatchEvent?.(c);
           }
           return null;
         case ":fs":
         case ":fullscreen":
-          r.windowManager?.toggleFullScreen();
+          t.windowManager?.toggleFullScreen();
           return null;
+        case ":ss":
         case ":screenshot": {
-          let c = r.navigator?.enteredGuestRoomData?.roomName ?? "";
-          if (c.length === 0) {
-            let f = new Date();
-            c = `Habbo ${`${f.getFullYear()}-${f.getMonth()}-${f.getDate()} ${f.getHours()}.${f.getMinutes()}.${f.getSeconds()}`}`;
-          }
-          r.roomEngine?.createScreenShot(r.roomSession.roomId, r.getFirstCanvasId(), `${c}.png`);
+          let c = t.navigator?.enteredGuestRoomData?.roomName ?? null;
+          let f = a.slice(1).map((f) => f.toLowerCase());
+          let l = f.includes("bg") || f.includes("background");
+          t.roomEngine?._rd39ae8a7ddd4b3(t.roomSession.roomId, t.getFirstCanvasId(), c, {
+            bgColor: l ? (4278190080 | t.roomBackgroundColor) >>> 0 : 0,
+            _r67c1baeb6e659e: f.includes("view"),
+            layer: f.find((t) => t === "me" || t === "avatars" || t === "noavatars"),
+            _r812267fa081f2b: t.roomSession.ownUserRoomId,
+            _ra9d7cfc7cbd0cb: f.includes("nome"),
+            _rd2188930f6c6bb: f.includes("noshadows"),
+            crop: f.includes("crop"),
+          });
           return null;
         }
         case ":iddqd":
         case ":flip":
-          if (r.roomEngine != null) {
-            r.roomEngine.events.dispatchEvent(new RoomEngineZoomEvent(r.roomEngine.activeRoomId, -1, true));
+          if (t.roomEngine != null) {
+            t.roomEngine.events.dispatchEvent(new RoomEngineZoomEvent(t.roomEngine.activeRoomId, -1, true));
           }
           return null;
         case ":hidemouse":
           if (this._isMouseVisible) {
             Mouse.hide();
-            r.roomEngine?.setTileCursorState(r.roomEngine.activeRoomId, 0);
+            t.roomEngine?.setTileCursorState(t.roomEngine.activeRoomId, 0);
           } else {
             Mouse.show();
-            r.roomEngine?.setTileCursorState(r.roomEngine.activeRoomId, 1);
+            t.roomEngine?.setTileCursorState(t.roomEngine.activeRoomId, 1);
           }
-          if (r.roomEngine != null) {
-            r.roomEngine.toggleTileCursorVisibility(r.roomEngine.activeRoomId, !this._isMouseVisible);
+          if (t.roomEngine != null) {
+            t.roomEngine.toggleTileCursorVisibility(t.roomEngine.activeRoomId, !this._isMouseVisible);
           }
           this._isMouseVisible = !this._isMouseVisible;
           return null;
         case ":wf":
         case ":wired":
-          r.roomEngine?.context?.createLinkEvent("wiredmenu/open");
+          t.roomEngine?.context?.createLinkEvent("wiredmenu/open");
           return null;
         case ":var":
         case ":variables":
-          r.roomEngine?.context?.createLinkEvent("wiredmenu/open/variable_overview");
+          t.roomEngine?.context?.createLinkEvent("wiredmenu/open/variable_overview");
           return null;
         case ":inspect":
         case ":inspection":
-          r.roomEngine?.context?.createLinkEvent("wiredmenu/open/inspection");
+          t.roomEngine?.context?.createLinkEvent("wiredmenu/open/inspection");
           return null;
         case ":playtest":
-          r.userDefinedRoomEvents?.switchPlayTestMode();
+          t.userDefinedRoomEvents?.switchPlayTestMode();
           return null;
+        case ":wireddonate":
+          break;
         case ":donate":
-          r.roomEngine?.context?.createLinkEvent("selfdonation/open");
+          t.roomEngine?.context?.createLinkEvent("selfdonation/open");
           return null;
       }
     }
     let o = e.styleId;
     switch (
-      (r.freeFlowChat != null &&
-        (r.freeFlowChat.preferedChatStyle !== e.styleId &&
+      (t.freeFlowChat != null &&
+        (t.freeFlowChat.preferedChatStyle !== e.styleId &&
           e.styleId !== -1 &&
-          (r.freeFlowChat.preferedChatStyle = e.styleId),
-        (o = r.freeFlowChat.preferedChatStyle)),
+          (t.freeFlowChat.preferedChatStyle = e.styleId),
+        (o = t.freeFlowChat.preferedChatStyle)),
       e.chatType)
     ) {
       case RoomWidgetChatMessage.CHAT_TYPE_SPEAK:
-        r.roomSession.sendChatMessage(t, o);
+        t.roomSession.sendChatMessage(r, o);
         break;
       case RoomWidgetChatMessage.CHAT_TYPE_SHOUT:
-        r.roomSession.sendShoutMessage(t, o);
+        t.roomSession.sendShoutMessage(r, o);
         break;
       case RoomWidgetChatMessage.CHAT_TYPE_WHISPER:
-        r.roomSession.sendWhisperMessage(e.recipientName, t, o);
+        t.roomSession.sendWhisperMessage(e.recipientName, r, o);
         break;
     }
-    r.habboTracking?.trackEventLogOncePerSession("Tutorial", "interaction", "avatar.chat");
+    t.habboTracking?.trackEventLogOncePerSession("Tutorial", "interaction", "avatar.chat");
     return null;
   }
   getProcessedEvents() {
@@ -440,13 +451,13 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
   }
   update() {}
   processEvent(e) {
-    let r = this._container;
-    if (r?.events == null) return;
-    let t = null;
+    let t = this._container;
+    if (t?.events == null) return;
+    let r = null;
     switch (e.type) {
       case RoomSessionChatEvent.ROOM_SESSION_FLOODCONTROL_EVENT: {
-        let i = e;
-        t = new RoomWidgetFloodControlEvent(Number.parseInt(i.text));
+        let a = e;
+        r = new RoomWidgetFloodControlEvent(Number.parseInt(a.text));
         break;
       }
       case HideRoomWidgetEvent.HIDE_ROOM_WIDGET:
@@ -459,18 +470,18 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         this._widget?.refreshChatStyles();
         return;
     }
-    if (t != null) {
-      r.events.dispatchEvent?.(t);
+    if (r != null) {
+      t.events.dispatchEvent?.(r);
     }
   }
-  onRollbackConfirmed = __name((e, r) => {
-    if (r.type === "WE_OK") {
+  onRollbackConfirmed = __name((e, t) => {
+    if (t.type === "WE_OK") {
       this._container?.connection?.send(new WiredUpdateRoomComposer(true));
     }
     e.dispose();
   }, "onRollbackConfirmed");
-  onReloadConfirmed = __name((e, r) => {
-    if (r.type === "WE_OK") {
+  onReloadConfirmed = __name((e, t) => {
+    if (t.type === "WE_OK") {
       this._container?.connection?.send(new WiredUpdateRoomComposer(false));
     }
     e.dispose();

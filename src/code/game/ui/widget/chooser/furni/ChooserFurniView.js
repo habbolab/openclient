@@ -153,6 +153,7 @@ var ChooserFurniView = class ChooserFurniView {
     };
   }
   hideWindow() {
+    this._widget.clearHighlight();
     if (this._window != null) {
       this._tableView?.dispose();
       this._tableView = null;

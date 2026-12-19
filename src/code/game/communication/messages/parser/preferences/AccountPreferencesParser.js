@@ -2,6 +2,14 @@ var AccountPreferencesParser = class {
   static {
     __name(this, "AccountPreferencesParser");
   }
+  _rdc9f11e338ebd1 = -1;
+  _r45bfdf35620222 = 0;
+  get _r9d1c425126fae4() {
+    return this._rdc9f11e338ebd1;
+  }
+  get keyboardLayout() {
+    return this._r45bfdf35620222;
+  }
   _traxVolume = 0;
   _furniVolume = 0;
   _uiVolume = 0;
@@ -14,17 +22,12 @@ var AccountPreferencesParser = class {
   _wiredInspectButton = false;
   _playTestMode = false;
   _wiredWhisperDisabled = false;
-  _showAllNotifications = false;
-  _wiredUiStyle = "";
+  _showAllNotifications = "";
   _chatSizePreference = 0;
   _chatMode = RoomChatSettings.CHAT_MODE_FREE_FLOW;
   _chatBubbleWidth = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL;
   _chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
   _onlineIndicatorPreference = 0;
-  // patch 080-protocol-140-compat
-  _keyboardLayout = 0;
-  _wiredVolume = -1;
-  // end patch 080-protocol-140-compat
   get traxVolume() {
     return this._traxVolume;
   }
@@ -61,13 +64,10 @@ var AccountPreferencesParser = class {
   get wiredWhisperDisabled() {
     return this._wiredWhisperDisabled;
   }
-  get showAllNotifications() {
+  get _r1916d89907795e() {
     return this._showAllNotifications;
   }
   get wiredUiStyle() {
-    return this._wiredUiStyle;
-  }
-  get chatSizePreference() {
     return this._chatSizePreference;
   }
   get chatMode() {
@@ -82,14 +82,6 @@ var AccountPreferencesParser = class {
   get onlineIndicatorPreference() {
     return this._onlineIndicatorPreference;
   }
-  // patch 080-protocol-140-compat
-  get keyboardLayout() {
-    return this._keyboardLayout;
-  }
-  get wiredVolume() {
-    return this._wiredVolume;
-  }
-  // end patch 080-protocol-140-compat
   flush() {
     this._freeFlowChatDisabled = false;
     this._roomCameraFollowDisabled = false;
@@ -99,17 +91,13 @@ var AccountPreferencesParser = class {
     this._wiredInspectButton = false;
     this._playTestMode = false;
     this._wiredWhisperDisabled = false;
-    this._showAllNotifications = false;
-    this._wiredUiStyle = "";
+    this._showAllNotifications = "";
     this._chatSizePreference = 0;
     this._chatMode = RoomChatSettings.CHAT_MODE_FREE_FLOW;
     this._chatBubbleWidth = RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL;
     this._chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
     this._onlineIndicatorPreference = 0;
-    // patch 080-protocol-140-compat
-    this._keyboardLayout = 0;
-    this._wiredVolume = -1;
-    // end patch 080-protocol-140-compat
+    this._r45bfdf35620222 = 0;
     return true;
   }
   parse(e) {
@@ -125,14 +113,14 @@ var AccountPreferencesParser = class {
     this._wiredInspectButton = e.readBoolean();
     this._playTestMode = e.readBoolean();
     e.readInteger();
-    this._wiredWhisperDisabled = e.readBoolean();
+    e.readBoolean();
     if (e.bytesAvailable > 0) {
-      this._showAllNotifications = e.readBoolean();
+      this._wiredWhisperDisabled = e.readBoolean();
     }
     if (e.bytesAvailable > 0) {
-      this._wiredUiStyle = e.readString();
+      this._showAllNotifications = e.readString();
     } else {
-      this._wiredUiStyle = "";
+      this._showAllNotifications = "";
     }
     if (e.bytesAvailable > 0) {
       this._chatSizePreference = e.readInteger();
@@ -160,18 +148,8 @@ var AccountPreferencesParser = class {
     } else {
       this._onlineIndicatorPreference = 0;
     }
-    // patch 080-protocol-140-compat
-    if (e.bytesAvailable > 0) {
-      this._keyboardLayout = e.readInteger();
-    } else {
-      this._keyboardLayout = 0;
-    }
-    if (e.bytesAvailable > 0) {
-      this._wiredVolume = e.readInteger();
-    } else {
-      this._wiredVolume = -1;
-    }
-    // end patch 080-protocol-140-compat
+    this._r45bfdf35620222 = e.bytesAvailable > 0 ? e.readInteger() : 0;
+    this._rdc9f11e338ebd1 = e.bytesAvailable > 0 ? e.readInteger() : -1;
     return true;
   }
 };

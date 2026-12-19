@@ -80,24 +80,24 @@ var AvatarDataContainer = class {
     let w = [];
     let I = [];
     let C = [];
-    let E = r;
-    let R = a;
+    let W = r;
+    let T = a;
     let k = s;
     let S = o;
-    for (let G = 0; G < 256; G++) {
-      if (R === a && k === s && S === o) {
-        E = 0;
+    for (let V = 0; V < 256; V++) {
+      if (T === a && k === s && S === o) {
+        W = 0;
       }
-      E += b;
-      R += _;
+      W += b;
+      T += _;
       k += u;
       S += p;
-      let z = (Math.floor(E) << 24) >>> 0;
-      let Y = (z | (Math.floor(R) << 16) | (Math.floor(k) << 8) | Math.floor(S)) >>> 0;
+      let z = (Math.floor(W) << 24) >>> 0;
+      let X = (z | (Math.floor(T) << 16) | (Math.floor(k) << 8) | Math.floor(S)) >>> 0;
       C.push(z);
-      v.push(Y);
-      w.push(Y);
-      I.push(Y);
+      v.push(X);
+      w.push(X);
+      I.push(X);
     }
     m.add("alphas", C);
     m.add("reds", v);

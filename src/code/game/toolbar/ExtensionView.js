@@ -8,6 +8,7 @@ var ExtensionView = class ExtensionView {
   _extensionListWindow = null;
   _items = new HabboMap();
   _disposed = false;
+  _r6dee69d7c3cacc = true;
   _landingView = false;
   _extensionWindows = [];
   _windowManager;
@@ -29,18 +30,24 @@ var ExtensionView = class ExtensionView {
       ExtensionView.MARGIN -
       this.extraMargin;
     this._extensionListWindow.y = ExtensionView.MARGIN;
-    this._extensionListWindow.visible = true;
+    this.refreshVisibility();
   }
   get visible() {
     return this._extensionListWindow?.visible ?? false;
   }
   set visible(e) {
+    this._r6dee69d7c3cacc = e;
+    this.refreshVisibility();
+  }
+  refreshVisibility() {
     if (this._extensionListWindow != null) {
-      this._extensionListWindow.visible = e;
+      this._extensionListWindow.visible = this._r6dee69d7c3cacc;
+      this.refreshItemWindow();
+      this.queueResizeEvent();
     }
   }
   get screenHeight() {
-    return this._extensionListWindow == null ? 0 : this._extensionListWindow.height + this._extensionListWindow.y;
+    return this._extensionListWindow?.visible ? this._extensionListWindow.height + this._extensionListWindow.y : 0;
   }
   get landingView() {
     return this._landingView;
@@ -110,19 +117,21 @@ var ExtensionView = class ExtensionView {
     return this._items.getValue(e) != null;
   }
   refreshItemWindow() {
-    if (this._extensionListWindow != null) {
-      this._extensionListWindow.removeListItems();
-      this._extensionListWindow.y = ExtensionView.MARGIN;
-      for (let e of this._extensionWindows) {
-        let t = this.getKeyForWindow(e);
+    if (this._extensionListWindow == null) return;
+    this._extensionListWindow.removeListItems();
+    this._extensionListWindow.y = ExtensionView.MARGIN;
+    let e = this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false;
+    for (let t of this._extensionWindows) {
+      let r = this.getKeyForWindow(t);
+      if (!(e && r !== ToolbarDisplayExtensionIds.PURSE && r !== ToolbarDisplayExtensionIds.SETTINGS_EXTENSION_ID)) {
         if (
-          t.startsWith(ToolbarDisplayExtensionIds.NEW_FEATURE) ||
-          t.startsWith(ToolbarDisplayExtensionIds.SEASONAL_CURRENCY_EXTENSION_ID)
+          r.startsWith(ToolbarDisplayExtensionIds.NEW_FEATURE) ||
+          r.startsWith(ToolbarDisplayExtensionIds.SEASONAL_CURRENCY_EXTENSION_ID)
         ) {
-          this._extensionListWindow.addListItem(e);
+          this._extensionListWindow.addListItem(t);
           continue;
         }
-        switch (t) {
+        switch (r) {
           case ToolbarDisplayExtensionIds.LOGOUT_TOOLS:
           case ToolbarDisplayExtensionIds.CREDITS_EXTENSION_ID:
           case ToolbarDisplayExtensionIds.ENGAGEMENT_CURRENCY_EXTENSION_ID:
@@ -137,22 +146,22 @@ var ExtensionView = class ExtensionView {
           case ToolbarDisplayExtensionIds.RETURN_GIFT:
           case ToolbarDisplayExtensionIds.NEW_FEATURE:
           case ToolbarDisplayExtensionIds.TARGETED_OFFER:
-            this._extensionListWindow.addListItem(e);
+            this._extensionListWindow.addListItem(t);
             break;
           case ToolbarDisplayExtensionIds.PURSE:
-            this._extensionListWindow.addListItem(e);
-            this._extensionListWindow.y = ExtensionView.MARGIN + ExtensionView.PURSE_EXTENSION_OFFSET;
+            this._extensionListWindow.addListItem(t);
+            this._extensionListWindow.y = ExtensionView.MARGIN + (e ? 0 : ExtensionView.PURSE_EXTENSION_OFFSET);
             break;
           default:
             if (!this._landingView) {
-              this._extensionListWindow.addListItem(e);
+              this._extensionListWindow.addListItem(t);
             }
             break;
         }
       }
-      this._extensionListWindow.arrangeListItems();
-      this._extensionListWindow.invalidate();
     }
+    this._extensionListWindow.arrangeListItems();
+    this._extensionListWindow.invalidate();
   }
   removeDimmers() {
     for (let e of this._extensionWindows) this._toolbar?.removeDimmer(e);

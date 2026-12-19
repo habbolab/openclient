@@ -26,50 +26,50 @@ var UserUpdateMessageParser = class {
       let l = e.readInteger();
       let b = e.readInteger();
       let _ = e.readString();
-      e.readInteger();
-      let u = false;
-      let p = (f % 8) * 45;
-      let m = (l % 8) * 45;
-      let v = [];
-      let w = 0;
+      let u = e.readInteger();
+      let p = false;
+      let m = (f % 8) * 45;
+      let v = (l % 8) * 45;
+      let w = [];
       let I = 0;
       let C = 0;
-      let E = false;
-      let R = false;
-      for (let k of _.split("/")) {
-        let S = k.split(" ");
-        let G = String(S[0] ?? "");
-        let z = "";
-        if (G !== "") {
-          if (G === "wf") {
-            R = true;
+      let W = 0;
+      let T = false;
+      let k = false;
+      for (let S of _.split("/")) {
+        let V = S.split(" ");
+        let z = String(V[0] ?? "");
+        let X = "";
+        if (z !== "") {
+          if (z === "wf") {
+            k = true;
           }
-          if (S.length >= 2)
-            switch (((z = String(S[1] ?? "")), G)) {
+          if (V.length >= 2)
+            switch (((X = String(V[1] ?? "")), z)) {
               case "mv": {
-                let Y = z.split(",");
+                let Y = X.split(",");
                 if (Y.length >= 3) {
-                  w = Number.parseInt(Y[0] ?? "0", 10);
-                  I = Number.parseInt(Y[1] ?? "0", 10);
-                  C = Number(Y[2] ?? "0");
-                  E = true;
+                  I = Number.parseInt(Y[0] ?? "0", 10);
+                  C = Number.parseInt(Y[1] ?? "0", 10);
+                  W = Number(Y[2] ?? "0");
+                  T = true;
                 }
                 break;
               }
               case "sit":
-                c = Number(z);
-                if (S.length >= 3) {
-                  u = S[2] === "1";
+                c = Number(X);
+                if (V.length >= 3) {
+                  p = V[2] === "1";
                 }
                 break;
               case "lay":
-                c = Math.abs(Number(z));
+                c = Math.abs(Number(X));
                 break;
             }
-          v.push(new AvatarActionMessageData(G, z));
+          w.push(new AvatarActionMessageData(z, X));
         }
       }
-      this._users.push(new UserUpdateMessageData(a, s, o, d, c, m, p, w, I, C, E, u, v, R, b));
+      this._users.push(new UserUpdateMessageData(a, s, o, d, c, v, m, I, C, W, T, p, w, k, b, u));
     }
     return true;
   }

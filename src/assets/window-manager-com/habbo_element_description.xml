@@ -34,6 +34,10 @@
     <window type="border"		intent="white round with grey light border" style="14" renderer="skin" asset="habbo_skin_border_14_xml"	layout="border_14" />
     <window type="border"		intent="recolorable round border" style="15" renderer="skin" asset="habbo_skin_border_15_xml"	layout="border_15" />
     <window type="border"		intent="recolorable round border 2" style="16" renderer="skin" asset="habbo_skin_border_16_xml"	layout="border_16" />
+    <window type="border" intent="cutscene frame" style="17" renderer="skin" asset="habbo_skin_border_17_xml" layout="border_17"/>
+    <window type="border" intent="cutscene choice" style="18" renderer="null" window_layout="habbo_window_layout_cutscene_choice_xml"/>
+    <window type="container" intent="cutscene choice face" style="17" renderer="skin" asset="habbo_skin_border_18_xml" layout="choice_face"/>
+    <window type="container" intent="cutscene choice outline" style="18" renderer="skin" asset="habbo_skin_border_18_xml" layout="choice_rim"/>
 
     <!-- New navigator -->
     <window type="border"		intent="white with drop shadow" style="10"	renderer="skin"	asset="habbo_skin_border_colorless_dropshadow_xml"	layout="border_colorless_dropshadow" />
@@ -199,6 +203,10 @@
     <window type="frame_pointer_down"	intent="bubble" style="7"	renderer="skin"	asset="habbo_skin_frame_pointer_down_xml"	layout="frame_pointer_down"   />
     <window type="container_button"		intent="default thin" style="7"	renderer="skin" asset="habbo_skin_button_shiny_default_xml"		window_layout="habbo_window_layout_button_shiny_xml" layout="button_shiny"	/>
 
+    <!-- Ubuntu dialog: one colorable frame with a replaceable header icon -->
+    <window type="frame" intent="dialog" style="8" renderer="skin" asset="habbo_skin_frame_dialog_xml" window_layout="habbo_window_layout_frame_dialog_xml" layout="frame_dialog" color="0xff4da7d1" />
+    <window type="container" intent="dialog header" style="10" renderer="skin" asset="habbo_skin_frame_dialog_xml" layout="header_dialog" color="0xff4da7d1" treshold="1" />
+
     <!-- Illumina light -->
     <window type="frame" intent="default" 	style="100" renderer="skin" asset="illumina_light_skin_frame_xml" window_layout="illumina_light_frame_xml" layout="illumina_light_frame" />
     <window type="frame" intent="modal" 	style="101" renderer="null" window_layout="illumina_light_frame_modal_xml" />
@@ -215,6 +223,7 @@
     <window type="border" intent="chat bubble"  style="106" renderer="skin" asset="illumina_light_skin_border_chat_bubble_xml"  layout="illumina_light_border_chat_bubble"/>
     <window type="border" intent="balloon"      style="107" renderer="skin" asset="illumina_light_skin_border_balloon_xml"      layout="illumina_light_border_balloon"/>
     <window type="border" intent="info box"     style="108" renderer="skin" asset="illumina_light_skin_border_infobox_xml"      layout="illumina_light_border_infobox" color="0x676767"/>
+    <window type="border" intent="filled etched" style="109" renderer="skin" asset="illumina_light_skin_border_filled_xml"       layout="illumina_light_border_filled"/>
 
     <window type="button" intent="landing view" style="100" renderer="skin" asset="illumina_light_skin_button_xml" window_layout="illumina_light_button_xml" layout="illumina_light_button"/>
     <window type="button" intent="window"       style="101" renderer="skin" asset="illumina_light_skin_button_xml" window_layout="illumina_light_button_xml" layout="illumina_light_button" color="0xbbbbbb"/>

@@ -70,6 +70,11 @@
   {"name":"border_view_xml","file":"border_view.xml","mimeType":"text/xml"},
   {"name":"static_bitmap_view_xml","file":"static_bitmap_view.xml","mimeType":"text/xml"},
   {"name":"bitmap_wrapper_view_xml","file":"bitmap_wrapper_view.xml","mimeType":"text/xml"},
-  {"name":"avatar_image_view_xml","file":"avatar_image_view.xml","mimeType":"text/xml"}
+  {"name":"avatar_image_view_xml","file":"avatar_image_view.xml","mimeType":"text/xml"},
+  {"name":"wired_ui_dialog_xml","file":"wired_ui_dialog.xml","mimeType":"text/xml"},
+  {"name":"wired_ui_safety_warning_xml","file":"wired_ui_safety_warning.xml","mimeType":"text/xml"},
+  {"name":"wired_ui_keyboard_xml","file":"wired_ui_keyboard.xml","mimeType":"text/xml"},
+  {"name":"wired_ui_cutscene_xml","file":"wired_ui_cutscene.xml","mimeType":"text/xml"},
+  {"name":"wired_donation_view_xml","file":"wired_donation_view.xml","mimeType":"text/xml"}
  ]
 }

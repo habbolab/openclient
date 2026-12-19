@@ -74,27 +74,21 @@ var HabbiconView = class HabbiconView {
   }
   addEventListeners() {
     this.headerButtonClose.addEventListener(WindowMouseEvent.CLICK, this.onCloseOrCancelClick);
-    this._controller.addEventListener(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, this.onControllerDataUpdated);
-    this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this.onControllerDataUpdated);
-    this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onControllerDataUpdated);
+    this._controller.addEventListener(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, this._rdce53354f5b907);
+    this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
+    this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
   }
   removeEventListeners() {
     if (this._window != null) {
       this.headerButtonClose.removeEventListener(WindowMouseEvent.CLICK, this.onCloseOrCancelClick);
     }
     if (this._controller != null) {
-      this._controller.removeEventListener(
-        HabbiconControllerEvent.HABBICON_STATUS_CHANGED,
-        this.onControllerDataUpdated,
-      );
-      this._controller.removeEventListener(
-        HabbiconControllerEvent.OWNED_HABBICONS_UPDATED,
-        this.onControllerDataUpdated,
-      );
-      this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onControllerDataUpdated);
+      this._controller.removeEventListener(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, this._rdce53354f5b907);
+      this._controller.removeEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
+      this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
     }
   }
-  onControllerDataUpdated = __name((e) => {
+  _rdce53354f5b907 = __name((e) => {
     if (e.habbiconId > 0) {
       this.refreshChangedHabbicon(e.habbiconId, e.collectionId, this.shouldAnimateProgress());
       return;
@@ -109,7 +103,7 @@ var HabbiconView = class HabbiconView {
         this.refreshProgressFromController(this.shouldAnimateProgress());
       }
     }
-  }, "onControllerDataUpdated");
+  }, "_rdce53354f5b907");
   rebuildAlbum(e) {
     let t = e && this._selectedSet != null ? this._selectedSet.collectionId : 0;
     this._albumModel = this.buildAlbumFromController();
@@ -149,7 +143,7 @@ var HabbiconView = class HabbiconView {
       return;
     }
     this._albumModel.stats = d.stats;
-    this._albumModel.trayGroups = d.trayGroups;
+    this._albumModel._roomVariablesList = d._roomVariablesList;
     this._albumModel.favouriteGroups = d.favouriteGroups;
     this.copySetState(l, f);
     let b = l;
@@ -178,7 +172,7 @@ var HabbiconView = class HabbiconView {
       } else {
         this._albumModel.stats = t.stats;
       }
-      this._albumModel.trayGroups = t.trayGroups;
+      this._albumModel._roomVariablesList = t._roomVariablesList;
       this._albumModel.favouriteGroups = t.favouriteGroups;
       for (let a of t.sets) {
         let s = this._albumModel.findSetByCollectionId(a.collectionId);
@@ -263,7 +257,7 @@ var HabbiconView = class HabbiconView {
         if (this._activeTabMode === HabbiconTabMode.OWNED) {
           this.allSetsContainer.visible = false;
           this.trayContainer.visible = true;
-          this._collectionTrayView.refresh(this._activeTabMode, this._albumModel.trayGroups);
+          this._collectionTrayView.refresh(this._activeTabMode, this._albumModel._roomVariablesList);
         } else {
           if (this._activeTabMode === HabbiconTabMode.FAVOURITES) {
             this.allSetsContainer.visible = false;
@@ -288,7 +282,7 @@ var HabbiconView = class HabbiconView {
     this.allSetsContainer.visible = e === HabbiconTabMode.ALL_SETS;
     this.trayContainer.visible = e !== HabbiconTabMode.ALL_SETS;
     if (e === HabbiconTabMode.OWNED) {
-      this._collectionTrayView.refresh(e, this._albumModel.trayGroups);
+      this._collectionTrayView.refresh(e, this._albumModel._roomVariablesList);
     } else {
       if (e === HabbiconTabMode.FAVOURITES) {
         this._collectionTrayView.refresh(e, this._albumModel.favouriteGroups);
@@ -383,7 +377,7 @@ var HabbiconView = class HabbiconView {
       e.sets.push(a);
     }
     this.updateAlbumStats(e);
-    e.trayGroups = this.createTrayGroups(e, false);
+    e._roomVariablesList = this.createTrayGroups(e, false);
     e.favouriteGroups = this.createFavouriteTrayGroups(e);
     return e;
   }
@@ -399,7 +393,7 @@ var HabbiconView = class HabbiconView {
     r.description = "Server-driven habbicon state and price.";
     r.collectionHabbiconCount = t.habbicons.length;
     r.state = e.state;
-    r.favorite = r.state === HabbiconState.FAVOURITED;
+    r.favorite = r.state === HabbiconState.FAVORITED;
     r.owned = r.favorite || r.state === HabbiconState.OWNED;
     r.claimable = r.state === HabbiconState.CLAIMABLE;
     r.isReward = false;
@@ -423,7 +417,7 @@ var HabbiconView = class HabbiconView {
     a.description = "Collection reward habbicon.";
     a.collectionHabbiconCount = t.habbicons.length;
     a.state = r;
-    a.favorite = r === HabbiconState.FAVOURITED;
+    a.favorite = r === HabbiconState.FAVORITED;
     a.owned = a.favorite || r === HabbiconState.OWNED;
     a.claimable = r === HabbiconState.CLAIMABLE;
     a.purchasable = false;

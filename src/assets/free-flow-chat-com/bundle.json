@@ -407,6 +407,8 @@
   {"name":"style_wired_link_speaker_regpoints","file":"style_wired_link_speaker_regpoints.txt","mimeType":"text/plain"},
   {"name":"style_wired_link_speaker_chat_bubble_base","file":"style_wired_link_speaker_chat_bubble_base.png","mimeType":"image/png"},
   {"name":"style_wired_link_speaker_icon","file":"style_wired_link_speaker_icon.png","mimeType":"image/png"},
-  {"name":"style_wired_link_speaker_selector_preview","file":"style_wired_link_speaker_selector_preview.png","mimeType":"image/png"}
+  {"name":"style_wired_link_speaker_selector_preview","file":"style_wired_link_speaker_selector_preview.png","mimeType":"image/png"},
+  {"name":"speech_visibility_indicator","file":"speech_visibility_indicator.png","mimeType":"image/png"},
+  {"name":"speech_visibility_indicator_shine","file":"speech_visibility_indicator_shine.png","mimeType":"image/png"}
  ]
 }

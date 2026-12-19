@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="Invite friends to group" width="370" height="437" version="0.1" uid="2F0180B1-2702-DB6F-0015-A77086A4E47C">
+  <window>
+    <frame x="0" y="0" width="370" height="437" params="32769" style="3" name="group_invite_friends" caption="%24%7Bgroups.invite_friends.title%7D" color="0xff418db0">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <text x="12" y="10" width="342" height="21" params="16" style="3" name="group_name">
+          <variables>
+            <var key="font_size" value="14" type="uint"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="bold" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+        <border x="12" y="39" width="342" height="29" params="16" style="105" name="search_border">
+          <children>
+            <static_bitmap x="8" y="7" width="16" height="16" params="16" style="3">
+              <variables>
+                <var key="asset_uri" value="group_groups_search_icon" type="String"/>
+                <var key="stretched_x" value="false" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </static_bitmap>
+            <text x="31" y="5" width="302" height="20" params="16" style="3" name="search_placeholder" caption="%24%7Bgroups.invite_friends.search%7D">
+              <variables>
+                <var key="text_color" value="0x77776f" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <input x="31" y="5" width="302" height="20" params="1" style="3" name="search_input">
+              <variables>
+                <var key="max_chars" value="32" type="int"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </input>
+          </children>
+        </border>
+        <border x="12" y="77" width="342" height="274" params="16" style="109" color="0xffd6d7ce">
+          <children>
+            <scrollable_itemlist_vertical x="5" y="5" width="332" height="264" params="16" style="100" name="friends_list">
+              <children>
+                <border x="0" y="0" width="322" height="54" params="16" style="109" name="friend_row">
+                  <children>
+                    <region x="2" y="2" width="50" height="50" params="17" style="3" name="profile_region" treshold="0">
+                      <children>
+                        <bitmap x="0" y="0" width="50" height="50" params="16" style="3" name="face_bitmap"/>
+                      </children>
+                    </region>
+                    <text x="56" y="17" width="163" height="19" params="144" style="3" name="friend_name">
+                      <variables>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="bold" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                    <button x="234" y="14" width="80" height="26" params="131153" style="3" name="invite" caption="%24%7Bgroups.invite_friends.invite%7D" width_min="80" width_max="80">
+                      <variables>
+                        <var key="text_style" value="button_shiny_regular" type="String"/>
+                      </variables>
+                    </button>
+                  </children>
+                </border>
+              </children>
+              <variables>
+                <var key="spacing" value="4" type="int"/>
+              </variables>
+            </scrollable_itemlist_vertical>
+            <text x="14" y="119" width="314" height="17" params="16" style="3" name="empty" caption="%24%7Bgroups.invite_friends.empty%7D">
+              <variables>
+                <var key="auto_size" value="center" type="String"/>
+                <var key="text_color" value="0x64665a" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+          </children>
+        </border>
+        <button x="12" y="361" width="86" height="27" params="131089" style="3" name="previous" caption="%24%7Bgroups.previous%7D" width_min="86" width_max="86">
+          <variables>
+            <var key="text_style" value="button_shiny_regular" type="String"/>
+          </variables>
+        </button>
+        <text x="104" y="367" width="158" height="4" params="16" style="3" name="page">
+          <variables>
+            <var key="auto_size" value="center" type="String"/>
+            <var key="text_color" value="0x626457" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+        <button x="268" y="361" width="86" height="27" params="131089" style="3" name="next" caption="%24%7Bgroups.next%7D" width_min="86" width_max="86">
+          <variables>
+            <var key="text_style" value="button_shiny_regular" type="String"/>
+          </variables>
+        </button>
+      </children>
+    </frame>
+  </window>
+</layout>

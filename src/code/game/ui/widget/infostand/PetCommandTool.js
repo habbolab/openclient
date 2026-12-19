@@ -45,8 +45,8 @@ var PetCommandTool = class PetCommandTool {
       this._commandToolWindow == null ||
       (this.updateStateElement(
         PetCommandTool.STATE_SKILL,
-        (s + o) * 100,
-        d * 100,
+        ((s + o) * 100) | 0,
+        (d * 100) | 0,
         PetCommandTool.STATUS_BAR_SKILL_CONTENT_COLOR,
         PetCommandTool.STATUS_BAR_SKILL_HIGHLIGHT_COLOR,
         a,

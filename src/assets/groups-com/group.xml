@@ -113,9 +113,9 @@
             </text>
           </children>
         </region>
-        <region x="103" y="137" width="238" height="18" params="17" style="0" name="show_groups_link_region" treshold="0">
+        <region x="103" y="137" width="238" height="18" params="17" style="0" name="invite_friends_link_region" treshold="0">
           <children>
-            <text x="0" y="2" width="106" height="17" params="4194320" style="0" name="show_groups_link" caption="%24%7Bgroup.showgroups%7D">
+            <text x="0" y="2" width="150" height="17" params="4194320" style="0" name="invite_friends_link" caption="%24%7Bgroups.invite_friends.title%7D">
               <variables>
                 <var key="antialias_type" value="advanced" type="String"/>
                 <var key="auto_size" value="left" type="String"/>

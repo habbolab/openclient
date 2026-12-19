@@ -83,9 +83,20 @@ var CatalogViewer = class {
   getCurrentLayoutCode() {
     return this._page?.layoutCode ?? "";
   }
-  showSearchResults(e) {
+  showSearchResults(e, t = false) {
+    let r = t ? this._page?.selectedOffer : null;
+    let a = r?.product;
+    let s =
+      a == null
+        ? null
+        : e.find(
+            (d) =>
+              d.offerId === r?.offerId &&
+              d.product?.productType === a.productType &&
+              d.product.productClassId === a.productClassId,
+          );
     this.disposeCurrentPage();
-    let t = new CatalogPage(
+    let o = new CatalogPage(
       this,
       -1,
       "default_3x3",
@@ -95,12 +106,15 @@ var CatalogViewer = class {
       false,
       CatalogPage.MODE_SEARCH,
     );
-    this._page = t;
-    if (t.window != null && this._container != null) {
-      this._container.addChild(t.window);
-      t.window.width = this._container.width;
-      t.window.height = this._container.height;
+    this._page = o;
+    if (o.window != null && this._container != null) {
+      this._container.addChild(o.window);
+      o.window.width = this._container.width;
+      o.window.height = this._container.height;
       this._container.visible = true;
+    }
+    if (s != null) {
+      o._rd1c34ed2930966(s);
     }
   }
   setForceRefresh() {

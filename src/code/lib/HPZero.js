@@ -295,13 +295,13 @@ function ISECT(i) {
   var w = l.y;
   var I = b.x;
   var C = b.y;
-  var E = _.x;
-  var R = _.y;
-  var k = (p - v) * (C - R) - (m - w) * (I - E);
+  var W = _.x;
+  var T = _.y;
+  var k = (p - v) * (C - T) - (m - w) * (I - W);
   var S = p * w - m * v;
-  var G = I * R - C * E;
-  u.x = (S * (I - E) - G * (p - v)) / k;
-  u.y = (S * (C - R) - G * (m - w)) / k;
+  var V = I * T - C * W;
+  u.x = (S * (I - W) - V * (p - v)) / k;
+  u.y = (S * (C - T) - V * (m - w)) / k;
 }
 __name(ISECT, "ISECT");
 function SRP0(i) {
@@ -1931,10 +1931,10 @@ function chainingSubstitutionFormat3(i, e) {
       ) {
         var I = v.subtables[w];
         var C = this.getLookupMethod(v, I);
-        var E = this.getSubstitutionType(v, I);
-        if (E === "12")
-          for (var R = 0; R < r.length; R++) {
-            var k = i.get(R);
+        var W = this.getSubstitutionType(v, I);
+        if (W === "12")
+          for (var T = 0; T < r.length; T++) {
+            var k = i.get(T);
             var S = C(k);
             if (S) {
               _.push(S);

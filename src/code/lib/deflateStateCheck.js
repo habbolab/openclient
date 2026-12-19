@@ -15,9 +15,9 @@ var deflateStateCheck = __name((i) => {
     : 0;
 }, "deflateStateCheck");
 var deflateResetKeep = __name((i) => {
-  if (deflateStateCheck(i)) return err(i, q1);
+  if (deflateStateCheck(i)) return err(i, x4);
   i.total_in = i.total_out = 0;
-  i.data_type = w8t;
+  i.data_type = vmt;
   let e = i.state;
   e.pending = 0;
   e.pending_out = 0;
@@ -27,24 +27,24 @@ var deflateResetKeep = __name((i) => {
   e.status = e.wrap === 2 ? GZIP_STATE : e.wrap ? INIT_STATE : BUSY_STATE;
   i.adler = e.wrap === 2 ? 0 : 1;
   e.last_flush = -2;
-  c8t(e);
-  return tf;
+  dmt(e);
+  return bf;
 }, "deflateResetKeep");
 var deflateReset = __name((i) => {
   let e = deflateResetKeep(i);
-  if (e === tf) {
+  if (e === bf) {
     lm_init(i.state);
   }
   return e;
 }, "deflateReset");
 var deflateSetHeader = __name(
-  (i, e) => (deflateStateCheck(i) || i.state.wrap !== 2 ? q1 : ((i.state.gzhead = e), tf)),
+  (i, e) => (deflateStateCheck(i) || i.state.wrap !== 2 ? x4 : ((i.state.gzhead = e), bf)),
   "deflateSetHeader",
 );
 var deflateInit2 = __name((i, e, t, r, a, s) => {
-  if (!i) return q1;
+  if (!i) return x4;
   let o = 1;
-  if (e === h8t) {
+  if (e === umt) {
     e = 6;
   }
   if (r < 0) {
@@ -59,16 +59,16 @@ var deflateInit2 = __name((i, e, t, r, a, s) => {
   if (
     a < 1 ||
     a > MAX_MEM_LEVEL ||
-    t !== xde ||
+    t !== qce ||
     r < 8 ||
     r > 15 ||
     e < 0 ||
     e > 9 ||
     s < 0 ||
-    s > g8t ||
+    s > mmt ||
     (r === 8 && o !== 1)
   )
-    return err(i, q1);
+    return err(i, x4);
   if (r === 8) {
     r = 9;
   }
@@ -98,29 +98,29 @@ var deflateInit2 = __name((i, e, t, r, a, s) => {
   d.method = t;
   return deflateReset(i);
 }, "deflateInit2");
-var deflateInit = __name((i, e) => deflateInit2(i, e, xde, DEFLATE_MAX_WBITS, DEF_MEM_LEVEL, v8t), "deflateInit");
+var deflateInit = __name((i, e) => deflateInit2(i, e, qce, DEFLATE_MAX_WBITS, DEF_MEM_LEVEL, gmt), "deflateInit");
 var deflate = __name((i, e) => {
-  if (deflateStateCheck(i) || e > Fst || e < 0) return i ? err(i, q1) : q1;
+  if (deflateStateCheck(i) || e > Act || e < 0) return i ? err(i, x4) : x4;
   let t = i.state;
-  if (!i.output || (i.avail_in !== 0 && !i.input) || (t.status === FINISH_STATE && e !== Iu))
-    return err(i, i.avail_out === 0 ? Eze : q1);
+  if (!i.output || (i.avail_in !== 0 && !i.input) || (t.status === FINISH_STATE && e !== Gu))
+    return err(i, i.avail_out === 0 ? uYe : x4);
   let r = t.last_flush;
   t.last_flush = e;
   if (t.pending !== 0) {
     flushPending(i);
     if (i.avail_out === 0) {
       t.last_flush = -1;
-      return tf;
+      return bf;
     }
-  } else if (i.avail_in === 0 && rank(e) <= rank(r) && e !== Iu) return err(i, Eze);
-  if (t.status === FINISH_STATE && i.avail_in !== 0) return err(i, Eze);
+  } else if (i.avail_in === 0 && rank(e) <= rank(r) && e !== Gu) return err(i, uYe);
+  if (t.status === FINISH_STATE && i.avail_in !== 0) return err(i, uYe);
   if (t.status === INIT_STATE && t.wrap === 0) {
     t.status = BUSY_STATE;
   }
   if (t.status === INIT_STATE) {
-    let a = (xde + ((t.w_bits - 8) << 4)) << 8;
+    let a = (qce + ((t.w_bits - 8) << 4)) << 8;
     let s = -1;
-    if (t.strategy >= ude || t.level < 2) {
+    if (t.strategy >= Gce || t.level < 2) {
       s = 0;
     } else {
       if (t.level < 6) {
@@ -148,7 +148,7 @@ var deflate = __name((i, e) => {
     flushPending(i);
     if (t.pending !== 0) {
       t.last_flush = -1;
-      return tf;
+      return bf;
     }
   }
   if (t.status === GZIP_STATE) {
@@ -169,7 +169,7 @@ var deflate = __name((i, e) => {
       put_byte(t, (t.gzhead.time >> 8) & 255);
       put_byte(t, (t.gzhead.time >> 16) & 255);
       put_byte(t, (t.gzhead.time >> 24) & 255);
-      put_byte(t, t.level === 9 ? 2 : t.strategy >= ude || t.level < 2 ? 4 : 0);
+      put_byte(t, t.level === 9 ? 2 : t.strategy >= Gce || t.level < 2 ? 4 : 0);
       put_byte(t, t.gzhead.os & 255);
       if (t.gzhead.extra && t.gzhead.extra.length) {
         put_byte(t, t.gzhead.extra.length & 255);
@@ -186,14 +186,14 @@ var deflate = __name((i, e) => {
       put_byte(t, 0),
       put_byte(t, 0),
       put_byte(t, 0),
-      put_byte(t, t.level === 9 ? 2 : t.strategy >= ude || t.level < 2 ? 4 : 0),
+      put_byte(t, t.level === 9 ? 2 : t.strategy >= Gce || t.level < 2 ? 4 : 0),
       put_byte(t, OS_CODE),
       (t.status = BUSY_STATE),
       flushPending(i),
       t.pending !== 0)
     ) {
       t.last_flush = -1;
-      return tf;
+      return bf;
     }
   }
   if (t.status === EXTRA_STATE) {
@@ -211,7 +211,7 @@ var deflate = __name((i, e) => {
         flushPending(i);
         if (t.pending !== 0) {
           t.last_flush = -1;
-          return tf;
+          return bf;
         }
         a = 0;
         s -= d;
@@ -238,7 +238,7 @@ var deflate = __name((i, e) => {
           flushPending(i);
           if (t.pending !== 0) {
             t.last_flush = -1;
-            return tf;
+            return bf;
           }
           a = 0;
         }
@@ -268,7 +268,7 @@ var deflate = __name((i, e) => {
           flushPending(i);
           if (t.pending !== 0) {
             t.last_flush = -1;
-            return tf;
+            return bf;
           }
           a = 0;
         }
@@ -289,7 +289,7 @@ var deflate = __name((i, e) => {
     if (t.gzhead.hcrc) {
       if (t.pending + 2 > t.pending_buf_size && (flushPending(i), t.pending !== 0)) {
         t.last_flush = -1;
-        return tf;
+        return bf;
       }
       put_byte(t, i.adler & 255);
       put_byte(t, (i.adler >> 8) & 255);
@@ -299,16 +299,16 @@ var deflate = __name((i, e) => {
     flushPending(i);
     if (t.pending !== 0) {
       t.last_flush = -1;
-      return tf;
+      return bf;
     }
   }
-  if (i.avail_in !== 0 || t.lookahead !== 0 || (e !== O7 && t.status !== FINISH_STATE)) {
+  if (i.avail_in !== 0 || t.lookahead !== 0 || (e !== m7 && t.status !== FINISH_STATE)) {
     let a =
       t.level === 0
         ? deflate_stored(t, e)
-        : t.strategy === ude
+        : t.strategy === Gce
           ? deflate_huff(t, e)
-          : t.strategy === m8t
+          : t.strategy === pmt
             ? deflate_rle(t, e)
             : configuration_table[t.level].func(t, e);
     if (a === BS_FINISH_STARTED || a === BS_FINISH_DONE) {
@@ -318,26 +318,26 @@ var deflate = __name((i, e) => {
       if (i.avail_out === 0) {
         t.last_flush = -1;
       }
-      return tf;
+      return bf;
     }
     if (
       a === BS_BLOCK_DONE &&
-      (e === b8t
-        ? l8t(t)
-        : e !== Fst &&
-          (Nze(t, 0, 0, false),
-          e === _8t && (zero(t.head), t.lookahead === 0 && ((t.strstart = 0), (t.block_start = 0), (t.insert = 0)))),
+      (e === lmt
+        ? fmt(t)
+        : e !== Act &&
+          (MYe(t, 0, 0, false),
+          e === bmt && (zero(t.head), t.lookahead === 0 && ((t.strstart = 0), (t.block_start = 0), (t.insert = 0)))),
       flushPending(i),
       i.avail_out === 0)
     ) {
       t.last_flush = -1;
-      return tf;
+      return bf;
     }
   }
-  return e !== Iu
-    ? tf
+  return e !== Gu
+    ? bf
     : t.wrap <= 0
-      ? Hst
+      ? Tct
       : (t.wrap === 2
           ? (put_byte(t, i.adler & 255),
             put_byte(t, (i.adler >> 8) & 255),
@@ -350,20 +350,20 @@ var deflate = __name((i, e) => {
           : (putShortMSB(t, i.adler >>> 16), putShortMSB(t, i.adler & 65535)),
         flushPending(i),
         t.wrap > 0 && (t.wrap = -t.wrap),
-        t.pending !== 0 ? tf : Hst);
+        t.pending !== 0 ? bf : Tct);
 }, "deflate$2");
 var deflateEnd = __name((i) => {
-  if (deflateStateCheck(i)) return q1;
+  if (deflateStateCheck(i)) return x4;
   let e = i.state.status;
   i.state = null;
-  return e === BUSY_STATE ? err(i, u8t) : tf;
+  return e === BUSY_STATE ? err(i, _mt) : bf;
 }, "deflateEnd");
 var deflateSetDictionary = __name((i, e) => {
   let t = e.length;
-  if (deflateStateCheck(i)) return q1;
+  if (deflateStateCheck(i)) return x4;
   let r = i.state;
   let a = r.wrap;
-  if (a === 2 || (a === 1 && r.status !== INIT_STATE) || r.lookahead) return q1;
+  if (a === 2 || (a === 1 && r.status !== INIT_STATE) || r.lookahead) return x4;
   if (a === 1) {
     i.adler = adler32_1(i.adler, e, t, 0);
   }
@@ -406,7 +406,7 @@ var deflateSetDictionary = __name((i, e) => {
   i.input = d;
   i.avail_in = s;
   r.wrap = a;
-  return tf;
+  return bf;
 }, "deflateSetDictionary");
 var exportedDeflateInit = deflateInit;
 var exportedDeflateInit2 = deflateInit2;

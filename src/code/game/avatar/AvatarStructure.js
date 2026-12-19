@@ -226,7 +226,7 @@ var AvatarStructure = class extends EventDispatcherWrapper {
         for (let I of l.getAnimatedBodyPartIds(0, r.overridingAction))
           if (I === e) {
             let C = this._geometry?.getBodyPart(a, I) ?? null;
-            if (C != null) for (let E of C.getDynamicParts(d)) f.push(E.id);
+            if (C != null) for (let W of C.getDynamicParts(d)) f.push(W.id);
           }
       }
     }
@@ -236,20 +236,20 @@ var AvatarStructure = class extends EventDispatcherWrapper {
       if (c?.get(w) != null) continue;
       let I = t.getPartSetId(w);
       let C = t.getPartColorIds(w);
-      let E = this._figureData.getSetType(w);
-      if (E == null) continue;
-      let R = this._figureData.getPalette(E.paletteID);
-      if (R == null) continue;
-      let k = E.getPartSet(I);
+      let W = this._figureData.getSetType(w);
+      if (W == null) continue;
+      let T = this._figureData.getPalette(W.paletteID);
+      if (T == null) continue;
+      let k = W.getPartSet(I);
       if (k != null) {
         o = o.concat(k.isPreSelectable);
         for (let S of k.parts) {
           if (!p.includes(S.type)) continue;
-          let G = _;
+          let V = _;
           if (u != null) {
-            let te = u.getPart(S.type);
-            if (te != null) {
-              G = te.frames;
+            let J = u.getPart(S.type);
+            if (J != null) {
+              V = J.frames;
             }
           }
           let z = r.definition;
@@ -259,17 +259,17 @@ var AvatarStructure = class extends EventDispatcherWrapper {
                 ? (this._defaultLayActionDefinition ?? r.definition)
                 : (this._defaultAction ?? r.definition);
           }
-          let Y = this._partSetsData.getPartDefinition(S.type);
-          let X = Y == null ? S.type : Y.flippedSetType;
-          if (X === "") {
-            X = S.type;
+          let X = this._partSetsData.getPartDefinition(S.type);
+          let Y = X == null ? S.type : X.flippedSetType;
+          if (Y === "") {
+            Y = S.type;
           }
-          let ee = null;
+          let te = null;
           if (C != null && C.length > S.colorLayerIndex - 1) {
-            ee = R.getColor(C[S.colorLayerIndex - 1]);
+            te = T.getColor(C[S.colorLayerIndex - 1]);
           }
           b.push(
-            new AvatarImagePartContainer(e, S.type, String(S.id), ee, G, z, S.colorLayerIndex > 0, S.paletteMap, X),
+            new AvatarImagePartContainer(e, S.type, String(S.id), te, V, z, S.colorLayerIndex > 0, S.paletteMap, Y),
           );
         }
       }
@@ -278,57 +278,57 @@ var AvatarStructure = class extends EventDispatcherWrapper {
     for (let w of p) {
       let I = false;
       let C = null;
-      let E = c?.get(w) != null;
-      for (let X of b)
-        if (X.partType === w) {
-          if (E) {
-            C = X.color;
+      let W = c?.get(w) != null;
+      for (let Y of b)
+        if (Y.partType === w) {
+          if (W) {
+            C = Y.color;
           } else {
             I = true;
             if (!o.includes(w)) {
-              v.push(X);
+              v.push(Y);
             }
           }
         }
       if (I) continue;
-      if (E) {
-        let X = c?.get(w) ?? "";
-        let ee = _;
+      if (W) {
+        let Y = c?.get(w) ?? "";
+        let te = _;
         if (u != null) {
-          let te = u.getPart(w);
-          if (te != null) {
-            ee = te.frames;
+          let J = u.getPart(w);
+          if (J != null) {
+            te = J.frames;
           }
         }
-        v.push(new AvatarImagePartContainer(e, w, X, C, ee, r.definition, C != null, -1, w, false, 1));
+        v.push(new AvatarImagePartContainer(e, w, Y, C, te, r.definition, C != null, -1, w, false, 1));
         continue;
       }
       if (!f.includes(w)) continue;
-      let R = this._geometry?.getBodyPartOfItem(a, w, d) ?? null;
-      if (R == null || e !== R.id) continue;
+      let T = this._geometry?.getBodyPartOfItem(a, w, d) ?? null;
+      if (T == null || e !== T.id) continue;
       let k = this._partSetsData.getPartDefinition(w);
       if (k == null || !k.appendToFigure) continue;
       let S = r.actionParameter !== "" ? r.actionParameter : "1";
       if (k.hasStaticId()) {
         S = String(k.staticId);
       }
-      let G = false;
+      let V = false;
       let z = 1;
       if (l != null) {
-        let X = l.getAddData(w);
-        if (X != null) {
-          G = X.isBlended;
-          z = X.blend;
+        let Y = l.getAddData(w);
+        if (Y != null) {
+          V = Y.isBlended;
+          z = Y.blend;
         }
       }
-      let Y = _;
+      let X = _;
       if (u != null) {
-        let X = u.getPart(w);
-        if (X != null) {
-          Y = X.frames;
+        let Y = u.getPart(w);
+        if (Y != null) {
+          X = Y.frames;
         }
       }
-      v.push(new AvatarImagePartContainer(e, w, S, null, Y, r.definition, false, -1, w, G, z));
+      v.push(new AvatarImagePartContainer(e, w, S, null, X, r.definition, false, -1, w, V, z));
     }
     return v;
   }

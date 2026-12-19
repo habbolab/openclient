@@ -36,6 +36,11 @@ var RoomPopupCtrl = class extends PopupCtrl {
     this.refreshInfo(this._details, "doormode_doorbell", this._room.doorMode === 1);
     this.refreshInfo(this._details, "doormode_password", this._room.doorMode === 2);
     this.refreshInfo(this._details, "doormode_invisible", this._room.doorMode === 3);
+    if (this._room.doorMode === RoomSettingsData.DOORMODE_FRIENDS_ONLY) {
+      let a = "roomsettings.access_rights.friends";
+      let s = this._habboNavigator.getText(a);
+      this.refreshInfo(this._details, "doormode_friends", true, s === a ? "Friends Only" : s);
+    }
     NavigatorUtil.moveChildrenToColumn(
       this._details,
       [
@@ -48,6 +53,7 @@ var RoomPopupCtrl = class extends PopupCtrl {
         "doormode_doorbell",
         "doormode_password",
         "doormode_invisible",
+        "doormode_friends",
         "trading_allowed",
         "eventinfo_cont",
         "roomsettings_cont",
@@ -155,12 +161,14 @@ var RoomPopupCtrl = class extends PopupCtrl {
       NavigatorUtil.moveChildrenToRow(s, [`${t}.caption`, t], d.x, 0, 2);
     }
   }
-  refreshInfo(t, r, a) {
+  refreshInfo(t, r, a, s) {
     if (!a) return;
-    let s = t.findChildByName(r);
-    if (s != null) {
-      s.visible = true;
-      this.navigator?.refreshButton(s, r, true, null, 0);
+    let o = t.findChildByName(r);
+    if (o != null && ((o.visible = true), this.navigator?.refreshButton(o, r, true, null, 0), s != null)) {
+      let d = o.getChildByName("infotxt");
+      if (d != null) {
+        d.caption = s;
+      }
     }
   }
   getRoomCtg(t) {

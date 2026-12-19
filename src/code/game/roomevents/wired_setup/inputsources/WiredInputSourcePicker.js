@@ -55,7 +55,8 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
       let f = t.getAllowedSources(this._triggerable.inputSourcesConf, e, c);
       d = t.getSelectedSources(this._triggerable, e);
       if (f != null && f.length > 0 && t.hasIndex(d, c)) {
-        d[c] = this._selectionCache.has(e) ? this._selectionCache.get(e) : f[0];
+        let l = this._selectionCache.get(e);
+        d[c] = l !== void 0 && f.includes(l) ? l : f[0];
       }
     }
     this.refreshContainer(this._triggerable, this._element);

@@ -92,5 +92,23 @@ var DynamicStyleManager = class {
     this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER_GENTLE, o);
     this._styles.set(DynamicStyle.REWARD_TRACK_ITEM, c);
     this._styles.set(DynamicStyle.BUTTON, l);
+    let _ = new DynamicStyle(DynamicStyle._rf4b379939ea5bc);
+    _.defaultStyles = {};
+    let u = new DynamicStyle();
+    u.defaultStyles = { etchingColor: 1207959552, etchingPoint: [0, 0] };
+    u.pressedSyles = {
+      etchingColor: 2147483648,
+      etchingPoint: [0, 0],
+      offsetY: 1,
+      colorTransform: [0.78, 0.9, 0.98, 1, 0, 0, 0, 0],
+    };
+    u.hoverStyles = {
+      etchingColor: 1207959552,
+      etchingPoint: [0, 0],
+      colorTransform: [0.89, 0.95, 0.99, 1, 0, 0, 0, 0],
+    };
+    u.disabledStyles = { colorTransform: [1, 1, 1, 1, 0, 0, 0, 0] };
+    _.childDynamicStyles.set("#icon", u);
+    this._styles.set(DynamicStyle._rf4b379939ea5bc, _);
   }
 };

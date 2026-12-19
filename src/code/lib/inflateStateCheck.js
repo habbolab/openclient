@@ -4,7 +4,7 @@ var inflateStateCheck = __name((i) => {
   return !e || e.strm !== i || e.mode < HEAD || e.mode > SYNC ? 1 : 0;
 }, "inflateStateCheck");
 var inflateResetKeep = __name((i) => {
-  if (inflateStateCheck(i)) return xu;
+  if (inflateStateCheck(i)) return zu;
   let e = i.state;
   i.total_in = i.total_out = e.total = 0;
   i.msg = "";
@@ -23,10 +23,10 @@ var inflateResetKeep = __name((i) => {
   e.distcode = e.distdyn = new Int32Array(INFLATE_ENOUGH_DISTS);
   e.sane = 1;
   e.back = -1;
-  return Ry;
+  return pI;
 }, "inflateResetKeep");
 var inflateReset = __name((i) => {
-  if (inflateStateCheck(i)) return xu;
+  if (inflateStateCheck(i)) return zu;
   let e = i.state;
   e.wsize = 0;
   e.whave = 0;
@@ -35,7 +35,7 @@ var inflateReset = __name((i) => {
 }, "inflateReset");
 var inflateReset2 = __name((i, e) => {
   let t;
-  if (inflateStateCheck(i)) return xu;
+  if (inflateStateCheck(i)) return zu;
   let r = i.state;
   if (e < 0) {
     t = 0;
@@ -47,18 +47,18 @@ var inflateReset2 = __name((i, e) => {
     }
   }
   return e && (e < 8 || e > 15)
-    ? xu
+    ? zu
     : (r.window !== null && r.wbits !== e && (r.window = null), (r.wrap = t), (r.wbits = e), inflateReset(i));
 }, "inflateReset2");
 var inflateInit2 = __name((i, e) => {
-  if (!i) return xu;
+  if (!i) return zu;
   let t = new InflateState();
   i.state = t;
   t.strm = i;
   t.window = null;
   t.mode = HEAD;
   let r = inflateReset2(i, e);
-  if (r !== Ry) {
+  if (r !== pI) {
     i.state = null;
   }
   return r;
@@ -140,16 +140,16 @@ var inflateCore = __name((i, e) => {
   let w;
   let I;
   let C;
-  let E;
-  let R;
+  let W;
+  let T;
   let k;
   let S;
-  let G;
+  let V;
   let z = new Uint8Array(4);
-  let Y;
   let X;
-  let ee = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
-  if (inflateStateCheck(i) || !i.output || (!i.input && i.avail_in !== 0)) return xu;
+  let Y;
+  let te = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
+  if (inflateStateCheck(i) || !i.output || (!i.input && i.avail_in !== 0)) return zu;
   t = i.state;
   if (t.mode === TYPE) {
     t.mode = TYPEDO;
@@ -164,7 +164,7 @@ var inflateCore = __name((i, e) => {
   l = t.bits;
   b = d;
   _ = c;
-  G = Ry;
+  V = pI;
   e: for (;;)
     switch (t.mode) {
       case HEAD:
@@ -199,7 +199,7 @@ var inflateCore = __name((i, e) => {
           t.mode = BAD;
           break;
         }
-        if ((f & 15) !== Yst) {
+        if ((f & 15) !== Nct) {
           i.msg = "unknown compression method";
           t.mode = BAD;
           break;
@@ -230,7 +230,7 @@ var inflateCore = __name((i, e) => {
           l += 8;
         }
         t.flags = f;
-        if ((t.flags & 255) !== Yst) {
+        if ((t.flags & 255) !== Nct) {
           i.msg = "unknown compression method";
           t.mode = BAD;
           break;
@@ -415,12 +415,12 @@ var inflateCore = __name((i, e) => {
           i.avail_in = d;
           t.hold = f;
           t.bits = l;
-          return k6t;
+          return Rgt;
         }
         i.adler = t.check = 1;
         t.mode = TYPE;
       case TYPE:
-        if (e === T6t || e === pde) break e;
+        if (e === Agt || e === jce) break e;
       case TYPEDO:
         if (t.last) {
           f >>>= l & 7;
@@ -441,7 +441,7 @@ var inflateCore = __name((i, e) => {
           case 1:
             fixedtables(t);
             t.mode = LEN_;
-            if (e === pde) {
+            if (e === jce) {
               f >>>= 2;
               l -= 2;
               break e;
@@ -473,7 +473,7 @@ var inflateCore = __name((i, e) => {
         f = 0;
         l = 0;
         t.mode = COPY_;
-        if (e === pde) break e;
+        if (e === jce) break e;
       case COPY_:
         t.mode = COPY;
       case COPY:
@@ -527,17 +527,17 @@ var inflateCore = __name((i, e) => {
             f += r[s++] << l;
             l += 8;
           }
-          t.lens[ee[t.have++]] = f & 7;
+          t.lens[te[t.have++]] = f & 7;
           f >>>= 3;
           l -= 3;
         }
-        for (; t.have < 19;) t.lens[ee[t.have++]] = 0;
+        for (; t.have < 19;) t.lens[te[t.have++]] = 0;
         t.lencode = t.lendyn;
         t.lenbits = 7;
-        Y = { bits: t.lenbits };
-        G = inftrees(INFLATE_CODES, t.lens, 0, 19, t.lencode, 0, t.work, Y);
-        t.lenbits = Y.bits;
-        if (G) {
+        X = { bits: t.lenbits };
+        V = inftrees(INFLATE_CODES, t.lens, 0, 19, t.lencode, 0, t.work, X);
+        t.lenbits = X.bits;
+        if (V) {
           i.msg = "invalid code lengths set";
           t.mode = BAD;
           break;
@@ -565,7 +565,7 @@ var inflateCore = __name((i, e) => {
             t.lens[t.have++] = C;
           } else {
             if (C === 16) {
-              for (X = w + 2; l < X;) {
+              for (Y = w + 2; l < Y;) {
                 if (d === 0) break e;
                 d--;
                 f += r[s++] << l;
@@ -583,7 +583,7 @@ var inflateCore = __name((i, e) => {
               f >>>= 2;
               l -= 2;
             } else if (C === 17) {
-              for (X = w + 3; l < X;) {
+              for (Y = w + 3; l < Y;) {
                 if (d === 0) break e;
                 d--;
                 f += r[s++] << l;
@@ -596,7 +596,7 @@ var inflateCore = __name((i, e) => {
               f >>>= 3;
               l -= 3;
             } else {
-              for (X = w + 7; l < X;) {
+              for (Y = w + 7; l < Y;) {
                 if (d === 0) break e;
                 d--;
                 f += r[s++] << l;
@@ -624,26 +624,26 @@ var inflateCore = __name((i, e) => {
           break;
         }
         t.lenbits = 9;
-        Y = { bits: t.lenbits };
-        G = inftrees(INFLATE_LENS, t.lens, 0, t.nlen, t.lencode, 0, t.work, Y);
-        t.lenbits = Y.bits;
-        if (G) {
+        X = { bits: t.lenbits };
+        V = inftrees(INFLATE_LENS, t.lens, 0, t.nlen, t.lencode, 0, t.work, X);
+        t.lenbits = X.bits;
+        if (V) {
           i.msg = "invalid literal/lengths set";
           t.mode = BAD;
           break;
         }
         t.distbits = 6;
         t.distcode = t.distdyn;
-        Y = { bits: t.distbits };
-        G = inftrees(INFLATE_DISTS, t.lens, t.nlen, t.ndist, t.distcode, 0, t.work, Y);
-        t.distbits = Y.bits;
-        if (G) {
+        X = { bits: t.distbits };
+        V = inftrees(INFLATE_DISTS, t.lens, t.nlen, t.ndist, t.distcode, 0, t.work, X);
+        t.distbits = X.bits;
+        if (V) {
           i.msg = "invalid distances set";
           t.mode = BAD;
           break;
         }
         t.mode = LEN_;
-        if (e === pde) break e;
+        if (e === jce) break e;
       case LEN_:
         t.mode = LEN;
       case LEN:
@@ -683,21 +683,21 @@ var inflateCore = __name((i, e) => {
         }
         if (I && (I & 240) === 0) {
           for (
-            E = w, R = I, k = C;
-            (v = t.lencode[k + ((f & ((1 << (E + R)) - 1)) >> E)]),
+            W = w, T = I, k = C;
+            (v = t.lencode[k + ((f & ((1 << (W + T)) - 1)) >> W)]),
               (w = v >>> 24),
               (I = (v >>> 16) & 255),
               (C = v & 65535),
-              !(E + w <= l);
+              !(W + w <= l);
           ) {
             if (d === 0) break e;
             d--;
             f += r[s++] << l;
             l += 8;
           }
-          f >>>= E;
-          l -= E;
-          t.back += E;
+          f >>>= W;
+          l -= W;
+          t.back += W;
         }
         f >>>= w;
         l -= w;
@@ -721,7 +721,7 @@ var inflateCore = __name((i, e) => {
         t.mode = LENEXT;
       case LENEXT:
         if (t.extra) {
-          for (X = t.extra; l < X;) {
+          for (Y = t.extra; l < Y;) {
             if (d === 0) break e;
             d--;
             f += r[s++] << l;
@@ -750,21 +750,21 @@ var inflateCore = __name((i, e) => {
         }
         if ((I & 240) === 0) {
           for (
-            E = w, R = I, k = C;
-            (v = t.distcode[k + ((f & ((1 << (E + R)) - 1)) >> E)]),
+            W = w, T = I, k = C;
+            (v = t.distcode[k + ((f & ((1 << (W + T)) - 1)) >> W)]),
               (w = v >>> 24),
               (I = (v >>> 16) & 255),
               (C = v & 65535),
-              !(E + w <= l);
+              !(W + w <= l);
           ) {
             if (d === 0) break e;
             d--;
             f += r[s++] << l;
             l += 8;
           }
-          f >>>= E;
-          l -= E;
-          t.back += E;
+          f >>>= W;
+          l -= W;
+          t.back += W;
         }
         f >>>= w;
         l -= w;
@@ -779,7 +779,7 @@ var inflateCore = __name((i, e) => {
         t.mode = DISTEXT;
       case DISTEXT:
         if (t.extra) {
-          for (X = t.extra; l < X;) {
+          for (Y = t.extra; l < Y;) {
             if (d === 0) break e;
             d--;
             f += r[s++] << l;
@@ -880,16 +880,16 @@ var inflateCore = __name((i, e) => {
         }
         t.mode = DONE;
       case DONE:
-        G = R6t;
+        V = Tgt;
         break e;
       case BAD:
-        G = Got;
+        V = Sft;
         break e;
       case MEM:
-        return zot;
+        return Pft;
       case SYNC:
       default:
-        return xu;
+        return zu;
     }
   i.next_out = o;
   i.avail_out = c;
@@ -897,7 +897,7 @@ var inflateCore = __name((i, e) => {
   i.avail_in = d;
   t.hold = f;
   t.bits = l;
-  if (t.wsize || (_ !== i.avail_out && t.mode < BAD && (t.mode < ___Ve || e !== Qst))) {
+  if (t.wsize || (_ !== i.avail_out && t.mode < BAD && (t.mode < ___Ve || e !== Dct))) {
     updatewindow(i, i.output, i.next_out, _ - i.avail_out);
   }
   b -= i.avail_in;
@@ -910,24 +910,24 @@ var inflateCore = __name((i, e) => {
   }
   i.data_type =
     t.bits + (t.last ? 64 : 0) + (t.mode === TYPE ? 128 : 0) + (t.mode === LEN_ || t.mode === COPY_ ? 256 : 0);
-  if (((b === 0 && _ === 0) || e === Qst) && G === Ry) {
-    G = S6t;
+  if (((b === 0 && _ === 0) || e === Dct) && V === pI) {
+    V = kgt;
   }
-  return G;
+  return V;
 }, "inflate$2");
 var inflateEnd = __name((i) => {
-  if (inflateStateCheck(i)) return xu;
+  if (inflateStateCheck(i)) return zu;
   let e = i.state;
   if (e.window) {
     e.window = null;
   }
   i.state = null;
-  return Ry;
+  return pI;
 }, "inflateEnd");
 var inflateGetHeader = __name((i, e) => {
-  if (inflateStateCheck(i)) return xu;
+  if (inflateStateCheck(i)) return zu;
   let t = i.state;
-  return (t.wrap & 2) === 0 ? xu : ((t.head = e), (e.done = false), Ry);
+  return (t.wrap & 2) === 0 ? zu : ((t.head = e), (e.done = false), pI);
 }, "inflateGetHeader");
 var inflateSetDictionary = __name((i, e) => {
   let t = e.length;
@@ -935,10 +935,10 @@ var inflateSetDictionary = __name((i, e) => {
   let a;
   let s;
   return inflateStateCheck(i) || ((r = i.state), r.wrap !== 0 && r.mode !== DICT)
-    ? xu
+    ? zu
     : r.mode === DICT && ((a = 1), (a = adler32_1(a, e, t, 0)), a !== r.check)
-      ? Got
-      : ((s = updatewindow(i, e, t, t)), s ? ((r.mode = MEM), zot) : ((r.havedict = 1), Ry));
+      ? Sft
+      : ((s = updatewindow(i, e, t, t)), s ? ((r.mode = MEM), Pft) : ((r.havedict = 1), pI));
 }, "inflateSetDictionary");
 var inflateReset_1 = inflateReset;
 var inflateReset2_1 = inflateReset2;

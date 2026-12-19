@@ -155,6 +155,9 @@ var TableView = class TableView {
       this._onRowHoverCallback?.(null);
     }
   }
+  updateObject(e) {
+    this.getRowForObject(e)?.update(e);
+  }
   manageRowViewsWithDebounce() {
     if (this.manageRowViews(true)) {
       this._manageRowViewsDebouncer?.trigger();

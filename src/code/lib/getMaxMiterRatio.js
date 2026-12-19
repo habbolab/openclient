@@ -20,24 +20,24 @@ function getMaxMiterRatio(i, e) {
       let w = o[b + 1];
       let I = _ - p;
       let C = u - m;
-      let E = v - p;
-      let R = w - m;
+      let W = v - p;
+      let T = w - m;
       let k = I * I + C * C;
-      let S = E * E + R * R;
+      let S = W * W + T * T;
       if (k < 1e-12 || S < 1e-12) continue;
-      let Y = (I * E + C * R) / Math.sqrt(k * S);
-      if (Y < -1) {
-        Y = -1;
+      let X = (I * W + C * T) / Math.sqrt(k * S);
+      if (X < -1) {
+        X = -1;
       } else {
-        if (Y > 1) {
-          Y = 1;
+        if (X > 1) {
+          X = 1;
         }
       }
-      let X = Math.sqrt((1 - Y) * 0.5);
-      if (X < 1e-6) continue;
-      let ee = Math.min(1 / X, e);
-      if (ee > t) {
-        t = ee;
+      let Y = Math.sqrt((1 - X) * 0.5);
+      if (Y < 1e-6) continue;
+      let te = Math.min(1 / Y, e);
+      if (te > t) {
+        t = te;
       }
     }
   }

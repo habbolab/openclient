@@ -116,11 +116,11 @@ var GraphicContext = class GraphicContext extends FlashSprite {
         this.allocateDrawBuffer(this._rectangle.width, this._rectangle.height);
         break;
       case GraphicContext.GC_TYPE_TEXTFIELD: {
-        let a = new TextField();
-        a.width = this._rectangle.width;
-        a.height = this._rectangle.height;
-        a.type = TextFieldType.INPUT;
-        this.setDisplayObject(a);
+        let s = new TextField();
+        s.width = this._rectangle.width;
+        s.height = this._rectangle.height;
+        s.type = TextFieldType.INPUT;
+        this.setDisplayObject(s);
         break;
       }
       case GraphicContext.GC_TYPE_SHAPE:
@@ -138,7 +138,14 @@ var GraphicContext = class GraphicContext extends FlashSprite {
       default:
         throw new Error(`Unsupported graphic context type: ${t}!`);
     }
-    this.refreshBoundsRect();
+    let a = this.getPixiContainer();
+    a.containsPoint = ({ x: s, y: o }) =>
+      this._displayObject != null &&
+      !(this._displayObject instanceof FlashSprite) &&
+      s >= 0 &&
+      o >= 0 &&
+      s < this._rectangle.width &&
+      o < this._rectangle.height;
   }
   dispose() {
     if (!this._disposed) {
@@ -224,14 +231,6 @@ var GraphicContext = class GraphicContext extends FlashSprite {
         },
         "byPhaseWindow",
         a("GraphicContext.setDrawRegion.applyRect"),
-      );
-    }
-    if (d) {
-      measureResizeProfile(
-        "GraphicContext.setDrawRegion.refreshBoundsRect",
-        () => this.refreshBoundsRect(),
-        "byPhaseWindow",
-        a("GraphicContext.setDrawRegion.refreshBoundsRect"),
       );
     }
     if (this._hasDrawBuffer && s instanceof Bitmap && d) {
@@ -390,18 +389,6 @@ var GraphicContext = class GraphicContext extends FlashSprite {
       t.dispose();
     }
     this._liveResizeApproximation = false;
-  }
-  refreshBoundsRect() {
-    this.graphics.clear();
-    this.getPixiContainer().hitArea =
-      this._displayObject == null || this._displayObject instanceof FlashSprite
-        ? null
-        : {
-            contains: __name(
-              (e, t) => e >= 0 && t >= 0 && e < this._rectangle.width && t < this._rectangle.height,
-              "contains",
-            ),
-          };
   }
   drawBufferMatchesSize(e, t) {
     let r = this.getDisplayObject();

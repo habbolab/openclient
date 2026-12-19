@@ -39,4 +39,5 @@ var AddonCodes = class {
   static ACHIEVEMENT_ENABLER = 2001;
   static VARIABLES_WEB_API = 2002;
   static LINK_SPEAKER = 2003;
+  static _r33b91481dd2076 = 2004;
 };

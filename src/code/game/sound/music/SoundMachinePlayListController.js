@@ -22,12 +22,17 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
       RoomEngineSoundMachineEvent.SOUND_MACHINE_SWITCHED_OFF,
       this.onSoundMachineStopEvent,
     );
+    this._roomEvents?.addEventListener?.(
+      RoomEngineSoundMachineEvent.SOUND_MACHINE_DISPOSE,
+      this.onSoundMachineStopEvent,
+    );
   }
   static {
     __name(this, "SoundMachinePlayListController");
   }
   _nowPlayingSongId = -1;
   _playListEntries = [];
+  startPlaying = -1;
   _isPlaying = false;
   _disposed = false;
   _messageEvents;
@@ -76,21 +81,34 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
         RoomEngineSoundMachineEvent.SOUND_MACHINE_SWITCHED_OFF,
         this.onSoundMachineStopEvent,
       );
+      this._roomEvents?.removeEventListener?.(
+        RoomEngineSoundMachineEvent.SOUND_MACHINE_DISPOSE,
+        this.onSoundMachineStopEvent,
+      );
       this._roomEvents = null;
       this._disposed = true;
     }
   }
   onSoundMachinePlayEvent = __name((e) => {
-    this.startPlaying();
+    if (this.startPlaying !== e.objectId) {
+      if (this._isPlaying) {
+        this.stopPlaying();
+      }
+      this.startPlaying = e.objectId;
+      this._playListEntries = [];
+      this._r79855943fa67c6();
+    }
   }, "onSoundMachinePlayEvent");
   onSoundMachineStopEvent = __name((e) => {
-    this.stopPlaying();
+    if (this.startPlaying === e.objectId) {
+      this.stopPlaying();
+    }
   }, "onSoundMachineStopEvent");
-  startPlaying() {
+  _r79855943fa67c6() {
     if (!this._isPlaying) {
       if (this._playListEntries.length === 0) {
-        this.requestPlayList();
         this._isPlaying = true;
+        this.requestPlayList();
         return;
       }
       this.stopPlaying();
@@ -109,6 +127,7 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
     }
   }
   stopPlaying() {
+    this.startPlaying = -1;
     this._nowPlayingSongId = -1;
     this._isPlaying = false;
     this._musicController?.stop(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST);
@@ -183,7 +202,7 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
   onPlayListMessage = __name((e) => {
     let t = e;
     let r = ClassUtils.getParserAs(t, PlayListMessageParser);
-    if (r == null) return;
+    if (r == null || (r.furniId !== -1 && r.furniId !== this.startPlaying)) return;
     let a = r.synchronizationCount;
     let s = this.convertParserPlayList(r.playList);
     if (s.length === 0) return;

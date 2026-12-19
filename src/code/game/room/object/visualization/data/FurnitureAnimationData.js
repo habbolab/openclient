@@ -85,8 +85,8 @@ var FurnitureAnimationData = class FurnitureAnimationData {
         let w = this.getIntAttribute(p, "y");
         let I = this.getIntAttribute(p, "randomX");
         let C = this.getIntAttribute(p, "randomY");
-        let E = this.readDirectionalOffsets(p);
-        _.addFrame(m, v, w, I, C, E);
+        let W = this.readDirectionalOffsets(p);
+        _.addFrame(m, v, w, I, C, W);
       }
       _.initialize();
     }

@@ -11,8 +11,8 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
   static MAX_INT_PARAMS_STORAGE_LENGTH = 400;
   static MAX_VARIABLE_IDS_STORAGE_LENGTH = 240;
   static MAX_STRING_PARAM_UTF8_LENGTH = 1e3;
-  static COLUMN_WIDTH_PARAM_OFFSET = 14;
-  static MIN_INT_PARAMS_LENGTH = 14;
+  static _r1c99d0e75cb82f = 14;
+  static _rea0ca26223c2b4 = 14;
   static MIN_TITLE_LENGTH = 1;
   static MAX_TITLE_LENGTH = 50;
   static MAX_DESCRIPTION_LENGTH = 80;
@@ -35,8 +35,7 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     a.validateVariableIdTypes(t);
     a.validateStorageLengths(e, t, r);
     if (r.length === 0) return a.decodeUnpublished();
-    if (e.length < a.MIN_INT_PARAMS_LENGTH)
-      throw a.invalid(`expected at least ${a.MIN_INT_PARAMS_LENGTH} integer parameters`);
+    if (e.length < a._rea0ca26223c2b4) throw a.invalid(`expected at least ${a._rea0ca26223c2b4} integer parameters`);
     if (t.length < a.VARIABLE_ID_COUNT) throw a.invalid(`expected at least ${a.VARIABLE_ID_COUNT} variable IDs`);
     let s = e[0];
     a.validateSortMode(s);
@@ -48,14 +47,12 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       let C = e[2 + I];
       a.validateColumnType(C);
       if (C === VariableLeaderboardColumnType.UNUSED) throw a.invalid("active column cannot be unused");
-      let E =
-        a.COLUMN_WIDTH_PARAM_OFFSET + I < e.length
-          ? e[a.COLUMN_WIDTH_PARAM_OFFSET + I]
-          : VariableLeaderboardColumnData.defaultWidth(C);
-      if (!VariableLeaderboardColumnData.isValidWidth(E)) {
-        E = VariableLeaderboardColumnData.defaultWidth(C);
+      let W =
+        a._r1c99d0e75cb82f + I < e.length ? e[a._r1c99d0e75cb82f + I] : VariableLeaderboardColumnData.defaultWidth(C);
+      if (!VariableLeaderboardColumnData.isValidWidth(W)) {
+        W = VariableLeaderboardColumnData.defaultWidth(C);
       }
-      c.push(new VariableLeaderboardColumnData(C, d[2 + I], E));
+      c.push(new VariableLeaderboardColumnData(C, d[2 + I], W));
     }
     let f = a.decodeBoolean(e[6], "filter enabled");
     let l = f && a.decodeBoolean(e[7], "comparison enabled");
@@ -80,11 +77,11 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     let v = Object.create(null);
     for (let I = 0; I < _; I++) {
       let C = t[2 + I];
-      let E = d[7 + I];
-      if (a.isNullVariableId(C) || E.length === 0)
+      let W = d[7 + I];
+      if (a.isNullVariableId(C) || W.length === 0)
         throw a.invalid("populated display override must have an ID and name");
       if (Object.prototype.hasOwnProperty.call(v, C)) throw a.invalid("duplicate display override ID");
-      v[C] = E;
+      v[C] = W;
     }
     let w = new VariableLeaderboardConfig(
       d[0],

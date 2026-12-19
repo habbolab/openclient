@@ -6,14 +6,14 @@ var SingularNotificationController = class SingularNotificationController {
       this._notifications?.localization ?? null,
       this._notifications?.habboHelp ?? null,
     );
-    let t = this._notifications?.assetLibrary.getAssetByName("habbo_notifications_config_xml");
-    if (t != null) {
-      XMLVariableParser.parseVariableList(xmlFactory(String(t.content ?? "")).children(), this._notificationConfig);
+    let r = this._notifications?.assetLibrary.getAssetByName("habbo_notifications_config_xml");
+    if (r != null) {
+      XMLVariableParser.parseVariableList(xmlFactory(String(r.content ?? "")).children(), this._notificationConfig);
     }
-    let i = this._notificationConfig.getValue("styles");
-    if (i != null)
-      for (let s = 0; s < i.length; s++) {
-        let o = i.getWithIndex(s);
+    let a = this._notificationConfig.getValue("styles");
+    if (a != null)
+      for (let s = 0; s < a.length; s++) {
+        let o = a.getWithIndex(s);
         if (o?.getValue("icon") != null) {
           let c = this._notifications?.assetLibrary.getAssetByName(String(o.getValue("icon")))?.content;
           o.setProperty("icon", c);
@@ -24,7 +24,7 @@ var SingularNotificationController = class SingularNotificationController {
       this._notifications?.assetLibrary,
       this._notifications?.windowManager,
       this._notifications?.toolBar ?? null,
-      i ?? new HabboMap(),
+      a ?? new HabboMap(),
       this._notificationConfig,
     );
     this._notifications?.sessionDataManager?.events?.addEventListener?.(
@@ -78,6 +78,10 @@ var SingularNotificationController = class SingularNotificationController {
     this._safetyLockedNotification?.dispose();
     this._safetyLockedNotification = null;
     if (this._notifications != null) {
+      this._notifications.sessionDataManager?.events?.removeEventListener?.(
+        BadgeImageReadyEvent.BADGE_READY,
+        this.onBadgeImage,
+      );
       this._notifications.removeUpdateReceiver(this);
       this._notifications = null;
     }
@@ -85,29 +89,29 @@ var SingularNotificationController = class SingularNotificationController {
   }
   update(e) {
     if (this._notificationQueue.length > 0 && this._notificationViewManager?.isSpaceAvailable()) {
-      let r = this.getNextItemFromQueue();
+      let t = this.getNextItemFromQueue();
       // patch 024-notification-badge-icon
-      if (r?.style?._iconSrc != null && r.style._icon == null) {
-        let icon = this._notifications?.sessionDataManager?.requestBadgeImage(r.style._iconSrc) ?? null;
+      if (t?.style?._iconSrc != null && t.style._icon == null) {
+        let icon = this._notifications?.sessionDataManager?.requestBadgeImage(t.style._iconSrc) ?? null;
         if (icon != null) {
-          r.style._icon = icon;
-          r.style._disposeIcon = true;
+          t.style._icon = icon;
+          t.style._disposeIcon = true;
         }
       }
       // end patch 024-notification-badge-icon
-      if (r != null && !this._notificationViewManager.showItem(r)) {
-        r.dispose();
+      if (t != null && !this._notificationViewManager.showItem(t)) {
+        t.dispose();
       }
     }
   }
-  addItem(e, r, t, i = null, s = null, o = null, d = null) {
+  addItem(e, t, r, a = null, s = null, o = null, d = null) {
     if (this._notifications?.disabled) return 0;
     let c = this._notificationConfig.getValue("styles");
-    let f = c?.getValue(r) ?? null;
+    let f = c?.getValue(t) ?? null;
     if (c == null || f == null) return 0;
     let l = this.getExtraDataValue(d, NotificationExtraDataKey.ID);
     if (l != null && this.hasNotificationById(String(l))) return this._notificationQueue.length;
-    let b = new HabboNotificationItemStyle(f, t, i, true, s, d ?? {}, r);
+    let b = new HabboNotificationItemStyle(f, r, a, true, s, d ?? {}, t);
     if (o != null) {
       b.internalLink = o;
     }
@@ -116,23 +120,23 @@ var SingularNotificationController = class SingularNotificationController {
   }
   removeNotificationById(e) {
     if (e != null) {
-      for (let r = 0; r < this._notificationQueue.length; r++) {
-        let t = this._notificationQueue[r];
-        if (t != null && t.notificationId === e) {
-          t.dispose();
-          this._notificationQueue.splice(r, 1);
-          r--;
+      for (let t = 0; t < this._notificationQueue.length; t++) {
+        let r = this._notificationQueue[t];
+        if (r != null && r.notificationId === e) {
+          r.dispose();
+          this._notificationQueue.splice(t, 1);
+          t--;
         }
       }
       this._notificationViewManager?.removeNotificationById(e);
     }
   }
-  addSongPlayingNotification(e, r) {
+  addSongPlayingNotification(e, t) {
     this._notifications?.localization?.registerParameter("soundmachine.notification.playing", "songname", e);
-    this._notifications?.localization?.registerParameter("soundmachine.notification.playing", "songauthor", r);
-    let t = this._notifications?.localization?.getLocalizationRaw("soundmachine.notification.playing");
-    if (t != null) {
-      this.addItem(String(t.value), NotificationType.SOUND_MACHINE, null);
+    this._notifications?.localization?.registerParameter("soundmachine.notification.playing", "songauthor", t);
+    let r = this._notifications?.localization?.getLocalizationRaw("soundmachine.notification.playing");
+    if (r != null) {
+      this.addItem(String(r.value), NotificationType.SOUND_MACHINE, null);
     }
   }
   onInternalLink(e) {
@@ -171,20 +175,20 @@ var SingularNotificationController = class SingularNotificationController {
   maybeShowNewFeatureNotification(e = 0) {
     if (this._disposed) return;
     this._newFeatureNotifications = [];
-    let r = (this._notifications?.getProperty("notifications.new_feature.active") ?? "").split(",");
-    for (let t of r)
-      if (t.length > 0) {
-        this.maybeShowNewFeatureNotificationByKey(t, e);
+    let t = (this._notifications?.getProperty("notifications.new_feature.active") ?? "").split(",");
+    for (let r of t)
+      if (r.length > 0) {
+        this.maybeShowNewFeatureNotificationByKey(r, e);
       }
   }
-  maybeShowNewFeatureNotificationByKey(e, r) {
+  maybeShowNewFeatureNotificationByKey(e, t) {
     if (this._disposed) return;
-    let t = this.getNewFeatureConditionState(e);
-    if (t !== SingularNotificationController.NEW_FEATURE_CONDITION_STATE_HIDDEN) {
-      if (t === SingularNotificationController.NEW_FEATURE_CONDITION_STATE_UNAVAILABLE) {
-        if (r < SingularNotificationController.NEW_FEATURE_CONDITION_MAX_RETRIES) {
+    let r = this.getNewFeatureConditionState(e);
+    if (r !== SingularNotificationController.NEW_FEATURE_CONDITION_STATE_HIDDEN) {
+      if (r === SingularNotificationController.NEW_FEATURE_CONDITION_STATE_UNAVAILABLE) {
+        if (t < SingularNotificationController.NEW_FEATURE_CONDITION_MAX_RETRIES) {
           setTimeout(
-            () => this.maybeShowNewFeatureNotificationByKey(e, r + 1),
+            () => this.maybeShowNewFeatureNotificationByKey(e, t + 1),
             SingularNotificationController.NEW_FEATURE_CONDITION_RETRY_DELAY_MS,
           );
         }
@@ -203,15 +207,15 @@ var SingularNotificationController = class SingularNotificationController {
     }
   }
   getNewFeatureConditionState(e) {
-    let r = this._notifications?.getProperty(`notifications.new_feature.condition.${e}`) ?? "";
-    if (r.length === 0) return SingularNotificationController.NEW_FEATURE_CONDITION_STATE_VISIBLE;
-    let t = r.split(":");
-    if (t.length < 2) return SingularNotificationController.NEW_FEATURE_CONDITION_STATE_VISIBLE;
-    if (t[0] === SingularNotificationController.NEW_FEATURE_CONDITION_REWARD_TRACK_INCOMPLETE) {
-      let i = this._notifications?.rewardTrack;
-      return i == null || !i.hasRewardTrack(t[1])
+    let t = this._notifications?.getProperty(`notifications.new_feature.condition.${e}`) ?? "";
+    if (t.length === 0) return SingularNotificationController.NEW_FEATURE_CONDITION_STATE_VISIBLE;
+    let r = t.split(":");
+    if (r.length < 2) return SingularNotificationController.NEW_FEATURE_CONDITION_STATE_VISIBLE;
+    if (r[0] === SingularNotificationController.NEW_FEATURE_CONDITION_REWARD_TRACK_INCOMPLETE) {
+      let a = this._notifications?.rewardTrack;
+      return a == null || !a.hasRewardTrack(r[1])
         ? SingularNotificationController.NEW_FEATURE_CONDITION_STATE_UNAVAILABLE
-        : i.isRewardTrackComplete(t[1])
+        : a.isRewardTrackComplete(r[1])
           ? SingularNotificationController.NEW_FEATURE_CONDITION_STATE_HIDDEN
           : SingularNotificationController.NEW_FEATURE_CONDITION_STATE_VISIBLE;
     }
@@ -236,11 +240,11 @@ var SingularNotificationController = class SingularNotificationController {
   }
   hasNotificationById(e) {
     if (e == null) return false;
-    for (let r of this._notificationQueue) if (r.notificationId === e) return true;
+    for (let t of this._notificationQueue) if (t.notificationId === e) return true;
     return this._notificationViewManager?.hasNotificationId(e) ?? false;
   }
-  getExtraDataValue(e, r) {
-    return e == null || Array.isArray(e) ? null : e[r];
+  getExtraDataValue(e, t) {
+    return e == null || Array.isArray(e) ? null : e[t];
   }
   onShowModerationDisclaimer = __name((e) => {
     this._moderationDisclaimerTimer?.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onShowModerationDisclaimer);

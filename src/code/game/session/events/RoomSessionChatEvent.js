@@ -11,6 +11,7 @@ var RoomSessionChatEvent = class RoomSessionChatEvent extends RoomSessionEvent {
     l = RoomChatSettings.CHAT_BUBBLE_WIDTH_NO_OVERRIDE,
     b = false,
     _ = null,
+    u = -1,
   ) {
     super(t, r, false, false);
     this._userId = a;
@@ -22,6 +23,7 @@ var RoomSessionChatEvent = class RoomSessionChatEvent extends RoomSessionEvent {
     this._chatBubbleWidthOverride = l;
     this._hideUsername = b;
     this._location = _;
+    this._re501caddaed1ec = u;
   }
   static {
     __name(this, "RoomSessionChatEvent");

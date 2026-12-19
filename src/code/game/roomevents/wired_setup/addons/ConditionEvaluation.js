@@ -10,6 +10,9 @@ var ConditionEvaluation = class ConditionEvaluation extends DefaultAddonType {
   get code() {
     return AddonCodes.CONDITION_EVALUATION;
   }
+  get forceFurniSelection() {
+    return true;
+  }
   onEditStart(e) {
     for (let r = 0; r < ConditionEvaluation._compareTypes; r++) this._compareInputs[r].value = 0;
     let t = e.intParams[0] ?? 0;

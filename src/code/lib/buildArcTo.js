@@ -18,15 +18,15 @@ function buildArcTo(i, e, t, r, a, s) {
   let w = (s * Math.sqrt(p)) / _;
   let I = (v * m) / u;
   let C = (w * m) / p;
-  let E = v * b + w * f;
-  let R = v * l + w * c;
+  let W = v * b + w * f;
+  let T = v * l + w * c;
   let k = f * (w + I);
   let S = c * (w + I);
-  let G = b * (v + C);
+  let V = b * (v + C);
   let z = l * (v + C);
-  let Y = Math.atan2(S - R, k - E);
-  let X = Math.atan2(z - R, G - E);
-  buildArc(i, E + e, R + t, s, Y, X, f * l > b * c);
+  let X = Math.atan2(S - T, k - W);
+  let Y = Math.atan2(z - T, V - W);
+  buildArc(i, W + e, T + t, s, X, Y, f * l > b * c);
 }
 var initBuildArcTo = __esm(() => {
   "use strict";

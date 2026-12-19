@@ -149,7 +149,6 @@ configuration.readonly=true
 #Alphabetically ordered hotel list (by domain name)
 live.environment.list=en/pt/de/es/fi/fr/it/nl/tr/s2
 
-wired.discord.link=https://discord.gg/habbowired
 origins.discord.link=https://discord.gg/habbo-origins
 collectibles.discord.link=https://discord.gg/habbo-nft
 

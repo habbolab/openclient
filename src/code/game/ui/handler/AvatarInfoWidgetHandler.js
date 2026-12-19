@@ -19,6 +19,21 @@ var AvatarInfoWidgetHandler = class {
   get container() {
     return this._container;
   }
+  _rbaf5374a35a1ec(e) {
+    let t = this.roomSession;
+    if (!t?.isGuildRoom) return false;
+    let r = t.userDataManager.getUserDataByIndex(t.ownUserRoomId);
+    let a = t.userDataManager.getUserData(e);
+    return (
+      r != null &&
+      a != null &&
+      r.webID !== a.webID &&
+      !a.isBlocked &&
+      a._r4bf070f206f77c === UserMessageData._rfab19b1ad74680 &&
+      (r._r4bf070f206f77c === UserMessageData._read5a1b42a25bf ||
+        r._r4bf070f206f77c === UserMessageData._r094155ca4c5f55)
+    );
+  }
   get roomEngine() {
     return this._container?.roomEngine ?? null;
   }

@@ -41,20 +41,7 @@ var PlaneMaterialCell = class PlaneMaterialCell {
     let a = this._planeTexture?.getBitmap(e) ?? null;
     if (a == null) return null;
     let s = new TilingSpriteExport({ texture: a, width: a.width, height: a.height });
-    if (t !== 0 || r !== 0) {
-      for (; t < 0;) t += a.width;
-      for (; r < 0;) r += a.height;
-      s.tilePosition.set(t % a.width, r % a.height);
-      s.applyAnchorToTexture = true;
-      if (t !== 0) {
-        s.anchor.x = 1;
-        s.scale.x = -1;
-      }
-      if (r !== 0) {
-        s.anchor.y = 1;
-        s.scale.y = -1;
-      }
-    }
+    s.tilePosition.set(-(Math.trunc(t) % a.width), -(Math.trunc(r) % a.height));
     let o = s;
     if (!this.isStatic) {
       let d = new Container();
@@ -73,7 +60,7 @@ var PlaneMaterialCell = class PlaneMaterialCell {
         let w = 1;
         let I = 1;
         let C = 0;
-        let E = 0;
+        let W = 0;
         if (u.flipH) {
           w = -1;
           C = p.width;
@@ -81,13 +68,13 @@ var PlaneMaterialCell = class PlaneMaterialCell {
         }
         if (u.flipV) {
           I = -1;
-          E = p.height;
+          W = p.height;
           v = -(u.height + u.offsetY) + _.y;
         }
-        let R = new Sprite(p);
-        R.scale.set(w, I);
-        R.position.set(((m + C) >> 1) << 1, v + E);
-        d.addChild(R);
+        let T = new Sprite(p);
+        T.scale.set(w, I);
+        T.position.set(((m + C) >> 1) << 1, v + W);
+        d.addChild(T);
       }
     }
     return o;

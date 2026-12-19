@@ -52,12 +52,12 @@ var VariableFxColorUtils = class {
         v = Math.min(255, _ + c);
       }
     }
-    let E = I * (1 - w);
+    let W = I * (1 - w);
     return (
       ((this.clampByte(Math.round(C * 255)) << 24) |
-        (this.clampByte(Math.round((p * w + o * E) / C)) << 16) |
-        (this.clampByte(Math.round((m * w + d * E) / C)) << 8) |
-        this.clampByte(Math.round((v * w + c * E) / C))) >>>
+        (this.clampByte(Math.round((p * w + o * W) / C)) << 16) |
+        (this.clampByte(Math.round((m * w + d * W) / C)) << 8) |
+        this.clampByte(Math.round((v * w + c * W) / C))) >>>
       0
     );
   }

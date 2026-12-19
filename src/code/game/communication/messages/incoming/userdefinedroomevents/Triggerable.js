@@ -114,7 +114,7 @@ var Triggerable = class {
     return r.length > e ? r[e] : "";
   }
   getInt(e) {
-    return this._intParams[e];
+    return this._intParams[e] | 0;
   }
   get allowWallFurni() {
     return this._allowWallFurni;

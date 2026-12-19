@@ -34,6 +34,10 @@
             <asset mimeType="image/png" name="badge_part_picker" />
             <asset mimeType="image/png" name="badge_part_empty" />
             <asset mimeType="image/png" name="badge_part_add" />
+            <asset mimeType="text/xml" name="groups_overview" source="groups_overview.xml" />
+            <asset mimeType="text/xml" name="group_invitation" source="group_invitation.xml" />
+            <asset mimeType="text/xml" name="group_invitation_settings" source="group_invitation_settings.xml" />
+            <asset mimeType="text/xml" name="group_invite_friends" source="group_invite_friends.xml" />
         </assets>
     </component>
 </manifest>

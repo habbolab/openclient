@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="Group invitation" width="450" height="233" version="0.1" uid="89349B54-E126-8287-F083-9401ACAC1877">
+  <window>
+    <frame x="0" y="0" width="450" height="233" params="32769" style="3" name="invitation_window" caption="%24%7Bgroups.invitation.title%7D" color="0xff377f99">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <itemlist_vertical x="14" y="12" width="422" height="173" params="8388752" style="3" name="contents">
+          <children>
+            <border x="0" y="0" width="422" height="90" params="144" style="2" name="group_header" color="0xffd5e3e8">
+              <children>
+                <border x="12" y="16" width="60" height="60" params="16" style="2" color="0xfff7f9fa">
+                  <children>
+                    <widget x="6" y="6" width="48" height="48" params="16" style="3" name="group_badge">
+                      <variables>
+                        <var key="widget_type" value="badge_image" type="String"/>
+                        <var key="badge_image:type" value="group" type="String"/>
+                        <var key="badge_image:pivot_point" value="center" type="String"/>
+                        <var key="badge_image:stretched_x" value="false" type="Boolean"/>
+                        <var key="badge_image:stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </widget>
+                  </children>
+                </border>
+                <itemlist_vertical x="88" y="13" width="320" height="66" params="8388752" style="3" name="group_heading" height_min="66">
+                  <children>
+                    <text x="0" y="0" width="320" height="17" params="144" style="3" name="question" caption="%24%7Bgroups.invitation.question%7D" width_max="320">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x335969" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                    <text x="0" y="21" width="320" height="4" params="144" style="3" name="group_name" width_max="320">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="font_size" value="16" type="uint"/>
+                        <var key="text_color" value="0x173f50" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="bold" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                    <text x="0" y="29" width="303" height="4" params="144" style="3" name="group_description" width_max="303">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="text_color" value="0x335969" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                  <variables>
+                    <var key="spacing" value="4" type="int"/>
+                    <var key="resize_on_item_update" value="true" type="Boolean"/>
+                  </variables>
+                </itemlist_vertical>
+              </children>
+            </border>
+            <text x="0" y="100" width="422" height="4" params="144" style="3" name="error_text" visible="false">
+              <variables>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="text_color" value="0xc42f3d" type="hex"/>
+                <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="0" type="Number"/>
+              </variables>
+            </text>
+            <boxsizer x="0" y="100" width="422" height="30" params="144" style="3" name="buttons">
+              <children>
+                <button_thick x="0" y="0" width="100" height="30" params="131089" style="5" name="accept" caption="%24%7Bgroups.invitation.accept%7D" color="0x0aa00" width_min="100">
+                  <variables>
+                    <var key="text_style" value="button_shiny_bold" type="String"/>
+                  </variables>
+                </button_thick>
+                <button x="108" y="0" width="100" height="30" params="131089" style="3" name="reject" caption="%24%7Bgroups.invitation.reject%7D" width_min="100">
+                  <variables>
+                    <var key="text_style" value="button_shiny_regular" type="String"/>
+                  </variables>
+                </button>
+                <container x="216" y="0" width="98" height="30" params="16" style="3" tags="relative%281%29"/>
+                <button x="322" y="0" width="100" height="30" params="131089" style="3" name="later" caption="%24%7Bgroups.invitation.later%7D" width_min="100">
+                  <variables>
+                    <var key="text_style" value="button_shiny_regular" type="String"/>
+                  </variables>
+                </button>
+              </children>
+              <variables>
+                <var key="spacing" value="8" type="int"/>
+                <var key="padding_horizontal" value="0" type="int"/>
+                <var key="padding_vertical" value="0" type="int"/>
+              </variables>
+            </boxsizer>
+            <container x="0" y="140" width="422" height="33" params="144" style="3" name="session_preferences">
+              <children>
+                <container x="0" y="0" width="422" height="1" params="144" style="3" color="0xffffc6c6be" background="true"/>
+                <checkbox x="0" y="14" width="20" height="21" params="17" style="3" name="suppress_session"/>
+                <region x="24" y="11" width="256" height="22" params="17" style="3" name="suppress_session_label" treshold="0">
+                  <children>
+                    <text x="-3" y="2" width="256" height="16" params="144" style="3" caption="%24%7Bgroups.invitation.suppress.session%7D">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="font_size" value="11" type="uint"/>
+                        <var key="text_color" value="0x64645d" type="hex"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="multiline" value="true" type="Boolean"/>
+                        <var key="word_wrap" value="true" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                  </children>
+                </region>
+                <dropmenu x="288" y="11" width="134" height="20" params="17" style="0" name="suppression_scope">
+                  <variables>
+                    <var key="item_array">
+                      <value>
+                        <Array>
+                          <var key="0" value="${groups.invitation.suppress.scope.room}" type="String"/>
+                          <var key="1" value="${groups.invitation.suppress.scope.all}" type="String"/>
+                        </Array>
+                      </value>
+                    </var>
+                  </variables>
+                </dropmenu>
+              </children>
+            </container>
+          </children>
+          <variables>
+            <var key="spacing" value="10" type="int"/>
+            <var key="resize_on_item_update" value="true" type="Boolean"/>
+          </variables>
+        </itemlist_vertical>
+      </children>
+    </frame>
+  </window>
+</layout>

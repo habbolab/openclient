@@ -16,6 +16,7 @@ var ChatItem = class {
   _forcedUserName = null;
   _extraParam = 0;
   _chatBubbleWidthOverride;
+  _re501caddaed1ec;
   _tableTabMarkupEnabled = false;
   _hideUsername;
   _hasCustomLocation;
@@ -34,6 +35,7 @@ var ChatItem = class {
     this._forcedUserName = c;
     this._extraParam = a;
     this._chatBubbleWidthOverride = e.chatBubbleWidthOverride;
+    this._re501caddaed1ec = e._re501caddaed1ec;
     this._hideUsername = e.hideUsername || e.userId < 0;
     this._hasCustomLocation = e.location != null;
   }

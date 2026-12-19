@@ -149,6 +149,7 @@ var RoomChatInputView = class RoomChatInputView {
       let a = this.onInputChangedBound;
       let s = this.onInputHoverRegionMouseEventBound;
       this._inputField.removeEventListener(WindowMouseEvent.DOWN, e);
+      this._inputField.removeEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, e);
       this._inputField.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, t);
       this._inputField.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, r);
       this._inputField.removeEventListener(WindowEvent.WINDOW_EVENT_CHANGE, a);
@@ -259,6 +260,7 @@ var RoomChatInputView = class RoomChatInputView {
         }
         this._inputField.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
         this._inputField.addEventListener(WindowMouseEvent.DOWN, this.windowMouseEventProcessorBound);
+        this._inputField.addEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, this.windowMouseEventProcessorBound);
         this._inputField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.windowKeyEventProcessorBound);
         this._inputField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.keyUpHandlerBound);
         this._inputField.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInputChangedBound);
@@ -429,9 +431,30 @@ var RoomChatInputView = class RoomChatInputView {
     this._chatStyleSelector?.alignMenuToSelector();
     this._habbiconSelector?.alignToAnchor();
   }
+  _rb1dc90fce93111() {
+    if (this._window == null || this._inputField == null) return;
+    let e = this.widget.anotherFieldHasFocus;
+    this._window.visible = !e;
+    this._inputField.editable = !e && !this.widget.floodBlocked;
+    if (e) {
+      this._inputField.unfocus();
+      this.hideTransientSelectors();
+      this._rc34413288b56fd();
+    }
+  }
+  _rc34413288b56fd() {
+    this._isTyping = false;
+    if (this._typingStatusSent) {
+      this.sendTypingMessage();
+    }
+    this._typingStatusSent = false;
+    this._roomChatInputViewTypingTimer?.reset();
+    this._idleTimer?.reset();
+  }
   hideFloodBlocking() {
     if (this._inputField != null) {
       this._inputField.visible = true;
+      this._inputField.editable = !this.widget.anotherFieldHasFocus;
     }
     if (this._blockText != null) {
       this._blockText.visible = false;
@@ -440,6 +463,7 @@ var RoomChatInputView = class RoomChatInputView {
   showFloodBlocking() {
     if (this._inputField != null) {
       this._inputField.visible = false;
+      this._inputField.editable = false;
     }
     if (this._blockText != null) {
       this._blockText.visible = true;
@@ -452,7 +476,7 @@ var RoomChatInputView = class RoomChatInputView {
     }
   }
   displaySpecialChatMessage(e, t = "") {
-    if (!(this._bubblecont == null || this._inputField == null)) {
+    if (!(this.widget.anotherFieldHasFocus || this._bubblecont == null || this._inputField == null)) {
       this._inputField.enable();
       this._inputField.selectable = true;
       this._inputField.text = "";
@@ -463,17 +487,26 @@ var RoomChatInputView = class RoomChatInputView {
       }
       this._inputField.setSelection(this._inputField.text.length, this._inputField.text.length);
       this._lastInputText = this._inputField.text;
+      if (this._lastInputText.startsWith(":")) {
+        this._rc34413288b56fd();
+      }
     }
   }
   windowMouseEventProcessor(e = null, t = null) {
     this.setInputFieldFocus();
+    if (e?.type === WindowMouseEvent.DOWN && this._inputField != null) {
+      let r = this._inputField.context?.getWindowServices().getFocusManagerService();
+      r?.removeFocusWindow(this._inputField);
+      r?.registerFocusWindow(this._inputField);
+    }
   }
   windowKeyEventProcessor(e = null, t = null) {
     if (
       (this._isGameSession && this._window?.visible !== true) ||
       this._bubblecont == null ||
       this.widget.floodBlocked ||
-      this.anotherFieldHasFocus()
+      this.widget.anotherFieldHasFocus ||
+      this._rdb7d24d0b36752()
     )
       return;
     this.setInputFieldFocus();
@@ -507,6 +540,7 @@ var RoomChatInputView = class RoomChatInputView {
   }
   setButtonPressedState(e) {}
   onInputChanged(e) {
+    if (this.widget.anotherFieldHasFocus) return;
     let t = e.window;
     if (t == null) return;
     this._idleTimer?.reset();
@@ -523,16 +557,20 @@ var RoomChatInputView = class RoomChatInputView {
       }
     }
     this._lastInputText = t.text;
+    if (this._nuxIdleTimer != null) {
+      this._nuxIdleTimer.reset();
+      this._nuxIdleTimer = null;
+    }
+    if (this._lastInputText.startsWith(":")) {
+      this._rc34413288b56fd();
+      return;
+    }
     if (!this._isTyping) {
       this._isTyping = true;
       this._roomChatInputViewTypingTimer?.reset();
       this._roomChatInputViewTypingTimer?.start();
     }
     this._idleTimer?.start();
-    if (this._nuxIdleTimer != null) {
-      this._nuxIdleTimer.reset();
-      this._nuxIdleTimer = null;
-    }
   }
   checkSpecialKeywordForInput() {
     if (!(this._inputField == null || this._inputField.text === "")) {
@@ -557,9 +595,7 @@ var RoomChatInputView = class RoomChatInputView {
     this.highlightChatInput();
   }
   onTypingTimerComplete(e) {
-    if (this._isTyping) {
-      this._typingStatusSent = true;
-    }
+    this._typingStatusSent = this._isTyping;
     this.sendTypingMessage();
   }
   sendTypingMessage() {
@@ -574,6 +610,7 @@ var RoomChatInputView = class RoomChatInputView {
   }
   highlightChatInput() {
     if (this._inputField != null) {
+      this._showingPlaceholderText = true;
       this._inputField.text = this.widget.localizations?.getLocalization("widgets.chatinput.mode.remind.noobie") ?? "";
       this._chatReminderTimer = new Timer(500);
       this._chatReminderTimer.addEventListener(TimerEvent.TIMER, this.onChatReminderTimerBound);
@@ -603,7 +640,7 @@ var RoomChatInputView = class RoomChatInputView {
     this.widget.windowManager?.unregisterHintWindow("nux_chat_reminder");
   }
   setInputFieldFocus() {
-    if (this._inputField != null) {
+    if (!this.widget.anotherFieldHasFocus && this._inputField != null) {
       if (this._chatReminderTimer != null) {
         this.chatBarReminderShown();
       }
@@ -630,6 +667,7 @@ var RoomChatInputView = class RoomChatInputView {
     if (
       (this._isGameSession && this._window?.visible !== true) ||
       this.widget.floodBlocked ||
+      this.widget.anotherFieldHasFocus ||
       this._showingPlaceholderText ||
       this._inputField == null ||
       this._inputField.text === ""
@@ -678,7 +716,7 @@ var RoomChatInputView = class RoomChatInputView {
     this._inputField.text = o;
     this._lastInputText = o;
   }
-  anotherFieldHasFocus() {
+  _rdb7d24d0b36752() {
     return this._inputField?.focused === true
       ? false
       : this._bubblecont?.context?.getDesktopWindow().getDisplayObject()?.stage?.focus instanceof TextField;
@@ -816,7 +854,13 @@ var RoomChatInputView = class RoomChatInputView {
     this.hideChatStyleSelector();
   }
   insertHabbiconToken(e) {
-    if (!(!this.habbiconsEnabled() || this._inputField == null || e == null || e.length === 0)) {
+    if (!(
+      this.widget.anotherFieldHasFocus ||
+      !this.habbiconsEnabled() ||
+      this._inputField == null ||
+      e == null ||
+      e.length === 0
+    )) {
       this.setInputFieldFocus();
       this._inputField.text += e;
       this._inputField.setSelection(this._inputField.text.length, this._inputField.text.length);

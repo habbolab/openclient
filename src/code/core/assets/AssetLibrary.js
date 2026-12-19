@@ -300,26 +300,26 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
         let w = Math.trunc(m.sourceSize?.w ?? m.frame.w);
         let I = Math.trunc(m.sourceSize?.h ?? m.frame.h);
         let C = adjustOffsetForFlip(Math.trunc(u.x ?? 0), w, u.flipH === true);
-        let E = adjustOffsetForFlip(Math.trunc(u.y ?? 0), I, u.flipV === true);
-        let R = {
-          offset: `${C},${E}`,
+        let W = adjustOffsetForFlip(Math.trunc(u.y ?? 0), I, u.flipV === true);
+        let T = {
+          offset: `${C},${W}`,
           region: `0,0,${w},${I}`,
           sourceRegion: `${m.frame.x},${m.frame.y},${m.frame.w},${m.frame.h}`,
         };
         if (m.spriteSourceSize != null) {
-          R.spriteSourceSize = `${Math.trunc(m.spriteSourceSize.x ?? 0)},${Math.trunc(m.spriteSourceSize.y ?? 0)},${Math.trunc(m.spriteSourceSize.w ?? m.frame.w)},${Math.trunc(m.spriteSourceSize.h ?? m.frame.h)}`;
+          T.spriteSourceSize = `${Math.trunc(m.spriteSourceSize.x ?? 0)},${Math.trunc(m.spriteSourceSize.y ?? 0)},${Math.trunc(m.spriteSourceSize.w ?? m.frame.w)},${Math.trunc(m.spriteSourceSize.h ?? m.frame.h)}`;
         }
         if (m.sourceSize != null) {
-          R.sourceSize = `${Math.trunc(m.sourceSize.w ?? m.frame.w)},${Math.trunc(m.sourceSize.h ?? m.frame.h)}`;
+          T.sourceSize = `${Math.trunc(m.sourceSize.w ?? m.frame.w)},${Math.trunc(m.sourceSize.h ?? m.frame.h)}`;
         }
         if (u.flipH != null) {
-          R.flipH = u.flipH ? "1" : "0";
+          T.flipH = u.flipH ? "1" : "0";
         }
         if (u.flipV != null) {
-          R.flipV = u.flipV ? "1" : "0";
+          T.flipV = u.flipV ? "1" : "0";
         }
         v.setUnknownContent(o);
-        v.setParamsDesc(R);
+        v.setParamsDesc(T);
         this.setAsset(_, v, true);
       }
     }

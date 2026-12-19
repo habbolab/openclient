@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="wired_ui_safety_warning" width="382" height="232" version="0.1">
+  <window>
+    <frame name="wired_ui_safety_warning" x="0" y="0" width="382" height="232" params="32801" style="3" color="0xffd43d59" caption="${wired.ui.safety.title}">
+      <children>
+        <text name="warning_text" x="12" y="8" width="350" height="100" params="16" style="3" caption="${wired.ui.safety.message}">
+          <variables>
+            <var key="auto_size" value="left" type="String"/>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="leading" value="2" type="Number"/>
+          </variables>
+        </text>
+        <text name="session_note" x="12" y="114" width="350" height="26" params="16" style="3" caption="${wired.ui.safety.session}">
+          <variables>
+            <var key="auto_size" value="left" type="String"/>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <button name="acknowledge" x="12" y="152" width="350" width_min="350" width_max="350" height="28" params="17" style="3" caption="${wired.ui.safety.acknowledge}"/>
+      </children>
+    </frame>
+  </window>
+</layout>

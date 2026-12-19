@@ -32,19 +32,19 @@ function buildArcToSvg(i, e, t, r, a, s, o, d = 0, c = 0, f = 0) {
   if (Math.abs(1 - C) < 1e-7) {
     C = 1;
   }
-  let E = Math.max(Math.ceil(C), 1);
-  v /= E;
-  let R = i[i.length - 2];
+  let W = Math.max(Math.ceil(C), 1);
+  v /= W;
+  let T = i[i.length - 2];
   let k = i[i.length - 1];
   let S = { x: 0, y: 0 };
-  for (let G = 0; G < E; G++) {
+  for (let V = 0; V < W; V++) {
     let z = approxUnitArc(m, v);
-    let { x: Y, y: X } = mapToEllipse(z[0], s, o, b, l, w, I, S);
-    let { x: ee, y: te } = mapToEllipse(z[1], s, o, b, l, w, I, S);
-    let { x: oe, y: He } = mapToEllipse(z[2], s, o, b, l, w, I, S);
-    buildAdaptiveBezier(i, R, k, Y, X, ee, te, oe, He);
-    R = oe;
-    k = He;
+    let { x: X, y: Y } = mapToEllipse(z[0], s, o, b, l, w, I, S);
+    let { x: te, y: J } = mapToEllipse(z[1], s, o, b, l, w, I, S);
+    let { x: ce, y: Ue } = mapToEllipse(z[2], s, o, b, l, w, I, S);
+    buildAdaptiveBezier(i, T, k, X, Y, te, J, ce, Ue);
+    T = ce;
+    k = Ue;
     m += v;
   }
 }
@@ -93,24 +93,24 @@ var initBuildArcToSvg = __esm(() => {
     w = Math.sqrt(w) * (o === d ? -1 : 1);
     let I = ((w * a) / s) * b;
     let C = ((w * -s) / a) * l;
-    let E = f * I - c * C + (i + t) / 2;
-    let R = c * I + f * C + (e + r) / 2;
+    let W = f * I - c * C + (i + t) / 2;
+    let T = c * I + f * C + (e + r) / 2;
     let k = (l - I) / a;
     let S = (b - C) / s;
-    let G = (-l - I) / a;
+    let V = (-l - I) / a;
     let z = (-b - C) / s;
-    let Y = vectorAngle(1, 0, k, S);
-    let X = vectorAngle(k, S, G, z);
-    if (d === 0 && X > 0) {
-      X -= TAU;
+    let X = vectorAngle(1, 0, k, S);
+    let Y = vectorAngle(k, S, V, z);
+    if (d === 0 && Y > 0) {
+      Y -= TAU;
     }
-    if (d === 1 && X < 0) {
-      X += TAU;
+    if (d === 1 && Y < 0) {
+      Y += TAU;
     }
-    _.centerX = E;
-    _.centerY = R;
-    _.ang1 = Y;
-    _.ang2 = X;
+    _.centerX = W;
+    _.centerY = T;
+    _.ang1 = X;
+    _.ang2 = Y;
   }, "getArcCenter");
   __name(buildArcToSvg, "buildArcToSvg");
 });

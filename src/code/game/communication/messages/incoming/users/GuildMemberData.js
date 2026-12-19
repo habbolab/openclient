@@ -6,7 +6,7 @@ var GuildMemberData = class GuildMemberData {
   groupName;
   baseRoomId;
   badgeCode;
-  totalEntries;
+  _totalEntries;
   entries = [];
   allowedToManage;
   pageSize;
@@ -19,7 +19,7 @@ var GuildMemberData = class GuildMemberData {
     this.groupName = e.readString();
     this.baseRoomId = e.readInteger();
     this.badgeCode = e.readString();
-    this.totalEntries = e.readInteger();
+    this._totalEntries = e.readInteger();
     let t = e.readInteger();
     for (let r = 0; r < t; r++) {
       let a = new MemberData(e);
@@ -31,6 +31,9 @@ var GuildMemberData = class GuildMemberData {
     this.pageIndex = e.readInteger();
     this.searchType = e.readInteger();
     this.userNameFilter = e.readString();
+  }
+  get totalEntries() {
+    return this._totalEntries;
   }
   get totalPages() {
     return Math.max(1, Math.ceil(this.totalEntries / this.pageSize));
@@ -47,6 +50,12 @@ var GuildMemberData = class GuildMemberData {
   remove(e) {
     GuildMemberData.removeFromArray(e, this.entries);
     this._entriesByUserId.delete(e);
+  }
+  _rde1a57a0731286(e) {
+    let t = this.entries.find((r) => r.invited && r._reaf86645649809 === e);
+    return t == null
+      ? false
+      : (this.remove(t.userId), (this._totalEntries = Math.max(0, this._totalEntries - 1)), true);
   }
   getUser(e) {
     return this._entriesByUserId.get(e) ?? null;

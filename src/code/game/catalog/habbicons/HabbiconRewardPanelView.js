@@ -3,6 +3,7 @@ var HabbiconRewardPanelView = class {
     this._controller = e;
     this._window = t;
     this._rewardTileClickCallback = r;
+    this._r2bcc50037732f9 = this.rewardBuyCreditsAmount.fontSize;
     this.rewardHabbicon.disposesBitmap = true;
     this.rewardActionButton.addEventListener(WindowMouseEvent.CLICK, this.onRewardClaimClicked);
     this.rewardBuyButton?.addEventListener(WindowMouseEvent.CLICK, this.onRewardBuyClicked);
@@ -17,6 +18,7 @@ var HabbiconRewardPanelView = class {
   _set = null;
   _rewardTileWindow = null;
   _disposed = false;
+  _r2bcc50037732f9;
   refresh(e, t) {
     this._set = e;
     if (this._set == null || this._set.rewardHabbicon == null) {
@@ -53,19 +55,48 @@ var HabbiconRewardPanelView = class {
       this.rewardBuyContainer.visible = o;
     }
     if (o) {
-      this.rewardBuyPrice.visible = this._set.priceCredits > 0 || this._set.priceActivityPoints <= 0;
-      this.rewardBuyCreditsAmount.text = Math.max(0, this._set.priceCredits).toString();
-      this.rewardBuyCurrencyIcon.fitToSize();
-      this.rewardBuyCurrencyIcon.center();
-      this.rewardBuyActivityPointsRow.visible = this._set.priceActivityPoints > 0;
-      this.rewardBuyActivityPoints.text = Math.max(0, this._set.priceActivityPoints).toString();
-      this.rewardBuyActivityPointsIcon.style = ActivityPointTypeEnum.getIconStyleFor(
-        this._set.activityPointType,
-        this._controller.configuration,
-        false,
-      );
-      this.rewardBuyActivityPointsIcon.fitToSize();
-      this.rewardBuyActivityPointsIcon.center();
+      this._r642e70a4fd3645(this._set);
+    }
+  }
+  _r642e70a4fd3645(e) {
+    this.rewardBuyPrice.visible = e.priceCredits > 0 || e.priceActivityPoints <= 0;
+    this.rewardBuyActivityPointsRow.visible = e.priceActivityPoints > 0;
+    this.rewardBuyCreditsAmount.text = Math.max(0, e.priceCredits).toString();
+    this.rewardBuyCurrencyIcon.text = Math.max(0, e.priceActivityPoints).toString();
+    this.rewardBuyActivityPointsIcon.style = ActivityPointTypeEnum.getIconStyleFor(
+      e.activityPointType,
+      this._controller.configuration,
+      false,
+    );
+    let t = this._rabfc77f35770f3;
+    let r = [
+      { group: this.rewardBuyPrice, amount: this.rewardBuyCreditsAmount, icon: this._r03d7dd67f252c3 },
+      {
+        group: this.rewardBuyActivityPointsRow,
+        amount: this.rewardBuyCurrencyIcon,
+        icon: this.rewardBuyActivityPointsIcon,
+      },
+    ].filter(({ group: f }) => f.visible);
+    let a = 2;
+    let s = 6;
+    for (let { icon: f } of r) f.fitToSize();
+    let o = this._r2bcc50037732f9;
+    let d;
+    do {
+      d = s * (r.length - 1);
+      for (let { amount: f, icon: l } of r) {
+        f.fontSize = o;
+        d += f.width + a + l.width;
+      }
+    } while (d > t.width && --o > 0);
+    let c = Math.round((t.width - d) / 2);
+    for (let { group: f, amount: l, icon: b } of r) {
+      l.y = Math.round((t.height - l.height) / 2);
+      b.x = l.width + a;
+      b.y = Math.round((t.height - b.height) / 2);
+      f.x = c;
+      f.width = b.x + b.width;
+      c += f.width + s;
     }
   }
   dispose() {
@@ -151,6 +182,9 @@ var HabbiconRewardPanelView = class {
   get rewardBuyContainer() {
     return this._window.findChildByName("reward_buy_container");
   }
+  get _rabfc77f35770f3() {
+    return this._window.findChildByName("reward_buy_prices");
+  }
   get rewardBuyCreditsAmount() {
     return this._window.findChildByName("reward_buy_price");
   }
@@ -160,13 +194,13 @@ var HabbiconRewardPanelView = class {
   get rewardBuyActivityPointsRow() {
     return this._window.findChildByName("reward_buy_activity_points_row");
   }
-  get rewardBuyActivityPoints() {
+  get rewardBuyCurrencyIcon() {
     return this._window.findChildByName("reward_buy_activity_points");
   }
   get rewardBuyActivityPointsIcon() {
     return this._window.findChildByName("reward_buy_activity_points_icon");
   }
-  get rewardBuyCurrencyIcon() {
+  get _r03d7dd67f252c3() {
     return this._window.findChildByName("reward_buy_currency_icon");
   }
   get rewardBuyButton() {

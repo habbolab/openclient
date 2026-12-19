@@ -66,41 +66,39 @@ var NavigatorData = class {
     this._roomEventData = e;
   }
   get popularTagsArrived() {
-    return this._lastMsg instanceof PopularRoomTagsData;
+    return this.popularTags != null;
   }
   get guestRoomSearchArrived() {
-    return this._lastMsg instanceof GuestRoomSearchResultData;
+    return this.guestRoomSearchResults != null;
   }
   get officialRoomsArrived() {
-    return this._lastMsg instanceof OfficialRoomsData;
+    return this.officialRooms != null;
   }
   get categoriesWithVisitorCountArrived() {
-    return this._lastMsg instanceof CategoriesWithVisitorCountData;
+    return this.categoriesWithVisitorData != null;
   }
   set guestRoomSearchResults(e) {
-    this.disposeCurrentMsg();
-    this._lastMsg = e;
+    this.disposeCurrentMsg(e);
     this._adRoom = e.ad;
     this._loading = false;
   }
   set popularTags(e) {
-    this.disposeCurrentMsg();
-    this._lastMsg = e;
+    this.disposeCurrentMsg(e);
     this._loading = false;
   }
   set officialRooms(e) {
-    this.disposeCurrentMsg();
-    this._lastMsg = e;
+    this.disposeCurrentMsg(e);
     this._loading = false;
   }
   set categoriesWithVisitorData(e) {
-    this.disposeCurrentMsg();
-    this._lastMsg = e;
+    this.disposeCurrentMsg(e);
     this._loading = false;
   }
-  disposeCurrentMsg() {
-    this._lastMsg?.dispose();
-    this._lastMsg = null;
+  disposeCurrentMsg(e) {
+    if (this._lastMsg !== e) {
+      this._lastMsg?.dispose();
+      this._lastMsg = e;
+    }
   }
   set adRoom(e) {
     this._adRoom = e;
@@ -112,16 +110,16 @@ var NavigatorData = class {
     return this._adRoom;
   }
   get guestRoomSearchResults() {
-    return this._lastMsg;
+    return this._lastMsg instanceof GuestRoomSearchResultData ? this._lastMsg : null;
   }
   get popularTags() {
-    return this._lastMsg;
+    return this._lastMsg instanceof PopularRoomTagsData ? this._lastMsg : null;
   }
   get officialRooms() {
-    return this._lastMsg;
+    return this._lastMsg instanceof OfficialRoomsData ? this._lastMsg : null;
   }
   get categoriesWithVisitorData() {
-    return this._lastMsg;
+    return this._lastMsg instanceof CategoriesWithVisitorCountData ? this._lastMsg : null;
   }
   get promotedRooms() {
     return this._promotedRooms;

@@ -28,6 +28,9 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
   set unseenMinimailsCount(e) {
     this.setUnseenItemCount("minimail", e);
   }
+  set _ra190b485157f6d(e) {
+    this.setUnseenItemCount("groups", e);
+  }
   set unseenForumsCount(e) {
     this.setUnseenItemCount("forums", e);
   }
@@ -75,6 +78,9 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
         break;
       case "clothes":
         this.toolbar.context.createLinkEvent("avatareditor/open");
+        break;
+      case "groups":
+        this.toolbar.context.createLinkEvent("groups/open");
         break;
       case "forums":
         this.toolbar.context.createLinkEvent("groupforum/list/my");

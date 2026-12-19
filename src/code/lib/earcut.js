@@ -146,8 +146,8 @@ function isEarHashed(i, e, t, r) {
   let w = zOrder(u, p, e, t, r);
   let I = zOrder(m, v, e, t, r);
   let C = i.prevZ;
-  let E = i.nextZ;
-  for (; C && C.z >= w && E && E.z <= I;) {
+  let W = i.nextZ;
+  for (; C && C.z >= w && W && W.z <= I;) {
     if (
       (C.x >= u &&
         C.x <= m &&
@@ -158,17 +158,17 @@ function isEarHashed(i, e, t, r) {
         pointInTriangleExceptFirst(d, l, c, b, f, _, C.x, C.y) &&
         area(C.prev, C, C.next) >= 0) ||
       ((C = C.prevZ),
-      E.x >= u &&
-        E.x <= m &&
-        E.y >= p &&
-        E.y <= v &&
-        E !== a &&
-        E !== o &&
-        pointInTriangleExceptFirst(d, l, c, b, f, _, E.x, E.y) &&
-        area(E.prev, E, E.next) >= 0)
+      W.x >= u &&
+        W.x <= m &&
+        W.y >= p &&
+        W.y <= v &&
+        W !== a &&
+        W !== o &&
+        pointInTriangleExceptFirst(d, l, c, b, f, _, W.x, W.y) &&
+        area(W.prev, W, W.next) >= 0)
     )
       return false;
-    E = E.nextZ;
+    W = W.nextZ;
   }
   for (; C && C.z >= w;) {
     if (
@@ -184,19 +184,19 @@ function isEarHashed(i, e, t, r) {
       return false;
     C = C.prevZ;
   }
-  for (; E && E.z <= I;) {
+  for (; W && W.z <= I;) {
     if (
-      E.x >= u &&
-      E.x <= m &&
-      E.y >= p &&
-      E.y <= v &&
-      E !== a &&
-      E !== o &&
-      pointInTriangleExceptFirst(d, l, c, b, f, _, E.x, E.y) &&
-      area(E.prev, E, E.next) >= 0
+      W.x >= u &&
+      W.x <= m &&
+      W.y >= p &&
+      W.y <= v &&
+      W !== a &&
+      W !== o &&
+      pointInTriangleExceptFirst(d, l, c, b, f, _, W.x, W.y) &&
+      area(W.prev, W, W.next) >= 0
     )
       return false;
-    E = E.nextZ;
+    W = W.nextZ;
   }
   return true;
 }

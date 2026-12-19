@@ -27,7 +27,7 @@ var ChatMarkup = class ChatMarkup {
     ["purple", 12688127],
     ["pink", 16745919],
   ];
-  static COLOUR_NAMES = ChatMarkup.COLOUR_ARRAY.map(([e]) => e);
+  static _ra9d7927d45928c = ChatMarkup.COLOUR_ARRAY.map(([e]) => e);
   static getColourArray(e) {
     return e === 16777215 ? ChatMarkup.COLOUR_ARRAY_FOR_WHITE : ChatMarkup.COLOUR_ARRAY;
   }
@@ -115,7 +115,7 @@ var ChatMarkup = class ChatMarkup {
               }
             }
           }
-        } else if (c === "b" || c === "i" || c === "u" || ChatMarkup.COLOUR_NAMES.includes(c)) {
+        } else if (c === "b" || c === "i" || c === "u" || ChatMarkup._ra9d7927d45928c.includes(c)) {
           s.push({ tag: c, index: o });
         }
       }

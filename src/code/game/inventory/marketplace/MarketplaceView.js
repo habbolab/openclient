@@ -12,11 +12,10 @@ var MarketplaceView = class MarketplaceView {
   }
   static MAX_RECIPIENT_OPTIONS = 6;
   _view = null;
+  _confirmWindow = null;
   _disposed = false;
   _marketplaceViewPendingImageId = 0;
-  _offerPrice = 0;
-  _offerAmount = 1;
-  _maxOfferAmount = 1;
+  _offerPrice = 1;
   _furniName = "";
   _suggestedPrice = 0;
   _amountEnabled = true;
@@ -32,11 +31,20 @@ var MarketplaceView = class MarketplaceView {
       this._roomEngine = null;
       this._localization = null;
       this._inventoryComponent = null;
-      this.disposeView();
+      this._r96d92c9a324430();
       this._disposed = true;
     }
   }
-  showBuyTokens(e, t) {
+  showBuyTokens() {
+    this._confirmWindow?.bringToFront();
+  }
+  _r96d92c9a324430() {
+    let e = this._confirmWindow;
+    this._confirmWindow = null;
+    e?.dispose();
+    this.disposeView();
+  }
+  _r89fe87adf7598a(e, t) {
     this._localization?.registerParameter("inventory.marketplace.buy_tokens.info", "price", String(e));
     this._localization?.registerParameter("inventory.marketplace.buy_tokens.info", "count", String(t));
     this._localization?.registerParameter("inventory.marketplace.buy_tokens.info", "free", String(t - 1));
@@ -60,11 +68,10 @@ var MarketplaceView = class MarketplaceView {
       this._roomEngine == null ||
       this._model == null ||
       ((this._amountEnabled = a),
-      (this._maxOfferAmount = Math.max(1, Math.trunc(t))),
-      (this._offerAmount = 1),
+      (this._offerPrice = Math.max(1, Math.trunc(t))),
       (this._recipients = []),
       this._amountEnabled &&
-        this._localization.registerParameter("sellinmarketplace.amount", "max_amount", String(this._maxOfferAmount)),
+        this._localization.registerParameter("sellinmarketplace.amount", "max_amount", String(this._offerPrice)),
       (this._view = this.createWindow(r)),
       this._view == null)
     )
@@ -77,7 +84,7 @@ var MarketplaceView = class MarketplaceView {
     let o = this._view.findChildByName("amount_input");
     if (this._amountEnabled && o != null) {
       o.restrict = "0-9";
-      o.text = String(this._offerAmount);
+      o.text = "1";
     }
     this.checkPrice();
     this._localization.registerParameter(
@@ -187,10 +194,10 @@ var MarketplaceView = class MarketplaceView {
   showResult(e) {
     let t = e === 1 ? "${inventory.marketplace.result.title.success}" : "${inventory.marketplace.result.title.failure}";
     let r = e === 5 ? "${shop.marketplace.item.not.tradeable}" : `\${inventory.marketplace.result.${e}}`;
-    this._windowManager?.alert(t, r, 0, (a, s) => this.closeAlert(a, s));
+    this.showAlert(t, r);
   }
   showAlert(e, t) {
-    this._windowManager?.alert(e, t, 0, (r, a) => this.closeAlert(r, a));
+    this._windowManager?.alert(e, t, 0, (r) => r?.dispose());
   }
   updateItemStats(e, t) {
     if (this._view == null || this._localization == null || e == null) return;
@@ -231,74 +238,83 @@ var MarketplaceView = class MarketplaceView {
       r.text = t;
     }
   }
-  showConfirmation(e) {
-    if (this._localization == null || this._windowManager == null || this._model == null) return;
-    let t = this.calculateFinalPrice(this._offerPrice);
-    let r = "inventory.marketplace.confirm_offer.info";
-    let a = t;
-    let s;
-    let o = this._localization.getLocalization(
-      this._model.isNftOffer ? "inventory.marketplace.currency.emeralds" : "catalog.marketplace.offer.credits",
+  showConfirmation(e, t, r) {
+    if (this._localization == null || this._windowManager == null || this._model == null || this._confirmWindow != null)
+      return;
+    let a = this._model.isNftOffer;
+    let s = this.calculateFinalPrice(e);
+    let o = "inventory.marketplace.confirm_offer.info";
+    let d = s;
+    let c;
+    let f = this._localization.getLocalization(
+      a ? "inventory.marketplace.currency.emeralds" : "catalog.marketplace.offer.credits",
     );
-    if (this._amountEnabled && this._offerAmount > 1) {
-      r = "inventory.marketplace.confirm_offer.info.multiple";
-      a = this._offerPrice;
+    if (this._amountEnabled && t > 1) {
+      o = "inventory.marketplace.confirm_offer.info.multiple";
+      d = e;
     }
-    if (this._model.isNftOffer) {
-      r = "inventory.marketplace.confirm_offer.info.emeralds";
+    if (a) {
+      o = "inventory.marketplace.confirm_offer.info.emeralds";
     }
-    if (this._offerAmount > 1) {
-      s = this._localization.getLocalizationWithParams(
-        r,
-        r,
+    if (t > 1) {
+      c = this._localization.getLocalizationWithParams(
+        o,
+        o,
         "amount",
-        String(this._offerAmount),
+        String(t),
         "furniname",
         this._furniName,
         "price",
-        String(a),
+        String(d),
         "total",
-        String(t * this._offerAmount),
+        String(s * t),
         "currency",
-        o,
+        f,
       );
     } else {
-      s = this._localization.getLocalizationWithParams(
-        r,
-        r,
+      c = this._localization.getLocalizationWithParams(
+        o,
+        o,
         "furniname",
         this._furniName,
         "price",
-        String(a),
+        String(d),
         "currency",
-        o,
+        f,
       );
     }
-    if (e != null) {
-      s +=
+    if (r != null) {
+      c +=
         `
 
-` + this.getOfferedToText(e.name);
+` + this.getOfferedToText(r.name);
     }
-    let d = this._localization.getLocalization(
+    let l = this._localization.getLocalization(
       "inventory.marketplace.confirm_offer.title",
       "inventory.marketplace.confirm_offer.title",
     );
-    this._windowManager.confirm(d, s, 0, (c, f) => {
-      this.confirmationCallback(c, f, e?.id ?? null);
+    let b = r?.id ?? null;
+    this._confirmWindow = this._windowManager.confirm(l, c, 0, (_, u) => {
+      if (!(_ == null || _ !== this._confirmWindow || this._model == null)) {
+        this._confirmWindow = null;
+        _.dispose();
+        if (u?.type !== WindowEvent.WINDOW_EVENT_OK) {
+          this._model.releaseItems();
+        } else {
+          if (a) {
+            this._model.makeNftOffer(e);
+          } else {
+            this._model.makeOffer(e, t, b);
+          }
+        }
+      }
     });
+    if (this._confirmWindow == null) {
+      this._model.releaseItems();
+    }
   }
   getOfferedToText(e) {
     return `${this._localization?.getLocalization("shop.marketplace.offered_to.label", "Offered to:") ?? "Offered to:"} ${e}`;
-  }
-  confirmationCallback(e, t, r) {
-    e?.dispose();
-    !(this._model == null || t == null) &&
-      (t.type === WindowEvent.WINDOW_EVENT_OK &&
-        (this._model.isNftOffer
-          ? this._model.makeNftOffer(this._offerPrice)
-          : this._model.makeOffer(this._offerPrice, this._offerAmount, r)),
-      this._model.releaseItems());
   }
   createWindow(e) {
     let r = this._assetSource?.getAssetByName(e)?.content;
@@ -317,17 +333,16 @@ var MarketplaceView = class MarketplaceView {
           case "cancel_no_credits_button":
           case "header_button_close":
             this._model.releaseItems();
-            this.disposeView();
             break;
           case "make_offer_button": {
             let r = this._view?.findChildByName("price_input");
             if (r != null) {
-              this._offerPrice = Number.parseInt(r.text, 10);
-              this._offerAmount = this._amountEnabled ? this.parseOfferAmount() : 1;
-              let a = this._view?.findChildByName("offer_recipient");
-              if (a instanceof DropMenuController && a.selection < 0) return;
-              let s = a instanceof DropMenuController ? (this._recipients[a.selection] ?? null) : null;
-              this.showConfirmation(s);
+              let a = Number.parseInt(r.text, 10);
+              let s = this._amountEnabled ? this.parseOfferAmount() : 1;
+              let o = this._view?.findChildByName("offer_recipient");
+              if (o instanceof DropMenuController && o.selection < 0) return;
+              let d = o instanceof DropMenuController ? (this._recipients[o.selection] ?? null) : null;
+              this.showConfirmation(a, s, d);
             }
             this.disposeView();
             break;
@@ -345,7 +360,6 @@ var MarketplaceView = class MarketplaceView {
           case "get_credits_button":
             this._model.releaseItems();
             this.openCreditsPage();
-            this.disposeView();
             break;
         }
       if (e.type === WindowEvent.WINDOW_EVENT_CHANGE && (t.name === "price_input" || t.name === "amount_input")) {
@@ -377,7 +391,7 @@ var MarketplaceView = class MarketplaceView {
       t = this._model.offerMaxPrice;
     }
     if (this._amountEnabled) {
-      this._offerAmount = this.parseOfferAmount();
+      this.parseOfferAmount();
     }
     let r = this.calculateFinalPrice(t);
     let a = this._view.findChildByName("make_offer_button");
@@ -407,8 +421,8 @@ var MarketplaceView = class MarketplaceView {
     if (Number.isNaN(t) || t < 1) {
       t = 1;
     } else {
-      if (t > this._maxOfferAmount) {
-        t = this._maxOfferAmount;
+      if (t > this._offerPrice) {
+        t = this._offerPrice;
       }
     }
     e.text = String(t);
@@ -440,12 +454,6 @@ var MarketplaceView = class MarketplaceView {
     let r = this._view?.findChildByName(e);
     if (r != null) {
       r.visible = t;
-    }
-  }
-  closeAlert(e, t) {
-    if (e != null) {
-      this._model?.releaseItems();
-      e.dispose();
     }
   }
 };

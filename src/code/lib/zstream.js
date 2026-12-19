@@ -1,19 +1,19 @@
 var zstream = ZStream;
 var deflateObjectToString = Object.prototype.toString;
 var {
-  Z_NO_FLUSH: s6t,
-  Z_SYNC_FLUSH: o6t,
-  Z_FULL_FLUSH: d6t,
-  Z_FINISH: c6t,
-  Z_OK: yde,
-  Z_STREAM_END: f6t,
-  Z_DEFAULT_COMPRESSION: l6t,
-  Z_DEFAULT_STRATEGY: b6t,
-  Z_DEFLATED: _6t,
+  Z_NO_FLUSH: ngt,
+  Z_SYNC_FLUSH: sgt,
+  Z_FULL_FLUSH: ogt,
+  Z_FINISH: dgt,
+  Z_OK: $ce,
+  Z_STREAM_END: cgt,
+  Z_DEFAULT_COMPRESSION: fgt,
+  Z_DEFAULT_STRATEGY: lgt,
+  Z_DEFLATED: bgt,
 } = pakoZlibConstants;
 function PakoDeflate(i) {
   this.options = pakoCommon.assign(
-    { level: l6t, method: _6t, chunkSize: 16384, windowBits: 15, memLevel: 8, strategy: b6t },
+    { level: fgt, method: bgt, chunkSize: 16384, windowBits: 15, memLevel: 8, strategy: lgt },
     i || {},
   );
   let e = this.options;
@@ -31,7 +31,7 @@ function PakoDeflate(i) {
   this.strm = new zstream();
   this.strm.avail_out = 0;
   let t = ___J.deflateInit2(this.strm, e.level, e.method, e.windowBits, e.memLevel, e.strategy);
-  if (t !== yde) throw new Error(messages[t]);
+  if (t !== $ce) throw new Error(messages[t]);
   if (e.header) {
     ___J.deflateSetHeader(this.strm, e.header);
   }
@@ -47,7 +47,7 @@ function PakoDeflate(i) {
       }
     }
     t = ___J.deflateSetDictionary(this.strm, r);
-    if (t !== yde) throw new Error(messages[t]);
+    if (t !== $ce) throw new Error(messages[t]);
     this._dict_set = true;
   }
 }
@@ -59,7 +59,7 @@ PakoDeflate.prototype.push = function (i, e) {
   let s;
   if (this.ended) return false;
   for (
-    e === ~~e ? (s = e) : (s = e === true ? c6t : s6t),
+    e === ~~e ? (s = e) : (s = e === true ? dgt : ngt),
       typeof i == "string"
         ? (t.input = pakoStrings.string2buf(i))
         : deflateObjectToString.call(i) === "[object ArrayBuffer]"
@@ -74,20 +74,20 @@ PakoDeflate.prototype.push = function (i, e) {
       t.next_out = 0;
       t.avail_out = r;
     }
-    if ((s === o6t || s === d6t) && t.avail_out <= 6) {
+    if ((s === sgt || s === ogt) && t.avail_out <= 6) {
       this.onData(t.output.subarray(0, t.next_out));
       t.avail_out = 0;
       continue;
     }
     a = ___J.deflate(t, s);
-    if (a === f6t) {
+    if (a === cgt) {
       if (t.next_out > 0) {
         this.onData(t.output.subarray(0, t.next_out));
       }
       a = ___J.deflateEnd(this.strm);
       this.onEnd(a);
       this.ended = true;
-      return a === yde;
+      return a === $ce;
     }
     if (t.avail_out === 0) {
       this.onData(t.output);
@@ -106,7 +106,7 @@ PakoDeflate.prototype.onData = function (i) {
   this.chunks.push(i);
 };
 PakoDeflate.prototype.onEnd = function (i) {
-  if (i === yde) {
+  if (i === $ce) {
     this.result = pakoCommon.flattenChunks(this.chunks);
   }
   this.chunks = [];

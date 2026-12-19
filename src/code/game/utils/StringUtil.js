@@ -81,7 +81,10 @@ var StringUtil = class StringUtil {
   static removeWhiteSpace(e) {
     return e ? e.replace(/ /gs, "") : "";
   }
-  static toAlphaNumericLow(e) {
+  static toAlphaNumericLow(e, t) {
+    return t === "tr" ? e.toLocaleLowerCase("tr") : e.toLowerCase();
+  }
+  static _r6189701f29ed16(e) {
     return e.toLowerCase().replace(/\W/g, "");
   }
   static nonNull(e) {

@@ -12,18 +12,19 @@ var RoomSessionManager = class RoomSessionManager extends Component {
   static VIEWER_CANVAS_HEIGHT = 768;
   static VIEWER_CANVAS_ID = 1;
   static HARD_CODED_ROOM_ID = "hard_coded_room_id";
-  _handlers = [];
-  _roomEngineReady = false;
   _sessions = new HabboMap();
   _pendingSession = null;
   _sessionStarting = false;
   _viewerCanvasCreated = false;
-  _roomViewerMode;
-  _pendingResources = null;
+  _roomViewerMode = null;
   _sessionAwaitingResources = null;
   constructor(e, t = 0, r = null) {
     super(e, t, r);
-    this._roomViewerMode = (t & HabboComponentFlags.ROOM_VIEWER_MODE) !== 0;
+    this._handlers ??= [];
+    this._roomEngineReady ??= false;
+  }
+  get roomViewerMode() {
+    return (this.flags & HabboComponentFlags.ROOM_VIEWER_MODE) !== 0;
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -86,7 +87,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
       this._roomEngineReady = true;
     }
     this.createHandlers();
-    if (this._roomViewerMode && this._communication != null) {
+    if (this.roomViewerMode && this._communication != null) {
       this._communication.addHabboConnectionMessageEvent(
         new RoomVisualizationSettingsEvent((e) => this.onRoomVisualizationSettings(e)),
       );
@@ -103,7 +104,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
       for (let e of this._handlers) e.dispose();
       this._handlers = [];
       this._pendingSession = null;
-      this._pendingResources = null;
+      this._roomViewerMode = null;
       this._sessionAwaitingResources = null;
       this._communication = null;
       this._habboTracking = null;
@@ -203,7 +204,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
   createHandlers() {
     let e = this._communication?.connection;
     if (e != null) {
-      this._handlers.push(
+      this._handlers = [
         new RoomSessionHandler(e, this),
         new RoomChatHandler(e, this),
         new RoomUsersHandler(e, this),
@@ -216,7 +217,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
         new WordQuizHandler(e, this),
         new RoomDimmerPresetsHandler(e, this),
         new PetPackageHandler(e, this),
-      );
+      ];
     }
   }
   executePendingSessionRequest() {
@@ -226,7 +227,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     }
   }
   onRoomVisualizationSettings(e) {
-    if (this._viewerCanvasCreated || !this._roomViewerMode) return;
+    if (this._viewerCanvasCreated || !this.roomViewerMode) return;
     this._viewerCanvasCreated = true;
     let t = this.getSession(0);
     if (t == null || this._roomEngine == null) return;
@@ -259,7 +260,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     }
   }
   onResize(e) {
-    if (!this._roomViewerMode) return;
+    if (!this.roomViewerMode) return;
     let t = this.getSession(0);
     if (t != null) {
       this._roomEngine?.modifyRoomCanvas(
@@ -283,23 +284,23 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     e.connection = this._communication?.connection ?? null;
     this._sessions.add(t, e);
     this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.CREATED, e));
-    if (this._roomViewerMode) {
+    if (this.roomViewerMode) {
       this._roomEngine?.events.addEventListener?.("RCLE_SUCCESS", this.onRoomContentLoaded);
-      this._pendingResources = [];
+      this._roomViewerMode = [];
       this._sessionAwaitingResources = e;
-      if (this._pendingResources.length === 0) {
+      if (this._roomViewerMode.length === 0) {
         this.startSession(e);
       }
     }
     return true;
   }
   onRoomContentLoaded(e) {
-    if (this._pendingResources == null || this._pendingResources.length === 0) return;
-    let t = e.contentType == null ? -1 : this._pendingResources.indexOf(e.contentType);
+    if (this._roomViewerMode == null || this._roomViewerMode.length === 0) return;
+    let t = e.contentType == null ? -1 : this._roomViewerMode.indexOf(e.contentType);
     if (t !== -1) {
-      this._pendingResources.splice(t, 1);
+      this._roomViewerMode.splice(t, 1);
     }
-    if (this._pendingResources.length === 0 && this._sessionAwaitingResources != null) {
+    if (this._roomViewerMode.length === 0 && this._sessionAwaitingResources != null) {
       this.startSession(this._sessionAwaitingResources);
     }
   }

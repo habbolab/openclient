@@ -3,7 +3,7 @@ var DiffieHellman = class DiffieHellman {
     __name(this, "DiffieHellman");
   }
   constructor(e, t) {
-    var r = decodeDiffieHellmanString;
+    var r = __xc;
     this._prime = e;
     this._generator = t;
   }
@@ -14,40 +14,40 @@ var DiffieHellman = class DiffieHellman {
   _serverPublicKey = null;
   _sharedKey = null;
   init(e, t = 16) {
-    var r = decodeDiffieHellmanString;
+    var r = __xc;
     this._privateKey = new BigInteger();
     this._privateKey.fromRadix(e, t);
     this._publicKey = this._generator.modPow(this._privateKey, this._prime);
     return true;
   }
   generateSharedKey(e, t = 16) {
-    var r = decodeDiffieHellmanString;
+    var r = __xc;
     this._serverPublicKey = new BigInteger();
     this._serverPublicKey.fromRadix(e, t);
     this._sharedKey = this._serverPublicKey.modPow(this._privateKey, this._prime);
     return this.getSharedKey(t);
   }
   getPublicKey(e = 16) {
-    var t = decodeDiffieHellmanString;
+    var t = __xc;
     return this._publicKey?.toRadix(e) ?? "";
   }
   getSharedKey(e = 16) {
-    var t = decodeDiffieHellmanString;
+    var t = __xc;
     return this._sharedKey?.toRadix(e) ?? "";
   }
   isSharedKeyValid() {
-    var e = decodeDiffieHellmanString;
+    var e = __xc;
     var t = {
-      cjuCH: __name(function (r, a) {
+      PIwTr: __name(function (r, a) {
         return r >= a;
-      }, "cjuCH"),
+      }, "PIwTr"),
     };
     return (
-      this._serverPublicKey != null && t.cjuCH(this._serverPublicKey.compareTo(DiffieHellman.MIN_SERVER_PUBLIC_KEY), 0)
+      this._serverPublicKey != null && t.PIwTr(this._serverPublicKey.compareTo(DiffieHellman.MIN_SERVER_PUBLIC_KEY), 0)
     );
   }
   isComputedSharedKeyValid() {
-    var e = decodeDiffieHellmanString;
+    var e = __xc;
     return this._sharedKey != null && this._sharedKey.compareTo(DiffieHellman.MIN_SHARED_KEY) >= 0;
   }
 };

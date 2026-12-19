@@ -9,7 +9,10 @@ var AvatarAnimation = class AvatarAnimation {
   _frameDirectionData = [];
   _overrideFrameDirectionMap = null;
   _hasFrameDirectionData = false;
-  _spriteData = [];
+  _spriteData = null;
+  _ra9d39ebbd8cdb4 = 0;
+  _rb354dea5fb084c = null;
+  _rbd41a463c47afe = [];
   _avatarData = null;
   _directionData = null;
   _overriddenActions = [];
@@ -21,7 +24,13 @@ var AvatarAnimation = class AvatarAnimation {
     this._id = getXmlAttribute(t, "name");
     this._description = getXmlAttribute(t, "desc", this._id);
     this._resetOnToggle = getXmlBooleanAttribute(t, "resetOnToggle");
-    for (let s of getXmlChildren(t, "sprite")) this._spriteData.push(new SpriteDataContainer(this, s));
+    for (let s of getXmlChildren(t, "sprite")) {
+      let o = new SpriteDataContainer(this, s);
+      this._rbd41a463c47afe.push(o);
+      if (o.id === "avatar") {
+        this._rb354dea5fb084c = o;
+      }
+    }
     let r = getXmlChildren(t, "avatar")[0];
     if (r != null) {
       this._avatarData = new AvatarDataContainer(r);
@@ -148,8 +157,41 @@ var AvatarAnimation = class AvatarAnimation {
   get id() {
     return this._id;
   }
+  _rec31441fc2bca5(e, t, r) {
+    if (this._spriteData == null) {
+      this._spriteData = new Map();
+      this._spriteData.set(
+        "",
+        AvatarAnimation._ra6d0ea0145081b(this._frames, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
+      );
+      for (let s of this._overrideFrameMap?.getKeys() ?? []) {
+        let o = this._overrideFrameMap.getValue(s);
+        this._spriteData.set(
+          s,
+          AvatarAnimation._ra6d0ea0145081b(o, AnimationLayerData.TYPE_BODYPART, AvatarBodyPartType.HEAD),
+        );
+      }
+      if (this._rb354dea5fb084c != null) {
+        this._ra9d39ebbd8cdb4 = AvatarAnimation._ra6d0ea0145081b(
+          this._frames,
+          AnimationLayerData.TYPE_FX,
+          this._rb354dea5fb084c.id,
+        );
+      }
+    }
+    let a = e?.actionType === AvatarAction.EFFECT ? (this._spriteData.get(e.overridingAction || "") ?? 0) : 0;
+    if (r && this._rb354dea5fb084c != null) {
+      a += this._ra9d39ebbd8cdb4 + this._rb354dea5fb084c.getDirectionOffsetY(t);
+    }
+    return a;
+  }
+  static _ra6d0ea0145081b(e, t, r) {
+    let a = 0;
+    for (let s of e) a += s.find((o) => o.type === t && o.id === r)?.dy ?? 0;
+    return e.length === 0 ? 0 : a / e.length;
+  }
   get spriteData() {
-    return this._spriteData;
+    return this._rbd41a463c47afe;
   }
   get avatarData() {
     return this._avatarData;

@@ -34,6 +34,11 @@ var TriggerConfs = class {
     this._confs.push(new RoomInitialized());
     this._confs.push(new ReceiveLinkMessage());
     this._confs.push(new ReceiveLinkDataframe());
+    this._confs.push(new GroupMembershipChange());
+    this._confs.push(new CinematicSkipped());
+    this._confs.push(new UIClosed());
+    this._confs.push(new ReceiveUIInput());
+    this._confs.push(new UserClicksContextMenu());
   }
   get confs() {
     return this._confs;

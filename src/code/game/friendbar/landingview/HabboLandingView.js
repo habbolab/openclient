@@ -5,9 +5,6 @@ var HabboLandingView = class extends AbstractView {
   _landingViewLayout = null;
   _isInitialized = false;
   _toolbarExtraMarginEnabled = false;
-  _toolbarClickListener = null;
-  _invisiblePageVisitedListener = null;
-  _localizationCompleteListener = null;
   constructor(e, t, r) {
     super(e, t, r);
   }

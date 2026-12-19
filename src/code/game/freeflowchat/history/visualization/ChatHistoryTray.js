@@ -124,11 +124,19 @@ var ChatHistoryTray = class ChatHistoryTray {
     this.applyTrayWidth(Math.round(this._currentWidth));
   }
   toggleHistoryVisibility() {
-    if (this._rootDisplayObject != null) {
+    if (this._rootDisplayObject?.visible) {
       if (this._isOpen) {
         this.startClosing();
       } else {
         this.startOpening();
+      }
+    }
+  }
+  set enabled(e) {
+    if (this._rootDisplayObject != null) {
+      this._rootDisplayObject.visible = e;
+      if (!e && (this._isOpen || this._isAnimating)) {
+        this.startClosing();
       }
     }
   }
@@ -246,11 +254,14 @@ var ChatHistoryTray = class ChatHistoryTray {
     }
   }
   shouldAnimate() {
-    return this._rootDisplayObject != null && this._rootDisplayObject.stage != null;
+    return this._rootDisplayObject?.visible === true && this._rootDisplayObject.stage != null;
   }
   refreshTabHandleHitArea() {
     if (!(this._tabHandleHitArea.disposed || this._trayHandleBitmap.bitmapData == null)) {
-      this._tabHandleHitArea.visible = this._trayHandleBitmap.visible && this._rootDisplayObject.stage != null;
+      this._tabHandleHitArea.visible =
+        this._trayHandleBitmap.visible &&
+        this._rootDisplayObject?.visible === true &&
+        this._rootDisplayObject.stage != null;
       if (this._tabHandleHitArea.visible) {
         this._tabHandleHitArea.setGlobalRectangle(this._trayHandleBitmap.getBounds(this._rootDisplayObject.stage));
       }

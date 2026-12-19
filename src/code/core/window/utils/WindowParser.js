@@ -158,18 +158,18 @@ var WindowParser = class WindowParser {
     s = this.parseAttribute(e, WindowParser.VISIBLE, r, String(s)) === WindowParser.TRUE;
     m = Number(this.parseAttribute(e, WindowParser.ID, r, String(m)));
     let C = this.firstChildByTag(e, WindowParser.PARAMS);
-    let E = C != null ? this.childElements(C) : [];
-    for (let ee of E) {
-      let te = String(this.parseAttribute(ee, WindowParser.NAME, r, WindowParser.EMPTY));
-      let oe = this._paramCodesByName[te];
-      if (oe != null) u |= oe;
-      else throw new Error(`Unknown window parameter "${ee.getAttribute(WindowParser.NAME) ?? WindowParser.EMPTY}"!`);
+    let W = C != null ? this.childElements(C) : [];
+    for (let te of W) {
+      let J = String(this.parseAttribute(te, WindowParser.NAME, r, WindowParser.EMPTY));
+      let ce = this._paramCodesByName[J];
+      if (ce != null) u |= ce;
+      else throw new Error(`Unknown window parameter "${te.getAttribute(WindowParser.NAME) ?? WindowParser.EMPTY}"!`);
     }
     a = (u & WindowParam.WINDOW_PARAM_INHERIT_CAPTION) !== 0 ? (t?.caption ?? WindowParser.EMPTY) : WindowParser.EMPTY;
     a = unescape(String(this.parseAttribute(e, WindowParser.CAPTION, r, a)));
-    let R = null;
+    let T = null;
     if (p !== WindowParser.EMPTY) {
-      R = p.split(WindowParser.COMMA).map((ee) => WindowParser.trimWhiteSpace(ee ?? WindowParser.EMPTY));
+      T = p.split(WindowParser.COMMA).map((te) => WindowParser.trimWhiteSpace(te ?? WindowParser.EMPTY));
     }
     let k = this.firstChildByTag(e, WindowParser.VARIABLES);
     let S = this._context.create(
@@ -184,7 +184,7 @@ var WindowParser = class WindowParser {
       m,
       this.parsePropertyArray(k),
       _,
-      R,
+      T,
     );
     if (S == null) return null;
     if (this.hasAttribute(e, WindowParser.WIDTH_MIN)) {
@@ -223,21 +223,21 @@ var WindowParser = class WindowParser {
     if (S.mouseThreshold !== l) {
       S.mouseThreshold = l;
     }
-    let G = d.charAt(1) === WindowParser.X ? parseInt(d, 16) : Number(d);
-    if (S.color !== G) {
-      S.color = G;
+    let V = d.charAt(1) === WindowParser.X ? parseInt(d, 16) : Number(d);
+    if (S.color !== V) {
+      S.color = V;
     }
     let z = this.firstChildByTag(e, WindowParser.FILTERS);
-    let Y = z != null ? this.childElements(z) : [];
-    if (Y.length > 0) {
-      let ee = [];
-      for (let te of Y) {
-        let oe = this.buildBitmapFilter(te);
-        if (oe != null) {
-          ee.push(oe);
+    let X = z != null ? this.childElements(z) : [];
+    if (X.length > 0) {
+      let te = [];
+      for (let J of X) {
+        let ce = this.buildBitmapFilter(J);
+        if (ce != null) {
+          te.push(ce);
         }
       }
-      S.filters = ee;
+      S.filters = te;
     }
     if (t != null && isIterableWindow(t)) {
       if (S.x !== I.x || S.y !== I.y || S.width !== I.width || S.height !== I.height) {
@@ -254,25 +254,25 @@ var WindowParser = class WindowParser {
           S.y = I.y;
         }
       }
-      let ee = null;
+      let te = null;
       try {
-        ee = t.iterator;
+        te = t.iterator;
       } catch {
-        ee = null;
+        te = null;
       }
-      if (ee != null) {
-        writeWindowProperty(ee, ee.length, S);
+      if (te != null) {
+        writeWindowProperty(te, te.length, S);
       } else {
         t.addChild(S);
       }
     }
-    let X = this.firstChildByTag(e, WindowParser.CHILDREN);
-    if (X != null) {
-      let ee = this.childElements(X);
+    let Y = this.firstChildByTag(e, WindowParser.CHILDREN);
+    if (Y != null) {
+      let te = this.childElements(Y);
       if (isAutoRearrangeWindow(S)) {
         S.setAutoRearrange(false);
       }
-      for (let te of ee) this.parseSingleWindowEntity(te, S, r);
+      for (let J of te) this.parseSingleWindowEntity(J, S, r);
     }
     if (isAutoRearrangeWindow(S)) {
       S.setAutoRearrange(true);

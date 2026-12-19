@@ -91,6 +91,8 @@ var RoomEventsUtil = class RoomEventsUtil {
     t |= 0;
     if (!e.hasTextConnector) return null;
     if (e.variableType === WiredVariableType.INTERNAL && t >= 0) {
+      if (e.variableName === "@projectile.animation.position" && t <= 65535)
+        return `x: ${(t << 16) >> 24}, y: ${(t << 24) >> 24}`;
       if (e.variableName === "@position" && t <= 65535) return `x: ${t >> 8}, y: ${t & 255}`;
       if (e.variableName === "@occupation" && t <= 16777215)
         return `x: ${t >> 16}, y: ${(t >> 8) & 255}, r: ${t & 255}`;

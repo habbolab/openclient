@@ -16,7 +16,7 @@ function installKeyboardBridge(i, e, t) {
     if ((l && f.altKey && /^Numpad[0-9]$/u.test(f.code)) || (l && f.altKey && f.key === "F4")) return;
     let _ = createKeyboardEvent(c, f, t);
     _.forwardedFromDom = true;
-    (e.focus ?? e).dispatchEvent(_);
+    e._r3197faf107a697(_);
     !(r(f) && !_.isDefaultPrevented()) && ((l && f.key === "Alt") || f.preventDefault());
   }, "forwardKey");
   i.addEventListener("keydown", (c) => {
@@ -42,7 +42,7 @@ function installKeyboardBridge(i, e, t) {
     if (r(c)) return;
     let f = resolveCharCode(c, t);
     if (f >= 32) {
-      (e.focus ?? e).dispatchEvent(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, f));
+      e._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, f));
     }
     c.preventDefault();
   });
@@ -58,7 +58,7 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
   let l = window.visualViewport;
   let b = __name(() => s != null && document.activeElement === s, "active");
   let _ = __name((z) => {
-    for (let Y = z; Y != null; Y = Y.parent) if (!Y.visible) return false;
+    for (let X = z; X != null; X = X.parent) if (!X.visible) return false;
     return z.stage === e && z.canEditSelection();
   }, "visible");
   let u = __name(() => {
@@ -77,28 +77,28 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
   let p = __name(() => {
     if (s == null || a == null) return;
     let z = l?.offsetLeft ?? 0;
-    let Y = l?.offsetTop ?? 0;
-    let X = l?.width ?? innerWidth;
-    let ee = l?.height ?? innerHeight;
+    let X = l?.offsetTop ?? 0;
+    let Y = l?.width ?? innerWidth;
+    let te = l?.height ?? innerHeight;
     if (a.nativeInputMode === "composer") {
-      let _e = Math.max(1, Math.min(640, X - 16));
-      let Se = Math.max(1, Math.min(44, ee - 16));
-      s.style.left = `${z + (X - _e) / 2}px`;
-      s.style.top = `${Y + Math.max(0, ee - Se - 8)}px`;
-      s.style.width = `${_e}px`;
-      s.style.height = `${Se}px`;
+      let pe = Math.max(1, Math.min(640, Y - 16));
+      let De = Math.max(1, Math.min(44, te - 16));
+      s.style.left = `${z + (Y - pe) / 2}px`;
+      s.style.top = `${X + Math.max(0, te - De - 8)}px`;
+      s.style.width = `${pe}px`;
+      s.style.height = `${De}px`;
       return;
     }
-    let te = i.getBoundingClientRect();
-    let oe = a.localToGlobal(new FlashPoint());
-    let He = te.width / Math.max(1, e.stageWidth);
-    let le = te.height / Math.max(1, e.stageHeight);
-    let Qe = Math.max(16, Math.min(a.width * He, te.width));
-    let wt = Math.max(16, Math.min(a.height * le, 48));
-    s.style.left = `${Math.max(z, Math.min(te.left + oe.x * He, z + X - Qe))}px`;
-    s.style.top = `${Math.max(Y, Math.min(te.top + oe.y * le, Y + ee - wt))}px`;
-    s.style.width = `${Qe}px`;
-    s.style.height = `${wt}px`;
+    let J = i.getBoundingClientRect();
+    let ce = a.localToGlobal(new FlashPoint());
+    let Ue = J.width / Math.max(1, e.stageWidth);
+    let me = J.height / Math.max(1, e.stageHeight);
+    let Ye = Math.max(16, Math.min(a.width * Ue, J.width));
+    let Ct = Math.max(16, Math.min(a.height * me, 48));
+    s.style.left = `${Math.max(z, Math.min(J.left + ce.x * Ue, z + Y - Ye))}px`;
+    s.style.top = `${Math.max(X, Math.min(J.top + ce.y * me, X + te - Ct))}px`;
+    s.style.width = `${Ye}px`;
+    s.style.height = `${Ct}px`;
   }, "position");
   let m = __name(() => {
     if (a == null || s == null) return;
@@ -124,24 +124,24 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
   let w = __name(() => {
     if (a == null || s == null || o) return;
     let z = a.text;
-    let Y = s.value;
-    if (z !== Y) {
-      let X = 0;
-      for (; X < z.length && X < Y.length && z[X] === Y[X];) X++;
-      if (X > 0 && /[\uDC00-\uDFFF]/u.test(z[X] ?? "")) {
-        X--;
+    let X = s.value;
+    if (z !== X) {
+      let Y = 0;
+      for (; Y < z.length && Y < X.length && z[Y] === X[Y];) Y++;
+      if (Y > 0 && /[\uDC00-\uDFFF]/u.test(z[Y] ?? "")) {
+        Y--;
       }
-      let ee = z.length;
-      let te = Y.length;
-      for (; ee > X && te > X && z[ee - 1] === Y[te - 1];) {
-        ee--;
+      let te = z.length;
+      let J = X.length;
+      for (; te > Y && J > Y && z[te - 1] === X[J - 1];) {
         te--;
+        J--;
       }
-      if (/[\uDC00-\uDFFF]/u.test(z[ee] ?? "")) {
-        ee++;
+      if (/[\uDC00-\uDFFF]/u.test(z[te] ?? "")) {
         te++;
+        J++;
       }
-      a.replaceRangeWithText(X, ee, Y.slice(X, te));
+      a._r48648951991421(Y, te, X.slice(Y, J));
       if (a == null || s == null) return;
       c = "";
       m();
@@ -149,23 +149,25 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
   }, "commit");
   let I = __name(() => {
     if (a != null) {
-      a.dispatchEvent(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, 13, 13));
-      a?.dispatchEvent(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_UP, true, true, 13, 13));
+      e._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, 13, 13), a);
+      if (a != null) {
+        e._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_UP, true, true, 13, 13), a);
+      }
       m();
     }
   }, "sendEnter");
   let C = __name((z) => {
-    let Y = z.nativeInputMode === "composer";
+    let X = z.nativeInputMode === "composer";
     s = z.multiline && !z.displayAsPassword ? document.createElement("textarea") : document.createElement("input");
     if (s instanceof HTMLInputElement) {
       s.type = z.displayAsPassword ? "password" : "text";
     }
     s.dataset.habboMobileInput = "true";
-    s.setAttribute("aria-label", Y ? "Room chat message" : z.displayAsPassword ? "Game password" : "Game text input");
+    s.setAttribute("aria-label", X ? "Room chat message" : z.displayAsPassword ? "Game password" : "Game text input");
     s.setAttribute("autocapitalize", "off");
     s.setAttribute("autocorrect", "off");
     s.setAttribute("autocomplete", "off");
-    s.setAttribute("enterkeyhint", Y ? "send" : z.multiline ? "enter" : "done");
+    s.setAttribute("enterkeyhint", X ? "send" : z.multiline ? "enter" : "done");
     s.spellcheck = false;
     Object.assign(s.style, {
       position: "fixed",
@@ -189,7 +191,7 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
       WebkitUserSelect: "text",
       WebkitTouchCallout: "default",
     });
-    if (Y) {
+    if (X) {
       Object.assign(s.style, {
         fontFamily: "system-ui, sans-serif",
         padding: "0 12px",
@@ -213,56 +215,56 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
       w();
     });
     s.addEventListener("select", v);
-    s.addEventListener("beforeinput", (X) => {
-      let ee = X;
-      if (!o && (ee.inputType === "insertLineBreak" || ee.inputType === "insertParagraph")) {
-        X.preventDefault();
+    s.addEventListener("beforeinput", (Y) => {
+      let te = Y;
+      if (!o && (te.inputType === "insertLineBreak" || te.inputType === "insertParagraph")) {
+        Y.preventDefault();
         if (!d) {
           I();
         }
         d = false;
       }
     });
-    s.addEventListener("keydown", (X) => {
-      let ee = X;
-      if (ee.isComposing || ee.keyCode === 229 || a == null) return;
-      let te = createKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, ee, f);
-      let oe = ee.key === "Enter" || ee.key === "Tab";
-      te.handledByNativeInput = !oe;
-      a.dispatchEvent(te);
-      if (oe || te.isDefaultPrevented()) {
-        ee.preventDefault();
+    s.addEventListener("keydown", (Y) => {
+      let te = Y;
+      if (te.isComposing || te.keyCode === 229 || a == null) return;
+      let J = createKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, te, f);
+      let ce = te.key === "Enter" || te.key === "Tab";
+      J.handledByNativeInput = !ce;
+      e._r3197faf107a697(J, a);
+      if (ce || J.isDefaultPrevented()) {
+        te.preventDefault();
       }
-      if (ee.key === "Enter") {
+      if (te.key === "Enter") {
         d = true;
       }
       m();
     });
-    s.addEventListener("keyup", (X) => {
-      let ee = X;
-      if (a != null && !ee.isComposing) {
-        a.dispatchEvent(createKeyboardEvent(FlashKeyboardEvent.KEY_UP, ee, f));
+    s.addEventListener("keyup", (Y) => {
+      let te = Y;
+      if (a != null && !te.isComposing) {
+        e._r3197faf107a697(createKeyboardEvent(FlashKeyboardEvent.KEY_UP, te, f), a);
       }
-      if (ee.key === "Enter") {
+      if (te.key === "Enter") {
         d = false;
       }
     });
     s.addEventListener("blur", u);
     document.body.appendChild(s);
   }, "createEditor");
-  let E = __name((z, Y) => {
-    let X = i.getBoundingClientRect();
-    let ee = t(((z - X.left) * e.stageWidth) / X.width, ((Y - X.top) * e.stageHeight) / X.height);
-    return ee == null || !_(ee)
+  let W = __name((z, X) => {
+    let Y = i.getBoundingClientRect();
+    let te = t(((z - Y.left) * e.stageWidth) / Y.width, ((X - Y.top) * e.stageHeight) / Y.height);
+    return te == null || !_(te)
       ? (u(), false)
-      : ((ee !== a || s == null) && (u(), (e.focus = ee), (a = ee), C(ee)),
+      : ((te !== a || s == null) && (u(), (e.focus = te), (a = te), C(te)),
         m(),
         s?.focus({ preventScroll: true }),
         b());
   }, "activate");
-  let R = __name((z) => {
+  let T = __name((z) => {
     if (!r() && (z.pointerType === "touch" || z.pointerType === "pen")) {
-      E(z.clientX, z.clientY);
+      W(z.clientX, z.clientY);
     }
   }, "pointerUp");
   let k = __name((z) => {
@@ -270,39 +272,39 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
       z.preventDefault();
       return;
     }
-    let Y = z.changedTouches[0];
-    if (Y != null && E(Y.clientX, Y.clientY)) {
+    let X = z.changedTouches[0];
+    if (X != null && W(X.clientX, X.clientY)) {
       z.preventDefault();
     }
   }, "touchEnd");
   let S = __name(() => {
     m();
   }, "focusChanged");
-  let G = __name(() => {
+  let V = __name(() => {
     u();
-    i.removeEventListener("pointerup", R);
+    i.removeEventListener("pointerup", T);
     i.removeEventListener("touchend", k);
     e.removeEventListener(FlashFocusEvent.FOCUS_IN, S);
     e.removeEventListener(FlashFocusEvent.FOCUS_OUT, S);
     document.removeEventListener("selectionchange", v);
     l?.removeEventListener("resize", p);
     l?.removeEventListener("scroll", p);
-    window.removeEventListener("pagehide", G);
+    window.removeEventListener("pagehide", V);
   }, "dispose");
-  i.addEventListener("pointerup", R);
+  i.addEventListener("pointerup", T);
   i.addEventListener("touchend", k, { passive: false });
   e.addEventListener(FlashFocusEvent.FOCUS_IN, S);
   e.addEventListener(FlashFocusEvent.FOCUS_OUT, S);
   document.addEventListener("selectionchange", v);
   l?.addEventListener("resize", p);
   l?.addEventListener("scroll", p);
-  window.addEventListener("pagehide", G, { once: true });
+  window.addEventListener("pagehide", V, { once: true });
   return {
     get active() {
       return b();
     },
     sync: m,
-    dispose: G,
+    dispose: V,
   };
 }
 __name(installMobileTextInputBridge, "installMobileTextInputBridge");

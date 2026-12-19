@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<layout name="habbo_window_layout_cutscene_choice" width="9" height="9" version="0.1">
+    <window>
+        <!-- Keep the translucent outline above the face, including when the button overlaps a scrollbar. -->
+        <container name="choice_face" x="0" y="0" width="9" height="9" params="2176" style="17" blend="0.9375" tags="_EXCLUDE, _INTERNAL, _IGNORE_INHERITED_STYLE"/>
+        <container name="choice_rim" x="0" y="0" width="9" height="9" params="2176" style="18" blend="0.9375" tags="_EXCLUDE, _INTERNAL, _IGNORE_INHERITED_STYLE"/>
+    </window>
+</layout>

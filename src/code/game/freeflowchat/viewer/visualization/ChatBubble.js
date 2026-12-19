@@ -46,29 +46,29 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     if (I && this._chatItem.tableTabMarkupEnabled) {
       C = ChatMarkup.escapeTableTabMarker(C);
     }
-    let E = `${w ? "<i>" : ""}${I ? `<b>${C}: </b>` : ""}`;
-    E += `${v ? "<b>" : ""}${this._chatItem.text}${v ? "</b>" : ""}`;
-    E += w ? "</i>" : "";
+    let W = `${w ? "<i>" : ""}${I ? `<b>${C}: </b>` : ""}`;
+    W += `${v ? "<b>" : ""}${this._chatItem.text}${v ? "</b>" : ""}`;
+    W += w ? "</i>" : "";
     if (this._chatItem.links != null && this._chatItem.links[0] != null)
-      for (let Y = 0; Y < this._chatItem.links.length; Y++) {
-        let X = this._chatItem.links[Y];
-        if (!Array.isArray(X) || !Array.isArray(X[0])) continue;
-        let ee = String(X[0][1] ?? "");
+      for (let X = 0; X < this._chatItem.links.length; X++) {
+        let Y = this._chatItem.links[X];
+        if (!Array.isArray(Y) || !Array.isArray(Y[0])) continue;
+        let te = String(Y[0][1] ?? "");
         if (this._chatItem.tableTabMarkupEnabled) {
-          ee = ChatMarkup.escapeTableTabMarker(ee);
+          te = ChatMarkup.escapeTableTabMarker(te);
         }
-        E = E.replace(`{${Y}}`, `<a href="${ee}">${ee}</a>`);
+        W = W.replace(`{${X}}`, `<a href="${te}">${te}</a>`);
       }
     ChatTabLayout.apply(
       this._textField,
-      E,
+      W,
       p,
       this._style.styleSheet,
       u,
       this._component.chatFontSizeScale,
       this._chatItem.tableTabMarkupEnabled,
     );
-    let R = Math.min(
+    let T = Math.min(
       _,
       this._textField.textWidth + this._style.textFieldMargins.x + this._style.textFieldMargins.width,
     );
@@ -80,19 +80,19 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     if (l !== -1) {
       k = Math.max(l, k);
     }
-    R = Math.max(R, this._background.width);
+    T = Math.max(T, this._background.width);
     k = Math.max(k, this._background.height);
-    this._background.width = R;
+    this._background.width = T;
     this._background.height = k;
     this._background.x = 0;
     this._background.y = 0;
     this._background.cacheAsBitmap = true;
     this.addChild(this._background);
-    let G = this._style.getEmblem(S);
+    let V = this._style.getEmblem(S);
     let z = this._style.getEmblemOffset(S);
-    if (G != null && z != null) {
+    if (V != null && z != null) {
       this._emblemBitmap = new Bitmap();
-      this._emblemBitmap.bitmapData = G;
+      this._emblemBitmap.bitmapData = V;
       this._emblemBitmap.x = z.x;
       this._emblemBitmap.y = z.y;
       this.addChild(this._emblemBitmap);
@@ -106,16 +106,16 @@ var ChatBubble = class ChatBubble extends FlashSprite {
       this.addChild(this._pointer);
     }
     if (a != null && this._style.faceOffset != null) {
-      let Y = a;
+      let X = a;
       if (a.height > k) {
-        Y = new BitmapData(a.width, k, true, 0);
-        this._croppedFaceBitmapData = Y;
-        Y.copyPixels(a, new FlashRectangle(0, a.height - k, a.width, k), new FlashPoint(0, 0));
+        X = new BitmapData(a.width, k, true, 0);
+        this._croppedFaceBitmapData = X;
+        X.copyPixels(a, new FlashRectangle(0, a.height - k, a.width, k), new FlashPoint(0, 0));
       }
       this._face = new Bitmap();
-      this._face.bitmapData = Y;
-      this._face.x = this._style.faceOffset.x - Y.width / 2;
-      this._face.y = Math.max(1, this._style.faceOffset.y - Y.height / 2);
+      this._face.bitmapData = X;
+      this._face.x = this._style.faceOffset.x - X.width / 2;
+      this._face.y = Math.max(1, this._style.faceOffset.y - X.height / 2);
       this.addChild(this._face);
     }
     this._textField.width = Math.min(u, this._textField.textWidth + this._style.textFieldMargins.width);
@@ -125,6 +125,10 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     this.addChild(this._textField);
     if (this._style.isNotification && this._face?.bitmapData != null) {
       this._face.y = Math.max(1, this.height / 2 - this._face.bitmapData.height / 2);
+    }
+    this._r9cfcf9d9164f78.initialize(this._component.assets, this._chatItem._re501caddaed1ec);
+    if (this._r9cfcf9d9164f78.bitmapData != null) {
+      this.addChild(this._r9cfcf9d9164f78);
     }
     if (!this._style.isSystemStyle && this._textField.textHeight > b) {
       this._clipMask = new FlashSprite();
@@ -153,6 +157,7 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   _emblemBitmap = null;
   _croppedFaceBitmapData = null;
   _face = null;
+  _r9cfcf9d9164f78 = new SpeechVisibilityIndicator();
   _textField;
   _timeMs = 0;
   _moveStartTime = 0;
@@ -184,6 +189,10 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   dispose() {
     this.removeEventListener(FlashEvent.ADDED_TO_STAGE, this.handleAddedToStage);
     this.removeEventListener(FlashMouseEvent.CLICK, this.onBubbleMouseClick);
+    if (this._r9cfcf9d9164f78.parent === this) {
+      this.removeChild(this._r9cfcf9d9164f78);
+    }
+    this._r9cfcf9d9164f78.clear();
     if (this._clipMask?.parent === this) {
       this.removeChild(this._clipMask);
     }
@@ -329,13 +338,22 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     }
   }
   get overlap() {
+    if (this._r9cfcf9d9164f78.bitmapData != null && this._style.overlap != null) {
+      let t = this._style.overlap.clone();
+      t.y -= Math.min(0, this._r9cfcf9d9164f78.y);
+      return t;
+    }
     return this._style.overlap;
   }
   get hasHitDesktopMargin() {
     return this._hasHitDesktopMargin;
   }
   drawToBitmap(t) {
-    t.draw(this);
+    let r = new FlashMatrix();
+    if (this._r9cfcf9d9164f78.bitmapData != null) {
+      r.translate(-Math.min(0, this._r9cfcf9d9164f78.x), -Math.min(0, this._r9cfcf9d9164f78.y));
+    }
+    t.draw(this, r);
   }
   get userRelativePosX() {
     return this.userScreenPos.x - this.x;

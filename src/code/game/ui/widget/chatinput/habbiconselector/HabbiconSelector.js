@@ -8,9 +8,9 @@ var HabbiconSelector = class HabbiconSelector {
     this._window = e.widget.windowManager.buildFromXML(a.getAssetByName("habbiconselector_menu_xml").content);
     this._window.visible = false;
     this._selectorParentContainer.addChild(this._window);
-    this._habbiconSectionList = this._window.findChildByName("habbicon_section_list");
-    this._sectionTemplate = this._habbiconSectionList.removeListItem(
-      this._habbiconSectionList.getListItemByName("habbicon_section_template"),
+    this._sectionList = this._window.findChildByName("habbicon_section_list");
+    this._sectionTemplate = this._sectionList.removeListItem(
+      this._sectionList.getListItemByName("habbicon_section_template"),
     );
     this._searchInput = this._window.findChildByName("habbicon_search_input");
     this._habbiconSearchPlaceholder = this._window.findChildByName("habbicon_search_placeholder");
@@ -22,11 +22,8 @@ var HabbiconSelector = class HabbiconSelector {
     this._habbiconSearchPlaceholder?.addEventListener(WindowMouseEvent.DOWN, this.onSelectorSearchPlaceholderDown);
     this._habbiconSearchClearButton?.addEventListener(WindowMouseEvent.CLICK, this.onSelectorSearchClearClicked);
     this._habbiconOpenHubButton?.addEventListener(WindowMouseEvent.CLICK, this.onSelectorOpenHubClicked);
-    this._controller?.addEventListener(
-      HabbiconControllerEvent.OWNED_HABBICONS_UPDATED,
-      this.onSelectorControllerDataUpdated,
-    );
-    this._controller?.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onSelectorControllerDataUpdated);
+    this._controller?.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this.onControllerDataUpdated);
+    this._controller?.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onControllerDataUpdated);
     this._controller?.addEventListener(
       HabbiconControllerEvent.RECENT_HABBICONS_UPDATED,
       this.onSelectorRecentHabbiconsUpdated,
@@ -55,7 +52,7 @@ var HabbiconSelector = class HabbiconSelector {
   static SECTION_SEARCH = "search";
   _controller;
   _window;
-  _habbiconSectionList;
+  _sectionList;
   _sectionTemplate;
   _searchInput;
   _habbiconSearchPlaceholder;
@@ -75,12 +72,9 @@ var HabbiconSelector = class HabbiconSelector {
   dispose() {
     this._controller?.removeEventListener(
       HabbiconControllerEvent.OWNED_HABBICONS_UPDATED,
-      this.onSelectorControllerDataUpdated,
+      this.onControllerDataUpdated,
     );
-    this._controller?.removeEventListener(
-      HabbiconControllerEvent.SHOP_DATA_UPDATED,
-      this.onSelectorControllerDataUpdated,
-    );
+    this._controller?.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onControllerDataUpdated);
     this._controller?.removeEventListener(
       HabbiconControllerEvent.RECENT_HABBICONS_UPDATED,
       this.onSelectorRecentHabbiconsUpdated,
@@ -98,7 +92,7 @@ var HabbiconSelector = class HabbiconSelector {
     this.clearSections();
     this._window?.dispose();
     this._window = null;
-    this._habbiconSectionList = null;
+    this._sectionList = null;
     this._sectionTemplate = null;
     this._ownedSearchEntries = [];
     this._ownedEntriesById.clear();
@@ -158,13 +152,13 @@ var HabbiconSelector = class HabbiconSelector {
       t.y = 0;
     }
   }
-  onSelectorControllerDataUpdated = __name((e) => {
+  onControllerDataUpdated = __name((e) => {
     this.invalidateSections();
     if (this.visible) {
       this.renderIfDirty();
       this.alignToAnchor();
     }
-  }, "onSelectorControllerDataUpdated");
+  }, "onControllerDataUpdated");
   onSelectorRecentHabbiconsUpdated = __name((e) => {
     if (!this.addRecentHabbicon(e.habbiconId)) return;
     if (this.visible) {
@@ -322,16 +316,16 @@ var HabbiconSelector = class HabbiconSelector {
   }
   renderRecentSection(e) {
     let t = this.recentSectionIndex();
-    let r = this._habbiconSectionList.scrollV;
-    if (e >= 0 && e < this._habbiconSectionList.numListItems) {
-      this._habbiconSectionList.removeListItemAt(e)?.dispose();
+    let r = this._sectionList.scrollV;
+    if (e >= 0 && e < this._sectionList.numListItems) {
+      this._sectionList.removeListItemAt(e)?.dispose();
     }
     if (t >= 0) {
       this.addSectionAt(t, this._childPresets[t]);
     }
     this._emptyView.visible = this._childPresets.length === 0;
     this.updateHeight();
-    this._habbiconSectionList.scrollV = r;
+    this._sectionList.scrollV = r;
   }
   recentSectionIndex() {
     return this._childPresets.findIndex((e) => e.type === HabbiconSelector.SECTION_KEY_RECENT);
@@ -343,13 +337,13 @@ var HabbiconSelector = class HabbiconSelector {
     return e != null && t != null && e.length === t.length && e.every((r, a) => r.habbiconId === t[a].habbiconId);
   }
   createEntry(e) {
-    return e == null || (e.habbiconState !== HabbiconState.OWNED && e.habbiconState !== HabbiconState.FAVOURITED)
+    return e == null || (e.habbiconState !== HabbiconState.OWNED && e.habbiconState !== HabbiconState.FAVORITED)
       ? null
       : new HabbiconSelectorEntry(
           e.habbiconId,
           this.resolveEntryName(e.habbiconId),
           this.seededColor((e.habbiconId * 37) | 0),
-          e.habbiconState === HabbiconState.FAVOURITED,
+          e.habbiconState === HabbiconState.FAVORITED,
         );
   }
   resolveEntryName(e) {
@@ -414,18 +408,15 @@ var HabbiconSelector = class HabbiconSelector {
         1);
   }
   clearSections() {
-    if (this._habbiconSectionList != null)
-      for (
-        this._entriesByWindow = new Map(), this._habbiconWindows = new Map();
-        this._habbiconSectionList.numListItems > 0;
-      )
-        this._habbiconSectionList.removeListItemAt(0)?.dispose();
+    if (this._sectionList != null)
+      for (this._entriesByWindow = new Map(), this._habbiconWindows = new Map(); this._sectionList.numListItems > 0;)
+        this._sectionList.removeListItemAt(0)?.dispose();
   }
   addSection(e) {
-    this._habbiconSectionList.addListItem(this.createSectionWindow(e));
+    this._sectionList.addListItem(this.createSectionWindow(e));
   }
   addSectionAt(e, t) {
-    this._habbiconSectionList.addListItemAt(this.createSectionWindow(t), e);
+    this._sectionList.addListItemAt(this.createSectionWindow(t), e);
   }
   createSectionWindow(e) {
     let t = this._sectionTemplate.clone();
@@ -491,12 +482,12 @@ var HabbiconSelector = class HabbiconSelector {
     return t;
   }
   updateHeight() {
-    if (this._window == null || this._habbiconSectionList == null) return;
+    if (this._window == null || this._sectionList == null) return;
     let e = Math.min(
-      Math.max(46, Math.trunc(this._habbiconSectionList.scrollableRegion.height) + 2),
+      Math.max(46, Math.trunc(this._sectionList.scrollableRegion.height) + 2),
       HabbiconSelector.MENU_MAX_HEIGHT - HabbiconSelector.TOP_BAR_HEIGHT - HabbiconSelector.BOTTOM_PADDING,
     );
-    this._habbiconSectionList.height = e;
+    this._sectionList.height = e;
     this._window.height = Math.max(
       HabbiconSelector.MENU_MIN_HEIGHT,
       HabbiconSelector.TOP_BAR_HEIGHT + e + HabbiconSelector.BOTTOM_PADDING,
@@ -577,9 +568,9 @@ var HabbiconSelector = class HabbiconSelector {
     e?.addEventListener(WindowMouseEvent.WHEEL_HORIZONTAL, this.onSelectorMouseWheel);
   }
   onSelectorMouseWheel = __name((e) => {
-    if (this._habbiconSectionList == null) return;
+    if (this._sectionList == null) return;
     let t = e.type === WindowMouseEvent.WHEEL_HORIZONTAL;
-    if (this._habbiconSectionList.scrollWithWheel(t ? -e.delta : e.delta, t || e.shiftKey)) {
+    if (this._sectionList.scrollWithWheel(t ? -e.delta : e.delta, t || e.shiftKey)) {
       e.stopPropagation();
     }
   }, "onSelectorMouseWheel");

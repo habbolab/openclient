@@ -22,7 +22,6 @@ var GroupForumController = class GroupForumController extends Component {
   _goToMessageIndex = 0;
   _lastPostTime = -ComposeMessageView.POST_COOLDOWN_MS;
   _unreadForumsCount = 0;
-  _unreadForumsCountUpdateTimer = null;
   constructor(e, t = 0, r = null) {
     super(e, t, r);
   }
@@ -464,7 +463,7 @@ var GroupForumController = class GroupForumController extends Component {
         return;
       }
   }, "onUpdateMessage");
-  onUnreadForumsCountUpdateTimerEvent = __name(() => {
+  onUnreadForumsCountUpdateTimerEvent() {
     if (this._communicationManager != null) {
       if (this._mainView != null) {
         this._communicationManager.connection.send(
@@ -478,7 +477,7 @@ var GroupForumController = class GroupForumController extends Component {
         this._communicationManager.connection.send(new GetUnreadForumsCountMessageComposer());
       }
     }
-  }, "onUnreadForumsCountUpdateTimerEvent");
+  }
   onUnreadForumsCountMessage = __name((e) => {
     this.updateUnreadForumsCount(e.getParser().unreadForumsCount);
   }, "onUnreadForumsCountMessage");

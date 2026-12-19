@@ -10,6 +10,8 @@ var RoomEntryUtils = class {
         return "newnavigator_doormode_password_small";
       case RoomSettingsData.DOORMODE_INVISIBLE:
         return "newnavigator_doormode_invisible_small";
+      case RoomSettingsData.DOORMODE_FRIENDS_ONLY:
+        return "newnavigator_doormode_friends_small";
     }
     return "";
   }

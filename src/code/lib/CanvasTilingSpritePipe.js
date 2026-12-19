@@ -46,11 +46,11 @@ var CanvasTilingSpritePipe = class {
     if (!e.applyAnchorToTexture) {
       tilingPatternMatrix.translate(-e.anchor.x * v, -e.anchor.y * w);
     }
-    let E = tilingPatternMatrix.tx;
-    let R = tilingPatternMatrix.ty;
+    let W = tilingPatternMatrix.tx;
+    let T = tilingPatternMatrix.ty;
     tilingPatternMatrix.scale(1 / C, 1 / C);
-    tilingPatternMatrix.tx = E;
-    tilingPatternMatrix.ty = R;
+    tilingPatternMatrix.tx = W;
+    tilingPatternMatrix.ty = T;
     tilingWorldMatrix.identity();
     tilingWorldMatrix.prepend(tilingPatternMatrix);
     tilingWorldMatrix.prepend(I);
@@ -58,11 +58,11 @@ var CanvasTilingSpritePipe = class {
     r.setContextTransform(tilingWorldMatrix, k === 1);
     a.fillStyle = m;
     let S = e.anchor.x * -v;
-    let G = e.anchor.y * -w;
-    tilingPatternRect[0].set(S, G);
-    tilingPatternRect[1].set(S + v, G);
-    tilingPatternRect[2].set(S + v, G + w);
-    tilingPatternRect[3].set(S, G + w);
+    let V = e.anchor.y * -w;
+    tilingPatternRect[0].set(S, V);
+    tilingPatternRect[1].set(S + v, V);
+    tilingPatternRect[2].set(S + v, V + w);
+    tilingPatternRect[3].set(S, V + w);
     for (let z = 0; z < 4; z++) tilingPatternMatrix.applyInverse(tilingPatternRect[z], tilingPatternRect[z]);
     a.beginPath();
     a.moveTo(tilingPatternRect[0].x, tilingPatternRect[0].y);

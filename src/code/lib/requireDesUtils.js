@@ -1,17 +1,17 @@
-var requireDesUtils = __commonJS((Ru) => {
+var requireDesUtils = __commonJS((qu) => {
   "use strict";
 
-  Ru.readUInt32BE = __name(function (e, t) {
+  qu.readUInt32BE = __name(function (e, t) {
     var r = (e[0 + t] << 24) | (e[1 + t] << 16) | (e[2 + t] << 8) | e[3 + t];
     return r >>> 0;
   }, "readUInt32BE");
-  Ru.writeUInt32BE = __name(function (e, t, r) {
+  qu.writeUInt32BE = __name(function (e, t, r) {
     e[0 + r] = t >>> 24;
     e[1 + r] = (t >>> 16) & 255;
     e[2 + r] = (t >>> 8) & 255;
     e[3 + r] = t & 255;
   }, "writeUInt32BE");
-  Ru.ip = __name(function (e, t, r, a) {
+  qu.ip = __name(function (e, t, r, a) {
     for (var s = 0, o = 0, d = 6; d >= 0; d -= 2) {
       for (var c = 0; c <= 24; c += 8) {
         s <<= 1;
@@ -35,7 +35,7 @@ var requireDesUtils = __commonJS((Ru) => {
     r[a + 0] = s >>> 0;
     r[a + 1] = o >>> 0;
   }, "ip");
-  Ru.rip = __name(function (e, t, r, a) {
+  qu.rip = __name(function (e, t, r, a) {
     for (var s = 0, o = 0, d = 0; d < 4; d++)
       for (var c = 24; c >= 0; c -= 8) {
         s <<= 1;
@@ -53,7 +53,7 @@ var requireDesUtils = __commonJS((Ru) => {
     r[a + 0] = s >>> 0;
     r[a + 1] = o >>> 0;
   }, "rip");
-  Ru.pc1 = __name(function (e, t, r, a) {
+  qu.pc1 = __name(function (e, t, r, a) {
     for (var s = 0, o = 0, d = 7; d >= 5; d--) {
       for (var c = 0; c <= 24; c += 8) {
         s <<= 1;
@@ -85,26 +85,26 @@ var requireDesUtils = __commonJS((Ru) => {
     r[a + 0] = s >>> 0;
     r[a + 1] = o >>> 0;
   }, "pc1");
-  Ru.r28shl = __name(function (e, t) {
+  qu.r28shl = __name(function (e, t) {
     return ((e << t) & 268435455) | (e >>> (28 - t));
   }, "r28shl");
-  var Mce = [
+  var tle = [
     14, 11, 17, 4, 27, 23, 25, 0, 13, 22, 7, 18, 5, 9, 16, 24, 2, 20, 12, 21, 1, 8, 15, 26, 15, 4, 25, 19, 9, 1, 26, 16,
     5, 11, 23, 8, 12, 7, 17, 0, 22, 3, 10, 14, 6, 20, 27, 24,
   ];
-  Ru.pc2 = __name(function (e, t, r, a) {
-    for (var s = 0, o = 0, d = Mce.length >>> 1, c = 0; c < d; c++) {
+  qu.pc2 = __name(function (e, t, r, a) {
+    for (var s = 0, o = 0, d = tle.length >>> 1, c = 0; c < d; c++) {
       s <<= 1;
-      s |= (e >>> Mce[c]) & 1;
+      s |= (e >>> tle[c]) & 1;
     }
-    for (var c = d; c < Mce.length; c++) {
+    for (var c = d; c < tle.length; c++) {
       o <<= 1;
-      o |= (t >>> Mce[c]) & 1;
+      o |= (t >>> tle[c]) & 1;
     }
     r[a + 0] = s >>> 0;
     r[a + 1] = o >>> 0;
   }, "pc2");
-  Ru.expand = __name(function (e, t, r) {
+  qu.expand = __name(function (e, t, r) {
     var a = 0;
     var s = 0;
     a = ((e & 1) << 5) | (e >>> 27);
@@ -120,7 +120,7 @@ var requireDesUtils = __commonJS((Ru) => {
     t[r + 0] = a >>> 0;
     t[r + 1] = s >>> 0;
   }, "expand");
-  var Ict = [
+  var bbt = [
     14, 0, 4, 15, 13, 7, 1, 4, 2, 14, 15, 2, 11, 13, 8, 1, 3, 10, 10, 6, 6, 12, 12, 11, 5, 9, 9, 5, 0, 3, 7, 8, 4, 15,
     1, 12, 14, 8, 8, 2, 13, 4, 6, 9, 2, 1, 11, 7, 15, 5, 12, 11, 9, 3, 7, 14, 3, 10, 10, 0, 5, 6, 0, 13, 15, 3, 1, 13,
     8, 4, 14, 7, 6, 15, 11, 2, 3, 8, 4, 14, 9, 12, 7, 0, 2, 1, 13, 10, 12, 6, 0, 9, 5, 11, 10, 5, 0, 13, 14, 8, 7, 10,
@@ -137,33 +137,33 @@ var requireDesUtils = __commonJS((Ru) => {
     2, 12, 13, 1, 2, 15, 8, 13, 4, 8, 6, 10, 15, 3, 11, 7, 1, 4, 10, 12, 9, 5, 3, 6, 14, 11, 5, 0, 0, 14, 12, 9, 7, 2,
     7, 2, 11, 1, 4, 14, 1, 7, 9, 4, 12, 10, 14, 8, 2, 13, 0, 15, 6, 12, 10, 9, 13, 0, 15, 3, 3, 5, 5, 6, 8, 11,
   ];
-  Ru.substitute = __name(function (e, t) {
+  qu.substitute = __name(function (e, t) {
     for (var r = 0, a = 0; a < 4; a++) {
       var s = (e >>> (18 - a * 6)) & 63;
-      var o = Ict[a * 64 + s];
+      var o = bbt[a * 64 + s];
       r <<= 4;
       r |= o;
     }
     for (var a = 0; a < 4; a++) {
       var s = (t >>> (18 - a * 6)) & 63;
-      var o = Ict[256 + a * 64 + s];
+      var o = bbt[256 + a * 64 + s];
       r <<= 4;
       r |= o;
     }
     return r >>> 0;
   }, "substitute");
-  var xct = [
+  var _bt = [
     16, 25, 12, 11, 3, 20, 4, 15, 31, 17, 9, 6, 27, 14, 1, 22, 30, 24, 8, 18, 0, 5, 29, 23, 13, 19, 2, 26, 10, 21, 28,
     7,
   ];
-  Ru.permute = __name(function (e) {
-    for (var t = 0, r = 0; r < xct.length; r++) {
+  qu.permute = __name(function (e) {
+    for (var t = 0, r = 0; r < _bt.length; r++) {
       t <<= 1;
-      t |= (e >>> xct[r]) & 1;
+      t |= (e >>> _bt[r]) & 1;
     }
     return t >>> 0;
   }, "permute");
-  Ru.padSplit = __name(function (e, t, r) {
+  qu.padSplit = __name(function (e, t, r) {
     for (var a = e.toString(2); a.length < t;) a = "0" + a;
     for (var s = [], o = 0; o < t; o += r) s.push(a.slice(o, o + r));
     return s.join(" ");

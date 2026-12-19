@@ -289,6 +289,11 @@
   {"name":"ui_help_bubble","file":"ui_help_bubble.xml","mimeType":"text/xml"},
   {"name":"ui_help_modal","file":"ui_help_modal.xml","mimeType":"text/xml"},
   {"name":"iro_room_thumbnail_camera_xml","file":"iro_room_thumbnail_camera.xml","mimeType":"text/xml"},
-  {"name":"craftingwidget_xml","file":"craftingwidget.xml","mimeType":"text/xml"}
+  {"name":"craftingwidget_xml","file":"craftingwidget.xml","mimeType":"text/xml"},
+  {"name":"wired_context_menu","file":"wired_context_menu.xml","mimeType":"text/xml"},
+  {"name":"cinematic_camera_xml","file":"cinematic_camera.xml","mimeType":"text/xml"},
+  {"name":"cinematic_speech_xml","file":"cinematic_speech.xml","mimeType":"text/xml"},
+  {"name":"cinematic_camera_indicator","file":"cinematic_camera_indicator.png","mimeType":"image/png"},
+  {"name":"cinematic_camera_skip","file":"cinematic_camera_skip.png","mimeType":"image/png"}
  ]
 }

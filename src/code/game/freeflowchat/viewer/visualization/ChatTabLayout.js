@@ -53,9 +53,9 @@ var ChatTabLayout = class {
     for (let w = 0; w < d.length; w++) {
       let I = d[w];
       for (let C = 0; C < I.length; C++) {
-        let E = this.getCellWidth(e, u, f);
-        if (C < I.length - 1 && (b[C] == null || E > b[C])) {
-          b[C] = E;
+        let W = this.getCellWidth(e, u, f);
+        if (C < I.length - 1 && (b[C] == null || W > b[C])) {
+          b[C] = W;
         }
         if (C === I.length - 1 && I.length > 1) {
           _[w] = !this.hasVisibleContent(e, u, f);

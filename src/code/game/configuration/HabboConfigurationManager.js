@@ -18,7 +18,6 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
   _readOnlyProperties;
   _useHttps;
   _environmentId;
-  _localization;
   constructor(e, t = 0, r = null) {
     super(e, t, r);
     this.lock();

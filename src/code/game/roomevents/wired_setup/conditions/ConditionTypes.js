@@ -37,6 +37,9 @@ var ConditionTypes = class {
     this._types.push(new LevelMatches());
     this._types.push(new ChestHasAmount());
     this._types.push(new ChestHasItemTypes());
+    this._types.push(new ActorIsInPlayTest());
+    this._types.push(new WiredUIIsOpen());
+    this._types.push(new UserEffectMatches());
   }
   get types() {
     return this._types;

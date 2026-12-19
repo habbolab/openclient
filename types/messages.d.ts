@@ -2,7 +2,7 @@
 
 export interface IncomingMessages {
   AcceptFriendResult: { failures: unknown[]; };
-  AccountPreferences: { traxVolume: number; furniVolume: number; uiVolume: number; freeFlowChatDisabled: boolean; roomInvitesIgnored: boolean; roomCameraFollowDisabled: boolean; uiFlags: number; preferedChatStyle: number; wiredMenuButton: boolean; wiredInspectButton: boolean; playTestMode: boolean; wiredWhisperDisabled: boolean; showAllNotifications: boolean; wiredUiStyle: string; chatSizePreference: number; chatMode: unknown; chatBubbleWidth: unknown; chatScrollSpeed: unknown; onlineIndicatorPreference: number; };
+  AccountPreferences: { keyboardLayout: unknown; traxVolume: number; furniVolume: number; uiVolume: number; freeFlowChatDisabled: boolean; roomInvitesIgnored: boolean; roomCameraFollowDisabled: boolean; uiFlags: number; preferedChatStyle: number; wiredMenuButton: boolean; wiredInspectButton: boolean; playTestMode: boolean; wiredWhisperDisabled: boolean; wiredUiStyle: unknown; chatMode: unknown; chatBubbleWidth: unknown; chatScrollSpeed: unknown; onlineIndicatorPreference: number; };
   AccountSafetyLockStatusChange: Record<string, never>;
   Achievement: { achievement: unknown; };
   AchievementResolutionCompleted: { stuffCode: string; badgeCode: string; };
@@ -102,7 +102,7 @@ export interface IncomingMessages {
   CompetitionVotingInfo: { goalId: number; goalCode: string; isVotingAllowedForUser: unknown; votesRemaining: number; resultCode: number; };
   CompleteDiffieHandshake: { encryptedPublicKey: string; serverClientEncryption: boolean; };
   ConcurrentUsersGoalProgress: { state: number; userCount: number; userCountGoal: number; };
-  ConfigurationItemStates: { isHanditemControlBlocked: boolean; chooserDisabled: boolean; freeFurniMovementsEnabled: boolean; invisibleFurni: boolean; };
+  ConfigurationItemStates: { isHanditemControlBlocked: boolean; chooserDisabled: boolean; invisibleFurni: boolean; };
   ConfirmBreedingRequest: { nestId: number; pet1: unknown; pet2: unknown; rarityCategories: unknown[]; resultPetType: number; };
   ConfirmBreedingResult: { breedingNestStuffId: number; result: number; };
   ConsoleMessageHistory: { chatId: number; historyFragment: unknown[]; };
@@ -219,7 +219,13 @@ export interface IncomingMessages {
   GotMysteryBoxPrize: { contentType: unknown; classId: number; };
   GoToBreedingNestFailure: { reason: number; };
   GroupDetailsChanged: Record<string, never>;
+  GroupInvitationActionResult: Record<string, never>;
+  GroupInvitationCount: Record<string, never>;
+  GroupInvitationSettings: Record<string, never>;
+  GroupInvitationUpdate: Record<string, never>;
+  GroupInviteFriendResult: Record<string, never>;
   GroupMembershipRequested: Record<string, never>;
+  GroupSearchResult: Record<string, never>;
   GuestRoomSearchResult: { data: unknown; };
   GuideOnDutyStatus: { onDuty: boolean; helpersOnDuty: number; guardiansOnDuty: number; guidesOnDuty: number; };
   GuideReportingStatus: { statusCode: number; pendingTicket: unknown; localizationCode: unknown; };
@@ -288,7 +294,6 @@ export interface IncomingMessages {
   IssuePickFailed: { issues: unknown; retryEnabled: boolean; retryCount: number; };
   IsUserPartOfCompetition: { isPartOf: boolean; targetId: number; };
   ItemAdd: { data: unknown; };
-  ItemDataUpdate: { id: number; itemData: string; };
   ItemRemove: { itemId: number; pickerId: number; byInvisibleFurniManager: boolean; };
   ItemRemoveMultiple: { itemIds: unknown[]; pickerId: number; byInvisibleFurniManager: boolean; };
   Items: Record<string, never>;
@@ -407,8 +412,9 @@ export interface IncomingMessages {
   PhoneCollectionState: { phoneStatusCode: number; collectionStatusCode: number; millisecondsToAllowProcessReset: number; };
   PickUpAllItemsFromRoomResult: { roomId: number; success: boolean; };
   Ping: Record<string, never>;
-  PlayList: { synchronizationCount: number; playList: unknown[]; };
+  PlayList: { furniId: number; synchronizationCount: unknown; playList: number; };
   PlayListSongAdded: { entry: unknown; };
+  PlaySoundSample: Record<string, never>;
   PollContents: { id: number; startMessage: string; endMessage: string; numQuestions: number; questionArray: unknown; npsPoll: boolean; };
   PollError: Record<string, never>;
   PollOffer: { id: number; type: string; headline: string; summary: string; };
@@ -504,7 +510,6 @@ export interface IncomingMessages {
   SnowWarGameTokens: Record<string, never>;
   SpecialRoomEffect: { effectId: number; };
   SpecialSystemChat: { userIndex: number; specialSystemType: number; };
-  TalentLevelUp: { talentTrackName: unknown; level: number; rewardPerks: unknown; rewardProducts: unknown; };
   TalentTrack: Record<string, never>;
   TalentTrackLevel: { talentTrackName: unknown; level: number; maxLevel: number; };
   TargetedOffer: Record<string, never>;
@@ -582,15 +587,17 @@ export interface IncomingMessages {
   WiredAllVariableHolders: { variableInfoAndHolders: unknown; };
   WiredAllVariablesDiffs: { isLastChunk: boolean; removedVariables: unknown; addedOrUpdated: unknown; allVariablesHash: number; };
   WiredAllVariablesHash: { allVariablesHash: unknown; };
+  WiredCinematicOperations: { roomId: number; operations: unknown; };
   WiredClickSettings: { userOption: number; furniOption: number; };
   WiredClickUserResponse: { index: number; openMenu: boolean; };
   WiredContractContents: { contractId: number; contractType: number; definition: unknown; paymentMode: number; receiveText: unknown; layoutType: unknown; rewardCategory: number; showDialog: boolean; rewardText: unknown; };
   WiredContractUpdateResult: { contractId: number; isSuccess: boolean; failCode: unknown; };
-  WiredEnvironment: { hasClickUserWired: boolean; enabledAchievements: unknown; };
+  WiredEnvironment: { enabledAchievements: unknown; hasClickUserWired: boolean; };
   WiredErrorLogs: { errors: unknown; };
   WiredFurniAction: { def: unknown; };
   WiredFurniAddon: { def: unknown; };
   WiredFurniCondition: { def: unknown; };
+  WiredFurniContextMenu: Record<string, never>;
   WiredFurniHighlight: { furniIds: unknown; highlightType: number; strength: number; color: number; animationMode: number; easingMode: number; };
   WiredFurniSelector: { def: unknown; };
   WiredFurniTransparency: { furniIds: unknown; transparency: number; allowClickThrough: boolean; easingMode: number; };
@@ -621,6 +628,12 @@ export interface IncomingMessages {
   WiredTransactionLogDetails: { details: unknown; };
   WiredTransactionLogList: { logs: unknown; };
   WiredTransactionSuccess: { contents: unknown; };
+  WiredUiConfiguration: Record<string, never>;
+  WiredUiHide: Record<string, never>;
+  WiredUiInputResult: Record<string, never>;
+  WiredUiOpenConfiguration: Record<string, never>;
+  WiredUiSaveConfigurationResult: Record<string, never>;
+  WiredUiShow: Record<string, never>;
   WiredUserHighlight: { roomIndices: unknown; highlightType: number; strength: number; color: number; animationMode: number; easingMode: number; };
   WiredUserPermanentVariables: { list: unknown; };
   WiredUserTransparency: { roomIndices: unknown; transparency: number; allowClickThrough: boolean; easingMode: number; };
@@ -685,6 +698,7 @@ export interface OutgoingMessages {
   CancelAllMarketplaceOffers: Record<string, never>;
   CancelAllPrivateMarketplaceOffers: Record<string, never>;
   CancelEvent: Record<string, never>;
+  CancelGroupInvitation: Record<string, never>;
   CancelMarketplaceOffer: Record<string, never>;
   CancelPetBreeding: Record<string, never>;
   CancelPrivateMarketplaceOffer: Record<string, never>;
@@ -839,6 +853,7 @@ export interface OutgoingMessages {
   GetFurnitureAliases: Record<string, never>;
   GetGift: Record<string, never>;
   GetGiftWrappingConfiguration: Record<string, never>;
+  GetGroupInvitationSettings: Record<string, never>;
   GetGuestRoom: Record<string, never>;
   GetGuideReportingStatus: Record<string, never>;
   GetGuildCreationInfo: Record<string, never>;
@@ -965,6 +980,8 @@ export interface OutgoingMessages {
   InfoRetrieve: Record<string, never>;
   InitDiffieHandshake: Record<string, never>;
   InterstitialShown: Record<string, never>;
+  InviteFriendToGroup: Record<string, never>;
+  InviteRoomUserToGroup: Record<string, never>;
   JoinHabboGroup: Record<string, never>;
   KickMember: Record<string, never>;
   KickUser: { userId: unknown; };
@@ -1002,6 +1019,7 @@ export interface OutgoingMessages {
   MuteUser: { userId: unknown; muteMinutes: unknown; roomId: unknown; };
   MyFavouriteRoomsSearch: Record<string, never>;
   MyFrequentRoomHistorySearch: Record<string, never>;
+  MyFriendsRoomsSearch: Record<string, never>;
   MyGuildBasesSearch: Record<string, never>;
   MyRecommendedRooms: Record<string, never>;
   MyRoomHistorySearch: Record<string, never>;
@@ -1072,6 +1090,7 @@ export interface OutgoingMessages {
   RedeemMarketplaceOfferCredits: Record<string, never>;
   RedeemNftLootBox: Record<string, never>;
   RedeemVoucher: Record<string, never>;
+  RejectAllGroupInvitations: Record<string, never>;
   RejectMembershipRequest: Record<string, never>;
   RejectQuest: Record<string, never>;
   ReleaseIssues: Record<string, never>;
@@ -1109,6 +1128,7 @@ export interface OutgoingMessages {
   ResetUnseenItems: Record<string, never>;
   RespectPet: Record<string, never>;
   RespectUser: Record<string, never>;
+  RespondToGroupInvitation: Record<string, never>;
   RoomAdEventTabAdClicked: Record<string, never>;
   RoomAdEventTabViewed: Record<string, never>;
   RoomAdPurchaseInitiated: Record<string, never>;
@@ -1129,6 +1149,7 @@ export interface OutgoingMessages {
   ScrGetKickbackInfo: Record<string, never>;
   ScrGetUserInfo: Record<string, never>;
   SearchFaqs: { searchString: unknown; };
+  SearchGroups: Record<string, never>;
   SelectClubGift: { productCode: unknown; };
   SelectFavouriteHabboGroup: Record<string, never>;
   SelectInitialRoom: Record<string, never>;
@@ -1151,8 +1172,10 @@ export interface OutgoingMessages {
   SetFurnitureLabelData: Record<string, never>;
   SetFurnitureLabelSettings: Record<string, never>;
   SetFurnitureRegionData: Record<string, never>;
+  SetGroupInvitationSettings: Record<string, never>;
   SetIgnoreRoomInvites: Record<string, never>;
   SetItemData: { objectId: unknown; colorHex: unknown; data: unknown; };
+  SetKeyboardLayout: Record<string, never>;
   SetMannequinFigure: { furniId: unknown; };
   SetMannequinName: { furniId: unknown; name: unknown; };
   SetNewNavigatorWindowPreferences: Record<string, never>;
@@ -1222,8 +1245,11 @@ export interface OutgoingMessages {
   VisitUser: { username: unknown; };
   VoteForRoom: Record<string, never>;
   Whisper: { recipientName: unknown; text: unknown; styleId: unknown; };
+  WiredCinematicSkip: Record<string, never>;
+  WiredCinematicSpeechResult: Record<string, never>;
   WiredClearErrorLogs: Record<string, never>;
   WiredClickUser: Record<string, never>;
+  WiredContextMenuOptionSelected: Record<string, never>;
   WiredDeleteAllVariableHolders: Record<string, never>;
   WiredGenerateWebApiKey: Record<string, never>;
   WiredGetAllVariableHolders: Record<string, never>;
@@ -1253,6 +1279,10 @@ export interface OutgoingMessages {
   WiredTransactionGetChestLogs: Record<string, never>;
   WiredTransactionGetLogDetails: Record<string, never>;
   WiredTransactionGetRoomLogs: Record<string, never>;
+  WiredUiGetConfiguration: Record<string, never>;
+  WiredUiGetData: Record<string, never>;
+  WiredUiInput: Record<string, never>;
+  WiredUiSaveConfiguration: { array: unknown; };
   WiredUpdateContract: { data: unknown; };
   WiredUpdateRoom: Record<string, never>;
   WithdrawAllFromChest: Record<string, never>;

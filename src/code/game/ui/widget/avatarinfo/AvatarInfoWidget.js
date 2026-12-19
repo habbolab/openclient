@@ -61,6 +61,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   _waitingBreedRequestRoomObjectId = -1;
   _waitingBreedTargetRoomObjectId = -1;
   _buttonsSetupRoomIndex = -1;
+  _r43c33017e0df21 = null;
+  _ra92b77b915b24d = null;
+  _r37bcc5e93a3469 = null;
   _buttonsSetup = null;
   get mainWindow() {
     return this._view?.window ?? null;
@@ -162,7 +165,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   dispose() {
     if (!this.disposed) {
       this.removeAvatarHighlightTimer();
-      this._buttonsSetup = null;
+      this._r37bcc5e93a3469?.dispose();
+      this._r37bcc5e93a3469 = null;
+      this._r43c33017e0df21 = this._ra92b77b915b24d = this._buttonsSetup = null;
       this._buttonsSetupRoomIndex = -1;
       this._roomEvents?.events?.removeEventListener?.(
         WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED,
@@ -295,6 +300,21 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       }
       case RoomWidgetUserInfoUpdateEvent.BOT: {
         let r = t;
+        if (
+          this._roomEvents?.enabledAchievements() &&
+          this.handler?.roomEngine?.getSelectedAvatarId() === r.userRoomId
+        ) {
+          if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === r.userRoomId) break;
+          this.removeView(this._view, false);
+          this._buttonsSetupRoomIndex = r.userRoomId;
+          this._cachedContextInfoButtonView ??= new AvatarContextInfoButtonView(this);
+          this._buttonsSetup = () => {
+            this._view = this._cachedContextInfoButtonView;
+            AvatarContextInfoButtonView.setup(this._view, r.webID, r.name, r.userRoomId, r.userType);
+          };
+          this.maybeSetupMenuView(r.userRoomId);
+          break;
+        }
         this.updateUserView(r.webID, r.name, r.userType, r.userRoomId, false, null);
         break;
       }
@@ -419,7 +439,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
           this._view instanceof PetMenuView ||
           this._view instanceof OwnPetMenuView ||
           this._view instanceof NewUserHelpView ||
-          this._view instanceof RentableBotMenuView
+          this._view instanceof RentableBotMenuView ||
+          this._view instanceof WiredAvatarMenuView
         )) {
           let r = t;
           if (this._view != null && !this._view.allowNameChange && r.id !== this._view.roomIndex) {
@@ -444,7 +465,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
           this._view instanceof PetMenuView ||
           this._view instanceof OwnPetMenuView ||
           this._view instanceof NewUserHelpView ||
-          this._view instanceof RentableBotMenuView
+          this._view instanceof RentableBotMenuView ||
+          this._view instanceof WiredAvatarMenuView
         )) {
           if (t.id === this._rollOverObjectId && this._view != null && !this._view.allowNameChange) {
             this.removeView(this._view, false);
@@ -453,6 +475,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         }
         break;
       case RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED:
+        this._r43c33017e0df21 = this._buttonsSetup = null;
+        this._buttonsSetupRoomIndex = -1;
         if (this._view != null && !(this._view instanceof NewUserHelpView)) {
           this.removeView(this._view, false);
         }
@@ -553,7 +577,10 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     if (t != null) {
       this._ownAvatarHighlighted = false;
       this.removeAvatarHighlightTimer();
-      if (this._hideViewsOnRemove) {
+      if (t instanceof WiredAvatarMenuView) {
+        this._ra92b77b915b24d = null;
+      }
+      if (this._hideViewsOnRemove || t instanceof WiredAvatarMenuView) {
         t.hide(r);
       } else {
         t.dispose();
@@ -583,7 +610,12 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     if (this._decorateModeView?.isVisible()) {
       this.updateContextViewLocation(this._decorateModeView, t);
     }
-    for (let r of this._avatarNameBubbles.getValues()) this.updateContextViewLocation(r, t, r.isGameRoomMode);
+    for (let r of [...this._avatarNameBubbles.getValues()].reverse())
+      if (this._rb96376ed09d9e7(r.objectId)) {
+        this.updateContextViewLocation(r, t, r.isGameRoomMode);
+      } else {
+        this.removeView(r, false);
+      }
     for (let r of this._useProductBubbles.getValues()) this.updateContextViewLocation(r, t);
     for (let r of this._breedPetBubbles.getValues()) this.updateContextViewLocation(r, t);
   }
@@ -670,8 +702,18 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     this._breedPetBubbles.reset();
     this.checkUpdateNeed();
   }
+  _rb96376ed09d9e7(t) {
+    let r = this.handler?.roomEngine?.getRoomObject(
+      this.handler.roomSession?.roomId ?? 0,
+      t,
+      RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+    );
+    if (r == null) return false;
+    let a = r.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY) ?? NaN;
+    return Number.isNaN(a) || a < 100;
+  }
   showUserName(t, r) {
-    if (!this._avatarNameBubbles.hasKey(t.name)) {
+    if (!this._avatarNameBubbles.hasKey(t.name) && this._rb96376ed09d9e7(r)) {
       let a = new UserNameView(this);
       UserNameView.setup(
         a,
@@ -843,7 +885,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._view instanceof OwnAvatarMenuView ||
         this._view instanceof PetMenuView ||
         this._view instanceof OwnPetMenuView ||
-        this._view instanceof RentableBotMenuView
+        this._view instanceof RentableBotMenuView ||
+        this._view instanceof WiredAvatarMenuView
       )
     ) {
       this.removeView(this._view, false);
@@ -934,9 +977,13 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     }
   }
   maybeSetupMenuView(t) {
-    if (!this._roomEvents?.hasClickUserWired?.()) {
-      this.setupMenuView(t);
+    if (this._roomEvents?.enabledAchievements()) {
+      if (this._r43c33017e0df21?.index === t) {
+        this._rbbb52067225a82();
+      }
+      return;
     }
+    this.setupMenuView(t);
   }
   setupMenuView(t) {
     if (this._buttonsSetupRoomIndex === t && this._buttonsSetup != null) {
@@ -956,7 +1003,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._view instanceof OwnAvatarMenuView ||
         this._view instanceof PetMenuView ||
         this._view instanceof OwnPetMenuView ||
-        this._view instanceof RentableBotMenuView
+        this._view instanceof RentableBotMenuView ||
+        this._view instanceof WiredAvatarMenuView
       )
     ) {
       this.removeView(this._view, false);
@@ -989,7 +1037,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._view instanceof OwnAvatarMenuView ||
         this._view instanceof PetMenuView ||
         this._view instanceof OwnPetMenuView ||
-        this._view instanceof RentableBotMenuView
+        this._view instanceof RentableBotMenuView ||
+        this._view instanceof WiredAvatarMenuView
       )
     ) {
       this.removeView(this._view, false);
@@ -1189,11 +1238,66 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     }
   }, "onRoomObjectRemoved");
   onUserClickHandledEvent = __name((t) => {
-    if (!(this.disposed || !t.openMenu || this._buttonsSetup == null)) {
-      this.setupMenuView(t.index);
-      this.checkUpdateNeed();
+    if (!(this.disposed || this.handler?.roomEngine?.getSelectedAvatarId() !== t.index)) {
+      if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === t.index) {
+        this._buttonsSetup = this._ra92b77b915b24d;
+        this._buttonsSetupRoomIndex = t.index;
+        this.removeView(this._view, false);
+      }
+      this._r43c33017e0df21 = t;
+      this._rbbb52067225a82();
     }
   }, "onUserClickHandledEvent");
+  _rbbb52067225a82() {
+    let t = this._r43c33017e0df21;
+    let r = this._buttonsSetup;
+    if (t == null || r == null || this._buttonsSetupRoomIndex !== t.index) return;
+    this._r43c33017e0df21 = null;
+    if (t.menu.length === 0) {
+      if (t.openMenu) {
+        this.setupMenuView(t.index);
+      } else {
+        this._buttonsSetup = null;
+        this._buttonsSetupRoomIndex = -1;
+      }
+      this.checkUpdateNeed();
+      return;
+    }
+    this.setupMenuView(t.index);
+    let a = this._view;
+    if (a == null) return;
+    let s =
+      t.openMenu &&
+      a !== this._cachedContextInfoButtonView &&
+      (!(a instanceof RentableBotMenuView) || a._rc7622869ff6dc1());
+    a.hide(false);
+    this._view = null;
+    this._ra92b77b915b24d = r;
+    if (this._r37bcc5e93a3469 == null || this._r37bcc5e93a3469.disposed) {
+      this._r37bcc5e93a3469 = new WiredAvatarMenuView(this);
+    }
+    this._r37bcc5e93a3469.initialize(
+      a.userName,
+      t.menu,
+      (o) => {
+        this._roomEvents?._r245e8ba13f7abd(true, t.index, o);
+        this.removeView(this._view, false);
+        this.checkUpdateNeed();
+      },
+      s
+        ? () => {
+            let o = this._ra92b77b915b24d;
+            this.removeView(this._view, false);
+            o?.();
+            this.checkUpdateNeed();
+          }
+        : null,
+      this.localizations?.getLocalization("wired.context_menu.normal") ?? "",
+    );
+    this._view = this._r37bcc5e93a3469;
+    AvatarContextInfoButtonView.setup(this._view, a.userId, a.userName, t.index, a.userType);
+    this.checkUpdateNeed();
+  }
   onWaitingConfirmationAlert = __name((t, r) => {
     if (
       r.type === WindowEvent.WINDOW_EVENT_CANCEL &&

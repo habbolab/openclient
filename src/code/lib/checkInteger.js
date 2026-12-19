@@ -63,10 +63,10 @@ function writeDataInterlaced(i, e, t, r) {
       let w = c <= 8 ? new Uint8Array(p) : new Uint16Array(p);
       let I = 0;
       for (let C = 0; C < _; C++) {
-        let E = b.x + C * b.xStep;
-        if (E < s && v < o) {
-          let R = (v * s + E) * f;
-          for (let k = 0; k < f; k++) w[I++] = e[R + k];
+        let W = b.x + C * b.xStep;
+        if (W < s && v < o) {
+          let T = (v * s + W) * f;
+          for (let k = 0; k < f; k++) w[I++] = e[T + k];
         }
       }
       t.writeByte(0);

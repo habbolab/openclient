@@ -1,7 +1,7 @@
-var requireIeee754 = __commonJS((aje) => {
+var requireIeee754 = __commonJS((YYe) => {
   "use strict";
 
-  aje.read = function (i, e, t, r, a) {
+  YYe.read = function (i, e, t, r, a) {
     var s;
     var o;
     var d = a * 8 - r - 1;
@@ -21,7 +21,7 @@ var requireIeee754 = __commonJS((aje) => {
     }
     return (u ? -1 : 1) * o * Math.pow(2, s - r);
   };
-  aje.write = function (i, e, t, r, a, s) {
+  YYe.write = function (i, e, t, r, a, s) {
     var o;
     var d;
     var c;

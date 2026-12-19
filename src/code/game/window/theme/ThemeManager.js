@@ -118,7 +118,7 @@ var ThemeManager = class ThemeManager {
     let s = t.clone();
     s.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
     s.addEnumeration(PropertyKeys.TEXT_STYLE, "u_regular", TextStyleManager.getStyleNameArrayRef());
-    this._themes.set(Theme.UBUNTU, new Theme(Theme.UBUNTU, true, 3, 5, s));
+    this._themes.set(Theme.UBUNTU, new Theme(Theme.UBUNTU, true, 3, 8, s));
     this._themes.set(Theme.MISC, new Theme(Theme.MISC, true, 1e4, 8, s.clone()));
     s = t.clone();
     s.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);

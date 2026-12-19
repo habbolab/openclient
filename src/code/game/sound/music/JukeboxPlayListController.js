@@ -48,7 +48,9 @@ var JukeboxPlayListController = class JukeboxPlayListController {
   }
   dispose() {
     if (!this._disposed) {
-      this.stopPlaying();
+      if (this._isPlaying) {
+        this.stopPlaying();
+      }
       this._musicController?.events.removeEventListener?.(
         SongInfoReceivedEvent.TRAX_SONG_INFO_RECEIVED,
         this.onSongInfoReceivedEvent,
@@ -89,8 +91,8 @@ var JukeboxPlayListController = class JukeboxPlayListController {
     let t = e;
     let r = ClassUtils.getParserAs(t, NowPlayingMessageParser);
     if (r != null) {
-      this._isPlaying = r.currentSongId !== -1;
       if (r.currentSongId >= 0) {
+        this._isPlaying = true;
         this._musicController?.playSong(
           r.currentSongId,
           HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST,
@@ -101,7 +103,9 @@ var JukeboxPlayListController = class JukeboxPlayListController {
         );
         this._nowPlayingSongId = r.currentSongId;
       } else {
-        this.stopPlaying();
+        if (this._isPlaying) {
+          this.stopPlaying();
+        }
       }
       if (r.nextSongId >= 0) {
         this._musicController?.addSongInfoRequest(r.nextSongId);

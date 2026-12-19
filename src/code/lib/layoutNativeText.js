@@ -22,16 +22,16 @@ function layoutNativeText(i, e, t, r = true, a = 0, s = "left") {
     let w = Math.floor(v / o);
     let I = v - w * o;
     let C = roundRationalTiesEven(I * 8, o);
-    let E = C & 7;
-    let R = w + (C >= 4 ? 1 : 0);
+    let W = C & 7;
+    let T = w + (C >= 4 ? 1 : 0);
     f.push({
       codepoint: p,
       stringIndex: u,
       penUnits: d,
       penX: v / o,
-      phaseIndex: E,
+      phaseIndex: W,
       roundedPhase: C,
-      anchorX: R,
+      anchorX: T,
       maskPenX: w + C / 8,
       hasInk: swfGlyphHasInk(i, m, p),
     });
@@ -114,14 +114,14 @@ function layoutZonedNativeText(i, e, t, r = true, a = 0) {
       hasInk: I,
     });
     let C = t / 1024;
-    let E = 0;
+    let W = 0;
     if (I) {
       let k = `${b}:${t}:${v}`;
       let S = s.get(k);
       if (S) s.delete(k);
       else {
-        let G = requireNativeGlyph(i, b);
-        let z = deriveAir32AdvancedPixelSetup(G.imp1, { pointSize: t, fittedPenX: v + 0.5, fittedPenY: 0 });
+        let V = requireNativeGlyph(i, b);
+        let z = deriveAir32AdvancedPixelSetup(V.imp1, { pointSize: t, fittedPenX: v + 0.5, fittedPenY: 0 });
         S = [z.normalizedScaleX, z.residualX];
       }
       s.set(k, S);
@@ -129,14 +129,14 @@ function layoutZonedNativeText(i, e, t, r = true, a = 0) {
         s.delete(s.keys().next().value);
       }
       C = S[0];
-      E = S[1];
+      W = S[1];
     }
-    let R = _.advance;
+    let T = _.advance;
     if (r && l + 1 < e.length) {
       let k = e.charCodeAt(l + 1);
-      R += i.kerning.get(`${b},${k}`) ?? 0;
+      T += i.kerning.get(`${b},${k}`) ?? 0;
     }
-    o += (R / 20) * C + E + a;
+    o += (T / 20) * C + W + a;
   }
   let c = o;
   let f = Math.floor(c * 20) / 20;

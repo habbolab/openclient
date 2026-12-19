@@ -1,30 +1,30 @@
 function measureTaggedText(i, e, t, r, a, s, o, d, c) {
   let f = parseTaggedText(i, e);
   if (collapseNewlines(e.whiteSpace))
-    for (let oe = 0; oe < f.length; oe++) {
-      let He = f[oe];
-      f[oe] = { text: He.text.replace(lineBreakRegex, " "), style: He.style };
+    for (let ce = 0; ce < f.length; ce++) {
+      let Ue = f[ce];
+      f[ce] = { text: Ue.text.replace(lineBreakRegex, " "), style: Ue.style };
     }
   let b = [];
   let _ = [];
-  for (let oe of f) {
-    let He = oe.text.split(newlineSplitRegex);
-    for (let le = 0; le < He.length; le++) {
-      let Qe = He[le];
+  for (let ce of f) {
+    let Ue = ce.text.split(newlineSplitRegex);
+    for (let me = 0; me < Ue.length; me++) {
+      let Ye = Ue[me];
       if (
-        Qe ===
+        Ye ===
           `\r
 ` ||
-        Qe === "\r" ||
-        Qe ===
+        Ye === "\r" ||
+        Ye ===
           `
 `
       ) {
         b.push(_);
         _ = [];
       } else {
-        if (Qe.length > 0) {
-          _.push({ text: Qe, style: oe.style });
+        if (Ye.length > 0) {
+          _.push({ text: Ye, style: ce.style });
         }
       }
     }
@@ -39,67 +39,67 @@ function measureTaggedText(i, e, t, r, a, s, o, d, c) {
   let w = [];
   let I = [];
   let C = 0;
-  let E = e._fontString;
-  let R = o(E);
-  if (R.fontSize === 0) {
-    R.fontSize = e.fontSize;
-    R.ascent = e.fontSize;
+  let W = e._fontString;
+  let T = o(W);
+  if (T.fontSize === 0) {
+    T.fontSize = e.fontSize;
+    T.ascent = e.fontSize;
   }
   let k = "";
   let S = !!e.dropShadow;
-  let G = e._stroke?.width || 0;
-  for (let oe of u) {
-    let He = 0;
-    let le = R.ascent;
-    let Qe = R.descent;
-    let wt = "";
-    for (let _e of oe) {
-      let Se = _e.style._fontString;
-      let Pe = o(Se);
-      if (Se !== k) {
-        r.font = Se;
-        k = Se;
+  let V = e._stroke?.width || 0;
+  for (let ce of u) {
+    let Ue = 0;
+    let me = T.ascent;
+    let Ye = T.descent;
+    let Ct = "";
+    for (let pe of ce) {
+      let De = pe.style._fontString;
+      let Oe = o(De);
+      if (De !== k) {
+        r.font = De;
+        k = De;
       }
-      let Ee = a(_e.text, _e.style.letterSpacing, r);
-      He += Ee;
-      le = Math.max(le, Pe.ascent);
-      Qe = Math.max(Qe, Pe.descent);
-      wt += _e.text;
-      let pr = _e.style._stroke?.width || 0;
-      if (pr > G) {
-        G = pr;
+      let Ae = a(pe.text, pe.style.letterSpacing, r);
+      Ue += Ae;
+      me = Math.max(me, Oe.ascent);
+      Ye = Math.max(Ye, Oe.descent);
+      Ct += pe.text;
+      let wr = pe.style._stroke?.width || 0;
+      if (wr > V) {
+        V = wr;
       }
-      if (!S && _e.style.dropShadow) {
+      if (!S && pe.style.dropShadow) {
         S = true;
       }
     }
-    if (oe.length === 0) {
-      le = R.ascent;
-      Qe = R.descent;
+    if (ce.length === 0) {
+      me = T.ascent;
+      Ye = T.descent;
     }
-    p.push(He);
-    m.push(le);
-    v.push(Qe);
-    I.push(wt);
-    let q = e.lineHeight || le + Qe;
+    p.push(Ue);
+    m.push(me);
+    v.push(Ye);
+    I.push(Ct);
+    let q = e.lineHeight || me + Ye;
     w.push(q + e.leading);
-    C = Math.max(C, He);
+    C = Math.max(C, Ue);
   }
-  let z = G;
-  let Y = C + z + (e.dropShadow ? e.dropShadow.distance : 0);
-  let X = 0;
-  for (let oe = 0; oe < w.length; oe++) X += w[oe];
-  X = Math.max(X, w[0] + z);
-  let ee = X + (e.dropShadow ? e.dropShadow.distance : 0);
-  let te = e.lineHeight || R.fontSize;
+  let z = V;
+  let X = C + z + (e.dropShadow ? e.dropShadow.distance : 0);
+  let Y = 0;
+  for (let ce = 0; ce < w.length; ce++) Y += w[ce];
+  Y = Math.max(Y, w[0] + z);
+  let te = Y + (e.dropShadow ? e.dropShadow.distance : 0);
+  let J = e.lineHeight || T.fontSize;
   return {
-    width: Y,
-    height: ee,
+    width: X,
+    height: te,
     lines: I,
     lineWidths: p,
-    lineHeight: te + e.leading,
+    lineHeight: J + e.leading,
     maxLineWidth: C,
-    fontProperties: R,
+    fontProperties: T,
     runsByLine: u,
     lineAscents: m,
     lineDescents: v,
@@ -117,10 +117,10 @@ function wordWrapTaggedLines(i, e, t, r, a, s) {
     let I = `${v}|${w.styleKey}`;
     let C = _[I];
     if (C === void 0) {
-      let E = w._fontString;
-      if (E !== u) {
-        t.font = E;
-        u = E;
+      let W = w._fontString;
+      if (W !== u) {
+        t.font = W;
+        u = W;
       }
       C = r(v, w.letterSpacing, t) + w.letterSpacing;
       _[I] = C;
@@ -131,127 +131,127 @@ function wordWrapTaggedLines(i, e, t, r, a, s) {
   for (let v of i) {
     let w = tokenizeTaggedRuns(v);
     let I = m.length;
-    let C = __name((X) => {
-      let ee = 0;
-      let te = X;
+    let C = __name((Y) => {
+      let te = 0;
+      let J = Y;
       do {
-        let { token: oe, style: He } = w[te];
-        ee += p(oe, He);
-        te++;
-      } while (te < w.length && w[te].continuesFromPrevious);
-      return ee;
+        let { token: ce, style: Ue } = w[J];
+        te += p(ce, Ue);
+        J++;
+      } while (J < w.length && w[J].continuesFromPrevious);
+      return te;
     }, "getWordGroupWidth");
-    let E = __name((X) => {
-      let ee = [];
-      let te = X;
+    let W = __name((Y) => {
+      let te = [];
+      let J = Y;
       do {
-        ee.push({ token: w[te].token, style: w[te].style });
-        te++;
-      } while (te < w.length && w[te].continuesFromPrevious);
-      return ee;
+        te.push({ token: w[J].token, style: w[J].style });
+        J++;
+      } while (J < w.length && w[J].continuesFromPrevious);
+      return te;
     }, "getWordGroupTokens");
-    let R = [];
+    let T = [];
     let k = 0;
     let S = !l;
-    let G = null;
+    let V = null;
     let z = __name(() => {
-      if (G && G.text.length > 0) {
-        R.push(G);
+      if (V && V.text.length > 0) {
+        T.push(V);
       }
-      G = null;
+      V = null;
     }, "flushBuildingRun");
-    let Y = __name(() => {
+    let X = __name(() => {
       z();
-      if (R.length > 0) {
-        let X = R[R.length - 1];
-        X.text = trimRight(X.text);
-        if (X.text.length === 0) {
-          R.pop();
+      if (T.length > 0) {
+        let Y = T[T.length - 1];
+        Y.text = trimRight(Y.text);
+        if (Y.text.length === 0) {
+          T.pop();
         }
       }
-      m.push(R);
-      R = [];
+      m.push(T);
+      T = [];
       k = 0;
       S = false;
     }, "startNewLine");
-    for (let X = 0; X < w.length; X++) {
-      let { token: ee, style: te, continuesFromPrevious: oe } = w[X];
-      let He = p(ee, te);
+    for (let Y = 0; Y < w.length; Y++) {
+      let { token: te, style: J, continuesFromPrevious: ce } = w[Y];
+      let Ue = p(te, J);
       if (l) {
-        let wt = isBreakingSpace(ee);
-        let q = G?.text[G.text.length - 1] ?? R[R.length - 1]?.text.slice(-1) ?? "";
-        let _e = q ? isBreakingSpace(q) : false;
-        if (wt && _e) continue;
+        let Ct = isBreakingSpace(te);
+        let q = V?.text[V.text.length - 1] ?? T[T.length - 1]?.text.slice(-1) ?? "";
+        let pe = q ? isBreakingSpace(q) : false;
+        if (Ct && pe) continue;
       }
-      let le = !oe;
-      let Qe = le ? C(X) : He;
-      if (Qe > b && le) {
-        if ((k > 0 && Y(), f)) {
-          let wt = E(X);
-          for (let q = 0; q < wt.length; q++) {
-            let _e = wt[q].token;
-            let Se = wt[q].style;
-            let Pe = getCharacterGroups(_e, f, s, a);
-            for (let Ee of Pe) {
-              let pr = p(Ee, Se);
-              if (pr + k > b) {
-                Y();
+      let me = !ce;
+      let Ye = me ? C(Y) : Ue;
+      if (Ye > b && me) {
+        if ((k > 0 && X(), f)) {
+          let Ct = W(Y);
+          for (let q = 0; q < Ct.length; q++) {
+            let pe = Ct[q].token;
+            let De = Ct[q].style;
+            let Oe = getCharacterGroups(pe, f, s, a);
+            for (let Ae of Oe) {
+              let wr = p(Ae, De);
+              if (wr + k > b) {
+                X();
               }
-              if (!G || G.style !== Se) {
+              if (!V || V.style !== De) {
                 z();
-                G = { text: Ee, style: Se };
+                V = { text: Ae, style: De };
               } else {
-                G.text += Ee;
+                V.text += Ae;
               }
-              k += pr;
+              k += wr;
             }
           }
-          X += wt.length - 1;
+          Y += Ct.length - 1;
         } else {
-          let wt = E(X);
+          let Ct = W(Y);
           z();
-          m.push(wt.map((q) => ({ text: q.token, style: q.style })));
+          m.push(Ct.map((q) => ({ text: q.token, style: q.style })));
           S = false;
-          X += wt.length - 1;
+          Y += Ct.length - 1;
         }
-      } else if (Qe + k > b && le) {
-        if (isBreakingSpace(ee)) {
+      } else if (Ye + k > b && me) {
+        if (isBreakingSpace(te)) {
           S = false;
           continue;
         }
-        Y();
-        G = { text: ee, style: te };
-        k = He;
-      } else if (oe && !f) {
-        if (!G || G.style !== te) {
+        X();
+        V = { text: te, style: J };
+        k = Ue;
+      } else if (ce && !f) {
+        if (!V || V.style !== J) {
           z();
-          G = { text: ee, style: te };
+          V = { text: te, style: J };
         } else {
-          G.text += ee;
+          V.text += te;
         }
-        k += He;
+        k += Ue;
       } else {
-        let wt = isBreakingSpace(ee);
-        if (k === 0 && wt && !S) continue;
-        if (!G || G.style !== te) {
+        let Ct = isBreakingSpace(te);
+        if (k === 0 && Ct && !S) continue;
+        if (!V || V.style !== J) {
           z();
-          G = { text: ee, style: te };
+          V = { text: te, style: J };
         } else {
-          G.text += ee;
+          V.text += te;
         }
-        k += He;
+        k += Ue;
       }
     }
     z();
-    if (R.length > 0) {
-      let X = R[R.length - 1];
-      X.text = trimRight(X.text);
-      if (X.text.length === 0) {
-        R.pop();
+    if (T.length > 0) {
+      let Y = T[T.length - 1];
+      Y.text = trimRight(Y.text);
+      if (Y.text.length === 0) {
+        T.pop();
       }
     }
-    if (R.length > 0 || m.length === I) {
-      m.push(R);
+    if (T.length > 0 || m.length === I) {
+      m.push(T);
     }
   }
   return m;

@@ -191,8 +191,8 @@ var initCanvasStencilMaskPipe = __esm(() => {
           let I = v[w];
           if (!I?.shape) continue;
           let C = I.transform;
-          let E = C && !C.isIdentity();
-          if (E) {
+          let W = C && !C.isIdentity();
+          if (W) {
             a.save();
             a.transform(C.a, C.b, C.c, C.d, C.tx, C.ty);
           }
@@ -203,7 +203,7 @@ var initCanvasStencilMaskPipe = __esm(() => {
             f = stencilAddHolePaths(a, I.holes) || f;
             c = true;
           }
-          if (E) {
+          if (W) {
             a.restore();
           }
         }

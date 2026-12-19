@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="cinematic_speech" width="420" height="150" version="0.1">
+  <window>
+    <region x="0" y="0" width="420" height="150" params="1" style="0" name="cinematic_speech" treshold="0">
+      <children>
+        <display_object_wrapper x="0" y="0" width="420" height="150" params="0" style="0" name="frame"/>
+        <text x="22" y="3" width="370" height="24" params="32" style="3" name="speaker_name">
+          <variables>
+            <var key="font_size" value="14" type="uint"/>
+            <var key="bold" value="true" type="Boolean"/>
+            <var key="text_color" value="0xffffff" type="hex"/>
+            <var key="word_wrap" value="false" type="Boolean"/>
+          </variables>
+        </text>
+        <container x="16" y="40" width="56" height="56" params="0" style="0" name="portrait">
+          <children>
+            <widget x="0" y="0" width="56" height="56" params="3932176" style="3" name="avatar" visible="false">
+              <variables>
+                <var key="widget_type" value="avatar_image" type="String"/>
+                <var key="avatar_image:only_head" value="true" type="Boolean"/>
+                <var key="avatar_image:cropped" value="true" type="Boolean"/>
+              </variables>
+            </widget>
+            <widget x="0" y="0" width="56" height="56" params="16" style="3" name="pet" visible="false">
+              <variables>
+                <var key="widget_type" value="pet_image" type="String"/>
+                <var key="pet_image:scale" value="32" type="int"/>
+                <var key="pet_image:shrink_on_overflow" value="true" type="Boolean"/>
+              </variables>
+            </widget>
+            <bitmap x="0" y="0" width="56" height="56" params="16" style="0" name="furni" visible="false">
+              <variables>
+                <var key="pivot_point" value="center" type="String"/>
+                <var key="stretched_x" value="false" type="Boolean"/>
+                <var key="stretched_y" value="false" type="Boolean"/>
+              </variables>
+            </bitmap>
+          </children>
+        </container>
+        <text x="88" y="38" width="310" height="78" params="0" style="3" name="speech_text">
+          <variables>
+            <var key="font_size" value="20" type="uint"/>
+            <var key="text_color" value="0x24282c" type="hex"/>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="leading" value="3" type="Number"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+          </variables>
+        </text>
+        <region x="338" y="112" width="60" height="26" params="17" style="0" name="next" treshold="0" visible="false">
+          <children>
+            <text x="0" y="2" width="60" height="22" params="32" style="3" name="next_text" caption="${cinematic.speech.next}">
+              <variables>
+                <var key="font_size" value="16" type="uint"/>
+                <var key="text_color" value="0x24282c" type="hex"/>
+                <var key="text_align" value="right" type="String"/>
+                <var key="underline" value="true" type="Boolean"/>
+                <var key="word_wrap" value="false" type="Boolean"/>
+              </variables>
+            </text>
+          </children>
+        </region>
+      </children>
+    </region>
+  </window>
+</layout>

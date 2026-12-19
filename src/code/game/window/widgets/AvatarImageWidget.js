@@ -161,9 +161,11 @@ var AvatarImageWidget = class AvatarImageWidget {
     return this._figure;
   }
   set figure(e) {
-    if (e !== this._figure) {
-      this._figureIsEmpty = e == null || e.length === 0;
-      this._figure = AvatarImageWidget.cleanupAvatarString(e);
+    let t = e == null || e.length === 0;
+    let r = AvatarImageWidget.cleanupAvatarString(e);
+    if (!(r === this._figure && t === this._figureIsEmpty)) {
+      this._figureIsEmpty = t;
+      this._figure = r;
       this.refresh();
     }
   }

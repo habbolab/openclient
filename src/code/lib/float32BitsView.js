@@ -34,14 +34,14 @@ function air32TransformAndFlattenImp1(i, e) {
     let w = t(Math.sqrt(m * m + v * v));
     let I = Math.trunc(Math.sqrt(w * 5)) + 1;
     let C = t(1 / I);
-    let E = C;
-    for (let R = 1; R < I; ++R) {
-      let k = t(1 - E);
+    let W = C;
+    for (let T = 1; T < I; ++T) {
+      let k = t(1 - W);
       let S = t(k * k);
-      let G = t((E + E) * k);
-      let z = t(E * E);
-      l.push({ opcode: 1, type: "line", x: t(b.x * S + p.x * G + u.x * z), y: t(b.y * S + p.y * G + u.y * z) });
-      E = t(E + C);
+      let V = t((W + W) * k);
+      let z = t(W * W);
+      l.push({ opcode: 1, type: "line", x: t(b.x * S + p.x * V + u.x * z), y: t(b.y * S + p.y * V + u.y * z) });
+      W = t(W + C);
     }
     l.push({ opcode: 1, type: "line", ...u });
     b = u;

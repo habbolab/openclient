@@ -157,7 +157,7 @@
                     <icon x="0" y="2" width="20" height="15" params="16" style="21" name="owner_link"/>
                     <static_bitmap x="0" y="0" width="15" height="15" params="16" style="3" name="bcw_icon" visible="false">
                       <variables>
-                        <var key="asset_uri" value="${image.library.url}/catalogue/icon_193.png" type="String"/>
+                        <var key="asset_uri" value="${image.library.url}catalogue/icon_193.png" type="String"/>
                         <var key="fit_size_to_contents" value="true" type="Boolean"/>
                       </variables>
                     </static_bitmap>

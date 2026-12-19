@@ -36,6 +36,13 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
     if (e != null) {
       e.widget = this;
     }
+    this._rb1dc90fce93111();
+  }
+  get anotherFieldHasFocus() {
+    return this._desktop?._r4c33e80c8e6698 ?? false;
+  }
+  _rb1dc90fce93111() {
+    this._visualization?._rb1dc90fce93111();
   }
   get floodBlocked() {
     return this._floodBlocked;
@@ -61,7 +68,7 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
     this._lastPasteTime = getTimer();
   }
   sendChat(e, t, r = "", a = 0) {
-    if (this._floodBlocked) return;
+    if (this._floodBlocked || this.anotherFieldHasFocus) return;
     let s = new RoomWidgetChatMessage(RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT, e, t, r, a);
     this.messageListener?.processWidgetMessage(s);
   }
@@ -180,5 +187,6 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
       }
     }
     this.show();
+    this._rb1dc90fce93111();
   }
 };

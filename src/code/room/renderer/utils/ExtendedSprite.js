@@ -212,16 +212,16 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
         return false;
       let k = a.frame.x + (a.trim != null ? c - a.trim.x : c);
       let S = a.frame.y + (a.trim != null ? f - a.trim.y : f);
-      let G = o.resolution ?? 1;
-      let z = Math.max(1, Math.round((o.width ?? a.width) * G));
-      let Y = Math.max(1, Math.round((o.height ?? a.height) * G));
-      let X = Math.round(k * G);
-      let ee = Math.round(S * G);
-      if (X < 0 || ee < 0 || X >= z || ee >= Y) return false;
-      let te = X + ee * z;
-      let oe = te % 32;
-      let He = (te / 32) | 0;
-      return (l[He] & (1 << oe)) !== 0;
+      let V = o.resolution ?? 1;
+      let z = Math.max(1, Math.round((o.width ?? a.width) * V));
+      let X = Math.max(1, Math.round((o.height ?? a.height) * V));
+      let Y = Math.round(k * V);
+      let te = Math.round(S * V);
+      if (Y < 0 || te < 0 || Y >= z || te >= X) return false;
+      let J = Y + te * z;
+      let ce = J % 32;
+      let Ue = (J / 32) | 0;
+      return (l[Ue] & (1 << ce)) !== 0;
     }
     let b = d.hitMask;
     if (b == null) return false;
@@ -239,9 +239,9 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
     let I = Math.round(u * p);
     if (w < 0 || I < 0 || w >= m || I >= v) return false;
     let C = w + I * m;
-    let E = C % 32;
-    let R = (C / 32) | 0;
-    return (b[R] & (1 << E)) !== 0;
+    let W = C % 32;
+    let T = (C / 32) | 0;
+    return (b[T] & (1 << W)) !== 0;
   }
   static resolveTextureHitMask(e) {
     let t = e.source;

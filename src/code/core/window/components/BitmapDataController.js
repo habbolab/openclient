@@ -25,8 +25,8 @@ var BitmapDataController = class extends WindowController {
     let w = Number(u.get(PropertyKeys.ZOOM_X).value);
     let I = Number(u.get(PropertyKeys.ZOOM_Y).value);
     let C = !!u.get(PropertyKeys.WRAP_X).value;
-    let E = !!u.get(PropertyKeys.WRAP_Y).value;
-    let R = !!u.get(PropertyKeys.FLIP_X).value;
+    let W = !!u.get(PropertyKeys.WRAP_Y).value;
+    let T = !!u.get(PropertyKeys.FLIP_X).value;
     let k = !!u.get(PropertyKeys.FLIP_Y).value;
     let S = Number(u.get(PropertyKeys.ROTATION).value);
     this._bitmapData = null;
@@ -39,10 +39,10 @@ var BitmapDataController = class extends WindowController {
     this._etchingColor = 0;
     this._etchingPoint = new FlashPoint(0, -1);
     this._fitSizeToContents = false;
-    this._flipX = R;
+    this._flipX = T;
     this._flipY = k;
     this._wrapX = C;
-    this._wrapY = E;
+    this._wrapY = W;
     this._rotation = S;
     super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
   }

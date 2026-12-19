@@ -6,16 +6,20 @@ var ConfigurationItemStatesMessageParser = class {
   _chooserDisabled = false;
   _freeFurniMovementsEnabled = false;
   _invisibleFurni = false;
+  _ra806327305daaf = false;
   get isHanditemControlBlocked() {
+    return this._ra806327305daaf;
+  }
+  get _rb0d6635af85979() {
     return this._isHanditemControlBlocked;
   }
   get chooserDisabled() {
     return this._chooserDisabled;
   }
-  get freeFurniMovementsEnabled() {
+  get invisibleFurni() {
     return this._freeFurniMovementsEnabled;
   }
-  get invisibleFurni() {
+  get _r66d4e54c93dc5e() {
     return this._invisibleFurni;
   }
   flush() {
@@ -23,6 +27,7 @@ var ConfigurationItemStatesMessageParser = class {
     this._chooserDisabled = false;
     this._freeFurniMovementsEnabled = false;
     this._invisibleFurni = false;
+    this._ra806327305daaf = false;
     return true;
   }
   parse(e) {
@@ -36,14 +41,12 @@ var ConfigurationItemStatesMessageParser = class {
     if (e.bytesAvailable > 0) {
       this._invisibleFurni = e.readBoolean();
     }
-    // patch 080-protocol-140-compat
     if (e.bytesAvailable > 0) {
       e.readBoolean();
     }
     if (e.bytesAvailable > 0) {
-      e.readBoolean();
+      this._ra806327305daaf = e.readBoolean();
     }
-    // end patch 080-protocol-140-compat
     return true;
   }
 };

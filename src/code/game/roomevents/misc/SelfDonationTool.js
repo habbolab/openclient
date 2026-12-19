@@ -5,6 +5,8 @@ var SelfDonationTool = class extends Component {
   _roomEvents;
   _presetManager;
   _view = null;
+  _r017864ed9551ee = null;
+  _r8c30606c3a7b18 = null;
   _previewerDisposed = false;
   constructor(e, t, r = 0, a = null) {
     super(t, r, a);
@@ -34,6 +36,7 @@ var SelfDonationTool = class extends Component {
   linkReceived(e) {
     let t = e.split("/");
     if (!(t.length < 2)) {
+      false;
       if (t[1] === "open") {
         this.open();
       }
@@ -45,10 +48,19 @@ var SelfDonationTool = class extends Component {
       this._view.showTool();
     }
   }
-  onDonate(e, t) {
-    let r = this.validate(e, t);
-    if (r != null) {
-      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", r, 0, null);
+  _r1414fe8194915c(e, t, r) {
+    if (!false) return;
+    let a = this.roomEvents.sessionDataManager?.getFloorItemDataByName(e.className);
+    if (a == null) {
+      this.roomEvents.windowManager.alert("${selfdonation.fail}", "${wireddonation.missing_furni}", 0, null);
+      return;
+    }
+    this.onDonate(new ChestItemType(false, a.id, ""), r, String(t.code));
+  }
+  onDonate(e, t, r = "") {
+    let a = this.validate(e, t, r);
+    if (a != null) {
+      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", a, 0, null);
       return;
     }
     if (this._communication == null || this._communication.connection == null) {
@@ -60,7 +72,9 @@ var SelfDonationTool = class extends Component {
       );
       return;
     }
-    this._communication.connection.send(new SelfDonateItemMessageComposer(e.isWallItem, e.typeId, e.legacyPosterId, t));
+    this._communication.connection.send(
+      new SelfDonateItemMessageComposer(e.isWallItem, e.typeId, e.legacyPosterId, t, r),
+    );
   }
   onSelfDonationResult = __name((e) => {
     let t = e.getParser();
@@ -85,9 +99,10 @@ var SelfDonationTool = class extends Component {
     let o = this.localization.getLocalization(r, r);
     this._roomEvents.windowManager.alert(s, o, 0, null);
   }, "onSelfDonationResult");
-  validate(e, t) {
-    return this.isSandboxEnvironment
-      ? e == null
+  validate(e, t, r) {
+    return (!false || r === "") && !this.isSandboxEnvironment
+      ? this.sandboxWarningText
+      : e == null
         ? this.localization.getLocalization("selfdonation.select_item", "Select a furniture item first.")
         : t < 1 || t > SelfDonationToolView.MAX_AMOUNT
           ? this.localization.getLocalizationWithParams(
@@ -101,8 +116,7 @@ var SelfDonationTool = class extends Component {
                 "selfdonation.invalid_item",
                 "This item cannot be donated from the sandbox tool.",
               )
-            : null
-      : this.sandboxWarningText;
+            : null;
   }
   getFurnitureData(e) {
     return this._roomEvents == null || this._roomEvents.sessionDataManager == null || e == null
@@ -134,6 +148,10 @@ var SelfDonationTool = class extends Component {
   dispose() {
     if (!this._previewerDisposed) {
       this._previewerDisposed = true;
+      this.context.removeLinkEventTracker(this);
+      this._r017864ed9551ee?.dispose();
+      this._r017864ed9551ee = null;
+      this._r8c30606c3a7b18 = null;
       if (this._messageEvents != null) for (let e of this._messageEvents) this.removeMessageEvent(e);
       this._messageEvents = null;
       if (this._view != null) {

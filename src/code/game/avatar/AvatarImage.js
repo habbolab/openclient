@@ -153,7 +153,6 @@ var AvatarImage = class AvatarImage {
     }
     this._cache?.setDirection(e, t);
     this.disposeRenderedImage();
-    this._changes = true;
   }
   setDirectionOffset(e) {
     e |= 0;
@@ -190,7 +189,6 @@ var AvatarImage = class AvatarImage {
     this._frameCounter = (this._frameCounter + (e | 0)) | 0;
     this.updateDirectionOffset();
     this.disposeRenderedImage();
-    this._changes = true;
   }
   resetAnimationFrameCounter() {
     this._frameCounter = 0;
@@ -200,7 +198,6 @@ var AvatarImage = class AvatarImage {
     }
     this.updateDirectionOffset();
     this.disposeRenderedImage();
-    this._changes = true;
   }
   updateDirectionOffset() {
     let e = 0;
@@ -277,14 +274,16 @@ var AvatarImage = class AvatarImage {
     }
     let s = this.getFullImageCacheKey();
     if (s != null) {
-      let l = this.getFullImage(s);
-      if (l != null) {
+      let b = this.getFullImage(s);
+      if (b != null) {
+        if (!this._isCachedImage) {
+          this._image?.dispose();
+        }
         this._changes = false;
-        this.disposeCroppedTopImage();
         this._imageTopCropY = Math.max(0, this.getFullImageTopCropY(s));
-        this._image = l;
+        this._image = b;
         this._isCachedImage = true;
-        return a ? this.getCroppedTopImage(t) : t ? l.clone() : this._image;
+        return a ? this.getCroppedTopImage(t) : t ? b.clone() : this._image;
       }
     }
     let o = this._avatarStructure?.getCanvas(this._scale, this._mainAction.definition?.geometryType ?? "");
@@ -298,46 +297,50 @@ var AvatarImage = class AvatarImage {
       if (this._image != null && !this._isCachedImage) {
         this._image.dispose();
       }
-      this._image = new BitmapData(o.width, o.height, true, 0);
+      this._image = new BitmapData(o.width, o.height, true, 0, false);
       this._isCachedImage = false;
     }
-    this.disposeCroppedTopImage();
     this._imageTopCropY = -1;
     let d = this.getBodyParts(e, this._mainAction.definition?.geometryType ?? "", this._mainDirection);
-    this._image.lock();
-    this._image.fillRect(this._image.rect, 0);
-    let c = true;
-    let f = o.height;
-    for (let l = d.length - 1; l >= 0; l--) {
-      let b = d[l];
-      let _ = this._cache?.getImageContainer(b, this._frameCounter) ?? null;
-      if (_ == null) continue;
-      c = c && _.isCacheable;
-      let u = _.image;
-      let p = _.regPoint.add(o.offset).add(o.regPoint);
-      if (u != null) {
-        this._image.copyPixels(u, u.rect, p, null, null, true);
-        f = Math.trunc(Math.min(f, p.y));
+    let c = this._image;
+    let f = true;
+    let l = o.height;
+    c.lock();
+    try {
+      c.fillRect(c.rect, 0);
+      for (let b = d.length - 1; b >= 0; b--) {
+        let _ = d[b];
+        let u = this._cache?.getImageContainer(_, this._frameCounter) ?? null;
+        if (u == null) continue;
+        f = f && u.isCacheable;
+        let p = u.image;
+        let m = u.regPoint.add(o.offset).add(o.regPoint);
+        if (p != null) {
+          c.copyPixels(p, p.rect, m, null, null, true);
+          l = Math.trunc(Math.min(l, m.y));
+        }
       }
+      if (this._avatarSpriteData != null && !this._avatarSpriteData.paletteIsGrayscale) {
+        c.copyChannel(c, c.rect, AvatarImage.DEFAULT_POINT, 2, 8);
+      }
+    } finally {
+      c.unlock();
     }
-    this._imageTopCropY = f === o.height ? 0 : Math.max(0, Math.min(o.height - 1, f));
-    this._image.unlock();
-    this._changes = false;
-    if (this._avatarSpriteData != null)
-      if (this._avatarSpriteData.paletteIsGrayscale) {
-        let l = this.convertToGrayscale(this._image);
-        this._image.dispose();
-        this._image = l;
-        this._image.paletteMap(
-          this._image,
-          this._image.rect,
-          AvatarImage.DEFAULT_POINT,
-          this._avatarSpriteData.reds,
-          [],
-          [],
-        );
-      } else this._image.copyChannel(this._image, this._image.rect, AvatarImage.DEFAULT_POINT, 2, 8);
-    if (s != null && c) {
+    this._imageTopCropY = l === o.height ? 0 : Math.max(0, Math.min(o.height - 1, l));
+    if (this._avatarSpriteData?.paletteIsGrayscale) {
+      let b = this.convertToGrayscale(c);
+      c.dispose();
+      this._image = b;
+      this._image.paletteMap(
+        this._image,
+        this._image.rect,
+        AvatarImage.DEFAULT_POINT,
+        this._avatarSpriteData.reds,
+        [],
+        [],
+      );
+    }
+    if (s != null && f) {
       this.cacheFullImage(s, this._image.clone(), this._imageTopCropY);
     }
     if (r !== 1) {
@@ -347,11 +350,15 @@ var AvatarImage = class AvatarImage {
         Math.min(this._image.height - 1, Math.trunc(Math.round(this._imageTopCropY * r))),
       );
     }
+    this._changes = false;
     return a ? this.getCroppedTopImage(t) : t ? this._image.clone() : this._image;
   }
   getCroppedTopImage(e) {
     if (this._image == null) return null;
-    if (this._imageTopCropY <= 0) return e ? this._image.clone() : this._image;
+    if (this._imageTopCropY <= 0) {
+      this.disposeCroppedTopImage();
+      return e ? this._image.clone() : this._image;
+    }
     let t = Math.max(1, this._image.height - this._imageTopCropY);
     if (
       this._reusableBitmap == null ||
@@ -360,12 +367,17 @@ var AvatarImage = class AvatarImage {
     ) {
       this.disposeCroppedTopImage();
       this._reusableBitmap = new BitmapData(this._image.width, t, true, 0);
-    } else {
-      this._reusableBitmap.fillRect(this._reusableBitmap.rect, 0);
     }
-    let r = new FlashRectangle(0, this._imageTopCropY, this._image.width, t);
-    this._reusableBitmap.copyPixels(this._image, r, AvatarImage.DEFAULT_POINT, null, null, true);
-    return e ? this._reusableBitmap.clone() : this._reusableBitmap;
+    let r = this._reusableBitmap;
+    r.lock();
+    try {
+      r.fillRect(r.rect, 0);
+      let a = new FlashRectangle(0, this._imageTopCropY, this._image.width, t);
+      r.copyPixels(this._image, a, AvatarImage.DEFAULT_POINT, null, null, true);
+    } finally {
+      r.unlock();
+    }
+    return e ? r.clone() : r;
   }
   disposeCroppedTopImage() {
     if (this._reusableBitmap != null) {
@@ -381,7 +393,7 @@ var AvatarImage = class AvatarImage {
     let r = getApplicationRenderer();
     if (r?.name === "canvas" && this._avatarSpriteData?.paletteIsGrayscale)
       return this.getImage(e, false, t)?.texture ?? null;
-    if (!this._changes && this._outputTexture != null) return this._outputTexture;
+    if (this._outputTexture != null) return this._outputTexture;
     let a = this._avatarStructure?.getCanvas(this._scale, this._mainAction.definition?.geometryType ?? "");
     if (a == null || r?.render == null) return null;
     if (
@@ -448,7 +460,6 @@ var AvatarImage = class AvatarImage {
         AvatarImage.destroyTexture(this._outputTexture);
       }
       this._outputTexture = c;
-      this._changes = false;
       return this._outputTexture;
     } finally {
       o.destroy({ children: true });
@@ -459,6 +470,13 @@ var AvatarImage = class AvatarImage {
     return t == null ? new FlashPoint(0, 0) : new FlashPoint(t.regPoint.x, t.regPoint.y);
   }
   getFaceOffset(e) {
+    let t = this._effectAnimationId == null ? null : this._avatarStructure?.getAnimation(this._effectAnimationId);
+    if (t == null) return 0;
+    let r = this._cache?.getBodyPartCache(AvatarBodyPartType.HEAD)?.getAction() ?? null;
+    let a = t._rec31441fc2bca5(r, this._mainDirection, e);
+    return this._scale === AvatarScaleType.LARGE ? a : a / 2;
+  }
+  _rfd9d83285a55e6(e) {
     let t = this._cache?.getImageContainer(AvatarBodyPartType.HEAD, this._frameCounter) ?? null;
     return t == null || t.faceOffset == null ? new FlashPoint(0, 0) : new FlashPoint(t.faceOffset.x, t.faceOffset.y);
   }
@@ -773,7 +791,6 @@ var AvatarImage = class AvatarImage {
       }
       this._cache?.setAction(e, t);
       this.disposeRenderedImage();
-      this._changes = true;
     }
   }
   resetBodyPartCache(e) {
@@ -784,7 +801,6 @@ var AvatarImage = class AvatarImage {
       }
       this._cache?.resetBodyPartCache(e);
       this.disposeRenderedImage();
-      this._changes = true;
     }
   }
   getSpriteTint() {
@@ -816,13 +832,7 @@ var AvatarImage = class AvatarImage {
     this._renderTexture = null;
   }
   disposeRenderedImage() {
-    if (this._image != null) {
-      if (!this._isCachedImage) {
-        this._image.dispose();
-      }
-      this._image = null;
-      this._isCachedImage = false;
-    }
+    this._changes = true;
     if (this._outputTexture != null && this._outputTexture !== this._renderTexture) {
       AvatarImage.destroyTexture(this._outputTexture);
     }
@@ -957,7 +967,7 @@ var AvatarImage = class AvatarImage {
       this.resetActions();
       this.setActionsToParts();
       this._animationHasResetOnToggle = true;
-      this._changes = true;
+      this.disposeRenderedImage();
       if (this._effectListener != null && !this._effectListener.disposed) {
         this._effectListener.avatarEffectReady(e);
       }
@@ -976,12 +986,12 @@ var AvatarImage = class AvatarImage {
     this._cachedBodyPartsAvatarSet = null;
     this._lastActionsStr = "";
     this._actionsSorted = false;
-    this._changes = true;
-    this._isCachedImage = false;
-    if (this._image != null) {
-      this._image.dispose();
-      this._image = null;
+    this.disposeRenderedImage();
+    if (!this._isCachedImage) {
+      this._image?.dispose();
     }
+    this._image = null;
+    this._isCachedImage = false;
     this.disposeCroppedTopImage();
     this._imageTopCropY = -1;
     this._frameCounter = 0;

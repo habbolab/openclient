@@ -33,7 +33,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
   _userListItemTemplate = null;
   _loginBtn = null;
   _nameField = null;
-  _pwdField = null;
+  _passField = null;
   _environmentsController = null;
   _avatarId = 0;
   _accounts = [];
@@ -56,7 +56,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     this._userListItemTemplate = null;
     this._loginBtn = null;
     this._nameField = null;
-    this._pwdField = null;
+    this._passField = null;
     this._selectedAccount = null;
     this._accounts = [];
     this._userListEntries = [];
@@ -86,7 +86,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     let t = this._window?.findChildByName("useExistingSession");
     return this._tryExistingSession ? true : (t?.isSelected ?? false);
   }
-  setUseWebApi(t) {
+  setUseWebApiSelected(t) {
     let r = this._window?.findChildByName("useTicket");
     if (r != null) {
       if (t) {
@@ -164,7 +164,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
       this.onEnvironmentSelected();
     }
   }
-  triggerLogin() {
+  submitLogin() {
     this.windowEventProcessor(WindowEvent.allocate(WindowEvent.WINDOW_EVENT_OK, this._window, null, false));
   }
   populateCharacterList(t) {
@@ -232,7 +232,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     }
     this._loginBtn = this._window.findChildByName("login_btn");
     this._nameField = this._window.findChildByName("name_field");
-    this._pwdField = this._window.findChildByName("pwd_field");
+    this._passField = this._window.findChildByName("pwd_field");
     let t = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT);
     this._loginBtn?.addEventListener(WindowMouseEvent.CLICK, this.windowEventProcessor);
     if (this._loginBtn != null) {
@@ -247,11 +247,11 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
       this._nameField.setSelection(this._nameField.text.length, this._nameField.text.length);
       this._nameField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.windowEventProcessor);
     }
-    if (this._pwdField != null) {
-      this._pwdField.textBackground = true;
-      this._pwdField.textBackgroundColor = 16777215;
-      this._pwdField.text = CommunicationUtils.restorePassword() ?? "";
-      this._pwdField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.windowEventProcessor);
+    if (this._passField != null) {
+      this._passField.textBackground = true;
+      this._passField.textBackgroundColor = 16777215;
+      this._passField.text = CommunicationUtils.restorePassword() ?? "";
+      this._passField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.windowEventProcessor);
     }
     let r = this._window.findChildByName("useTicket");
     r?.addEventListener(WindowMouseEvent.CLICK, this.windowEventProcessorCheckbox);
@@ -312,7 +312,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
   windowEventProcessor = __name((t = null, r = null) => {
     if (!(t?.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP && (this.handleKeyUp(t), t.keyCode !== 13))) {
       this.name = this._nameField?.text ?? "";
-      this.password = this._pwdField?.text ?? "";
+      this.password = this._passField?.text ?? "";
       CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_LOGIN_NAME, this.name);
       this._environmentsController?.stopEnvironmentTests();
       this.dispatchEvent(new FlashEvent(HabboLoginDemoScreen.INIT_LOGIN));

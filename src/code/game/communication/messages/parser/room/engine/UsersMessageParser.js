@@ -57,7 +57,7 @@ var UsersMessageParser = class {
         e.readString();
         p.collectibles = parseWornCollectibles(e);
         p.badgesRank = e.readInteger();
-        e.readInteger();
+        p._r4bf070f206f77c = e.readInteger();
       } else if (u === 2) {
         p.userType = RoomObjectTypeEnum.OBJECT_TYPE_PET;
         p.figure = d;

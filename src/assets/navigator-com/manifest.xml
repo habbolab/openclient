@@ -9,6 +9,7 @@
 	    <asset mimeType="image/png" name="create_room_png" />
 	    <asset mimeType="image/png" name="doormode_doorbell_png" />
 	    <asset mimeType="image/png" name="doormode_doorbell_small_png" />
+	    <asset mimeType="image/png" name="doormode_friends_png" />
 	    <asset mimeType="image/png" name="doormode_password_png" />
 	    <asset mimeType="image/png" name="doormode_password_small_png" />
         <asset mimeType="image/png" name="doormode_invisible_png" />

@@ -1,26 +1,26 @@
-var requireEventemitter3 = __commonJS((LUr, bFe) => {
+var requireEventemitter3 = __commonJS((JQr, rVe) => {
   "use strict";
 
-  var X_t = Object.prototype.hasOwnProperty;
-  var nl = "~";
-  function bq() {}
-  __name(bq, "Events");
+  var Y0t = Object.prototype.hasOwnProperty;
+  var vl = "~";
+  function DJ() {}
+  __name(DJ, "Events");
   if (Object.create) {
-    bq.prototype = Object.create(null);
-    if (!new bq().__proto__) {
-      nl = false;
+    DJ.prototype = Object.create(null);
+    if (!new DJ().__proto__) {
+      vl = false;
     }
   }
-  function K_t(i, e, t) {
+  function X0t(i, e, t) {
     this.fn = i;
     this.context = e;
     this.once = t || false;
   }
-  __name(K_t, "EE");
-  function zQe(i, e, t, r, a) {
+  __name(X0t, "EE");
+  function SKe(i, e, t, r, a) {
     if (typeof t != "function") throw new TypeError("The listener must be a function");
-    var s = new K_t(t, r || i, a);
-    var o = nl ? nl + e : e;
+    var s = new X0t(t, r || i, a);
+    var o = vl ? vl + e : e;
     if (i._events[o]) {
       if (i._events[o].fn) {
         i._events[o] = [i._events[o], s];
@@ -33,46 +33,46 @@ var requireEventemitter3 = __commonJS((LUr, bFe) => {
     }
     return i;
   }
-  __name(zQe, "addListener");
-  function bne(i, e) {
+  __name(SKe, "addListener");
+  function Gse(i, e) {
     if (--i._eventsCount === 0) {
-      i._events = new bq();
+      i._events = new DJ();
     } else {
       delete i._events[e];
     }
   }
-  __name(bne, "clearEvent");
-  function gf() {
-    this._events = new bq();
+  __name(Gse, "clearEvent");
+  function Bf() {
+    this._events = new DJ();
     this._eventsCount = 0;
   }
-  __name(gf, "EventEmitter");
-  gf.prototype.eventNames = __name(function () {
+  __name(Bf, "EventEmitter");
+  Bf.prototype.eventNames = __name(function () {
     var e = [];
     var t;
     var r;
     if (this._eventsCount === 0) return e;
     for (r in (t = this._events))
-      if (X_t.call(t, r)) {
-        e.push(nl ? r.slice(1) : r);
+      if (Y0t.call(t, r)) {
+        e.push(vl ? r.slice(1) : r);
       }
     return Object.getOwnPropertySymbols ? e.concat(Object.getOwnPropertySymbols(t)) : e;
   }, "eventNames");
-  gf.prototype.listeners = __name(function (e) {
-    var t = nl ? nl + e : e;
+  Bf.prototype.listeners = __name(function (e) {
+    var t = vl ? vl + e : e;
     var r = this._events[t];
     if (!r) return [];
     if (r.fn) return [r.fn];
     for (var a = 0, s = r.length, o = new Array(s); a < s; a++) o[a] = r[a].fn;
     return o;
   }, "listeners");
-  gf.prototype.listenerCount = __name(function (e) {
-    var t = nl ? nl + e : e;
+  Bf.prototype.listenerCount = __name(function (e) {
+    var t = vl ? vl + e : e;
     var r = this._events[t];
     return r ? (r.fn ? 1 : r.length) : 0;
   }, "listenerCount");
-  gf.prototype.emit = __name(function (e, t, r, a, s, o) {
-    var d = nl ? nl + e : e;
+  Bf.prototype.emit = __name(function (e, t, r, a, s, o) {
+    var d = vl ? vl + e : e;
     if (!this._events[d]) return false;
     var c = this._events[d];
     var f = arguments.length;
@@ -125,23 +125,23 @@ var requireEventemitter3 = __commonJS((LUr, bFe) => {
     }
     return true;
   }, "emit");
-  gf.prototype.on = __name(function (e, t, r) {
-    return zQe(this, e, t, r, false);
+  Bf.prototype.on = __name(function (e, t, r) {
+    return SKe(this, e, t, r, false);
   }, "on");
-  gf.prototype.once = __name(function (e, t, r) {
-    return zQe(this, e, t, r, true);
+  Bf.prototype.once = __name(function (e, t, r) {
+    return SKe(this, e, t, r, true);
   }, "once");
-  gf.prototype.removeListener = __name(function (e, t, r, a) {
-    var s = nl ? nl + e : e;
+  Bf.prototype.removeListener = __name(function (e, t, r, a) {
+    var s = vl ? vl + e : e;
     if (!this._events[s]) return this;
     if (!t) {
-      bne(this, s);
+      Gse(this, s);
       return this;
     }
     var o = this._events[s];
     if (o.fn) {
       if (o.fn === t && (!a || o.once) && (!r || o.context === r)) {
-        bne(this, s);
+        Gse(this, s);
       }
     } else {
       for (var d = 0, c = [], f = o.length; d < f; d++)
@@ -151,29 +151,29 @@ var requireEventemitter3 = __commonJS((LUr, bFe) => {
       if (c.length) {
         this._events[s] = c.length === 1 ? c[0] : c;
       } else {
-        bne(this, s);
+        Gse(this, s);
       }
     }
     return this;
   }, "removeListener");
-  gf.prototype.removeAllListeners = __name(function (e) {
+  Bf.prototype.removeAllListeners = __name(function (e) {
     var t;
     if (e) {
-      t = nl ? nl + e : e;
+      t = vl ? vl + e : e;
       if (this._events[t]) {
-        bne(this, t);
+        Gse(this, t);
       }
     } else {
-      this._events = new bq();
+      this._events = new DJ();
       this._eventsCount = 0;
     }
     return this;
   }, "removeAllListeners");
-  gf.prototype.off = gf.prototype.removeListener;
-  gf.prototype.addListener = gf.prototype.on;
-  gf.prefixed = nl;
-  gf.EventEmitter = gf;
-  if (typeof bFe < "u") {
-    bFe.exports = gf;
+  Bf.prototype.off = Bf.prototype.removeListener;
+  Bf.prototype.addListener = Bf.prototype.on;
+  Bf.prefixed = vl;
+  Bf.EventEmitter = Bf;
+  if (typeof rVe < "u") {
+    rVe.exports = Bf;
   }
 });

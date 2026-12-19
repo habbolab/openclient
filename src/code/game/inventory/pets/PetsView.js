@@ -315,15 +315,15 @@ var PetsView = class PetsView {
       r = "";
       a = "";
     } else {
-      let E = e.pet;
-      r = E.name;
-      a = this.getPetTypeLabel(E.typeId);
-      if (E.typeId === PetTypeEnum.MONSTERPLANT) {
+      let W = e.pet;
+      r = W.name;
+      a = this.getPetTypeLabel(W.typeId);
+      if (W.typeId === PetTypeEnum.MONSTERPLANT) {
         d = 2;
         c = true;
-        f = E.level >= 7 ? "std" : `grw${E.level}`;
+        f = W.level >= 7 ? "std" : `grw${W.level}`;
       }
-      t = this.getPetImage(E, d, c, null, o, f);
+      t = this.getPetImage(W, d, c, null, o, f);
     }
     let l = this._view.findChildByName("preview_text");
     let b = this._view.findChildByName("preview_description");
@@ -338,9 +338,9 @@ var PetsView = class PetsView {
     let p = s?.room;
     let m = this._view.findChildByName("preview_info");
     if (m != null) {
-      let E = this.text("inventory.pets.inroom", "In room");
+      let W = this.text("inventory.pets.inroom", "In room");
       m.visible = p != null;
-      m.text = p == null ? "" : p.name || (p.id === this._model?.roomSession?.roomId ? E : `${E} (#${p.id})`);
+      m.text = p == null ? "" : p.name || (p.id === this._model?.roomSession?.roomId ? W : `${W} (#${p.id})`);
     }
     let v = this._view.findChildByName("place_button");
     if (v != null) {
@@ -362,24 +362,27 @@ var PetsView = class PetsView {
     }
     let I = this._view.findChildByName("preview_container");
     let C = this._view.findChildByName("preview_image");
-    if (I != null && C != null && b != null && m != null && v != null && w != null) {
-      let E = I.height - 4;
-      w.y = E - w.height;
-      v.y = (w.visible ? w.y - 4 : E) - v.height;
-      let R = v.visible ? v.y : E;
-      m.y = R - 5 - m.height;
-      b.y = R - 24 - (m.visible ? m.height : 0);
-      C.height = Math.min(152, Math.max(1, b.y - C.y));
+    if (I != null && this._grid != null && l != null && C != null && b != null && m != null && v != null && w != null) {
+      let W = I.height - 4;
+      w.y = W - w.height;
+      v.y = (w.visible ? w.y - 4 : W) - v.height;
+      let T = v.visible ? v.y : W;
+      m.y = T - 5 - m.height;
+      let k = T - 24 - (m.visible ? m.height : 0);
+      let S = (m.visible ? m.y : T) - b.height - 1;
+      let V = 152;
+      let z = Math.min(V, t.height);
+      let X = l.height + 2;
+      l.y = Math.max(this._grid.y, Math.min(32, S - z - X));
+      C.y = l.y + X;
+      b.y = Math.max(k, Math.min(C.y + z, S));
+      C.height = Math.min(V, Math.max(1, b.y - C.y));
     }
     if (C != null) {
-      let E = new BitmapData(C.width, C.height);
-      E.fillRect(E.rect, 0);
-      let R = Math.min(1, E.width / t.width, E.height / t.height);
-      let k = Math.floor((E.width - t.width * R) / 2);
-      let S = Math.floor((E.height - t.height * R) / 2);
-      E.draw(t, new FlashMatrix(R, 0, 0, R, k, S));
+      let W = new BitmapData(C.width, C.height, true, 0);
+      W.copyPixels(t, t.rect, new FlashPoint((W.width - t.width) / 2, (W.height - t.height) / 2));
       C.bitmap?.dispose();
-      C.bitmap = E;
+      C.bitmap = W;
     }
     t.dispose();
   }

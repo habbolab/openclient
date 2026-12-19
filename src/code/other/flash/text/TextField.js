@@ -2,6 +2,7 @@ var TextField = class TextField extends DisplayObject {
   static {
     __name(this, "TextField");
   }
+  _r50f488a3218447 = true;
   static defaultStageQuality = "high";
   static LOG_FONT_METRICS = false;
   static _hoveredField = null;
@@ -100,7 +101,7 @@ var TextField = class TextField extends DisplayObject {
   alwaysShowSelection = false;
   condenseWhite = false;
   restrict = null;
-  textFilter = null;
+  inputTextFilter = null;
   displayAsPassword = false;
   keepsFocusOnOutsideClick = false;
   nativeInputMode = "overlay";
@@ -236,53 +237,28 @@ var TextField = class TextField extends DisplayObject {
     return this._text;
   }
   set text(e) {
+    let t = this._rb95fa6edd5c267();
     this._appliedTextFormat = null;
-    let t = e ?? "";
-    if (this.restrict != null && this.restrict.length > 0) {
-      let r = new RegExp(`[^${this.restrict}]`, "g");
-      t = t.replace(r, "");
-    }
-    if (this.maxChars > 0) {
-      t = t.slice(0, this.maxChars);
-    }
     this._inlineImages.clear();
     this._htmlText = "";
     this._htmlHasFormatting = false;
     this._htmlRuns = null;
     this._linkRanges = [];
-    this.invalidateTextLayout();
-    this._text = t;
-    if (this._selectionBeginIndex > t.length) {
-      this._selectionBeginIndex = t.length;
-    }
-    if (this._selectionEndIndex > t.length) {
-      this._selectionEndIndex = t.length;
-    }
-    if (this._caretIndex > t.length) {
-      this._caretIndex = t.length;
-    }
-    if (this._selectionAnchorIndex > t.length) {
-      this._selectionAnchorIndex = t.length;
-    }
-    if (this._selectionFocusIndex > t.length) {
-      this._selectionFocusIndex = t.length;
-    }
-    this._selectionAnchorIndex = this._selectionBeginIndex;
-    this._selectionFocusIndex = this._selectionEndIndex;
-    this.updateStyle();
+    this.setHtmlPlainText(e, t);
   }
   get htmlText() {
     return this._htmlText;
   }
   set htmlText(e) {
+    let t = this._rb95fa6edd5c267();
     this._appliedTextFormat = null;
     this._htmlText = e ?? "";
-    let t = HtmlTextParser.parseHtmlText(this._htmlText, this._styleSheet);
-    this._linkRanges = t.linkRanges;
-    this._htmlRuns = t.runs;
-    this._htmlHasFormatting = t.hasFormatting;
-    this._inlineImages.set(t.images, this.allowedImageHosts);
-    this.setHtmlPlainText(t.text);
+    let r = HtmlTextParser.parseHtmlText(this._htmlText, this._styleSheet);
+    this._linkRanges = r.linkRanges;
+    this._htmlRuns = r.runs;
+    this._htmlHasFormatting = r.hasFormatting;
+    this._inlineImages.set(r.images, this.allowedImageHosts);
+    this.setHtmlPlainText(r.text, t);
   }
   get styleSheet() {
     return this._styleSheet;
@@ -437,7 +413,10 @@ var TextField = class TextField extends DisplayObject {
   canEditSelection() {
     return this.isInputField() && this.selectable && this._editable;
   }
-  replaceRangeWithText(e, t, r) {
+  replaceRangeWithText() {
+    return this.selectable && this.isMouseInteractive();
+  }
+  _r48648951991421(e, t, r) {
     return this.canEditSelection()
       ? (this.setSelection(e, t), r.length > 0 ? this.insertText(r) : this.deleteSelectedText())
       : false;
@@ -535,10 +514,10 @@ var TextField = class TextField extends DisplayObject {
       let d = Math.max(0, this.maxChars - (s.length - (a - r)));
       if (d <= 0) return false;
       let c = t.slice(0, d);
-      let f = this.textFilter?.(c) ?? c;
+      let f = this.inputTextFilter?.(c) ?? c;
       return f.length > 0 && this.replaceSelectedText(f);
     }
-    return this.textFilter != null && this.textFilter(o) !== o
+    return this.inputTextFilter != null && this.inputTextFilter(o) !== o
       ? false
       : o === s
         ? (this.setCaretIndex(r + t.length), false)
@@ -563,7 +542,7 @@ var TextField = class TextField extends DisplayObject {
   }
   insertText(e) {
     if (!this.isEditableInput()) return false;
-    let t = this.sanitizeInputText(this.textFilter?.(e) ?? e);
+    let t = this.sanitizeInputText(this.inputTextFilter?.(e) ?? e);
     if (t.length === 0) return false;
     let r = new FlashTextEvent(FlashTextEvent.TEXT_INPUT, true, true, t);
     return !this.dispatchEvent(r) || r.isDefaultPrevented() ? false : this.replaceSelectedText(r.text);
@@ -571,7 +550,7 @@ var TextField = class TextField extends DisplayObject {
   deleteSelectedText() {
     if (!this.hasSelectedText()) return false;
     let e = this._text.slice(0, this._selectionBeginIndex) + this._text.slice(this._selectionEndIndex);
-    let t = this.textFilter?.(e) ?? e;
+    let t = this.inputTextFilter?.(e) ?? e;
     let r = this._selectionBeginIndex;
     if (t !== e) for (r = 0; r < this._selectionBeginIndex && r < t.length && e[r] === t[r];) r++;
     this._text = t;
@@ -742,7 +721,7 @@ var TextField = class TextField extends DisplayObject {
     }
   }
   onMouseDown = __name((e) => {
-    if (!this.selectable || !this.isMouseInteractive()) return;
+    if (!this.replaceRangeWithText()) return;
     let t = this.getLocalMousePoint(e);
     this.resetCaretBlink();
     this.requestStageFocus();
@@ -831,6 +810,7 @@ var TextField = class TextField extends DisplayObject {
     }
   }, "onStageDoubleClick");
   onPointerDown = __name((e) => {
+    if (!TextField._r5e01667e27f8b9(e)) return;
     let t = TextField.getPointerGlobalPosition(e);
     if (t == null) return;
     let r = this.getPixiContainer().toLocal(t);
@@ -877,6 +857,7 @@ var TextField = class TextField extends DisplayObject {
     );
   }, "onPointerMove");
   onPointerUp = __name((e) => {
+    if ((e?.button ?? 0) !== 0) return;
     let t = TextField.getPointerGlobalPosition(e);
     if (t == null) return;
     let r = this.getPixiContainer().toLocal(t);
@@ -900,6 +881,7 @@ var TextField = class TextField extends DisplayObject {
     );
   }, "onPointerUp");
   onPointerDoubleClick = __name((e) => {
+    if (!TextField._r5e01667e27f8b9(e)) return;
     let t = TextField.getPointerGlobalPosition(e);
     if (t == null) return;
     let r = this.getPixiContainer().toLocal(t);
@@ -1653,13 +1635,13 @@ var TextField = class TextField extends DisplayObject {
     let u = this.getScrollWindow(_);
     let p = __name((m, v, w, I) => {
       let C = { ...this.toNativeTextFormat(v), ...(a ? { colorTransform: a } : {}) };
-      let E = NativeFontText.metrics(C);
+      let W = NativeFontText.metrics(C);
       NativeFontText.renderIntoTarget(m, C, {
         pixels: b.data,
         width: b.width,
         height: b.height,
         offsetX: t + Math.round(w) - 2 - o,
-        offsetY: r + Math.round(I) - (E.baseline + 2) - d,
+        offsetY: r + Math.round(I) - (W.baseline + 2) - d,
       });
     }, "render");
     for (let m = u.firstVisibleLine; m < u.endVisibleLine; m++) {
@@ -1712,7 +1694,7 @@ var TextField = class TextField extends DisplayObject {
         a);
   }
   onPointerTap = __name((e) => {
-    if (this._linkRanges.length === 0) return;
+    if (!TextField._r5e01667e27f8b9(e) || this._linkRanges.length === 0) return;
     let t = TextField.getPointerGlobalPosition(e);
     if (t == null) return;
     let r = this.getPixiContainer().toLocal(t);
@@ -1725,6 +1707,10 @@ var TextField = class TextField extends DisplayObject {
         }
     }
   }, "onPointerTap");
+  static _r5e01667e27f8b9(e) {
+    let t = e;
+    return (t?.button ?? 0) === 0 && !isMacControlClick(t);
+  }
   static getPointerClickCount(e) {
     let t = Number(e?.detail);
     return !Number.isFinite(t) || t <= 0 ? 0 : Math.trunc(t);
@@ -1773,7 +1759,10 @@ var TextField = class TextField extends DisplayObject {
         : Math.max(1, this.getSurfaceHeight() - TextField.GUTTER_TOP);
     let f = e ? TextField.GUTTER_TOP : this.getTextTopForOffset(d);
     let l = this.getPixiContainer();
-    l.hitArea = { contains: __name((b, _) => b >= 0 && _ >= 0 && b < r && _ < a, "contains") };
+    let b = e ? this._visibleClipRect : null;
+    l.hitArea = {
+      contains: __name((_, u) => _ >= 0 && u >= 0 && _ < r && u < a && (b == null || b.contains(_, u)), "contains"),
+    };
     this._contentMask.clear();
     this.fillRectOn(this._contentMask, TextField.GUTTER_LEFT, f, s, c, 16777215, 1);
     this.applyMaskTarget(t);
@@ -2074,35 +2063,57 @@ var TextField = class TextField extends DisplayObject {
       this._textWidthCache.delete(r);
     }
   }
-  setHtmlPlainText(e) {
-    let t = e ?? "";
+  _rb95fa6edd5c267() {
+    return this._scrollH > 0 || this._scrollV > 1
+      ? { _reb14f6651129bb: this.maxScrollH, _rfe0437ee73e83e: this.maxScrollV }
+      : null;
+  }
+  setHtmlPlainText(e, t) {
+    let r = e ?? "";
     if (this.restrict != null && this.restrict.length > 0) {
-      let r = new RegExp(`[^${this.restrict}]`, "g");
-      t = t.replace(r, "");
+      let s = new RegExp(`[^${this.restrict}]`, "g");
+      r = r.replace(s, "");
     }
     if (this.maxChars > 0) {
-      t = t.slice(0, this.maxChars);
+      r = r.slice(0, this.maxChars);
     }
-    this._text = t;
-    if (this._selectionBeginIndex > t.length) {
-      this._selectionBeginIndex = t.length;
+    this._text = r;
+    if (this._selectionBeginIndex > r.length) {
+      this._selectionBeginIndex = r.length;
     }
-    if (this._selectionEndIndex > t.length) {
-      this._selectionEndIndex = t.length;
+    if (this._selectionEndIndex > r.length) {
+      this._selectionEndIndex = r.length;
     }
-    if (this._caretIndex > t.length) {
-      this._caretIndex = t.length;
+    if (this._caretIndex > r.length) {
+      this._caretIndex = r.length;
     }
-    if (this._selectionAnchorIndex > t.length) {
-      this._selectionAnchorIndex = t.length;
+    if (this._selectionAnchorIndex > r.length) {
+      this._selectionAnchorIndex = r.length;
     }
-    if (this._selectionFocusIndex > t.length) {
-      this._selectionFocusIndex = t.length;
+    if (this._selectionFocusIndex > r.length) {
+      this._selectionFocusIndex = r.length;
     }
     this._selectionAnchorIndex = this._selectionBeginIndex;
     this._selectionFocusIndex = this._selectionEndIndex;
     this.invalidateTextLayout();
+    let a = false;
+    if (t !== null) {
+      let s = this.maxScrollH;
+      let o = this.maxScrollV;
+      let d = Math.min(this._scrollH, s);
+      let c = Math.min(this._scrollV, o);
+      let f = d !== this._scrollH || c !== this._scrollV;
+      this._scrollH = d;
+      this._scrollV = c;
+      if (f) {
+        this.resetCaretBlink();
+      }
+      a = f || s !== t._reb14f6651129bb || o !== t._rfe0437ee73e83e;
+    }
     this.updateStyle();
+    if (a) {
+      this.dispatchEvent(new FlashEvent(FlashEvent.SCROLL));
+    }
   }
   usesRichLayout() {
     return (
@@ -2379,51 +2390,50 @@ var TextField = class TextField extends DisplayObject {
     let c = this.getBaseTextStyle();
     let f = this.getPositionedPlainLines(d);
     let l = this.getScrollWindow(d);
-    let b = Math.max(1, r - (TextField.GUTTER_LEFT + this.getRightGutter()));
     if (o && (this.alwaysShowSelection || this._hasFocus) && this.hasSelectedText()) {
-      let _ = this._hasFocus ? "rgba(0, 120, 215, 0.35)" : "rgba(136, 136, 136, 0.35)";
-      for (let u of this.getSelectionRects(this._selectionBeginIndex, this._selectionEndIndex))
-        if (!(u.y + u.height < 0 || u.y > a)) {
-          t.fillStyle = _;
-          t.fillRect(u.x, u.y, u.width, u.height);
+      let b = this._hasFocus ? "rgba(0, 120, 215, 0.35)" : "rgba(136, 136, 136, 0.35)";
+      for (let _ of this.getSelectionRects(this._selectionBeginIndex, this._selectionEndIndex))
+        if (!(_.y + _.height < 0 || _.y > a)) {
+          t.fillStyle = b;
+          t.fillRect(_.x, _.y, _.width, _.height);
         }
     }
     t.font = this.toCanvasFont(c);
     t.fillStyle = `#${toRgb24(c.color).toString(16).padStart(6, "0")}`;
-    for (let _ = l.firstVisibleLine; _ < l.endVisibleLine; _++) {
-      let u = f[_];
-      let p = u.metrics ?? this.getStyleLineMetrics(c);
-      let m = u.y + p.baseline - l.scrollOffsetY;
-      let v = this.usesNativeFont(c) ? m : Math.round(m);
-      let w = Math.round(this.getLineLeft(u) - this.scrollH);
-      let I = this.getVerticalScaleFor(c);
-      let C = this.applyBaselineShift(v, p.ascent, c);
-      this.drawWithVerticalScale(t, s, C, I, () => {
-        this.drawTextRun(t, c, u.text, w, v, p, b);
+    for (let b = l.firstVisibleLine; b < l.endVisibleLine; b++) {
+      let _ = f[b];
+      let u = _.metrics ?? this.getStyleLineMetrics(c);
+      let p = _.y + u.baseline - l.scrollOffsetY;
+      let m = this.usesNativeFont(c) ? p : Math.round(p);
+      let v = Math.round(this.getLineLeft(_) - this.scrollH);
+      let w = this.getVerticalScaleFor(c);
+      let I = this.applyBaselineShift(m, u.ascent, c);
+      this.drawWithVerticalScale(t, s, I, w, () => {
+        this.drawTextRun(t, c, _.text, v, m, u);
       });
       if (
         !this.paintsUnderlinesSeparately() &&
-        !this.canDrawNativeText(c, u.text) &&
+        !this.canDrawNativeText(c, _.text) &&
         c.underline &&
-        u.text.trim().length > 0
+        _.text.trim().length > 0
       ) {
-        let E = Math.round(v + Math.max(1, Math.round(p.descent * 0.5))) + 0.5;
+        let C = Math.round(m + Math.max(1, Math.round(u.descent * 0.5))) + 0.5;
         t.beginPath();
         t.strokeStyle = `#${toRgb24(c.color).toString(16).padStart(6, "0")}`;
         t.lineWidth = 1;
-        t.moveTo(w, E);
-        t.lineTo(Math.round(w + u.width + TextField.UNDERLINE_EXTRA_WIDTH), E);
+        t.moveTo(v, C);
+        t.lineTo(Math.round(v + _.width + TextField.UNDERLINE_EXTRA_WIDTH), C);
         t.stroke();
       }
     }
     if (o && this.selectable && this._hasFocus) {
-      let _ = this.getCaretViewRect(this._caretIndex);
-      let u = Math.round(_.x);
-      let p = Math.round(_.y);
-      let m = Math.max(1, _.height);
+      let b = this.getCaretViewRect(this._caretIndex);
+      let _ = Math.round(b.x);
+      let u = Math.round(b.y);
+      let p = Math.max(1, b.height);
       if (this._caretVisible) {
         t.fillStyle = `#${toRgb24(this.textColor).toString(16).padStart(6, "0")}`;
-        t.fillRect(u, p, 1, m);
+        t.fillRect(_, u, 1, p);
       }
     }
   }
@@ -2537,11 +2547,11 @@ var TextField = class TextField extends DisplayObject {
       w = a,
       I = __name(() => {
         if (((l = 0), (w = a), !!this.multiline))
-          for (let te of o)
-            p >= te.y + te.height + te.entry.image.vspace ||
-              (te.entry.image.align === "left"
-                ? (l = Math.max(l, te.x + te.width + te.entry.image.hspace))
-                : (w = Math.min(w, te.x - te.entry.image.hspace)));
+          for (let J of o)
+            p >= J.y + J.height + J.entry.image.vspace ||
+              (J.entry.image.align === "left"
+                ? (l = Math.max(l, J.x + J.width + J.entry.image.hspace))
+                : (w = Math.min(w, J.x - J.entry.image.hspace)));
       }, "startLine"),
       C = __name(() => {
         (s.push({ start: v, text: f, width: l, height: u, y: p, metrics: _, fragments: c }),
@@ -2555,117 +2565,117 @@ var TextField = class TextField extends DisplayObject {
           (v = m),
           I());
       }, "pushRichLine"),
-      E = __name((te) => {
-        let oe = this.getStyleLineMetrics(te);
-        (c.length === 0 && f.length === 0 ? ((b = te.leading), (_ = oe)) : (_ = combineLineMetrics([_, oe], b)),
+      W = __name((J) => {
+        let ce = this.getStyleLineMetrics(J);
+        (c.length === 0 && f.length === 0 ? ((b = J.leading), (_ = ce)) : (_ = combineLineMetrics([_, ce], b)),
           (u = _.lineHeight));
       }, "addStyleMetrics"),
-      R = __name((te) => {
-        let oe = c[c.length - 1] ?? null;
-        return oe != null &&
-          oe.style.bold === te.bold &&
-          oe.style.italic === te.italic &&
-          oe.style.underline === te.underline &&
-          oe.style.color === te.color &&
-          oe.style.href === te.href &&
-          oe.style.cssClass === te.cssClass &&
-          oe.style.fontFamily === te.fontFamily &&
-          oe.style.fontSize === te.fontSize &&
-          oe.style.leading === te.leading &&
-          oe.end === m &&
-          oe.text !== "	"
-          ? oe
+      T = __name((J) => {
+        let ce = c[c.length - 1] ?? null;
+        return ce != null &&
+          ce.style.bold === J.bold &&
+          ce.style.italic === J.italic &&
+          ce.style.underline === J.underline &&
+          ce.style.color === J.color &&
+          ce.style.href === J.href &&
+          ce.style.cssClass === J.cssClass &&
+          ce.style.fontFamily === J.fontFamily &&
+          ce.style.fontSize === J.fontSize &&
+          ce.style.leading === J.leading &&
+          ce.end === m &&
+          ce.text !== "	"
+          ? ce
           : null;
       }, "lastFragmentIf"),
-      k = __name((te, oe) => {
-        let He = R(oe);
-        return He != null
-          ? He.x + this.measureStyledTextWidth(He.text + te, oe)
-          : l + this.measureStyledTextWidth(te, oe);
+      k = __name((J, ce) => {
+        let Ue = T(ce);
+        return Ue != null
+          ? Ue.x + this.measureStyledTextWidth(Ue.text + J, ce)
+          : l + this.measureStyledTextWidth(J, ce);
       }, "fragmentEndX"),
-      S = __name((te, oe) => {
-        if (te.length === 0) return;
-        E(oe);
-        let He = k(te, oe),
-          le = R(oe);
-        (le != null
-          ? ((le.text += te), (le.end += te.length), (le.width = He - le.x))
-          : c.push({ text: te, start: m, end: m + te.length, x: l, width: He - l, style: oe }),
-          (f += te),
-          (l = He),
-          (m += te.length));
+      S = __name((J, ce) => {
+        if (J.length === 0) return;
+        W(ce);
+        let Ue = k(J, ce),
+          me = T(ce);
+        (me != null
+          ? ((me.text += J), (me.end += J.length), (me.width = Ue - me.x))
+          : c.push({ text: J, start: m, end: m + J.length, x: l, width: Ue - l, style: ce }),
+          (f += J),
+          (l = Ue),
+          (m += J.length));
       }, "appendText");
-    for (let te of this._inlineImages.content(r)) {
-      if (te.kind === "image") {
-        let He = te.entry;
-        if (He.bitmap == null) continue;
+    for (let J of this._inlineImages.content(r)) {
+      if (J.kind === "image") {
+        let Ue = J.entry;
+        if (Ue.bitmap == null) continue;
         f.length > 0 && C();
-        let le = He.image.width ?? He.bitmap.width,
-          Qe = He.image.height ?? He.bitmap.height,
-          wt = o
-            .filter((_e) => _e.entry.image.align === He.image.align)
-            .reduce((_e, Se) => Math.max(_e, Se.y + Se.height + Se.entry.image.vspace), p);
-        for (; p < wt;) C();
-        let q = He.image.align === "right" ? d - le - He.image.hspace : He.image.hspace;
-        if ((o.push({ entry: He, x: q, y: p + He.image.vspace, width: le, height: Qe }), !this.multiline))
-          for (; p < o[o.length - 1].y + Qe + He.image.vspace;) C();
+        let me = Ue.image.width ?? Ue.bitmap.width,
+          Ye = Ue.image.height ?? Ue.bitmap.height,
+          Ct = o
+            .filter((pe) => pe.entry.image.align === Ue.image.align)
+            .reduce((pe, De) => Math.max(pe, De.y + De.height + De.entry.image.vspace), p);
+        for (; p < Ct;) C();
+        let q = Ue.image.align === "right" ? d - me - Ue.image.hspace : Ue.image.hspace;
+        if ((o.push({ entry: Ue, x: q, y: p + Ue.image.vspace, width: me, height: Ye }), !this.multiline))
+          for (; p < o[o.length - 1].y + Ye + Ue.image.vspace;) C();
         I();
         continue;
       }
-      let oe = te.run;
-      for (let He of oe.text.split(/(\n|\t)/)) {
+      let ce = J.run;
+      for (let Ue of ce.text.split(/(\n|\t)/)) {
         if (
-          He ===
+          Ue ===
           `
 `
         ) {
-          (E(oe.style), C(), (m += 1), (v = m));
+          (W(ce.style), C(), (m += 1), (v = m));
           continue;
         }
-        if (He === "	" && (this.activeTextFormat.tabStops?.length ?? 0) > 0) {
-          E(oe.style);
-          let Qe = this.activeTextFormat.tabStops.find((_e) => _e > l),
-            wt = Math.max(1, this.measureStyledTextWidth("    ", oe.style)),
-            q = Qe ?? (Math.floor(l / wt) + 1) * wt;
-          (c.push({ text: "	", start: m, end: m + 1, x: l, width: q - l, style: oe.style }), (f += "	"), (l = q), m++);
+        if (Ue === "	" && (this.activeTextFormat.tabStops?.length ?? 0) > 0) {
+          W(ce.style);
+          let Ye = this.activeTextFormat.tabStops.find((pe) => pe > l),
+            Ct = Math.max(1, this.measureStyledTextWidth("    ", ce.style)),
+            q = Ye ?? (Math.floor(l / Ct) + 1) * Ct;
+          (c.push({ text: "	", start: m, end: m + 1, x: l, width: q - l, style: ce.style }), (f += "	"), (l = q), m++);
           continue;
         }
-        for (let le of He.split(/(\s+)/)) {
-          if (le.length === 0) continue;
-          let Qe = /^\s+$/.test(le);
-          for (; f.length === 0 && (l >= w || (!Qe && (l > 0 || w < a) && k(le.charAt(0), oe.style) > w));) C();
+        for (let me of Ue.split(/(\s+)/)) {
+          if (me.length === 0) continue;
+          let Ye = /^\s+$/.test(me);
+          for (; f.length === 0 && (l >= w || (!Ye && (l > 0 || w < a) && k(me.charAt(0), ce.style) > w));) C();
           if (
-            (this.wordWrap && Number.isFinite(a) && !Qe && f.length > 0 && k(le, oe.style) > w && C(),
-            Qe && f.length === 0)
+            (this.wordWrap && Number.isFinite(a) && !Ye && f.length > 0 && k(me, ce.style) > w && C(),
+            Ye && f.length === 0)
           ) {
-            ((m += le.length), (v = m));
+            ((m += me.length), (v = m));
             continue;
           }
-          if (this.wordWrap && Number.isFinite(a) && !Qe && k(le, oe.style) > w) {
-            for (let wt of le) {
+          if (this.wordWrap && Number.isFinite(a) && !Ye && k(me, ce.style) > w) {
+            for (let Ct of me) {
               for (
-                f.length > 0 && k(wt, oe.style) > w && C();
-                f.length === 0 && (l > 0 || w < a) && k(wt, oe.style) > w;
+                f.length > 0 && k(Ct, ce.style) > w && C();
+                f.length === 0 && (l > 0 || w < a) && k(Ct, ce.style) > w;
               )
                 C();
-              S(wt, oe.style);
+              S(Ct, ce.style);
             }
             continue;
           }
-          S(le, oe.style);
+          S(me, ce.style);
         }
       }
     }
-    let G = o.reduce((te, oe) => Math.max(te, oe.y + oe.height + oe.entry.image.vspace), 0);
-    for (; p + u < G;) C();
-    (c.length > 0 || s.length === 0 || p < G) && C();
+    let V = o.reduce((J, ce) => Math.max(J, ce.y + ce.height + ce.entry.image.vspace), 0);
+    for (; p + u < V;) C();
+    (c.length > 0 || s.length === 0 || p < V) && C();
     let z = this._text.length === 0 && o.length === 0,
-      Y = z && this.isInputField(),
-      X = o.reduce(
-        (te, oe) => Math.max(te, oe.x + oe.width + oe.entry.image.hspace),
-        s.reduce((te, oe) => Math.max(te, oe.width), 0),
+      X = z && this.isInputField(),
+      Y = o.reduce(
+        (J, ce) => Math.max(J, ce.x + ce.width + ce.entry.image.hspace),
+        s.reduce((J, ce) => Math.max(J, ce.width), 0),
       ),
-      ee = z && !Y ? 0 : s.reduce((te, oe) => te + oe.height, 0);
+      te = z && !X ? 0 : s.reduce((J, ce) => J + ce.height, 0);
     return (
       (this._richLayoutCacheKey = e),
       (this._richLayoutCache = {
@@ -2673,15 +2683,15 @@ var TextField = class TextField extends DisplayObject {
           this.autoSize === TextFieldAutoSize.NONE
             ? this._fieldWidth
             : Math.max(
-                Y ? TextField.EMPTY_INPUT_MIN_WIDTH : z ? TextField.EMPTY_FIELD_MIN_SIZE : 1,
-                this.toFieldWidth(X),
+                X ? TextField.EMPTY_INPUT_MIN_WIDTH : z ? TextField.EMPTY_FIELD_MIN_SIZE : 1,
+                this.toFieldWidth(Y),
               ),
         height:
           this.autoSize === TextFieldAutoSize.NONE
             ? this._fieldHeight
-            : Math.max(z && !Y ? TextField.EMPTY_FIELD_MIN_SIZE : 1, this.toFieldHeight(ee)),
-        textWidth: X,
-        textHeight: ee,
+            : Math.max(z && !X ? TextField.EMPTY_FIELD_MIN_SIZE : 1, this.toFieldHeight(te)),
+        textWidth: Y,
+        textHeight: te,
         lines: s,
         images: o,
       }),
@@ -2709,11 +2719,11 @@ var TextField = class TextField extends DisplayObject {
           this.wordWrap && Number.isFinite(d)
             ? this.wrapParagraph(I, b, d)
             : [{ text: I, start: b, width: this.measureTextWidth(I) }];
-        for (let E of C) {
+        for (let W of C) {
           c.push({
-            start: E.start,
-            text: E.text,
-            width: E.width,
+            start: W.start,
+            text: W.text,
+            width: W.width,
             height: s.lineHeight,
             y: l,
             metrics: s,
@@ -2721,9 +2731,9 @@ var TextField = class TextField extends DisplayObject {
             measureGlyphPositions: null,
           });
           f.push({
-            text: E.text,
-            start: E.start,
-            width: E.width,
+            text: W.text,
+            start: W.start,
+            width: W.width,
             height: s.lineHeight,
             y: l + TextField.GUTTER_TOP,
             metrics: s,
@@ -2795,17 +2805,13 @@ var TextField = class TextField extends DisplayObject {
   getDefaultLineHeight() {
     return this.getStyleLineMetrics().lineHeight;
   }
-  drawTextRun(e, t, r, a, s, o, d) {
+  drawTextRun(e, t, r, a, s, o) {
     if (NativeFontText.draw(e, r, a, s, this.toNativeTextFormat(t))) return;
-    let c = __name(() => {
-      if (d != null) {
-        e.fillText(r, a, Math.round(s), d);
-      } else {
-        e.fillText(r, a, Math.round(s));
-      }
+    let d = __name(() => {
+      e.fillText(r, a, Math.round(s));
     }, "fillRun");
-    if (!this._pixelFontRenderer.drawPixelText(e, r, a, s, o, this.toPixelFontStyle(t), c)) {
-      c();
+    if (!this._pixelFontRenderer.drawPixelText(e, r, a, s, o, this.toPixelFontStyle(t), d)) {
+      d();
     }
   }
   drawWithVerticalScale(e, t, r, a, s) {

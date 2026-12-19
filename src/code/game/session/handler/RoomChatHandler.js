@@ -38,6 +38,7 @@ var RoomChatHandler = class extends BaseHandler {
           r.chatBubbleWidthOverride,
           r.hideUsername,
           r.location,
+          r._re501caddaed1ec,
         ),
       );
     }
@@ -195,6 +196,7 @@ var RoomChatHandler = class extends BaseHandler {
           r.chatBubbleWidthOverride,
           r.hideUsername,
           r.location,
+          r._re501caddaed1ec,
         ),
       );
     }

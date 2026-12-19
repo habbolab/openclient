@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="cinematic_camera" width="200" height="100" version="0.1">
+  <window>
+    <container x="0" y="0" width="200" height="100" params="2224" style="0" name="cinematic_camera">
+      <children>
+        <display_object_wrapper x="0" y="0" width="200" height="100" params="2208" style="0" name="cinematic_effects"/>
+        <display_object_wrapper x="0" y="0" width="200" height="100" params="2208" style="0" name="cinematic_bars"/>
+        <bitmap x="14" y="0" width="32" height="26" params="32" style="0" name="cinematic_indicator_icon"/>
+        <text x="54" y="0" width="135" height="18" params="32" style="0" name="cinematic_indicator">
+          <variables>
+            <var key="text_color" value="0xffffff" type="hex"/>
+            <var key="text_style" value="bold" type="String"/>
+            <var key="text_align" value="left" type="String"/>
+          </variables>
+        </text>
+        <region x="0" y="0" width="80" height="23" params="1" style="0" name="cinematic_skip" treshold="0" visible="false">
+          <children>
+            <border x="0" y="0" width="80" height="23" params="2176" style="2" name="cinematic_skip_background" color="0x00" blend="0.7"/>
+            <bitmap x="6" y="4" width="18" height="16" params="32" style="0" name="cinematic_skip_icon"/>
+            <text x="26" y="4" width="40" height="18" params="32" style="0" name="cinematic_skip_text">
+              <variables>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="text_color" value="0xffffff" type="hex"/>
+                <var key="text_style" value="bold" type="String"/>
+                <var key="underline" value="true" type="Boolean"/>
+              </variables>
+            </text>
+          </children>
+        </region>
+      </children>
+    </container>
+  </window>
+</layout>

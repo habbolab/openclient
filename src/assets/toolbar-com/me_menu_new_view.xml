@@ -134,7 +134,39 @@
                     </static_bitmap>
                   </children>
                 </region>
-                <region x="264" y="2" width="60" height="48" params="17" style="1" name="rooms" color="0xff3d3d3d" treshold="0">
+                <region x="264" y="2" width="60" height="48" params="17" style="1" name="groups" color="0xff3d3d3d" treshold="0">
+                  <children>
+                    <static_bitmap x="14" y="0" width="32" height="30" params="16" style="0" name="groups_icon_color">
+                      <variables>
+                        <var key="asset_uri" value="me_menu_me_groups" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                    <text x="0" y="32" width="60" height="14" params="786640" style="0" name="field_text" caption="%24%7Bwidget.memenu.groups%7D" width_max="60">
+                      <variables>
+                        <var key="auto_size" value="left" type="String"/>
+                        <var key="font_size" value="9" type="uint"/>
+                        <var key="text_color" value="0xffffff" type="hex"/>
+                        <var key="text_style" value="u_regular" type="String"/>
+                        <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                        <var key="spacing" value="0" type="Number"/>
+                        <var key="leading" value="0" type="Number"/>
+                      </variables>
+                    </text>
+                    <static_bitmap x="14" y="0" width="32" height="30" params="16" style="0" name="groups_icon_grey">
+                      <variables>
+                        <var key="asset_uri" value="me_menu_me_groups" type="String"/>
+                        <var key="pivot_point" value="center" type="String"/>
+                        <var key="stretched_x" value="false" type="Boolean"/>
+                        <var key="stretched_y" value="false" type="Boolean"/>
+                        <var key="greyscale" value="true" type="Boolean"/>
+                      </variables>
+                    </static_bitmap>
+                  </children>
+                </region>
+                <region x="332" y="2" width="60" height="48" params="17" style="1" name="rooms" color="0xff3d3d3d" treshold="0">
                   <children>
                     <static_bitmap x="14" y="0" width="32" height="30" params="16" style="0" name="rooms_icon_color">
                       <variables>

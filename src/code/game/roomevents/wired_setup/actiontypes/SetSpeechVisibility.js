@@ -1,0 +1,39 @@
+var SetSpeechVisibility = class extends DefaultActionType {
+  static {
+    __name(this, "SetSpeechVisibility");
+  }
+  _warningTextPreset;
+  _colors;
+  get code() {
+    return ActionTypeCodes._rba23ac9fcc6d16;
+  }
+  get inputMode() {
+    return DefaultElement.INPUTS_TYPE_UI_BUILDER;
+  }
+  get allowDelaying() {
+    return false;
+  }
+  buildInputs(e, t, r) {
+    this._warningTextPreset = e.createUsageWarningSection("${wiredfurni.params.speech_visibility.warning}");
+    this._colors = e.createColorPalette(SpeechVisibilityColors.palette);
+    r.addElements(
+      this._warningTextPreset,
+      e.createUsageInfoSection("${wiredfurni.params.speech_visibility.usage_info}"),
+      e.createSection("${wiredfurni.params.speech_visibility.indicator_color}", this._colors),
+    );
+  }
+  onEditStart(e) {
+    this._warningTextPreset.visible =
+      e.wiredContext._globalVariableInfo == null || !e.wiredContext._globalVariableInfo._r1c3cdef5952a59;
+    this._colors.color = SpeechVisibilityColors.color(e.getInt(0));
+  }
+  readIntParamsFromForm() {
+    return [SpeechVisibilityColors.id(this._colors.color)];
+  }
+  userSelectionTitle(e) {
+    return "wiredfurni.params.speech_visibility.audience";
+  }
+  advancedAlwaysVisible() {
+    return true;
+  }
+};

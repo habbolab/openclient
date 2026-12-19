@@ -208,45 +208,45 @@ var SpriteDataCollector = class SpriteDataCollector {
         let I = p.rightSide;
         if (v == null || w == null || I == null) continue;
         let C = v;
-        let E = w;
-        let R = I;
-        let k = Vector3d.sum(C, E);
-        let S = Vector3d.sum(C, R);
-        let G = k != null ? Vector3d.sum(k, R) : null;
-        if (k == null || S == null || G == null) continue;
+        let W = w;
+        let T = I;
+        let k = Vector3d.sum(C, W);
+        let S = Vector3d.sum(C, T);
+        let V = k != null ? Vector3d.sum(k, T) : null;
+        if (k == null || S == null || V == null) continue;
         let z = c.getScreenPoint(C);
-        let Y = c.getScreenPoint(k);
-        let X = c.getScreenPoint(S);
-        let ee = c.getScreenPoint(G);
-        if (z == null || Y == null || X == null || ee == null) continue;
-        m.push(z, Y, X, ee);
-        let te = 0;
-        let oe = 0;
-        for (let le of m) {
-          le.offset(b, _);
-          le.offset(t.screenOffsetX, t.screenOffsetY);
-          le.offset(-e.x, -e.y);
-          if (le.x < 0) {
-            te--;
+        let X = c.getScreenPoint(k);
+        let Y = c.getScreenPoint(S);
+        let te = c.getScreenPoint(V);
+        if (z == null || X == null || Y == null || te == null) continue;
+        m.push(z, X, Y, te);
+        let J = 0;
+        let ce = 0;
+        for (let me of m) {
+          me.offset(b, _);
+          me.offset(t.screenOffsetX, t.screenOffsetY);
+          me.offset(-e.x, -e.y);
+          if (me.x < 0) {
+            J--;
           } else {
-            if (le.x >= e.width) {
-              te++;
+            if (me.x >= e.width) {
+              J++;
             }
           }
-          if (le.y < 0) {
-            oe--;
+          if (me.y < 0) {
+            ce--;
           } else {
-            if (le.y >= e.height) {
-              oe++;
+            if (me.y >= e.height) {
+              ce++;
             }
           }
         }
-        if (Math.abs(te) === 4 || Math.abs(oe) === 4) continue;
-        let He = SpriteDataCollector.sortQuadPoints(z, Y, X, ee);
-        for (let le of p.getDrawingDatas(c)) {
-          le.cornerPoints = He;
-          le.z = u.z;
-          s.push(le);
+        if (Math.abs(J) === 4 || Math.abs(ce) === 4) continue;
+        let Ue = SpriteDataCollector.sortQuadPoints(z, X, Y, te);
+        for (let me of p.getDrawingDatas(c)) {
+          me.cornerPoints = Ue;
+          me.z = u.z;
+          s.push(me);
         }
       }
       s.unshift(this.makeBackgroundPlane(e, a, s));

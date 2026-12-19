@@ -8,6 +8,7 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
   _balance = -1;
   _displayedActivityPointType;
   _toolbar;
+  _r37d3cdc6ab5614 = null;
   constructor(e, t, r, a, s, o, d) {
     super(t, r);
     this._toolbar = e;
@@ -27,12 +28,21 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
     return this._displayedActivityPointType;
   }
   registerUpdateEvents(e) {
-    e?.addEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
+    if (!(e == null || this._r37d3cdc6ab5614 === e)) {
+      this._r37d3cdc6ab5614?.removeEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
+      this._r37d3cdc6ab5614 = e;
+      e.addEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
+    }
+  }
+  dispose() {
+    this._r37d3cdc6ab5614?.removeEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onBalance);
+    this._r37d3cdc6ab5614 = null;
+    super.dispose();
   }
   onContainerClick(e) {
     this._catalog?.openCatalogPage(this.catalogPageName);
   }
-  onBalance(e) {
+  onBalance = __name((e) => {
     if (e.activityPointType === this.displayedActivityPointType) {
       this.setAmount(e.balance);
       if (this._balance !== -1) {
@@ -40,7 +50,7 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
       }
       this._balance = e.balance;
     }
-  }
+  }, "onBalance");
   setAmount(e, t = -1) {
     let r = e.toString();
     if (e === 0) {

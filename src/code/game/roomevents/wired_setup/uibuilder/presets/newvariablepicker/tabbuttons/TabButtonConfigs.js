@@ -62,6 +62,10 @@ var TabButtonConfigs = class TabButtonConfigs {
         if (l == null) {
           l = new VariableNode(f ? a : null, c);
           o.addChildNode(l);
+        } else {
+          if (f && l.variable == null) {
+            l.variable = a;
+          }
         }
         o = l;
       }

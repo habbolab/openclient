@@ -159,6 +159,9 @@ var FriendCategories = class FriendCategories {
     let t = this.findFriend(e);
     return t == null ? false : t.online;
   }
+  getFriends() {
+    return Array.from(this._allFriends.values());
+  }
   getFriendNames() {
     let e = [];
     for (let t of this._allFriends.values()) e.push(t.name);

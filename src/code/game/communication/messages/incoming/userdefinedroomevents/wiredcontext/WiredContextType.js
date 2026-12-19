@@ -11,11 +11,9 @@ var WiredContextType = class {
   static USER_VARIABLE_INFO = 2;
   static TEXT_PLACEHOLDERS = 7;
   static VARIABLE_LEADERBOARD = 8;
-  // patch 080-protocol-140-compat
-  static GROUP_LIST = 9;
-  static MENU_PATHS = 10;
-  static MENU_ITEMS = 11;
-  static FLAG = 12;
-  static ID_LIST = 13;
-  // end patch 080-protocol-140-compat
+  static _re1bcad43ccb0b8 = 9;
+  static _r1702db2a2fb2d0 = 10;
+  static _r27a29ec3bd3be4 = 11;
+  static _rbe7d043bc5cb59 = 12;
+  static _r128ea49240e47b = 13;
 };

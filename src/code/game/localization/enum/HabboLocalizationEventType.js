@@ -1,7 +1,8 @@
 var HabboLocalizationEventType = class {
   static {
-    __name(this, "HabboLocalizationEventType");
+    __name(this, "LocalizationEventType");
   }
+  static LANGUAGE_CHANGED = LocalizationEventType.LANGUAGE_CHANGED;
   static LOCALIZATION_FAILED = "LOCALIZATION_EVENT_LOCALIZATION_FAILED";
   static LOCALIZATION_LOADED = "HABBO_LOCALIZATION_EVENT_LOCALIZATION_LOADED";
   static LOCALIZATION_OVERRIDE_FAILED = "LOCALIZATION_EVENT_LOCALIZATION_OVERRIDE_FAILED";

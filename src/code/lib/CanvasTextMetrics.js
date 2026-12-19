@@ -45,7 +45,7 @@ var initCanvasTextMetrics = __esm(() => {
       let s = `${e}-${t.styleKey}-wordWrap-${a}`;
       if (CanvasTextMetrics._measurementCache.has(s)) return CanvasTextMetrics._measurementCache.get(s);
       if (hasTagStyles(t) && hasTagMarkup(e)) {
-        let E = measureTaggedText(
+        let W = measureTaggedText(
           e,
           t,
           a,
@@ -56,26 +56,26 @@ var initCanvasTextMetrics = __esm(() => {
           CanvasTextMetrics.canBreakChars,
           CanvasTextMetrics.wordWrapSplit,
         );
-        let R = new CanvasTextMetrics(
+        let T = new CanvasTextMetrics(
           e,
           t,
-          E.width,
-          E.height,
-          E.lines,
-          E.lineWidths,
-          E.lineHeight,
-          E.maxLineWidth,
-          E.fontProperties,
+          W.width,
+          W.height,
+          W.lines,
+          W.lineWidths,
+          W.lineHeight,
+          W.maxLineWidth,
+          W.fontProperties,
           {
-            runsByLine: E.runsByLine,
-            lineAscents: E.lineAscents,
-            lineDescents: E.lineDescents,
-            lineHeights: E.lineHeights,
-            hasDropShadow: E.hasDropShadow,
+            runsByLine: W.runsByLine,
+            lineAscents: W.lineAscents,
+            lineDescents: W.lineDescents,
+            lineHeights: W.lineHeights,
+            hasDropShadow: W.hasDropShadow,
           },
         );
-        CanvasTextMetrics._measurementCache.set(s, R);
-        return R;
+        CanvasTextMetrics._measurementCache.set(s, T);
+        return T;
       }
       let d = t._fontString;
       let c = CanvasTextMetrics.measureFont(d);
@@ -89,10 +89,10 @@ var initCanvasTextMetrics = __esm(() => {
       let b = (a ? CanvasTextMetrics._wordWrap(e, t, r) : e).split(newlineRegex);
       let _ = new Array(b.length);
       let u = 0;
-      for (let E = 0; E < b.length; E++) {
-        let R = CanvasTextMetrics._measureText(b[E], t.letterSpacing, f);
-        _[E] = R;
-        u = Math.max(u, R);
+      for (let W = 0; W < b.length; W++) {
+        let T = CanvasTextMetrics._measureText(b[W], t.letterSpacing, f);
+        _[W] = T;
+        u = Math.max(u, T);
       }
       let p = t._stroke?.width ?? 0;
       let m = t.lineHeight || c.fontSize;

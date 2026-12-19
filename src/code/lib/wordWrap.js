@@ -19,9 +19,9 @@ function wordWrap(i, e, t, r, a, s, o) {
   let v = !p;
   let w = e.wordWrapWidth + _;
   let I = tokenize(i);
-  for (let E = 0; E < I.length; E++) {
-    let R = I[E];
-    if (isNewline(R)) {
+  for (let W = 0; W < I.length; W++) {
+    let T = I[W];
+    if (isNewline(T)) {
       if (!m) {
         l.push(trimRight(f));
         v = !p;
@@ -29,26 +29,26 @@ function wordWrap(i, e, t, r, a, s, o) {
         c = 0;
         continue;
       }
-      R = " ";
+      T = " ";
     }
     if (p) {
-      let S = isBreakingSpace(R);
-      let G = isBreakingSpace(f[f.length - 1]);
-      if (S && G) continue;
+      let S = isBreakingSpace(T);
+      let V = isBreakingSpace(f[f.length - 1]);
+      if (S && V) continue;
     }
-    let k = getFromCache(R, _, b, d, r);
+    let k = getFromCache(T, _, b, d, r);
     if (k > w) {
-      if ((f !== "" && (l.push(trimRight(f)), (f = ""), (c = 0)), a(R, e.breakWords))) {
-        let S = getCharacterGroups(R, e.breakWords, o, s);
-        for (let G of S) {
-          let z = getFromCache(G, _, b, d, r);
+      if ((f !== "" && (l.push(trimRight(f)), (f = ""), (c = 0)), a(T, e.breakWords))) {
+        let S = getCharacterGroups(T, e.breakWords, o, s);
+        for (let V of S) {
+          let z = getFromCache(V, _, b, d, r);
           if (z + c > w) {
             l.push(trimRight(f));
             v = false;
             f = "";
             c = 0;
           }
-          f += G;
+          f += V;
           c += z;
         }
       } else {
@@ -57,7 +57,7 @@ function wordWrap(i, e, t, r, a, s, o) {
           f = "";
           c = 0;
         }
-        l.push(trimRight(R));
+        l.push(trimRight(T));
         v = false;
         f = "";
         c = 0;
@@ -69,8 +69,8 @@ function wordWrap(i, e, t, r, a, s, o) {
         f = "";
         c = 0;
       }
-      if (f.length > 0 || !isBreakingSpace(R) || v) {
-        f += R;
+      if (f.length > 0 || !isBreakingSpace(T) || v) {
+        f += T;
         c += k;
       }
     }

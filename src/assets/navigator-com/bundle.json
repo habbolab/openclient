@@ -6,6 +6,7 @@
   {"name":"create_room_png","file":"create_room.png","mimeType":"image/png"},
   {"name":"doormode_doorbell_png","file":"doormode_doorbell.png","mimeType":"image/png"},
   {"name":"doormode_doorbell_small_png","file":"doormode_doorbell_small.png","mimeType":"image/png"},
+  {"name":"doormode_friends_png","file":"doormode_friends.png","mimeType":"image/png"},
   {"name":"doormode_password_png","file":"doormode_password.png","mimeType":"image/png"},
   {"name":"doormode_password_small_png","file":"doormode_password_small.png","mimeType":"image/png"},
   {"name":"doormode_invisible_png","file":"doormode_invisible.png","mimeType":"image/png"},

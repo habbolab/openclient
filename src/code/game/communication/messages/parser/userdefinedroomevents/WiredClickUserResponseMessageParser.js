@@ -2,9 +2,11 @@ var WiredClickUserResponseMessageParser = class {
   static {
     __name(this, "WiredClickUserResponseMessageParser");
   }
+  menu = null;
   _index = 0;
   _openMenu = false;
   flush() {
+    this.menu = null;
     this._index = 0;
     this._openMenu = false;
     return true;
@@ -12,16 +14,7 @@ var WiredClickUserResponseMessageParser = class {
   parse(e) {
     this._index = e.readInteger();
     this._openMenu = e.readBoolean();
-    // patch 080-protocol-140-compat
-    if (e.bytesAvailable >= 4) {
-      let t = e.readInteger();
-      for (let r = 0; r < t; r++) {
-        e.readInteger();
-        e.readString();
-        e.readBoolean();
-      }
-    }
-    // end patch 080-protocol-140-compat
+    this.menu = WiredContextMenuParser._r1dc2661cafc9e2(e);
     return true;
   }
   get index() {

@@ -4,6 +4,7 @@ var OtherSettingsView = class {
   }
   _window = null;
   _toolbar;
+  _r45bfdf35620222 = null;
   _onlineIndicatorDropMenu = null;
   constructor(e) {
     this._toolbar = e;
@@ -22,6 +23,10 @@ var OtherSettingsView = class {
         );
         this._onlineIndicatorDropMenu = null;
       }
+      this._r47f914644414cc();
+      this._window.removeEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this._r47f914644414cc);
+      this._r45bfdf35620222?.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this._rfdf8ff00187444);
+      this._r45bfdf35620222 = null;
       this._window.dispose();
       this._window = null;
     }
@@ -34,8 +39,6 @@ var OtherSettingsView = class {
     this._window.procedure = this.onButtonClicked;
     this._window.findChildByName("ignore_room_invites_checkbox").isSelected =
       this._toolbar.messenger?.getRoomInvitesIgnored() ?? false;
-    this._window.findChildByName("disable_wired_whisper_checkbox").isSelected =
-      this._toolbar.roomEvents?.wiredWhisperDisabled ?? false;
     let t = this._window.findChildByName("collapse_avatar_actions_checkbox");
     if (t != null) {
       t.isSelected = avatarContextMenuSettings.collapsed;
@@ -63,6 +66,17 @@ var OtherSettingsView = class {
         this.onOnlineIndicatorPreferenceChanged,
       );
     }
+    this._r45bfdf35620222 = this._window.findChildByName("keyboard_layout");
+    this._r45bfdf35620222.populate(
+      ["qwerty", "azerty", "qwertz"].map((u) =>
+        this.localize("memenu.settings.other.keyboard_layout." + u, u.toUpperCase()),
+      ),
+    );
+    this._r45bfdf35620222.selection = this._toolbar.sessionDataManager?.keyboardLayout ?? 0;
+    this._r45bfdf35620222.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this._rfdf8ff00187444);
+    this._window.addEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this._r47f914644414cc);
+    this._toolbar.roomEngine?.events.addEventListener?.(RoomEngineEvent._r9d043af42ab042, this._r954a8bc142b5f1);
+    this._r954a8bc142b5f1();
     let a = this._window.findChildByName("disable_room_camera_follow");
     let s = this._toolbar.getBoolean("room.camera.follow_user");
     if (a != null) {
@@ -90,6 +104,26 @@ var OtherSettingsView = class {
     }
     this.updateSettingsLayout();
   }
+  _rfdf8ff00187444 = __name(() => {
+    let e = this._r45bfdf35620222?.selection ?? -1;
+    if (!(e < 0 || this._toolbar?.sessionDataManager == null)) {
+      this._toolbar.sessionDataManager.keyboardLayout = e;
+      this._toolbar.connection?.send(new SetKeyboardLayoutMessageComposer(e));
+    }
+  }, "_rfdf8ff00187444");
+  _r47f914644414cc = __name(() => {
+    this._toolbar?.roomEngine?.events.removeEventListener?.(RoomEngineEvent._r9d043af42ab042, this._r954a8bc142b5f1);
+  }, "_r47f914644414cc");
+  _r954a8bc142b5f1 = __name(() => {
+    let e = this._window?.findChildByName("disable_room_camera_follow");
+    let t = this._window?.findChildByName("disable_room_camera_follow_checkbox");
+    if (t != null) {
+      t.isSelected = this._toolbar?.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
+    }
+    if (e != null) {
+      WindowUtils.disableSection(e, this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false);
+    }
+  }, "_r954a8bc142b5f1");
   updateSettingsLayout() {
     if (this._window == null) return;
     let e = this._window.findChildByName("other_settings_options");
@@ -124,16 +158,14 @@ var OtherSettingsView = class {
             );
           }
           break;
-        case "disable_wired_whisper_checkbox":
-          if (this._toolbar.roomEvents != null) {
-            this._toolbar.roomEvents.wiredWhisperDisabled =
-              this._window.findChildByName("disable_wired_whisper_checkbox")?.isSelected ?? false;
-          }
-          break;
         case "collapse_avatar_actions_checkbox":
           avatarContextMenuSettings.collapsed = this._window.findChildByName(t.name)?.isSelected ?? false;
           break;
         case "disable_room_camera_follow_checkbox": {
+          if (this._toolbar.roomEngine?._rcd3705bdcee63e) {
+            this._r954a8bc142b5f1();
+            return;
+          }
           let r = this._window.findChildByName("disable_room_camera_follow_checkbox")?.isSelected ?? false;
           this._toolbar.connection?.send(new SetRoomCameraPreferencesMessageComposer(r));
           this._toolbar.sessionDataManager?.setRoomCameraFollowDisabled(r);

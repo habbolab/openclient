@@ -1,4 +1,4 @@
-var requireAesJs = __commonJS((vje, _ct) => {
+var requireAesJs = __commonJS((dXe, ibt) => {
   "use strict";
 
   (function (i) {
@@ -10,13 +10,13 @@ var requireAesJs = __commonJS((vje, _ct) => {
     __name(e, "checkInt");
     function t(q) {
       if (!e(q.length)) return false;
-      for (var _e = 0; _e < q.length; _e++) if (!e(q[_e]) || q[_e] < 0 || q[_e] > 255) return false;
+      for (var pe = 0; pe < q.length; pe++) if (!e(q[pe]) || q[pe] < 0 || q[pe] > 255) return false;
       return true;
     }
     __name(t, "checkInts");
-    function r(q, _e) {
+    function r(q, pe) {
       if (q.buffer && q.name === "Uint8Array") {
-        if (_e) {
+        if (pe) {
           if (q.slice) {
             q = q.slice();
           } else {
@@ -37,70 +37,70 @@ var requireAesJs = __commonJS((vje, _ct) => {
       return new Uint8Array(q);
     }
     __name(a, "createArray");
-    function s(q, _e, Se, Pe, Ee) {
-      if (Pe != null || Ee != null) {
+    function s(q, pe, De, Oe, Ae) {
+      if (Oe != null || Ae != null) {
         if (q.slice) {
-          q = q.slice(Pe, Ee);
+          q = q.slice(Oe, Ae);
         } else {
-          q = Array.prototype.slice.call(q, Pe, Ee);
+          q = Array.prototype.slice.call(q, Oe, Ae);
         }
       }
-      _e.set(q, Se);
+      pe.set(q, De);
     }
     __name(s, "copyArray");
     var o = (function () {
-      function q(Se) {
-        var Pe = [];
-        var Ee = 0;
-        for (Se = encodeURI(Se); Ee < Se.length;) {
-          var pr = Se.charCodeAt(Ee++);
-          if (pr === 37) {
-            Pe.push(parseInt(Se.substr(Ee, 2), 16));
-            Ee += 2;
+      function q(De) {
+        var Oe = [];
+        var Ae = 0;
+        for (De = encodeURI(De); Ae < De.length;) {
+          var wr = De.charCodeAt(Ae++);
+          if (wr === 37) {
+            Oe.push(parseInt(De.substr(Ae, 2), 16));
+            Ae += 2;
           } else {
-            Pe.push(pr);
+            Oe.push(wr);
           }
         }
-        return r(Pe);
+        return r(Oe);
       }
       __name(q, "toBytes");
-      function _e(Se) {
-        for (var Pe = [], Ee = 0; Ee < Se.length;) {
-          var pr = Se[Ee];
-          if (pr < 128) {
-            Pe.push(String.fromCharCode(pr));
-            Ee++;
+      function pe(De) {
+        for (var Oe = [], Ae = 0; Ae < De.length;) {
+          var wr = De[Ae];
+          if (wr < 128) {
+            Oe.push(String.fromCharCode(wr));
+            Ae++;
           } else {
-            if (pr > 191 && pr < 224) {
-              Pe.push(String.fromCharCode(((pr & 31) << 6) | (Se[Ee + 1] & 63)));
-              Ee += 2;
+            if (wr > 191 && wr < 224) {
+              Oe.push(String.fromCharCode(((wr & 31) << 6) | (De[Ae + 1] & 63)));
+              Ae += 2;
             } else {
-              Pe.push(String.fromCharCode(((pr & 15) << 12) | ((Se[Ee + 1] & 63) << 6) | (Se[Ee + 2] & 63)));
-              Ee += 3;
+              Oe.push(String.fromCharCode(((wr & 15) << 12) | ((De[Ae + 1] & 63) << 6) | (De[Ae + 2] & 63)));
+              Ae += 3;
             }
           }
         }
-        return Pe.join("");
+        return Oe.join("");
       }
-      __name(_e, "fromBytes");
-      return { toBytes: q, fromBytes: _e };
+      __name(pe, "fromBytes");
+      return { toBytes: q, fromBytes: pe };
     })();
     var d = (function () {
-      function q(Pe) {
-        for (var Ee = [], pr = 0; pr < Pe.length; pr += 2) Ee.push(parseInt(Pe.substr(pr, 2), 16));
-        return Ee;
+      function q(Oe) {
+        for (var Ae = [], wr = 0; wr < Oe.length; wr += 2) Ae.push(parseInt(Oe.substr(wr, 2), 16));
+        return Ae;
       }
       __name(q, "toBytes");
-      var _e = "0123456789abcdef";
-      function Se(Pe) {
-        for (var Ee = [], pr = 0; pr < Pe.length; pr++) {
-          var lr = Pe[pr];
-          Ee.push(_e[(lr & 240) >> 4] + _e[lr & 15]);
+      var pe = "0123456789abcdef";
+      function De(Oe) {
+        for (var Ae = [], wr = 0; wr < Oe.length; wr++) {
+          var pr = Oe[wr];
+          Ae.push(pe[(pr & 240) >> 4] + pe[pr & 15]);
         }
-        return Ee.join("");
+        return Ae.join("");
       }
-      __name(Se, "fromBytes");
-      return { toBytes: q, fromBytes: Se };
+      __name(De, "fromBytes");
+      return { toBytes: q, fromBytes: De };
     })();
     var c = { 16: 10, 24: 12, 32: 14 };
     var f = [
@@ -377,7 +377,7 @@ var requireAesJs = __commonJS((vje, _ct) => {
       1030690015, 1155237496, 2951971274, 1757691577, 607398968, 2738905026, 499347990, 3794078908, 1011452712,
       227885567, 2818666809, 213114376, 3034881240, 1455525988, 3414450555, 850817237, 1817998408, 3092726480,
     ];
-    var E = [
+    var W = [
       0, 235474187, 470948374, 303765277, 941896748, 908933415, 607530554, 708780849, 1883793496, 2118214995,
       1817866830, 1649639237, 1215061108, 1181045119, 1417561698, 1517767529, 3767586992, 4003061179, 4236429990,
       4069246893, 3635733660, 3602770327, 3299278474, 3400528769, 2430122216, 2664543715, 2362090238, 2193862645,
@@ -407,7 +407,7 @@ var requireAesJs = __commonJS((vje, _ct) => {
       3408119516, 3307916247, 4011190502, 3776767469, 4077384432, 4245618683, 2809771154, 2842737049, 3144396420,
       3043140495, 2673705150, 2438237621, 2203032232, 2370213795,
     ];
-    var R = [
+    var T = [
       0, 185469197, 370938394, 487725847, 741876788, 657861945, 975451694, 824852259, 1483753576, 1400783205,
       1315723890, 1164071807, 1950903388, 2135319889, 1649704518, 1767536459, 2967507152, 3152976349, 2801566410,
       2918353863, 2631447780, 2547432937, 2328143614, 2177544179, 3901806776, 3818836405, 4270639778, 4118987695,
@@ -497,12 +497,12 @@ var requireAesJs = __commonJS((vje, _ct) => {
       953270745, 600235211, 718002117, 367585007, 484830689, 133361907, 251657213, 2041877159, 1891211689, 1806599355,
       1654886325, 1568718495, 1418573201, 1335535747, 1184342925,
     ];
-    function G(q) {
-      for (var _e = [], Se = 0; Se < q.length; Se += 4)
-        _e.push((q[Se] << 24) | (q[Se + 1] << 16) | (q[Se + 2] << 8) | q[Se + 3]);
-      return _e;
+    function V(q) {
+      for (var pe = [], De = 0; De < q.length; De += 4)
+        pe.push((q[De] << 24) | (q[De + 1] << 16) | (q[De + 2] << 8) | q[De + 3]);
+      return pe;
     }
-    __name(G, "convertToInt32");
+    __name(V, "convertToInt32");
     var z = __name(function (q) {
       if (!(this instanceof z)) throw Error("AES must be instanitated with `new`");
       Object.defineProperty(this, "key", { value: r(q, true) });
@@ -513,203 +513,203 @@ var requireAesJs = __commonJS((vje, _ct) => {
       if (q == null) throw new Error("invalid key size (must be 16, 24 or 32 bytes)");
       this._Ke = [];
       this._Kd = [];
-      for (var _e = 0; _e <= q; _e++) {
+      for (var pe = 0; pe <= q; pe++) {
         this._Ke.push([0, 0, 0, 0]);
         this._Kd.push([0, 0, 0, 0]);
       }
-      for (var Se = (q + 1) * 4, Pe = this.key.length / 4, Ee = G(this.key), pr, _e = 0; _e < Pe; _e++) {
-        pr = _e >> 2;
-        this._Ke[pr][_e % 4] = Ee[_e];
-        this._Kd[q - pr][_e % 4] = Ee[_e];
+      for (var De = (q + 1) * 4, Oe = this.key.length / 4, Ae = V(this.key), wr, pe = 0; pe < Oe; pe++) {
+        wr = pe >> 2;
+        this._Ke[wr][pe % 4] = Ae[pe];
+        this._Kd[q - wr][pe % 4] = Ae[pe];
       }
-      for (var lr = 0, Ji = Pe, vs; Ji < Se;) {
-        vs = Ee[Pe - 1];
-        Ee[0] ^=
-          (l[(vs >> 16) & 255] << 24) ^
-          (l[(vs >> 8) & 255] << 16) ^
-          (l[vs & 255] << 8) ^
-          l[(vs >> 24) & 255] ^
-          (f[lr] << 24);
-        lr += 1;
-        if (Pe != 8) for (var _e = 1; _e < Pe; _e++) Ee[_e] ^= Ee[_e - 1];
+      for (var pr = 0, na = Oe, Ws; na < De;) {
+        Ws = Ae[Oe - 1];
+        Ae[0] ^=
+          (l[(Ws >> 16) & 255] << 24) ^
+          (l[(Ws >> 8) & 255] << 16) ^
+          (l[Ws & 255] << 8) ^
+          l[(Ws >> 24) & 255] ^
+          (f[pr] << 24);
+        pr += 1;
+        if (Oe != 8) for (var pe = 1; pe < Oe; pe++) Ae[pe] ^= Ae[pe - 1];
         else {
-          for (var _e = 1; _e < Pe / 2; _e++) Ee[_e] ^= Ee[_e - 1];
-          vs = Ee[Pe / 2 - 1];
-          Ee[Pe / 2] ^=
-            l[vs & 255] ^ (l[(vs >> 8) & 255] << 8) ^ (l[(vs >> 16) & 255] << 16) ^ (l[(vs >> 24) & 255] << 24);
-          for (var _e = Pe / 2 + 1; _e < Pe; _e++) Ee[_e] ^= Ee[_e - 1];
+          for (var pe = 1; pe < Oe / 2; pe++) Ae[pe] ^= Ae[pe - 1];
+          Ws = Ae[Oe / 2 - 1];
+          Ae[Oe / 2] ^=
+            l[Ws & 255] ^ (l[(Ws >> 8) & 255] << 8) ^ (l[(Ws >> 16) & 255] << 16) ^ (l[(Ws >> 24) & 255] << 24);
+          for (var pe = Oe / 2 + 1; pe < Oe; pe++) Ae[pe] ^= Ae[pe - 1];
         }
-        for (var _e = 0, vo, $l; _e < Pe && Ji < Se;) {
-          vo = Ji >> 2;
-          $l = Ji % 4;
-          this._Ke[vo][$l] = Ee[_e];
-          this._Kd[q - vo][$l] = Ee[_e++];
-          Ji++;
+        for (var pe = 0, Bo, bb; pe < Oe && na < De;) {
+          Bo = na >> 2;
+          bb = na % 4;
+          this._Ke[Bo][bb] = Ae[pe];
+          this._Kd[q - Bo][bb] = Ae[pe++];
+          na++;
         }
       }
-      for (var vo = 1; vo < q; vo++)
-        for (var $l = 0; $l < 4; $l++) {
-          vs = this._Kd[vo][$l];
-          this._Kd[vo][$l] = E[(vs >> 24) & 255] ^ R[(vs >> 16) & 255] ^ k[(vs >> 8) & 255] ^ S[vs & 255];
+      for (var Bo = 1; Bo < q; Bo++)
+        for (var bb = 0; bb < 4; bb++) {
+          Ws = this._Kd[Bo][bb];
+          this._Kd[Bo][bb] = W[(Ws >> 24) & 255] ^ T[(Ws >> 16) & 255] ^ k[(Ws >> 8) & 255] ^ S[Ws & 255];
         }
     };
     z.prototype.encrypt = function (q) {
       if (q.length != 16) throw new Error("invalid plaintext size (must be 16 bytes)");
-      for (var _e = this._Ke.length - 1, Se = [0, 0, 0, 0], Pe = G(q), Ee = 0; Ee < 4; Ee++) Pe[Ee] ^= this._Ke[0][Ee];
-      for (var pr = 1; pr < _e; pr++) {
-        for (var Ee = 0; Ee < 4; Ee++)
-          Se[Ee] =
-            _[(Pe[Ee] >> 24) & 255] ^
-            u[(Pe[(Ee + 1) % 4] >> 16) & 255] ^
-            p[(Pe[(Ee + 2) % 4] >> 8) & 255] ^
-            m[Pe[(Ee + 3) % 4] & 255] ^
-            this._Ke[pr][Ee];
-        Pe = Se.slice();
+      for (var pe = this._Ke.length - 1, De = [0, 0, 0, 0], Oe = V(q), Ae = 0; Ae < 4; Ae++) Oe[Ae] ^= this._Ke[0][Ae];
+      for (var wr = 1; wr < pe; wr++) {
+        for (var Ae = 0; Ae < 4; Ae++)
+          De[Ae] =
+            _[(Oe[Ae] >> 24) & 255] ^
+            u[(Oe[(Ae + 1) % 4] >> 16) & 255] ^
+            p[(Oe[(Ae + 2) % 4] >> 8) & 255] ^
+            m[Oe[(Ae + 3) % 4] & 255] ^
+            this._Ke[wr][Ae];
+        Oe = De.slice();
       }
-      for (var lr = a(16), Ji, Ee = 0; Ee < 4; Ee++) {
-        Ji = this._Ke[_e][Ee];
-        lr[4 * Ee] = (l[(Pe[Ee] >> 24) & 255] ^ (Ji >> 24)) & 255;
-        lr[4 * Ee + 1] = (l[(Pe[(Ee + 1) % 4] >> 16) & 255] ^ (Ji >> 16)) & 255;
-        lr[4 * Ee + 2] = (l[(Pe[(Ee + 2) % 4] >> 8) & 255] ^ (Ji >> 8)) & 255;
-        lr[4 * Ee + 3] = (l[Pe[(Ee + 3) % 4] & 255] ^ Ji) & 255;
+      for (var pr = a(16), na, Ae = 0; Ae < 4; Ae++) {
+        na = this._Ke[pe][Ae];
+        pr[4 * Ae] = (l[(Oe[Ae] >> 24) & 255] ^ (na >> 24)) & 255;
+        pr[4 * Ae + 1] = (l[(Oe[(Ae + 1) % 4] >> 16) & 255] ^ (na >> 16)) & 255;
+        pr[4 * Ae + 2] = (l[(Oe[(Ae + 2) % 4] >> 8) & 255] ^ (na >> 8)) & 255;
+        pr[4 * Ae + 3] = (l[Oe[(Ae + 3) % 4] & 255] ^ na) & 255;
       }
-      return lr;
+      return pr;
     };
     z.prototype.decrypt = function (q) {
       if (q.length != 16) throw new Error("invalid ciphertext size (must be 16 bytes)");
-      for (var _e = this._Kd.length - 1, Se = [0, 0, 0, 0], Pe = G(q), Ee = 0; Ee < 4; Ee++) Pe[Ee] ^= this._Kd[0][Ee];
-      for (var pr = 1; pr < _e; pr++) {
-        for (var Ee = 0; Ee < 4; Ee++)
-          Se[Ee] =
-            v[(Pe[Ee] >> 24) & 255] ^
-            w[(Pe[(Ee + 3) % 4] >> 16) & 255] ^
-            I[(Pe[(Ee + 2) % 4] >> 8) & 255] ^
-            C[Pe[(Ee + 1) % 4] & 255] ^
-            this._Kd[pr][Ee];
-        Pe = Se.slice();
+      for (var pe = this._Kd.length - 1, De = [0, 0, 0, 0], Oe = V(q), Ae = 0; Ae < 4; Ae++) Oe[Ae] ^= this._Kd[0][Ae];
+      for (var wr = 1; wr < pe; wr++) {
+        for (var Ae = 0; Ae < 4; Ae++)
+          De[Ae] =
+            v[(Oe[Ae] >> 24) & 255] ^
+            w[(Oe[(Ae + 3) % 4] >> 16) & 255] ^
+            I[(Oe[(Ae + 2) % 4] >> 8) & 255] ^
+            C[Oe[(Ae + 1) % 4] & 255] ^
+            this._Kd[wr][Ae];
+        Oe = De.slice();
       }
-      for (var lr = a(16), Ji, Ee = 0; Ee < 4; Ee++) {
-        Ji = this._Kd[_e][Ee];
-        lr[4 * Ee] = (b[(Pe[Ee] >> 24) & 255] ^ (Ji >> 24)) & 255;
-        lr[4 * Ee + 1] = (b[(Pe[(Ee + 3) % 4] >> 16) & 255] ^ (Ji >> 16)) & 255;
-        lr[4 * Ee + 2] = (b[(Pe[(Ee + 2) % 4] >> 8) & 255] ^ (Ji >> 8)) & 255;
-        lr[4 * Ee + 3] = (b[Pe[(Ee + 1) % 4] & 255] ^ Ji) & 255;
+      for (var pr = a(16), na, Ae = 0; Ae < 4; Ae++) {
+        na = this._Kd[pe][Ae];
+        pr[4 * Ae] = (b[(Oe[Ae] >> 24) & 255] ^ (na >> 24)) & 255;
+        pr[4 * Ae + 1] = (b[(Oe[(Ae + 3) % 4] >> 16) & 255] ^ (na >> 16)) & 255;
+        pr[4 * Ae + 2] = (b[(Oe[(Ae + 2) % 4] >> 8) & 255] ^ (na >> 8)) & 255;
+        pr[4 * Ae + 3] = (b[Oe[(Ae + 1) % 4] & 255] ^ na) & 255;
       }
-      return lr;
+      return pr;
     };
-    var Y = __name(function (q) {
-      if (!(this instanceof Y)) throw Error("AES must be instanitated with `new`");
+    var X = __name(function (q) {
+      if (!(this instanceof X)) throw Error("AES must be instanitated with `new`");
       this.description = "Electronic Code Block";
       this.name = "ecb";
       this._aes = new z(q);
     }, "ModeOfOperationECB");
-    Y.prototype.encrypt = function (q) {
-      q = r(q);
-      if (q.length % 16 !== 0) throw new Error("invalid plaintext size (must be multiple of 16 bytes)");
-      for (var _e = a(q.length), Se = a(16), Pe = 0; Pe < q.length; Pe += 16) {
-        s(q, Se, 0, Pe, Pe + 16);
-        Se = this._aes.encrypt(Se);
-        s(Se, _e, Pe);
-      }
-      return _e;
-    };
-    Y.prototype.decrypt = function (q) {
-      q = r(q);
-      if (q.length % 16 !== 0) throw new Error("invalid ciphertext size (must be multiple of 16 bytes)");
-      for (var _e = a(q.length), Se = a(16), Pe = 0; Pe < q.length; Pe += 16) {
-        s(q, Se, 0, Pe, Pe + 16);
-        Se = this._aes.decrypt(Se);
-        s(Se, _e, Pe);
-      }
-      return _e;
-    };
-    var X = __name(function (q, _e) {
-      if (!(this instanceof X)) throw Error("AES must be instanitated with `new`");
-      this.description = "Cipher Block Chaining";
-      this.name = "cbc";
-      if (!_e) _e = a(16);
-      else if (_e.length != 16) throw new Error("invalid initialation vector size (must be 16 bytes)");
-      this._lastCipherblock = r(_e, true);
-      this._aes = new z(q);
-    }, "ModeOfOperationCBC");
     X.prototype.encrypt = function (q) {
       q = r(q);
       if (q.length % 16 !== 0) throw new Error("invalid plaintext size (must be multiple of 16 bytes)");
-      for (var _e = a(q.length), Se = a(16), Pe = 0; Pe < q.length; Pe += 16) {
-        s(q, Se, 0, Pe, Pe + 16);
-        for (var Ee = 0; Ee < 16; Ee++) Se[Ee] ^= this._lastCipherblock[Ee];
-        this._lastCipherblock = this._aes.encrypt(Se);
-        s(this._lastCipherblock, _e, Pe);
+      for (var pe = a(q.length), De = a(16), Oe = 0; Oe < q.length; Oe += 16) {
+        s(q, De, 0, Oe, Oe + 16);
+        De = this._aes.encrypt(De);
+        s(De, pe, Oe);
       }
-      return _e;
+      return pe;
     };
     X.prototype.decrypt = function (q) {
       q = r(q);
       if (q.length % 16 !== 0) throw new Error("invalid ciphertext size (must be multiple of 16 bytes)");
-      for (var _e = a(q.length), Se = a(16), Pe = 0; Pe < q.length; Pe += 16) {
-        s(q, Se, 0, Pe, Pe + 16);
-        Se = this._aes.decrypt(Se);
-        for (var Ee = 0; Ee < 16; Ee++) _e[Pe + Ee] = Se[Ee] ^ this._lastCipherblock[Ee];
-        s(q, this._lastCipherblock, 0, Pe, Pe + 16);
+      for (var pe = a(q.length), De = a(16), Oe = 0; Oe < q.length; Oe += 16) {
+        s(q, De, 0, Oe, Oe + 16);
+        De = this._aes.decrypt(De);
+        s(De, pe, Oe);
       }
-      return _e;
+      return pe;
     };
-    var ee = __name(function (q, _e, Se) {
-      if (!(this instanceof ee)) throw Error("AES must be instanitated with `new`");
+    var Y = __name(function (q, pe) {
+      if (!(this instanceof Y)) throw Error("AES must be instanitated with `new`");
+      this.description = "Cipher Block Chaining";
+      this.name = "cbc";
+      if (!pe) pe = a(16);
+      else if (pe.length != 16) throw new Error("invalid initialation vector size (must be 16 bytes)");
+      this._lastCipherblock = r(pe, true);
+      this._aes = new z(q);
+    }, "ModeOfOperationCBC");
+    Y.prototype.encrypt = function (q) {
+      q = r(q);
+      if (q.length % 16 !== 0) throw new Error("invalid plaintext size (must be multiple of 16 bytes)");
+      for (var pe = a(q.length), De = a(16), Oe = 0; Oe < q.length; Oe += 16) {
+        s(q, De, 0, Oe, Oe + 16);
+        for (var Ae = 0; Ae < 16; Ae++) De[Ae] ^= this._lastCipherblock[Ae];
+        this._lastCipherblock = this._aes.encrypt(De);
+        s(this._lastCipherblock, pe, Oe);
+      }
+      return pe;
+    };
+    Y.prototype.decrypt = function (q) {
+      q = r(q);
+      if (q.length % 16 !== 0) throw new Error("invalid ciphertext size (must be multiple of 16 bytes)");
+      for (var pe = a(q.length), De = a(16), Oe = 0; Oe < q.length; Oe += 16) {
+        s(q, De, 0, Oe, Oe + 16);
+        De = this._aes.decrypt(De);
+        for (var Ae = 0; Ae < 16; Ae++) pe[Oe + Ae] = De[Ae] ^ this._lastCipherblock[Ae];
+        s(q, this._lastCipherblock, 0, Oe, Oe + 16);
+      }
+      return pe;
+    };
+    var te = __name(function (q, pe, De) {
+      if (!(this instanceof te)) throw Error("AES must be instanitated with `new`");
       this.description = "Cipher Feedback";
       this.name = "cfb";
-      if (!_e) _e = a(16);
-      else if (_e.length != 16) throw new Error("invalid initialation vector size (must be 16 size)");
-      if (!Se) {
-        Se = 1;
+      if (!pe) pe = a(16);
+      else if (pe.length != 16) throw new Error("invalid initialation vector size (must be 16 size)");
+      if (!De) {
+        De = 1;
       }
-      this.segmentSize = Se;
-      this._shiftRegister = r(_e, true);
+      this.segmentSize = De;
+      this._shiftRegister = r(pe, true);
       this._aes = new z(q);
     }, "ModeOfOperationCFB");
-    ee.prototype.encrypt = function (q) {
+    te.prototype.encrypt = function (q) {
       if (q.length % this.segmentSize != 0) throw new Error("invalid plaintext size (must be segmentSize bytes)");
-      for (var _e = r(q, true), Se, Pe = 0; Pe < _e.length; Pe += this.segmentSize) {
-        Se = this._aes.encrypt(this._shiftRegister);
-        for (var Ee = 0; Ee < this.segmentSize; Ee++) _e[Pe + Ee] ^= Se[Ee];
+      for (var pe = r(q, true), De, Oe = 0; Oe < pe.length; Oe += this.segmentSize) {
+        De = this._aes.encrypt(this._shiftRegister);
+        for (var Ae = 0; Ae < this.segmentSize; Ae++) pe[Oe + Ae] ^= De[Ae];
         s(this._shiftRegister, this._shiftRegister, 0, this.segmentSize);
-        s(_e, this._shiftRegister, 16 - this.segmentSize, Pe, Pe + this.segmentSize);
+        s(pe, this._shiftRegister, 16 - this.segmentSize, Oe, Oe + this.segmentSize);
       }
-      return _e;
+      return pe;
     };
-    ee.prototype.decrypt = function (q) {
+    te.prototype.decrypt = function (q) {
       if (q.length % this.segmentSize != 0) throw new Error("invalid ciphertext size (must be segmentSize bytes)");
-      for (var _e = r(q, true), Se, Pe = 0; Pe < _e.length; Pe += this.segmentSize) {
-        Se = this._aes.encrypt(this._shiftRegister);
-        for (var Ee = 0; Ee < this.segmentSize; Ee++) _e[Pe + Ee] ^= Se[Ee];
+      for (var pe = r(q, true), De, Oe = 0; Oe < pe.length; Oe += this.segmentSize) {
+        De = this._aes.encrypt(this._shiftRegister);
+        for (var Ae = 0; Ae < this.segmentSize; Ae++) pe[Oe + Ae] ^= De[Ae];
         s(this._shiftRegister, this._shiftRegister, 0, this.segmentSize);
-        s(q, this._shiftRegister, 16 - this.segmentSize, Pe, Pe + this.segmentSize);
+        s(q, this._shiftRegister, 16 - this.segmentSize, Oe, Oe + this.segmentSize);
       }
-      return _e;
+      return pe;
     };
-    var te = __name(function (q, _e) {
-      if (!(this instanceof te)) throw Error("AES must be instanitated with `new`");
+    var J = __name(function (q, pe) {
+      if (!(this instanceof J)) throw Error("AES must be instanitated with `new`");
       this.description = "Output Feedback";
       this.name = "ofb";
-      if (!_e) _e = a(16);
-      else if (_e.length != 16) throw new Error("invalid initialation vector size (must be 16 bytes)");
-      this._lastPrecipher = r(_e, true);
+      if (!pe) pe = a(16);
+      else if (pe.length != 16) throw new Error("invalid initialation vector size (must be 16 bytes)");
+      this._lastPrecipher = r(pe, true);
       this._lastPrecipherIndex = 16;
       this._aes = new z(q);
     }, "ModeOfOperationOFB");
-    te.prototype.encrypt = function (q) {
-      for (var _e = r(q, true), Se = 0; Se < _e.length; Se++) {
+    J.prototype.encrypt = function (q) {
+      for (var pe = r(q, true), De = 0; De < pe.length; De++) {
         if (this._lastPrecipherIndex === 16) {
           this._lastPrecipher = this._aes.encrypt(this._lastPrecipher);
           this._lastPrecipherIndex = 0;
         }
-        _e[Se] ^= this._lastPrecipher[this._lastPrecipherIndex++];
+        pe[De] ^= this._lastPrecipher[this._lastPrecipherIndex++];
       }
-      return _e;
+      return pe;
     };
-    te.prototype.decrypt = te.prototype.encrypt;
-    var oe = __name(function (q) {
-      if (!(this instanceof oe)) throw Error("Counter must be instanitated with `new`");
+    J.prototype.decrypt = J.prototype.encrypt;
+    var ce = __name(function (q) {
+      if (!(this instanceof ce)) throw Error("Counter must be instanitated with `new`");
       if (q !== 0 && !q) {
         q = 1;
       }
@@ -720,20 +720,20 @@ var requireAesJs = __commonJS((vje, _ct) => {
         this.setBytes(q);
       }
     }, "Counter");
-    oe.prototype.setValue = function (q) {
+    ce.prototype.setValue = function (q) {
       if (typeof q != "number" || parseInt(q) != q) throw new Error("invalid counter value (must be an integer)");
       if (q > Number.MAX_SAFE_INTEGER) throw new Error("integer value out of safe range");
-      for (var _e = 15; _e >= 0; --_e) {
-        this._counter[_e] = q % 256;
+      for (var pe = 15; pe >= 0; --pe) {
+        this._counter[pe] = q % 256;
         q = parseInt(q / 256);
       }
     };
-    oe.prototype.setBytes = function (q) {
+    ce.prototype.setBytes = function (q) {
       q = r(q, true);
       if (q.length != 16) throw new Error("invalid counter bytes size (must be 16 bytes)");
       this._counter = q;
     };
-    oe.prototype.increment = function () {
+    ce.prototype.increment = function () {
       for (var q = 15; q >= 0; q--)
         if (this._counter[q] === 255) this._counter[q] = 0;
         else {
@@ -741,72 +741,72 @@ var requireAesJs = __commonJS((vje, _ct) => {
           break;
         }
     };
-    var He = __name(function (q, _e) {
-      if (!(this instanceof He)) throw Error("AES must be instanitated with `new`");
+    var Ue = __name(function (q, pe) {
+      if (!(this instanceof Ue)) throw Error("AES must be instanitated with `new`");
       this.description = "Counter";
       this.name = "ctr";
-      if (!(_e instanceof oe)) {
-        _e = new oe(_e);
+      if (!(pe instanceof ce)) {
+        pe = new ce(pe);
       }
-      this._counter = _e;
+      this._counter = pe;
       this._remainingCounter = null;
       this._remainingCounterIndex = 16;
       this._aes = new z(q);
     }, "ModeOfOperationCTR");
-    He.prototype.encrypt = function (q) {
-      for (var _e = r(q, true), Se = 0; Se < _e.length; Se++) {
+    Ue.prototype.encrypt = function (q) {
+      for (var pe = r(q, true), De = 0; De < pe.length; De++) {
         if (this._remainingCounterIndex === 16) {
           this._remainingCounter = this._aes.encrypt(this._counter._counter);
           this._remainingCounterIndex = 0;
           this._counter.increment();
         }
-        _e[Se] ^= this._remainingCounter[this._remainingCounterIndex++];
+        pe[De] ^= this._remainingCounter[this._remainingCounterIndex++];
       }
-      return _e;
+      return pe;
     };
-    He.prototype.decrypt = He.prototype.encrypt;
-    function le(q) {
+    Ue.prototype.decrypt = Ue.prototype.encrypt;
+    function me(q) {
       q = r(q, true);
-      var _e = 16 - (q.length % 16);
-      var Se = a(q.length + _e);
-      s(q, Se);
-      for (var Pe = q.length; Pe < Se.length; Pe++) Se[Pe] = _e;
-      return Se;
+      var pe = 16 - (q.length % 16);
+      var De = a(q.length + pe);
+      s(q, De);
+      for (var Oe = q.length; Oe < De.length; Oe++) De[Oe] = pe;
+      return De;
     }
-    __name(le, "pkcs7pad");
-    function Qe(q) {
+    __name(me, "pkcs7pad");
+    function Ye(q) {
       q = r(q, true);
       if (q.length < 16) throw new Error("PKCS#7 invalid length");
-      var _e = q[q.length - 1];
-      if (_e > 16) throw new Error("PKCS#7 padding byte out of range");
-      for (var Se = q.length - _e, Pe = 0; Pe < _e; Pe++)
-        if (q[Se + Pe] !== _e) throw new Error("PKCS#7 invalid padding byte");
-      var Ee = a(Se);
-      s(q, Ee, 0, 0, Se);
-      return Ee;
+      var pe = q[q.length - 1];
+      if (pe > 16) throw new Error("PKCS#7 padding byte out of range");
+      for (var De = q.length - pe, Oe = 0; Oe < pe; Oe++)
+        if (q[De + Oe] !== pe) throw new Error("PKCS#7 invalid padding byte");
+      var Ae = a(De);
+      s(q, Ae, 0, 0, De);
+      return Ae;
     }
-    __name(Qe, "pkcs7strip");
-    var wt = {
+    __name(Ye, "pkcs7strip");
+    var Ct = {
       AES: z,
-      Counter: oe,
-      ModeOfOperation: { ecb: Y, cbc: X, cfb: ee, ofb: te, ctr: He },
+      Counter: ce,
+      ModeOfOperation: { ecb: X, cbc: Y, cfb: te, ofb: J, ctr: Ue },
       utils: { hex: d, utf8: o },
-      padding: { pkcs7: { pad: le, strip: Qe } },
+      padding: { pkcs7: { pad: me, strip: Ye } },
       _arrayTest: { coerceArray: r, createArray: a, copyArray: s },
     };
-    if (typeof vje < "u") {
-      _ct.exports = wt;
+    if (typeof dXe < "u") {
+      ibt.exports = Ct;
     } else {
       if (typeof define == "function" && define.amd) {
         define([], function () {
-          return wt;
+          return Ct;
         });
       } else {
         if (i.aesjs) {
-          wt._aesjs = i.aesjs;
+          Ct._aesjs = i.aesjs;
         }
-        i.aesjs = wt;
+        i.aesjs = Ct;
       }
     }
-  })(vje);
+  })(dXe);
 });

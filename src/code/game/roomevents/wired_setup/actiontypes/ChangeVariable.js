@@ -121,11 +121,10 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
     return true;
   }
   requiresOperand() {
-    return (
-      this._operationDropdown.selectedId !== 103 &&
-      this._operationDropdown.selectedId !== 60 &&
-      this._operationDropdown.selectedId !== 110
-    );
+    return ChangeVariable._rcb04905972033c(this._operationDropdown.selectedId);
+  }
+  static _rcb04905972033c(e) {
+    return e !== 103 && e !== 60 && e !== 110;
   }
   onChangeOperator = __name((...e) => {
     this._section3.disabled = !this.requiresOperand();

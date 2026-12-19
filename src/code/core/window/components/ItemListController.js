@@ -107,13 +107,6 @@ var ItemListController = class extends WindowController {
   }
   set resizeOnItemUpdate(e) {
     this._resizeOnItemUpdate = e;
-    if (this._container != null) {
-      if (this._horizontal) {
-        this._container.setParamFlag(WindowParam.WINDOW_PARAM_REFLECT_HORIZONTAL_RESIZE_TO_PARENT, e);
-      } else {
-        this._container.setParamFlag(WindowParam.WINDOW_PARAM_REFLECT_VERTICAL_RESIZE_TO_PARENT, e);
-      }
-    }
   }
   get resizeOnItemUpdate() {
     return this._resizeOnItemUpdate;
@@ -194,7 +187,6 @@ var ItemListController = class extends WindowController {
     this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, p);
     this._container.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, p);
     this._container.clipping = this.clipping;
-    this.resizeOnItemUpdate = this._resizeOnItemUpdate;
   }
   dispose() {
     if (!this._disposed) {
@@ -595,6 +587,13 @@ var ItemListController = class extends WindowController {
         this.updateScrollAreaRegion();
         break;
       case WindowEvent.WINDOW_EVENT_RESIZED:
+        if (this._resizeOnItemUpdate && this._container != null) {
+          if (this.isScrollHorizontal) {
+            this.width = this._container.width;
+          } else {
+            this.height = this._container.height;
+          }
+        }
         if (this._events != null) {
           let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
           this._events.dispatchEvent(t);

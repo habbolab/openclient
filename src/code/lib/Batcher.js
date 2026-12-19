@@ -145,9 +145,9 @@ var initBatcher = __esm(() => {
         let w = t[v];
         t[v] = null;
         let C = w.texture._source;
-        let E = getAdjustedBlendModeBlend(w.blendMode, C);
-        let R = o !== E || d !== w.topology;
-        if (C._batchTick === batchTick && !R) {
+        let W = getAdjustedBlendModeBlend(w.blendMode, C);
+        let T = o !== W || d !== w.topology;
+        if (C._batchTick === batchTick && !T) {
           w._textureId = C._textureBindLocation;
           b += w.indexSize;
           if (w.packAsQuad) {
@@ -162,11 +162,11 @@ var initBatcher = __esm(() => {
           continue;
         }
         C._batchTick = batchTick;
-        if (a.count >= m || R) {
+        if (a.count >= m || T) {
           this._finishBatch(r, _, b - _, a, o, d, e, u, p);
           u = "renderBatch";
           _ = b;
-          o = E;
+          o = W;
           d = w.topology;
           r = getBatchFromPool();
           a = r.textures;

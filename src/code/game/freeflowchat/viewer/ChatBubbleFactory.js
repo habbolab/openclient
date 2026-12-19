@@ -43,62 +43,67 @@ var ChatBubbleFactory = class ChatBubbleFactory {
   }
   getNewChatBubble(e, t = false, r) {
     let a = this._component;
-    let o = (a?.roomSessionManager?.getSession(e.roomId) ?? null)?.userDataManager.getUserDataByIndex(e.userId) ?? null;
-    let d = "";
-    if (e.forcedFigure != null || e.forcedUserName != null) {
-      d = e.forcedUserName ?? "";
+    let s = e.forcedFigure != null || e.forcedUserName != null;
+    let d =
+      (s ? null : a?.roomSessionManager?.getSession(e.roomId))?.userDataManager.getUserDataByIndex(e.userId) ?? null;
+    let c = "";
+    if (s) {
+      c = e.forcedUserName ?? "";
     } else {
-      if (o != null) {
-        d = o.name;
+      if (d != null) {
+        c = d.name;
       }
     }
-    this.applySpecialChatContent(e, d);
-    let c = this._chatStyleLibrary?.getStyle(e.style);
-    let f = 0;
-    let l = c?.iconImage ?? null;
-    if (e.forcedFigure != null || e.forcedUserName != null) {
-      if (l == null) {
-        l = this.getUserImage(e.forcedFigure);
+    this.applySpecialChatContent(e, c);
+    let f = this._chatStyleLibrary?.getStyle(e.style);
+    let l = 0;
+    let b = f?.iconImage ?? null;
+    if (s) {
+      if (b == null) {
+        b = this.getUserImage(e.forcedFigure);
       }
-    } else if (o != null) {
-      let p = o.figure;
-      if (l == null)
-        switch (o.type) {
+      if (r != null && e.forcedFigure != null) {
+        l = this._avatarColorCache.getValue(e.forcedFigure) ?? 0;
+      }
+    } else if (d != null) {
+      let m = d.figure;
+      if (b == null)
+        switch (d.type) {
           case RoomObjectTypeEnum.OBJECT_TYPE_PET: {
-            let v =
+            let w =
               (
-                a?.roomEngine?.getRoomObject(e.roomId, o.roomObjectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
+                a?.roomEngine?.getRoomObject(e.roomId, d.roomObjectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
                 null
               )
                 ?.getModel()
                 ?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? null;
-            l = this.getPetImage(p, 2, true, 32, v);
+            b = this.getPetImage(m, 2, true, 32, w);
             break;
           }
           case RoomObjectTypeEnum.OBJECT_TYPE_USER:
-            l = this.getUserImage(p);
+            b = this.getUserImage(m);
             break;
           default:
             break;
         }
-      f = this._avatarColorCache.getValue(p) ?? 0;
+      l = this._avatarColorCache.getValue(m) ?? 0;
     }
-    let _ = (t ? null : this._bubblePool.pop()) ?? new FreeFlowPooledChatBubble(a);
-    let u = c?.textFormat?.color;
-    _.chatItem = e;
-    _.style = c ?? new BlankStyle();
-    _.face = l;
-    _.recreate(
-      r?.senderName ?? d,
-      e.forcedColorValue != null ? Number(e.forcedColorValue) : f,
+    let u = (t ? null : this._bubblePool.pop()) ?? new FreeFlowPooledChatBubble(a);
+    let p = f?.textFormat?.color;
+    u.chatItem = e;
+    u.style = f ?? new BlankStyle();
+    u.face = b;
+    u.recreate(
+      r?.senderName ?? c,
+      e.forcedColorValue != null ? Number(e.forcedColorValue) : l,
       r == null && (a?.roomChatBorderLimited ?? false),
       -1,
       r?.width,
     );
-    if (c != null && c.textFormat != null && u != null) {
-      c.textFormat.color = u;
+    if (f != null && f.textFormat != null && p != null) {
+      f.textFormat.color = p;
     }
-    return _;
+    return u;
   }
   getNewEmptySpace(e) {
     let t = new BlankStyle();
@@ -188,7 +193,7 @@ var ChatBubbleFactory = class ChatBubbleFactory {
     let _ = new BitmapData(b.width, b.height, true, 0);
     try {
       b.drawToBitmap(_);
-      return new ChatHistoryEntryBitmapBubble(e, d, o, s, _, c?.overlap ?? null);
+      return new ChatHistoryEntryBitmapBubble(e, d, o, s, _, b.overlap);
     } finally {
       b.dispose();
       b.getPixiContainer().destroy();

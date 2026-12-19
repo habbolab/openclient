@@ -141,7 +141,7 @@ var MarketplaceModel = class MarketplaceModel {
       this.send(
         new MakeNftMarketplaceOfferMessageComposer(this._nftOfferItem.isWallItem ? 2 : 1, this._nftOfferItem.ref, e),
       );
-      this._nftOfferItem = null;
+      this.releaseItems();
     }
   }
   getNftItemStats() {
@@ -150,7 +150,11 @@ var MarketplaceModel = class MarketplaceModel {
     }
   }
   startOfferMaking(e, t) {
-    if (!(!this._nftEnabled || e == null || t == null || t.length === 0 || this._nftOfferItem != null)) {
+    if (!(!this._nftEnabled || e == null || !t)) {
+      if (this._offerGroup != null || this._nftOfferItem != null) {
+        this._view?.showBuyTokens();
+        return;
+      }
       this._nftOfferItem = e;
       this._nftOfferClassName = t;
       this._view.showMakeNftOffer(e);
@@ -176,6 +180,7 @@ var MarketplaceModel = class MarketplaceModel {
     }
   }
   releaseItems() {
+    this._view?._r96d92c9a324430();
     if (this._controller?.furniModel != null && this._offerItems != null && this._offerGroup != null) {
       let e = new Set();
       for (let t of this._offerItems) e.add(t.id);
@@ -190,7 +195,11 @@ var MarketplaceModel = class MarketplaceModel {
     this.releaseItems();
   }
   requestOfferMaking(e) {
-    if (!(this._offerGroup != null || e == null)) {
+    if (e != null) {
+      if (this._offerGroup != null || this._nftOfferItem != null) {
+        this._view?.showBuyTokens();
+        return;
+      }
       if (this._controller?.furniModel != null) {
         this._offerGroup = e;
         this.send(new GetMarketplaceCanMakeOfferMessageComposer());
@@ -242,44 +251,49 @@ var MarketplaceModel = class MarketplaceModel {
     this.send(new GetMarketplaceItemStatsComposer(t, e.type, r));
   }
   proceedOfferMaking(e, t) {
-    switch (((this._tokenPurchasePending = false), e)) {
-      case 1:
-        if (this._offerGroup == null || this._controller?.furniModel == null) {
+    this._tokenPurchasePending = false;
+    if (!(this._offerGroup == null || this._offerItems != null))
+      switch (e) {
+        case 1:
+          if (this._controller?.furniModel == null) {
+            this.releaseItems();
+            return;
+          }
+          this._offerItems = this._controller.furniModel.lockAllSellable(this._offerGroup);
+          if (this._offerItems == null || this._offerItems.length === 0) {
+            this.releaseItems();
+            return;
+          }
+          this._view?.showMakeOffer(this._offerItems[0], Math.min(this._offerItems.length, this.bulkOfferLimit));
+          break;
+        case 2:
           this.releaseItems();
-          return;
-        }
-        this._offerItems = this._controller.furniModel.lockAllSellable(this._offerGroup);
-        if (this._offerItems == null || this._offerItems.length === 0) {
+          this._view?.showAlert(
+            "${inventory.marketplace.no_trading_privilege.title}",
+            "${inventory.marketplace.no_trading_privilege.info}",
+          );
+          break;
+        case 3:
           this.releaseItems();
-          return;
-        }
-        this._view?.showMakeOffer(this._offerItems[0], Math.min(this._offerItems.length, this.bulkOfferLimit));
-        break;
-      case 2:
-        this._view?.showAlert(
-          "${inventory.marketplace.no_trading_privilege.title}",
-          "${inventory.marketplace.no_trading_privilege.info}",
-        );
-        break;
-      case 3:
-        this._view?.showAlert(
-          "${inventory.marketplace.no_trading_pass.title}",
-          "${inventory.marketplace.no_trading_pass.info}",
-        );
-        break;
-      case 4:
-        this._view?.showBuyTokens(this._tokenBatchPrice, this._tokenBatchSize);
-        break;
-      case 5:
-        this.releaseItems();
-        break;
-      case 6:
-        this._view?.showAlert(
-          "${inventory.marketplace.trading_lock.title}",
-          "${inventory.marketplace.trading_lock.info}",
-        );
-        break;
-    }
+          this._view?.showAlert(
+            "${inventory.marketplace.no_trading_pass.title}",
+            "${inventory.marketplace.no_trading_pass.info}",
+          );
+          break;
+        case 4:
+          this._view?._r89fe87adf7598a(this._tokenBatchPrice, this._tokenBatchSize);
+          break;
+        case 5:
+          this.releaseItems();
+          break;
+        case 6:
+          this.releaseItems();
+          this._view?.showAlert(
+            "${inventory.marketplace.trading_lock.title}",
+            "${inventory.marketplace.trading_lock.info}",
+          );
+          break;
+      }
   }
   endOfferMaking(e) {
     this._view?.showResult(e);
