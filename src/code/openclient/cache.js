@@ -9,11 +9,18 @@ var ocAssetCache = (() => {
   const TOUCH = 3600 * 1000;
   const RELEASE = `${__OC_RELEASE__}.${__OC_BUILT_AT__}`;
   const BUNDLES = new URL("./bundles/", __ocScriptUrl || location.href).href;
+  const PRUNE_AFTER_MS = 10000;
+  const RETRY_OPEN_MS = 60000;
+  const REVOKE_MS = 60000;
+  const REVOKE_SHOWN_MS = 600000;
   let database = null;
+  let retryAt = 0;
+  let warned = false;
   let total = null;
   let pruning = null;
-  const open = () =>
-    (database ??= new Promise((done, failed) => {
+  const connect = () =>
+    new Promise((done, failed) => {
+      let blocked = false;
       const request = indexedDB.open("openclient-assets", 2);
       request.onupgradeneeded = (event) => {
         const db = request.result;
@@ -21,14 +28,30 @@ var ocAssetCache = (() => {
         else request.transaction.objectStore(STORE).clear();
         db.createObjectStore(INDEX);
       };
-      request.onblocked = () => failed(new Error("blocked"));
+      request.onblocked = () => {
+        blocked = true;
+        failed(new Error("blocked by another tab"));
+      };
       request.onsuccess = () => {
+        if (blocked) return request.result.close();
         request.result.onversionchange = () => request.result.close();
         done(request.result);
-        setTimeout(() => prune(), 10000);
+        setTimeout(() => prune(), PRUNE_AFTER_MS);
       };
       request.onerror = () => failed(request.error);
-    }).catch(() => null));
+    }).catch((error) => {
+      if (!warned) console.warn("oc: the asset cache is off for now", error);
+      warned = true;
+      retryAt = Date.now() + RETRY_OPEN_MS;
+      database = null;
+      return null;
+    });
+  const open = () => (Date.now() < retryAt ? Promise.resolve(null) : (database ??= connect()));
+  const committed = (change) =>
+    new Promise((done, failed) => {
+      change.oncomplete = done;
+      change.onerror = change.onabort = () => failed(change.error);
+    });
   const settle = (request) =>
     new Promise((done, failed) => {
       request.onsuccess = () => done(request.result);
@@ -94,10 +117,7 @@ var ocAssetCache = (() => {
           change.objectStore(STORE).delete(key);
           change.objectStore(INDEX).delete(key);
         }
-        await new Promise((done, failed) => {
-          change.oncomplete = done;
-          change.onerror = change.onabort = () => failed(change.error);
-        });
+        await committed(change);
       }
       total = size;
     })()
@@ -121,22 +141,22 @@ var ocAssetCache = (() => {
     try {
       const change = db.transaction([STORE, INDEX], "readwrite");
       const size = value.body.byteLength;
+      const done = committed(change);
       const before = settle(change.objectStore(INDEX).get(key));
       change.objectStore(STORE).put(value, key);
       change.objectStore(INDEX).put({ size, time: value.time, used: value.time }, key);
-      const old = await before;
+      const [old] = await Promise.all([before, done]);
       if (total !== null) total += size - (old?.size ?? 0);
       if (total !== null && total > (await budget())) prune();
     } catch {}
   };
   const fresh = (entry, keep) => entry && (keep === Infinity || Date.now() - entry.time < keep);
 
-  const plain = globalThis.fetch.bind(globalThis);
   const pending = new Map();
-  const load = async (key, address, keep, init) => {
+  const load = async (key, address, keep, init, next) => {
     const entry = await read(key);
     if (fresh(entry, keep)) return entry;
-    const response = await plain(address, init);
+    const response = await next(address, init);
     if (!response.ok) return response;
     const loaded = { body: await response.arrayBuffer(), type: response.headers.get("content-type") ?? "", time: Date.now() };
     if (!loaded.type.includes("text/html")) write(key, loaded);
@@ -150,28 +170,31 @@ var ocAssetCache = (() => {
           signal.addEventListener("abort", stop, { once: true });
           work.then(done, failed).finally(() => signal.removeEventListener("abort", stop));
         });
-  globalThis.fetch = async (input, init) => {
+  ocFetch.add("cache", async (input, init, next) => {
     const byAddress = typeof input == "string" || input instanceof URL;
     const key = byAddress && (!init?.method || init.method === "GET") && !init?.signal?.aborted ? keyOf(String(input)) : null;
     const keep = key ? lasting(key) : 0;
-    if (!keep) return plain(input, init);
+    if (!keep) return next(input, init);
     const { signal, ...shared } = init ?? {};
-    if (!pending.has(key)) pending.set(key, load(key, new URL(String(input), location.href).href, keep, shared).finally(() => pending.delete(key)));
+    if (!pending.has(key)) pending.set(key, load(key, new URL(String(input), location.href).href, keep, shared, next).finally(() => pending.delete(key)));
     const result = await until(pending.get(key), signal);
     if (result instanceof Response) return result.clone();
     return new Response(result.body, { status: 200, headers: { "content-type": result.type } });
-  };
+  });
 
   return {
     prune,
-    async url(address) {
+    async url(address, image) {
       const key = keyOf(address);
       if (!key || !lasting(key)) return address;
       try {
         const response = await globalThis.fetch(address, { mode: "cors" });
         if (!response.ok) return address;
         const link = URL.createObjectURL(await response.blob());
-        setTimeout(() => URL.revokeObjectURL(link), 60000);
+        const revoke = () => URL.revokeObjectURL(link);
+        const timer = setTimeout(revoke, image ? REVOKE_SHOWN_MS : REVOKE_MS);
+        for (const type of ["load", "error"])
+          image?.addEventListener?.(type, () => (clearTimeout(timer), revoke()), { once: true });
         return link;
       } catch {
         return address;

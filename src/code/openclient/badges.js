@@ -5,15 +5,23 @@ var ocBadges = (() => {
   const PARTS = "https://images.habbo.com/c_images/Badgeparts/";
   const BADGE = /\/habbo-imaging\/badge\/([a-z0-9]+)\.(png|gif)(?:[?#]|$)/i;
   const HABBO = /(^|\.)habbo\.[a-z.]+$/i;
-  // symbol code to GuildEditorData layer part id, read off the hotel's part list
-  const LATER = { 114: 210, 141: 209, 155: 212, 158: 211 };
+  const EDITOR_WAIT_MS = 10000;
+  const T_SYMBOL_OFFSET = 100;
+  const SYMBOL_RUNS = [
+    { last: 44, offset: 20 },
+    { last: 67, offset: 24 },
+    { last: 103, offset: 105 },
+  ];
+  const FIRST_LATE_SYMBOL = 104;
+  const FIRST_LATE_PART = 122;
+  const LATE_PARTS = { 114: 210, 141: 209, 155: 212, 158: 211 };
   const symbolId = (code) => {
-    if (code <= 44) return code + 20;
-    if (code <= 67) return code + 24;
-    if (code <= 103) return code + 105;
-    let id = 122;
-    for (let at = 104; at < code; at++) if (!(at in LATER)) id++;
-    return LATER[code] ?? id;
+    const run = SYMBOL_RUNS.find((range) => code <= range.last);
+    if (run) return code + run.offset;
+    if (code in LATE_PARTS) return LATE_PARTS[code];
+    let id = FIRST_LATE_PART;
+    for (let at = FIRST_LATE_SYMBOL; at < code; at++) if (!(at in LATE_PARTS)) id++;
+    return id;
   };
   const made = new Map();
   const missing = new Set();
@@ -25,12 +33,12 @@ var ocBadges = (() => {
     (editor ??= new Promise((done, failed) => {
       const oc = globalThis.oc;
       if (!oc?.tap) return failed(new Error("the client has not started"));
+      clientAsked = false;
       const timer = setTimeout(() => {
         stop();
         own();
-        editor = null;
         failed(new Error("no badge parts from the game"));
-      }, 10000);
+      }, EDITOR_WAIT_MS);
       const own = oc.tap.outgoing((message) => {
         if (/GetGuildEditorData/.test(message.name) && !asking) clientAsked = true;
       });
@@ -51,11 +59,13 @@ var ocBadges = (() => {
         clearTimeout(timer);
         stop();
         own();
-        editor = null;
         failed(error);
       } finally {
         asking = false;
       }
+    }).catch((error) => {
+      editor = null;
+      throw error;
     }));
 
   const image = (name) =>
@@ -81,11 +91,11 @@ var ocBadges = (() => {
     canvas.width = canvas.height = SIZE;
     const context = canvas.getContext("2d");
     for (const [, kind, id, color, position] of code.replace(/[0-9a-f]{32}$/, "").matchAll(/([bst])(\d{2})(\d{2})(\w)/g)) {
-      const code = Number(id) + (kind === "t" ? 100 : 0);
-      const part = kind === "b" ? data.bases[code - 1] : data.parts.get(symbolId(code));
+      const number = Number(id) + (kind === "t" ? T_SYMBOL_OFFSET : 0);
+      const part = kind === "b" ? data.bases[number - 1] : data.parts.get(symbolId(number));
       if (!part?.fileName) {
-        if (!missing.has(`${kind}${code}`)) console.warn(`[badges] no part for ${kind === "b" ? "base" : "symbol"} ${code}`);
-        missing.add(`${kind}${code}`);
+        if (!missing.has(`${kind}${number}`)) console.warn(`[badges] no part for ${kind === "b" ? "base" : "symbol"} ${number}`);
+        missing.add(`${kind}${number}`);
         continue;
       }
       const [picture, mask] = await Promise.all([image(part.fileName), part.maskFileName ? image(part.maskFileName) : null]);
@@ -110,6 +120,7 @@ var ocBadges = (() => {
   };
 
   return {
+    symbolId,
     source(address) {
       let url;
       try {

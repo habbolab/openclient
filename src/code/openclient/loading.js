@@ -18,25 +18,28 @@ var ocLoading = (() => {
       return "";
     }
   };
-  const nameOf = (message) => String(message.name || message.id).replace(/(Message)?(Event|Composer)$/, "");
-  const plain = globalThis.fetch.bind(globalThis);
-  globalThis.fetch = (input, init) => {
+  ocFetch.add("progress", (input, init, next) => {
     const file = fileOf(typeof input == "string" || input instanceof URL ? String(input) : (input?.url ?? ""));
     if (file) say(`Downloading ${file}`);
-    return plain(input, init);
+    return next(input, init);
+  });
+  const hostOf = (address) => {
+    try {
+      return new URL(String(address), location.href).host;
+    } catch {
+      return "";
+    }
   };
   const Socket = globalThis.WebSocket;
   globalThis.WebSocket = class extends Socket {
     constructor(...args) {
+      const host = hostOf(args[0]);
       super(...args);
       if (!listeners.size) return;
-      say(`Connecting to ${new URL(String(args[0])).host}`);
+      say(host ? `Connecting to ${host}` : "Connecting");
       this.addEventListener("open", () => say("Connected, logging in"), { once: true });
-      const oc = globalThis.oc;
-      if (oc && !stops.length) {
-        stops.push(oc.onAnySend((message) => say(`Sent ${nameOf(message)}`)));
-        stops.push(oc.onAnyMessage((message) => say(`Received ${nameOf(message)}`)));
-      }
+      if (!stops.length && typeof ocExtensions != "undefined" && ocExtensions?.names)
+        stops.push(ocExtensions.names((way, name) => say(`${way == "out" ? "Sent" : "Received"} ${name.replace(/(Message)?(Event|Composer)$/, "")}`)));
     }
   };
   return {

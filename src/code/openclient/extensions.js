@@ -53,7 +53,7 @@ var ocExtensions = (() => {
     };
     const part = found.get ? "get" : "value";
     const original = found[part];
-    if (typeof original != "function") fail(`${className}.${method} is not a method`);
+    if (typeof original != "function") fail(`${type.name}.${method} is not a method`);
     const before = Object.getOwnPropertyDescriptor(holder, method);
     let active = true;
     const wrapped = function (...args) {
@@ -197,8 +197,7 @@ var ocExtensions = (() => {
   function override(bundle, change) {
     if (!fetching) {
       fetching = true;
-      const plain = globalThis.fetch;
-      globalThis.fetch = async (input, init) => {
+      ocFetch.add("assets", async (input, init, plain) => {
         const address = typeof input == "string" ? input : (input?.url ?? String(input));
         const wanted = overrides.get(/([^/?#]+)\.hab(?:[?#]|$)/.exec(address)?.[1].toLowerCase())?.map((entry) => entry.change);
         if (!wanted?.length) return plain(input, init);
@@ -210,7 +209,7 @@ var ocExtensions = (() => {
         let entries = read.entries;
         for (const change of changes) entries = (await change(entries, read.index)) ?? entries;
         return new Response(await writeBundle({ index: read.index, entries }), { status: 200 });
-      };
+      });
     }
     const key = toKebabCase(String(bundle)).replace(/^habbo-/, "");
     const entry = { change };
@@ -227,8 +226,8 @@ var ocExtensions = (() => {
   let table = null;
   const messages = () => (table ??= new HabboMessages());
   const idOf = (list, type) => Number(Object.keys(list).find((id) => list[id] === type) ?? -1);
-  const tell = (listeners, message) => {
-    for (const listener of listeners) attempt("a message listener", () => listener(message));
+  const tell = (listeners, ...message) => {
+    for (const listener of listeners.slice()) attempt("a message listener", () => listener(...message));
   };
   const inTaps = [];
   const outTaps = [];
@@ -293,7 +292,7 @@ var ocExtensions = (() => {
     type[parseKey] = function receive(data) {
       const taps = untapped ? [] : inTaps;
       untapped = false;
-      if (idMaps.length && data && !repairing) {
+      if (idMaps.length && data && !repairing && !internal.has(data)) {
         const key = fieldOf(data, "#id");
         let id = data[key];
         for (const map of idMaps) if (map.receive) id = map.receive(id, this) ?? id;
@@ -318,9 +317,9 @@ var ocExtensions = (() => {
           repairing = false;
         }
       }
+      const nameOf = (found) => (found?.constructor ?? messages().events[data.getID()])?.name ?? "";
       if (observed) {
         const id = data.getID();
-        const nameOf = (found) => (found?.constructor ?? messages().events[id])?.name ?? "";
         if (taps.length) {
           const message = tapped({
             name: nameOf(event),
@@ -358,6 +357,7 @@ var ocExtensions = (() => {
           blocked: events == null,
         });
       }
+      if (names.length && events) tell(names, "in", nameOf(event) || String(data.getID()));
       return events;
     };
     for (const method of ["send", "sendUnencrypted"]) {
@@ -390,6 +390,7 @@ var ocExtensions = (() => {
         } finally {
           sending = null;
         }
+        if (names.length && sent) tell(names, "out", composer.constructor.name);
         if (outgoing.length) tell(outgoing, { name: composer.constructor.name, id, values, composer, sent, bytes });
         return sent;
       };
@@ -400,6 +401,8 @@ var ocExtensions = (() => {
   let untapped = false;
   let sending = null;
   const idMaps = [];
+  const internal = new WeakSet();
+  const names = [];
   const wireId = (id, connection, encrypted) => {
     for (const map of idMaps) if (map.send) id = map.send(id, connection, encrypted) ?? id;
     return id;
@@ -442,7 +445,8 @@ var ocExtensions = (() => {
   function sendRaw(id, bytes) {
     const link = connection();
     const socket = link[fieldOf(link, "#socket")];
-    if (!socket?.connected) return false;
+    const encryption = link[fieldOf(link, "#clientToServerEncryption")];
+    if (link.disposed || !socket?.connected || (encryption == null && globalThis.__ocKey !== "")) return false;
     if (outTaps.length) {
       const message = tapped({ name: messages().composers[id]?.name ?? "", id, values: null, composer: null, bytes: Uint8Array.from(bytes), injected: true, encrypted: true, connection: link });
       for (const tap of outTaps.slice()) attempt("a packet tap", () => tap(message));
@@ -453,7 +457,7 @@ var ocExtensions = (() => {
     packet.writeInt(bytes.length + 2);
     packet.writeShort(wireId(id, link, true));
     if (bytes.length) packet.writeBytes(new ByteArray(Uint8Array.from(bytes)));
-    link[fieldOf(link, "#clientToServerEncryption")]?.encipher(packet);
+    encryption?.encipher(packet);
     socket.writeBytes(packet);
     socket.flush();
     const type = messages().composers[id];
@@ -471,6 +475,7 @@ var ocExtensions = (() => {
   function injectRaw(id, bytes) {
     const link = connection();
     const data = new EvaMessageDataWrapper(id, new ByteArray(Uint8Array.from(bytes)));
+    internal.add(data);
     injecting = true;
     try {
       watch();
@@ -491,6 +496,11 @@ var ocExtensions = (() => {
     incoming.push(listener);
     return drop(incoming, listener);
   }
+  function onNames(listener) {
+    watch();
+    names.push(listener);
+    return drop(names, listener);
+  }
   function onAnySend(listener) {
     watch();
     outgoing.push(listener);
@@ -510,7 +520,7 @@ var ocExtensions = (() => {
   };
 
   function inject(name, values = {}) {
-    if (!communication) fail("nothing can be injected before the game has started");
+    if (!communication?.connection) fail("nothing can be injected before the game has started");
     const type = need(name, `${name}MessageEvent`, `${name}Event`);
     const id = idOf(messages().events, type);
     const connection = communication.connection;
@@ -645,6 +655,6 @@ var ocExtensions = (() => {
       if (result.status == "rejected") console.error("oc: an extension's start failed", result.reason);
   }
 
-  return { load, started };
+  return { load, started, names: onNames };
 })();
 // end patch 058-extensions

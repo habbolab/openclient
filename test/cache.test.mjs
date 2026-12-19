@@ -66,6 +66,8 @@ const load = ({ release = 'openclient.2026.12.19.1', builtAt = STAMP, base = BAS
     structuredClone,
     queueMicrotask,
     setTimeout: (run, ms) => setTimeout(run, ms).unref(),
+    console: { warn() {} },
+    __OC_PACKED__: false,
     __OC_RELEASE__: release,
     __OC_BUILT_AT__: builtAt,
     __ocScriptUrl: `${base}launcher.js`,
@@ -78,7 +80,7 @@ const load = ({ release = 'openclient.2026.12.19.1', builtAt = STAMP, base = BAS
   };
   context.globalThis = context;
   vm.createContext(context);
-  vm.runInContext(readFileSync(new URL('../src/code/openclient/cache.js', import.meta.url), 'utf8'), context);
+  for (const file of ['packed.js', 'cache.js']) vm.runInContext(readFileSync(new URL(`../src/code/openclient/${file}`, import.meta.url), 'utf8'), context);
   return { context, calls, release: opened };
 };
 

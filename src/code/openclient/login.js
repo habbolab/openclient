@@ -6,9 +6,14 @@ var ocLogin = (() => {
   let windows = null;
   let localization = null;
   let wanted = false;
+  let renderer = null;
   const pointer = { x: -1, y: -1, held: false };
   const follow = (event) => {
-    Object.assign(pointer, { x: event.clientX, y: event.clientY });
+    if (!renderer) return;
+    const box = renderer.canvas.getBoundingClientRect?.() ?? { left: 0, top: 0, width: 0, height: 0 };
+    const scaleX = box.width && renderer.screen?.width ? renderer.screen.width / box.width : 1;
+    const scaleY = box.height && renderer.screen?.height ? renderer.screen.height / box.height : 1;
+    Object.assign(pointer, { x: (event.clientX - box.left) * scaleX, y: (event.clientY - box.top) * scaleY });
     if (event.type === "pointerdown") pointer.held = over();
     if (event.type === "pointerup") pointer.held = false;
     layer.prerender();
@@ -23,12 +28,16 @@ var ocLogin = (() => {
   };
   const layer = {
     prerender() {
-      getApplicationRenderer().canvas.style.pointerEvents = pointer.held || over() ? "" : "none";
+      if (!renderer) return;
+      const style = renderer.canvas.style;
+      const events = pointer.held || over() ? "" : "none";
+      if (style.pointerEvents !== events) style.pointerEvents = events;
     },
   };
   const show = (shown) => {
-    const renderer = getApplicationRenderer();
-    if (!renderer) return;
+    const found = getApplicationRenderer();
+    if (!found) return;
+    renderer = found;
     renderer.background.alpha = shown ? 1 : 0;
     if (screen) screen.visible = shown;
     Object.assign(renderer.canvas.style, { position: shown ? "" : "relative", zIndex: shown ? "" : "1000", pointerEvents: "" });

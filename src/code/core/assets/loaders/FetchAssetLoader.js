@@ -105,7 +105,12 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
     // patch 070-group-badges
     ocBadges.source(address)
       // patch 075-asset-cache
-      .then((a) => (a === address ? ocAssetCache.url(a) : a))
+      .then(async (a) => {
+        if (a !== address) return a;
+        const link = await ocAssetCache.url(a, r);
+        if (this._image !== r && link !== a) URL.revokeObjectURL(link);
+        return link;
+      })
       // end patch 075-asset-cache
       .then((a) => {
         if (this._image === r) r.src = a;
