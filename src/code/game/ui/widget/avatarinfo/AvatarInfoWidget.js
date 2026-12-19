@@ -12,7 +12,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this.onEffectsChanged,
     );
     this._roomEvents?.events?.addEventListener?.(
-      _i52481dbe9c82e8.WIRED_USER_CLICK_HANDLED,
+      WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED,
       this.onUserClickHandledEvent,
     );
     if (this.handler != null) {
@@ -170,7 +170,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this._r43c33017e0df21 = this._ra92b77b915b24d = this._buttonsSetup = null;
       this._buttonsSetupRoomIndex = -1;
       this._roomEvents?.events?.removeEventListener?.(
-        _i52481dbe9c82e8.WIRED_USER_CLICK_HANDLED,
+        WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED,
         this.onUserClickHandledEvent,
       );
       this._roomEvents = null;
@@ -304,7 +304,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
           this._roomEvents?.enabledAchievements() &&
           this.handler?.roomEngine?.getSelectedAvatarId() === r.userRoomId
         ) {
-          if (this._view instanceof _i2cc9c0a5a4b550 && this._view.roomIndex === r.userRoomId) break;
+          if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === r.userRoomId) break;
           this.removeView(this._view, false);
           this._buttonsSetupRoomIndex = r.userRoomId;
           this._cachedContextInfoButtonView ??= new AvatarContextInfoButtonView(this);
@@ -440,7 +440,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
           this._view instanceof OwnPetMenuView ||
           this._view instanceof NewUserHelpView ||
           this._view instanceof RentableBotMenuView ||
-          this._view instanceof _i2cc9c0a5a4b550
+          this._view instanceof WiredAvatarMenuView
         )) {
           let r = t;
           if (this._view != null && !this._view.allowNameChange && r.id !== this._view.roomIndex) {
@@ -466,7 +466,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
           this._view instanceof OwnPetMenuView ||
           this._view instanceof NewUserHelpView ||
           this._view instanceof RentableBotMenuView ||
-          this._view instanceof _i2cc9c0a5a4b550
+          this._view instanceof WiredAvatarMenuView
         )) {
           if (t.id === this._rollOverObjectId && this._view != null && !this._view.allowNameChange) {
             this.removeView(this._view, false);
@@ -577,10 +577,10 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     if (t != null) {
       this._ownAvatarHighlighted = false;
       this.removeAvatarHighlightTimer();
-      if (t instanceof _i2cc9c0a5a4b550) {
+      if (t instanceof WiredAvatarMenuView) {
         this._ra92b77b915b24d = null;
       }
-      if (this._hideViewsOnRemove || t instanceof _i2cc9c0a5a4b550) {
+      if (this._hideViewsOnRemove || t instanceof WiredAvatarMenuView) {
         t.hide(r);
       } else {
         t.dispose();
@@ -886,7 +886,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._view instanceof PetMenuView ||
         this._view instanceof OwnPetMenuView ||
         this._view instanceof RentableBotMenuView ||
-        this._view instanceof _i2cc9c0a5a4b550
+        this._view instanceof WiredAvatarMenuView
       )
     ) {
       this.removeView(this._view, false);
@@ -1004,7 +1004,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._view instanceof PetMenuView ||
         this._view instanceof OwnPetMenuView ||
         this._view instanceof RentableBotMenuView ||
-        this._view instanceof _i2cc9c0a5a4b550
+        this._view instanceof WiredAvatarMenuView
       )
     ) {
       this.removeView(this._view, false);
@@ -1038,7 +1038,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._view instanceof PetMenuView ||
         this._view instanceof OwnPetMenuView ||
         this._view instanceof RentableBotMenuView ||
-        this._view instanceof _i2cc9c0a5a4b550
+        this._view instanceof WiredAvatarMenuView
       )
     ) {
       this.removeView(this._view, false);
@@ -1239,7 +1239,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   }, "onRoomObjectRemoved");
   onUserClickHandledEvent = __name((t) => {
     if (!(this.disposed || this.handler?.roomEngine?.getSelectedAvatarId() !== t.index)) {
-      if (this._view instanceof _i2cc9c0a5a4b550 && this._view.roomIndex === t.index) {
+      if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === t.index) {
         this._buttonsSetup = this._ra92b77b915b24d;
         this._buttonsSetupRoomIndex = t.index;
         this.removeView(this._view, false);
@@ -1274,7 +1274,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     this._view = null;
     this._ra92b77b915b24d = r;
     if (this._r37bcc5e93a3469 == null || this._r37bcc5e93a3469.disposed) {
-      this._r37bcc5e93a3469 = new _i2cc9c0a5a4b550(this);
+      this._r37bcc5e93a3469 = new WiredAvatarMenuView(this);
     }
     this._r37bcc5e93a3469.initialize(
       a.userName,

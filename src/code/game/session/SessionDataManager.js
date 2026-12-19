@@ -672,7 +672,7 @@ var SessionDataManager = class SessionDataManager extends Component {
     }
     let c = { url: o, controller: new AbortController() };
     this._ra9a9dd6772375b = c;
-    _ia0569dea0b6868(o, c.controller.signal).then(
+    loadFurnitureNameTranslations(o, c.controller.signal).then(
       (f) => {
         if (this._ra9a9dd6772375b === c) {
           this._ra9a9dd6772375b = null;

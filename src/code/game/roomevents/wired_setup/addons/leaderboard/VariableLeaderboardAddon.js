@@ -2,7 +2,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
   static {
     __name(this, "VariableLeaderboardAddon");
   }
-  static NULL_VARIABLE_ID = _ic903b97a1684f7.NULL_VARIABLE_ID;
+  static NULL_VARIABLE_ID = VariableLeaderboardConfig.NULL_VARIABLE_ID;
   static INVALID_CONFIGURATION_LOCALIZATION = "wiredfurni.error.variable_leaderboard.invalid_configuration";
   _context = null;
   _allVariables = null;
@@ -199,7 +199,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       );
     if (
       this._config.comparisonEnabled &&
-      this._config.operandKind === _ic903b97a1684f7.OPERAND_VARIABLE &&
+      this._config.operandKind === VariableLeaderboardConfig.OPERAND_VARIABLE &&
       VariableLeaderboardAddon.isNullVariableId(this._config.globalOperandVariableId)
     )
       return this.localizedError(
@@ -261,7 +261,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     let t = this._allVariables == null ? BaseVariableList.EMPTY : this._allVariables;
     this._filterVariableSection.init(t, e.filterVariableId, WiredVariableTarget.USER);
     let r =
-      e.operandKind === _ic903b97a1684f7.OPERAND_VARIABLE
+      e.operandKind === VariableLeaderboardConfig.OPERAND_VARIABLE
         ? ValueOrVariableSection.OPTION_VARIABLE
         : ValueOrVariableSection.OPTION_LITERAL;
     let a = this.literalValueForForm(e.literal);
@@ -335,7 +335,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
             false,
             VariableLeaderboardAddon.NULL_VARIABLE_ID,
             false,
-            _ic903b97a1684f7.OPERAND_LITERAL,
+            VariableLeaderboardConfig.OPERAND_LITERAL,
             VariableLeaderboardAddon.NULL_VARIABLE_ID,
             "",
           );
@@ -358,7 +358,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
             true,
             r,
             false,
-            _ic903b97a1684f7.OPERAND_LITERAL,
+            VariableLeaderboardConfig.OPERAND_LITERAL,
             VariableLeaderboardAddon.NULL_VARIABLE_ID,
             "",
           );
@@ -370,7 +370,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
             true,
             r,
             true,
-            _ic903b97a1684f7.OPERAND_VARIABLE,
+            VariableLeaderboardConfig.OPERAND_VARIABLE,
             VariableLeaderboardAddon.canonicalVariableId(this._filterOperandSection.finalizeSelection),
             "",
           );
@@ -379,7 +379,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
             true,
             r,
             true,
-            _ic903b97a1684f7.OPERAND_LITERAL,
+            VariableLeaderboardConfig.OPERAND_LITERAL,
             VariableLeaderboardAddon.NULL_VARIABLE_ID,
             String(this._filterOperandSection.numberValue),
           );
@@ -479,7 +479,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     this._invalidConfiguration = false;
   }
   fallbackConfig() {
-    return new _ic903b97a1684f7(
+    return new VariableLeaderboardConfig(
       "",
       "",
       [
@@ -498,7 +498,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       false,
       VariableLeaderboardAddon.NULL_VARIABLE_ID,
       false,
-      _ic903b97a1684f7.OPERAND_LITERAL,
+      VariableLeaderboardConfig.OPERAND_LITERAL,
       VariableLeaderboardAddon.NULL_VARIABLE_ID,
       "",
       {},

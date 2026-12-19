@@ -1709,7 +1709,7 @@ var TextField = class TextField extends DisplayObject {
   }, "onPointerTap");
   static _r5e01667e27f8b9(e) {
     let t = e;
-    return (t?.button ?? 0) === 0 && !_ia07101a9a96fa9(t);
+    return (t?.button ?? 0) === 0 && !isMacControlClick(t);
   }
   static getPointerClickCount(e) {
     let t = Number(e?.detail);

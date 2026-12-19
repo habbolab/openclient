@@ -3,4 +3,4 @@ function isScrollbarWindow(i) {
   let e = i;
   return "scrollH" in e && "scrollV" in e && "horizontal" in e;
 }
-__name(isScrollbarWindow, "isScrollbarWindow");
+__name(isScrollbarWindow, "isScrollbarWindowForItemGrid");

@@ -162,30 +162,30 @@ function dispatchFrameEventToBranch(i, e) {
       return;
     }
     i.focus();
-    if (u.button !== 0 || _ia07101a9a96fa9(u)) return;
+    if (u.button !== 0 || isMacControlClick(u)) return;
     let p = resolveCanvasPoint(i, u, e);
     updateFocusedTextFieldOnMouseDown(e, p.x, p.y);
     r = true;
     l(FlashMouseEvent.MOUSE_DOWN, u);
   });
   i.addEventListener("mouseup", (u) => {
-    if (!(d || u.button !== 0 || (!r && _ia07101a9a96fa9(u)))) {
+    if (!(d || u.button !== 0 || (!r && isMacControlClick(u)))) {
       l(FlashMouseEvent.MOUSE_UP, u);
       r = false;
     }
   });
   i.addEventListener("click", (u) => {
-    if (!(u.button !== 0 || _ia07101a9a96fa9(u) || (c && u.detail !== 0))) {
+    if (!(u.button !== 0 || isMacControlClick(u) || (c && u.detail !== 0))) {
       l(FlashMouseEvent.CLICK, u);
     }
   });
   i.addEventListener("dblclick", (u) => {
-    if (!(u.button !== 0 || _ia07101a9a96fa9(u) || c)) {
+    if (!(u.button !== 0 || isMacControlClick(u) || c)) {
       l(FlashMouseEvent.DOUBLE_CLICK, u);
     }
   });
   i.addEventListener("contextmenu", (u) => {
-    if (!d && (u.button === 2 || _ia07101a9a96fa9(u))) {
+    if (!d && (u.button === 2 || isMacControlClick(u))) {
       u.preventDefault();
       let { x: p, y: m } = resolveCanvasPoint(i, u, e);
       let v = findDeepestDisplayObjectAtPoint(e, p, m);

@@ -182,7 +182,7 @@ var GroupDetailsCtrl = class {
   prepareWindow(e) {
     if (this._window == null) {
       if (this._r8a10cc4caabde2) {
-        this.attachWindow = new _i5ac7b0b14d4390(this._manager, e);
+        this.attachWindow = new GroupDetailsView(this._manager, e);
         this._window = this.attachWindow.window;
         this.setProc("owner_profile_region", this._rc699f64f14b5de);
       } else {

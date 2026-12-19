@@ -30,12 +30,12 @@ var HabboUserDefinedRoomEvents = class extends Component {
     this._wiredContractController = new WiredContractController(this);
     this._rewardNotificationController = new RewardNotificationController(this, e, 0, r);
     this._selfDonationTool = new SelfDonationTool(this, e, 0, r);
-    this.context.attachComponent(this._wiredMenu, [new _icb3157d9c95835()]);
-    this.context.attachComponent(this._wiredChest, [new _i3b15a4d2d7ed88()]);
-    this.context.attachComponent(this._transactionLogs, [new _i0f17cfb8d5fe11()]);
-    this.context.attachComponent(this._transactionDetails, [new _i5a0082891eafd4()]);
-    this.context.attachComponent(this._rewardNotificationController, [new _i378c0812e02d1c()]);
-    this.context.attachComponent(this._selfDonationTool, [new _ieb4f0de5302aef()]);
+    this.context.attachComponent(this._wiredMenu, [new IIDWiredMenuController()]);
+    this.context.attachComponent(this._wiredChest, [new IIDWiredChestController()]);
+    this.context.attachComponent(this._transactionLogs, [new IIDTransactionLogsController()]);
+    this.context.attachComponent(this._transactionDetails, [new IIDTransactionDetailsController()]);
+    this.context.attachComponent(this._rewardNotificationController, [new IIDRewardNotificationController()]);
+    this.context.attachComponent(this._selfDonationTool, [new IIDSelfDonationTool()]);
   }
   get soundManager() {
     return this._soundManager;
@@ -159,7 +159,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
       this._incomingMessages = new RoomEventsIncomingMessages(this);
     }
     if (this._communication) {
-      this._r155c05763ea7fd = new _i16503e4f112eb2(this);
+      this._r155c05763ea7fd = new WiredUIController(this);
     }
     this._variableLeaderboardController = new VariableLeaderboardController(
       this,
@@ -307,7 +307,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
     return this._wiredMenu.isEnabled && this._wiredMenu.hasReadPermission && this.wiredMenu.wiredMenuButton;
   }
   _r245e8ba13f7abd(e, t, r) {
-    this.send(new _i99d940093e3225(e, t, r));
+    this.send(new WiredContextMenuOptionSelectedMessageComposer(e, t, r));
   }
   enabledAchievements() {
     return this.hasClickUserWired();

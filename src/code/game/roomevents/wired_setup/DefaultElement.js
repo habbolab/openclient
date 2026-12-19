@@ -96,7 +96,7 @@ var DefaultElement = class DefaultElement {
     return false;
   }
   createSourceTypeListener(e) {
-    return new _ic58fd8ed6e2b48(this, e);
+    return new WrappedSourceTypeListener(this, e);
   }
   get cont() {
     return this._cont_;

@@ -167,13 +167,18 @@ var WiredEnvironment = class WiredEnvironment {
     this._r99d7d92a62de34 = t._rc6e41dd9c81a9d ?? [];
     this._achievements = t._rc1d7f530634a86 ?? [];
     this._events.events.dispatchEvent?.(
-      new _i4f1489e8d1cb92(_i4f1489e8d1cb92.WIRED_ACHIEVEMENTS_UPDATED, this._achievements),
+      new WiredAchievementsUpdatedEvent(WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED, this._achievements),
     );
   }, "onWiredEnvironmentEvent");
   onWiredClickUserResponseEvent = __name((e) => {
     let t = e.getParser();
     this._events.events.dispatchEvent?.(
-      new _i52481dbe9c82e8(_i52481dbe9c82e8.WIRED_USER_CLICK_HANDLED, t.index, t.openMenu, t.menu ?? []),
+      new WiredUserClickHandledEvent(
+        WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED,
+        t.index,
+        t.openMenu,
+        t.menu ?? [],
+      ),
     );
   }, "onWiredClickUserResponseEvent");
 };

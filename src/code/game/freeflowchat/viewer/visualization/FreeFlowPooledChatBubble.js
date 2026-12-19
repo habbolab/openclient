@@ -28,7 +28,7 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   _croppedFaceBitmapData = null;
   _face;
   _faceBitmapData = null;
-  _r9cfcf9d9164f78 = new _i9b92ec847eef18();
+  _r9cfcf9d9164f78 = new SpeechVisibilityIndicator();
   _textField;
   _style = null;
   _clipMask;
@@ -123,7 +123,7 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     let p = !this._style.isAnonymous && !this._chatItem.hideUsername;
     let m = t;
     if (p && this._chatItem.tableTabMarkupEnabled) {
-      m = _i49712cf80c534c.escapeTableTabMarker(m);
+      m = ChatMarkup.escapeTableTabMarker(m);
     }
     let v = `${u ? "<i>" : ""}${p ? `<b>${m}: </b>` : ""}`;
     v += `${_ ? "<b>" : ""}${this._chatItem.text}${_ ? "</b>" : ""}`;
@@ -134,11 +134,11 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
         if (!Array.isArray(S) || !Array.isArray(S[0])) continue;
         let V = String(S[0][1] ?? "");
         if (this._chatItem.tableTabMarkupEnabled) {
-          V = _i49712cf80c534c.escapeTableTabMarker(V);
+          V = ChatMarkup.escapeTableTabMarker(V);
         }
         v = v.replace(`{${k}}`, `<a href="${V}">${V}</a>`);
       }
-    _i2e24a40eec8a90.apply(
+    ChatTabLayout.apply(
       this._textField,
       v,
       l,

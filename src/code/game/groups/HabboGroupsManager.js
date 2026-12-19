@@ -26,7 +26,7 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     this._hcRequiredWindowCtrl = new HcRequiredWindowCtrl(this);
     this._groupCreatedWindowCtrl = new GroupCreatedWindowCtrl(this);
     this._groupRoomInfoCtrl = new GroupRoomInfoCtrl(this);
-    this._rec28d339e57cad = new _if9ca7b9edc8fe3(this, e);
+    this._rec28d339e57cad = new HabboGroupBrowser(this, e);
     this._badgeLeaderboardController = new BadgeLeaderboardController(this, e, 0, r);
   }
   get dependencies() {

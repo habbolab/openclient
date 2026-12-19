@@ -56,18 +56,18 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     }
     let f = a.decodeBoolean(e[6], "filter enabled");
     let l = f && a.decodeBoolean(e[7], "comparison enabled");
-    let b = l ? e[8] : _ic903b97a1684f7.OPERAND_LITERAL;
+    let b = l ? e[8] : VariableLeaderboardConfig.OPERAND_LITERAL;
     if (l) {
       a.validateOperandKind(b);
     }
     let _ = e[9];
     if (_ < 0 || _ > a.MAX_DISPLAY_OVERRIDES) throw a.invalid("invalid display override count");
-    let u = f ? a.canonicalizeNullVariableId(t[0]) : _ic903b97a1684f7.NULL_VARIABLE_ID;
+    let u = f ? a.canonicalizeNullVariableId(t[0]) : VariableLeaderboardConfig.NULL_VARIABLE_ID;
     if (f && a.isNullVariableId(u)) throw a.invalid("enabled filter requires a variable ID");
-    let p = _ic903b97a1684f7.NULL_VARIABLE_ID;
+    let p = VariableLeaderboardConfig.NULL_VARIABLE_ID;
     let m = "";
     if (l) {
-      if (b === _ic903b97a1684f7.OPERAND_LITERAL) {
+      if (b === VariableLeaderboardConfig.OPERAND_LITERAL) {
         m = d[6];
         if (!a.isCanonicalSignedLong(m))
           throw a.invalid("literal comparison must contain a canonical signed 64-bit literal");
@@ -83,7 +83,7 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       if (Object.prototype.hasOwnProperty.call(v, C)) throw a.invalid("duplicate display override ID");
       v[C] = W;
     }
-    let w = new _ic903b97a1684f7(
+    let w = new VariableLeaderboardConfig(
       d[0],
       d[1],
       c,
@@ -126,7 +126,7 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       t.canonicalizeNullVariableId(e.globalOperandVariableId),
       ...a,
     ];
-    for (; o.length < t.VARIABLE_ID_COUNT;) o.push(_ic903b97a1684f7.NULL_VARIABLE_ID);
+    for (; o.length < t.VARIABLE_ID_COUNT;) o.push(VariableLeaderboardConfig.NULL_VARIABLE_ID);
     let d = [e.title, e.description];
     for (let f = 0; f < t.MAX_COLUMNS; f++) d.push(f < r.length ? r[f].label : "");
     d.push(e.literal);
@@ -181,7 +181,7 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     return r.length !== a.length ? r.length < a.length : this.compareSerializedIds(r, a) <= 0;
   }
   static decodeUnpublished() {
-    return new _ic903b97a1684f7(
+    return new VariableLeaderboardConfig(
       "",
       "",
       [
@@ -198,10 +198,10 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       ],
       VariableLeaderboardSortMode.HIGHEST_VALUE,
       false,
-      _ic903b97a1684f7.NULL_VARIABLE_ID,
+      VariableLeaderboardConfig.NULL_VARIABLE_ID,
       false,
-      _ic903b97a1684f7.OPERAND_LITERAL,
-      _ic903b97a1684f7.NULL_VARIABLE_ID,
+      VariableLeaderboardConfig.OPERAND_LITERAL,
+      VariableLeaderboardConfig.NULL_VARIABLE_ID,
       "",
       {},
       new VariableLeaderboardLocationData(0, 0, 0, 0),
@@ -213,7 +213,7 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
         !this.isNullVariableId(e.filterVariableId) ||
         !this.isNullVariableId(e.globalOperandVariableId) ||
         e.comparisonEnabled ||
-        e.operandKind !== _ic903b97a1684f7.OPERAND_LITERAL ||
+        e.operandKind !== VariableLeaderboardConfig.OPERAND_LITERAL ||
         e.literal.length !== 0
       )
         throw this.invalid("disabled filter must be canonical");
@@ -223,17 +223,17 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     if (!e.comparisonEnabled) {
       if (
         !this.isNullVariableId(e.globalOperandVariableId) ||
-        e.operandKind !== _ic903b97a1684f7.OPERAND_LITERAL ||
+        e.operandKind !== VariableLeaderboardConfig.OPERAND_LITERAL ||
         e.literal.length !== 0
       )
         throw this.invalid("disabled comparison must be canonical");
       return;
     }
-    if (e.operandKind === _ic903b97a1684f7.OPERAND_LITERAL) {
+    if (e.operandKind === VariableLeaderboardConfig.OPERAND_LITERAL) {
       if (!this.isNullVariableId(e.globalOperandVariableId) || !this.isCanonicalSignedLong(e.literal))
         throw this.invalid("literal comparison must contain a canonical signed 64-bit literal");
     } else if (
-      e.operandKind === _ic903b97a1684f7.OPERAND_VARIABLE &&
+      e.operandKind === VariableLeaderboardConfig.OPERAND_VARIABLE &&
       (!this.isPopulatedVariableId(e.globalOperandVariableId) || e.literal.length !== 0)
     )
       throw this.invalid("global comparison must contain a global variable ID only");
@@ -275,7 +275,7 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
   }
   static validateOperandKind(e) {
     e |= 0;
-    if (e !== _ic903b97a1684f7.OPERAND_LITERAL && e !== _ic903b97a1684f7.OPERAND_VARIABLE)
+    if (e !== VariableLeaderboardConfig.OPERAND_LITERAL && e !== VariableLeaderboardConfig.OPERAND_VARIABLE)
       throw this.invalid(`unknown operand kind ${e}`);
   }
   static decodeBoolean(e, t) {
@@ -309,10 +309,10 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     return e != null && e.length >= t && e.length <= r;
   }
   static isNullVariableId(e) {
-    return e === _ic903b97a1684f7.NULL_VARIABLE_ID || e === WiredVariable.NO_VARIABLE_ID;
+    return e === VariableLeaderboardConfig.NULL_VARIABLE_ID || e === WiredVariable.NO_VARIABLE_ID;
   }
   static canonicalizeNullVariableId(e) {
-    return this.isNullVariableId(e) ? _ic903b97a1684f7.NULL_VARIABLE_ID : e;
+    return this.isNullVariableId(e) ? VariableLeaderboardConfig.NULL_VARIABLE_ID : e;
   }
   static isPopulatedVariableId(e) {
     return e != null && e.length > 0 && !this.isNullVariableId(e);

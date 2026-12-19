@@ -23,16 +23,16 @@ var WiredContext = class WiredContext {
     for (let r = 0; r < t; r++)
       switch (e.readInteger()) {
         case WiredContextType._re1bcad43ccb0b8:
-          this._roomVariablesList = new _i931da3a6b09e24(e);
+          this._roomVariablesList = new GroupList(e);
           break;
         case WiredContextType._r1702db2a2fb2d0:
-          this._furniVariableInfo = new _ib7e14dafba7375(e);
+          this._furniVariableInfo = new WiredUIInputPaths(e);
           break;
         case WiredContextType._r27a29ec3bd3be4:
-          this._userVariableInfo = new _ib3e7fddad3ef0e(e);
+          this._userVariableInfo = new ContextMenuList(e);
           break;
         case WiredContextType._rbe7d043bc5cb59:
-          this._globalVariableInfo = new _ieaceb11a2db2d1(e);
+          this._globalVariableInfo = new SpeechVisibilityContext(e);
           break;
         case WiredContextType._r128ea49240e47b: {
           let s = e.readInteger();

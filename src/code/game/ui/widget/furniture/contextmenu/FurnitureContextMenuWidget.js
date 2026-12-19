@@ -11,7 +11,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     this._genericUsableFurnitureContextMenuView = new GenericUsableFurnitureContextMenuView(this);
     this._monsterPlantSeedConfirmationView = new MonsterPlantSeedConfirmationView(this);
     this._mysteryBoxOpenDialogView = new MysteryBoxOpenDialogView(this);
-    this._effectBoxOpenDialogView = new _ib9dd85fc9a8eb4(this);
+    this._effectBoxOpenDialogView = new EffectBoxOpenDialogView(this);
     this._mysteryTrophyOpenDialogView = new MysteryTrophyOpenDialogView(this);
     this._purchasableClothingConfirmationView = new PurchasableClothingConfirmationView(this);
     this.handler.widget = this;
@@ -116,7 +116,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
           this._rf8246d9030ccea = -t.objectId;
         }
       }
-      if (this._view instanceof _i01df3847d9e269) {
+      if (this._view instanceof WiredFurniContextMenuView) {
         this.removeView(this._view, false);
       }
     }
@@ -143,7 +143,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     this.removeView(this._view, false);
     this._selectedObject = d;
     this._rdf12e3d96173c1 = t;
-    this._r37bcc5e93a3469 ??= new _i01df3847d9e269(this);
+    this._r37bcc5e93a3469 ??= new WiredFurniContextMenuView(this);
     this._r37bcc5e93a3469.initialize(c, r, (f) => {
       this.handler._r02ed271505e6bb(this._rdf12e3d96173c1, f);
       this.removeView(this._view, false);
@@ -153,7 +153,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     this._component?.registerUpdateReceiver(this, 10);
   }
   _r1ddb8d53b0b3e7(t, r, a, s, o, d) {
-    if (!(this._view instanceof _i01df3847d9e269)) {
+    if (!(this._view instanceof WiredFurniContextMenuView)) {
       this._selectedObject = t;
       this._guildFurnitureContextMenuView._guildId = r;
       this._guildFurnitureContextMenuView._guildHomeRoomId = s;
@@ -207,7 +207,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     if (t != null) {
       this._selectedObject = t;
       this.removeView(this._view, false);
-      this._effectBoxOpenDialogView ??= new _ib9dd85fc9a8eb4(this);
+      this._effectBoxOpenDialogView ??= new EffectBoxOpenDialogView(this);
       this._effectBoxOpenDialogView.open(t.getId());
     }
   }
@@ -272,7 +272,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
   update(t) {
     if (this._view != null && this._selectedObject != null) {
       let r =
-        this._view instanceof _i01df3847d9e269 && this._rdf12e3d96173c1 < 0
+        this._view instanceof WiredFurniContextMenuView && this._rdf12e3d96173c1 < 0
           ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
           : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
       let a = this.handler.getObjectRectangle(this._selectedObject.getId(), r);

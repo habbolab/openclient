@@ -230,11 +230,11 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       e.text = e.text.replace(/&#x[0-9]+;/g, "");
     }
     let r = t.textFormat?.color != null ? Number(t.textFormat.color) : 0;
-    e.tableTabMarkupEnabled = t.isNotification && _i49712cf80c534c.hasTableTabMarkup(e.text);
+    e.tableTabMarkupEnabled = t.isNotification && ChatMarkup.hasTableTabMarkup(e.text);
     if (t.isNotification) {
-      e.text = _i49712cf80c534c.applyToElements(e.text, r, e.tableTabMarkupEnabled);
+      e.text = ChatMarkup.applyToElements(e.text, r, e.tableTabMarkupEnabled);
     }
-    e.text = _i49712cf80c534c.applyColourToChat(e.text, r);
+    e.text = ChatMarkup.applyColourToChat(e.text, r);
   }
   insertChat(e) {
     if (!this._perkAllowancesReceived || this._chatHistoryBuffer == null || this._chatFlowStage == null) return;

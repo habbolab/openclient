@@ -827,7 +827,7 @@ halted ${this._haltedInterval}ms`;
       a.ty = s.y + d.y * s.scaleY;
       let l = d.nativeTexture;
       let b = Math.round(f * 255);
-      if (e instanceof _id1d31058539673) {
+      if (e instanceof LightMaskRenderer) {
         let u = l ?? d.bitmapData?.texture;
         if (u != null) {
           e.add(u, b, d.alpha, a);

@@ -245,7 +245,7 @@ var RoomUI = class RoomUI extends Component {
       new ComponentDependency(new IIDHabboCommunicationManager(), (l) => {
         this._communication = l;
       }),
-      new ComponentDependency(new _icb3157d9c95835(), (l) => {
+      new ComponentDependency(new IIDWiredMenuController(), (l) => {
         this._wiredMenu = l;
         if (this._desktop != null) {
           this._desktop.wiredMenu = this._wiredMenu;

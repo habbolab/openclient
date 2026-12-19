@@ -44,7 +44,7 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     let I = !this._style.isAnonymous && !this._chatItem.hideUsername;
     let C = s;
     if (I && this._chatItem.tableTabMarkupEnabled) {
-      C = _i49712cf80c534c.escapeTableTabMarker(C);
+      C = ChatMarkup.escapeTableTabMarker(C);
     }
     let W = `${w ? "<i>" : ""}${I ? `<b>${C}: </b>` : ""}`;
     W += `${v ? "<b>" : ""}${this._chatItem.text}${v ? "</b>" : ""}`;
@@ -55,11 +55,11 @@ var ChatBubble = class ChatBubble extends FlashSprite {
         if (!Array.isArray(Y) || !Array.isArray(Y[0])) continue;
         let te = String(Y[0][1] ?? "");
         if (this._chatItem.tableTabMarkupEnabled) {
-          te = _i49712cf80c534c.escapeTableTabMarker(te);
+          te = ChatMarkup.escapeTableTabMarker(te);
         }
         W = W.replace(`{${X}}`, `<a href="${te}">${te}</a>`);
       }
-    _i2e24a40eec8a90.apply(
+    ChatTabLayout.apply(
       this._textField,
       W,
       p,
@@ -157,7 +157,7 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   _emblemBitmap = null;
   _croppedFaceBitmapData = null;
   _face = null;
-  _r9cfcf9d9164f78 = new _i9b92ec847eef18();
+  _r9cfcf9d9164f78 = new SpeechVisibilityIndicator();
   _textField;
   _timeMs = 0;
   _moveStartTime = 0;

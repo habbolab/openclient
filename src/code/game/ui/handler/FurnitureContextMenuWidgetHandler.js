@@ -6,13 +6,13 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
   _disposed = false;
   _container = null;
   _widget = null;
-  _r43c33017e0df21 = new _i43bb4bd1b7f7e5((e) => {
-    if (this.roomSession == null || !(e instanceof _i43bb4bd1b7f7e5)) return;
+  _r43c33017e0df21 = new WiredFurniContextMenuMessageEvent((e) => {
+    if (this.roomSession == null || !(e instanceof WiredFurniContextMenuMessageEvent)) return;
     let t = e.getParser();
     this._widget?._r53d831e96ee6d5(t.id, t.menu ?? []);
   });
   _r02ed271505e6bb(e, t) {
-    this._connection?.send(new _i99d940093e3225(false, e, t));
+    this._connection?.send(new WiredContextMenuOptionSelectedMessageComposer(false, e, t));
   }
   _connection = null;
   _guildFurniContextMenuInfoEvent = null;

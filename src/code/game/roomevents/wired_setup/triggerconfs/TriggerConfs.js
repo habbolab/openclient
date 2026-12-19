@@ -34,11 +34,11 @@ var TriggerConfs = class {
     this._confs.push(new RoomInitialized());
     this._confs.push(new ReceiveLinkMessage());
     this._confs.push(new ReceiveLinkDataframe());
-    this._confs.push(new _i8796b477fa2c3a());
-    this._confs.push(new _ic62baaf4c74cd6());
-    this._confs.push(new _ice648da91d7d5a());
-    this._confs.push(new _ib8d6656ef27b1d());
-    this._confs.push(new _ied3ed58bbf204f());
+    this._confs.push(new GroupMembershipChange());
+    this._confs.push(new CinematicSkipped());
+    this._confs.push(new UIClosed());
+    this._confs.push(new ReceiveUIInput());
+    this._confs.push(new UserClicksContextMenu());
   }
   get confs() {
     return this._confs;

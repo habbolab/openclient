@@ -41,7 +41,7 @@ var AddonTypes = class {
     this._types.push(new AchievementEnablerAddon());
     this._types.push(new VariablesWebApiAddon());
     this._types.push(new LinkSpeakerAddon());
-    this._types.push(new _i657fd0f8e62006());
+    this._types.push(new ContextMenuAddon());
   }
   getElementByCode(e) {
     for (let t of this._types) if (t.code === e) return t;

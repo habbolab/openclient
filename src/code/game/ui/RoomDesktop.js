@@ -6,7 +6,7 @@ var RoomDesktop = class RoomDesktop {
     this.checkInterrupts();
     this._roomColorTransitioner = new ColorTransitioner();
     this._roomBackgroundColorTransitioner = new ColorTransitioner(0, 0);
-    this._r9465470edf2d2b = t == null ? null : new _i1dcc6fb8d73459(this, t);
+    this._r9465470edf2d2b = t == null ? null : new CinematicController(this, t);
   }
   static {
     __name(this, "RoomDesktop");

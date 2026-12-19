@@ -33,9 +33,9 @@ var HabboToolbar = class extends Component {
         false,
         [
           {
-            type: _idefd95b570c805.UPDATED,
+            type: GroupInvitationCountUpdatedEvent.UPDATED,
             callback: __name((e) => {
-              if (e instanceof _idefd95b570c805) {
+              if (e instanceof GroupInvitationCountUpdatedEvent) {
                 this._r438bd078d28591(e.count);
               }
             }, "callback"),

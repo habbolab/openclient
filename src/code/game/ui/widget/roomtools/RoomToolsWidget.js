@@ -30,7 +30,7 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
       (this.handler.containerRef?.userDefinedRoomEvents?.achievementsInRoom?.length ?? 0) > 0,
     );
     this.handler.containerRef?.userDefinedRoomEvents?.events.addEventListener?.(
-      _i4f1489e8d1cb92.WIRED_ACHIEVEMENTS_UPDATED,
+      WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED,
       this.onAchievementsUpdated,
     );
     let d = this.handler.containerRef?.sessionDataManager;
@@ -41,7 +41,7 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     this._roomButtonTimer?.stop();
     this._roomButtonTimer = null;
     this.handler.containerRef?.userDefinedRoomEvents?.events.removeEventListener?.(
-      _i4f1489e8d1cb92.WIRED_ACHIEVEMENTS_UPDATED,
+      WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED,
       this.onAchievementsUpdated,
     );
     this._toolbarView?.dispose();

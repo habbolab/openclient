@@ -108,7 +108,7 @@ var OtherSettingsView = class {
     let e = this._r45bfdf35620222?.selection ?? -1;
     if (!(e < 0 || this._toolbar?.sessionDataManager == null)) {
       this._toolbar.sessionDataManager.keyboardLayout = e;
-      this._toolbar.connection?.send(new _ie3c77a732c6e3a(e));
+      this._toolbar.connection?.send(new SetKeyboardLayoutMessageComposer(e));
     }
   }, "_rfdf8ff00187444");
   _r47f914644414cc = __name(() => {

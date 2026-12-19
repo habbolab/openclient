@@ -268,7 +268,7 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       this._musicController = new HabboMusicController(this, this.events, this._roomEngine.events, this._connection);
       this._traxSampleManager = new TraxSampleManager(this, this.onSampleLoadError);
       this._furniSamplePlaybackManager = new FurniSamplePlaybackManager(this, this._roomEngine.events);
-      this._r19899934b9bf68 = new _ibb0ebfee134179(this, this._roomEngine, this._connection);
+      this._r19899934b9bf68 = new TraxSamplePlaybackManager(this, this._roomEngine, this._connection);
       this._roomEngine.events.addEventListener?.(
         RoomEngineObjectPlaySoundEvent.PLAY_SOUND,
         this.onRoomEngineObjectPlaySound,
