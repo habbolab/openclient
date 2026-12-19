@@ -30,32 +30,32 @@ var inflateFast = __name(function (e, t) {
   let w;
   let I;
   let C;
-  let E;
-  let R;
+  let W;
+  let T;
   let k;
   let S;
-  let G;
+  let V;
   let z;
-  let Y;
-  let X = e.state;
+  let X;
+  let Y = e.state;
   r = e.next_in;
   z = e.input;
   a = r + (e.avail_in - 5);
   s = e.next_out;
-  Y = e.output;
+  X = e.output;
   o = s - (t - e.avail_out);
   d = s + (e.avail_out - 257);
-  c = X.dmax;
-  f = X.wsize;
-  l = X.whave;
-  b = X.wnext;
-  _ = X.window;
-  u = X.hold;
-  p = X.bits;
-  m = X.lencode;
-  v = X.distcode;
-  w = (1 << X.lenbits) - 1;
-  I = (1 << X.distbits) - 1;
+  c = Y.dmax;
+  f = Y.wsize;
+  l = Y.whave;
+  b = Y.wnext;
+  _ = Y.window;
+  u = Y.hold;
+  p = Y.bits;
+  m = Y.lencode;
+  v = Y.distcode;
+  w = (1 << Y.lenbits) - 1;
+  I = (1 << Y.distbits) - 1;
   e: do {
     if (p < 15) {
       u += z[r++] << p;
@@ -65,22 +65,22 @@ var inflateFast = __name(function (e, t) {
     }
     C = m[u & w];
     t: for (;;) {
-      E = C >>> 24;
-      u >>>= E;
-      p -= E;
-      E = (C >>> 16) & 255;
-      if (E === 0) Y[s++] = C & 65535;
-      else if (E & 16) {
-        R = C & 65535;
-        E &= 15;
-        if (E) {
-          if (p < E) {
+      W = C >>> 24;
+      u >>>= W;
+      p -= W;
+      W = (C >>> 16) & 255;
+      if (W === 0) X[s++] = C & 65535;
+      else if (W & 16) {
+        T = C & 65535;
+        W &= 15;
+        if (W) {
+          if (p < W) {
             u += z[r++] << p;
             p += 8;
           }
-          R += u & ((1 << E) - 1);
-          u >>>= E;
-          p -= E;
+          T += u & ((1 << W) - 1);
+          u >>>= W;
+          p -= W;
         }
         if (p < 15) {
           u += z[r++] << p;
@@ -90,133 +90,133 @@ var inflateFast = __name(function (e, t) {
         }
         C = v[u & I];
         r: for (;;) {
-          E = C >>> 24;
-          u >>>= E;
-          p -= E;
-          E = (C >>> 16) & 255;
-          if (E & 16) {
+          W = C >>> 24;
+          u >>>= W;
+          p -= W;
+          W = (C >>> 16) & 255;
+          if (W & 16) {
             k = C & 65535;
-            E &= 15;
-            if (p < E) {
+            W &= 15;
+            if (p < W) {
               u += z[r++] << p;
               p += 8;
-              if (p < E) {
+              if (p < W) {
                 u += z[r++] << p;
                 p += 8;
               }
             }
-            k += u & ((1 << E) - 1);
+            k += u & ((1 << W) - 1);
             if (k > c) {
               e.msg = "invalid distance too far back";
-              X.mode = FAST_BAD;
+              Y.mode = FAST_BAD;
               break e;
             }
-            u >>>= E;
-            p -= E;
-            E = s - o;
-            if (k > E) {
-              E = k - E;
-              if (E > l && X.sane) {
+            u >>>= W;
+            p -= W;
+            W = s - o;
+            if (k > W) {
+              W = k - W;
+              if (W > l && Y.sane) {
                 e.msg = "invalid distance too far back";
-                X.mode = FAST_BAD;
+                Y.mode = FAST_BAD;
                 break e;
               }
               S = 0;
-              G = _;
+              V = _;
               if (b === 0) {
-                S += f - E;
-                if (E < R) {
-                  R -= E;
-                  do Y[s++] = _[S++];
-                  while (--E);
+                S += f - W;
+                if (W < T) {
+                  T -= W;
+                  do X[s++] = _[S++];
+                  while (--W);
                   S = s - k;
-                  G = Y;
+                  V = X;
                 }
-              } else if (b < E) {
-                S += f + b - E;
-                E -= b;
-                if (E < R) {
-                  R -= E;
-                  do Y[s++] = _[S++];
-                  while (--E);
+              } else if (b < W) {
+                S += f + b - W;
+                W -= b;
+                if (W < T) {
+                  T -= W;
+                  do X[s++] = _[S++];
+                  while (--W);
                   S = 0;
-                  if (b < R) {
-                    E = b;
-                    R -= E;
-                    do Y[s++] = _[S++];
-                    while (--E);
+                  if (b < T) {
+                    W = b;
+                    T -= W;
+                    do X[s++] = _[S++];
+                    while (--W);
                     S = s - k;
-                    G = Y;
+                    V = X;
                   }
                 }
-              } else if (((S += b - E), E < R)) {
-                R -= E;
-                do Y[s++] = _[S++];
-                while (--E);
+              } else if (((S += b - W), W < T)) {
+                T -= W;
+                do X[s++] = _[S++];
+                while (--W);
                 S = s - k;
-                G = Y;
+                V = X;
               }
-              for (; R > 2;) {
-                Y[s++] = G[S++];
-                Y[s++] = G[S++];
-                Y[s++] = G[S++];
-                R -= 3;
+              for (; T > 2;) {
+                X[s++] = V[S++];
+                X[s++] = V[S++];
+                X[s++] = V[S++];
+                T -= 3;
               }
-              if (R) {
-                Y[s++] = G[S++];
-                if (R > 1) {
-                  Y[s++] = G[S++];
+              if (T) {
+                X[s++] = V[S++];
+                if (T > 1) {
+                  X[s++] = V[S++];
                 }
               }
             } else {
               S = s - k;
               do {
-                Y[s++] = Y[S++];
-                Y[s++] = Y[S++];
-                Y[s++] = Y[S++];
-                R -= 3;
-              } while (R > 2);
-              if (R) {
-                Y[s++] = Y[S++];
-                if (R > 1) {
-                  Y[s++] = Y[S++];
+                X[s++] = X[S++];
+                X[s++] = X[S++];
+                X[s++] = X[S++];
+                T -= 3;
+              } while (T > 2);
+              if (T) {
+                X[s++] = X[S++];
+                if (T > 1) {
+                  X[s++] = X[S++];
                 }
               }
             }
-          } else if ((E & 64) === 0) {
-            C = v[(C & 65535) + (u & ((1 << E) - 1))];
+          } else if ((W & 64) === 0) {
+            C = v[(C & 65535) + (u & ((1 << W) - 1))];
             continue r;
           } else {
             e.msg = "invalid distance code";
-            X.mode = FAST_BAD;
+            Y.mode = FAST_BAD;
             break e;
           }
           break;
         }
-      } else if ((E & 64) === 0) {
-        C = m[(C & 65535) + (u & ((1 << E) - 1))];
+      } else if ((W & 64) === 0) {
+        C = m[(C & 65535) + (u & ((1 << W) - 1))];
         continue t;
-      } else if (E & 32) {
-        X.mode = FAST_TYPE;
+      } else if (W & 32) {
+        Y.mode = FAST_TYPE;
         break e;
       } else {
         e.msg = "invalid literal/length code";
-        X.mode = FAST_BAD;
+        Y.mode = FAST_BAD;
         break e;
       }
       break;
     }
   } while (r < a && s < d);
-  R = p >> 3;
-  r -= R;
-  p -= R << 3;
+  T = p >> 3;
+  r -= T;
+  p -= T << 3;
   u &= (1 << p) - 1;
   e.next_in = r;
   e.next_out = s;
   e.avail_in = r < a ? 5 + (a - r) : 5 - (r - a);
   e.avail_out = s < d ? 257 + (d - s) : 257 - (s - d);
-  X.hold = u;
-  X.bits = p;
+  Y.hold = u;
+  Y.bits = p;
 }, "inflate_fast");
 var MAXBITS = 15;
 var ENOUGH_LENS = 852;
@@ -253,21 +253,21 @@ var inflateTable = __name((i, e, t, r, a, s, o, d) => {
   let w = 0;
   let I = 0;
   let C;
-  let E;
-  let R;
+  let W;
+  let T;
   let k;
   let S;
-  let G = null;
+  let V = null;
   let z;
-  let Y = new Uint16Array(MAXBITS + 1);
   let X = new Uint16Array(MAXBITS + 1);
-  let ee = null;
-  let te;
-  let oe;
-  let He;
-  for (f = 0; f <= MAXBITS; f++) Y[f] = 0;
-  for (l = 0; l < r; l++) Y[e[t + l]]++;
-  for (u = c, _ = MAXBITS; _ >= 1 && Y[_] === 0; _--);
+  let Y = new Uint16Array(MAXBITS + 1);
+  let te = null;
+  let J;
+  let ce;
+  let Ue;
+  for (f = 0; f <= MAXBITS; f++) X[f] = 0;
+  for (l = 0; l < r; l++) X[e[t + l]]++;
+  for (u = c, _ = MAXBITS; _ >= 1 && X[_] === 0; _--);
   if (u > _) {
     u = _;
   }
@@ -277,25 +277,25 @@ var inflateTable = __name((i, e, t, r, a, s, o, d) => {
     d.bits = 1;
     return 0;
   }
-  for (b = 1; b < _ && Y[b] === 0; b++);
-  for (u < b && (u = b), v = 1, f = 1; f <= MAXBITS; f++) if (((v <<= 1), (v -= Y[f]), v < 0)) return -1;
+  for (b = 1; b < _ && X[b] === 0; b++);
+  for (u < b && (u = b), v = 1, f = 1; f <= MAXBITS; f++) if (((v <<= 1), (v -= X[f]), v < 0)) return -1;
   if (v > 0 && (i === CODES || _ !== 1)) return -1;
-  for (X[1] = 0, f = 1; f < MAXBITS; f++) X[f + 1] = X[f] + Y[f];
+  for (Y[1] = 0, f = 1; f < MAXBITS; f++) Y[f + 1] = Y[f] + X[f];
   for (l = 0; l < r; l++)
     if (e[t + l] !== 0) {
-      o[X[e[t + l]]++] = l;
+      o[Y[e[t + l]]++] = l;
     }
   if (i === CODES) {
-    G = ee = o;
+    V = te = o;
     z = 20;
   } else {
     if (i === LENS) {
-      G = lbase;
-      ee = lext;
+      V = lbase;
+      te = lext;
       z = 257;
     } else {
-      G = dbase;
-      ee = dext;
+      V = dbase;
+      te = dext;
       z = 0;
     }
   }
@@ -305,31 +305,31 @@ var inflateTable = __name((i, e, t, r, a, s, o, d) => {
   S = s;
   p = u;
   m = 0;
-  R = -1;
+  T = -1;
   w = 1 << u;
   k = w - 1;
   if ((i === LENS && w > ENOUGH_LENS) || (i === DISTS && w > ENOUGH_DISTS)) return 1;
   for (;;) {
-    te = f - m;
+    J = f - m;
     if (o[l] + 1 < z) {
-      oe = 0;
-      He = o[l];
+      ce = 0;
+      Ue = o[l];
     } else {
       if (o[l] >= z) {
-        oe = ee[o[l] - z];
-        He = G[o[l] - z];
+        ce = te[o[l] - z];
+        Ue = V[o[l] - z];
       } else {
-        oe = 96;
-        He = 0;
+        ce = 96;
+        Ue = 0;
       }
     }
     C = 1 << (f - m);
-    E = 1 << p;
-    b = E;
+    W = 1 << p;
+    b = W;
     do {
-      E -= C;
-      a[S + (I >> m) + E] = (te << 24) | (oe << 16) | He | 0;
-    } while (E !== 0);
+      W -= C;
+      a[S + (I >> m) + W] = (J << 24) | (ce << 16) | Ue | 0;
+    } while (W !== 0);
     for (C = 1 << (f - 1); I & C;) C >>= 1;
     if (C !== 0) {
       I &= C - 1;
@@ -338,19 +338,19 @@ var inflateTable = __name((i, e, t, r, a, s, o, d) => {
       I = 0;
     }
     l++;
-    if (--Y[f] === 0) {
+    if (--X[f] === 0) {
       if (f === _) break;
       f = e[t + o[l]];
     }
-    if (f > u && (I & k) !== R) {
-      for (m === 0 && (m = u), S += b, p = f - m, v = 1 << p; p + m < _ && ((v -= Y[p + m]), !(v <= 0));) {
+    if (f > u && (I & k) !== T) {
+      for (m === 0 && (m = u), S += b, p = f - m, v = 1 << p; p + m < _ && ((v -= X[p + m]), !(v <= 0));) {
         p++;
         v <<= 1;
       }
       w += 1 << p;
       if ((i === LENS && w > ENOUGH_LENS) || (i === DISTS && w > ENOUGH_DISTS)) return 1;
-      R = I & k;
-      a[R] = (u << 24) | (p << 16) | (S - s) | 0;
+      T = I & k;
+      a[T] = (u << 24) | (p << 16) | (S - s) | 0;
     }
   }
   if (I !== 0) {
@@ -364,17 +364,17 @@ var INFLATE_CODES = 0;
 var INFLATE_LENS = 1;
 var INFLATE_DISTS = 2;
 var {
-  Z_FINISH: Qst,
-  Z_BLOCK: T6t,
-  Z_TREES: pde,
-  Z_OK: Ry,
-  Z_STREAM_END: R6t,
-  Z_NEED_DICT: k6t,
-  Z_STREAM_ERROR: xu,
-  Z_DATA_ERROR: Got,
-  Z_MEM_ERROR: zot,
-  Z_BUF_ERROR: S6t,
-  Z_DEFLATED: Yst,
+  Z_FINISH: Dct,
+  Z_BLOCK: Agt,
+  Z_TREES: jce,
+  Z_OK: pI,
+  Z_STREAM_END: Tgt,
+  Z_NEED_DICT: Rgt,
+  Z_STREAM_ERROR: zu,
+  Z_DATA_ERROR: Sft,
+  Z_MEM_ERROR: Pft,
+  Z_BUF_ERROR: kgt,
+  Z_DEFLATED: Nct,
 } = pakoZlibConstants;
 var HEAD = 16180;
 var FLAGS = 16181;

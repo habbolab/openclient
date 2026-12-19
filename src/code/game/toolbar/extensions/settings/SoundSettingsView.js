@@ -6,9 +6,11 @@ var SoundSettingsView = class {
   _uiVolumeItem = null;
   _furniVolumeItem = null;
   _traxVolumeItem = null;
+  _r714fe698403c5a = null;
   _genericVolume = 1;
   _furniVolume = 1;
   _traxVolume = 1;
+  _rdc9f11e338ebd1 = 1;
   _toolbar;
   _rendererMenu = null;
   constructor(e) {
@@ -32,9 +34,12 @@ var SoundSettingsView = class {
   get traxVolumeContainer() {
     return this.window.findChildByName("trax_volume_container");
   }
+  get _rf0c158c862ece2() {
+    return this.window.findChildByName("wired_volume_container");
+  }
   dispose() {
     if (this._window != null) {
-      this.saveVolume(this._genericVolume, this._furniVolume, this._traxVolume);
+      this.saveVolume(this._genericVolume, this._furniVolume, this._traxVolume, this._rdc9f11e338ebd1);
       this._rendererMenu?.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRendererSelected);
       this._rendererMenu = null;
       this._window?.dispose();
@@ -44,7 +49,9 @@ var SoundSettingsView = class {
       this._furniVolumeItem?.dispose();
       this._furniVolumeItem = null;
       this._traxVolumeItem?.dispose();
+      this._r714fe698403c5a?.dispose();
       this._traxVolumeItem = null;
+      this._r714fe698403c5a = null;
       this._toolbar = null;
     }
   }
@@ -52,21 +59,25 @@ var SoundSettingsView = class {
     this._genericVolume = this.toolbar.soundManager?.genericVolume ?? 1;
     this._furniVolume = this.toolbar.soundManager?.furniVolume ?? 1;
     this._traxVolume = this.toolbar.soundManager?.traxVolume ?? 1;
+    this._rdc9f11e338ebd1 = this.toolbar.soundManager?._r9d1c425126fae4 ?? 1;
     this._uiVolumeItem?.setValue(this._genericVolume);
     this._furniVolumeItem?.setValue(this._furniVolume);
     this._traxVolumeItem?.setValue(this._traxVolume);
+    this._r714fe698403c5a?.setValue(this._rdc9f11e338ebd1);
   }
-  saveVolume(e, t, r, a = true) {
-    let s = t !== -1 ? t : this._furniVolume;
-    let o = e !== -1 ? e : this._genericVolume;
-    let d = r !== -1 ? r : this._traxVolume;
+  saveVolume(e, t, r, a, s = true) {
+    let o = t !== -1 ? t : this._furniVolume;
+    let d = e !== -1 ? e : this._genericVolume;
+    let c = r !== -1 ? r : this._traxVolume;
+    let f = a !== -1 ? a : this._rdc9f11e338ebd1;
     if (this.toolbar.soundManager != null) {
-      if (a) {
-        this.toolbar.soundManager.furniVolume = s;
-        this.toolbar.soundManager.genericVolume = o;
-        this.toolbar.soundManager.traxVolume = d;
+      if (s) {
+        this.toolbar.soundManager.furniVolume = o;
+        this.toolbar.soundManager.genericVolume = d;
+        this.toolbar.soundManager.traxVolume = c;
+        this.toolbar.soundManager._r9d1c425126fae4 = f;
       } else {
-        this.toolbar.soundManager.previewVolume(o, s, d);
+        this.toolbar.soundManager.previewVolume(d, o, c, f);
       }
     }
   }
@@ -80,6 +91,7 @@ var SoundSettingsView = class {
     this._uiVolumeItem = new SoundSettingsItem(this, SoundSettingsItem.TYPE_UI_VOLUME, this.uiVolumeContainer);
     this._furniVolumeItem = new SoundSettingsItem(this, SoundSettingsItem.TYPE_FURNI_VOLUME, this.furniVolumeContainer);
     this._traxVolumeItem = new SoundSettingsItem(this, SoundSettingsItem.TYPE_TRAX_VOLUME, this.traxVolumeContainer);
+    this._r714fe698403c5a = new SoundSettingsItem(this, SoundSettingsItem._r8fb193e054d9b3, this._rf0c158c862ece2);
     this.updateSettings();
   }
   initGraphicsSettings() {

@@ -13,6 +13,7 @@ var WiredEnvironment = class WiredEnvironment {
   _events;
   _messageEvents;
   _hasClickUserWired = false;
+  _r99d7d92a62de34 = [];
   _achievements = [];
   _clickUserOption = WiredEnvironment.CLICK_USER_DEFAULT;
   _clickFurniOption = WiredEnvironment.CLICK_FURNI_DEFAULT;
@@ -44,6 +45,7 @@ var WiredEnvironment = class WiredEnvironment {
     return this._clickFurniOption;
   }
   leaveRoom() {
+    this._r99d7d92a62de34.length = 0;
     let e = this._clickSettingsIgnored;
     this.hideClickSettingsIfInactive();
     this._clickSettingsIgnored = false;
@@ -58,7 +60,11 @@ var WiredEnvironment = class WiredEnvironment {
       this.applyClickSettings(this._clickUserOption, this._clickFurniOption);
     }
   }
+  _r34a86366c3aa03(e) {
+    return this._r99d7d92a62de34.includes(e);
+  }
   clear() {
+    this._r99d7d92a62de34.length = 0;
     this._hasClickUserWired = false;
   }
   onCommunicationReady() {
@@ -67,6 +73,7 @@ var WiredEnvironment = class WiredEnvironment {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
+      this._r99d7d92a62de34.length = 0;
       this._hasClickUserWired = false;
       this.clearHideClickSettingsTimeout();
       this.unregisterMessageEvents();
@@ -157,15 +164,16 @@ var WiredEnvironment = class WiredEnvironment {
   onWiredEnvironmentEvent = __name((e) => {
     let t = e.getParser();
     this._hasClickUserWired = t.hasClickUserWired;
-    this._achievements = t.enabledAchievements ?? [];
+    this._r99d7d92a62de34 = t._rc6e41dd9c81a9d ?? [];
+    this._achievements = t._rc1d7f530634a86 ?? [];
     this._events.events.dispatchEvent?.(
-      new WiredAchievementsUpdatedEvent(WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED, this._achievements),
+      new _i4f1489e8d1cb92(_i4f1489e8d1cb92.WIRED_ACHIEVEMENTS_UPDATED, this._achievements),
     );
   }, "onWiredEnvironmentEvent");
   onWiredClickUserResponseEvent = __name((e) => {
     let t = e.getParser();
     this._events.events.dispatchEvent?.(
-      new WiredUserClickHandledEvent(WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED, t.index, t.openMenu),
+      new _i52481dbe9c82e8(_i52481dbe9c82e8.WIRED_USER_CLICK_HANDLED, t.index, t.openMenu, t.menu ?? []),
     );
   }, "onWiredClickUserResponseEvent");
 };

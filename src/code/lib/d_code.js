@@ -524,26 +524,26 @@ var pakoZlibConstants = {
   Z_UNKNOWN: 2,
   Z_DEFLATED: 8,
 };
-var { _tr_init: c8t, _tr_stored_block: Nze, _tr_flush_block: f8t, _tr_tally: N7, _tr_align: l8t } = trees;
+var { _tr_init: dmt, _tr_stored_block: MYe, _tr_flush_block: cmt, _tr_tally: p7, _tr_align: fmt } = trees;
 var {
-  Z_NO_FLUSH: O7,
-  Z_PARTIAL_FLUSH: b8t,
-  Z_FULL_FLUSH: _8t,
-  Z_FINISH: Iu,
-  Z_BLOCK: Fst,
-  Z_OK: tf,
-  Z_STREAM_END: Hst,
-  Z_STREAM_ERROR: q1,
-  Z_DATA_ERROR: u8t,
-  Z_BUF_ERROR: Eze,
-  Z_DEFAULT_COMPRESSION: h8t,
-  Z_FILTERED: p8t,
-  Z_HUFFMAN_ONLY: ude,
-  Z_RLE: m8t,
-  Z_FIXED: g8t,
-  Z_DEFAULT_STRATEGY: v8t,
-  Z_UNKNOWN: w8t,
-  Z_DEFLATED: xde,
+  Z_NO_FLUSH: m7,
+  Z_PARTIAL_FLUSH: lmt,
+  Z_FULL_FLUSH: bmt,
+  Z_FINISH: Gu,
+  Z_BLOCK: Act,
+  Z_OK: bf,
+  Z_STREAM_END: Tct,
+  Z_STREAM_ERROR: x4,
+  Z_DATA_ERROR: _mt,
+  Z_BUF_ERROR: uYe,
+  Z_DEFAULT_COMPRESSION: umt,
+  Z_FILTERED: hmt,
+  Z_HUFFMAN_ONLY: Gce,
+  Z_RLE: pmt,
+  Z_FIXED: mmt,
+  Z_DEFAULT_STRATEGY: gmt,
+  Z_UNKNOWN: vmt,
+  Z_DEFLATED: qce,
 } = pakoZlibConstants;
 var MAX_MEM_LEVEL = 9;
 var DEFLATE_MAX_WBITS = 15;
@@ -620,7 +620,7 @@ var flushPending = __name((i) => {
   }
 }, "flush_pending");
 var flushBlockOnly = __name((i, e) => {
-  f8t(i, i.block_start >= 0 ? i.block_start : -1, i.strstart - i.block_start, e);
+  cmt(i, i.block_start >= 0 ? i.block_start : -1, i.strstart - i.block_start, e);
   i.block_start = i.strstart;
   flushPending(i.strm);
 }, "flush_block_only");
@@ -746,11 +746,11 @@ var deflate_stored = __name((i, e) => {
       (a = i.strstart - i.block_start),
       r > a + i.strm.avail_in && (r = a + i.strm.avail_in),
       r > s && (r = s),
-      r < t && ((r === 0 && e !== Iu) || e === O7 || r !== a + i.strm.avail_in))
+      r < t && ((r === 0 && e !== Gu) || e === m7 || r !== a + i.strm.avail_in))
     )
       break;
-    o = e === Iu && r === a + i.strm.avail_in ? 1 : 0;
-    Nze(i, 0, 0, o);
+    o = e === Gu && r === a + i.strm.avail_in ? 1 : 0;
+    MYe(i, 0, 0, o);
     i.pending_buf[i.pending - 4] = r;
     i.pending_buf[i.pending - 3] = r >> 8;
     i.pending_buf[i.pending - 2] = ~r;
@@ -803,7 +803,7 @@ var deflate_stored = __name((i, e) => {
   }
   return o
     ? BS_FINISH_DONE
-    : e !== O7 && e !== Iu && i.strm.avail_in === 0 && i.strstart === i.block_start
+    : e !== m7 && e !== Gu && i.strm.avail_in === 0 && i.strstart === i.block_start
       ? BS_BLOCK_DONE
       : ((s = i.window_size - i.strstart),
         i.strm.avail_in > s &&
@@ -824,10 +824,10 @@ var deflate_stored = __name((i, e) => {
         (s = i.pending_buf_size - s > 65535 ? 65535 : i.pending_buf_size - s),
         (t = s > i.w_size ? i.w_size : s),
         (a = i.strstart - i.block_start),
-        (a >= t || ((a || e === Iu) && e !== O7 && i.strm.avail_in === 0 && a <= s)) &&
+        (a >= t || ((a || e === Gu) && e !== m7 && i.strm.avail_in === 0 && a <= s)) &&
           ((r = a > s ? s : a),
-          (o = e === Iu && i.strm.avail_in === 0 && r === a ? 1 : 0),
-          Nze(i, i.block_start, r, o),
+          (o = e === Gu && i.strm.avail_in === 0 && r === a ? 1 : 0),
+          MYe(i, i.block_start, r, o),
           (i.block_start += r),
           flushPending(i.strm)),
         o ? BS_FINISH_STARTED : BS_NEED_MORE);
@@ -838,7 +838,7 @@ var deflate_fast = __name((i, e) => {
   for (;;) {
     if (i.lookahead < MIN_LOOKAHEAD) {
       fill_window(i);
-      if (i.lookahead < MIN_LOOKAHEAD && e === O7) return BS_NEED_MORE;
+      if (i.lookahead < MIN_LOOKAHEAD && e === m7) return BS_NEED_MORE;
       if (i.lookahead === 0) break;
     }
     t = 0;
@@ -852,7 +852,7 @@ var deflate_fast = __name((i, e) => {
     }
     if (i.match_length >= DEFLATE_MIN_MATCH) {
       if (
-        ((r = N7(i, i.strstart - i.match_start, i.match_length - DEFLATE_MIN_MATCH)),
+        ((r = p7(i, i.strstart - i.match_start, i.match_length - DEFLATE_MIN_MATCH)),
         (i.lookahead -= i.match_length),
         i.match_length <= i.max_lazy_match && i.lookahead >= DEFLATE_MIN_MATCH)
       ) {
@@ -871,14 +871,14 @@ var deflate_fast = __name((i, e) => {
         i.ins_h = HASH(i, i.ins_h, i.window[i.strstart + 1]);
       }
     } else {
-      r = N7(i, 0, i.window[i.strstart]);
+      r = p7(i, 0, i.window[i.strstart]);
       i.lookahead--;
       i.strstart++;
     }
     if (r && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   i.insert = i.strstart < DEFLATE_MIN_MATCH - 1 ? i.strstart : DEFLATE_MIN_MATCH - 1;
-  return e === Iu
+  return e === Gu
     ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -891,7 +891,7 @@ var deflate_slow = __name((i, e) => {
   for (;;) {
     if (i.lookahead < MIN_LOOKAHEAD) {
       fill_window(i);
-      if (i.lookahead < MIN_LOOKAHEAD && e === O7) return BS_NEED_MORE;
+      if (i.lookahead < MIN_LOOKAHEAD && e === m7) return BS_NEED_MORE;
       if (i.lookahead === 0) break;
     }
     t = 0;
@@ -907,14 +907,14 @@ var deflate_slow = __name((i, e) => {
       i.match_length = longest_match(i, t);
       if (
         i.match_length <= 5 &&
-        (i.strategy === p8t || (i.match_length === DEFLATE_MIN_MATCH && i.strstart - i.match_start > 4096))
+        (i.strategy === hmt || (i.match_length === DEFLATE_MIN_MATCH && i.strstart - i.match_start > 4096))
       ) {
         i.match_length = DEFLATE_MIN_MATCH - 1;
       }
     }
     if (i.prev_length >= DEFLATE_MIN_MATCH && i.match_length <= i.prev_length) {
       a = i.strstart + i.lookahead - DEFLATE_MIN_MATCH;
-      r = N7(i, i.strstart - 1 - i.prev_match, i.prev_length - DEFLATE_MIN_MATCH);
+      r = p7(i, i.strstart - 1 - i.prev_match, i.prev_length - DEFLATE_MIN_MATCH);
       i.lookahead -= i.prev_length - 1;
       i.prev_length -= 2;
       do
@@ -929,7 +929,7 @@ var deflate_slow = __name((i, e) => {
       i.strstart++;
       if (r && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
     } else if (i.match_available) {
-      r = N7(i, 0, i.window[i.strstart - 1]);
+      r = p7(i, 0, i.window[i.strstart - 1]);
       if (r) {
         flushBlockOnly(i, false);
       }
@@ -943,11 +943,11 @@ var deflate_slow = __name((i, e) => {
     }
   }
   if (i.match_available) {
-    r = N7(i, 0, i.window[i.strstart - 1]);
+    r = p7(i, 0, i.window[i.strstart - 1]);
     i.match_available = 0;
   }
   i.insert = i.strstart < DEFLATE_MIN_MATCH - 1 ? i.strstart : DEFLATE_MIN_MATCH - 1;
-  return e === Iu
+  return e === Gu
     ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -962,7 +962,7 @@ var deflate_rle = __name((i, e) => {
   for (;;) {
     if (i.lookahead <= DEFLATE_MAX_MATCH) {
       fill_window(i);
-      if (i.lookahead <= DEFLATE_MAX_MATCH && e === O7) return BS_NEED_MORE;
+      if (i.lookahead <= DEFLATE_MAX_MATCH && e === m7) return BS_NEED_MORE;
       if (i.lookahead === 0) break;
     }
     i.match_length = 0;
@@ -990,19 +990,19 @@ var deflate_rle = __name((i, e) => {
       }
     }
     if (i.match_length >= DEFLATE_MIN_MATCH) {
-      t = N7(i, 1, i.match_length - DEFLATE_MIN_MATCH);
+      t = p7(i, 1, i.match_length - DEFLATE_MIN_MATCH);
       i.lookahead -= i.match_length;
       i.strstart += i.match_length;
       i.match_length = 0;
     } else {
-      t = N7(i, 0, i.window[i.strstart]);
+      t = p7(i, 0, i.window[i.strstart]);
       i.lookahead--;
       i.strstart++;
     }
     if (t && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   i.insert = 0;
-  return e === Iu
+  return e === Gu
     ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -1012,17 +1012,17 @@ var deflate_huff = __name((i, e) => {
   let t;
   for (;;) {
     if (i.lookahead === 0 && (fill_window(i), i.lookahead === 0)) {
-      if (e === O7) return BS_NEED_MORE;
+      if (e === m7) return BS_NEED_MORE;
       break;
     }
     i.match_length = 0;
-    t = N7(i, 0, i.window[i.strstart]);
+    t = p7(i, 0, i.window[i.strstart]);
     i.lookahead--;
     i.strstart++;
     if (t && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   i.insert = 0;
-  return e === Iu
+  return e === Gu
     ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
       ? BS_NEED_MORE

@@ -46,13 +46,13 @@ var SkinParserUtil = class SkinParserUtil {
       let w = String(b.attribute("window_layout"));
       let I = String(b.attribute("renderer"));
       let C = b.child("states");
-      let E = c[I];
-      let R = null;
-      if (E != null) {
-        R = new E(v);
-        let G = t.getAssetByName(m);
-        if (G != null) {
-          R.parse(G, C, t);
+      let W = c[I];
+      let T = null;
+      if (W != null) {
+        T = new W(v);
+        let V = t.getAssetByName(m);
+        if (V != null) {
+          T.parse(V, C, t);
         }
       }
       let k = new DefaultAttStruct();
@@ -68,12 +68,12 @@ var SkinParserUtil = class SkinParserUtil {
         b.attribute("height_max").length() > 0 ? Number(b.attribute("height_max")) : Number.MAX_SAFE_INTEGER;
       let S = null;
       if (w.length > 0) {
-        let G = t.getAssetByName(w);
-        if (G != null) {
-          S = G.content;
+        let V = t.getAssetByName(w);
+        if (V != null) {
+          S = V.content;
         }
       }
-      r.addSkinRenderer(a[_], p, u, R, S, k);
+      r.addSkinRenderer(a[_], p, u, T, S, k);
     }
   }
 };

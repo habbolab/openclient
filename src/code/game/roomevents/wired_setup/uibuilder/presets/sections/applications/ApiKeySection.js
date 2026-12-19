@@ -1,4 +1,4 @@
-var ApiKeySection = class extends AbstractSectionPreset {
+var ApiKeySection = class extends HabbiconState {
   static {
     __name(this, "ApiKeySection");
   }
@@ -25,7 +25,6 @@ var ApiKeySection = class extends AbstractSectionPreset {
     this._mainContainer = this._presetManager.createSimpleListView(true, [this._buttons, this._key]);
     let s = e ? "${wiredfurni.params.web_api.write.title}" : "${wiredfurni.params.web_api.read.title}";
     this.initializeSection(s, this._mainContainer);
-    this.onKeyTextChanged();
   }
   set key(e) {
     this._key.text = e;

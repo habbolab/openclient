@@ -1,4 +1,4 @@
-var InputSourceSection = class extends AbstractSectionPreset {
+var InputSourceSection = class extends HabbiconState {
   static {
     __name(this, "InputSourceSection");
   }

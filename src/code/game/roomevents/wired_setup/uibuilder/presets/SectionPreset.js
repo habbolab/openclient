@@ -88,6 +88,7 @@ var SectionPreset = class extends WiredUIPreset {
     super.resizeToWidth(e);
     this._expectedWidth = e;
     let t = e - 2 * this._presetWiredStyle.sectionLeftRightMargin;
+    this._contentList.width = t;
     this._splitter.resizeToWidth(e);
     this._child.resizeToWidth(t);
     let r = 0;

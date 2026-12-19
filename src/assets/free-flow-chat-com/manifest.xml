@@ -410,6 +410,8 @@
             <asset mimeType="image/png" name="style_wired_link_speaker_chat_bubble_base" />
             <asset mimeType="image/png" name="style_wired_link_speaker_icon" />
             <asset mimeType="image/png" name="style_wired_link_speaker_selector_preview" />
+            <asset mimeType="image/png" name="speech_visibility_indicator" source="speech_visibility/indicator.png" />
+            <asset mimeType="image/png" name="speech_visibility_indicator_shine" source="speech_visibility/indicator_shine.png" />
         </assets>
     </component>
 </manifest>

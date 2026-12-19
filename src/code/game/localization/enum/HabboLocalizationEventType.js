@@ -1,8 +1,9 @@
 var HabboLocalizationEventType = class {
   static {
-    __name(this, "HabboLocalizationEventType");
+    __name(this, "LocalizationEventType");
   }
+  static _r34470928c1c677 = LocalizationEventType._r34470928c1c677;
   static LOCALIZATION_FAILED = "LOCALIZATION_EVENT_LOCALIZATION_FAILED";
   static LOCALIZATION_LOADED = "HABBO_LOCALIZATION_EVENT_LOCALIZATION_LOADED";
-  static LOCALIZATION_OVERRIDE_FAILED = "LOCALIZATION_EVENT_LOCALIZATION_OVERRIDE_FAILED";
+  static _r412c5bfb901e2f = "LOCALIZATION_EVENT_LOCALIZATION_OVERRIDE_FAILED";
 };

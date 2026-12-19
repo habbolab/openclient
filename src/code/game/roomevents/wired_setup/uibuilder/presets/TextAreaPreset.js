@@ -22,7 +22,7 @@ var TextAreaPreset = class extends WiredUIPreset {
     if (e.maxCharacters > 0) {
       this._textField.maxChars = e.maxCharacters;
     }
-    this._textField.textFilter = t;
+    this._textField.inputTextFilter = t;
     this._textField.text = this.sanitizeText(this._param.initialText);
     this._textField.multiline = true;
     this._textField.wordWrap = e.wordwrap;
@@ -150,7 +150,7 @@ var TextAreaPreset = class extends WiredUIPreset {
     return true;
   }
   sanitizeText(e) {
-    if (this._textField.textFilter == null) return e;
+    if (this._textField.inputTextFilter == null) return e;
     let t = this.filterText(e);
     let r = this._param.maxCharacters;
     return r > 0 && t.length > r ? this.filterText(t.slice(0, r)) : t;
@@ -159,7 +159,7 @@ var TextAreaPreset = class extends WiredUIPreset {
     return this.filterText(e) !== e ? false : ((this._textField.text = e), this.textHasChanged(), true);
   }
   filterText(e) {
-    return this._textField.textFilter?.(e) ?? e;
+    return this._textField.inputTextFilter?.(e) ?? e;
   }
   shouldShowWarn() {
     let e = this._param.maxCharacters;

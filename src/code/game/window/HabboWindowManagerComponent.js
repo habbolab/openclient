@@ -382,9 +382,9 @@ var HabboWindowManagerComponent = class extends Component {
       }
     }
   }
-  setCommunicationManager = __name((e) => {
+  setCommunicationManager(e) {
     this._communication = e;
-  }, "setCommunicationManager");
+  }
   onConfigurationComplete = __name((e) => {
     if (this._communication != null) {
       this._floorPlanEditor ??= new BCFloorPlanEditor(this);

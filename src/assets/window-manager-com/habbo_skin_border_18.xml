@@ -1,0 +1,125 @@
+<?xml version="1.0"?>
+<skin name="border_18" version="0.0">
+    <variables>
+        <variable key="asset" value="habbo_cutscene_borders_png" type="String"/>
+    </variables>
+
+    <states>
+        <state name="default" layout="choice_face" template="choice_face_default"/>
+        <state name="hovering" layout="choice_face" template="choice_face_hovering"/>
+        <state name="pressed" layout="choice_face" template="choice_face_pressed"/>
+        <state name="default" layout="choice_rim" template="choice_rim_default"/>
+        <state name="hovering" layout="choice_rim" template="choice_rim_hovering"/>
+        <state name="pressed" layout="choice_rim" template="choice_rim_pressed"/>
+    </states>
+
+    <templates>
+        <template name="choice_face_default" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="0" y="18" width="4" height="4"/></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="4" y="18" width="1" height="4"/></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="5" y="18" width="4" height="4"/></region></entity>
+                <entity name="mid_left" type="bitmap"><region><Rectangle x="0" y="22" width="4" height="1"/></region></entity>
+                <entity name="mid_center" type="bitmap"><region><Rectangle x="4" y="22" width="1" height="1"/></region></entity>
+                <entity name="mid_right" type="bitmap"><region><Rectangle x="5" y="22" width="4" height="1"/></region></entity>
+                <entity name="btm_left" type="bitmap"><region><Rectangle x="0" y="23" width="4" height="4"/></region></entity>
+                <entity name="btm_center" type="bitmap"><region><Rectangle x="4" y="23" width="1" height="4"/></region></entity>
+                <entity name="btm_right" type="bitmap"><region><Rectangle x="5" y="23" width="4" height="4"/></region></entity>
+            </entities>
+        </template>
+        <template name="choice_face_hovering" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="10" y="18" width="4" height="4"/></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="14" y="18" width="1" height="4"/></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="15" y="18" width="4" height="4"/></region></entity>
+                <entity name="mid_left" type="bitmap"><region><Rectangle x="10" y="22" width="4" height="1"/></region></entity>
+                <entity name="mid_center" type="bitmap"><region><Rectangle x="14" y="22" width="1" height="1"/></region></entity>
+                <entity name="mid_right" type="bitmap"><region><Rectangle x="15" y="22" width="4" height="1"/></region></entity>
+                <entity name="btm_left" type="bitmap"><region><Rectangle x="10" y="23" width="4" height="4"/></region></entity>
+                <entity name="btm_center" type="bitmap"><region><Rectangle x="14" y="23" width="1" height="4"/></region></entity>
+                <entity name="btm_right" type="bitmap"><region><Rectangle x="15" y="23" width="4" height="4"/></region></entity>
+            </entities>
+        </template>
+        <template name="choice_face_pressed" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="20" y="18" width="4" height="4"/></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="24" y="18" width="1" height="4"/></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="25" y="18" width="4" height="4"/></region></entity>
+                <entity name="mid_left" type="bitmap"><region><Rectangle x="20" y="22" width="4" height="1"/></region></entity>
+                <entity name="mid_center" type="bitmap"><region><Rectangle x="24" y="22" width="1" height="1"/></region></entity>
+                <entity name="mid_right" type="bitmap"><region><Rectangle x="25" y="22" width="4" height="1"/></region></entity>
+                <entity name="btm_left" type="bitmap"><region><Rectangle x="20" y="23" width="4" height="4"/></region></entity>
+                <entity name="btm_center" type="bitmap"><region><Rectangle x="24" y="23" width="1" height="4"/></region></entity>
+                <entity name="btm_right" type="bitmap"><region><Rectangle x="25" y="23" width="4" height="4"/></region></entity>
+            </entities>
+        </template>
+        <template name="choice_rim_default" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="0" y="28" width="4" height="4"/></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="4" y="28" width="1" height="4"/></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="5" y="28" width="4" height="4"/></region></entity>
+                <entity name="mid_left" type="bitmap"><region><Rectangle x="0" y="32" width="4" height="1"/></region></entity>
+                <entity name="mid_center" type="bitmap"><region><Rectangle x="4" y="32" width="1" height="1"/></region></entity>
+                <entity name="mid_right" type="bitmap"><region><Rectangle x="5" y="32" width="4" height="1"/></region></entity>
+                <entity name="btm_left" type="bitmap"><region><Rectangle x="0" y="33" width="4" height="4"/></region></entity>
+                <entity name="btm_center" type="bitmap"><region><Rectangle x="4" y="33" width="1" height="4"/></region></entity>
+                <entity name="btm_right" type="bitmap"><region><Rectangle x="5" y="33" width="4" height="4"/></region></entity>
+            </entities>
+        </template>
+        <template name="choice_rim_hovering" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="10" y="28" width="4" height="4"/></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="14" y="28" width="1" height="4"/></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="15" y="28" width="4" height="4"/></region></entity>
+                <entity name="mid_left" type="bitmap"><region><Rectangle x="10" y="32" width="4" height="1"/></region></entity>
+                <entity name="mid_center" type="bitmap"><region><Rectangle x="14" y="32" width="1" height="1"/></region></entity>
+                <entity name="mid_right" type="bitmap"><region><Rectangle x="15" y="32" width="4" height="1"/></region></entity>
+                <entity name="btm_left" type="bitmap"><region><Rectangle x="10" y="33" width="4" height="4"/></region></entity>
+                <entity name="btm_center" type="bitmap"><region><Rectangle x="14" y="33" width="1" height="4"/></region></entity>
+                <entity name="btm_right" type="bitmap"><region><Rectangle x="15" y="33" width="4" height="4"/></region></entity>
+            </entities>
+        </template>
+        <template name="choice_rim_pressed" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="20" y="28" width="4" height="4"/></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="24" y="28" width="1" height="4"/></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="25" y="28" width="4" height="4"/></region></entity>
+                <entity name="mid_left" type="bitmap"><region><Rectangle x="20" y="32" width="4" height="1"/></region></entity>
+                <entity name="mid_center" type="bitmap"><region><Rectangle x="24" y="32" width="1" height="1"/></region></entity>
+                <entity name="mid_right" type="bitmap"><region><Rectangle x="25" y="32" width="4" height="1"/></region></entity>
+                <entity name="btm_left" type="bitmap"><region><Rectangle x="20" y="33" width="4" height="4"/></region></entity>
+                <entity name="btm_center" type="bitmap"><region><Rectangle x="24" y="33" width="1" height="4"/></region></entity>
+                <entity name="btm_right" type="bitmap"><region><Rectangle x="25" y="33" width="4" height="4"/></region></entity>
+            </entities>
+        </template>
+    </templates>
+
+    <layouts>
+        <layout name="choice_face" transparent="true">
+            <entities>
+                <entity name="top_left" id="0"><region><Rectangle x="0" y="0" width="4" height="4"/></region><scale horizontal="fixed" vertical="fixed"/></entity>
+                <entity name="top_center" id="0"><region><Rectangle x="4" y="0" width="1" height="4"/></region><scale horizontal="strech" vertical="fixed"/></entity>
+                <entity name="top_right" id="0"><region><Rectangle x="5" y="0" width="4" height="4"/></region><scale horizontal="move" vertical="fixed"/></entity>
+                <entity name="mid_left" id="0"><region><Rectangle x="0" y="4" width="4" height="1"/></region><scale horizontal="fixed" vertical="strech"/></entity>
+                <entity name="mid_center" id="0"><region><Rectangle x="4" y="4" width="1" height="1"/></region><scale horizontal="strech" vertical="strech"/></entity>
+                <entity name="mid_right" id="0"><region><Rectangle x="5" y="4" width="4" height="1"/></region><scale horizontal="move" vertical="strech"/></entity>
+                <entity name="btm_left" id="0"><region><Rectangle x="0" y="5" width="4" height="4"/></region><scale horizontal="fixed" vertical="move"/></entity>
+                <entity name="btm_center" id="0"><region><Rectangle x="4" y="5" width="1" height="4"/></region><scale horizontal="strech" vertical="move"/></entity>
+                <entity name="btm_right" id="0"><region><Rectangle x="5" y="5" width="4" height="4"/></region><scale horizontal="move" vertical="move"/></entity>
+            </entities>
+        </layout>
+        <layout name="choice_rim" transparent="true">
+            <entities>
+                <entity name="top_left" id="0"><region><Rectangle x="0" y="0" width="4" height="4"/></region><scale horizontal="fixed" vertical="fixed"/></entity>
+                <entity name="top_center" id="0"><region><Rectangle x="4" y="0" width="1" height="4"/></region><scale horizontal="strech" vertical="fixed"/></entity>
+                <entity name="top_right" id="0"><region><Rectangle x="5" y="0" width="4" height="4"/></region><scale horizontal="move" vertical="fixed"/></entity>
+                <entity name="mid_left" id="0"><region><Rectangle x="0" y="4" width="4" height="1"/></region><scale horizontal="fixed" vertical="strech"/></entity>
+                <entity name="mid_center" id="0"><region><Rectangle x="4" y="4" width="1" height="1"/></region><scale horizontal="strech" vertical="strech"/></entity>
+                <entity name="mid_right" id="0"><region><Rectangle x="5" y="4" width="4" height="1"/></region><scale horizontal="move" vertical="strech"/></entity>
+                <entity name="btm_left" id="0"><region><Rectangle x="0" y="5" width="4" height="4"/></region><scale horizontal="fixed" vertical="move"/></entity>
+                <entity name="btm_center" id="0"><region><Rectangle x="4" y="5" width="1" height="4"/></region><scale horizontal="strech" vertical="move"/></entity>
+                <entity name="btm_right" id="0"><region><Rectangle x="5" y="5" width="4" height="4"/></region><scale horizontal="move" vertical="move"/></entity>
+            </entities>
+        </layout>
+    </layouts>
+</skin>

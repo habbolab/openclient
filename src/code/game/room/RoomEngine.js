@@ -36,6 +36,12 @@ var RoomEngine = class RoomEngine extends Component {
   _roomDraggingAlwaysCenters = false;
   _isGameMode = false;
   _isMoveBlocked = false;
+  _r22b91abeb04239 = -1;
+  _r3c2a05bf81742c = false;
+  _rd923877991b759 = false;
+  _r1b909d374eebb5 = -1;
+  _r68d13b3983b9ac = -1;
+  _rbf2e031d928b45 = new FlashPoint();
   _disableUpdate = false;
   _skipFurnitureCreationForNextFrame = false;
   _objectMoverIconSpriteVisible = false;
@@ -347,7 +353,9 @@ var RoomEngine = class RoomEngine extends Component {
       for (let r = 0; r < this._roomManager.getRoomCount(); r++)
         this._roomManager.getRoomWithIndex(r)?.getRenderer()?.update(e);
     }
-    this.updateRoomCameras(e);
+    this.updateRoomCameras(-1);
+    this._r443ea5dd7f1101(e);
+    this.updateRoomCameras(1);
     if (this._mouseCursorUpdate) {
       this.updateMouseCursor();
     }
@@ -592,14 +600,14 @@ var RoomEngine = class RoomEngine extends Component {
             let w = Number(String(m.attribute("y")));
             let I = Number(String(m.attribute("z")));
             let C = Number(String(m.attribute("dir")));
-            let E = RoomObjectRoomMaskUpdateMessage.MASK_TYPE_DOOR;
-            let R = `door_${p}`;
+            let W = RoomObjectRoomMaskUpdateMessage.MASK_TYPE_DOOR;
+            let T = `door_${p}`;
             let k = new Vector3d(v, w, I);
             c?.getEventHandler()?.processUpdateMessage(
               new RoomObjectRoomMaskUpdateMessage(
                 RoomObjectRoomMaskUpdateMessage.ADD_MASK,
-                R,
-                E,
+                T,
+                W,
                 k,
                 RoomObjectRoomMaskUpdateMessage.MASK_CATEGORY_HOLE,
               ),
@@ -809,18 +817,20 @@ var RoomEngine = class RoomEngine extends Component {
     return f;
   }
   setRoomCanvasScale(e, t, r, a = null, s = null, o = false, d = false, c = false) {
-    if (!this.getBoolean("zoom.enabled")) return;
+    if (!this.getBoolean("zoom.enabled") && !(d && e === this._r22b91abeb04239)) return;
     if (!d && !o) {
       r = r < 1 ? 0.5 : Math.floor(r);
     }
     let f = this.getRoomCanvas(e, t);
     if (f != null) {
+      this.updateRoomCameras(-1);
       if (o) {
         f.setFlip(!f.isFlipped, a, s);
       } else {
         f.setScale(r, a, s, c);
       }
       this.syncRoomCameraLocationToCanvasOffset(e, f);
+      this.updateRoomCameras(1);
       this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent.ROOM_ZOOMED, e));
     }
   }
@@ -861,10 +871,10 @@ var RoomEngine = class RoomEngine extends Component {
     }
     return this.getRoomCanvas(e, t)?.geometry ?? null;
   }
-  updateRoomCameras(e) {
+  _r443ea5dd7f1101(e) {
     for (let r of this._roomInstanceDataMap?.getValues() ?? []) {
       let a = r.roomCamera;
-      if (a == null) continue;
+      if (a == null || r.roomId === this._r22b91abeb04239) continue;
       let s = this.getRoomObject(r.roomId, a.targetId, a.targetCategory);
       if (s != null && (r.roomId !== this._activeRoomId || !this._isRoomDragging)) {
         this.updateRoomCamera(r.roomId, 1, s.getLocation() ?? new Vector3d(), e);
@@ -872,6 +882,7 @@ var RoomEngine = class RoomEngine extends Component {
     }
   }
   updateRoomCamera(e, t, r, a) {
+    if (e === this._r22b91abeb04239) return;
     let s = this.getRoomCanvas(e, t);
     let o = this.getRoomInstanceData(e);
     if (s == null || o == null || s.scale !== 1 || s.isFlipped) return;
@@ -911,25 +922,25 @@ var RoomEngine = class RoomEngine extends Component {
     let w = f.getNumber(RoomVariableEnum.ROOM_MIN_Y) - 0.5;
     let I = f.getNumber(RoomVariableEnum.ROOM_MAX_X) + 0.5;
     let C = f.getNumber(RoomVariableEnum.ROOM_MAX_Y) + 0.5;
-    let E = Math.round((v + I) / 2);
-    let R = Math.round((w + C) / 2);
-    let k = new FlashPoint(m.x - E, m.y - R);
+    let W = Math.round((v + I) / 2);
+    let T = Math.round((w + C) / 2);
+    let k = new FlashPoint(m.x - W, m.y - T);
     let S = d.scale / Math.sqrt(2);
-    let G = S / 2;
+    let V = S / 2;
     let z = new FlashMatrix();
     z.rotate((-(d.direction.x + 90) / 180) * Math.PI);
     k = this.transformPoint(z, k);
-    k.y *= G / S;
-    let Y = b.width / 2 / S - 1;
-    let X = b.height / 2 / G - 1;
-    let ee = 0;
+    k.y *= V / S;
+    let X = b.width / 2 / S - 1;
+    let Y = b.height / 2 / V - 1;
     let te = 0;
-    let oe = 0;
-    let He = 0;
-    let le = d.getScreenPoint(new Vector3d(E, R, 2));
-    if (le == null) return;
-    le.x += Math.round(b.width / 2);
-    le.y += Math.round(b.height / 2);
+    let J = 0;
+    let ce = 0;
+    let Ue = 0;
+    let me = d.getScreenPoint(new Vector3d(W, T, 2));
+    if (me == null) return;
+    me.x += Math.round(b.width / 2);
+    me.y += Math.round(b.height / 2);
     if (p == null) {
       d.adjustLocation(new Vector3d(0, 0), 25);
       return;
@@ -939,84 +950,84 @@ var RoomEngine = class RoomEngine extends Component {
       d.adjustLocation(new Vector3d(-30, -30), 25);
       return;
     }
-    ee = (p.left - le.x - d.scale * 0.25) / S;
-    oe = (p.right - le.x + d.scale * 0.25) / S;
-    te = (p.top - le.y - d.scale * 0.5) / G;
-    He = (p.bottom - le.y + d.scale * 0.5) / G;
-    let Qe = false;
-    let wt = false;
+    te = (p.left - me.x - d.scale * 0.25) / S;
+    ce = (p.right - me.x + d.scale * 0.25) / S;
+    J = (p.top - me.y - d.scale * 0.5) / V;
+    Ue = (p.bottom - me.y + d.scale * 0.5) / V;
+    let Ye = false;
+    let Ct = false;
     let q = false;
-    let _e = false;
-    if (Math.round((oe - ee) * S) < b.width) {
+    let pe = false;
+    if (Math.round((ce - te) * S) < b.width) {
       l = 2;
-      k.x = (oe + ee) / 2;
+      k.x = (ce + te) / 2;
       q = true;
     } else {
-      if (k.x > oe - Y) {
-        k.x = oe - Y;
-        Qe = true;
+      if (k.x > ce - X) {
+        k.x = ce - X;
+        Ye = true;
       }
-      if (k.x < ee + Y) {
-        k.x = ee + Y;
-        Qe = true;
+      if (k.x < te + X) {
+        k.x = te + X;
+        Ye = true;
       }
     }
-    if (Math.round((He - te) * G) < b.height) {
+    if (Math.round((Ue - J) * V) < b.height) {
       l = 2;
-      k.y = (He + te) / 2;
-      _e = true;
+      k.y = (Ue + J) / 2;
+      pe = true;
     } else {
-      if (k.y > He - X) {
-        k.y = He - X;
-        wt = true;
+      if (k.y > Ue - Y) {
+        k.y = Ue - Y;
+        Ct = true;
       }
-      if (k.y < te + X) {
-        k.y = te + X;
-        wt = true;
+      if (k.y < J + Y) {
+        k.y = J + Y;
+        Ct = true;
       }
-      if (wt) {
-        k.y /= G / S;
+      if (Ct) {
+        k.y /= V / S;
       }
     }
     k = this.transformPoint(this.invertMatrix(z), k);
-    k.x += E;
-    k.y += R;
-    let Ee = 0.35;
+    k.x += W;
+    k.y += T;
+    let Ae = 0.35;
+    let wr = 0.2;
     let pr = 0.2;
-    let lr = 0.2;
-    if (lr * _ > 100) {
-      lr = 100 / _;
+    if (pr * _ > 100) {
+      pr = 100 / _;
     }
-    if (Ee * u > 150) {
-      Ee = 150 / u;
+    if (Ae * u > 150) {
+      Ae = 150 / u;
     }
-    if (pr * u > 150) {
-      pr = 150 / u;
+    if (wr * u > 150) {
+      wr = 150 / u;
     }
     if (c.limitedLocationX && c.screenWd === _ && c.screenHt === u) {
-      lr = 0;
-    }
-    if (c.limitedLocationY && c.screenWd === _ && c.screenHt === u) {
-      Ee = 0;
       pr = 0;
     }
-    b.right *= 1 - lr * 2;
-    b.bottom *= 1 - (Ee + pr);
+    if (c.limitedLocationY && c.screenWd === _ && c.screenHt === u) {
+      Ae = 0;
+      wr = 0;
+    }
+    b.right *= 1 - pr * 2;
+    b.bottom *= 1 - (Ae + wr);
     if (b.right < 10) {
       b.right = 10;
     }
     if (b.bottom < 10) {
       b.bottom = 10;
     }
-    if (Ee + pr > 0) {
-      b.offset(-b.width / 2, -b.height * (pr / (Ee + pr)));
+    if (Ae + wr > 0) {
+      b.offset(-b.width / 2, -b.height * (wr / (Ae + wr)));
     } else {
       b.offset(-b.width / 2, -b.height / 2);
     }
-    let Ji = d.getScreenPoint(m);
-    if (Ji == null) return;
-    Ji.x += s.screenOffsetX;
-    Ji.y += s.screenOffsetY;
+    let na = d.getScreenPoint(m);
+    if (na == null) return;
+    na.x += s.screenOffsetX;
+    na.y += s.screenOffsetY;
     m.z = l;
     m.x = Math.round(k.x * 2) / 2;
     m.y = Math.round(k.y * 2) / 2;
@@ -1028,35 +1039,35 @@ var RoomEngine = class RoomEngine extends Component {
         c.initializeLocation(m);
       }
     }
-    let vs = d.getScreenPoint(m);
-    let vo = new Vector3d();
-    if (vs != null) {
-      vo.x = vs.x;
-      vo.y = vs.y;
+    let Ws = d.getScreenPoint(m);
+    let Bo = new Vector3d();
+    if (Ws != null) {
+      Bo.x = Ws.x;
+      Bo.y = Ws.y;
     }
     if (
-      ((Ji.x < b.left || Ji.x > b.right) && !c.centeredLocX) ||
-      ((Ji.y < b.top || Ji.y > b.bottom) && !c.centeredLocY) ||
+      ((na.x < b.left || na.x > b.right) && !c.centeredLocX) ||
+      ((na.y < b.top || na.y > b.bottom) && !c.centeredLocY) ||
       (q && !c.centeredLocX && c.screenWd !== _) ||
-      (_e && !c.centeredLocY && c.screenHt !== u) ||
+      (pe && !c.centeredLocY && c.screenHt !== u) ||
       c.roomWd !== p.width ||
       c.roomHt !== p.height ||
       c.screenWd !== _ ||
       c.screenHt !== u
     ) {
-      c.limitedLocationX = Qe;
-      c.limitedLocationY = wt;
-      c.target = this.useOffsetScrolling ? vo : m;
+      c.limitedLocationX = Ye;
+      c.limitedLocationY = Ct;
+      c.target = this.useOffsetScrolling ? Bo : m;
     } else {
-      if (!Qe) {
+      if (!Ye) {
         c.limitedLocationX = false;
       }
-      if (!wt) {
+      if (!Ct) {
         c.limitedLocationY = false;
       }
     }
     c.centeredLocX = q;
-    c.centeredLocY = _e;
+    c.centeredLocY = pe;
     c.screenWd = _;
     c.screenHt = u;
     c.scale = d.scale;
@@ -1086,7 +1097,7 @@ var RoomEngine = class RoomEngine extends Component {
     return a == null ? false : ((a.screenOffsetX = r.x), (a.screenOffsetY = r.y), true);
   }
   handleRoomDragging(e, t, r, a, s, o, d) {
-    if (this._isGameMode) return false;
+    if (this._isGameMode || this._rcd3705bdcee63e) return false;
     if (this._areaSelectionManager?.areaSelectionState === RoomAreaSelectionManager.SELECTING) {
       this._isRoomDragging = false;
       this._roomDragStarted = false;
@@ -1113,10 +1124,11 @@ var RoomEngine = class RoomEngine extends Component {
             let b = this.getCanvasTransformScale(e);
             let _ = e.isFlipped ? -e.width : e.width;
             let u = e.isFlipped ? -e.height : e.height;
+            let p = this._r1b909d374eebb5 === this._activeRoomId ? this._rbf2e031d928b45 : null;
             l.resetLocation(
               new Vector3d(
-                -this.normalizeScreenOffsetForScale(e.screenOffsetX, _, b),
-                -this.normalizeScreenOffsetForScale(e.screenOffsetY, u, b),
+                -this.normalizeScreenOffsetForScale(e.screenOffsetX - (p?.x ?? 0), _, b),
+                -this.normalizeScreenOffsetForScale(e.screenOffsetY - (p?.y ?? 0), u, b),
                 0,
               ),
             );
@@ -1734,6 +1746,8 @@ var RoomEngine = class RoomEngine extends Component {
     let f = this.getRoomCanvas(this._activeRoomId, e);
     if (f == null) return;
     if (a === FlashMouseEvent.CLICK && o && s) {
+      if (this._rcd3705bdcee63e && !this._rd923877991b759) return;
+      this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent._re358aef6c51284, this.activeRoomId));
       let _ = d ? f.scale >> 1 : f.scale < 1 ? 1 : f.scale << 1;
       this.setRoomCanvasScale(this.activeRoomId, this._activeRoomActiveCanvas, _, new FlashPoint(t, r));
       return;
@@ -2558,8 +2572,8 @@ var RoomEngine = class RoomEngine extends Component {
     }
     w.setDirection(r);
     w.setState(f, 0);
-    let E = w.getVisualization();
-    if (E == null) {
+    let W = w.getVisualization();
+    if (W == null) {
       p.disposeObject(m, v);
       return u;
     }
@@ -2570,10 +2584,10 @@ var RoomEngine = class RoomEngine extends Component {
           : new RoomObjectDataUpdateMessage(f, c ?? new LegacyStuffData());
       C.processUpdateMessage(k);
     }
-    let R = new RoomGeometry(a, new Vector3d(-135, 30, 0), new Vector3d(11, 11, 5));
-    E.update(R, 0, true, false);
-    if (l > 0) for (let k = 0; k < l; k++) E.update(R, 0, true, false);
-    u.data = E.getImage(o, _);
+    let T = new RoomGeometry(a, new Vector3d(-135, 30, 0), new Vector3d(11, 11, 5));
+    W.update(T, 0, true, false);
+    if (l > 0) for (let k = 0; k < l; k++) W.update(T, 0, true, false);
+    u.data = W.getImage(o, _);
     u.id = m;
     if (!this.isRoomContentTypeLoaded(e) && s != null) {
       this._imageCallbacks?.add(String(m), s);
@@ -2583,7 +2597,7 @@ var RoomEngine = class RoomEngine extends Component {
       this._imageObjectIdBank?.freeNumber(m - 1);
       u.id = 0;
     }
-    R.dispose();
+    T.dispose();
     return u;
   }
   getWallItemImage(e, t, r, a, s = 0, o = null, d = -1, c = -1) {
@@ -2789,6 +2803,10 @@ ${o ?? ""}`;
   removeObjectUpdateCategory(e) {
     this._roomManager?.removeObjectUpdateCategory(e);
   }
+  _re436a9f3b2abab(e, t, r, a) {
+    let s = this.getRoomCanvas(e, t);
+    return s == null ? false : (s._r56e8971cbbb22f(r, a), true);
+  }
   snapshotRoomCanvasToBitmap(e, t, r, a, s) {
     let o = this.getRoomCanvas(e, t)?.displayObject ?? null;
     return o == null ? false : (r.draw(o, a, null, null, null, s), true);
@@ -2820,31 +2838,112 @@ ${o ?? ""}`;
         )
       : new RenderRoomMessageComposer(_, l, b, this._activeRoomId, this._sessionDataManager?.topSecurityLevel ?? 0);
   }
-  createScreenShot(e, t, r) {
-    r = r.replace(/[:\/\\*?"<>|%]/g, "");
-    let a = this.getRoomCanvas(e, t);
-    if (a == null) return;
-    let s = a.takeScreenShot();
-    let o;
+  static createScreenShot() {
+    let e = new Date();
+    let t = __name((r, a = 2) => StringUtil.addLeftZeroPadding(String(r), a), "pad");
+    return `${e.getFullYear()}-${t(e.getMonth() + 1)}-${t(e.getDate())} ${t(e.getHours())}-${t(e.getMinutes())}-${t(e.getSeconds())}.${t(e.getMilliseconds(), 3)}`;
+  }
+  static _r6f87e23ba85957(e, t) {
+    let r = e._r64ed5dc848d7dc(4278190080, 0, false);
+    if (t === 0 && r.width === e.width && r.height === e.height) return PNGEncoder.encode(e);
+    let a = new BitmapData(Math.max(1, r.width), Math.max(1, r.height), true, t);
     try {
-      o = PNGEncoder.encode(s);
+      a.copyPixels(e, r, new FlashPoint(), null, null, t !== 0);
+      return PNGEncoder.encode(a);
     } finally {
-      s.dispose();
-    }
-    let d = new FileReference();
-    d.addEventListener(IOErrorEvent.IO_ERROR, (c) => {
-      c instanceof IOErrorEvent;
-    });
-    try {
-      d.save(o, r);
-    } catch {
-      let c = new Date();
-      let f = `${c.getFullYear()}-${c.getMonth()}-${c.getDate()} ${c.getHours()}.${c.getMinutes()}.${c.getSeconds()}`;
-      d.save(o, `Habbo ${f}`);
+      a.dispose();
     }
   }
-  purgeRoomContent() {
+  _rd39ae8a7ddd4b3(e, t, r, a = {}) {
+    let s = this.getRoomCanvas(e, t);
+    if (s == null) return;
+    let o = ` ${RoomEngine.createScreenShot()}.png`;
+    let d = StringUtil.trim(r).replace(/[:\/\\*?"<>|%]/g, "") || "Habbo";
+    let c = [FurnitureVisualization.Z_MULTIPLIER];
+    let {
+      bgColor: f = 0,
+      _r67c1baeb6e659e: l = false,
+      layer: b = "all",
+      _r812267fa081f2b: _,
+      _ra9d7cfc7cbd0cb: u,
+      _rd2188930f6c6bb: p,
+      crop: m,
+    } = a;
+    let v = s._re7e27d9e78529a(m ? 0 : f, l, (C) => {
+      let W = C.getType();
+      if (W === RoomEngine.OBJECT_TYPE_ROOM_HIGHLIGHTER || W === RoomEngine.OBJECT_TYPE_SELECTION_ARROW)
+        return { visibility: "hidden" };
+      let T = RoomObjectUserTypes.getVisualizationType(W) === RoomObjectUserTypes.USER;
+      let k = T && C.getId() === _;
+      let S = T ? b !== "noavatars" : b === "all" || b === "noavatars";
+      if (b === "me") {
+        S = k;
+      } else {
+        if (u && k) {
+          S = false;
+        }
+      }
+      let V = C.getVisualization();
+      let z = V instanceof AvatarVisualization ? V : null;
+      return {
+        visibility: S ? "visible" : "bounds",
+        _r64e603212ac23f: z?._rb49ae01c466f8d?.instanceId,
+        _r6eafea6894072f: p ? z?._rbba2da77c47647?.instanceId : void 0,
+        avatarImage: S ? z?._rd11e6b88400b14 : null,
+        _r6e105883445000: V instanceof FurnitureVisualization ? V.filters : c,
+      };
+    });
+    let w;
+    try {
+      w = m ? RoomEngine._r6f87e23ba85957(v, f) : PNGEncoder.encode(v);
+    } finally {
+      v.dispose();
+    }
+    let I = new FileReference();
+    I.addEventListener(IOErrorEvent.IO_ERROR, (C) => {
+      C instanceof IOErrorEvent;
+    });
+    try {
+      I.save(w, d + o);
+    } catch {
+      I.save(w, "Habbo" + o);
+    }
+  }
+  _r3e3c540f654139() {
     this._roomContentLoader?.purge();
+  }
+  get _rcd3705bdcee63e() {
+    return this._r22b91abeb04239 !== -1 && this._r22b91abeb04239 === this._activeRoomId;
+  }
+  _r107a03737f1130(e, t, r = false, a = false, s = false, o = false) {
+    if (!(!t && this._r22b91abeb04239 !== e)) {
+      this._r22b91abeb04239 = t ? e : -1;
+      this._r3c2a05bf81742c = r;
+      this._rd923877991b759 = a;
+      this.setClickSettings("cinematic.camera", t && !s, t && !o);
+      this._isRoomDragging = false;
+      this._roomDragStarted = false;
+      if (!t) {
+        this.getRoomCamera(e)?.reset();
+      }
+      this.events.dispatchEvent?.(new RoomEngineEvent(RoomEngineEvent._r9d043af42ab042, e));
+    }
+  }
+  _rcc45fc0daf7b74(e, t, r = -1) {
+    this.updateRoomCameras(-1);
+    this._r1b909d374eebb5 = e;
+    this._r68d13b3983b9ac = r === -1 ? this._activeRoomActiveCanvas : r;
+    this._rbf2e031d928b45 = t.clone();
+    this.updateRoomCameras(1);
+  }
+  updateRoomCameras(e) {
+    let t = this._rbf2e031d928b45;
+    if (t.x === 0 && t.y === 0) return;
+    let r = this.getRoomCanvas(this._r1b909d374eebb5, this._r68d13b3983b9ac);
+    if (r != null) {
+      r.screenOffsetX += e * t.x;
+      r.screenOffsetY += e * t.y;
+    }
   }
   setMoveBlocked(e) {
     this._isMoveBlocked = e;
@@ -2856,7 +2955,7 @@ ${o ?? ""}`;
     );
   }
   isMoveBlocked() {
-    return this._isMoveBlocked;
+    return this._isMoveBlocked || (this._rcd3705bdcee63e && !this._r3c2a05bf81742c);
   }
   isWhereYouClickWhereYouGo() {
     return this._whereYouClickIsWhereYouGo && !this.isAreaSelectionMode();

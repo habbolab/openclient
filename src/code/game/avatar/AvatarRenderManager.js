@@ -4,7 +4,6 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   }
   static AVATAR_PLACEHOLDER_FIGURE = "hd-99999-99999";
   static BUILT_IN_ANIMATION_ASSET_NAMES = ["dance_sixseven_animation"];
-  _localization = null;
   _figureDataAssetName = "";
   _avatarAssetDownloadManager = null;
   _effectAssetDownloadManager = null;
@@ -21,6 +20,7 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   _activeImages = new Set();
   constructor(e, t = 0, r = null, a = false) {
     super(e, t | Component.COMPONENT_FLAG_DISPOSABLE, r);
+    this._localization ??= null;
     this._inNuxFlow = a;
   }
   get dependencies() {

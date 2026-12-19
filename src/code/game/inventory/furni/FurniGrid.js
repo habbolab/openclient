@@ -7,7 +7,7 @@ var furniSortOptions = [
   ["name_az", "Name A\u2013Z"],
   ["name_za", "Name Z\u2013A"],
 ];
-var FurniGrid = class {
+var FurniGrid = class FurniGrid {
   constructor(e, t) {
     this._grid = e;
     this._pages = t;
@@ -28,6 +28,7 @@ var FurniGrid = class {
   _currentPage = -1;
   _currentPageItems = [];
   _filter = "";
+  _rbca498831edd3c = "";
   _furniSortOrder = "classic";
   _showingRentedItems = false;
   _mergeRentedItems = false;
@@ -63,7 +64,7 @@ var FurniGrid = class {
     this._mergeRentedItems = a;
     this._showingNfts = o;
     this._furniSortOrder = d;
-    this._filter = s.toLowerCase();
+    this._rb6b68b9b05d803(s);
     this._wiredTradeRequirements = null;
     this.update();
   }
@@ -74,9 +75,13 @@ var FurniGrid = class {
     this._mergeRentedItems = true;
     this._showingNfts = false;
     this._furniSortOrder = "classic";
-    this._filter = r.toLowerCase();
+    this._rb6b68b9b05d803(r);
     this._wiredTradeRequirements = a;
     this.update();
+  }
+  _rb6b68b9b05d803(e) {
+    this._filter = e.toLowerCase();
+    this._rbca498831edd3c = StringUtil.toAlphaNumericLow(e, "tr");
   }
   itemWasUpdated(e) {
     if (this.passFilter(e) || this._passedItems.includes(e)) {
@@ -95,61 +100,103 @@ var FurniGrid = class {
     this._items = e;
     this.update();
   }
-  update() {
-    let e = this._items.filter((t) => this.passFilter(t));
-    if (!this._mergeRentedItems && this._showingRentedItems) {
-      e = e.sort((t, r) => {
-        let a = t.peek();
-        let s = r.peek();
-        if (a == null || s == null) return 0;
-        let o = Number(s.hasRentPeriodStarted) - Number(a.hasRentPeriodStarted);
-        return o !== 0 ? o : a.secondsToExpiration - s.secondsToExpiration;
-      });
-    } else {
-      if (this._furniSortOrder !== "classic") {
-        e.sort((t, r) => this.compareItems(t, r));
+  updateFurniExtra(e) {
+    let r =
+      !(!this._mergeRentedItems && this._showingRentedItems) &&
+      this._furniSortOrder !== "classic" &&
+      this._furniSortOrder !== "newest" &&
+      this._furniSortOrder !== "oldest";
+    if (this._filter === "" && !r) return false;
+    let a = this._items.filter(e);
+    if (a.length === 0) return false;
+    let s = this._passedItems.filter((_) => !e(_));
+    let o = a.filter((_) => this.passFilter(_));
+    let d = new Map();
+    for (let [_, u] of this._items.entries()) d.set(u, _);
+    let c = this._rd8dba04ba34c94();
+    let f = __name((_, u) => (c?.(_, u) ?? 0) || d.get(_) - d.get(u), "compare");
+    o.sort(f);
+    let l = [];
+    let b = 0;
+    for (let _ of o) {
+      let u = b;
+      let p = s.length;
+      for (; u < p;) {
+        let m = Math.floor((u + p) / 2);
+        if (f(s[m], _) <= 0) {
+          u = m + 1;
+        } else {
+          p = m;
+        }
       }
+      for (; b < u;) l.push(s[b++]);
+      l.push(_);
     }
-    !(e.length === this._passedItems.length && e.every((t, r) => t === this._passedItems[r])) &&
-      ((this._passedItems = e), this.changeToPage(this._currentPage, true), this.updatePaging());
+    for (; b < s.length;) l.push(s[b++]);
+    return this._rdfa980bae89878(l);
+  }
+  update() {
+    let e = this._items.filter((r) => this.passFilter(r));
+    let t = this._rd8dba04ba34c94();
+    if (t != null) {
+      e.sort(t);
+    }
+    this._rdfa980bae89878(e);
+  }
+  _rdfa980bae89878(e) {
+    return e.length === this._passedItems.length && e.every((t, r) => t === this._passedItems[r])
+      ? false
+      : ((this._passedItems = e), this.changeToPage(this._currentPage, true), this.updatePaging(), true);
+  }
+  _rd8dba04ba34c94() {
+    return !this._mergeRentedItems && this._showingRentedItems
+      ? FurniGrid._r717d57619d4c35
+      : this._furniSortOrder === "classic"
+        ? null
+        : (e, t) => this.compareItems(e, t);
+  }
+  static _r717d57619d4c35(e, t) {
+    let r = e.peek();
+    let a = t.peek();
+    if (r == null || a == null) return 0;
+    let s = Number(a.hasRentPeriodStarted) - Number(r.hasRentPeriodStarted);
+    return s !== 0 ? s : r.secondsToExpiration - a.secondsToExpiration;
   }
   compareItems(e, t) {
     let r = Number(t.hasUnseenItems) - Number(e.hasUnseenItems);
     if (r !== 0) return r;
+    if (this._furniSortOrder === "newest") return t._creationIndex - e._creationIndex;
+    if (this._furniSortOrder === "oldest") return e._creationIndex - t._creationIndex;
+    if (this._furniSortOrder === "most_owned" && e.itemCount !== t.itemCount) return t.itemCount - e.itemCount;
+    if (this._furniSortOrder === "least_owned" && e.itemCount !== t.itemCount) return e.itemCount - t.itemCount;
     let a = e.name.localeCompare(t.name, void 0, { sensitivity: "base" });
-    switch (this._furniSortOrder) {
-      case "newest":
-        return t._creationIndex - e._creationIndex;
-      case "oldest":
-        return e._creationIndex - t._creationIndex;
-      case "most_owned":
-        return t.itemCount - e.itemCount || a;
-      case "least_owned":
-        return e.itemCount - t.itemCount || a;
-      case "name_za":
-        return -a;
-      default:
-        return a;
-    }
+    return this._furniSortOrder === "name_za" ? -a : a;
   }
   changeToPage(e, t = false) {
-    if (e > -1 && this._currentPage === e && !t) return;
-    this._currentPage = e > -1 ? e : 0;
-    if (this._currentPage >= this.pageCount) {
-      this._currentPage = this.pageCount - 1;
-    }
-    this._currentPage = Math.max(this._currentPage, 0);
-    this._currentPageItems = [];
-    this.clearGrid();
-    let r = this._currentPage * this._itemsPerPage;
-    let a = Math.min(r + this._itemsPerPage, this._passedItems.length);
-    for (let s = r; s < a; s++) {
-      let o = this._passedItems[s];
-      let d = o.window;
-      if (d != null) {
-        this._grid?.addGridItem(d);
-        this._currentPageItems.push(o);
+    let r = Math.max(0, Math.min(e, this.pageCount - 1));
+    if (this._currentPage === r && !t) return;
+    this._currentPage = r;
+    let a = r * this._itemsPerPage;
+    let s = Math.min(a + this._itemsPerPage, this._passedItems.length);
+    let o = [];
+    let d = [];
+    for (let l = a; l < s; l++) {
+      let b = this._passedItems[l];
+      let _ = b.window;
+      if (_ != null) {
+        o.push(b);
+        d.push(_);
       }
+    }
+    let c = this._grid;
+    if (!(
+      o.length === this._currentPageItems.length &&
+      o.every((l, b) => l === this._currentPageItems[b]) &&
+      (c == null || (c.numGridItems === d.length && d.every((l, b) => l === c.getGridItemAt(b))))
+    )) {
+      this.clearGrid();
+      for (let l of d) c?.addGridItem(l);
+      this._currentPageItems = o;
     }
   }
   updatePaging() {
@@ -221,13 +268,16 @@ var FurniGrid = class {
     )
       return false;
     if (this._filter.length > 0) {
-      let t = e.name.toLowerCase();
-      let r = e.description.toLowerCase();
-      let a = e.stuffData.chestName.toLowerCase();
+      let t = e._r56a2bcad0104c3;
+      let r = StringUtil.toAlphaNumericLow(e.name, t);
+      let a = t === "tr" ? this._rbca498831edd3c : this._filter;
+      let s = e.description.toLowerCase();
+      let o = e.stuffData.chestName.toLowerCase();
       if (
-        t.indexOf(this._filter) === -1 &&
-        r.indexOf(this._filter) === -1 &&
-        (a.length === 0 || a.indexOf(this._filter) === -1)
+        !r.includes(a) &&
+        !s.includes(this._filter) &&
+        !o.includes(this._filter) &&
+        !e.furniData?._r7a595823f57f08?.toLowerCase().includes(this._filter)
       )
         return false;
     }

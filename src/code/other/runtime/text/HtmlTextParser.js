@@ -23,26 +23,26 @@ var HtmlTextParser = class HtmlTextParser {
         let w = u[3] ?? "";
         let I = /\bclass\s*=\s*['"]([^'"]+)['"]/i.exec(w);
         let C = [m];
-        let E = I?.[1] ?? null;
-        if (E != null) {
-          C.push(`.${E}`);
-          C.push(`${m}.${E}`);
+        let W = I?.[1] ?? null;
+        if (W != null) {
+          C.push(`.${W}`);
+          C.push(`${m}.${W}`);
         }
         if (!p && m === "img") {
           let k = __name((z) => {
-            let Y = new RegExp(`\\b${z}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(w.replace(/\/\s*$/, ""));
-            return Y == null ? null : HtmlTextParser.decodeHtmlEntities(Y[1] ?? Y[2] ?? Y[3] ?? "");
+            let X = new RegExp(`\\b${z}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(w.replace(/\/\s*$/, ""));
+            return X == null ? null : HtmlTextParser.decodeHtmlEntities(X[1] ?? X[2] ?? X[3] ?? "");
           }, "attribute");
           let S = __name((z) => {
-            let Y = k(z);
-            let X = Y == null || Y.trim() === "" ? NaN : Number(Y);
-            return Number.isFinite(X) && X >= 0 ? X : null;
+            let X = k(z);
+            let Y = X == null || X.trim() === "" ? NaN : Number(X);
+            return Number.isFinite(Y) && Y >= 0 ? Y : null;
           }, "numberAttribute");
-          let G = k("src");
-          if (G) {
+          let V = k("src");
+          if (V) {
             s.push({
               start: o.length,
-              src: G,
+              src: V,
               width: S("width"),
               height: S("height"),
               align: k("align")?.toLowerCase() === "right" ? "right" : "left",
@@ -63,7 +63,7 @@ var HtmlTextParser = class HtmlTextParser {
         }
         if (!p && m === "p") {
           f = true;
-          let k = { ...c, cssClass: E ?? c.cssClass, selectors: C };
+          let k = { ...c, cssClass: W ?? c.cssClass, selectors: C };
           r.push({ tag: m, state: { ...c }, breaksLineOnClose: true });
           c = k;
           continue;
@@ -83,14 +83,14 @@ var HtmlTextParser = class HtmlTextParser {
             }
           continue;
         }
-        if (E != null || v != null || m === "span" || m === "h1" || m === "h2" || m === "h3") {
+        if (W != null || v != null || m === "span" || m === "h1" || m === "h2" || m === "h3") {
           f = true;
         }
-        let R =
+        let T =
           v != null &&
           !["a", "b", "i", "u", "font", "span", "textformat"].includes(m) &&
           v.display?.toLowerCase() !== "inline";
-        switch ((r.push({ tag: m, state: { ...c }, breaksLineOnClose: R }), m)) {
+        switch ((r.push({ tag: m, state: { ...c }, breaksLineOnClose: T }), m)) {
           case "b":
           case "strong":
             f = true;
@@ -120,8 +120,8 @@ var HtmlTextParser = class HtmlTextParser {
             break;
           }
         }
-        if (E != null) {
-          c.cssClass = E;
+        if (W != null) {
+          c.cssClass = W;
         }
         c.selectors = C;
         continue;

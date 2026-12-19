@@ -271,7 +271,7 @@ var ScrollableItemListWindow = class extends WindowController {
   resolveScrollBar() {
     if (this._scrollBarWindow == null) {
       let e = this.findChildByTag("_SCROLLBAR");
-      if (isScrollbarWindowForItemList(e)) {
+      if (_i940f9543e4c2ab_(e)) {
         this._scrollBarWindow = e;
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_ENABLED, this.scrollBarEventProc);
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_DISABLED, this.scrollBarEventProc);

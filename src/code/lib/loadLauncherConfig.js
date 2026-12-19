@@ -20,9 +20,9 @@ async function loadLauncherConfig() {
 }
 __name(loadLauncherConfig, "loadLauncherConfig");
 function ensureRootElement() {
-  let a = document.getElementById("app");
-  if (a == null) throw new Error("Missing #app root element.");
-  return a;
+  let i = document.getElementById("app");
+  if (i == null) throw new Error("Missing #app root element.");
+  return i;
 }
 __name(ensureRootElement, "ensureRootElement");
 async function readStartupArguments() {
@@ -30,32 +30,32 @@ async function readStartupArguments() {
     // patch 032-session-global
     if ("__GAME_SESSION__" in globalThis) return productionStartupArguments(globalThis.__GAME_SESSION__, false);
     // end patch 032-session-global
-    let t = await fetch(new URL("./session-config.json", import.meta.url), { cache: "no-store" });
+    let r = await fetch(new URL("./session-config.json", import.meta.url), { cache: "no-store" });
     // patch 038-launcher-error-text
-    if (!t.ok) throw new Error("This client must be opened from the game site.");
+    if (!r.ok) throw new Error("This client must be opened from the game site.");
     // end patch 038-launcher-error-text
-    return productionStartupArguments(await t.json());
+    return productionStartupArguments(await r.json());
   }
-  let a = new URLSearchParams(window.location.search);
+  let i = new URLSearchParams(window.location.search);
   let e = [];
-  let r = a.get("habbo_air_tcp_proxy_config");
-  for (let [t, i] of a.entries())
-    if (!(t === "habbo_air_tcp_proxy_config" || t === airLaunchTokenKey)) {
-      e.push(`-${t}`);
-      e.push(i);
+  let t = i.get("habbo_air_tcp_proxy_config");
+  for (let [r, a] of i.entries())
+    if (!(r === "habbo_air_tcp_proxy_config" || r === airLaunchTokenKey)) {
+      e.push(`-${r}`);
+      e.push(a);
     }
-  if (r != null && r !== "") {
-    let t = await loadTcpProxyConfig(r);
-    for (let [i, s] of Object.entries(t.startupArguments ?? {})) {
-      e.push(`-${i}`);
+  if (t != null && t !== "") {
+    let r = await loadTcpProxyConfig(t);
+    for (let [a, s] of Object.entries(r.startupArguments ?? {})) {
+      e.push(`-${a}`);
       e.push(String(s));
     }
   }
   return e;
 }
 __name(readStartupArguments, "readStartupArguments");
-async function loadTcpProxyConfig(a) {
-  let e = await fetch(new URL(a, window.location.href));
+async function loadTcpProxyConfig(i) {
+  let e = await fetch(new URL(i, window.location.href));
   if (!e.ok) throw new Error(`Failed to load HabboAir TCP proxy config: HTTP ${e.status}`);
   return await e.json();
 }
@@ -83,12 +83,12 @@ function installBrowserExternalInterfaces() {
     "supersonicAdsLoadCampaigns",
     "supersonicAdsCamapaignEngage",
   ]);
-  let a = globalThis;
-  let e = (a.FlashExternalInterface ??= { available: true });
-  let r = (a.FlashExternalGameInterface ??= {});
-  let t = (a.TargetedWebOffer ??= {});
+  let i = globalThis;
+  let e = (i.FlashExternalInterface ??= { available: true });
+  let t = (i.FlashExternalGameInterface ??= {});
+  let r = (i.TargetedWebOffer ??= {});
   e.available = true;
-  let i = __name((o, d, ...c) => {
+  let a = __name((o, d, ...c) => {
     if (o === "warn") {
       console.warn(`[FlashExternalInterface] ${d}`, ...c);
     } else {
@@ -113,28 +113,28 @@ function installBrowserExternalInterfaces() {
     }
   }, "openWindow");
   e.logWarn ??= (...o) => {
-    i("warn", "logWarn", ...o);
+    a("warn", "logWarn", ...o);
   };
   e.logDebug ??= (...o) => {
-    i("log", "logDebug", ...o);
+    a("log", "logDebug", ...o);
   };
   e.logLoginStep ??= (...o) => {
-    i("log", "logLoginStep", ...o);
+    a("log", "logLoginStep", ...o);
   };
   e.logError ??= (...o) => {
-    i("error", "logError", ...o);
+    a("error", "logError", ...o);
   };
   e.logDisconnection ??= (...o) => {
-    i("warn", "logDisconnection", ...o);
+    a("warn", "logDisconnection", ...o);
   };
   e.logEventLog ??= (...o) => {
-    i("log", "logEventLog", ...o);
+    a("log", "logEventLog", ...o);
   };
   e.track ??= (...o) => {
-    i("log", "track", ...o);
+    a("log", "track", ...o);
   };
   e.legacyTrack ??= (...o) => {
-    i("log", "legacyTrack", ...o);
+    a("log", "legacyTrack", ...o);
   };
   e.loadConversionTrackingFrame ??= () => {};
   e.subscriptionUpdated ??= (...o) => {};
@@ -143,7 +143,7 @@ function installBrowserExternalInterfaces() {
   e.heartBeat ??= () => {};
   e.showInterstitial ??= () => {};
   e.disconnect ??= (...o) => {
-    i("warn", "disconnect", ...o);
+    a("warn", "disconnect", ...o);
   };
   e.roomVisited ??= (...o) => {};
   e.updateFigure ??= (...o) => {};
@@ -152,25 +152,25 @@ function installBrowserExternalInterfaces() {
   installDefaultWebNavigation(e, () => HabboWebTools.baseUrl, s);
   e.closeWebPageAndRestoreClient ??= () => {};
   e.closeHabblet ??= (o, d) => {
-    i("log", "closeHabblet", o, d);
+    a("log", "closeHabblet", o, d);
     return true;
   };
   e.openMinimail ??= (o) => {
-    i("log", "openMinimail", o);
+    a("log", "openMinimail", o);
     return true;
   };
   e.closeNews ??= () => true;
   e.openRoomEnterAd ??= () => true;
-  r.showGame ??= (o) => s(o, "habboGame");
-  r.hideGame ??= () => {};
-  t.checkOffer ??= () => {
+  t.showGame ??= (o) => s(o, "habboGame");
+  t.hideGame ??= () => {};
+  r.checkOffer ??= () => {
     let o = Reflect.get(globalThis, "targetedWebOfferCheckFailed");
     if (typeof o == "function") {
       window.setTimeout(() => {
         try {
           o();
         } catch (d) {
-          i("warn", "targetedWebOfferCheckFailed", d);
+          a("warn", "targetedWebOfferCheckFailed", d);
         }
       }, 0);
     }
@@ -178,7 +178,3 @@ function installBrowserExternalInterfaces() {
   };
 }
 __name(installBrowserExternalInterfaces, "installBrowserExternalInterfaces");
-function dispatchFrameEvent(a, e) {
-  dispatchFrameEventToBranch(a, e);
-}
-__name(dispatchFrameEvent, "dispatchFrameEvent");

@@ -1,0 +1,66 @@
+var _ic3a3488f1f41f3 = class _ic3a3488f1f41f3 extends DefaultConditionType {
+  static {
+    __name(this, "_ic3a3488f1f41f3");
+  }
+  static _rf09535c96aca76 = -1;
+  _effectDropdown;
+  _rd4951cd18132e1 = false;
+  _initializing = false;
+  get code() {
+    return ConditionCodes._rb0b310faaf6b7d;
+  }
+  get negativeCode() {
+    return ConditionCodes._rb4c99ed4a2f334;
+  }
+  get inputMode() {
+    return DefaultElement.INPUTS_TYPE_UI_BUILDER;
+  }
+  buildInputs(e, t, r) {
+    this._effectDropdown = e.createDropdown(
+      new DropdownParam("${wiredfurni.params.user_effect.selection}", null, (a) => {
+        if (a instanceof ExpandableDropdownOption) {
+          this._r7c0b4c491dd060(a);
+        }
+      }),
+    );
+    r.addElements(e.createSection("${wiredfurni.params.user_effect.selection}", this._effectDropdown));
+  }
+  onEditStart(e) {
+    this._initializing = true;
+    this._rd4951cd18132e1 = e.getBoolean(1);
+    let t = [];
+    for (let r of e.wiredContext._rulesetVariables) {
+      t.push(
+        new ExpandableDropdownOption(r, r === 0 ? this.loc("wiredfurni.params.user_effect.none") : this.loc("fx_" + r)),
+      );
+      if (r === 0) {
+        t.push(
+          new ExpandableDropdownOption(
+            _ic3a3488f1f41f3._rf09535c96aca76,
+            this.loc("wiredfurni.params.user_effect.from_fx_furniture"),
+          ),
+        );
+      }
+    }
+    this._effectDropdown.reinit(t, this._rd4951cd18132e1 ? _ic3a3488f1f41f3._rf09535c96aca76 : e.getInt(0));
+    this._initializing = false;
+  }
+  _r7c0b4c491dd060(e) {
+    if (!this._initializing) {
+      this._rd4951cd18132e1 = e.id === _ic3a3488f1f41f3._rf09535c96aca76;
+      this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
+    }
+  }
+  furniSelectionTitle(e) {
+    return "wiredfurni.params.user_effect.fx_furniture";
+  }
+  isInputSourceDisabled(e, t) {
+    return t === WiredInputSourcePicker.FURNI_SOURCE && e === 0 && !this._rd4951cd18132e1;
+  }
+  readIntParamsFromForm() {
+    return [this._rd4951cd18132e1 ? 0 : this._effectDropdown.selectedId, this._rd4951cd18132e1 ? 1 : 0];
+  }
+  get forceHidePickFurniInstructions() {
+    return true;
+  }
+};

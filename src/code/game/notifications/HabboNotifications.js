@@ -5,8 +5,8 @@ var HabboNotifications = class extends Component {
   _productImageUtility = null;
   _petImageUtility = null;
   _disabled = false;
-  constructor(e, r = 0, t = null) {
-    super(e, r, t);
+  constructor(e, t = 0, r = null) {
+    super(e, t, r);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -186,6 +186,8 @@ var HabboNotifications = class extends Component {
     if (!this.disposed) {
       this._incoming?.dispose();
       this._incoming = null;
+      this._singularController?.dispose();
+      this._singularController = null;
       this._feedController?.dispose();
       this._feedController = null;
       this._petImageUtility?.dispose();
@@ -199,37 +201,37 @@ var HabboNotifications = class extends Component {
     this._feedController?.setFeedEnabled(true);
     this._communication?.connection.send(new GetMOTDMessageComposer());
   }
-  addSongPlayingNotification(e, r) {
-    this._singularController?.addSongPlayingNotification(e, r);
+  addSongPlayingNotification(e, t) {
+    this._singularController?.addSongPlayingNotification(e, t);
   }
-  addItem(e, r, t = null, i = null, s = null) {
+  addItem(e, t, r = null, a = null, s = null) {
     let o = null;
-    if (t != null) {
-      o = this.assets.getAssetByName(t)?.content?.clone() ?? null;
+    if (r != null) {
+      o = this.assets.getAssetByName(r)?.content?.clone() ?? null;
     }
-    this.addItemWithBitmap(e, r, o, i, s);
+    this.addItemWithBitmap(e, t, o, a, s);
   }
-  addItemWithBitmap(e, r, t = null, i = null, s = null) {
-    this._singularController?.addItem(e, r, t, null, null, i, s);
+  addItemWithBitmap(e, t, r = null, a = null, s = null) {
+    this._singularController?.addItem(e, t, r, null, null, a, s);
   }
   removeNotificationById(e) {
     if (e != null) {
       this._singularController?.removeNotificationById(e);
     }
   }
-  showNotification(e, r = null) {
-    let t = r ?? new HabboMap();
-    let i = `notification.${e}`;
-    if (this.propertyExists(i))
+  showNotification(e, t = null) {
+    let r = t ?? new HabboMap();
+    let a = `notification.${e}`;
+    if (this.propertyExists(a))
       try {
-        let s = JSON.parse(this.getProperty(i));
-        for (let [o, d] of Object.entries(s)) t.setProperty(o, d);
+        let s = JSON.parse(this.getProperty(a));
+        for (let [o, d] of Object.entries(s)) r.setProperty(o, d);
       } catch {}
-    if (t.getValue("display") === "BUBBLE") {
-      let s = this.getNotificationPart(t, e, "message", true);
-      let o = this.getNotificationPart(t, e, "linkUrl", false);
+    if (r.getValue("display") === "BUBBLE") {
+      let s = this.getNotificationPart(r, e, "message", true);
+      let o = this.getNotificationPart(r, e, "linkUrl", false);
       let d = o != null && o.substring(0, 6) === "event:";
-      let c = this.getNotificationImageUrl(t, e);
+      let c = this.getNotificationImageUrl(r, e);
       let f = null;
       if (c.length > 0 && !c.includes("${image.library.url}")) {
         let l = this.assets.getAssetByName(c);
@@ -248,18 +250,18 @@ var HabboNotifications = class extends Component {
         null,
         d ? o.substring(6) : o,
       );
-    } else new NotificationPopup(this, e, t);
+    } else new NotificationPopup(this, e, r);
   }
-  getNotificationPart(e, r, t, i) {
-    if (e?.hasKey(t)) return String(e.getValue(t) ?? "");
-    let s = ["notification", r, t].join(".");
-    return this._localization?.hasLocalization(s) || i
+  getNotificationPart(e, t, r, a) {
+    if (e?.hasKey(r)) return String(e.getValue(r) ?? "");
+    let s = ["notification", t, r].join(".");
+    return this._localization?.hasLocalization(s) || a
       ? (this._localization?.getLocalizationWithParamMap(s, s, e) ?? s)
       : "";
   }
-  getNotificationImageUrl(e, r) {
-    let t = String(e?.getValue("image") ?? "");
-    return t.length > 0 ? t : "${image.library.url}notifications/" + r.replace(/\./g, "_") + ".png";
+  getNotificationImageUrl(e, t) {
+    let r = String(e?.getValue("image") ?? "");
+    return r.length > 0 ? r : "${image.library.url}notifications/" + t.replace(/\./g, "_") + ".png";
   }
   createLinkEvent(e) {
     this.context.createLinkEvent(e);

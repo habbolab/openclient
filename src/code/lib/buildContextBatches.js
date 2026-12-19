@@ -67,21 +67,21 @@ function addShapePathToGeometryData(i, e, t, r, a) {
     }
     if (t) {
       let C = c.closePath ?? true;
-      let E = e;
-      if (E.pixelLine) {
+      let W = e;
+      if (W.pixelLine) {
         buildPixelLine(b, C, s, d);
         m = "line-list";
       } else {
-        buildLine(b, E, false, C, s, d);
+        buildLine(b, W, false, C, s, d);
       }
     } else if (l) {
       let C = [];
-      let E = b.slice();
+      let W = b.slice();
       getHoleArrays(l).forEach((k) => {
-        C.push(E.length / 2);
-        E.push(...k);
+        C.push(W.length / 2);
+        W.push(...k);
       });
-      triangulateWithHoles(E, C, s, 2, p, d, u);
+      triangulateWithHoles(W, C, s, 2, p, d, u);
     } else _.triangulate(b, s, 2, p, d, u);
     let v = o.length / 2;
     let w = e.texture;

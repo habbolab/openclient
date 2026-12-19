@@ -21,6 +21,9 @@ var VariablePickerPreset = class extends WiredUIPreset {
   set variableTarget(e) {
     this._picker.variableTarget = e;
   }
+  hideDetachedWindows() {
+    this._picker.hideExpanded();
+  }
   get selected() {
     return this._picker.selected;
   }

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="wired_ui_keyboard" width="230" height="180" version="0.1">
+  <window>
+    <frame name="wired_ui_keyboard" x="0" y="0" width="230" height="180" params="32801" style="8" color="0xff4da7d1">
+      <children>
+        <bitmap_fill name="keyboard_background" x="3" y="47" width="224" height="129" params="2192" tags="_INTERNAL, _EXCLUDE">
+          <variables>
+            <var key="asset_uri" value="wired_keyboard_background" type="String"/>
+            <var key="fill_mode" value="tile" type="String"/>
+            <var key="pivot_point" value="top left" type="String"/>
+          </variables>
+        </bitmap_fill>
+        <button name="transparency_button" x="0" y="0" width="19" height="20" width_min="19" width_max="19" height_min="20" height_max="20" style="3" color="0xff4da7d1" tags="_INTERNAL, _EXCLUDE">
+          <params>
+            <param name="relative_horizontal_scale_move"/>
+            <param name="relative_vertical_scale_fixed"/>
+            <param name="input_event_processor"/>
+            <param name="use_parent_graphic_context"/>
+          </params>
+          <children>
+            <static_bitmap name="transparency_icon" x="4" y="4" width="11" height="11" params="16">
+              <variables>
+                <var key="asset_uri" value="dialog_icons_transparency" type="String"/>
+              </variables>
+            </static_bitmap>
+          </children>
+          <variables>
+            <var key="tool_tip_caption" value="${wired.ui.keyboard.transparency}" type="String"/>
+          </variables>
+        </button>
+        <input name="keyboard_focus" x="0" y="0" width="1" height="1" params="0" style="3" blend="0">
+          <variables>
+            <var key="restrict" value="" type="String"/>
+            <var key="max_chars" value="1" type="int"/>
+          </variables>
+        </input>
+        <button name="key_template" x="0" y="0" width="34" height="30" width_min="34" height_min="30" height_max="30" params="17" style="3"/>
+      </children>
+    </frame>
+  </window>
+</layout>

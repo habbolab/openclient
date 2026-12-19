@@ -6,7 +6,7 @@ var NumberInputParam = class {
     this._width = a;
     this._precision = s;
     this._endsWithFive = o;
-    this._nonDecimalNotations = d;
+    this._r6a3c341532b6d0 = d;
     this._tooltip = c;
   }
   static {
@@ -32,7 +32,7 @@ var NumberInputParam = class {
     return this._width;
   }
   get nonDecimalNotations() {
-    return this._nonDecimalNotations;
+    return this._r6a3c341532b6d0;
   }
   get tooltip() {
     return this._tooltip;

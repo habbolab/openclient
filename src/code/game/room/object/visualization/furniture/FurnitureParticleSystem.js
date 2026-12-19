@@ -151,17 +151,17 @@ var FurnitureParticleSystem = class {
       let w = Number(String(u.attribute("airfriction")));
       let I = String(u.attribute("shape"));
       let C = Number(String(u.attribute("energy")));
-      for (let E of a.child("particles").child("particle").toArray()) {
-        let R = E;
-        let k = Number.parseInt(String(R.attribute("lifetime")), 10);
-        let S = String(R.attribute("is_emitter")) !== "false";
-        let G = String(R.attribute("fade")) === "true";
+      for (let W of a.child("particles").child("particle").toArray()) {
+        let T = W;
+        let k = Number.parseInt(String(T.attribute("lifetime")), 10);
+        let S = String(T.attribute("is_emitter")) !== "false";
+        let V = String(T.attribute("fade")) === "true";
         let z = [];
-        for (let Y of R.child("frame").toArray()) {
-          let X = Y;
-          z.push(this._visualization.assetCollection?.getAsset(String(X.attribute("name"))) ?? null);
+        for (let X of T.child("frame").toArray()) {
+          let Y = X;
+          z.push(this._visualization.assetCollection?.getAsset(String(Y.attribute("name"))) ?? null);
         }
-        c.addParticleConfiguration(k, S, z, G);
+        c.addParticleConfiguration(k, S, z, V);
       }
       c.setup(f, l, p, new Vector3d(0, m, 0), v, w, I, C, _, b);
     }

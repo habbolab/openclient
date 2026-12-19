@@ -1,8 +1,8 @@
-var requireCipher = __commonJS((LDi, Mct) => {
+var requireCipher = __commonJS((sVi, pbt) => {
   "use strict";
 
-  var Tgt = requireMinimalisticAssert();
-  function ku(i) {
+  var Ayt = requireMinimalisticAssert();
+  function Ju(i) {
     this.options = i;
     this.type = this.options.type;
     this.blockSize = 8;
@@ -11,24 +11,24 @@ var requireCipher = __commonJS((LDi, Mct) => {
     this.bufferOff = 0;
     this.padding = i.padding !== false;
   }
-  __name(ku, "Cipher");
-  Mct.exports = ku;
-  ku.prototype._init = __name(function () {}, "_init");
-  ku.prototype.update = __name(function (e) {
+  __name(Ju, "Cipher");
+  pbt.exports = Ju;
+  Ju.prototype._init = __name(function () {}, "_init");
+  Ju.prototype.update = __name(function (e) {
     return e.length === 0 ? [] : this.type === "decrypt" ? this._updateDecrypt(e) : this._updateEncrypt(e);
   }, "update");
-  ku.prototype._buffer = __name(function (e, t) {
+  Ju.prototype._buffer = __name(function (e, t) {
     for (var r = Math.min(this.buffer.length - this.bufferOff, e.length - t), a = 0; a < r; a++)
       this.buffer[this.bufferOff + a] = e[t + a];
     this.bufferOff += r;
     return r;
   }, "_buffer");
-  ku.prototype._flushBuffer = __name(function (e, t) {
+  Ju.prototype._flushBuffer = __name(function (e, t) {
     this._update(this.buffer, 0, e, t);
     this.bufferOff = 0;
     return this.blockSize;
   }, "_flushBuffer");
-  ku.prototype._updateEncrypt = __name(function (e) {
+  Ju.prototype._updateEncrypt = __name(function (e) {
     var t = 0;
     var r = 0;
     var a = ((this.bufferOff + e.length) / this.blockSize) | 0;
@@ -46,7 +46,7 @@ var requireCipher = __commonJS((LDi, Mct) => {
     for (; t < e.length; t++, this.bufferOff++) this.buffer[this.bufferOff] = e[t];
     return s;
   }, "_updateEncrypt");
-  ku.prototype._updateDecrypt = __name(function (e) {
+  Ju.prototype._updateDecrypt = __name(function (e) {
     for (
       var t = 0,
         r = 0,
@@ -61,7 +61,7 @@ var requireCipher = __commonJS((LDi, Mct) => {
     t += this._buffer(e, t);
     return s;
   }, "_updateDecrypt");
-  ku.prototype.final = __name(function (e) {
+  Ju.prototype.final = __name(function (e) {
     var t;
     if (e) {
       t = this.update(e);
@@ -74,22 +74,22 @@ var requireCipher = __commonJS((LDi, Mct) => {
     }
     return t ? t.concat(r) : r;
   }, "final");
-  ku.prototype._pad = __name(function (e, t) {
+  Ju.prototype._pad = __name(function (e, t) {
     if (t === 0) return false;
     for (; t < e.length;) e[t++] = 0;
     return true;
   }, "_pad");
-  ku.prototype._finalEncrypt = __name(function () {
+  Ju.prototype._finalEncrypt = __name(function () {
     if (!this._pad(this.buffer, this.bufferOff)) return [];
     var e = new Array(this.blockSize);
     this._update(this.buffer, 0, e, 0);
     return e;
   }, "_finalEncrypt");
-  ku.prototype._unpad = __name(function (e) {
+  Ju.prototype._unpad = __name(function (e) {
     return e;
   }, "_unpad");
-  ku.prototype._finalDecrypt = __name(function () {
-    Tgt.equal(this.bufferOff, this.blockSize, "Not enough data to decrypt");
+  Ju.prototype._finalDecrypt = __name(function () {
+    Ayt.equal(this.bufferOff, this.blockSize, "Not enough data to decrypt");
     var e = new Array(this.blockSize);
     this._flushBuffer(e, 0);
     return this._unpad(e);

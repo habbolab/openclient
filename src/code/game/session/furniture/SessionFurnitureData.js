@@ -1,4 +1,4 @@
-var SessionFurnitureData = class {
+var SessionFurnitureData = class SessionFurnitureData {
   constructor(
     e,
     t,
@@ -19,21 +19,21 @@ var SessionFurnitureData = class {
     w,
     I,
     C,
-    E,
-    R,
+    W,
+    T,
     k,
     S,
-    G,
+    V,
     z,
-    Y,
     X,
-    ee,
+    Y,
     te,
-    oe,
-    He,
-    le,
-    Qe = "",
-    wt = false,
+    J,
+    ce,
+    Ue,
+    me,
+    Ye = "",
+    Ct = false,
   ) {
     this._type = e;
     this._id = t;
@@ -53,21 +53,21 @@ var SessionFurnitureData = class {
     this._rentOfferId = w;
     this._rentCouldBeUsedForBuyout = I;
     this._availableForBuildersClub = C;
-    this._customParams = E;
-    this._category = R;
+    this._customParams = W;
+    this._category = T;
     this._furniDataCategory = k;
     this._canStandOn = S;
-    this._canSitOn = G;
+    this._canSitOn = V;
     this._canLayOn = z;
-    this._canPutStuffOn = Y;
-    this._height = X;
-    this._excludedFromDynamic = ee;
-    this._furniLine = te;
-    this._bcOfferId = oe;
-    this._tradeable = He;
-    this._recyclable = le;
-    this._playerInfo = Qe;
-    this._canRelink = wt;
+    this._canPutStuffOn = X;
+    this._height = Y;
+    this._excludedFromDynamic = te;
+    this._furniLine = J;
+    this._bcOfferId = ce;
+    this._tradeable = Ue;
+    this._recyclable = me;
+    this._playerInfo = Ye;
+    this._canRelink = Ct;
     this._className = a;
   }
   static {
@@ -76,6 +76,7 @@ var SessionFurnitureData = class {
   static TYPE_ITEM = "i";
   static TYPE_STUFF = "s";
   _className;
+  _rd809b48e72a47f = null;
   get type() {
     return this._type;
   }
@@ -113,7 +114,21 @@ var SessionFurnitureData = class {
     return [...(this._colours ?? [])];
   }
   get localizedName() {
+    return this._r3852e66cb6df46 ?? this._localizedName;
+  }
+  get _rbfe288ce7df3d7() {
+    let e = this._rd809b48e72a47f;
+    return e?.language != null && (e.current == null || this._r3852e66cb6df46 != null) ? e.language : void 0;
+  }
+  get _r3852e66cb6df46() {
+    let e = this._rd809b48e72a47f?.current;
+    return (this._type === SessionFurnitureData.TYPE_STUFF ? e?.floor : e?.wall)?.get(this._fullName);
+  }
+  get _r7a595823f57f08() {
     return this._localizedName;
+  }
+  _r3633f48ea79e23(e) {
+    this._rd809b48e72a47f = e;
   }
   get description() {
     return this._description;

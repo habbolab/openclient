@@ -96,6 +96,9 @@ var WiredUIPreset = class WiredUIPreset {
   set visible(e) {
     if (this.window.visible !== e) {
       this.window.visible = e;
+      if (this._blendSpacer) {
+        this._blendSpacer.window.visible = e;
+      }
       if (this._invisibilityListener != null) {
         this._invisibilityListener.onInvisibilityChanged(this, e);
       }
@@ -125,6 +128,9 @@ var WiredUIPreset = class WiredUIPreset {
   }
   set blendSpacer(e) {
     this._blendSpacer = e;
+    if (e) {
+      e.window.visible = this.visible;
+    }
     this.updateBackgroundColorBlending();
   }
   set blendingBackgroundColor(e) {

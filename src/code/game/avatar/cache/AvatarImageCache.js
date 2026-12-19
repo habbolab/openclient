@@ -147,12 +147,12 @@ var AvatarImageCache = class AvatarImageCache {
       let C = this._avatarStructure?.getAnimation(
         `${c.definition.state}${AvatarImageCache.DEF_SEPARATOR}${c.actionParameter}`,
       );
-      let E = t - c.startFrame;
+      let W = t - c.startFrame;
       if (C != null) {
-        let R = C.getLayerData(E, e, c.overridingAction);
-        if (R != null) {
-          I = s + R.directionOffset;
-          if (R.directionOffset < 0) {
+        let T = C.getLayerData(W, e, c.overridingAction);
+        if (T != null) {
+          I = s + T.directionOffset;
+          if (T.directionOffset < 0) {
             if (I < 0) {
               I = 8 + I;
             } else {
@@ -170,29 +170,29 @@ var AvatarImageCache = class AvatarImageCache {
             }
           }
           if (this._scale === AvatarScaleType.LARGE) {
-            b = new FlashPoint(R.dx, R.dy);
+            b = new FlashPoint(T.dx, T.dy);
           } else {
-            b = new FlashPoint(R.dx / 2, R.dy / 2);
+            b = new FlashPoint(T.dx / 2, T.dy / 2);
           }
-          if (!R._frameSourceIsCounter) {
-            o = R.animationFrame;
+          if (!T._frameSourceIsCounter) {
+            o = T.animationFrame;
           }
-          if (R.action != null) {
-            c = R.action;
+          if (T.action != null) {
+            c = T.action;
           }
-          if (R.type === AnimationLayerData.TYPE_BODYPART) {
-            if (R.action != null) {
-              d = R.action;
+          if (T.type === AnimationLayerData.TYPE_BODYPART) {
+            if (T.action != null) {
+              d = T.action;
             }
             s = I;
           } else {
-            if (R.type === AnimationLayerData.TYPE_FX) {
+            if (T.type === AnimationLayerData.TYPE_FX) {
               s = I;
             }
           }
           l = new Map();
-          for (let k of R.items.getKeys()) {
-            let S = R.items.getValue(k);
+          for (let k of T.items.getKeys()) {
+            let S = T.items.getValue(k);
             if (S != null) {
               l.set(k, S);
             }
@@ -224,9 +224,9 @@ var AvatarImageCache = class AvatarImageCache {
       w = this.renderBodyPart(s, p.getPartList(), o, c, r);
       if (r)
         for (let C = I; C < this._serverRenderData.length; C++) {
-          let E = this._serverRenderData[C];
-          E.x += v.x;
-          E.y += v.y;
+          let W = this._serverRenderData[C];
+          W.x += v.x;
+          W.y += v.y;
         }
       if (w != null && !r && w.isCacheable) p.updateImageContainer(w, o);
       else if (w == null) return null;
@@ -256,10 +256,10 @@ var AvatarImageCache = class AvatarImageCache {
       );
       let C = t - c.startFrame;
       if (I != null) {
-        let E = I.getLayerData(C, e, c.overridingAction);
-        if (E != null) {
-          w = s + E.directionOffset;
-          if (E.directionOffset < 0) {
+        let W = I.getLayerData(C, e, c.overridingAction);
+        if (W != null) {
+          w = s + W.directionOffset;
+          if (W.directionOffset < 0) {
             if (w < 0) {
               w = 8 + w;
             } else {
@@ -277,31 +277,31 @@ var AvatarImageCache = class AvatarImageCache {
             }
           }
           if (this._scale === AvatarScaleType.LARGE) {
-            b = new FlashPoint(E.dx, E.dy);
+            b = new FlashPoint(W.dx, W.dy);
           } else {
-            b = new FlashPoint(E.dx / 2, E.dy / 2);
+            b = new FlashPoint(W.dx / 2, W.dy / 2);
           }
-          if (!E._frameSourceIsCounter) {
-            o = E.animationFrame;
+          if (!W._frameSourceIsCounter) {
+            o = W.animationFrame;
           }
-          if (E.action != null) {
-            c = E.action;
+          if (W.action != null) {
+            c = W.action;
           }
-          if (E.type === AnimationLayerData.TYPE_BODYPART) {
-            if (E.action != null) {
-              d = E.action;
+          if (W.type === AnimationLayerData.TYPE_BODYPART) {
+            if (W.action != null) {
+              d = W.action;
             }
             s = w;
           } else {
-            if (E.type === AnimationLayerData.TYPE_FX) {
+            if (W.type === AnimationLayerData.TYPE_FX) {
               s = w;
             }
           }
           l = new Map();
-          for (let R of E.items.getKeys()) {
-            let k = E.items.getValue(R);
+          for (let T of W.items.getKeys()) {
+            let k = W.items.getValue(T);
             if (k != null) {
-              l.set(R, k);
+              l.set(T, k);
             }
           }
         }
@@ -363,16 +363,16 @@ var AvatarImageCache = class AvatarImageCache {
       let w = v.partType;
       let I = v.partId ?? "";
       let C = v.getFrameDefinition(r);
-      let E = 0;
+      let W = 0;
       if (C != null) {
-        E = C.number;
+        W = C.number;
         if (C.assetPartDefinition != null && C.assetPartDefinition.length > 0) {
           d = C.assetPartDefinition;
         }
       } else {
-        E = v.getFrameIndex(r);
+        W = v.getFrameIndex(r);
       }
-      let R = e;
+      let T = e;
       let k = false;
       if (o) {
         if (
@@ -400,13 +400,13 @@ var AvatarImageCache = class AvatarImageCache {
           k = true;
         } else {
           if (e === 4) {
-            R = 2;
+            T = 2;
           } else {
             if (e === 5) {
-              R = 1;
+              T = 1;
             } else {
               if (e === 6) {
-                R = 0;
+                T = 0;
               }
             }
           }
@@ -415,27 +415,27 @@ var AvatarImageCache = class AvatarImageCache {
           }
         }
       }
-      let S = this.tryResolveAsset(d, w, I, R, E);
-      let G = this._cachedPartName;
+      let S = this.tryResolveAsset(d, w, I, T, W);
+      let V = this._cachedPartName;
       if (S == null) continue;
       let z = S.content;
       if (z == null) {
         c = false;
         continue;
       }
-      let Y = false;
+      let X = false;
       if (v.isColorable && v.color != null) {
-        let te = v.color.colorTransform;
-        if (te == null) continue;
-        this._colorTransform.redMultiplier = te.redMultiplier;
-        this._colorTransform.greenMultiplier = te.greenMultiplier;
-        this._colorTransform.blueMultiplier = te.blueMultiplier;
-        this._colorTransform.alphaMultiplier = te.alphaMultiplier;
-        this._colorTransform.redOffset = te.redOffset;
-        this._colorTransform.greenOffset = te.greenOffset;
-        this._colorTransform.blueOffset = te.blueOffset;
-        this._colorTransform.alphaOffset = te.alphaOffset;
-        Y = true;
+        let J = v.color.colorTransform;
+        if (J == null) continue;
+        this._colorTransform.redMultiplier = J.redMultiplier;
+        this._colorTransform.greenMultiplier = J.greenMultiplier;
+        this._colorTransform.blueMultiplier = J.blueMultiplier;
+        this._colorTransform.alphaMultiplier = J.alphaMultiplier;
+        this._colorTransform.redOffset = J.redOffset;
+        this._colorTransform.greenOffset = J.greenOffset;
+        this._colorTransform.blueOffset = J.blueOffset;
+        this._colorTransform.alphaOffset = J.alphaOffset;
+        X = true;
       } else {
         this._colorTransform.redMultiplier = 1;
         this._colorTransform.greenMultiplier = 1;
@@ -448,46 +448,46 @@ var AvatarImageCache = class AvatarImageCache {
       }
       if (v.isBlendable) {
         this._colorTransform.concat(v.blendTransform);
-        Y = true;
+        X = true;
       }
-      let X = S.offset.clone();
+      let Y = S.offset.clone();
       if (k) {
-        X.x += this._scale === AvatarScaleType.LARGE ? 65 : 31;
+        Y.x += this._scale === AvatarScaleType.LARGE ? 65 : 31;
       }
-      let ee = null;
-      if (Y) {
-        ee = new ColorTransform();
-        ee.concat(this._colorTransform);
+      let te = null;
+      if (X) {
+        te = new ColorTransform();
+        te.concat(this._colorTransform);
       }
       if (s) {
-        let te = new RoomObjectSpriteData();
-        te.name = this._assets?.getAssetName(G) ?? G;
-        te.x = -X.x - 33;
-        te.y = -X.y;
-        te.z = this._serverRenderData.length * -1e-4;
-        te.width = S.rectangle.width;
-        te.height = S.rectangle.height;
-        te.flipH = k;
+        let J = new RoomObjectSpriteData();
+        J.name = this._assets?.getAssetName(V) ?? V;
+        J.x = -Y.x - 33;
+        J.y = -Y.y;
+        J.z = this._serverRenderData.length * -1e-4;
+        J.width = S.rectangle.width;
+        J.height = S.rectangle.height;
+        J.flipH = k;
         if (d === "lay") {
-          te.x += 53;
+          J.x += 53;
         }
         if (o) {
-          te.flipH = !te.flipH;
-          if (te.flipH) {
-            te.x = -te.x - z.width;
+          J.flipH = !J.flipH;
+          if (J.flipH) {
+            J.x = -J.x - z.width;
           } else {
-            te.x += 65;
+            J.x += 65;
           }
         }
-        if (v.isColorable && ee != null) {
-          te.color = `0x${AvatarImageCache.convertColorToHex(ee.redMultiplier)}${AvatarImageCache.convertColorToHex(ee.greenMultiplier)}${AvatarImageCache.convertColorToHex(ee.blueMultiplier)}`;
+        if (v.isColorable && te != null) {
+          J.color = `0x${AvatarImageCache.convertColorToHex(te.redMultiplier)}${AvatarImageCache.convertColorToHex(te.greenMultiplier)}${AvatarImageCache.convertColorToHex(te.blueMultiplier)}`;
         }
-        this._serverRenderData.push(te);
+        this._serverRenderData.push(J);
       }
       if (v.partType === AvatarImageCache.PART_FACE) {
-        f = X.clone();
+        f = Y.clone();
       }
-      this._unionImages.push(new AvatarImageData(z, S.rectangle, X, k, ee));
+      this._unionImages.push(new AvatarImageData(z, S.rectangle, Y, k, te));
     }
     if (this._unionImages.length === 0) return null;
     let l = this.createUnionImage(this._unionImages, o);
@@ -524,16 +524,16 @@ var AvatarImageCache = class AvatarImageCache {
       let w = v.partType;
       let I = v.partId ?? "";
       let C = v.getFrameDefinition(r);
-      let E = 0;
+      let W = 0;
       if (C != null) {
-        E = C.number;
+        W = C.number;
         if (C.assetPartDefinition != null && C.assetPartDefinition.length > 0) {
           d = C.assetPartDefinition;
         }
       } else {
-        E = v.getFrameIndex(r);
+        W = v.getFrameIndex(r);
       }
-      let R = e;
+      let T = e;
       let k = false;
       if (o) {
         if (
@@ -561,13 +561,13 @@ var AvatarImageCache = class AvatarImageCache {
           k = true;
         } else {
           if (e === 4) {
-            R = 2;
+            T = 2;
           } else {
             if (e === 5) {
-              R = 1;
+              T = 1;
             } else {
               if (e === 6) {
-                R = 0;
+                T = 0;
               }
             }
           }
@@ -576,65 +576,65 @@ var AvatarImageCache = class AvatarImageCache {
           }
         }
       }
-      let S = this.tryResolveAsset(d, w, I, R, E);
-      let G = this._cachedPartName;
+      let S = this.tryResolveAsset(d, w, I, T, W);
+      let V = this._cachedPartName;
       if (S == null) continue;
       let z = AvatarImageCache.getUntrimmedTexture(S.nativeTexture);
       if (z == null) {
         c = false;
         continue;
       }
-      let Y = new FlashRectangle(0, 0, Math.max(1, Math.round(z.width)), Math.max(1, Math.round(z.height)));
-      let X = 1;
-      let ee = 16777215;
+      let X = new FlashRectangle(0, 0, Math.max(1, Math.round(z.width)), Math.max(1, Math.round(z.height)));
+      let Y = 1;
+      let te = 16777215;
       if (v.isColorable && v.color?.colorTransform != null) {
-        X *= v.color.colorTransform.alphaMultiplier;
-        ee = AvatarImageCache.multiplyTints(ee, AvatarImageCache.colorTransformToTint(v.color.colorTransform));
+        Y *= v.color.colorTransform.alphaMultiplier;
+        te = AvatarImageCache.multiplyTints(te, AvatarImageCache.colorTransformToTint(v.color.colorTransform));
       }
       if (v.isBlendable) {
-        X *= v.blendTransform.alphaMultiplier;
-        ee = AvatarImageCache.multiplyTints(ee, AvatarImageCache.colorTransformToTint(v.blendTransform));
+        Y *= v.blendTransform.alphaMultiplier;
+        te = AvatarImageCache.multiplyTints(te, AvatarImageCache.colorTransformToTint(v.blendTransform));
       }
-      let te = S.offset.clone();
+      let J = S.offset.clone();
       if (k) {
-        te.x += this._scale === AvatarScaleType.LARGE ? 65 : 31;
+        J.x += this._scale === AvatarScaleType.LARGE ? 65 : 31;
       }
       if (s) {
-        let oe = new RoomObjectSpriteData();
-        oe.name = this._assets?.getAssetName(G) ?? G;
-        oe.x = -te.x - 33;
-        oe.y = -te.y;
-        oe.z = this._serverRenderData.length * -1e-4;
-        oe.width = S.rectangle.width;
-        oe.height = S.rectangle.height;
-        oe.flipH = k;
+        let ce = new RoomObjectSpriteData();
+        ce.name = this._assets?.getAssetName(V) ?? V;
+        ce.x = -J.x - 33;
+        ce.y = -J.y;
+        ce.z = this._serverRenderData.length * -1e-4;
+        ce.width = S.rectangle.width;
+        ce.height = S.rectangle.height;
+        ce.flipH = k;
         if (d === "lay") {
-          oe.x += 53;
+          ce.x += 53;
         }
         if (o) {
-          oe.flipH = !oe.flipH;
-          if (oe.flipH) {
-            oe.x = -oe.x - Math.round(Y.width);
+          ce.flipH = !ce.flipH;
+          if (ce.flipH) {
+            ce.x = -ce.x - Math.round(X.width);
           } else {
-            oe.x += 65;
+            ce.x += 65;
           }
         }
-        if (ee !== 16777215) {
-          oe.color = `0x${ee.toString(16).padStart(6, "0")}`;
+        if (te !== 16777215) {
+          ce.color = `0x${te.toString(16).padStart(6, "0")}`;
         }
-        this._serverRenderData.push(oe);
+        this._serverRenderData.push(ce);
       }
       if (v.partType === AvatarImageCache.PART_FACE) {
-        f = te.clone();
+        f = J.clone();
       }
       l.push({
         texture: z,
-        rect: Y,
-        regPoint: AvatarImageCache.resolveRegPoint(te, Y, k),
+        rect: X,
+        regPoint: AvatarImageCache.resolveRegPoint(J, X, k),
         flipH: k,
-        tint: ee,
-        alpha: X,
-        offsetRect: AvatarImageCache.resolveOffsetRect(te, Y, k),
+        tint: te,
+        alpha: Y,
+        offsetRect: AvatarImageCache.resolveOffsetRect(J, X, k),
       });
     }
     if (l.length === 0) return null;

@@ -140,7 +140,7 @@ fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
   return result;
 }
 `;
-var alphaMaskWgslSource = `struct GlobalFilterUniforms {
+var __Rst = `struct GlobalFilterUniforms {
   uInputSize: vec4<f32>,
   uInputPixel: vec4<f32>,
   uInputClamp: vec4<f32>,
@@ -175,8 +175,10 @@ fn filterTextureCoord(aPosition: vec2<f32>) -> vec2<f32> {
 fn mainVertex(@location(0) aPosition: vec2<f32>) -> VSOutput {
   return VSOutput(filterVertexPosition(aPosition), filterTextureCoord(aPosition));
 }
-
-@fragment
+`;
+var alphaMaskWgslSource =
+  __Rst +
+  `@fragment
 fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
   let source = textureSample(uTexture, uSampler, uv);
   let maskAlpha = textureSample(uMaskTexture, uSampler, uv).a;

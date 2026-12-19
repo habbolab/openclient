@@ -47,11 +47,11 @@ var VariableFxBitmapComposer = class VariableFxBitmapComposer {
     if (v <= 0 || w <= 0) return;
     let I = new BitmapData(v, w, true, 0);
     let C = new BitmapData(v, w, true, 0);
-    let E = new BitmapData(v, w, true, 0);
-    let R = new FlashRectangle(0, 0, v, w);
+    let W = new BitmapData(v, w, true, 0);
+    let T = new FlashRectangle(0, 0, v, w);
     let k = new FlashPoint(0, 0);
     try {
-      I.draw(e, new FlashMatrix(1, 0, 0, 1, b - m.left, _ - m.top), null, BlendMode.NORMAL, R, false);
+      I.draw(e, new FlashMatrix(1, 0, 0, 1, b - m.left, _ - m.top), null, BlendMode.NORMAL, T, false);
       C.copyChannel(
         t,
         new FlashRectangle(m.left - u, m.top - p, v, w),
@@ -59,12 +59,12 @@ var VariableFxBitmapComposer = class VariableFxBitmapComposer {
         BitmapDataChannel.RED,
         BitmapDataChannel.ALPHA,
       );
-      E.copyPixels(I, R, k, C, k);
-      this.drawBitmap(E, m.left, m.top, d, c);
+      W.copyPixels(I, T, k, C, k);
+      this.drawBitmap(W, m.left, m.top, d, c);
     } finally {
       I.dispose();
       C.dispose();
-      E.dispose();
+      W.dispose();
     }
   }
   drawThreeSlice(e, t, r, a, s, o, d, c, f = null, l = null) {
@@ -110,8 +110,8 @@ var VariableFxBitmapComposer = class VariableFxBitmapComposer {
     let w = p + Math.floor((v.left - p) / _) * _;
     let I = m + Math.floor((v.top - m) / u) * u;
     let C = this.boundsToClipRect(v);
-    for (let E = I; E < v.bottom; E += u)
-      for (let R = w; R < v.right; R += _) this.drawSourceRegion(e, l, b, _, u, R, E, d, c, C);
+    for (let W = I; W < v.bottom; W += u)
+      for (let T = w; T < v.right; T += _) this.drawSourceRegion(e, l, b, _, u, T, W, d, c, C);
   }
   drawSourceRegion(e, t, r, a, s, o, d, c, f, l = null, b = null) {
     this.drawSourceRegionWithTransform(e, t, r, a, s, o, d, c, l, this.composeColorTransformWithOpacity(b, f));
@@ -150,9 +150,9 @@ var VariableFxBitmapComposer = class VariableFxBitmapComposer {
     let w = o | 0;
     let I = u <= 0 ? 1 : m / u;
     let C = this.getTargetBounds(v, w, m, p, l);
-    let E = this.createClipRectangle(this.boundsToClipRect(C));
-    if (!(E == null || E.width <= 0 || E.height <= 0 || u <= 0 || p <= 0 || m <= 0)) {
-      this._bitmapData.draw(e, new FlashMatrix(I, 0, 0, 1, v - _ * I, w), b, c, E, false);
+    let W = this.createClipRectangle(this.boundsToClipRect(C));
+    if (!(W == null || W.width <= 0 || W.height <= 0 || u <= 0 || p <= 0 || m <= 0)) {
+      this._bitmapData.draw(e, new FlashMatrix(I, 0, 0, 1, v - _ * I, w), b, c, W, false);
     }
   }
   createAlphaColorTransform(e) {

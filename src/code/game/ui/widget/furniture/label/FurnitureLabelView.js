@@ -9,6 +9,9 @@ var FurnitureLabelView = class FurnitureLabelView {
     this._window = e.windowManager.buildFromXML(
       xmlFactory(String(e.assets.getAssetByName("furniture_label_xml").content)),
     );
+    if (this.input instanceof TextFieldController) {
+      this.input.textField._r50f488a3218447 = false;
+    }
     this.input.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInputChanged);
     this.input.addEventListener(WindowEvent.WINDOW_EVENT_FOCUS, this.onInputFocused);
     this.input.addEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, this.onInputFocused);
@@ -127,7 +130,7 @@ var FurnitureLabelView = class FurnitureLabelView {
   }
   updatePresentation() {
     let e = this._isOpen || this._alwaysOpen;
-    let t = this._isOpen || (this._alwaysOpen && this._canModify);
+    let t = this._isOpen || (this._alwaysOpen && (this._canModify || this.scrollbar.visible));
     this._scaledWindow.window.visible = this._hasPosition && (e || this._isHoveredOver);
     this._window.blend = e ? 1 : FurnitureLabelView.PREVIEW_BLEND;
     this._window.ignoreMouseEvents = !t;
@@ -154,8 +157,8 @@ var FurnitureLabelView = class FurnitureLabelView {
     }
     e.scrollH = 0;
     let a = (Math.ceil(e.textHeight) + e.margins.top + e.margins.bottom + FurnitureLabelView.TEXT_FIELD_PADDING) | 0;
-    let s = a > e.limits.maxHeight;
     e.height = Math.max(e.limits.minHeight, Math.min(e.limits.maxHeight, a));
+    let s = e.textField.maxScrollV > 1;
     this.scrollbar.visible = s;
     if (!s) {
       e.scrollV = 0;

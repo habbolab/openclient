@@ -10,6 +10,8 @@ var FlashGraphics = class FlashGraphics {
   _fillActive = false;
   _lineThickness = 0;
   _lineColor = 0;
+  _r52e98c4d8ee3b8 = 0;
+  _ra8d2c4b1f1838d = 0;
   _lineAlpha = 1;
   _gradientFills = [];
   constructor(e) {
@@ -26,7 +28,8 @@ var FlashGraphics = class FlashGraphics {
     this._fill = null;
     this._fillActive = false;
     this._lineThickness = 0;
-    this._lineColor = 0;
+    this._lineColor = this._r52e98c4d8ee3b8 = 0;
+    this._ra8d2c4b1f1838d = 0;
     this._lineAlpha = 1;
   }
   beginFill(e = 0, t = 1) {
@@ -97,8 +100,21 @@ var FlashGraphics = class FlashGraphics {
   }
   lineStyle(e = 1, t = 0, r = 1) {
     this._lineThickness = e;
-    this._lineColor = t;
+    this._ra8d2c4b1f1838d = t;
     this._lineAlpha = r;
+  }
+  moveTo(e, t) {
+    this._lineColor = e;
+    this._r52e98c4d8ee3b8 = t;
+  }
+  lineTo(e, t) {
+    if (this._lineThickness > 0) {
+      this._pixiObject
+        .moveTo(this._lineColor, this._r52e98c4d8ee3b8)
+        .lineTo(e, t)
+        .stroke({ width: this._lineThickness, color: this._ra8d2c4b1f1838d & 16777215, alpha: this._lineAlpha });
+    }
+    this.moveTo(e, t);
   }
   drawRect(e, t, r, a) {
     if (!(r === 0 && a === 0)) {
@@ -117,15 +133,16 @@ var FlashGraphics = class FlashGraphics {
       e.fill(this._fill);
     }
     if (this._lineThickness > 0) {
-      e.stroke({ width: this._lineThickness, color: this._lineColor & 16777215, alpha: this._lineAlpha });
+      e.stroke({ width: this._lineThickness, color: this._ra8d2c4b1f1838d & 16777215, alpha: this._lineAlpha });
     }
   }
   static toCssColorStop(e, t) {
     let r = Math.max(0, Math.min(1, Number.isNaN(t) ? 1 : t));
-    let a = (e >>> 16) & 255;
-    let s = (e >>> 8) & 255;
-    let o = e & 255;
-    return `rgba(${a},${s},${o},${r})`;
+    let a = r < 1e-6 ? 0 : r;
+    let s = (e >>> 16) & 255;
+    let o = (e >>> 8) & 255;
+    let d = e & 255;
+    return `rgba(${s},${o},${d},${a})`;
   }
   static toPixiMatrix(e) {
     return e == null ? new Matrix() : new Matrix(e.a, e.b, e.c, e.d, e.tx, e.ty);

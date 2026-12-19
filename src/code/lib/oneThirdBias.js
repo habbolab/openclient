@@ -57,8 +57,8 @@ function deriveAir32AdvancedPixelSetup(i, e) {
   if (w < 1 || I < 1 || w > 65535 || I > 65535)
     throw new RangeError("derived native glyph image is outside uint16 bounds");
   let C = c(l * i.normalizationFactor);
-  let E = c(u * i.normalizationFactor);
-  let R = c(p * i.normalizationFactor);
+  let W = c(u * i.normalizationFactor);
+  let T = c(p * i.normalizationFactor);
   let k = Object.freeze([u, 0, m.translation, 0, p, v.translation, 0, 0, 1]);
   let S = new Uint32Array([
     3,
@@ -71,8 +71,8 @@ function deriveAir32AdvancedPixelSetup(i, e) {
     float32Bits(l),
     float32Bits(C),
     float32Bits(C),
-    float32Bits(E),
-    float32Bits(R),
+    float32Bits(W),
+    float32Bits(T),
   ]);
   return {
     pointSize: t,
@@ -84,8 +84,8 @@ function deriveAir32AdvancedPixelSetup(i, e) {
     scale: l,
     scaleX: u,
     scaleY: p,
-    normalizedScaleX: E,
-    normalizedScaleY: R,
+    normalizedScaleX: W,
+    normalizedScaleY: T,
     residualX: m.residual,
     residualY: v.residual,
     standardAlignmentZones: b,

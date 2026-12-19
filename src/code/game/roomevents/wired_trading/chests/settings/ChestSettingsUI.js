@@ -60,8 +60,8 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     this._wiredRow = r.createSimpleListView(false, [this._upgradeButton, this._wiredEnabledIcon], true);
     let I = r.createBorderSection("${wiredchests.settings.wired}", this._wiredRow);
     let C = 420;
-    let E = Capabilities.screenResolutionY / 2.4;
-    let R = new ListScrollParams(false, C, E, true);
+    let W = Capabilities.screenResolutionY / 2.4;
+    let T = new ListScrollParams(false, C, W, true);
     this.framePreset = r.createFramePreset(
       [o, l, v, I, this.footerPreset],
       this.onCloseClicked,
@@ -69,7 +69,7 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
       -1,
       false,
       false,
-      R,
+      T,
     );
     this.framePreset.resizeToWidth(300);
   }

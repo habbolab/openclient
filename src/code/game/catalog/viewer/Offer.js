@@ -176,7 +176,8 @@ var Offer = class Offer {
     return this._extraChatBubbleCode;
   }
   get localizationName() {
-    return this._catalog.getProductData(this._localizationId)?.name ?? `\${${this._localizationId}}`;
+    let e = this._pricingModel === Offer.PRICING_MODEL_SINGLE ? this.product?.furnitureData?._r3852e66cb6df46 : void 0;
+    return e ?? this._catalog.getProductData(this._localizationId)?.name ?? `\${${this._localizationId}}`;
   }
   get localizationDescription() {
     return this._catalog.getProductData(this._localizationId)?.description ?? `\${${this._localizationId}}`;

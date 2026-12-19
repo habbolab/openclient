@@ -10,6 +10,7 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   _hcRequiredWindowCtrl;
   _groupCreatedWindowCtrl;
   _groupRoomInfoCtrl;
+  _rec28d339e57cad;
   _badgeLeaderboardController;
   _guildEditorData = null;
   _avatarId = 0;
@@ -25,6 +26,7 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     this._hcRequiredWindowCtrl = new HcRequiredWindowCtrl(this);
     this._groupCreatedWindowCtrl = new GroupCreatedWindowCtrl(this);
     this._groupRoomInfoCtrl = new GroupRoomInfoCtrl(this);
+    this._rec28d339e57cad = new _if9ca7b9edc8fe3(this, e);
     this._badgeLeaderboardController = new BadgeLeaderboardController(this, e, 0, r);
   }
   get dependencies() {
@@ -63,31 +65,31 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   }
   initComponent() {
     this._messageEvents = [];
-    this.addMessageEvent(new HabboGroupDetailsMessageEvent(this.onGroupDetails));
-    this.addMessageEvent(new HabboGroupDeactivatedMessageEvent(this.onGroupDeactivated));
-    this.addMessageEvent(new ExtendedProfileMessageEvent(this.onExtendedProfile));
-    this.addMessageEvent(new ExtendedProfileChangedMessageEvent(this.onExtendedProfileChanged));
-    this.addMessageEvent(new GroupDetailsChangedMessageEvent(this.onGroupDetailsChanged));
-    this.addMessageEvent(new HabboGroupJoinFailedMessageEvent(this.onJoinFailed));
-    this.addMessageEvent(new CloseConnectionMessageEvent(this.onRoomLeave));
-    this.addMessageEvent(new RoomEntryInfoMessageEvent(this.onRoomEnter));
-    this.addMessageEvent(new GuildCreationInfoMessageEvent(this.onGuildCreationInfo));
-    this.addMessageEvent(new GuildEditInfoMessageEvent(this.onGuildEditInfo));
-    this.addMessageEvent(new GuildMembersMessageEvent(this.onGuildMembers));
-    this.addMessageEvent(new GuildMembershipUpdatedMessageEvent(this.onGuildMembershipUpdated));
-    this.addMessageEvent(new GuildMembershipRejectedMessageEvent(this.onGuildMembershipRejected));
-    this.addMessageEvent(new GroupMembershipRequestedMessageEvent(this.onMembershipRequested));
-    this.addMessageEvent(new GuildEditorDataMessageEvent(this.onGuildEditorData));
-    this.addMessageEvent(new GuildEditFailedMessageEvent(this.onGuildEditFailed));
-    this.addMessageEvent(new GuildMemberMgmtFailedMessageEvent(this.onGuildMemberMgmtFailed));
-    this.addMessageEvent(new UserObjectEvent(this.onUserObject));
-    this.addMessageEvent(new FlatCreatedEvent(this.onFlatCreated));
-    this.addMessageEvent(new GuildCreatedMessageEvent(this.onGuildCreated));
-    this.addMessageEvent(new GuildMemberFurniCountInHQMessageEvent(this.onKickConfirmation));
-    this.addMessageEvent(new ScrSendUserInfoEvent(this.onSubscriptionInfo));
-    this.addMessageEvent(new GetGuestRoomResultEvent(this.onRoomInfo));
-    this.addMessageEvent(new RelationshipStatusInfoEvent(this.onRelationshipStatusInfo));
-    this.addMessageEvent(new HabboUserBadgesMessageEvent(this.onUserBadgesMessage));
+    this.addMessageEvent(new HabboGroupDetailsMessageEvent(this.onGroupDetails.bind(this)));
+    this.addMessageEvent(new HabboGroupDeactivatedMessageEvent(this.onGroupDeactivated.bind(this)));
+    this.addMessageEvent(new ExtendedProfileMessageEvent(this.onExtendedProfile.bind(this)));
+    this.addMessageEvent(new ExtendedProfileChangedMessageEvent(this.onExtendedProfileChanged.bind(this)));
+    this.addMessageEvent(new GroupDetailsChangedMessageEvent(this.onGroupDetailsChanged.bind(this)));
+    this.addMessageEvent(new HabboGroupJoinFailedMessageEvent(this.onJoinFailed.bind(this)));
+    this.addMessageEvent(new CloseConnectionMessageEvent(this.onRoomLeave.bind(this)));
+    this.addMessageEvent(new RoomEntryInfoMessageEvent(this.onRoomEnter.bind(this)));
+    this.addMessageEvent(new GuildCreationInfoMessageEvent(this.onGuildCreationInfo.bind(this)));
+    this.addMessageEvent(new GuildEditInfoMessageEvent(this.onGuildEditInfo.bind(this)));
+    this.addMessageEvent(new GuildMembersMessageEvent(this.onGuildMembers.bind(this)));
+    this.addMessageEvent(new GuildMembershipUpdatedMessageEvent(this.onGuildMembershipUpdated.bind(this)));
+    this.addMessageEvent(new GuildMembershipRejectedMessageEvent(this.onGuildMembershipRejected.bind(this)));
+    this.addMessageEvent(new GroupMembershipRequestedMessageEvent(this.onMembershipRequested.bind(this)));
+    this.addMessageEvent(new GuildEditorDataMessageEvent(this.onGuildEditorData.bind(this)));
+    this.addMessageEvent(new GuildEditFailedMessageEvent(this.onGuildEditFailed.bind(this)));
+    this.addMessageEvent(new GuildMemberMgmtFailedMessageEvent(this.onGuildMemberMgmtFailed.bind(this)));
+    this.addMessageEvent(new UserObjectEvent(this.onUserObject.bind(this)));
+    this.addMessageEvent(new FlatCreatedEvent(this.onFlatCreated.bind(this)));
+    this.addMessageEvent(new GuildCreatedMessageEvent(this.onGuildCreated.bind(this)));
+    this.addMessageEvent(new GuildMemberFurniCountInHQMessageEvent(this.onKickConfirmation.bind(this)));
+    this.addMessageEvent(new ScrSendUserInfoEvent(this.onSubscriptionInfo.bind(this)));
+    this.addMessageEvent(new GetGuestRoomResultEvent(this.onRoomInfo.bind(this)));
+    this.addMessageEvent(new RelationshipStatusInfoEvent(this.onRelationshipStatusInfo.bind(this)));
+    this.addMessageEvent(new HabboUserBadgesMessageEvent(this.onUserBadgesMessage.bind(this)));
     this.context.addLinkEventTracker(this);
     if (this._extendedProfileWindowCtrl != null) {
       this.context.addLinkEventTracker(this._extendedProfileWindowCtrl);
@@ -122,6 +124,8 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
       this._groupCreatedWindowCtrl = null;
       this._groupRoomInfoCtrl?.dispose();
       this._groupRoomInfoCtrl = null;
+      this._rec28d339e57cad?.dispose();
+      this._rec28d339e57cad = null;
       this._badgeLeaderboardController?.dispose();
       this._badgeLeaderboardController = null;
       this._communication = null;
@@ -240,6 +244,12 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   get navigator() {
     return this._habboNewNavigator?.legacyNavigator ?? this._navigator;
   }
+  get _ra190b485157f6d() {
+    return this._rec28d339e57cad?._r95e301e53ba056 ?? 0;
+  }
+  get _rffaf8018ec8d7c() {
+    return this._rec28d339e57cad;
+  }
   get friendlist() {
     return this._friendlist;
   }
@@ -266,35 +276,36 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
       this._messageEvents.push(this._communication.addHabboConnectionMessageEvent(e));
     }
   }
-  onGroupDeactivated = __name((e) => {
+  onGroupDeactivated(e) {
     let t = e.groupId;
     this._detailsWindowCtrl?.onGroupDeactivated(t);
     this._groupRoomInfoCtrl?.onGroupDeactivated(t);
-  }, "onGroupDeactivated");
-  onGroupDetails = __name((e) => {
+  }
+  onGroupDetails(e) {
     let t = e.data;
     this._detailsWindowCtrl?.onGroupDetails(t);
     this._extendedProfileWindowCtrl?.onGroupDetails(t);
     this._groupRoomInfoCtrl?.onGroupDetails(t);
-  }, "onGroupDetails");
-  onExtendedProfile = __name((e) => {
+  }
+  onExtendedProfile(e) {
     let t = e.data;
     if (t.openProfileWindow && this._extendedProfileWindowCtrl != null) {
       this._extendedProfileWindowCtrl.badgeUpdateExpected = true;
       this._extendedProfileWindowCtrl.relationshipUpdateExpected = true;
       this._extendedProfileWindowCtrl.onProfile(t);
     }
-  }, "onExtendedProfile");
-  onExtendedProfileChanged = __name((e) => {
+  }
+  onExtendedProfileChanged(e) {
     this._extendedProfileWindowCtrl?.onProfileChanged(e.userId);
-  }, "onExtendedProfileChanged");
-  onGroupDetailsChanged = __name((e) => {
+  }
+  onGroupDetailsChanged(e) {
     let t = e.groupId;
     if (this._detailsWindowCtrl?.isDisplayingGroup(t) || this._groupRoomInfoCtrl?.isDisplayingGroup(t)) {
       this.send(new GetHabboGroupDetailsMessageComposer(t, false));
     }
-  }, "onGroupDetailsChanged");
-  onJoinFailed = __name((e) => {
+  }
+  onJoinFailed(e) {
+    this._detailsWindowCtrl?.onJoinFailed();
     let t = e.reason;
     if (t === HabboGroupJoinFailedMessageParser.INSUFFICIENT_SUBSCRIPTION_LEVEL) {
       this._hcRequiredWindowCtrl?.show(false);
@@ -303,35 +314,35 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     let r = `group.joinfail.${t}`;
     let a = this.localization.getLocalization(r, r);
     this._windowManager?.alert("${group.joinfail.title}", a, 0, this.onAlertClose);
-  }, "onJoinFailed");
-  onGuildCreationInfo = __name((e) => {
+  }
+  onGuildCreationInfo(e) {
     this._guildManagementWindowCtrl?.onGuildCreationInfo(e.data);
     this.requestGuildEditorData();
-  }, "onGuildCreationInfo");
-  onGuildEditInfo = __name((e) => {
+  }
+  onGuildEditInfo(e) {
     this._guildManagementWindowCtrl?.onGuildEditInfo(e.data);
     this.requestGuildEditorData();
-  }, "onGuildEditInfo");
-  onRoomLeave = __name((e) => {
+  }
+  onRoomLeave(e) {
     this._detailsWindowCtrl?.close();
     this._groupRoomInfoCtrl?.close();
-  }, "onRoomLeave");
-  onRoomEnter = __name((e) => {
+  }
+  onRoomEnter(e) {
     this._detailsWindowCtrl?.close();
     this._groupRoomInfoCtrl?.close();
     let t = ClassUtils.getParserAs(e, RoomEntryInfoMessageParser);
     if (t != null) {
       this._roomId = t.guestRoomId;
     }
-  }, "onRoomEnter");
+  }
   onAlertClose = __name((e, t) => {
     e.dispose();
   }, "onAlertClose");
-  onGuildEditorData = __name((e) => {
+  onGuildEditorData(e) {
     this._guildEditorData = e.data;
     this.events.dispatchEvent?.(new HabboGroupsEditorData());
-  }, "onGuildEditorData");
-  onGuildEditFailed = __name((e) => {
+  }
+  onGuildEditFailed(e) {
     let t = e.reason;
     if (t === GuildEditFailedMessageParser.INSUFFICIENT_SUBSCRIPTION_LEVEL) {
       this._hcRequiredWindowCtrl?.show(true);
@@ -340,33 +351,33 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     let r = `group.edit.fail.${t}`;
     let a = this.localization.getLocalization(r, r);
     this._windowManager?.alert("${group.edit.fail.title}", a, 0, this.onAlertClose);
-  }, "onGuildEditFailed");
-  onGuildMembers = __name((e) => {
+  }
+  onGuildMembers(e) {
     this._guildMembersWindowCtrl?.onGuildMembers(e);
-  }, "onGuildMembers");
-  onGuildMembershipUpdated = __name((e) => {
+  }
+  onGuildMembershipUpdated(e) {
     this._guildMembersWindowCtrl?.onGuildMembershipUpdated(e);
-  }, "onGuildMembershipUpdated");
-  onGuildMembershipRejected = __name((e) => {
+  }
+  onGuildMembershipRejected(e) {
     this._guildMembersWindowCtrl?.onGuildMembershipRejected(e);
-  }, "onGuildMembershipRejected");
-  onMembershipRequested = __name((e) => {
+  }
+  onMembershipRequested(e) {
     this._guildMembersWindowCtrl?.onMembershipRequested(e);
-  }, "onMembershipRequested");
-  onGuildMemberMgmtFailed = __name((e) => {
+  }
+  onGuildMemberMgmtFailed(e) {
     this._guildMembersWindowCtrl?.onGuildMemberMgmtFailed(e);
-  }, "onGuildMemberMgmtFailed");
-  onUserObject = __name((e) => {
+  }
+  onUserObject(e) {
     let t = ClassUtils.getParserAs(e, UserObjectMessageParser);
     if (t != null) {
       this._avatarId = t.id;
     }
-  }, "onUserObject");
-  onFlatCreated = __name((e) => {
+  }
+  onFlatCreated(e) {
     let t = e.getParser();
     this._guildManagementWindowCtrl?.onFlatCreated(t.flatId, t.flatName);
-  }, "onFlatCreated");
-  onGuildCreated = __name((e) => {
+  }
+  onGuildCreated(e) {
     this._groupCreatedWindowCtrl?.show(e.groupId);
     this._guildManagementWindowCtrl?.close();
     if (this._groupRoomInfoCtrl != null) {
@@ -375,8 +386,8 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
     if (this._roomId !== e.baseRoomId) {
       this.navigator?.goToPrivateRoom(e.baseRoomId);
     }
-  }, "onGuildCreated");
-  onKickConfirmation = __name((e) => {
+  }
+  onKickConfirmation(e) {
     if (this._kickData == null) return;
     let t = e.userId();
     let r = e.furniCount();
@@ -425,7 +436,7 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
         );
       }
     }
-  }, "onKickConfirmation");
+  }
   onKickConfirmationClose = __name((e, t) => {
     if (e == null || e.disposed || this._kickData == null) {
       this._kickData = null;
@@ -440,28 +451,34 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
           this._kickData.targetBlocked,
         ),
       );
+      if (
+        this._kickData.kickTargetId === this._avatarId &&
+        this._detailsWindowCtrl?.isDisplayingGroup(this._kickData.kickGuildId)
+      ) {
+        this._detailsWindowCtrl.close();
+      }
     }
     this._kickData = null;
   }, "onKickConfirmationClose");
-  onSubscriptionInfo = __name((e) => {
+  onSubscriptionInfo(e) {
     let t = ClassUtils.getParserAs(e, ScrSendUserInfoMessageParser);
     if (t != null) {
       this._hasVip = t.isVIP && t.minutesUntilExpiration > 0;
       this._guildManagementWindowCtrl?.onSubscriptionChange();
     }
-  }, "onSubscriptionInfo");
-  onRoomInfo = __name((e) => {
+  }
+  onRoomInfo(e) {
     let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
     if (t != null && t.enterRoom && t.data != null) {
       this._groupRoomInfoCtrl?.onRoomInfo(t.data);
     }
-  }, "onRoomInfo");
-  onRelationshipStatusInfo = __name((e) => {
+  }
+  onRelationshipStatusInfo(e) {
     this._extendedProfileWindowCtrl?.onRelationshipStatusInfo(e.userId, e.relationshipStatusMap);
-  }, "onRelationshipStatusInfo");
-  onUserBadgesMessage = __name((e) => {
+  }
+  onUserBadgesMessage(e) {
     this._extendedProfileWindowCtrl?.onUserBadges(e.userId, e.selectedBadges);
-  }, "onUserBadgesMessage");
+  }
   requestGuildEditorData() {
     if (this._guildEditorData == null) {
       this.send(new GetGuildEditorDataMessageComposer());

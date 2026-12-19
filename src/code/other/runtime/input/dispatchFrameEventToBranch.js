@@ -1,227 +1,224 @@
 function dispatchFrameEventToBranch(i, e) {
-  i.dispatchEvent?.(new FlashEvent(e));
-  for (let t of i.getDisplayChildren?.() ?? []) dispatchFrameEventToBranch(t, e);
-}
-__name(dispatchFrameEventToBranch, "dispatchFrameEventToBranch");
-function installMouseBridge(i, e) {
-  let t = false;
-  let r = null;
+  let t = createTextContextMenu(i, e);
+  let r = false;
   let a = null;
-  let s = 0;
-  let o = false;
+  let s = null;
+  let o = 0;
   let d = false;
-  let c = __name((_, u) => Math.hypot(_.clientX - u.clientX, _.clientY - u.clientY), "distanceBetween");
-  let f = __name((_, u, p) => {
-    let m = resolveCanvasPoint(i, u, e);
-    let v = p?.stageX ?? m.x;
-    let w = p?.stageY ?? m.y;
-    let I = v;
+  let c = false;
+  let f = __name((u, p) => Math.hypot(u.clientX - p.clientX, u.clientY - p.clientY), "distanceBetween");
+  let l = __name((u, p, m) => {
+    let v = resolveCanvasPoint(i, p, e);
+    let w = m?.stageX ?? v.x;
+    let I = m?.stageY ?? v.y;
     let C = w;
-    e.setMousePosition(v, w);
-    if (_ === FlashMouseEvent.MOUSE_WHEEL && e.hasCaptureListener(_)) {
-      let k = new FlashMouseEvent(
-        _,
+    let W = I;
+    e.setMousePosition(w, I);
+    if (u === FlashMouseEvent.MOUSE_WHEEL && e.hasCaptureListener(u)) {
+      let S = new FlashMouseEvent(
+        u,
         true,
         false,
-        I,
         C,
+        W,
         null,
-        isShortcutModifierPressed(u),
-        u.altKey,
-        u.shiftKey,
-        t,
-        p?.delta ?? 0,
-        v,
+        isShortcutModifierPressed(p),
+        p.altKey,
+        p.shiftKey,
+        r,
+        m?.delta ?? 0,
         w,
-        u.detail,
+        I,
+        p.detail,
       );
-      k.target = findDeepestDisplayObjectAtPoint(e, v, w) ?? e;
-      e.dispatchCaptureEvent(k);
-      if (k.isPropagationStopped) return;
+      S.target = findDeepestDisplayObjectAtPoint(e, w, I) ?? e;
+      e.dispatchCaptureEvent(S);
+      if (S.isPropagationStopped) return;
     }
-    let E =
-      shouldDispatchExclusiveDisplayMouseEvent(_) &&
-      dispatchExclusiveDisplayMouseEvent(e, _, v, w, u, t, p?.delta ?? 0);
-    let R =
-      !E &&
-      (_ === FlashMouseEvent.CLICK || _ === FlashMouseEvent.DOUBLE_CLICK) &&
-      dispatchDisplayObjectMouseEvent(e, _, v, w, u, t, p?.delta ?? 0);
-    if (!(E || R)) {
+    let T =
+      shouldDispatchExclusiveDisplayMouseEvent(u) &&
+      dispatchExclusiveDisplayMouseEvent(e, u, w, I, p, r, m?.delta ?? 0);
+    let k =
+      !T &&
+      (u === FlashMouseEvent.CLICK || u === FlashMouseEvent.DOUBLE_CLICK) &&
+      dispatchDisplayObjectMouseEvent(e, u, w, I, p, r, m?.delta ?? 0);
+    if (!(T || k)) {
       e.dispatchEvent(
         new FlashMouseEvent(
-          _,
+          u,
           false,
           false,
-          I,
           C,
+          W,
           null,
-          isShortcutModifierPressed(u),
-          u.altKey,
-          u.shiftKey,
-          t,
-          p?.delta ?? 0,
-          v,
+          isShortcutModifierPressed(p),
+          p.altKey,
+          p.shiftKey,
+          r,
+          m?.delta ?? 0,
           w,
-          u.detail,
+          I,
+          p.detail,
         ),
       );
     }
   }, "dispatchMouseEvent");
   i.addEventListener(
     "pointerdown",
-    (_) => {
-      if (_.pointerType === "mouse") {
-        if (r == null && a == null) {
-          o = false;
+    (u) => {
+      if (u.pointerType === "mouse") {
+        if (a == null && s == null) {
           d = false;
+          c = false;
         }
         return;
       }
-      if (!(_.button !== 0 || a != null) && !(_.pointerType !== "touch" && _.pointerType !== "pen")) {
-        if (r != null) {
-          if (d || _.pointerType !== "touch" || r.pointerType !== "touch" || _.pointerId === r.pointerId) return;
-          _.preventDefault();
+      if (!(u.button !== 0 || s != null) && !(u.pointerType !== "touch" && u.pointerType !== "pen")) {
+        if (a != null) {
+          if (c || u.pointerType !== "touch" || a.pointerType !== "touch" || u.pointerId === a.pointerId) return;
+          u.preventDefault();
           e.dispatchEvent(new FlashEvent(FlashMouseEvent.POINTER_CANCEL));
-          f(FlashMouseEvent.MOUSE_UP, r);
-          t = false;
-          a = _;
-          s = c(r, a);
-          d = true;
+          l(FlashMouseEvent.MOUSE_UP, a);
+          r = false;
+          s = u;
+          o = f(a, s);
+          c = true;
         } else {
-          if (!_.isPrimary) return;
-          _.preventDefault();
-          o = true;
-          d = false;
-          r = _;
-          let u = resolveCanvasPoint(i, _, e);
-          updateFocusedTextFieldOnMouseDown(e, u.x, u.y);
-          f(FlashMouseEvent.MOUSE_MOVE, _);
-          t = true;
-          f(FlashMouseEvent.MOUSE_DOWN, _);
+          if (!u.isPrimary) return;
+          u.preventDefault();
+          d = true;
+          c = false;
+          a = u;
+          let p = resolveCanvasPoint(i, u, e);
+          updateFocusedTextFieldOnMouseDown(e, p.x, p.y);
+          l(FlashMouseEvent.MOUSE_MOVE, u);
+          r = true;
+          l(FlashMouseEvent.MOUSE_DOWN, u);
         }
         try {
-          i.setPointerCapture?.(_.pointerId);
+          i.setPointerCapture?.(u.pointerId);
         } catch {}
       }
     },
     { passive: false },
   );
-  i.addEventListener("pointermove", (_) => {
-    if (r?.pointerId === _.pointerId) r = _;
-    else if (a?.pointerId === _.pointerId) a = _;
+  i.addEventListener("pointermove", (u) => {
+    if (a?.pointerId === u.pointerId) a = u;
+    else if (s?.pointerId === u.pointerId) s = u;
     else return;
-    if (!d) {
-      f(FlashMouseEvent.MOUSE_MOVE, _);
+    if (!c) {
+      l(FlashMouseEvent.MOUSE_MOVE, u);
       return;
     }
-    if (r == null || a == null) return;
-    let u = c(r, a);
-    if (Math.abs(u - s) < 12 || (u < s * 1.5 && u > s / 1.5)) return;
-    let p = Math.sign(u - s);
-    s = u;
-    f(
+    if (a == null || s == null) return;
+    let p = f(a, s);
+    if (Math.abs(p - o) < 12 || (p < o * 1.5 && p > o / 1.5)) return;
+    let m = Math.sign(p - o);
+    o = p;
+    l(
       FlashMouseEvent.MOUSE_WHEEL,
       new WheelEvent("wheel", {
-        clientX: (r.clientX + a.clientX) / 2,
-        clientY: (r.clientY + a.clientY) / 2,
+        clientX: (a.clientX + s.clientX) / 2,
+        clientY: (a.clientY + s.clientY) / 2,
         ctrlKey: true,
       }),
-      { delta: p },
+      { delta: m },
     );
   });
-  let l = __name((_) => {
-    if (r?.pointerId === _.pointerId) {
-      if (!d) {
-        f(FlashMouseEvent.MOUSE_UP, _);
-        t = false;
+  let b = __name((u) => {
+    if (a?.pointerId === u.pointerId) {
+      if (!c) {
+        l(FlashMouseEvent.MOUSE_UP, u);
+        r = false;
       }
-      r = null;
+      a = null;
     } else {
-      if (a?.pointerId === _.pointerId) {
-        a = null;
+      if (s?.pointerId === u.pointerId) {
+        s = null;
       }
     }
   }, "finishTouch");
-  i.addEventListener("pointerup", l);
-  let b = __name((_) => {
-    if (r?.pointerId === _.pointerId) {
+  i.addEventListener("pointerup", b);
+  let _ = __name((u) => {
+    if (a?.pointerId === u.pointerId) {
       e.dispatchEvent(new FlashEvent(FlashMouseEvent.POINTER_CANCEL));
-      l(r);
+      b(a);
     } else {
-      if (a?.pointerId === _.pointerId) {
-        l(a);
+      if (s?.pointerId === u.pointerId) {
+        b(s);
       }
     }
   }, "cancelTouch");
-  i.addEventListener("pointercancel", b);
-  i.addEventListener("lostpointercapture", b);
-  i.addEventListener("mousemove", (_) => {
-    if (!(r != null || a != null)) {
-      f(FlashMouseEvent.MOUSE_MOVE, _);
+  i.addEventListener("pointercancel", _);
+  i.addEventListener("lostpointercapture", _);
+  i.addEventListener("mousemove", (u) => {
+    if (!(a != null || s != null)) {
+      l(FlashMouseEvent.MOUSE_MOVE, u);
     }
   });
-  i.addEventListener("mousedown", (_) => {
-    if (o) {
-      _.preventDefault();
+  i.addEventListener("mousedown", (u) => {
+    if (d) {
+      u.preventDefault();
       return;
     }
     i.focus();
-    if (_.button !== 0) return;
-    let u = resolveCanvasPoint(i, _, e);
-    updateFocusedTextFieldOnMouseDown(e, u.x, u.y);
-    t = true;
-    f(FlashMouseEvent.MOUSE_DOWN, _);
+    if (u.button !== 0 || _ia07101a9a96fa9(u)) return;
+    let p = resolveCanvasPoint(i, u, e);
+    updateFocusedTextFieldOnMouseDown(e, p.x, p.y);
+    r = true;
+    l(FlashMouseEvent.MOUSE_DOWN, u);
   });
-  i.addEventListener("mouseup", (_) => {
-    if (!o) {
-      if (_.button === 0) {
-        f(FlashMouseEvent.MOUSE_UP, _);
-        t = false;
-      }
+  i.addEventListener("mouseup", (u) => {
+    if (!(d || u.button !== 0 || (!r && _ia07101a9a96fa9(u)))) {
+      l(FlashMouseEvent.MOUSE_UP, u);
+      r = false;
     }
   });
-  i.addEventListener("click", (_) => {
-    if (!(_.button !== 0 || (d && _.detail !== 0))) {
-      f(FlashMouseEvent.CLICK, _);
+  i.addEventListener("click", (u) => {
+    if (!(u.button !== 0 || _ia07101a9a96fa9(u) || (c && u.detail !== 0))) {
+      l(FlashMouseEvent.CLICK, u);
     }
   });
-  i.addEventListener("dblclick", (_) => {
-    if (!(_.button !== 0 || d)) {
-      f(FlashMouseEvent.DOUBLE_CLICK, _);
+  i.addEventListener("dblclick", (u) => {
+    if (!(u.button !== 0 || _ia07101a9a96fa9(u) || c)) {
+      l(FlashMouseEvent.DOUBLE_CLICK, u);
     }
   });
-  i.addEventListener("contextmenu", (_) => {
-    if (!o && _.button === 2) {
-      _.preventDefault();
-      f(FlashMouseEvent.RIGHT_CLICK, _);
+  i.addEventListener("contextmenu", (u) => {
+    if (!d && (u.button === 2 || _ia07101a9a96fa9(u))) {
+      u.preventDefault();
+      let { x: p, y: m } = resolveCanvasPoint(i, u, e);
+      let v = findDeepestDisplayObjectAtPoint(e, p, m);
+      if (v instanceof TextField && v.replaceRangeWithText() && t(u, v)) return;
+      l(FlashMouseEvent.RIGHT_CLICK, u);
     }
   });
   i.addEventListener(
     "wheel",
-    (_) => {
-      let u = resolveFlashWheelEvent(_);
-      if (u != null) {
-        if (shouldSuppressBrowserCtrlWheelDefault(_)) {
-          _.preventDefault();
+    (u) => {
+      let p = resolveFlashWheelEvent(u);
+      if (p != null) {
+        if (shouldSuppressBrowserCtrlWheelDefault(u)) {
+          u.preventDefault();
         }
-        f(u.type, _, { delta: u.delta });
+        l(p.type, u, { delta: p.delta });
       }
     },
     { passive: false },
   );
-  i.addEventListener("mouseenter", (_) => {
-    f(FlashMouseEvent.MOUSE_OVER, _);
+  i.addEventListener("mouseenter", (u) => {
+    l(FlashMouseEvent.MOUSE_OVER, u);
   });
   i.addEventListener("mouseleave", () => {
-    if (!(r != null || a != null)) {
-      t = false;
+    if (!(a != null || s != null)) {
+      r = false;
       e.dispatchEvent(new FlashEvent(FlashEvent.MOUSE_LEAVE));
       e.dispatchEvent(new FlashMouseEvent(FlashMouseEvent.MOUSE_OUT, false, false));
     }
   });
-  return () => d;
+  return () => c;
 }
-__name(installMouseBridge, "installMouseBridge");
+__name(dispatchFrameEventToBranch, "installMouseBridge");
 function updateFocusedTextFieldOnMouseDown(i, e, t) {
   let r = i.focus;
   let a = findDisplayMouseTarget(i, e, t, FlashMouseEvent.MOUSE_DOWN, false);

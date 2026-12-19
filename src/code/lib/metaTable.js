@@ -122,7 +122,7 @@ function fontToSfntTable(i) {
   };
   C.ascender = i.ascender;
   C.descender = i.descender;
-  var E = ___tr.make({
+  var W = ___tr.make({
     flags: 3,
     unitsPerEm: i.unitsPerEm,
     xMin: C.xMin,
@@ -132,7 +132,7 @@ function fontToSfntTable(i) {
     lowestRecPPEM: 3,
     createdTimestamp: i.createdTimestamp,
   });
-  var R = hheaTable.make({
+  var T = hheaTable.make({
     ascender: C.ascender,
     descender: C.descender,
     advanceWidthMax: C.advanceWidthMax,
@@ -166,64 +166,64 @@ function fontToSfntTable(i) {
       i.tables.os2,
     ),
   );
-  var G = hmtxTable.make(i.glyphs);
+  var V = hmtxTable.make(i.glyphs);
   var z = cmap.make(i.glyphs);
-  var Y = i.getEnglishName("fontFamily");
-  var X = i.getEnglishName("fontSubfamily");
-  var ee = Y + " " + X;
-  var te = i.getEnglishName("postScriptName");
-  if (!te) {
-    te = Y.replace(/\s/g, "") + "-" + X;
+  var X = i.getEnglishName("fontFamily");
+  var Y = i.getEnglishName("fontSubfamily");
+  var te = X + " " + Y;
+  var J = i.getEnglishName("postScriptName");
+  if (!J) {
+    J = X.replace(/\s/g, "") + "-" + Y;
   }
-  var oe = {};
-  for (var He in i.names) oe[He] = i.names[He];
-  if (!oe.uniqueID) {
-    oe.uniqueID = { en: i.getEnglishName("manufacturer") + ":" + ee };
+  var ce = {};
+  for (var Ue in i.names) ce[Ue] = i.names[Ue];
+  if (!ce.uniqueID) {
+    ce.uniqueID = { en: i.getEnglishName("manufacturer") + ":" + te };
   }
-  if (!oe.postScriptName) {
-    oe.postScriptName = { en: te };
+  if (!ce.postScriptName) {
+    ce.postScriptName = { en: J };
   }
-  if (!oe.preferredFamily) {
-    oe.preferredFamily = i.names.fontFamily;
+  if (!ce.preferredFamily) {
+    ce.preferredFamily = i.names.fontFamily;
   }
-  if (!oe.preferredSubfamily) {
-    oe.preferredSubfamily = i.names.fontSubfamily;
+  if (!ce.preferredSubfamily) {
+    ce.preferredSubfamily = i.names.fontSubfamily;
   }
-  var le = [];
-  var Qe = nameTable.make(oe, le);
-  var wt = le.length > 0 ? ltagTable.make(le) : void 0;
+  var me = [];
+  var Ye = nameTable.make(ce, me);
+  var Ct = me.length > 0 ? ltagTable.make(me) : void 0;
   var q = postTable.make();
-  var _e = cffTable.make(i.glyphs, {
+  var pe = cffTable.make(i.glyphs, {
     version: i.getEnglishName("version"),
-    fullName: ee,
-    familyName: Y,
-    weightName: X,
-    postScriptName: te,
+    fullName: te,
+    familyName: X,
+    weightName: Y,
+    postScriptName: J,
     unitsPerEm: i.unitsPerEm,
     fontBBox: [0, C.yMin, C.ascender, C.advanceWidthMax],
   });
-  var Se = i.metas && Object.keys(i.metas).length > 0 ? metaTable.make(i.metas) : void 0;
-  var Pe = [E, R, k, S, Qe, z, q, _e, G];
-  if (wt) {
-    Pe.push(wt);
+  var De = i.metas && Object.keys(i.metas).length > 0 ? metaTable.make(i.metas) : void 0;
+  var Oe = [W, T, k, S, Ye, z, q, pe, V];
+  if (Ct) {
+    Oe.push(Ct);
   }
   if (i.tables.gsub) {
-    Pe.push(gsubTable.make(i.tables.gsub));
+    Oe.push(gsubTable.make(i.tables.gsub));
   }
-  if (Se) {
-    Pe.push(Se);
+  if (De) {
+    Oe.push(De);
   }
   for (
-    var Ee = makeSfntTable(Pe), pr = Ee.encode(), lr = computeCheckSum(pr), Ji = Ee.fields, vs = false, vo = 0;
-    vo < Ji.length;
-    vo += 1
+    var Ae = makeSfntTable(Oe), wr = Ae.encode(), pr = computeCheckSum(wr), na = Ae.fields, Ws = false, Bo = 0;
+    Bo < na.length;
+    Bo += 1
   )
-    if (Ji[vo].name === "head table") {
-      Ji[vo].value.checkSumAdjustment = 2981146554 - lr;
-      vs = true;
+    if (na[Bo].name === "head table") {
+      na[Bo].value.checkSumAdjustment = 2981146554 - pr;
+      Ws = true;
       break;
     }
-  if (!vs) throw new Error("Could not find head table with checkSum to adjust.");
-  return Ee;
+  if (!Ws) throw new Error("Could not find head table with checkSum to adjust.");
+  return Ae;
 }
 __name(fontToSfntTable, "fontToSfntTable");

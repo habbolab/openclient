@@ -57,11 +57,11 @@ var ChatStyleLibrary = class ChatStyleLibrary {
       w = Number(this.getConfigCSV(l, "pointerY")[0] ?? 0);
       I = this.hasConfig(l, "pointerXMargins") ? this.getConfigIntArray(l, "pointerXMargins") : null;
     }
-    let E = null;
-    let R = null;
+    let W = null;
+    let T = null;
     if (this.hasConfig(l, "emblemXY") && f.hasAsset(`style_${e}_chat_bubble_emblem`)) {
-      E = f.getAssetByName(`style_${e}_chat_bubble_emblem`)?.content;
-      R = this.getConfigPoint(l, "emblemXY");
+      W = f.getAssetByName(`style_${e}_chat_bubble_emblem`)?.content;
+      T = this.getConfigPoint(l, "emblemXY");
     }
     let k = null;
     let S = null;
@@ -69,29 +69,29 @@ var ChatStyleLibrary = class ChatStyleLibrary {
       k = f.getAssetByName(`style_${e}_chat_bubble_emblem_multiline`)?.content;
       S = this.getConfigPoint(l, "emblemMultilineXY");
     }
-    let G = f.hasAsset(`style_${e}_icon`) ? f.getAssetByName(`style_${e}_icon`)?.content : null;
+    let V = f.hasAsset(`style_${e}_icon`) ? f.getAssetByName(`style_${e}_icon`)?.content : null;
     let z = this.getConfigRect(l, "textFieldMargins");
-    let Y = f.getAssetByName(`style_${e}_selector_preview`)?.content;
-    let X = f.hasAsset(`style_${e}_chat_bubble_color`)
+    let X = f.getAssetByName(`style_${e}_selector_preview`)?.content;
+    let Y = f.hasAsset(`style_${e}_chat_bubble_color`)
       ? f.getAssetByName(`style_${e}_chat_bubble_color`)?.content
       : null;
-    let ee = this.hasConfig(l, "colorXY") ? this.getConfigPoint(l, "colorXY") : null;
-    let te = this.hasConfig(l, "overlapRect") ? this.getConfigRect(l, "overlapRect") : null;
-    let oe = this.hasConfig(l, "textColorRGB") ? Number(this.getConfigCSV(l, "textColorRGB")[0] ?? 0) : 0;
-    let He = this.hasConfig(l, "fontFace") ? String(this.getConfigCSV(l, "fontFace")[0] ?? "Volter") : "Volter";
-    let le = this.hasConfig(l, "fontSize") ? Number(this.getConfigCSV(l, "fontSize")[0] ?? 9) : 9;
-    let Qe = new FlashTextFormat(He, le, oe);
-    let wt = this.hasConfig(l, "linkColorRGB") ? Number(this.getConfigCSV(l, "linkColorRGB")[0] ?? oe) : oe;
-    let q = this.hasConfig(l, "linkHoverColorRGB") ? Number(this.getConfigCSV(l, "linkHoverColorRGB")[0] ?? oe) : oe;
-    let _e = this.hasConfig(l, "linkActiveColorRGB") ? Number(this.getConfigCSV(l, "linkActiveColorRGB")[0] ?? oe) : oe;
-    let Se = new FlashStyleSheet();
-    Se.setStyle("a:link", { textDecoration: "underline", color: this.toHexString(wt) });
-    Se.setStyle("a:active", { color: this.toHexString(_e) });
-    Se.setStyle("a:hover", { color: this.toHexString(q) });
-    let Pe = this.hasConfig(l, "usePixelPerfectNineSlice")
+    let te = this.hasConfig(l, "colorXY") ? this.getConfigPoint(l, "colorXY") : null;
+    let J = this.hasConfig(l, "overlapRect") ? this.getConfigRect(l, "overlapRect") : null;
+    let ce = this.hasConfig(l, "textColorRGB") ? Number(this.getConfigCSV(l, "textColorRGB")[0] ?? 0) : 0;
+    let Ue = this.hasConfig(l, "fontFace") ? String(this.getConfigCSV(l, "fontFace")[0] ?? "Volter") : "Volter";
+    let me = this.hasConfig(l, "fontSize") ? Number(this.getConfigCSV(l, "fontSize")[0] ?? 9) : 9;
+    let Ye = new FlashTextFormat(Ue, me, ce);
+    let Ct = this.hasConfig(l, "linkColorRGB") ? Number(this.getConfigCSV(l, "linkColorRGB")[0] ?? ce) : ce;
+    let q = this.hasConfig(l, "linkHoverColorRGB") ? Number(this.getConfigCSV(l, "linkHoverColorRGB")[0] ?? ce) : ce;
+    let pe = this.hasConfig(l, "linkActiveColorRGB") ? Number(this.getConfigCSV(l, "linkActiveColorRGB")[0] ?? ce) : ce;
+    let De = new FlashStyleSheet();
+    De.setStyle("a:link", { textDecoration: "underline", color: this.toHexString(Ct) });
+    De.setStyle("a:active", { color: this.toHexString(pe) });
+    De.setStyle("a:hover", { color: this.toHexString(q) });
+    let Oe = this.hasConfig(l, "usePixelPerfectNineSlice")
       ? this.getConfigBoolean(l, "usePixelPerfectNineSlice")
       : false;
-    return new ChatStyle(b, p, v, w, I, z, Qe, C, E, R, k, S, m, G, Y, t, r, a, s, d, c, X, ee, te, o, Se, Pe);
+    return new ChatStyle(b, p, v, w, I, z, Ye, C, W, T, k, S, m, V, X, t, r, a, s, d, c, Y, te, J, o, De, Oe);
   }
   toHexString(e) {
     let t = e.toString(16);

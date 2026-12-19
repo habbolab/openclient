@@ -31,45 +31,45 @@ function thresholdGlyphCoverage(i, e, t = {}) {
       let w = v % b;
       let I = Math.trunc(v / b);
       let C = w > 0 ? v - 1 : -1;
-      let E = w + 1 < b ? v + 1 : -1;
-      let R = I > 0 ? v - b : -1;
+      let W = w + 1 < b ? v + 1 : -1;
+      let T = I > 0 ? v - b : -1;
       let k = I + 1 < _ ? v + b : -1;
-      let S = [C, E, R, k];
-      let G = C >= 0 && C < u && p[C] === 1;
-      let z = E >= 0 && E < u && p[E] === 1;
-      let Y = R >= 0 && R < u && p[R] === 1;
-      let X = k >= 0 && k < u && p[k] === 1;
-      let ee = 0;
-      let te = -1;
-      for (let He of S)
-        if (He >= 0 && He < u && p[He] === 1) {
-          ee++;
-          te = He;
+      let S = [C, W, T, k];
+      let V = C >= 0 && C < u && p[C] === 1;
+      let z = W >= 0 && W < u && p[W] === 1;
+      let X = T >= 0 && T < u && p[T] === 1;
+      let Y = k >= 0 && k < u && p[k] === 1;
+      let te = 0;
+      let J = -1;
+      for (let Ue of S)
+        if (Ue >= 0 && Ue < u && p[Ue] === 1) {
+          te++;
+          J = Ue;
         }
-      if (ee === 0 || ee >= 3 || (G && z) || (Y && X)) continue;
-      if (ee === 2) {
+      if (te === 0 || te >= 3 || (V && z) || (X && Y)) continue;
+      if (te === 2) {
         m[v] = Math.max(m[v], a);
         continue;
       }
-      let oe = false;
-      if (te === C) {
-        let He = w + 1 < b && I > 0 ? v - b + 1 : -1;
-        let le = w + 1 < b && I + 1 < _ ? v + b + 1 : -1;
-        oe = (He >= 0 && p[He] === 1) || (le >= 0 && p[le] === 1);
-      } else if (te === E) {
-        let He = w > 0 && I > 0 ? v - b - 1 : -1;
-        let le = w > 0 && I + 1 < _ ? v + b - 1 : -1;
-        oe = (He >= 0 && p[He] === 1) || (le >= 0 && p[le] === 1);
-      } else if (te === R) {
-        let He = w > 0 && I + 1 < _ ? v + b - 1 : -1;
-        let le = w + 1 < b && I + 1 < _ ? v + b + 1 : -1;
-        oe = (He >= 0 && p[He] === 1) || (le >= 0 && p[le] === 1);
-      } else if (te === k) {
-        let He = w > 0 && I > 0 ? v - b - 1 : -1;
-        let le = w + 1 < b && I > 0 ? v - b + 1 : -1;
-        oe = (He >= 0 && p[He] === 1) || (le >= 0 && p[le] === 1);
+      let ce = false;
+      if (J === C) {
+        let Ue = w + 1 < b && I > 0 ? v - b + 1 : -1;
+        let me = w + 1 < b && I + 1 < _ ? v + b + 1 : -1;
+        ce = (Ue >= 0 && p[Ue] === 1) || (me >= 0 && p[me] === 1);
+      } else if (J === W) {
+        let Ue = w > 0 && I > 0 ? v - b - 1 : -1;
+        let me = w > 0 && I + 1 < _ ? v + b - 1 : -1;
+        ce = (Ue >= 0 && p[Ue] === 1) || (me >= 0 && p[me] === 1);
+      } else if (J === T) {
+        let Ue = w > 0 && I + 1 < _ ? v + b - 1 : -1;
+        let me = w + 1 < b && I + 1 < _ ? v + b + 1 : -1;
+        ce = (Ue >= 0 && p[Ue] === 1) || (me >= 0 && p[me] === 1);
+      } else if (J === k) {
+        let Ue = w > 0 && I > 0 ? v - b - 1 : -1;
+        let me = w + 1 < b && I > 0 ? v - b + 1 : -1;
+        ce = (Ue >= 0 && p[Ue] === 1) || (me >= 0 && p[me] === 1);
       }
-      if (!oe) {
+      if (!ce) {
         m[v] = Math.max(m[v], a);
       }
     }

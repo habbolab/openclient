@@ -7,6 +7,8 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
   _roomEngine = null;
   _notifications = null;
   _genericVolume = 0;
+  _rdc9f11e338ebd1 = 1;
+  _r19899934b9bf68 = null;
   _traxVolume = 1;
   _furniVolume = 1;
   _genericSamples = new HabboMap();
@@ -20,6 +22,16 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
   _lastPlayTimes = new HabboMap();
   get musicController() {
     return this._musicController;
+  }
+  get _r9d1c425126fae4() {
+    return this._rdc9f11e338ebd1;
+  }
+  set _r9d1c425126fae4(e) {
+    this.updateVolumeSetting(this._genericVolume, this._furniVolume, this._traxVolume, e);
+    this.storeVolumeSetting();
+  }
+  _rb49c2a1e344029(e) {
+    return this._r19899934b9bf68?.playSample(e) ?? null;
   }
   get genericVolume() {
     return this._genericVolume;
@@ -62,6 +74,8 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
     this.registerUpdateReceiver(this, 1);
   }
   dispose() {
+    this._r19899934b9bf68?.dispose();
+    this._r19899934b9bf68 = null;
     this._connection = null;
     this._musicController?.dispose();
     this._musicController = null;
@@ -254,6 +268,7 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       this._musicController = new HabboMusicController(this, this.events, this._roomEngine.events, this._connection);
       this._traxSampleManager = new TraxSampleManager(this, this.onSampleLoadError);
       this._furniSamplePlaybackManager = new FurniSamplePlaybackManager(this, this._roomEngine.events);
+      this._r19899934b9bf68 = new _ibb0ebfee134179(this, this._roomEngine, this._connection);
       this._roomEngine.events.addEventListener?.(
         RoomEngineObjectPlaySoundEvent.PLAY_SOUND,
         this.onRoomEngineObjectPlaySound,
@@ -287,11 +302,16 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
           Math.floor(this._traxVolume * 100),
           Math.floor(this._furniVolume * 100),
           Math.floor(this._genericVolume * 100),
+          Math.trunc(this._rdc9f11e338ebd1 * 100),
         ),
       );
     }
   }
-  updateVolumeSetting(e, t, r) {
+  updateVolumeSetting(e, t, r, a = -1) {
+    if (a >= 0) {
+      this._rdc9f11e338ebd1 = Math.max(0, Math.min(1, a));
+    }
+    this._r19899934b9bf68?.updateVolume(this._muted ? 0 : this._rdc9f11e338ebd1);
     if (this._muted) {
       this._genericVolume = 0;
       this._furniVolume = 0;
@@ -314,7 +334,12 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
     if (a === 1) {
       a = 100;
     }
-    this.updateVolumeSetting(a / 100, r.furniVolume / 100, r.traxVolume / 100);
+    this.updateVolumeSetting(
+      a / 100,
+      r.furniVolume / 100,
+      r.traxVolume / 100,
+      r._r9d1c425126fae4 < 0 ? -1 : r._r9d1c425126fae4 / 100,
+    );
   }, "onSoundSettingsEvent");
   loadNextSong() {
     if (this._loadingTraxSequencer == null && this._traxSongsToDownload.length > 0) {
@@ -342,13 +367,14 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
   }, "onRoomEngineObjectPlaySound");
   update(e) {
     this._traxSampleManager?.update(e);
+    this._r19899934b9bf68?.update();
     this.loadNextSong();
   }
   mute(e) {
     this._muted = e;
     this.updateVolumeSetting(this._genericVolume, this._furniVolume, this._traxVolume);
   }
-  previewVolume(e, t, r) {
-    this.updateVolumeSetting(e, t, r);
+  previewVolume(e, t, r, a = -1) {
+    this.updateVolumeSetting(e, t, r, a);
   }
 };

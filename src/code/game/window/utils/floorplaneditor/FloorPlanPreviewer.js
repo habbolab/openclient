@@ -46,14 +46,14 @@ var FloorPlanPreviewer = class FloorPlanPreviewer {
         let w = this._floorPlan.getHeightAt(b + 1, l - 1);
         let I = this._floorPlan.getHeightAt(b - 1, l);
         let C = this._floorPlan.getHeightAt(b + 1, l);
-        let E = this._floorPlan.getHeightAt(b - 1, l + 1);
-        let R = this._floorPlan.getHeightAt(b, l + 1);
+        let W = this._floorPlan.getHeightAt(b - 1, l + 1);
+        let T = this._floorPlan.getHeightAt(b, l + 1);
         let k = this._floorPlan.getHeightAt(b + 1, l + 1);
         let S =
           (m === p || v === p || I === p ? 1 : 0) |
           (w === p || v === p || C === p ? 2 : 0) |
-          (E === p || R === p || I === p ? 4 : 0) |
-          (k === p || R === p || C === p ? 8 : 0);
+          (W === p || T === p || I === p ? 4 : 0) |
+          (k === p || T === p || C === p ? 8 : 0);
         if (S === 15) {
           S = 0;
         }

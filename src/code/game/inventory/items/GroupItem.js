@@ -10,23 +10,6 @@ var GroupItem = class GroupItem {
     this._icon = c;
     this._holdImageInit = f;
     this._alignment = l;
-    switch (this._category) {
-      case FurniCategory.WALL_PAPER:
-        this._name = this._model.controller.localization?.getLocalization("inventory.furni.item.wallpaper.name") ?? "";
-        this._description =
-          this._model.controller.localization?.getLocalization("inventory.furni.item.wallpaper.desc") ?? "";
-        break;
-      case FurniCategory.FLOOR:
-        this._name = this._model.controller.localization?.getLocalization("inventory.furni.item.floor.name") ?? "";
-        this._description =
-          this._model.controller.localization?.getLocalization("inventory.furni.item.floor.desc") ?? "";
-        break;
-      case FurniCategory.LANDSCAPE:
-        this._name = this._model.controller.localization?.getLocalization("inventory.furni.item.landscape.name") ?? "";
-        this._description =
-          this._model.controller.localization?.getLocalization("inventory.furni.item.landscape.desc") ?? "";
-        break;
-    }
     this._model.soundManager?.events?.addEventListener?.(
       SongInfoReceivedEvent.TRAX_SONG_INFO_RECEIVED,
       this.onSongInfoReceivedEvent,
@@ -140,10 +123,47 @@ var GroupItem = class GroupItem {
     return this.getAt(0)?.isRented ?? false;
   }
   get name() {
-    return this._name;
+    let e = this.nameLocalizationKey;
+    return e != null
+      ? this._r380d74fbdea1e2(e)
+      : this._category === FurniCategory.TRAX_SONG || this._category === FurniCategory.POSTER
+        ? this._name
+        : (this.furniData?.localizedName ?? this._name);
+  }
+  get _r56a2bcad0104c3() {
+    let e = this.nameLocalizationKey;
+    if (e != null) {
+      let t = this._model.controller.localization;
+      return t?._r3d86b014dec240(e, "") ? t.getActiveLocalizationDefinition()?.languageCode : void 0;
+    }
+    if (!(this._category === FurniCategory.TRAX_SONG || this._category === FurniCategory.POSTER))
+      return this.furniData?._rbfe288ce7df3d7;
   }
   get description() {
-    return this._description;
+    let e = this._r68b83be3403ef0;
+    return e == null ? this._description : this._r380d74fbdea1e2(`${e}.desc`);
+  }
+  get nameLocalizationKey() {
+    let e = this._r68b83be3403ef0;
+    if (e != null) return `${e}.name`;
+    let t = this._category === FurniCategory.POSTER ? this.peek() : null;
+    return t == null ? void 0 : `poster_${t.stuffData.getLegacyString()}_name`;
+  }
+  get _r68b83be3403ef0() {
+    switch (this._category) {
+      case FurniCategory.WALL_PAPER:
+        return "inventory.furni.item.wallpaper";
+      case FurniCategory.FLOOR:
+        return "inventory.furni.item.floor";
+      case FurniCategory.LANDSCAPE:
+        return "inventory.furni.item.landscape";
+      default:
+        return;
+    }
+  }
+  _r380d74fbdea1e2(e) {
+    let t = this._model.controller.localization;
+    return t?._r3d86b014dec240(e, t._r003f477508e8e2(e)) ?? "";
   }
   get furniData() {
     if (this._furniDataCache != null) return this._furniDataCache;
@@ -196,10 +216,10 @@ var GroupItem = class GroupItem {
       r.locked = false;
       r.update(e);
     }
-    if (this._name.length === 0) {
+    if (this._name.length === 0 && this.nameLocalizationKey == null) {
       this._name = this.getFurniItemName();
     }
-    if (this._description.length === 0) {
+    if (this._description.length === 0 && this._r68b83be3403ef0 == null) {
       this._description = this.getFurniItemDesc();
     }
     if (t !== this._hasUnseenItems) {
@@ -597,9 +617,6 @@ var GroupItem = class GroupItem {
     if (e == null) return "";
     let t;
     switch (this._category) {
-      case FurniCategory.POSTER:
-        t = `poster_${e.stuffData.getLegacyString()}_name`;
-        break;
       case FurniCategory.TRAX_SONG: {
         let r = this._model.soundManager?.musicController?.getSongInfo(e.extra) ?? null;
         return r != null ? r.name : (this.getSongInfo(e), "");

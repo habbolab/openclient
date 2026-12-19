@@ -63,11 +63,25 @@ var CatalogPage = class CatalogPage {
   get isBuilderPage() {
     return this._viewer.catalogType === CatalogType.BUILDER;
   }
+  get selectedOffer() {
+    return this._itemGridCatalogWidget?.selectedOffer ?? null;
+  }
+  _rd1c34ed2930966(e) {
+    if (e.gridItem != null) {
+      this._itemGridCatalogWidget?.select(e.gridItem, true);
+    }
+  }
+  _r1755c172046b2c() {
+    for (let e of this._widgets)
+      if (e instanceof ProductViewCatalogWidget) {
+        e._rdce9acb0854ff8();
+      }
+  }
   selectOffer(e) {
     if (this._itemGridCatalogWidget != null && e > -1)
       for (let t of this._offers)
-        if (t.offerId === e && t.gridItem != null) {
-          this._itemGridCatalogWidget.select(t.gridItem, true);
+        if (t.offerId === e) {
+          this._rd1c34ed2930966(t);
         }
     if (this._window?.findChildByName(CatalogWidgetEnum.TROPHY) != null) {
       let t = this._window.findChildByName("input_text");

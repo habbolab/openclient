@@ -1,4 +1,4 @@
-var ShopCollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
+var ShopCollectibleItemRenderer = class extends InstantMessageContentData {
   constructor(t, r, a, s) {
     super(t, new BaseItemWrapper(r.productInfo), a);
     this._offer = r;

@@ -14,9 +14,9 @@ function rasterizeAir32NormalImp1(
       let w = 0;
       let I = 1;
       for (let C of ___ar) {
-        let E = m + C;
-        for (let R of ___ar) {
-          if (hasNonZeroWinding(l, v + R, E)) {
+        let W = m + C;
+        for (let T of ___ar) {
+          if (hasNonZeroWinding(l, v + T, W)) {
             w |= I;
           }
           I <<= 1;

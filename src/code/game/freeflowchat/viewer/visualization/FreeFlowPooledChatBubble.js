@@ -28,6 +28,7 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   _croppedFaceBitmapData = null;
   _face;
   _faceBitmapData = null;
+  _r9cfcf9d9164f78 = new _i9b92ec847eef18();
   _textField;
   _style = null;
   _clipMask;
@@ -122,7 +123,7 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     let p = !this._style.isAnonymous && !this._chatItem.hideUsername;
     let m = t;
     if (p && this._chatItem.tableTabMarkupEnabled) {
-      m = ChatMarkup.escapeTableTabMarker(m);
+      m = _i49712cf80c534c.escapeTableTabMarker(m);
     }
     let v = `${u ? "<i>" : ""}${p ? `<b>${m}: </b>` : ""}`;
     v += `${_ ? "<b>" : ""}${this._chatItem.text}${_ ? "</b>" : ""}`;
@@ -131,13 +132,13 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
       for (let k = 0; k < this._chatItem.links.length; k++) {
         let S = this._chatItem.links[k];
         if (!Array.isArray(S) || !Array.isArray(S[0])) continue;
-        let G = String(S[0][1] ?? "");
+        let V = String(S[0][1] ?? "");
         if (this._chatItem.tableTabMarkupEnabled) {
-          G = ChatMarkup.escapeTableTabMarker(G);
+          V = _i49712cf80c534c.escapeTableTabMarker(V);
         }
-        v = v.replace(`{${k}}`, `<a href="${G}">${G}</a>`);
+        v = v.replace(`{${k}}`, `<a href="${V}">${V}</a>`);
       }
-    ChatTabLayout.apply(
+    _i2e24a40eec8a90.apply(
       this._textField,
       v,
       l,
@@ -167,12 +168,12 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     this._background.y = 0;
     this._background.cacheAsBitmap = true;
     this.addChild(this._background);
-    let E = this._style.getEmblem(C);
-    let R = this._style.getEmblemOffset(C);
-    if (E != null && R != null) {
-      this._emblemBitmap.bitmapData = E;
-      this._emblemBitmap.x = R.x;
-      this._emblemBitmap.y = R.y;
+    let W = this._style.getEmblem(C);
+    let T = this._style.getEmblemOffset(C);
+    if (W != null && T != null) {
+      this._emblemBitmap.bitmapData = W;
+      this._emblemBitmap.x = T.x;
+      this._emblemBitmap.y = T.y;
       this.addChild(this._emblemBitmap);
     } else {
       this._emblemBitmap.bitmapData = null;
@@ -210,6 +211,10 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
     this._textField.x = this._style.textFieldMargins.x;
     this._textField.y = this._style.textFieldMargins.y;
     this.addChild(this._textField);
+    this._r9cfcf9d9164f78.initialize(this._component.assets, this._chatItem._re501caddaed1ec);
+    if (this._r9cfcf9d9164f78.bitmapData != null) {
+      this.addChild(this._r9cfcf9d9164f78);
+    }
     if (!this._style.isSystemStyle && this._textField.textHeight > d) {
       this._clipMask.graphics.clear();
       this._clipMask.graphics.beginFill(16777215);
@@ -238,6 +243,10 @@ var FreeFlowPooledChatBubble = class FreeFlowPooledChatBubble extends FlashSprit
   unregister() {
     this.cacheAsBitmap = false;
     this.removeEventListener(FlashMouseEvent.CLICK, this.onBubbleMouseClick);
+    if (this._r9cfcf9d9164f78.parent === this) {
+      this.removeChild(this._r9cfcf9d9164f78);
+    }
+    this._r9cfcf9d9164f78.clear();
     if (this._clipMask.parent === this) {
       this.removeChild(this._clipMask);
     }

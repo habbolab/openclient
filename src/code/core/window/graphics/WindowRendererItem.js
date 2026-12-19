@@ -73,13 +73,13 @@ var WindowRendererItem = class WindowRendererItem {
     let b = new FlashRectangle(0, 0, f, l);
     let _ = true;
     let u = String(e.name ?? e._name ?? e.constructor?.name ?? "unknown");
-    let p = __name((R) => `${R}:${u}`, "withNameSuffix");
+    let p = __name((T) => `${T}:${u}`, "withNameSuffix");
     let m = !e.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
     let v = m && this._cascadePending;
     let w = !m;
     let I = e.getGraphicContext(false);
     let C = I instanceof GraphicContext ? I : null;
-    let E = false;
+    let W = false;
     if (I != null) {
       if (I instanceof GraphicContext) {
         this.updateLiveResizeState(e, I, f, l);
@@ -88,14 +88,14 @@ var WindowRendererItem = class WindowRendererItem {
       if (!I.visible) {
         I.visible = true;
       }
-      let R = e.testParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING);
+      let T = e.testParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING);
       let k = measureResizeProfile(
         "WindowRendererItem.render.setDrawRegion",
         () =>
           I.setDrawRegion(
             e.renderingRectangle,
             !e.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT),
-            R ? a : null,
+            T ? a : null,
           ),
         "byPhaseWindow",
         p("WindowRendererItem.render.setDrawRegion"),
@@ -110,9 +110,9 @@ var WindowRendererItem = class WindowRendererItem {
           s = S;
         }
       }
-      E = I instanceof GraphicContext && I.liveResizeApproximation;
+      W = I instanceof GraphicContext && I.liveResizeApproximation;
     }
-    if (E && m) {
+    if (W && m) {
       recordResizeProfileSample(
         "WindowRendererItem.render.liveResizeApproximation",
         0,
@@ -130,15 +130,15 @@ var WindowRendererItem = class WindowRendererItem {
       measureResizeProfile(
         "WindowRendererItem.render.allocateBuffer",
         () => {
-          let R = this.roundBufferSize(f);
+          let T = this.roundBufferSize(f);
           let k = this.roundBufferSize(l);
           this._buffer?.dispose();
-          this._buffer = new TrackedBitmapData(this, R, k, true, e.color);
+          this._buffer = new TrackedBitmapData(this, T, k, true, e.color);
           this._refresh = true;
           _ = false;
           recordResizeProfileSample(
             "WindowRendererItem.render.allocateBuffer.bytes",
-            R * k * 4,
+            T * k * 4,
             "byAllocationOwner",
             u,
           );
@@ -216,13 +216,13 @@ var WindowRendererItem = class WindowRendererItem {
             p("WindowRendererItem.render.skinDraw"),
           );
         }
-        let R = BlendMode.NORMAL;
+        let T = BlendMode.NORMAL;
         if (e.tags != null)
           for (let k of e.tags)
             if (k.indexOf("BLEND_") === 0) {
-              R = k.substring(6).toLowerCase();
+              T = k.substring(6).toLowerCase();
             }
-        if ((e.blend < 1 || R !== BlendMode.NORMAL) && !m) {
+        if ((e.blend < 1 || T !== BlendMode.NORMAL) && !m) {
           WindowRendererItem.MATRIX.tx = t.x - r.x;
           WindowRendererItem.MATRIX.ty = t.y - r.y;
           WindowRendererItem.COLOR_TRANSFORM.redMultiplier = 1;
@@ -237,7 +237,7 @@ var WindowRendererItem = class WindowRendererItem {
           measureResizeProfile(
             "WindowRendererItem.render.finalBlendDraw",
             () => {
-              s?.draw(this._buffer, WindowRendererItem.MATRIX, WindowRendererItem.COLOR_TRANSFORM, R, r, false);
+              s?.draw(this._buffer, WindowRendererItem.MATRIX, WindowRendererItem.COLOR_TRANSFORM, T, r, false);
             },
             "byPhaseWindow",
             p("WindowRendererItem.render.finalBlendDraw"),

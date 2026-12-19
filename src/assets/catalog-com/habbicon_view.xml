@@ -331,9 +331,9 @@
                         </itemlist_vertical>
                       </children>
                     </border>
-                    <border x="0" y="161" width="116" height="107" params="80" style="3" name="reward_buy_container" color="0x0e7d5b2">
+                    <border x="0" y="161" width="116" height="87" params="80" style="3" name="reward_buy_container" color="0x0e7d5b2">
                       <children>
-                        <itemlist_vertical x="0" y="6" width="116" height="95" params="8388752" style="3">
+                        <itemlist_vertical x="0" y="6" width="116" height="75" params="8388752" style="3">
                           <children>
                             <text x="8" y="0" width="100" height="17" params="786448" style="3" name="reward_buy_description" caption="%24%7Bhabbicon_book.buy_set%7D">
                               <variables>
@@ -347,51 +347,39 @@
                                 <var key="leading" value="0" type="Number"/>
                               </variables>
                             </text>
-                            <itemlist_vertical x="8" y="23" width="100" height="38" params="16" style="3">
+                            <container x="2" y="23" width="112" height="18" params="16" style="3" name="reward_buy_prices">
                               <children>
-                                <container x="0" y="0" width="100" height="18" params="16" style="3" name="reward_buy_credits_row">
+                                <container x="20" y="0" width="30" height="18" params="16" style="3" name="reward_buy_credits_row">
                                   <children>
-                                    <text x="0" y="1" width="80" height="17" params="16" style="3" name="reward_buy_price" caption="0">
+                                    <text x="0" y="1" width="14" height="17" params="16" style="3" name="reward_buy_price" caption="0">
                                       <variables>
-                                        <var key="auto_size" value="right" type="String"/>
+                                        <var key="auto_size" value="left" type="String"/>
                                         <var key="text_style" value="u_bold" type="String"/>
                                         <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
                                         <var key="spacing" value="0" type="Number"/>
                                         <var key="leading" value="0" type="Number"/>
                                       </variables>
                                     </text>
-                                    <container x="84" y="0" width="16" height="18" params="16" style="3">
-                                      <children>
-                                        <icon x="0" y="0" width="16" height="16" params="16" style="35" name="reward_buy_currency_icon"/>
-                                      </children>
-                                    </container>
+                                    <icon x="14" y="1" width="16" height="16" params="16" style="35" name="reward_buy_currency_icon"/>
                                   </children>
                                 </container>
-                                <container x="0" y="20" width="100" height="18" params="16" style="3" name="reward_buy_activity_points_row">
+                                <container x="62" y="0" width="30" height="18" params="16" style="3" name="reward_buy_activity_points_row">
                                   <children>
-                                    <text x="0" y="1" width="80" height="17" params="16" style="3" name="reward_buy_activity_points" caption="0">
+                                    <text x="0" y="1" width="14" height="17" params="16" style="3" name="reward_buy_activity_points" caption="0">
                                       <variables>
-                                        <var key="auto_size" value="right" type="String"/>
+                                        <var key="auto_size" value="left" type="String"/>
                                         <var key="text_style" value="u_bold" type="String"/>
                                         <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
                                         <var key="spacing" value="0" type="Number"/>
                                         <var key="leading" value="0" type="Number"/>
                                       </variables>
                                     </text>
-                                    <container x="84" y="0" width="16" height="18" params="16" style="3">
-                                      <children>
-                                        <icon x="0" y="0" width="16" height="16" params="16" style="42" name="reward_buy_activity_points_icon"/>
-                                      </children>
-                                    </container>
+                                    <icon x="14" y="1" width="16" height="16" params="16" style="42" name="reward_buy_activity_points_icon"/>
                                   </children>
                                 </container>
                               </children>
-                              <variables>
-                                <var key="spacing" value="2" type="int"/>
-                                <var key="resize_on_item_update" value="true" type="Boolean"/>
-                              </variables>
-                            </itemlist_vertical>
-                            <button x="8" y="65" width="100" height="28" params="131089" style="5" name="reward_buy_button" width_min="100" width_max="100" caption="%24%7Bgeneric.buy%7D" color="0x01a101">
+                            </container>
+                            <button x="8" y="47" width="100" height="28" params="131089" style="5" name="reward_buy_button" width_min="100" width_max="100" caption="%24%7Bgeneric.buy%7D" color="0x01a101">
                               <variables>
                                 <var key="text_style" value="button_shiny_regular" type="String"/>
                               </variables>

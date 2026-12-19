@@ -163,7 +163,7 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
     return t;
   }
   isOwnedState(e) {
-    return e === HabbiconState.OWNED || e === HabbiconState.FAVOURITED;
+    return e === _i944d2ca5d333ca.OWNED || e === _i944d2ca5d333ca.FAVORITED;
   }
   getSetPurchaseCount(e) {
     let t = 0;

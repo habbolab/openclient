@@ -76,14 +76,19 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
   }
   processUpdateMessage(e) {
     if (e == null) return;
-    super.processUpdateMessage(e);
     let t = e instanceof RoomObjectMoveUpdateMessage ? e : null;
-    if (
-      t?.skipPositionUpdate ||
-      (e.loc != null && (this._loc.assign(e.loc), this._locDelta.assign(new Vector3d())),
-      t == null || this.object == null || e.loc == null)
-    )
+    if (t?.skipPositionUpdate) {
+      if (e.dir != null) {
+        this.object?.setDirection(e.dir);
+      }
       return;
+    }
+    super.processUpdateMessage(e);
+    if (e.loc != null) {
+      this._loc.assign(e.loc);
+      this._locDelta.assign(new Vector3d());
+    }
+    if (t == null || this.object == null || e.loc == null) return;
     let r = t.targetLoc;
     let a = Number.isNaN(t.animationTime) ? MovingObjectLogic.DEFAULT_UPDATE_INTERVAL : t.animationTime;
     this.setMoveUpdateInterval(a, t.overshootAnimationTime, this.getCurveStrength(t));

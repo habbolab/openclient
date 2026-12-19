@@ -78,6 +78,11 @@
         <asset mimeType="text/xml" name="static_bitmap_view_xml" />
         <asset mimeType="text/xml" name="bitmap_wrapper_view_xml" />
         <asset mimeType="text/xml" name="avatar_image_view_xml" />
+            <asset mimeType="text/xml" name="wired_ui_dialog_xml" source="wired_ui/dialog.xml" />
+            <asset mimeType="text/xml" name="wired_ui_safety_warning_xml" source="wired_ui/safety_warning.xml" />
+            <asset mimeType="text/xml" name="wired_ui_keyboard_xml" source="wired_ui/keyboard.xml" />
+            <asset mimeType="text/xml" name="wired_ui_cutscene_xml" source="wired_ui/cutscene.xml" />
+            <asset mimeType="text/xml" name="wired_donation_view_xml" source="misc/wired_donation_view.xml" />
       </assets>
 	 </component>
 </manifest>

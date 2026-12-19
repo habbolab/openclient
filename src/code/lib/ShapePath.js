@@ -154,14 +154,14 @@ var initShapePath = __esm(() => {
         let w = u - Math.PI - b;
         let I = p + s * Math.cos(v);
         let C = m + s * Math.sin(v);
-        let E = p + s * Math.cos(w);
-        let R = m + s * Math.sin(w);
+        let W = p + s * Math.cos(w);
+        let T = m + s * Math.sin(w);
         if (_ === 0) {
           this.moveTo(I, C);
         } else {
           this.lineTo(I, C);
         }
-        this.quadraticCurveTo(p, m, E, R, d);
+        this.quadraticCurveTo(p, m, W, T, d);
       }
       return this.closePath();
     }

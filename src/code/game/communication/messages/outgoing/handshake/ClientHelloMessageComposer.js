@@ -4,6 +4,7 @@ var defaultClientCapabilities = [
   "pet_inventory_locations",
   "private_marketplace_offers",
   "room_dimmer_lights",
+  "trax_playlist_machine_id",
 ];
 var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
   static {
@@ -13,19 +14,19 @@ var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
   dispose() {}
   getMessageArray() {
     let e = "134_classic-js-ed9b3b419657";
-    let r = Reflect.get(globalThis, "__HABBO_AIR_HOST_MODE__");
-    let t = ClientPlatformEnum.HTML;
-    if (r === "electron") {
-      let i = this.getPlatformString();
-      t = ClientPlatformEnum.UNKNOWN;
-      if (i.includes("windows") || i.includes("win32")) {
-        t = ClientPlatformEnum.WIN;
+    let t = Reflect.get(globalThis, "__HABBO_AIR_HOST_MODE__");
+    let r = ClientPlatformEnum.HTML;
+    if (t === "electron") {
+      let a = this.getPlatformString();
+      r = ClientPlatformEnum.UNKNOWN;
+      if (a.includes("windows") || a.includes("win32")) {
+        r = ClientPlatformEnum.WIN;
       } else {
-        if (i.includes("mac")) {
-          t = ClientPlatformEnum.MACOS;
+        if (a.includes("mac")) {
+          r = ClientPlatformEnum.MACOS;
         } else {
-          if (i.includes("linux")) {
-            t = ClientPlatformEnum.LINUX;
+          if (a.includes("linux")) {
+            r = ClientPlatformEnum.LINUX;
           }
         }
       }
@@ -36,7 +37,7 @@ var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
     return [
       typeof o.release == "string" ? o.release : e,
       typeof o.type == "string" ? o.type : this._clientTypeName,
-      t,
+      r,
       ClientDeviceCategoryEnum.DESKTOP,
       ...(d.length ? [d.length, ...d] : []),
     ];

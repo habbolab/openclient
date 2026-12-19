@@ -3,7 +3,7 @@ var HabbiconAlbumModel = class {
     __name(this, "HabbiconAlbumModel");
   }
   sets = [];
-  trayGroups = [];
+  _roomVariablesList = [];
   favouriteGroups = [];
   stats = new HabbiconAlbumStats();
   findSetById(e) {

@@ -4,7 +4,7 @@ var EventProcessorState = class {
   }
   renderer;
   desktop;
-  entityUnderCursor;
+  hoverWindow;
   lastClickTarget;
   lastMouseDownTarget;
   clickAwayTarget;
@@ -12,7 +12,7 @@ var EventProcessorState = class {
   constructor(e, t, r, a, s, o, d) {
     this.renderer = e;
     this.desktop = t;
-    this.entityUnderCursor = r;
+    this.hoverWindow = r;
     this.lastClickTarget = a;
     this.lastMouseDownTarget = s;
     this.clickAwayTarget = o;

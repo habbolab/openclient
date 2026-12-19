@@ -28,7 +28,6 @@ wiredmenu.bool.no=No
 
 wiredmenu.table.empty=Nothing to display
 
-wiredmenu.discord_region.tooltip=Join the Wired Faculty server on Discord
 wiredmenu.list_view.refresh=Refresh
 
 # Monitor
@@ -294,8 +293,6 @@ wiredfurni.variable_picker.tab.dynamic=Smart variables
 wiredfurni.variable_picker.tab.internal=Internal variables
 wiredfurni.variable_picker.tab.search=Search
 
-room.error.wired.whisper_read=Wired detected your whisper message. You can disable this in "Other settings".
-memenu.settings.wired_whisper_read_disable=Disable whispering to Wired
 wiredfurni.params.variables.trigger_options.1.0=Increased
 wiredfurni.params.variables.trigger_options.1.1=Decreased
 wiredfurni.params.variables.trigger_options.1.2=Unchanged

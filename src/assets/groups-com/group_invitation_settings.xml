@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?><layout name="Group invitation settings" width="370" height="155" version="0.1" uid="393D7B4E-07BF-6764-9BA2-0DF5096CEC26">
+  <window>
+    <frame x="0" y="0" width="370" height="155" params="32769" style="3" name="group_invitation_settings" caption="%24%7Bgroups.settings.title%7D" color="0xff418db0">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.34901960784313724" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <text x="14" y="12" width="338" height="19" params="16" style="3" caption="%24%7Bgroups.settings.allow%7D">
+          <variables>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="bold" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+        <dropmenu x="14" y="37" width="338" height="25" params="17" style="3" name="invitation_mode">
+          <variables>
+            <var key="item_array">
+              <value>
+                <Array>
+                  <var key="0" value="${groups.settings.mode.0}" type="String"/>
+                  <var key="1" value="${groups.settings.mode.1}" type="String"/>
+                  <var key="2" value="${groups.settings.mode.2}" type="String"/>
+                </Array>
+              </value>
+            </var>
+          </variables>
+        </dropmenu>
+        <text x="14" y="74" width="338" height="28" params="8388624" style="3" caption="%24%7Bgroups.settings.exception%7D">
+          <variables>
+            <var key="auto_size" value="left" type="String"/>
+            <var key="font_size" value="11" type="uint"/>
+            <var key="text_color" value="0x6d7066" type="hex"/>
+            <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+            <var key="multiline" value="true" type="Boolean"/>
+            <var key="word_wrap" value="true" type="Boolean"/>
+            <var key="spacing" value="0" type="Number"/>
+            <var key="leading" value="0" type="Number"/>
+          </variables>
+        </text>
+      </children>
+    </frame>
+  </window>
+</layout>

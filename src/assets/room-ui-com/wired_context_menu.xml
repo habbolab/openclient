@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="wired_context_menu" width="206" height="100" version="0.1">
+  <window>
+    <bubble x="0" y="0" width="206" height="100" params="1048865" style="0" color="0xff496b82" treshold="0">
+      <children>
+        <container x="0" y="0" width="198" height="96" params="12582928" style="0" name="border" color="0xff496b82">
+          <children>
+            <text x="6" y="7" width="186" height="16" params="144" style="0" name="title">
+              <variables>
+                <var key="text_style" value="u_bold" type="String"/>
+                <var key="font_size" value="11" type="uint"/>
+                <var key="text_color" value="0xffffff" type="hex"/>
+                <var key="auto_size" value="center" type="String"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="multiline" value="true" type="Boolean"/>
+              </variables>
+            </text>
+            <background x="2" y="27" width="194" height="1" params="144" style="0" name="title_separator" color="0xff000000" background="true"/>
+            <scrollable_itemlist_vertical x="2" y="28" width="194" height="62" params="16" style="100" name="items">
+              <variables>
+                <var key="spacing" value="0" type="int"/>
+              </variables>
+            </scrollable_itemlist_vertical>
+          </children>
+        </container>
+        <container x="0" y="0" width="194" height="26" params="144" style="3" name="item_template" visible="false">
+          <children>
+            <container_button x="-3" y="-4" width="200" height="35" params="2193" style="3" name="button" color="0xff2f414e">
+              <children>
+                <text x="8" y="9" width="184" height="16" params="144" style="0" name="label">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="font_size" value="11" type="uint"/>
+                    <var key="text_color" value="0xffffff" type="hex"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="multiline" value="true" type="Boolean"/>
+                    <var key="auto_size" value="center" type="String"/>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+              </children>
+            </container_button>
+            <background x="0" y="25" width="194" height="1" params="1168" style="0" name="separator" color="0xff000000" background="true"/>
+          </children>
+        </container>
+      </children>
+      <variables>
+        <var key="margin_left" value="4" type="int"/>
+        <var key="margin_top" value="4" type="int"/>
+        <var key="margin_right" value="4" type="int"/>
+        <var key="margin_bottom" value="4" type="int"/>
+      </variables>
+    </bubble>
+  </window>
+</layout>

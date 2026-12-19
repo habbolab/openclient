@@ -78,10 +78,10 @@ var PaidNameChangeRequirements = class {
   render(e, t, r, a) {
     let s = this.blockingReason;
     if (!s || s === "loading") return;
-    let o = __name((E) => {
-      let R = e.findChildByName(E);
-      if (!R) throw new Error(`Missing name change requirements control: ${E}`);
-      return R;
+    let o = __name((W) => {
+      let T = e.findChildByName(W);
+      if (!T) throw new Error(`Missing name change requirements control: ${W}`);
+      return T;
     }, "find");
     let [d, c] = this.notice(s, a, r);
     let f = o("requirements_title");
@@ -101,21 +101,21 @@ var PaidNameChangeRequirements = class {
     l.height = Math.max(62, p.y + this.textHeight(p) + 5);
     let m = l.bottom + 10;
     let v = this._offer?.reservationLimit ?? 0;
-    for (let E of paidNameChangeRequirementKeys) {
-      let R = o(`requirement_${E}`);
+    for (let W of paidNameChangeRequirementKeys) {
+      let T = o(`requirement_${W}`);
       if (
-        !WindowTypeGuards.isWindowContainer(R) ||
-        ((R.visible = _ && s !== E && (E !== "slots" || v > 0)), !R.visible)
+        !WindowTypeGuards.isWindowContainer(T) ||
+        ((T.visible = _ && s !== W && (W !== "slots" || v > 0)), !T.visible)
       )
         continue;
-      R.y = m;
-      let k = R.findChildByName("mark");
+      T.y = m;
+      let k = T.findChildByName("mark");
       if (WindowTypeGuards.isStaticBitmapWrapperWindow(k)) {
-        k.assetUri = this._requirementsMet[E] ? "common_check_mark" : "common_check_mark_grey";
+        k.assetUri = this._requirementsMet[W] ? "common_check_mark" : "common_check_mark_grey";
       }
-      let S = R.findChildByName("label");
+      let S = T.findChildByName("label");
       if (S)
-        switch (E) {
+        switch (W) {
           case "club":
             S.caption = a("profile.requirements.requirement01", "Active Habbo Club membership");
             break;
@@ -133,15 +133,15 @@ var PaidNameChangeRequirements = class {
             );
             break;
         }
-      if (E === "funds") {
-        if (t.parent !== R) {
-          R.addChild(t);
+      if (W === "funds") {
+        if (t.parent !== T) {
+          T.addChild(t);
         }
         t.x = 28;
         t.y = 1;
       }
-      R.height = Math.max(24, S ? this.textHeight(S) + 1 : t.height + 1);
-      m = R.bottom + 4;
+      T.height = Math.max(24, S ? this.textHeight(S) + 1 : t.height + 1);
+      m = T.bottom + 4;
     }
     let w = o("requirements_divider");
     w.y = Math.max(191, m - 2);

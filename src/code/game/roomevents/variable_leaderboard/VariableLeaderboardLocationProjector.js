@@ -42,16 +42,16 @@ var VariableLeaderboardLocationProjector = class {
     let w = Math.round(v) | 0;
     if (w < this.MIN_OFFSET_X || w > this.MAX_OFFSET_X) {
       let C = this.projectTileCenter(e, t, u + 1, p, a, s, o);
-      let E = this.projectTileCenter(e, t, u, p + 1, a, s, o);
-      if (C == null || E == null) return null;
-      let R = (C.x - m.x) / c;
-      let k = (E.x - m.x) / c;
-      let S = Math.abs(R) >= Math.abs(k);
-      let G = S ? R : k;
-      if (G === 0) return null;
-      let z = Math.round(v / G) | 0;
+      let W = this.projectTileCenter(e, t, u, p + 1, a, s, o);
+      if (C == null || W == null) return null;
+      let T = (C.x - m.x) / c;
+      let k = (W.x - m.x) / c;
+      let S = Math.abs(T) >= Math.abs(k);
+      let V = S ? T : k;
+      if (V === 0) return null;
+      let z = Math.round(v / V) | 0;
       if (z === 0) {
-        z = v * G > 0 ? 1 : -1;
+        z = v * V > 0 ? 1 : -1;
       }
       if (S) {
         u = (u + z) | 0;

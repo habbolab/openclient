@@ -4,6 +4,7 @@ var NameChangeDialog = class NameChangeDialog {
     this._container = t;
     this._dialogWidth = r;
     this.init();
+    this._inputField?.addEventListener(FlashFocusEvent.FOCUS_IN, this.onInputFocused);
     this._changeUserNameResultEvent =
       this._context?.communicationManager?.addHabboConnectionMessageEvent(
         new ChangeUserNameResultMessageEvent((a) => {
@@ -37,7 +38,6 @@ var NameChangeDialog = class NameChangeDialog {
   _disposed = false;
   _nameChangeCompleted = false;
   _errorBalloon = null;
-  _inputClickedAlready = false;
   _idleTimer = null;
   _preSelectedGender = "";
   _dialogDimmer = null;
@@ -56,6 +56,7 @@ var NameChangeDialog = class NameChangeDialog {
       }
       this._idleTimer?.stop();
       this._idleTimer?.removeEventListener(TimerEvent.TIMER, this.onIdleTimer);
+      this._inputField?.removeEventListener(FlashFocusEvent.FOCUS_IN, this.onInputFocused);
       if (this._dialogDimmer != null && this._container?.contains(this._dialogDimmer)) {
         this._container.removeChild(this._dialogDimmer);
       }
@@ -233,11 +234,11 @@ var NameChangeDialog = class NameChangeDialog {
     this._inputDefaultString =
       this._context?.getLocalization("name", "Click here to type a name") ?? "Click here to type a name";
     this._inputField = LoaderUI.createTextField(this._inputDefaultString, 14, 8947848, true, false, true);
+    this._inputField.autoSize = TextFieldAutoSize.NONE;
     this._dialogFrame.addChild(this._inputField);
     this._inputField.x = a.x + 16;
     this._inputField.y = a.y + Math.trunc((a.height - this._inputField.height) / 2);
     this._inputField.width = a.width - 30;
-    this._inputField.addEventListener(FlashMouseEvent.CLICK, this.onInputClicked);
     this._inputField.addEventListener(FlashEvent.CHANGE, this.onInputChange);
     this._waitIndicator = new WaitIndicator(this._style);
     this._dialogFrame.addChild(this._waitIndicator);
@@ -284,17 +285,17 @@ var NameChangeDialog = class NameChangeDialog {
     if (this._context?.stage != null && this._inputField != null) {
       this._context.stage.focus = this._inputField;
     }
-    this.onInputClicked(null);
   }, "onInputBackgroundClicked");
-  onInputClicked = __name((e) => {
-    if (!(this._inputClickedAlready || this._inputField == null)) {
-      this._inputClickedAlready = true;
-      this._inputField.text = "";
+  onInputFocused = __name(() => {
+    if (this._inputField != null) {
+      this._inputField.removeEventListener(FlashFocusEvent.FOCUS_IN, this.onInputFocused);
       this._inputField.textColor = this._style === LoaderUI.STYLE_HITCH ? 6710886 : 0;
-      this._inputField.removeEventListener(FlashMouseEvent.CLICK, this.onInputClicked);
-      this.onInputChange(new FlashEvent(FlashEvent.CHANGE));
+      if (this._inputField.text === this._inputDefaultString) {
+        this._inputField.text = "";
+        this.onInputChange(new FlashEvent(FlashEvent.CHANGE));
+      }
     }
-  }, "onInputClicked");
+  }, "onInputFocused");
   get inputFieldWidth() {
     return this._inputFieldBackground?.width ?? 0;
   }

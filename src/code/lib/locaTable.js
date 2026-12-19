@@ -87,37 +87,37 @@ function parseBuffer(i, e) {
     o = opentypeParse.getUShort(s, 12);
     d = parseWOFFTableEntries(s, o);
   } else throw new Error("Unsupported OpenType signature " + c);
-  for (var l, b, _, u, p, m, v, w, I, C, E, R, k = 0; k < o; k += 1) {
+  for (var l, b, _, u, p, m, v, w, I, C, W, T, k = 0; k < o; k += 1) {
     var S = d[k];
-    var G = void 0;
+    var V = void 0;
     switch (S.tag) {
       case "cmap":
-        G = uncompressTable(s, S);
-        a.tables.cmap = cmap.parse(G.data, G.offset);
+        V = uncompressTable(s, S);
+        a.tables.cmap = cmap.parse(V.data, V.offset);
         a.encoding = new CmapEncoding(a.tables.cmap);
         break;
       case "cvt ":
-        G = uncompressTable(s, S);
-        R = new opentypeParse.Parser(G.data, G.offset);
-        a.tables.cvt = R.parseShortList(S.length / 2);
+        V = uncompressTable(s, S);
+        T = new opentypeParse.Parser(V.data, V.offset);
+        a.tables.cvt = T.parseShortList(S.length / 2);
         break;
       case "fvar":
         b = S;
         break;
       case "fpgm":
-        G = uncompressTable(s, S);
-        R = new opentypeParse.Parser(G.data, G.offset);
-        a.tables.fpgm = R.parseByteList(S.length);
+        V = uncompressTable(s, S);
+        T = new opentypeParse.Parser(V.data, V.offset);
+        a.tables.fpgm = T.parseByteList(S.length);
         break;
       case "head":
-        G = uncompressTable(s, S);
-        a.tables.head = ___tr.parse(G.data, G.offset);
+        V = uncompressTable(s, S);
+        a.tables.head = ___tr.parse(V.data, V.offset);
         a.unitsPerEm = a.tables.head.unitsPerEm;
         t = a.tables.head.indexToLocFormat;
         break;
       case "hhea":
-        G = uncompressTable(s, S);
-        a.tables.hhea = hheaTable.parse(G.data, G.offset);
+        V = uncompressTable(s, S);
+        a.tables.hhea = hheaTable.parse(V.data, V.offset);
         a.ascender = a.tables.hhea.ascender;
         a.descender = a.tables.hhea.descender;
         a.numberOfHMetrics = a.tables.hhea.numberOfHMetrics;
@@ -126,30 +126,30 @@ function parseBuffer(i, e) {
         v = S;
         break;
       case "ltag":
-        G = uncompressTable(s, S);
-        r = ltagTable.parse(G.data, G.offset);
+        V = uncompressTable(s, S);
+        r = ltagTable.parse(V.data, V.offset);
         break;
       case "maxp":
-        G = uncompressTable(s, S);
-        a.tables.maxp = maxp.parse(G.data, G.offset);
+        V = uncompressTable(s, S);
+        a.tables.maxp = maxp.parse(V.data, V.offset);
         a.numGlyphs = a.tables.maxp.numGlyphs;
         break;
       case "name":
         C = S;
         break;
       case "OS/2":
-        G = uncompressTable(s, S);
-        a.tables.os2 = os2Table.parse(G.data, G.offset);
+        V = uncompressTable(s, S);
+        a.tables.os2 = os2Table.parse(V.data, V.offset);
         break;
       case "post":
-        G = uncompressTable(s, S);
-        a.tables.post = postTable.parse(G.data, G.offset);
+        V = uncompressTable(s, S);
+        a.tables.post = postTable.parse(V.data, V.offset);
         a.glyphNames = new GlyphNames(a.tables.post);
         break;
       case "prep":
-        G = uncompressTable(s, S);
-        R = new opentypeParse.Parser(G.data, G.offset);
-        a.tables.prep = R.parseByteList(S.length);
+        V = uncompressTable(s, S);
+        T = new opentypeParse.Parser(V.data, V.offset);
+        a.tables.prep = T.parseByteList(S.length);
         break;
       case "glyf":
         _ = S;
@@ -173,7 +173,7 @@ function parseBuffer(i, e) {
         m = S;
         break;
       case "meta":
-        E = S;
+        W = S;
         break;
     }
   }
@@ -181,29 +181,29 @@ function parseBuffer(i, e) {
   a.tables.name = nameTable.parse(z.data, z.offset, r);
   a.names = a.tables.name;
   if (_ && I) {
-    var Y = t === 0;
-    var X = uncompressTable(s, I);
-    var ee = locaTable.parse(X.data, X.offset, a.numGlyphs, Y);
-    var te = uncompressTable(s, _);
-    a.glyphs = glyf.parse(te.data, te.offset, ee, a, e);
+    var X = t === 0;
+    var Y = uncompressTable(s, I);
+    var te = locaTable.parse(Y.data, Y.offset, a.numGlyphs, X);
+    var J = uncompressTable(s, _);
+    a.glyphs = glyf.parse(J.data, J.offset, te, a, e);
   } else if (l) {
-    var oe = uncompressTable(s, l);
-    cffTable.parse(oe.data, oe.offset, a, e);
+    var ce = uncompressTable(s, l);
+    cffTable.parse(ce.data, ce.offset, a, e);
   } else throw new Error("Font doesn't contain TrueType or CFF outlines.");
-  var He = uncompressTable(s, v);
-  hmtxTable.parse(a, He.data, He.offset, a.numberOfHMetrics, a.numGlyphs, a.glyphs, e);
+  var Ue = uncompressTable(s, v);
+  hmtxTable.parse(a, Ue.data, Ue.offset, a.numberOfHMetrics, a.numGlyphs, a.glyphs, e);
   addGlyphNames(a, e);
   if (w) {
-    var le = uncompressTable(s, w);
-    a.kerningPairs = kernTable.parse(le.data, le.offset);
+    var me = uncompressTable(s, w);
+    a.kerningPairs = kernTable.parse(me.data, me.offset);
   } else a.kerningPairs = {};
   if (u) {
-    var Qe = uncompressTable(s, u);
-    a.tables.gdef = gdefTable.parse(Qe.data, Qe.offset);
+    var Ye = uncompressTable(s, u);
+    a.tables.gdef = gdefTable.parse(Ye.data, Ye.offset);
   }
   if (p) {
-    var wt = uncompressTable(s, p);
-    a.tables.gpos = gposTable.parse(wt.data, wt.offset);
+    var Ct = uncompressTable(s, p);
+    a.tables.gpos = gposTable.parse(Ct.data, Ct.offset);
     a.position.init();
   }
   if (m) {
@@ -211,12 +211,12 @@ function parseBuffer(i, e) {
     a.tables.gsub = gsubTable.parse(q.data, q.offset);
   }
   if (b) {
-    var _e = uncompressTable(s, b);
-    a.tables.fvar = fvarTable.parse(_e.data, _e.offset, a.names);
+    var pe = uncompressTable(s, b);
+    a.tables.fvar = fvarTable.parse(pe.data, pe.offset, a.names);
   }
-  if (E) {
-    var Se = uncompressTable(s, E);
-    a.tables.meta = metaTable.parse(Se.data, Se.offset);
+  if (W) {
+    var De = uncompressTable(s, W);
+    a.tables.meta = metaTable.parse(De.data, De.offset);
     a.metas = a.tables.meta;
   }
   return a;

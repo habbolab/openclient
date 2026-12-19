@@ -6,6 +6,7 @@ var RoomDesktop = class RoomDesktop {
     this.checkInterrupts();
     this._roomColorTransitioner = new ColorTransitioner();
     this._roomBackgroundColorTransitioner = new ColorTransitioner(0, 0);
+    this._r9465470edf2d2b = t == null ? null : new _i1dcc6fb8d73459(this, t);
   }
   static {
     __name(this, "RoomDesktop");
@@ -53,7 +54,7 @@ var RoomDesktop = class RoomDesktop {
   _updateListeners = [];
   _layoutManager = new DesktopLayoutManager();
   _resourcesLoaded = true;
-  _pendingResources = null;
+  _roomViewerMode = null;
   _roomColorTransitioner = null;
   _roomColorValue = 16777215;
   _roomColor = false;
@@ -68,6 +69,7 @@ var RoomDesktop = class RoomDesktop {
   _trackZooming = false;
   _zoomChangedMillis = 0;
   _pivot = null;
+  _r9465470edf2d2b;
   _targetZoomScale = Number.NaN;
   _lastZoomScrollMillis = 0;
   _botSkillListUpdateEvent = null;
@@ -268,8 +270,8 @@ var RoomDesktop = class RoomDesktop {
   }
   init() {
     if (this._roomEngine != null && this._roomSession != null) {
-      this._pendingResources = [];
-      if (this._pendingResources.length > 0) {
+      this._roomViewerMode = [];
+      if (this._roomViewerMode.length > 0) {
         this._resourcesLoaded = false;
         this.processEvent(new RoomWidgetLoadingBarUpdateEvent(RoomWidgetLoadingBarUpdateEvent.SHOW));
       }
@@ -294,7 +296,18 @@ var RoomDesktop = class RoomDesktop {
   requestInterstitial() {
     this._adManager?.showInterstitial?.();
   }
+  get _r4c33e80c8e6698() {
+    return this._r9465470edf2d2b?._r1aca1df93842e3 ?? false;
+  }
+  _rc366822b81495c() {
+    return this._r9465470edf2d2b?._r7a39dd66504df3() ?? true;
+  }
+  _r6b58537781fc26() {
+    this._targetZoomScale = Number.NaN;
+  }
   dispose() {
+    this._r9465470edf2d2b?.dispose();
+    this._r9465470edf2d2b = null;
     this._desktopStage?.removeEventListener(FlashEvent.MOUSE_LEAVE, this.onDesktopStageMouseLeave);
     this._desktopStage?.removeEventListener(FlashMouseEvent.POINTER_CANCEL, this.onDesktopStageMouseLeave);
     this._desktopStage = null;
@@ -352,7 +365,7 @@ var RoomDesktop = class RoomDesktop {
     this._updateListeners = [];
     this._canvasIds = [];
     this._layoutManager.dispose();
-    this._pendingResources = null;
+    this._roomViewerMode = null;
     this._roomCanvasWrapper = null;
     this._canvasToolTip?.dispose();
     this._canvasToolTip = null;
@@ -778,6 +791,7 @@ var RoomDesktop = class RoomDesktop {
     }
     this._layoutManager.addRoomView(d);
     this._canvasIds.push(e);
+    this._r9465470edf2d2b?.initializeView(d, a);
     if (this._desktopStage == null) {
       this._desktopStage = a.stage;
       this._desktopStage?.addEventListener(FlashEvent.MOUSE_LEAVE, this.onDesktopStageMouseLeave);
@@ -839,7 +853,7 @@ var RoomDesktop = class RoomDesktop {
     }
   }
   animateRoomCanvasScale(e, t = null) {
-    if (!(!this.canUseAnimatedRoomZoom() || Number.isNaN(e))) {
+    if (!(!this._rc366822b81495c() || !this.canUseAnimatedRoomZoom() || Number.isNaN(e))) {
       this._targetZoomScale = this.clampRoomCanvasZoomScale(e);
       this._pivot = t;
     }
@@ -877,6 +891,7 @@ var RoomDesktop = class RoomDesktop {
       }
     }
     for (let t of this._updateListeners) t.update();
+    this._r9465470edf2d2b?.update(e);
     this.updateColor();
   }
   getWidgetState(e) {
@@ -900,7 +915,8 @@ var RoomDesktop = class RoomDesktop {
     return hasOverlappingInputWindowsAtPoint(this._windowManager, r, a, t);
   }
   isOwnerOfFurniture(e) {
-    return this.getFurnitureOwnerId(e) === (this._sessionDataManager?.userId ?? -1);
+    let t = this._sessionDataManager?.userId ?? 0;
+    return t > 0 && this.getFurnitureOwnerId(e) === t;
   }
   getFurnitureOwnerId(e) {
     return e?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID) ?? -1;
@@ -1117,6 +1133,7 @@ var RoomDesktop = class RoomDesktop {
     let t = e.window;
     if (t != null) {
       this._roomEngine.modifyRoomCanvas(this._roomSession.roomId, this._canvasIds[0] ?? 0, t.width, t.height);
+      this._r9465470edf2d2b?._r31068163e7e044(t.width, t.height);
       this._events.dispatchEvent(
         new RoomWidgetRoomViewUpdateEvent(RoomWidgetRoomViewUpdateEvent.ROOM_VIEW_SIZE_CHANGED, t.rectangle),
       );
@@ -1438,12 +1455,12 @@ var RoomDesktop = class RoomDesktop {
     }
   }
   onRoomContentLoaded(e) {
-    if (this._pendingResources == null || this._pendingResources.length === 0) return;
-    let t = this._pendingResources.indexOf(e.contentType);
+    if (this._roomViewerMode == null || this._roomViewerMode.length === 0) return;
+    let t = this._roomViewerMode.indexOf(e.contentType);
     if (t !== -1) {
-      this._pendingResources.splice(t, 1);
+      this._roomViewerMode.splice(t, 1);
     }
-    if (this._pendingResources.length === 0) {
+    if (this._roomViewerMode.length === 0) {
       this._resourcesLoaded = true;
       this.checkInterrupts();
     }
@@ -1478,7 +1495,10 @@ var RoomDesktop = class RoomDesktop {
     return t;
   }
   toggleZoom() {
-    if (!(this._roomSession == null || this._roomSession.isGameSession || this._roomEngine == null))
+    if (
+      this._rc366822b81495c() &&
+      !(this._roomSession == null || this._roomSession.isGameSession || this._roomEngine == null)
+    )
       if (this._roomEngine.getBoolean("zoom.enabled")) {
         let t = this.getCurrentRoomCanvasZoomScale() === 1 ? 0.5 : 1;
         this.animateRoomCanvasScale(t);
@@ -1510,6 +1530,7 @@ var RoomDesktop = class RoomDesktop {
   }
   canUseAnimatedRoomZoom() {
     return (
+      (this._r9465470edf2d2b?._r29f4509ffe27a1 ?? true) &&
       this._roomSession != null &&
       !this._roomSession.isGameSession &&
       this._roomEngine != null &&

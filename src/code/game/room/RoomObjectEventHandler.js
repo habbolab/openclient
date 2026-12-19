@@ -897,13 +897,13 @@ var RoomObjectEventHandler = class RoomObjectEventHandler {
     let w = (m + 2 * v) / 4;
     let I = (m - 2 * v) / 4;
     let C = Math.floor(s + w);
-    let E = Math.floor(o - I + 1);
-    let R = false;
-    if (C < s || C >= s + d || E < o || E >= o + c) {
-      R = true;
+    let W = Math.floor(o - I + 1);
+    let T = false;
+    if (C < s || C >= s + d || W < o || W >= o + c) {
+      T = true;
     }
     let k = u ? f - 0.5 : f;
-    return R ? null : new Vector3d(C, E, k);
+    return T ? null : new Vector3d(C, W, k);
   }
   handleObjectStateChange(e, t) {
     if (e != null) {
@@ -1533,7 +1533,7 @@ var RoomObjectEventHandler = class RoomObjectEventHandler {
       c?.processUpdateMessage(new RoomObjectAvatarSelectedMessage(true));
       o = true;
       this._selectedAvatarId = t;
-      if (!this._roomEngine.roomEvents?.hasClickUserWired?.())
+      if (!this._roomEngine.roomEvents?.enabledAchievements?.())
         try {
           this._roomEngine.connection?.send?.(
             new LookToMessageComposer(s.getLocation()?.x ?? 0, s.getLocation()?.y ?? 0),

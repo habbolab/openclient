@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="wired_ui_dialog" width="360" height="254" version="0.1">
+  <window>
+    <frame name="wired_ui_dialog" x="0" y="0" width="360" height="254" params="1073774625" style="8" color="0xff4da7d1" caption="${wired.ui.room_source}">
+      <children>
+        <text name="message_title" x="16" y="9" width="322" height="22" params="16" style="3">
+          <variables>
+            <var key="bold" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <scrollable_itemlist_vertical name="body_scroll" x="16" y="34" width="322" height="110" params="16" style="3">
+          <children>
+            <text name="body" x="0" y="0" width="304" height="18" params="16" style="3">
+              <variables>
+                <var key="auto_size" value="left" type="String"/>
+                <var key="multiline" value="true" type="Boolean"/>
+                <var key="word_wrap" value="true" type="Boolean"/>
+                <var key="spacing" value="0" type="Number"/>
+                <var key="leading" value="2" type="Number"/>
+              </variables>
+            </text>
+          </children>
+        </scrollable_itemlist_vertical>
+        <container name="separator" x="0" y="151" width="354" height="1" params="16" style="3" background="true" color="0xffb6b6af"/>
+        <container name="single_buttons" x="0" y="152" width="354" height="49" params="16" style="3">
+          <children>
+            <button name="single_button" x="97" y="11" width="160" height="26" width_min="160" width_max="322" params="17" style="3"/>
+          </children>
+        </container>
+        <container name="double_buttons" x="0" y="152" width="354" height="49" params="16" style="3">
+          <children>
+            <button name="secondary_button" x="16" y="11" width="156" height="26" width_min="156" width_max="156" params="17" style="3"/>
+            <button name="primary_button" x="182" y="11" width="156" height="26" width_min="156" width_max="156" params="17" style="3"/>
+          </children>
+        </container>
+      </children>
+      <variables>
+        <var key="margin_left" value="3" type="int"/>
+        <var key="margin_top" value="50" type="int"/>
+        <var key="margin_right" value="3" type="int"/>
+        <var key="margin_bottom" value="3" type="int"/>
+      </variables>
+    </frame>
+  </window>
+</layout>

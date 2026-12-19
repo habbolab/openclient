@@ -101,33 +101,33 @@ var initRenderTargetSystem = __esm(() => {
       }
       if (a) {
         let C = u._resolution;
-        let E = 1 << Math.max(s, 0);
-        let R = (a.x * C + 0.5) | 0;
+        let W = 1 << Math.max(s, 0);
+        let T = (a.x * C + 0.5) | 0;
         let k = (a.y * C + 0.5) | 0;
         let S = (a.width * C + 0.5) | 0;
-        let G = (a.height * C + 0.5) | 0;
-        let z = Math.floor(R / E);
-        let Y = Math.floor(k / E);
-        let X = Math.ceil(S / E);
-        let ee = Math.ceil(G / E);
+        let V = (a.height * C + 0.5) | 0;
+        let z = Math.floor(T / W);
+        let X = Math.floor(k / W);
+        let Y = Math.ceil(S / W);
+        let te = Math.ceil(V / W);
         if (z < 0) {
-          X += z;
+          Y += z;
           z = 0;
         }
-        if (Y < 0) {
-          ee += Y;
-          Y = 0;
+        if (X < 0) {
+          te += X;
+          X = 0;
         }
         z = Math.min(z, w - 1);
-        Y = Math.min(Y, I - 1);
-        X = Math.min(X, w - z);
-        ee = Math.min(ee, I - Y);
-        X = Math.max(X, 1);
-        ee = Math.max(ee, 1);
+        X = Math.min(X, I - 1);
+        Y = Math.min(Y, w - z);
+        te = Math.min(te, I - X);
+        Y = Math.max(Y, 1);
+        te = Math.max(te, 1);
         p.x = z;
-        p.y = Y;
-        p.width = X;
-        p.height = ee;
+        p.y = X;
+        p.width = Y;
+        p.height = te;
       } else {
         p.x = 0;
         p.y = 0;

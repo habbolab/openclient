@@ -21,6 +21,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   _leftRightMargin = 0;
   _topBottomMargin = 0;
   _ignoreEvents = false;
+  _rfdc16e3fde3751 = null;
   _scrollParams = null;
   constructor(e, t, r) {
     super(e, t, r);
@@ -40,7 +41,9 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     this._frame.color = this._presetWiredStyle.frameColor;
     if (s) {
       this._frame.setParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET, true);
-      this._frame.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onFrameResized);
+      this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
+      this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onFrameResized);
+      this._r8833e4068d3942(this._frame.parent);
     }
     if (this._frame.menuButton != null && o) {
       this._frame.menuButtonVisible = true;
@@ -172,11 +175,23 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     }
     this._menuPreset = this._presetManager.createMenuPreset(e, this._frame.menuButton);
   }
-  onFrameResized = __name((e) => {
-    if (!this._ignoreEvents) {
-      this.resizeToWidth(this._frame.width);
+  onFrameResized = __name(() => {
+    if (!this.disposed) {
+      this._r8833e4068d3942(this._frame.parent);
     }
   }, "onFrameResized");
+  _r8833e4068d3942(e) {
+    if (this._rfdc16e3fde3751 !== e) {
+      this._rfdc16e3fde3751?.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
+      this._rfdc16e3fde3751 = e;
+      e?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
+    }
+  }
+  _r871cf73160dc00 = __name((e) => {
+    if (!this._ignoreEvents && e instanceof WindowEvent && e.related === this._frame) {
+      this.resizeToWidth(this._frame.width);
+    }
+  }, "_r871cf73160dc00");
   onContentsResized = __name((e) => {
     if (!this._ignoreEvents) {
       this.fixHeight();
@@ -195,7 +210,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     super.resizeToWidth(e);
     this._ignoreEvents = true;
     this._frame.width = e;
-    this._listViewPreset.resizeToWidth(e - this._leftRightMargin);
+    this._listViewPreset.resizeToWidth(this._frame.width - this._leftRightMargin);
     this._ignoreEvents = false;
     this.fixHeight();
   }
@@ -218,17 +233,20 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     return this._menuPreset == null ? [this._listViewPreset] : [this._listViewPreset, this._menuPreset];
   }
   dispose() {
-    this._listViewPreset.window.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onContentsResized);
-    this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onFrameResized);
-    !this.disposed &&
-      (super.dispose(),
-      this._frame.dispose(),
-      (this._frame = null),
-      (this._listViewPreset = null),
-      (this._menuPreset = null),
-      (this.onClosed = null),
-      (this._holderKey = null),
-      (this._headerPreset = null));
+    if (!this.disposed) {
+      this._r8833e4068d3942(null);
+      this._listViewPreset.window.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onContentsResized);
+      this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
+      this._frame.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onFrameResized);
+      super.dispose();
+      this._frame.dispose();
+      this._frame = null;
+      this._listViewPreset = null;
+      this._menuPreset = null;
+      this.onClosed = null;
+      this._holderKey = null;
+      this._headerPreset = null;
+    }
   }
   onCopyConfigMenuClick = __name(() => {
     this._roomEvents.wiredCtrl.createClipboardCopy();

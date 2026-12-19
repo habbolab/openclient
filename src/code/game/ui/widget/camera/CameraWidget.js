@@ -42,6 +42,10 @@ var CameraWidget = class extends RoomWidgetBase {
     }
   }
   startTakingPhoto(t) {
+    if (this.container?.roomSession?.isHanditemControlBlocked) {
+      this.windowManager?.alert("${camera.interface.title}", "${camera.alert.disabled_in_room}", 0, null);
+      return;
+    }
     if (
       this.roomEngine != null &&
       (this.roomEngine.getRoomCanvasScale() < 1 || this.roomEngine.getRoomCanvasIsFlipped())

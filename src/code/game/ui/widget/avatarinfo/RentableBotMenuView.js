@@ -65,6 +65,21 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
         this.activeView = this.getMinimizedView();
         return;
       }
+      this._ree875ca32449ff();
+      this.activeView = this._window;
+    }
+  }
+  _rc7622869ff6dc1() {
+    if (this.isMinimized) {
+      this._ree875ca32449ff();
+    }
+    for (let e = 0; e < (this._buttons?.numListItems ?? 0); e++)
+      if (this._buttons?.getListItemAt(e)?.visible) return true;
+    return false;
+  }
+  _ree875ca32449ff() {
+    let e = this.widget;
+    if (!(!e?.assets || !e.windowManager)) {
       if (this._window == null) {
         let t = e.assets.getAssetByName("avatar_menu_widget")?.content ?? null;
         this._window = t != null ? e.windowManager.buildFromXML(t, 0) : null;
@@ -81,7 +96,6 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
       }
       this._window.findChildByName("name").caption = this._userName;
       this._window.visible = false;
-      this.activeView = this._window;
       this.updateButtons();
     }
   }

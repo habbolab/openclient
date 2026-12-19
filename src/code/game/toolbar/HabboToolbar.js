@@ -6,16 +6,14 @@ var HabboToolbar = class extends Component {
   _clubDiscountPromoExtension = null;
   _citizenshipVipQuestsPromoExtension = null;
   _citizenshipVipDiscountPromoExtension = null;
+  get roomEngine() {
+    return this._roomEngine;
+  }
   _purseExtension = null;
   _seasonalCurrencyIndicators = null;
   _settingsExtension = null;
   _videoOfferExtension = null;
   _offerExtension = null;
-  _removeDimmerTimer = null;
-  _userRightsListener = null;
-  _removeDimmerListener = null;
-  onShowClientPromo = null;
-  onShowOwnRoomPromo = null;
   constructor(e, t = 0, r = null) {
     super(e, t, r);
     e.attachComponent(new HabboPhoneNumber(e, 0, r), [new IIDHabboPhoneNumber()]);
@@ -24,6 +22,42 @@ var HabboToolbar = class extends Component {
   }
   get dependencies() {
     return super.dependencies.concat([
+      new ComponentDependency(
+        new IIDHabboGroupsManager(),
+        (e) => {
+          this._offerGroups = e;
+          if (this._offerGroups) {
+            this._r438bd078d28591(this._offerGroups._ra190b485157f6d);
+          }
+        },
+        false,
+        [
+          {
+            type: _idefd95b570c805.UPDATED,
+            callback: __name((e) => {
+              if (e instanceof _idefd95b570c805) {
+                this._r438bd078d28591(e.count);
+              }
+            }, "callback"),
+          },
+        ],
+      ),
+      new ComponentDependency(
+        new IIDRoomEngine(),
+        (e) => {
+          this._roomEngine = e;
+        },
+        false,
+        [
+          {
+            type: RoomEngineEvent._r9d043af42ab042,
+            callback: __name(() => {
+              this._purseExtension?._r640fa8c1e63732(this._roomEngine?._rcd3705bdcee63e ?? false);
+              this._extensionView?.refreshVisibility();
+            }, "callback"),
+          },
+        ],
+      ),
       new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
         this._communicationManager = e;
       }),
@@ -143,6 +177,12 @@ var HabboToolbar = class extends Component {
           },
         ],
       ),
+      new ComponentDependency(new IIDHabboGroupForumController(), null, false, [
+        {
+          type: UnseenForumsCountUpdatedEvent.TYPE,
+          callback: __name((...e) => this._r309203853f316d(...e), "callback"),
+        },
+      ]),
       new ComponentDependency(new IIDHabboNavigator(), (e) => {
         this._navigator = e;
       }),
@@ -185,7 +225,10 @@ var HabboToolbar = class extends Component {
     this._bottomBackgroundBorder = new BottomBackgroundBorder(this);
     this._view = new BottomBarLeft(this, this._windowManager, this.assets, this.events);
     this._view.window.visible = false;
-    this.initRoomEnterEffect();
+    if (this._offerGroups) {
+      this._r438bd078d28591(this._offerGroups._ra190b485157f6d);
+    }
+    this._r9e331e33be6a5b();
     this._extensionView = new ExtensionView(this._windowManager, this);
     let e = this.getProperty("new.user.wing");
     if (e !== "") {
@@ -475,7 +518,7 @@ var HabboToolbar = class extends Component {
       "NAVIGATOR_ME_TAB",
     );
   }, "showOwnRoomPromo");
-  initRoomEnterEffect() {
+  _r9e331e33be6a5b() {
     if (this.isNewIdentity() && this.getBoolean("room.enter.effect.enabled")) {
       let e = this.getInteger("room.enter.effect.delay", 4e3);
       let t = this.getInteger("room.enter.effect.duration", 2e3);
@@ -504,6 +547,12 @@ var HabboToolbar = class extends Component {
       this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
     }
   }, "onMiniMailUpdate");
+  _r438bd078d28591(e) {
+    if (this._view != null) {
+      this._view._ra190b485157f6d = this._view.memenu._ra190b485157f6d = e;
+      this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
+    }
+  }
   onUnseenAchievementsCountUpdate = __name((e) => {
     if (this._view != null) {
       this._view.unseenAchievementCount = e.count;
@@ -523,6 +572,13 @@ var HabboToolbar = class extends Component {
       this._view.unseenRewardTrackRewardsCount = e.count;
       this._view.progmenu.unseenRewardTrackRewardsCounts = e.trackCounts;
       this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
+    }
+  }
+  _r309203853f316d(e) {
+    if (this._view != null) {
+      this._view.unseenForumsCount = e.unseenForumsCount;
+      this._view.memenu.unseenForumsCount = e.unseenForumsCount;
+      this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
     }
   }
   onUnseenItemsUpdate = __name((e) => {

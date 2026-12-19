@@ -3,8 +3,8 @@ var HabbiconController = class HabbiconController extends Component {
     __name(this, "HabbiconController");
   }
   static RECENT_HABBICON_LIMIT = 10;
-  constructor(e, r = 0, t = null) {
-    super(e, r, t);
+  constructor(e, t = 0, r = null) {
+    super(e, t, r);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -82,9 +82,9 @@ var HabbiconController = class HabbiconController extends Component {
   }
   linkReceived(e) {
     if (!this.habbiconsEnabled()) return;
-    let r = e.split("/");
-    if (!(r.length < 2)) {
-      if (r[1] === "open") {
+    let t = e.split("/");
+    if (!(t.length < 2)) {
+      if (t[1] === "open") {
         this.openHabbiconHub();
       }
     }
@@ -119,11 +119,11 @@ var HabbiconController = class HabbiconController extends Component {
   get localizationManager() {
     return this._localizationManager;
   }
-  addEventListener(e, r) {
-    this._eventDispatcher.addEventListener(e, r);
+  addEventListener(e, t) {
+    this._eventDispatcher.addEventListener(e, t);
   }
-  removeEventListener(e, r) {
-    this._eventDispatcher.removeEventListener(e, r);
+  removeEventListener(e, t) {
+    this._eventDispatcher.removeEventListener(e, t);
   }
   getShopData(e = false) {
     if (this.habbiconsEnabled()) {
@@ -237,87 +237,87 @@ var HabbiconController = class HabbiconController extends Component {
       : (this._communicationManager.connection.send(e), true);
   }
   onUserHabbicons(e) {
-    let r = e.getParser();
-    let t = this._hasLoadedOwnedHabbicons;
-    let i = this._ownedHabbiconsById;
+    let t = e.getParser();
+    let r = this._hasLoadedOwnedHabbicons;
+    let a = this._ownedHabbiconsById;
     this._ownedHabbiconsById = new Map();
-    for (let s of r.habbicons) {
+    for (let s of t.habbicons) {
       if (s == null) continue;
-      let o = i.get(s.habbiconId);
+      let o = a.get(s.habbiconId);
       this._ownedHabbiconsById.set(s.habbiconId, s);
       if (
-        t &&
+        r &&
         this.isStoredUserState(s.habbiconState) &&
         (o == null || this.isClaimedRewardTransition(o.habbiconState, s.habbiconState))
       ) {
         this.handleNewOwnedHabbicon(s.habbiconId);
       }
     }
-    this.setRecentHabbiconIds(r.recentHabbiconIds);
+    this.setRecentHabbiconIds(t.recentHabbiconIds);
     this._hasLoadedOwnedHabbicons = true;
     this._ownedHabbiconsRequested = false;
     this._eventDispatcher.dispatchEvent(new HabbiconControllerEvent(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED));
     this._eventDispatcher.dispatchEvent(new HabbiconControllerEvent(HabbiconControllerEvent.SHOP_DATA_UPDATED));
   }
   onUserHabbiconStatusChanged(e) {
-    let { habbiconState: r, habbiconId: t } = e.getParser();
-    let i = HabbiconState.NOT_OWNED;
-    if (this.isStoredUserState(r)) {
-      let s = this._ownedHabbiconsById.get(t);
+    let { habbiconState: t, habbiconId: r } = e.getParser();
+    let a = _i944d2ca5d333ca.NOT_OWNED;
+    if (this.isStoredUserState(t)) {
+      let s = this._ownedHabbiconsById.get(r);
       if (s == null) {
         s = new UserHabbiconData();
-        s.habbiconId = t;
-        this._ownedHabbiconsById.set(t, s);
-        this.handleNewOwnedHabbicon(t);
+        s.habbiconId = r;
+        this._ownedHabbiconsById.set(r, s);
+        this.handleNewOwnedHabbicon(r);
       } else {
-        i = s.habbiconState;
+        a = s.habbiconState;
       }
-      s.habbiconState = r;
-      if (this.isClaimedRewardTransition(i, r)) {
-        this.handleNewOwnedHabbicon(t);
+      s.habbiconState = t;
+      if (this.isClaimedRewardTransition(a, t)) {
+        this.handleNewOwnedHabbicon(r);
       }
-    } else this._ownedHabbiconsById.delete(t);
-    this.updateCachedShopItemState(t, r, null);
+    } else this._ownedHabbiconsById.delete(r);
+    this.updateCachedShopItemState(r, t, null);
     this._eventDispatcher.dispatchEvent(
-      new HabbiconControllerEvent(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, t),
+      new HabbiconControllerEvent(HabbiconControllerEvent.HABBICON_STATUS_CHANGED, r),
     );
     this._eventDispatcher.dispatchEvent(
-      new HabbiconControllerEvent(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, t),
+      new HabbiconControllerEvent(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, r),
     );
-    this._eventDispatcher.dispatchEvent(new HabbiconControllerEvent(HabbiconControllerEvent.SHOP_DATA_UPDATED, t));
+    this._eventDispatcher.dispatchEvent(new HabbiconControllerEvent(HabbiconControllerEvent.SHOP_DATA_UPDATED, r));
   }
   onHabbiconShopData(e) {
     this._shopSetsByCollectionId = new Map();
     this._shopEntriesByHabbiconId = new Map();
     this._shopSets = [];
-    for (let r of e.getParser().collections)
+    for (let t of e.getParser().collections)
       if (
-        r != null &&
-        (this._shopSetsByCollectionId.set(r.collectionId, r), this._shopSets.push(r), r.habbicons != null)
+        t != null &&
+        (this._shopSetsByCollectionId.set(t.collectionId, t), this._shopSets.push(t), t.habbicons != null)
       )
-        for (let t of r.habbicons)
-          if (t != null) {
-            this._shopEntriesByHabbiconId.set(t.habbiconId, t);
+        for (let r of t.habbicons)
+          if (r != null) {
+            this._shopEntriesByHabbiconId.set(r.habbiconId, r);
           }
     this._hasLoadedShopData = true;
     this._shopDataRequested = false;
     this._eventDispatcher.dispatchEvent(new HabbiconControllerEvent(HabbiconControllerEvent.SHOP_DATA_UPDATED));
   }
   onHabbiconInfo(e) {
-    let r = e.getParser().habbicon;
-    if (r != null) {
-      this._shopEntriesByHabbiconId.set(r.habbiconId, r);
-      this.updateCachedShopItemState(r.habbiconId, r.state, r);
+    let t = e.getParser().habbicon;
+    if (t != null) {
+      this._shopEntriesByHabbiconId.set(t.habbiconId, t);
+      this.updateCachedShopItemState(t.habbiconId, t.state, t);
       this._eventDispatcher.dispatchEvent(
-        new HabbiconControllerEvent(HabbiconControllerEvent.SHOP_DATA_UPDATED, r.habbiconId, r.collectionId),
+        new HabbiconControllerEvent(HabbiconControllerEvent.SHOP_DATA_UPDATED, t.habbiconId, t.collectionId),
       );
     }
   }
   onRoomUseHabbicon(e) {
     if (!this.habbiconsEnabled()) return;
-    let r = e.getParser();
+    let t = e.getParser();
     this._eventDispatcher.dispatchEvent(
-      new HabbiconControllerEvent(HabbiconControllerEvent.ROOM_USE_HABBICON, r.habbiconId, 0, r.roomIndex),
+      new HabbiconControllerEvent(HabbiconControllerEvent.ROOM_USE_HABBICON, t.habbiconId, 0, t.roomIndex),
     );
   }
   onPurchaseOk(e) {
@@ -356,53 +356,53 @@ var HabbiconController = class HabbiconController extends Component {
   }
   showNewHabbiconNotification(e) {
     if (this._notifications == null || this._localizationManager == null) return;
-    let r = this.resolveHabbiconDisplayName(e);
-    this._localizationManager.registerParameter("notification.new.habbicon", "habbicon_name", r);
-    let t = this._localizationManager.getLocalization("notification.new.habbicon");
+    let t = this.resolveHabbiconDisplayName(e);
+    this._localizationManager.registerParameter("notification.new.habbicon", "habbicon_name", t);
+    let r = this._localizationManager.getLocalization("notification.new.habbicon");
     this._notifications.addItemWithBitmap(
-      t,
+      r,
       NotificationType.HABBICON_RECEIVED,
       this.createHabbiconNotificationIcon(e),
       "habbicons/open",
     );
   }
   resolveHabbiconDisplayName(e) {
-    let r = HabbiconAssetManager.getHabbiconNameKey(e);
-    return r != null && r.length > 0
-      ? this._localizationManager.getLocalization(`habbicon_${r}_name`, r)
+    let t = HabbiconAssetManager.getHabbiconNameKey(e);
+    return t != null && t.length > 0
+      ? this._localizationManager.getLocalization(`habbicon_${t}_name`, t)
       : e.toString();
   }
   createHabbiconNotificationIcon(e) {
-    let r = HabbiconAssetManager.getPreviewBitmap(e, false);
-    return r != null ? r.clone() : null;
+    let t = HabbiconAssetManager.getPreviewBitmap(e, false);
+    return t != null ? t.clone() : null;
   }
   habbiconsEnabled() {
     return this._configurationManager != null && this._configurationManager.getBoolean("habbicons.enabled");
   }
-  updateCachedShopItemState(e, r, t = null) {
-    if (this.updateCachedRewardState(e, r)) return;
-    if (t != null) this._shopEntriesByHabbiconId.set(e, t);
-    else if (((t = this._shopEntriesByHabbiconId.get(e) ?? null), t == null)) return;
-    t.state = r;
-    let i = this._shopSetsByCollectionId.get(t.collectionId);
-    if (!(i == null || i.habbicons == null)) {
-      for (let s = 0; s < i.habbicons.length; s++) {
-        let o = i.habbicons[s];
+  updateCachedShopItemState(e, t, r = null) {
+    if (this.updateCachedRewardState(e, t)) return;
+    if (r != null) this._shopEntriesByHabbiconId.set(e, r);
+    else if (((r = this._shopEntriesByHabbiconId.get(e) ?? null), r == null)) return;
+    r.state = t;
+    let a = this._shopSetsByCollectionId.get(r.collectionId);
+    if (!(a == null || a.habbicons == null)) {
+      for (let s = 0; s < a.habbicons.length; s++) {
+        let o = a.habbicons[s];
         if (!(o == null || o.habbiconId !== e)) {
-          i.habbicons[s] = t;
+          a.habbicons[s] = r;
           break;
         }
       }
-      i.completed = this.isCollectionCompleted(i);
-      if (i.completed) {
-        this.markCollectionRewardClaimable(i);
+      a.completed = this.isCollectionCompleted(a);
+      if (a.completed) {
+        this.markCollectionRewardClaimable(a);
       }
     }
   }
-  updateCachedRewardState(e, r) {
-    for (let t of this._shopSets)
-      if (!(t == null || t.rewardHabbiconId !== e)) {
-        t.rewardState = r;
+  updateCachedRewardState(e, t) {
+    for (let r of this._shopSets)
+      if (!(r == null || r.rewardHabbiconId !== e)) {
+        r.rewardState = t;
         return true;
       }
     return false;
@@ -411,39 +411,39 @@ var HabbiconController = class HabbiconController extends Component {
     if (
       e == null ||
       e.rewardHabbiconId <= 0 ||
-      e.rewardState === HabbiconState.OWNED ||
-      e.rewardState === HabbiconState.FAVOURITED
+      e.rewardState === _i944d2ca5d333ca.OWNED ||
+      e.rewardState === _i944d2ca5d333ca.FAVORITED
     )
       return;
-    e.rewardState = HabbiconState.CLAIMABLE;
-    let r = this._ownedHabbiconsById.get(e.rewardHabbiconId);
-    if (r == null) {
-      r = new UserHabbiconData();
-      r.habbiconId = e.rewardHabbiconId;
-      this._ownedHabbiconsById.set(e.rewardHabbiconId, r);
+    e.rewardState = _i944d2ca5d333ca.CLAIMABLE;
+    let t = this._ownedHabbiconsById.get(e.rewardHabbiconId);
+    if (t == null) {
+      t = new UserHabbiconData();
+      t.habbiconId = e.rewardHabbiconId;
+      this._ownedHabbiconsById.set(e.rewardHabbiconId, t);
     }
-    r.habbiconState = HabbiconState.CLAIMABLE;
+    t.habbiconState = _i944d2ca5d333ca.CLAIMABLE;
   }
   isStoredUserState(e) {
-    return e === HabbiconState.CLAIMABLE || e === HabbiconState.OWNED || e === HabbiconState.FAVOURITED;
+    return e === _i944d2ca5d333ca.CLAIMABLE || e === _i944d2ca5d333ca.OWNED || e === _i944d2ca5d333ca.FAVORITED;
   }
-  isClaimedRewardTransition(e, r) {
-    return e === HabbiconState.CLAIMABLE && (r === HabbiconState.OWNED || r === HabbiconState.FAVOURITED);
+  isClaimedRewardTransition(e, t) {
+    return e === _i944d2ca5d333ca.CLAIMABLE && (t === _i944d2ca5d333ca.OWNED || t === _i944d2ca5d333ca.FAVORITED);
   }
   isCollectionCompleted(e) {
     if (e == null || e.habbicons == null || e.habbicons.length === 0) return false;
-    for (let r of e.habbicons) if (r == null || !this.isStoredUserState(r.state)) return false;
+    for (let t of e.habbicons) if (t == null || !this.isStoredUserState(t.state)) return false;
     return true;
   }
   setRecentHabbiconIds(e) {
     this._recentHabbiconIds = [];
-    if (e != null) for (let r of e) this._recentHabbiconIds.push(r);
+    if (e != null) for (let t of e) this._recentHabbiconIds.push(t);
   }
   addRecentHabbiconId(e) {
     if (e <= 0) return;
-    let r = this._recentHabbiconIds.indexOf(e);
-    if (r >= 0) {
-      this._recentHabbiconIds.splice(r, 1);
+    let t = this._recentHabbiconIds.indexOf(e);
+    if (t >= 0) {
+      this._recentHabbiconIds.splice(t, 1);
     }
     this._recentHabbiconIds.unshift(e);
     if (this._recentHabbiconIds.length > HabbiconController.RECENT_HABBICON_LIMIT) {

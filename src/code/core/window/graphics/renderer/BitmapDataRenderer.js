@@ -81,14 +81,14 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
       }
     }
     if (o.rotation !== 0) {
-      let G = c.width / 2;
+      let V = c.width / 2;
       let z = c.height / 2;
       f = new BitmapData(c.width, c.height, true, 0);
-      let Y = new FlashMatrix();
-      Y.translate(-G, -z);
-      Y.rotate((o.rotation / 180) * Math.PI);
-      Y.translate(G, z);
-      f.draw(c, Y);
+      let X = new FlashMatrix();
+      X.translate(-V, -z);
+      X.rotate((o.rotation / 180) * Math.PI);
+      X.translate(V, z);
+      f.draw(c, X);
       c = f;
     }
     let p = o.zoomX < 0 !== o.flipX;
@@ -97,8 +97,8 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
     let w = (o.stretchedY ? e.height : c.height) * o.zoomY;
     let I = Math.abs(v);
     let C = Math.abs(w);
-    let E = o.wrapX ? Math.floor(e.width / I) + 2 : 1;
-    let R = o.wrapY ? Math.floor(e.height / C) + 2 : 1;
+    let W = o.wrapX ? Math.floor(e.width / I) + 2 : 1;
+    let T = o.wrapY ? Math.floor(e.height / C) + 2 : 1;
     switch (
       ((BitmapDataRenderer.MATRIX.a = (I / c.width) * (p ? -1 : 1)),
       (BitmapDataRenderer.MATRIX.d = (C / c.height) * (m ? -1 : 1)),
@@ -143,9 +143,9 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
     for (; o.wrapY && S > 0;) S -= C;
     t.lock();
     BitmapDataRenderer.MATRIX.ty = S;
-    for (let G = 0; G < R; G++) {
+    for (let V = 0; V < T; V++) {
       BitmapDataRenderer.MATRIX.tx = k;
-      for (let z = 0; z < E; z++) {
+      for (let z = 0; z < W; z++) {
         if (BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.alphaMultiplier >= 0.001) {
           BitmapDataRenderer.MATRIX.tx += o.etchingPoint.x;
           BitmapDataRenderer.MATRIX.ty += o.etchingPoint.y;

@@ -299,6 +299,7 @@
             </border>
           </children>
         </border>
+        <container_button x="0" y="0" width="30" height="30" params="17" style="2" name="container_button" visible="false"/>
       </children>
     </container>
   </window>

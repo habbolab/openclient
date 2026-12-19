@@ -1,22 +1,22 @@
-var requireBuffer = __commonJS((aW) => {
+var requireBuffer = __commonJS((aB) => {
   "use strict";
 
-  var nje = requireBase64Js();
-  var rW = requireIeee754();
-  var vdt =
+  var XYe = requireBase64Js();
+  var rB = requireIeee754();
+  var clt =
     typeof Symbol == "function" && typeof Symbol.for == "function" ? Symbol.for("nodejs.util.inspect.custom") : null;
-  aW.Buffer = Xe;
-  aW.SlowBuffer = nmt;
-  aW.INSPECT_MAX_BYTES = 50;
-  var Nde = 2147483647;
-  aW.kMaxLength = Nde;
-  Xe.TYPED_ARRAY_SUPPORT = emt();
-  if (!Xe.TYPED_ARRAY_SUPPORT && typeof console < "u" && typeof console.error == "function") {
+  aB.Buffer = et;
+  aB.SlowBuffer = awt;
+  aB.INSPECT_MAX_BYTES = 50;
+  var bfe = 2147483647;
+  aB.kMaxLength = bfe;
+  et.TYPED_ARRAY_SUPPORT = Jvt();
+  if (!et.TYPED_ARRAY_SUPPORT && typeof console < "u" && typeof console.error == "function") {
     console.error(
       "This browser lacks typed array (Uint8Array) support which is required by `buffer` v5.x. Use `buffer` v4.x if you require old browser support.",
     );
   }
-  function emt() {
+  function Jvt() {
     try {
       let i = new Uint8Array(1);
       let e = {
@@ -31,123 +31,123 @@ var requireBuffer = __commonJS((aW) => {
       return false;
     }
   }
-  __name(emt, "typedArraySupport");
-  Object.defineProperty(Xe.prototype, "parent", {
+  __name(Jvt, "typedArraySupport");
+  Object.defineProperty(et.prototype, "parent", {
     enumerable: true,
     get: __name(function () {
-      if (Xe.isBuffer(this)) return this.buffer;
+      if (et.isBuffer(this)) return this.buffer;
     }, "get"),
   });
-  Object.defineProperty(Xe.prototype, "offset", {
+  Object.defineProperty(et.prototype, "offset", {
     enumerable: true,
     get: __name(function () {
-      if (Xe.isBuffer(this)) return this.byteOffset;
+      if (et.isBuffer(this)) return this.byteOffset;
     }, "get"),
   });
-  function t4(i) {
-    if (i > Nde) throw new RangeError('The value "' + i + '" is invalid for option "size"');
+  function A3(i) {
+    if (i > bfe) throw new RangeError('The value "' + i + '" is invalid for option "size"');
     let e = new Uint8Array(i);
-    Object.setPrototypeOf(e, Xe.prototype);
+    Object.setPrototypeOf(e, et.prototype);
     return e;
   }
-  __name(t4, "createBuffer");
-  function Xe(i, e, t) {
+  __name(A3, "createBuffer");
+  function et(i, e, t) {
     if (typeof i == "number") {
       if (typeof e == "string")
         throw new TypeError('The "string" argument must be of type string. Received type number');
-      return cje(i);
+      return qYe(i);
     }
-    return xdt(i, e, t);
+    return _lt(i, e, t);
   }
-  __name(Xe, "Buffer");
-  Xe.poolSize = 8192;
-  function xdt(i, e, t) {
-    if (typeof i == "string") return rmt(i, e);
-    if (ArrayBuffer.isView(i)) return imt(i);
+  __name(et, "Buffer");
+  et.poolSize = 8192;
+  function _lt(i, e, t) {
+    if (typeof i == "string") return twt(i, e);
+    if (ArrayBuffer.isView(i)) return rwt(i);
     if (i == null)
       throw new TypeError(
         "The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " +
           typeof i,
       );
     if (
-      r2(i, ArrayBuffer) ||
-      (i && r2(i.buffer, ArrayBuffer)) ||
-      (typeof SharedArrayBuffer < "u" && (r2(i, SharedArrayBuffer) || (i && r2(i.buffer, SharedArrayBuffer))))
+      W4(i, ArrayBuffer) ||
+      (i && W4(i.buffer, ArrayBuffer)) ||
+      (typeof SharedArrayBuffer < "u" && (W4(i, SharedArrayBuffer) || (i && W4(i.buffer, SharedArrayBuffer))))
     )
-      return oje(i, e, t);
+      return $Ye(i, e, t);
     if (typeof i == "number")
       throw new TypeError('The "value" argument must not be of type number. Received type number');
     let r = i.valueOf && i.valueOf();
-    if (r != null && r !== i) return Xe.from(r, e, t);
-    let a = amt(i);
+    if (r != null && r !== i) return et.from(r, e, t);
+    let a = iwt(i);
     if (a) return a;
     if (typeof Symbol < "u" && Symbol.toPrimitive != null && typeof i[Symbol.toPrimitive] == "function")
-      return Xe.from(i[Symbol.toPrimitive]("string"), e, t);
+      return et.from(i[Symbol.toPrimitive]("string"), e, t);
     throw new TypeError(
       "The first argument must be one of type string, Buffer, ArrayBuffer, Array, or Array-like Object. Received type " +
         typeof i,
     );
   }
-  __name(xdt, "from");
-  Xe.from = function (i, e, t) {
-    return xdt(i, e, t);
+  __name(_lt, "from");
+  et.from = function (i, e, t) {
+    return _lt(i, e, t);
   };
-  Object.setPrototypeOf(Xe.prototype, Uint8Array.prototype);
-  Object.setPrototypeOf(Xe, Uint8Array);
-  function Cdt(i) {
+  Object.setPrototypeOf(et.prototype, Uint8Array.prototype);
+  Object.setPrototypeOf(et, Uint8Array);
+  function ult(i) {
     if (typeof i != "number") throw new TypeError('"size" argument must be of type number');
     if (i < 0) throw new RangeError('The value "' + i + '" is invalid for option "size"');
   }
-  __name(Cdt, "assertSize");
-  function tmt(i, e, t) {
-    Cdt(i);
-    return i <= 0 ? t4(i) : e !== void 0 ? (typeof t == "string" ? t4(i).fill(e, t) : t4(i).fill(e)) : t4(i);
+  __name(ult, "assertSize");
+  function ewt(i, e, t) {
+    ult(i);
+    return i <= 0 ? A3(i) : e !== void 0 ? (typeof t == "string" ? A3(i).fill(e, t) : A3(i).fill(e)) : A3(i);
   }
-  __name(tmt, "alloc");
-  Xe.alloc = function (i, e, t) {
-    return tmt(i, e, t);
+  __name(ewt, "alloc");
+  et.alloc = function (i, e, t) {
+    return ewt(i, e, t);
   };
-  function cje(i) {
-    Cdt(i);
-    return t4(i < 0 ? 0 : fje(i) | 0);
+  function qYe(i) {
+    ult(i);
+    return A3(i < 0 ? 0 : JYe(i) | 0);
   }
-  __name(cje, "allocUnsafe");
-  Xe.allocUnsafe = function (i) {
-    return cje(i);
+  __name(qYe, "allocUnsafe");
+  et.allocUnsafe = function (i) {
+    return qYe(i);
   };
-  Xe.allocUnsafeSlow = function (i) {
-    return cje(i);
+  et.allocUnsafeSlow = function (i) {
+    return qYe(i);
   };
-  function rmt(i, e) {
+  function twt(i, e) {
     if (typeof e != "string" || e === "") {
       e = "utf8";
     }
-    if (!Xe.isEncoding(e)) throw new TypeError("Unknown encoding: " + e);
-    let t = Edt(i, e) | 0;
-    let r = t4(t);
+    if (!et.isEncoding(e)) throw new TypeError("Unknown encoding: " + e);
+    let t = hlt(i, e) | 0;
+    let r = A3(t);
     let a = r.write(i, e);
     if (a !== t) {
       r = r.slice(0, a);
     }
     return r;
   }
-  __name(rmt, "fromString");
-  function sje(i) {
-    let e = i.length < 0 ? 0 : fje(i.length) | 0;
-    let t = t4(e);
+  __name(twt, "fromString");
+  function KYe(i) {
+    let e = i.length < 0 ? 0 : JYe(i.length) | 0;
+    let t = A3(e);
     for (let r = 0; r < e; r += 1) t[r] = i[r] & 255;
     return t;
   }
-  __name(sje, "fromArrayLike");
-  function imt(i) {
-    if (r2(i, Uint8Array)) {
+  __name(KYe, "fromArrayLike");
+  function rwt(i) {
+    if (W4(i, Uint8Array)) {
       let e = new Uint8Array(i);
-      return oje(e.buffer, e.byteOffset, e.byteLength);
+      return $Ye(e.buffer, e.byteOffset, e.byteLength);
     }
-    return sje(i);
+    return KYe(i);
   }
-  __name(imt, "fromArrayView");
-  function oje(i, e, t) {
+  __name(rwt, "fromArrayView");
+  function $Ye(i, e, t) {
     if (e < 0 || i.byteLength < e) throw new RangeError('"offset" is outside of buffer bounds');
     if (i.byteLength < e + (t || 0)) throw new RangeError('"length" is outside of buffer bounds');
     let r;
@@ -160,45 +160,45 @@ var requireBuffer = __commonJS((aW) => {
         r = new Uint8Array(i, e, t);
       }
     }
-    Object.setPrototypeOf(r, Xe.prototype);
+    Object.setPrototypeOf(r, et.prototype);
     return r;
   }
-  __name(oje, "fromArrayBuffer");
-  function amt(i) {
-    if (Xe.isBuffer(i)) {
-      let e = fje(i.length) | 0;
-      let t = t4(e);
+  __name($Ye, "fromArrayBuffer");
+  function iwt(i) {
+    if (et.isBuffer(i)) {
+      let e = JYe(i.length) | 0;
+      let t = A3(e);
       t.length === 0 || i.copy(t, 0, 0, e);
       return t;
     }
-    if (i.length !== void 0) return typeof i.length != "number" || bje(i.length) ? t4(0) : sje(i);
-    if (i.type === "Buffer" && Array.isArray(i.data)) return sje(i.data);
+    if (i.length !== void 0) return typeof i.length != "number" || tXe(i.length) ? A3(0) : KYe(i);
+    if (i.type === "Buffer" && Array.isArray(i.data)) return KYe(i.data);
   }
-  __name(amt, "fromObject");
-  function fje(i) {
-    if (i >= Nde)
-      throw new RangeError("Attempt to allocate Buffer larger than maximum size: 0x" + Nde.toString(16) + " bytes");
+  __name(iwt, "fromObject");
+  function JYe(i) {
+    if (i >= bfe)
+      throw new RangeError("Attempt to allocate Buffer larger than maximum size: 0x" + bfe.toString(16) + " bytes");
     return i | 0;
   }
-  __name(fje, "checked");
-  function nmt(i) {
+  __name(JYe, "checked");
+  function awt(i) {
     if (+i != i) {
       i = 0;
     }
-    return Xe.alloc(+i);
+    return et.alloc(+i);
   }
-  __name(nmt, "SlowBuffer");
-  Xe.isBuffer = __name(function (e) {
-    return e != null && e._isBuffer === true && e !== Xe.prototype;
+  __name(awt, "SlowBuffer");
+  et.isBuffer = __name(function (e) {
+    return e != null && e._isBuffer === true && e !== et.prototype;
   }, "isBuffer");
-  Xe.compare = __name(function (e, t) {
-    if (r2(e, Uint8Array)) {
-      e = Xe.from(e, e.offset, e.byteLength);
+  et.compare = __name(function (e, t) {
+    if (W4(e, Uint8Array)) {
+      e = et.from(e, e.offset, e.byteLength);
     }
-    if (r2(t, Uint8Array)) {
-      t = Xe.from(t, t.offset, t.byteLength);
+    if (W4(t, Uint8Array)) {
+      t = et.from(t, t.offset, t.byteLength);
     }
-    if (!Xe.isBuffer(e) || !Xe.isBuffer(t))
+    if (!et.isBuffer(e) || !et.isBuffer(t))
       throw new TypeError('The "buf1", "buf2" arguments must be one of type Buffer or Uint8Array');
     if (e === t) return 0;
     let r = e.length;
@@ -211,7 +211,7 @@ var requireBuffer = __commonJS((aW) => {
       }
     return r < a ? -1 : a < r ? 1 : 0;
   }, "compare");
-  Xe.isEncoding = __name(function (e) {
+  et.isEncoding = __name(function (e) {
     switch (String(e).toLowerCase()) {
       case "hex":
       case "utf8":
@@ -229,33 +229,33 @@ var requireBuffer = __commonJS((aW) => {
         return false;
     }
   }, "isEncoding");
-  Xe.concat = __name(function (e, t) {
+  et.concat = __name(function (e, t) {
     if (!Array.isArray(e)) throw new TypeError('"list" argument must be an Array of Buffers');
-    if (e.length === 0) return Xe.alloc(0);
+    if (e.length === 0) return et.alloc(0);
     let r;
     if (t === void 0) for (t = 0, r = 0; r < e.length; ++r) t += e[r].length;
-    let a = Xe.allocUnsafe(t);
+    let a = et.allocUnsafe(t);
     let s = 0;
     for (r = 0; r < e.length; ++r) {
       let o = e[r];
-      if (r2(o, Uint8Array)) {
+      if (W4(o, Uint8Array)) {
         if (s + o.length > a.length) {
-          if (!Xe.isBuffer(o)) {
-            o = Xe.from(o);
+          if (!et.isBuffer(o)) {
+            o = et.from(o);
           }
           o.copy(a, s);
         } else {
           Uint8Array.prototype.set.call(a, o, s);
         }
-      } else if (Xe.isBuffer(o)) o.copy(a, s);
+      } else if (et.isBuffer(o)) o.copy(a, s);
       else throw new TypeError('"list" argument must be an Array of Buffers');
       s += o.length;
     }
     return a;
   }, "concat");
-  function Edt(i, e) {
-    if (Xe.isBuffer(i)) return i.length;
-    if (ArrayBuffer.isView(i) || r2(i, ArrayBuffer)) return i.byteLength;
+  function hlt(i, e) {
+    if (et.isBuffer(i)) return i.length;
+    if (ArrayBuffer.isView(i) || W4(i, ArrayBuffer)) return i.byteLength;
     if (typeof i != "string")
       throw new TypeError(
         'The "string" argument must be one of type string, Buffer, or ArrayBuffer. Received type ' + typeof i,
@@ -272,7 +272,7 @@ var requireBuffer = __commonJS((aW) => {
           return t;
         case "utf8":
         case "utf-8":
-          return dje(i).length;
+          return ZYe(i).length;
         case "ucs2":
         case "ucs-2":
         case "utf16le":
@@ -281,16 +281,16 @@ var requireBuffer = __commonJS((aW) => {
         case "hex":
           return t >>> 1;
         case "base64":
-          return Pdt(i).length;
+          return Clt(i).length;
         default:
-          if (a) return r ? -1 : dje(i).length;
+          if (a) return r ? -1 : ZYe(i).length;
           e = ("" + e).toLowerCase();
           a = true;
       }
   }
-  __name(Edt, "byteLength");
-  Xe.byteLength = Edt;
-  function smt(i, e, t) {
+  __name(hlt, "byteLength");
+  et.byteLength = hlt;
+  function nwt(i, e, t) {
     let r = false;
     if (e === void 0 || e < 0) {
       e = 0;
@@ -304,74 +304,74 @@ var requireBuffer = __commonJS((aW) => {
     for (i || (i = "utf8"); ;)
       switch (i) {
         case "hex":
-          return pmt(this, e, t);
+          return hwt(this, e, t);
         case "utf8":
         case "utf-8":
-          return Wdt(this, e, t);
+          return mlt(this, e, t);
         case "ascii":
-          return umt(this, e, t);
+          return _wt(this, e, t);
         case "latin1":
         case "binary":
-          return hmt(this, e, t);
+          return uwt(this, e, t);
         case "base64":
-          return bmt(this, e, t);
+          return lwt(this, e, t);
         case "ucs2":
         case "ucs-2":
         case "utf16le":
         case "utf-16le":
-          return mmt(this, e, t);
+          return pwt(this, e, t);
         default:
           if (r) throw new TypeError("Unknown encoding: " + i);
           i = (i + "").toLowerCase();
           r = true;
       }
   }
-  __name(smt, "slowToString");
-  Xe.prototype._isBuffer = true;
-  function Dy(i, e, t) {
+  __name(nwt, "slowToString");
+  et.prototype._isBuffer = true;
+  function yI(i, e, t) {
     let r = i[e];
     i[e] = i[t];
     i[t] = r;
   }
-  __name(Dy, "swap");
-  Xe.prototype.swap16 = __name(function () {
+  __name(yI, "swap");
+  et.prototype.swap16 = __name(function () {
     let e = this.length;
     if (e % 2 !== 0) throw new RangeError("Buffer size must be a multiple of 16-bits");
-    for (let t = 0; t < e; t += 2) Dy(this, t, t + 1);
+    for (let t = 0; t < e; t += 2) yI(this, t, t + 1);
     return this;
   }, "swap16");
-  Xe.prototype.swap32 = __name(function () {
+  et.prototype.swap32 = __name(function () {
     let e = this.length;
     if (e % 4 !== 0) throw new RangeError("Buffer size must be a multiple of 32-bits");
     for (let t = 0; t < e; t += 4) {
-      Dy(this, t, t + 3);
-      Dy(this, t + 1, t + 2);
+      yI(this, t, t + 3);
+      yI(this, t + 1, t + 2);
     }
     return this;
   }, "swap32");
-  Xe.prototype.swap64 = __name(function () {
+  et.prototype.swap64 = __name(function () {
     let e = this.length;
     if (e % 8 !== 0) throw new RangeError("Buffer size must be a multiple of 64-bits");
     for (let t = 0; t < e; t += 8) {
-      Dy(this, t, t + 7);
-      Dy(this, t + 1, t + 6);
-      Dy(this, t + 2, t + 5);
-      Dy(this, t + 3, t + 4);
+      yI(this, t, t + 7);
+      yI(this, t + 1, t + 6);
+      yI(this, t + 2, t + 5);
+      yI(this, t + 3, t + 4);
     }
     return this;
   }, "swap64");
-  Xe.prototype.toString = __name(function () {
+  et.prototype.toString = __name(function () {
     let e = this.length;
-    return e === 0 ? "" : arguments.length === 0 ? Wdt(this, 0, e) : smt.apply(this, arguments);
+    return e === 0 ? "" : arguments.length === 0 ? mlt(this, 0, e) : nwt.apply(this, arguments);
   }, "toString");
-  Xe.prototype.toLocaleString = Xe.prototype.toString;
-  Xe.prototype.equals = __name(function (e) {
-    if (!Xe.isBuffer(e)) throw new TypeError("Argument must be a Buffer");
-    return this === e ? true : Xe.compare(this, e) === 0;
+  et.prototype.toLocaleString = et.prototype.toString;
+  et.prototype.equals = __name(function (e) {
+    if (!et.isBuffer(e)) throw new TypeError("Argument must be a Buffer");
+    return this === e ? true : et.compare(this, e) === 0;
   }, "equals");
-  Xe.prototype.inspect = __name(function () {
+  et.prototype.inspect = __name(function () {
     let e = "";
-    let t = aW.INSPECT_MAX_BYTES;
+    let t = aB.INSPECT_MAX_BYTES;
     e = this.toString("hex", 0, t)
       .replace(/(.{2})/g, "$1 ")
       .trim();
@@ -380,14 +380,14 @@ var requireBuffer = __commonJS((aW) => {
     }
     return "<Buffer " + e + ">";
   }, "inspect");
-  if (vdt) {
-    Xe.prototype[vdt] = Xe.prototype.inspect;
+  if (clt) {
+    et.prototype[clt] = et.prototype.inspect;
   }
-  Xe.prototype.compare = __name(function (e, t, r, a, s) {
-    if (r2(e, Uint8Array)) {
-      e = Xe.from(e, e.offset, e.byteLength);
+  et.prototype.compare = __name(function (e, t, r, a, s) {
+    if (W4(e, Uint8Array)) {
+      e = et.from(e, e.offset, e.byteLength);
     }
-    if (!Xe.isBuffer(e))
+    if (!et.isBuffer(e))
       throw new TypeError('The "target" argument must be one of type Buffer or Uint8Array. Received type ' + typeof e);
     if (t === void 0) {
       t = 0;
@@ -423,7 +423,7 @@ var requireBuffer = __commonJS((aW) => {
       }
     return o < d ? -1 : d < o ? 1 : 0;
   }, "compare");
-  function Mdt(i, e, t, r, a) {
+  function plt(i, e, t, r, a) {
     if (i.length === 0) return -1;
     if (typeof t == "string") {
       r = t;
@@ -438,7 +438,7 @@ var requireBuffer = __commonJS((aW) => {
       }
     }
     t = +t;
-    if (bje(t)) {
+    if (tXe(t)) {
       t = a ? 0 : i.length - 1;
     }
     if (t < 0) {
@@ -451,21 +451,21 @@ var requireBuffer = __commonJS((aW) => {
       if (a) t = 0;
       else return -1;
     if (typeof e == "string") {
-      e = Xe.from(e, r);
+      e = et.from(e, r);
     }
-    if (Xe.isBuffer(e)) return e.length === 0 ? -1 : wdt(i, e, t, r, a);
+    if (et.isBuffer(e)) return e.length === 0 ? -1 : flt(i, e, t, r, a);
     if (typeof e == "number") {
       e = e & 255;
       return typeof Uint8Array.prototype.indexOf == "function"
         ? a
           ? Uint8Array.prototype.indexOf.call(i, e, t)
           : Uint8Array.prototype.lastIndexOf.call(i, e, t)
-        : wdt(i, [e], t, r, a);
+        : flt(i, [e], t, r, a);
     }
     throw new TypeError("val must be string, number or Buffer");
   }
-  __name(Mdt, "bidirectionalIndexOf");
-  function wdt(i, e, t, r, a) {
+  __name(plt, "bidirectionalIndexOf");
+  function flt(i, e, t, r, a) {
     let s = 1;
     let o = i.length;
     let d = e.length;
@@ -510,17 +510,17 @@ var requireBuffer = __commonJS((aW) => {
       }
     return -1;
   }
-  __name(wdt, "arrayIndexOf");
-  Xe.prototype.includes = __name(function (e, t, r) {
+  __name(flt, "arrayIndexOf");
+  et.prototype.includes = __name(function (e, t, r) {
     return this.indexOf(e, t, r) !== -1;
   }, "includes");
-  Xe.prototype.indexOf = __name(function (e, t, r) {
-    return Mdt(this, e, t, r, true);
+  et.prototype.indexOf = __name(function (e, t, r) {
+    return plt(this, e, t, r, true);
   }, "indexOf");
-  Xe.prototype.lastIndexOf = __name(function (e, t, r) {
-    return Mdt(this, e, t, r, false);
+  et.prototype.lastIndexOf = __name(function (e, t, r) {
+    return plt(this, e, t, r, false);
   }, "lastIndexOf");
-  function omt(i, e, t, r) {
+  function swt(i, e, t, r) {
     t = Number(t) || 0;
     let a = i.length - t;
     if (r) {
@@ -538,29 +538,29 @@ var requireBuffer = __commonJS((aW) => {
     let o;
     for (o = 0; o < r; ++o) {
       let d = parseInt(e.substr(o * 2, 2), 16);
-      if (bje(d)) return o;
+      if (tXe(d)) return o;
       i[t + o] = d;
     }
     return o;
   }
-  __name(omt, "hexWrite");
-  function dmt(i, e, t, r) {
-    return Ode(dje(e, i.length - t), i, t, r);
+  __name(swt, "hexWrite");
+  function owt(i, e, t, r) {
+    return _fe(ZYe(e, i.length - t), i, t, r);
   }
-  __name(dmt, "utf8Write");
-  function cmt(i, e, t, r) {
-    return Ode(ymt(e), i, t, r);
+  __name(owt, "utf8Write");
+  function dwt(i, e, t, r) {
+    return _fe(wwt(e), i, t, r);
   }
-  __name(cmt, "asciiWrite");
-  function fmt(i, e, t, r) {
-    return Ode(Pdt(e), i, t, r);
+  __name(dwt, "asciiWrite");
+  function cwt(i, e, t, r) {
+    return _fe(Clt(e), i, t, r);
   }
-  __name(fmt, "base64Write");
-  function lmt(i, e, t, r) {
-    return Ode(Imt(e, i.length - t), i, t, r);
+  __name(cwt, "base64Write");
+  function fwt(i, e, t, r) {
+    return _fe(ywt(e, i.length - t), i, t, r);
   }
-  __name(lmt, "ucs2Write");
-  Xe.prototype.write = __name(function (e, t, r, a) {
+  __name(fwt, "ucs2Write");
+  et.prototype.write = __name(function (e, t, r, a) {
     if (t === void 0) {
       a = "utf8";
       r = this.length;
@@ -594,35 +594,35 @@ var requireBuffer = __commonJS((aW) => {
     for (;;)
       switch (a) {
         case "hex":
-          return omt(this, e, t, r);
+          return swt(this, e, t, r);
         case "utf8":
         case "utf-8":
-          return dmt(this, e, t, r);
+          return owt(this, e, t, r);
         case "ascii":
         case "latin1":
         case "binary":
-          return cmt(this, e, t, r);
+          return dwt(this, e, t, r);
         case "base64":
-          return fmt(this, e, t, r);
+          return cwt(this, e, t, r);
         case "ucs2":
         case "ucs-2":
         case "utf16le":
         case "utf-16le":
-          return lmt(this, e, t, r);
+          return fwt(this, e, t, r);
         default:
           if (o) throw new TypeError("Unknown encoding: " + a);
           a = ("" + a).toLowerCase();
           o = true;
       }
   }, "write");
-  Xe.prototype.toJSON = __name(function () {
+  et.prototype.toJSON = __name(function () {
     return { type: "Buffer", data: Array.prototype.slice.call(this._arr || this, 0) };
   }, "toJSON");
-  function bmt(i, e, t) {
-    return e === 0 && t === i.length ? nje.fromByteArray(i) : nje.fromByteArray(i.slice(e, t));
+  function lwt(i, e, t) {
+    return e === 0 && t === i.length ? XYe.fromByteArray(i) : XYe.fromByteArray(i.slice(e, t));
   }
-  __name(bmt, "base64Slice");
-  function Wdt(i, e, t) {
+  __name(lwt, "base64Slice");
+  function mlt(i, e, t) {
     t = Math.min(i.length, t);
     let r = [];
     let a = e;
@@ -685,34 +685,34 @@ var requireBuffer = __commonJS((aW) => {
       r.push(o);
       a += d;
     }
-    return _mt(r);
+    return bwt(r);
   }
-  __name(Wdt, "utf8Slice");
-  var ydt = 4096;
-  function _mt(i) {
+  __name(mlt, "utf8Slice");
+  var llt = 4096;
+  function bwt(i) {
     let e = i.length;
-    if (e <= ydt) return String.fromCharCode.apply(String, i);
+    if (e <= llt) return String.fromCharCode.apply(String, i);
     let t = "";
     let r = 0;
-    for (; r < e;) t += String.fromCharCode.apply(String, i.slice(r, (r += ydt)));
+    for (; r < e;) t += String.fromCharCode.apply(String, i.slice(r, (r += llt)));
     return t;
   }
-  __name(_mt, "decodeCodePointsArray");
-  function umt(i, e, t) {
+  __name(bwt, "decodeCodePointsArray");
+  function _wt(i, e, t) {
     let r = "";
     t = Math.min(i.length, t);
     for (let a = e; a < t; ++a) r += String.fromCharCode(i[a] & 127);
     return r;
   }
-  __name(umt, "asciiSlice");
-  function hmt(i, e, t) {
+  __name(_wt, "asciiSlice");
+  function uwt(i, e, t) {
     let r = "";
     t = Math.min(i.length, t);
     for (let a = e; a < t; ++a) r += String.fromCharCode(i[a]);
     return r;
   }
-  __name(hmt, "latin1Slice");
-  function pmt(i, e, t) {
+  __name(uwt, "latin1Slice");
+  function hwt(i, e, t) {
     let r = i.length;
     if (!e || e < 0) {
       e = 0;
@@ -721,18 +721,18 @@ var requireBuffer = __commonJS((aW) => {
       t = r;
     }
     let a = "";
-    for (let s = e; s < t; ++s) a += xmt[i[s]];
+    for (let s = e; s < t; ++s) a += Iwt[i[s]];
     return a;
   }
-  __name(pmt, "hexSlice");
-  function mmt(i, e, t) {
+  __name(hwt, "hexSlice");
+  function pwt(i, e, t) {
     let r = i.slice(e, t);
     let a = "";
     for (let s = 0; s < r.length - 1; s += 2) a += String.fromCharCode(r[s] + r[s + 1] * 256);
     return a;
   }
-  __name(mmt, "utf16leSlice");
-  Xe.prototype.slice = __name(function (e, t) {
+  __name(pwt, "utf16leSlice");
+  et.prototype.slice = __name(function (e, t) {
     let r = this.length;
     e = ~~e;
     t = t === void 0 ? r : ~~t;
@@ -760,19 +760,19 @@ var requireBuffer = __commonJS((aW) => {
       t = e;
     }
     let a = this.subarray(e, t);
-    Object.setPrototypeOf(a, Xe.prototype);
+    Object.setPrototypeOf(a, et.prototype);
     return a;
   }, "slice");
-  function Ac(i, e, t) {
+  function Fc(i, e, t) {
     if (i % 1 !== 0 || i < 0) throw new RangeError("offset is not uint");
     if (i + e > t) throw new RangeError("Trying to access beyond buffer length");
   }
-  __name(Ac, "checkOffset");
-  Xe.prototype.readUintLE = Xe.prototype.readUIntLE = __name(function (e, t, r) {
+  __name(Fc, "checkOffset");
+  et.prototype.readUintLE = et.prototype.readUIntLE = __name(function (e, t, r) {
     e = e >>> 0;
     t = t >>> 0;
     if (!r) {
-      Ac(e, t, this.length);
+      Fc(e, t, this.length);
     }
     let a = this[e];
     let s = 1;
@@ -780,85 +780,85 @@ var requireBuffer = __commonJS((aW) => {
     for (; ++o < t && (s *= 256);) a += this[e + o] * s;
     return a;
   }, "readUIntLE");
-  Xe.prototype.readUintBE = Xe.prototype.readUIntBE = __name(function (e, t, r) {
+  et.prototype.readUintBE = et.prototype.readUIntBE = __name(function (e, t, r) {
     e = e >>> 0;
     t = t >>> 0;
     if (!r) {
-      Ac(e, t, this.length);
+      Fc(e, t, this.length);
     }
     let a = this[e + --t];
     let s = 1;
     for (; t > 0 && (s *= 256);) a += this[e + --t] * s;
     return a;
   }, "readUIntBE");
-  Xe.prototype.readUint8 = Xe.prototype.readUInt8 = __name(function (e, t) {
+  et.prototype.readUint8 = et.prototype.readUInt8 = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 1, this.length);
+      Fc(e, 1, this.length);
     }
     return this[e];
   }, "readUInt8");
-  Xe.prototype.readUint16LE = Xe.prototype.readUInt16LE = __name(function (e, t) {
+  et.prototype.readUint16LE = et.prototype.readUInt16LE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 2, this.length);
+      Fc(e, 2, this.length);
     }
     return this[e] | (this[e + 1] << 8);
   }, "readUInt16LE");
-  Xe.prototype.readUint16BE = Xe.prototype.readUInt16BE = __name(function (e, t) {
+  et.prototype.readUint16BE = et.prototype.readUInt16BE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 2, this.length);
+      Fc(e, 2, this.length);
     }
     return (this[e] << 8) | this[e + 1];
   }, "readUInt16BE");
-  Xe.prototype.readUint32LE = Xe.prototype.readUInt32LE = __name(function (e, t) {
+  et.prototype.readUint32LE = et.prototype.readUInt32LE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 4, this.length);
+      Fc(e, 4, this.length);
     }
     return (this[e] | (this[e + 1] << 8) | (this[e + 2] << 16)) + this[e + 3] * 16777216;
   }, "readUInt32LE");
-  Xe.prototype.readUint32BE = Xe.prototype.readUInt32BE = __name(function (e, t) {
+  et.prototype.readUint32BE = et.prototype.readUInt32BE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 4, this.length);
+      Fc(e, 4, this.length);
     }
     return this[e] * 16777216 + ((this[e + 1] << 16) | (this[e + 2] << 8) | this[e + 3]);
   }, "readUInt32BE");
-  Xe.prototype.readBigUInt64LE = V7(
+  et.prototype.readBigUInt64LE = y7(
     __name(function (e) {
       e = e >>> 0;
-      iW(e, "offset");
+      iB(e, "offset");
       let t = this[e];
       let r = this[e + 7];
       if (t === void 0 || r === void 0) {
-        nte(e, this.length - 8);
+        Are(e, this.length - 8);
       }
       let a = t + this[++e] * 2 ** 8 + this[++e] * 2 ** 16 + this[++e] * 2 ** 24;
       let s = this[++e] + this[++e] * 2 ** 8 + this[++e] * 2 ** 16 + r * 2 ** 24;
       return BigInt(a) + (BigInt(s) << BigInt(32));
     }, "readBigUInt64LE"),
   );
-  Xe.prototype.readBigUInt64BE = V7(
+  et.prototype.readBigUInt64BE = y7(
     __name(function (e) {
       e = e >>> 0;
-      iW(e, "offset");
+      iB(e, "offset");
       let t = this[e];
       let r = this[e + 7];
       if (t === void 0 || r === void 0) {
-        nte(e, this.length - 8);
+        Are(e, this.length - 8);
       }
       let a = t * 2 ** 24 + this[++e] * 2 ** 16 + this[++e] * 2 ** 8 + this[++e];
       let s = this[++e] * 2 ** 24 + this[++e] * 2 ** 16 + this[++e] * 2 ** 8 + r;
       return (BigInt(a) << BigInt(32)) + BigInt(s);
     }, "readBigUInt64BE"),
   );
-  Xe.prototype.readIntLE = __name(function (e, t, r) {
+  et.prototype.readIntLE = __name(function (e, t, r) {
     e = e >>> 0;
     t = t >>> 0;
     if (!r) {
-      Ac(e, t, this.length);
+      Fc(e, t, this.length);
     }
     let a = this[e];
     let s = 1;
@@ -870,11 +870,11 @@ var requireBuffer = __commonJS((aW) => {
     }
     return a;
   }, "readIntLE");
-  Xe.prototype.readIntBE = __name(function (e, t, r) {
+  et.prototype.readIntBE = __name(function (e, t, r) {
     e = e >>> 0;
     t = t >>> 0;
     if (!r) {
-      Ac(e, t, this.length);
+      Fc(e, t, this.length);
     }
     let a = t;
     let s = 1;
@@ -886,163 +886,163 @@ var requireBuffer = __commonJS((aW) => {
     }
     return o;
   }, "readIntBE");
-  Xe.prototype.readInt8 = __name(function (e, t) {
+  et.prototype.readInt8 = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 1, this.length);
+      Fc(e, 1, this.length);
     }
     return this[e] & 128 ? (255 - this[e] + 1) * -1 : this[e];
   }, "readInt8");
-  Xe.prototype.readInt16LE = __name(function (e, t) {
+  et.prototype.readInt16LE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 2, this.length);
+      Fc(e, 2, this.length);
     }
     let r = this[e] | (this[e + 1] << 8);
     return r & 32768 ? r | 4294901760 : r;
   }, "readInt16LE");
-  Xe.prototype.readInt16BE = __name(function (e, t) {
+  et.prototype.readInt16BE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 2, this.length);
+      Fc(e, 2, this.length);
     }
     let r = this[e + 1] | (this[e] << 8);
     return r & 32768 ? r | 4294901760 : r;
   }, "readInt16BE");
-  Xe.prototype.readInt32LE = __name(function (e, t) {
+  et.prototype.readInt32LE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 4, this.length);
+      Fc(e, 4, this.length);
     }
     return this[e] | (this[e + 1] << 8) | (this[e + 2] << 16) | (this[e + 3] << 24);
   }, "readInt32LE");
-  Xe.prototype.readInt32BE = __name(function (e, t) {
+  et.prototype.readInt32BE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 4, this.length);
+      Fc(e, 4, this.length);
     }
     return (this[e] << 24) | (this[e + 1] << 16) | (this[e + 2] << 8) | this[e + 3];
   }, "readInt32BE");
-  Xe.prototype.readBigInt64LE = V7(
+  et.prototype.readBigInt64LE = y7(
     __name(function (e) {
       e = e >>> 0;
-      iW(e, "offset");
+      iB(e, "offset");
       let t = this[e];
       let r = this[e + 7];
       if (t === void 0 || r === void 0) {
-        nte(e, this.length - 8);
+        Are(e, this.length - 8);
       }
       let a = this[e + 4] + this[e + 5] * 2 ** 8 + this[e + 6] * 2 ** 16 + (r << 24);
       return (BigInt(a) << BigInt(32)) + BigInt(t + this[++e] * 2 ** 8 + this[++e] * 2 ** 16 + this[++e] * 2 ** 24);
     }, "readBigInt64LE"),
   );
-  Xe.prototype.readBigInt64BE = V7(
+  et.prototype.readBigInt64BE = y7(
     __name(function (e) {
       e = e >>> 0;
-      iW(e, "offset");
+      iB(e, "offset");
       let t = this[e];
       let r = this[e + 7];
       if (t === void 0 || r === void 0) {
-        nte(e, this.length - 8);
+        Are(e, this.length - 8);
       }
       let a = (t << 24) + this[++e] * 2 ** 16 + this[++e] * 2 ** 8 + this[++e];
       return (BigInt(a) << BigInt(32)) + BigInt(this[++e] * 2 ** 24 + this[++e] * 2 ** 16 + this[++e] * 2 ** 8 + r);
     }, "readBigInt64BE"),
   );
-  Xe.prototype.readFloatLE = __name(function (e, t) {
+  et.prototype.readFloatLE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 4, this.length);
+      Fc(e, 4, this.length);
     }
-    return rW.read(this, e, true, 23, 4);
+    return rB.read(this, e, true, 23, 4);
   }, "readFloatLE");
-  Xe.prototype.readFloatBE = __name(function (e, t) {
+  et.prototype.readFloatBE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 4, this.length);
+      Fc(e, 4, this.length);
     }
-    return rW.read(this, e, false, 23, 4);
+    return rB.read(this, e, false, 23, 4);
   }, "readFloatBE");
-  Xe.prototype.readDoubleLE = __name(function (e, t) {
+  et.prototype.readDoubleLE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 8, this.length);
+      Fc(e, 8, this.length);
     }
-    return rW.read(this, e, true, 52, 8);
+    return rB.read(this, e, true, 52, 8);
   }, "readDoubleLE");
-  Xe.prototype.readDoubleBE = __name(function (e, t) {
+  et.prototype.readDoubleBE = __name(function (e, t) {
     e = e >>> 0;
     if (!t) {
-      Ac(e, 8, this.length);
+      Fc(e, 8, this.length);
     }
-    return rW.read(this, e, false, 52, 8);
+    return rB.read(this, e, false, 52, 8);
   }, "readDoubleBE");
-  function ib(i, e, t, r, a, s) {
-    if (!Xe.isBuffer(i)) throw new TypeError('"buffer" argument must be a Buffer instance');
+  function gb(i, e, t, r, a, s) {
+    if (!et.isBuffer(i)) throw new TypeError('"buffer" argument must be a Buffer instance');
     if (e > a || e < s) throw new RangeError('"value" argument is out of bounds');
     if (t + r > i.length) throw new RangeError("Index out of range");
   }
-  __name(ib, "checkInt");
-  Xe.prototype.writeUintLE = Xe.prototype.writeUIntLE = __name(function (e, t, r, a) {
+  __name(gb, "checkInt");
+  et.prototype.writeUintLE = et.prototype.writeUIntLE = __name(function (e, t, r, a) {
     e = +e;
     t = t >>> 0;
     r = r >>> 0;
     if (!a) {
       let d = Math.pow(2, 8 * r) - 1;
-      ib(this, e, t, r, d, 0);
+      gb(this, e, t, r, d, 0);
     }
     let s = 1;
     let o = 0;
     for (this[t] = e & 255; ++o < r && (s *= 256);) this[t + o] = (e / s) & 255;
     return t + r;
   }, "writeUIntLE");
-  Xe.prototype.writeUintBE = Xe.prototype.writeUIntBE = __name(function (e, t, r, a) {
+  et.prototype.writeUintBE = et.prototype.writeUIntBE = __name(function (e, t, r, a) {
     e = +e;
     t = t >>> 0;
     r = r >>> 0;
     if (!a) {
       let d = Math.pow(2, 8 * r) - 1;
-      ib(this, e, t, r, d, 0);
+      gb(this, e, t, r, d, 0);
     }
     let s = r - 1;
     let o = 1;
     for (this[t + s] = e & 255; --s >= 0 && (o *= 256);) this[t + s] = (e / o) & 255;
     return t + r;
   }, "writeUIntBE");
-  Xe.prototype.writeUint8 = Xe.prototype.writeUInt8 = __name(function (e, t, r) {
+  et.prototype.writeUint8 = et.prototype.writeUInt8 = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 1, 255, 0);
+      gb(this, e, t, 1, 255, 0);
     }
     this[t] = e & 255;
     return t + 1;
   }, "writeUInt8");
-  Xe.prototype.writeUint16LE = Xe.prototype.writeUInt16LE = __name(function (e, t, r) {
+  et.prototype.writeUint16LE = et.prototype.writeUInt16LE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 2, 65535, 0);
+      gb(this, e, t, 2, 65535, 0);
     }
     this[t] = e & 255;
     this[t + 1] = e >>> 8;
     return t + 2;
   }, "writeUInt16LE");
-  Xe.prototype.writeUint16BE = Xe.prototype.writeUInt16BE = __name(function (e, t, r) {
+  et.prototype.writeUint16BE = et.prototype.writeUInt16BE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 2, 65535, 0);
+      gb(this, e, t, 2, 65535, 0);
     }
     this[t] = e >>> 8;
     this[t + 1] = e & 255;
     return t + 2;
   }, "writeUInt16BE");
-  Xe.prototype.writeUint32LE = Xe.prototype.writeUInt32LE = __name(function (e, t, r) {
+  et.prototype.writeUint32LE = et.prototype.writeUInt32LE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 4, 4294967295, 0);
+      gb(this, e, t, 4, 4294967295, 0);
     }
     this[t + 3] = e >>> 24;
     this[t + 2] = e >>> 16;
@@ -1050,11 +1050,11 @@ var requireBuffer = __commonJS((aW) => {
     this[t] = e & 255;
     return t + 4;
   }, "writeUInt32LE");
-  Xe.prototype.writeUint32BE = Xe.prototype.writeUInt32BE = __name(function (e, t, r) {
+  et.prototype.writeUint32BE = et.prototype.writeUInt32BE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 4, 4294967295, 0);
+      gb(this, e, t, 4, 4294967295, 0);
     }
     this[t] = e >>> 24;
     this[t + 1] = e >>> 16;
@@ -1062,8 +1062,8 @@ var requireBuffer = __commonJS((aW) => {
     this[t + 3] = e & 255;
     return t + 4;
   }, "writeUInt32BE");
-  function Bdt(i, e, t, r, a) {
-    Sdt(e, r, a, i, t, 7);
+  function glt(i, e, t, r, a) {
+    xlt(e, r, a, i, t, 7);
     let s = Number(e & BigInt(4294967295));
     i[t++] = s;
     s = s >> 8;
@@ -1082,9 +1082,9 @@ var requireBuffer = __commonJS((aW) => {
     i[t++] = o;
     return t;
   }
-  __name(Bdt, "wrtBigUInt64LE");
-  function Adt(i, e, t, r, a) {
-    Sdt(e, r, a, i, t, 7);
+  __name(glt, "wrtBigUInt64LE");
+  function vlt(i, e, t, r, a) {
+    xlt(e, r, a, i, t, 7);
     let s = Number(e & BigInt(4294967295));
     i[t + 7] = s;
     s = s >> 8;
@@ -1103,23 +1103,23 @@ var requireBuffer = __commonJS((aW) => {
     i[t] = o;
     return t + 8;
   }
-  __name(Adt, "wrtBigUInt64BE");
-  Xe.prototype.writeBigUInt64LE = V7(
+  __name(vlt, "wrtBigUInt64BE");
+  et.prototype.writeBigUInt64LE = y7(
     __name(function (e, t = 0) {
-      return Bdt(this, e, t, BigInt(0), BigInt("0xffffffffffffffff"));
+      return glt(this, e, t, BigInt(0), BigInt("0xffffffffffffffff"));
     }, "writeBigUInt64LE"),
   );
-  Xe.prototype.writeBigUInt64BE = V7(
+  et.prototype.writeBigUInt64BE = y7(
     __name(function (e, t = 0) {
-      return Adt(this, e, t, BigInt(0), BigInt("0xffffffffffffffff"));
+      return vlt(this, e, t, BigInt(0), BigInt("0xffffffffffffffff"));
     }, "writeBigUInt64BE"),
   );
-  Xe.prototype.writeIntLE = __name(function (e, t, r, a) {
+  et.prototype.writeIntLE = __name(function (e, t, r, a) {
     e = +e;
     t = t >>> 0;
     if (!a) {
       let c = Math.pow(2, 8 * r - 1);
-      ib(this, e, t, r, c - 1, -c);
+      gb(this, e, t, r, c - 1, -c);
     }
     let s = 0;
     let o = 1;
@@ -1132,12 +1132,12 @@ var requireBuffer = __commonJS((aW) => {
     }
     return t + r;
   }, "writeIntLE");
-  Xe.prototype.writeIntBE = __name(function (e, t, r, a) {
+  et.prototype.writeIntBE = __name(function (e, t, r, a) {
     e = +e;
     t = t >>> 0;
     if (!a) {
       let c = Math.pow(2, 8 * r - 1);
-      ib(this, e, t, r, c - 1, -c);
+      gb(this, e, t, r, c - 1, -c);
     }
     let s = r - 1;
     let o = 1;
@@ -1150,11 +1150,11 @@ var requireBuffer = __commonJS((aW) => {
     }
     return t + r;
   }, "writeIntBE");
-  Xe.prototype.writeInt8 = __name(function (e, t, r) {
+  et.prototype.writeInt8 = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 1, 127, -128);
+      gb(this, e, t, 1, 127, -128);
     }
     if (e < 0) {
       e = 255 + e + 1;
@@ -1162,31 +1162,31 @@ var requireBuffer = __commonJS((aW) => {
     this[t] = e & 255;
     return t + 1;
   }, "writeInt8");
-  Xe.prototype.writeInt16LE = __name(function (e, t, r) {
+  et.prototype.writeInt16LE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 2, 32767, -32768);
+      gb(this, e, t, 2, 32767, -32768);
     }
     this[t] = e & 255;
     this[t + 1] = e >>> 8;
     return t + 2;
   }, "writeInt16LE");
-  Xe.prototype.writeInt16BE = __name(function (e, t, r) {
+  et.prototype.writeInt16BE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 2, 32767, -32768);
+      gb(this, e, t, 2, 32767, -32768);
     }
     this[t] = e >>> 8;
     this[t + 1] = e & 255;
     return t + 2;
   }, "writeInt16BE");
-  Xe.prototype.writeInt32LE = __name(function (e, t, r) {
+  et.prototype.writeInt32LE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 4, 2147483647, -2147483648);
+      gb(this, e, t, 4, 2147483647, -2147483648);
     }
     this[t] = e & 255;
     this[t + 1] = e >>> 8;
@@ -1194,11 +1194,11 @@ var requireBuffer = __commonJS((aW) => {
     this[t + 3] = e >>> 24;
     return t + 4;
   }, "writeInt32LE");
-  Xe.prototype.writeInt32BE = __name(function (e, t, r) {
+  et.prototype.writeInt32BE = __name(function (e, t, r) {
     e = +e;
     t = t >>> 0;
     if (!r) {
-      ib(this, e, t, 4, 2147483647, -2147483648);
+      gb(this, e, t, 4, 2147483647, -2147483648);
     }
     if (e < 0) {
       e = 4294967295 + e + 1;
@@ -1209,55 +1209,55 @@ var requireBuffer = __commonJS((aW) => {
     this[t + 3] = e & 255;
     return t + 4;
   }, "writeInt32BE");
-  Xe.prototype.writeBigInt64LE = V7(
+  et.prototype.writeBigInt64LE = y7(
     __name(function (e, t = 0) {
-      return Bdt(this, e, t, -BigInt("0x8000000000000000"), BigInt("0x7fffffffffffffff"));
+      return glt(this, e, t, -BigInt("0x8000000000000000"), BigInt("0x7fffffffffffffff"));
     }, "writeBigInt64LE"),
   );
-  Xe.prototype.writeBigInt64BE = V7(
+  et.prototype.writeBigInt64BE = y7(
     __name(function (e, t = 0) {
-      return Adt(this, e, t, -BigInt("0x8000000000000000"), BigInt("0x7fffffffffffffff"));
+      return vlt(this, e, t, -BigInt("0x8000000000000000"), BigInt("0x7fffffffffffffff"));
     }, "writeBigInt64BE"),
   );
-  function Tdt(i, e, t, r, a, s) {
+  function wlt(i, e, t, r, a, s) {
     if (t + r > i.length) throw new RangeError("Index out of range");
     if (t < 0) throw new RangeError("Index out of range");
   }
-  __name(Tdt, "checkIEEE754");
-  function Rdt(i, e, t, r, a) {
+  __name(wlt, "checkIEEE754");
+  function ylt(i, e, t, r, a) {
     e = +e;
     t = t >>> 0;
     if (!a) {
-      Tdt(i, e, t, 4, 34028234663852886e22, -34028234663852886e22);
+      wlt(i, e, t, 4, 34028234663852886e22, -34028234663852886e22);
     }
-    rW.write(i, e, t, r, 23, 4);
+    rB.write(i, e, t, r, 23, 4);
     return t + 4;
   }
-  __name(Rdt, "writeFloat");
-  Xe.prototype.writeFloatLE = __name(function (e, t, r) {
-    return Rdt(this, e, t, true, r);
+  __name(ylt, "writeFloat");
+  et.prototype.writeFloatLE = __name(function (e, t, r) {
+    return ylt(this, e, t, true, r);
   }, "writeFloatLE");
-  Xe.prototype.writeFloatBE = __name(function (e, t, r) {
-    return Rdt(this, e, t, false, r);
+  et.prototype.writeFloatBE = __name(function (e, t, r) {
+    return ylt(this, e, t, false, r);
   }, "writeFloatBE");
-  function kdt(i, e, t, r, a) {
+  function Ilt(i, e, t, r, a) {
     e = +e;
     t = t >>> 0;
     if (!a) {
-      Tdt(i, e, t, 8, 17976931348623157e292, -17976931348623157e292);
+      wlt(i, e, t, 8, 17976931348623157e292, -17976931348623157e292);
     }
-    rW.write(i, e, t, r, 52, 8);
+    rB.write(i, e, t, r, 52, 8);
     return t + 8;
   }
-  __name(kdt, "writeDouble");
-  Xe.prototype.writeDoubleLE = __name(function (e, t, r) {
-    return kdt(this, e, t, true, r);
+  __name(Ilt, "writeDouble");
+  et.prototype.writeDoubleLE = __name(function (e, t, r) {
+    return Ilt(this, e, t, true, r);
   }, "writeDoubleLE");
-  Xe.prototype.writeDoubleBE = __name(function (e, t, r) {
-    return kdt(this, e, t, false, r);
+  et.prototype.writeDoubleBE = __name(function (e, t, r) {
+    return Ilt(this, e, t, false, r);
   }, "writeDoubleBE");
-  Xe.prototype.copy = __name(function (e, t, r, a) {
-    if (!Xe.isBuffer(e)) throw new TypeError("argument should be a Buffer");
+  et.prototype.copy = __name(function (e, t, r, a) {
+    if (!et.isBuffer(e)) throw new TypeError("argument should be a Buffer");
     if (!r) {
       r = 0;
     }
@@ -1291,7 +1291,7 @@ var requireBuffer = __commonJS((aW) => {
     }
     return s;
   }, "copy");
-  Xe.prototype.fill = __name(function (e, t, r, a) {
+  et.prototype.fill = __name(function (e, t, r, a) {
     if (typeof e == "string") {
       if (typeof t == "string") {
         a = t;
@@ -1304,7 +1304,7 @@ var requireBuffer = __commonJS((aW) => {
         }
       }
       if (a !== void 0 && typeof a != "string") throw new TypeError("encoding must be a string");
-      if (typeof a == "string" && !Xe.isEncoding(a)) throw new TypeError("Unknown encoding: " + a);
+      if (typeof a == "string" && !et.isEncoding(a)) throw new TypeError("Unknown encoding: " + a);
       if (e.length === 1) {
         let o = e.charCodeAt(0);
         if ((a === "utf8" && o < 128) || a === "latin1") {
@@ -1328,16 +1328,16 @@ var requireBuffer = __commonJS((aW) => {
     let s;
     if (typeof e == "number") for (s = t; s < r; ++s) this[s] = e;
     else {
-      let o = Xe.isBuffer(e) ? e : Xe.from(e, a);
+      let o = et.isBuffer(e) ? e : et.from(e, a);
       let d = o.length;
       if (d === 0) throw new TypeError('The value "' + e + '" is invalid for argument "value"');
       for (s = 0; s < r - t; ++s) this[s + t] = o[s % d];
     }
     return this;
   }, "fill");
-  var tW = {};
-  function lje(i, e, t) {
-    tW[i] = class extends t {
+  var tB = {};
+  function eXe(i, e, t) {
+    tB[i] = class extends t {
       static {
         __name(this, "NodeError");
       }
@@ -1359,33 +1359,33 @@ var requireBuffer = __commonJS((aW) => {
       }
     };
   }
-  __name(lje, "E");
-  lje(
+  __name(eXe, "E");
+  eXe(
     "ERR_BUFFER_OUT_OF_BOUNDS",
     function (i) {
       return i ? `${i} is outside of buffer bounds` : "Attempt to access memory outside buffer bounds";
     },
     RangeError,
   );
-  lje(
+  eXe(
     "ERR_INVALID_ARG_TYPE",
     function (i, e) {
       return `The "${i}" argument must be of type number. Received type ${typeof e}`;
     },
     TypeError,
   );
-  lje(
+  eXe(
     "ERR_OUT_OF_RANGE",
     function (i, e, t) {
       let r = `The value of "${i}" is out of range.`;
       let a = t;
       if (Number.isInteger(t) && Math.abs(t) > 2 ** 32) {
-        a = Idt(String(t));
+        a = blt(String(t));
       } else {
         if (typeof t == "bigint") {
           a = String(t);
           if (t > BigInt(2) ** BigInt(32) || t < -(BigInt(2) ** BigInt(32))) {
-            a = Idt(a);
+            a = blt(a);
           }
           a += "n";
         }
@@ -1395,22 +1395,22 @@ var requireBuffer = __commonJS((aW) => {
     },
     RangeError,
   );
-  function Idt(i) {
+  function blt(i) {
     let e = "";
     let t = i.length;
     let r = i[0] === "-" ? 1 : 0;
     for (; t >= r + 4; t -= 3) e = `_${i.slice(t - 3, t)}${e}`;
     return `${i.slice(0, t)}${e}`;
   }
-  __name(Idt, "addNumericalSeparator");
-  function gmt(i, e, t) {
-    iW(e, "offset");
+  __name(blt, "addNumericalSeparator");
+  function mwt(i, e, t) {
+    iB(e, "offset");
     if (i[e] === void 0 || i[e + t] === void 0) {
-      nte(e, i.length - (t + 1));
+      Are(e, i.length - (t + 1));
     }
   }
-  __name(gmt, "checkBounds");
-  function Sdt(i, e, t, r, a, s) {
+  __name(mwt, "checkBounds");
+  function xlt(i, e, t, r, a, s) {
     if (i > t || i < e) {
       let o = typeof e == "bigint" ? "n" : "";
       let d;
@@ -1420,34 +1420,34 @@ var requireBuffer = __commonJS((aW) => {
             ? (d = `>= 0${o} and < 2${o} ** ${(s + 1) * 8}${o}`)
             : (d = `>= -(2${o} ** ${(s + 1) * 8 - 1}${o}) and < 2 ** ${(s + 1) * 8 - 1}${o}`)
           : (d = `>= ${e}${o} and <= ${t}${o}`),
-        new tW.ERR_OUT_OF_RANGE("value", d, i)
+        new tB.ERR_OUT_OF_RANGE("value", d, i)
       );
     }
-    gmt(r, a, s);
+    mwt(r, a, s);
   }
-  __name(Sdt, "checkIntBI");
-  function iW(i, e) {
-    if (typeof i != "number") throw new tW.ERR_INVALID_ARG_TYPE(e, "number", i);
+  __name(xlt, "checkIntBI");
+  function iB(i, e) {
+    if (typeof i != "number") throw new tB.ERR_INVALID_ARG_TYPE(e, "number", i);
   }
-  __name(iW, "validateNumber");
-  function nte(i, e, t) {
+  __name(iB, "validateNumber");
+  function Are(i, e, t) {
     throw Math.floor(i) !== i
-      ? (iW(i, t), new tW.ERR_OUT_OF_RANGE(t || "offset", "an integer", i))
+      ? (iB(i, t), new tB.ERR_OUT_OF_RANGE(t || "offset", "an integer", i))
       : e < 0
-        ? new tW.ERR_BUFFER_OUT_OF_BOUNDS()
-        : new tW.ERR_OUT_OF_RANGE(t || "offset", `>= ${t ? 1 : 0} and <= ${e}`, i);
+        ? new tB.ERR_BUFFER_OUT_OF_BOUNDS()
+        : new tB.ERR_OUT_OF_RANGE(t || "offset", `>= ${t ? 1 : 0} and <= ${e}`, i);
   }
-  __name(nte, "boundsError");
-  var vmt = /[^+/0-9A-Za-z-_]/g;
-  function wmt(i) {
+  __name(Are, "boundsError");
+  var gwt = /[^+/0-9A-Za-z-_]/g;
+  function vwt(i) {
     i = i.split("=")[0];
-    i = i.trim().replace(vmt, "");
+    i = i.trim().replace(gwt, "");
     if (i.length < 2) return "";
     for (; i.length % 4 !== 0;) i = i + "=";
     return i;
   }
-  __name(wmt, "base64clean");
-  function dje(i, e) {
+  __name(vwt, "base64clean");
+  function ZYe(i, e) {
     e = e || 1 / 0;
     let t;
     let r = i.length;
@@ -1499,14 +1499,14 @@ var requireBuffer = __commonJS((aW) => {
     }
     return s;
   }
-  __name(dje, "utf8ToBytes");
-  function ymt(i) {
+  __name(ZYe, "utf8ToBytes");
+  function wwt(i) {
     let e = [];
     for (let t = 0; t < i.length; ++t) e.push(i.charCodeAt(t) & 255);
     return e;
   }
-  __name(ymt, "asciiToBytes");
-  function Imt(i, e) {
+  __name(wwt, "asciiToBytes");
+  function ywt(i, e) {
     let t;
     let r;
     let a;
@@ -1520,29 +1520,29 @@ var requireBuffer = __commonJS((aW) => {
     }
     return s;
   }
-  __name(Imt, "utf16leToBytes");
-  function Pdt(i) {
-    return nje.toByteArray(wmt(i));
+  __name(ywt, "utf16leToBytes");
+  function Clt(i) {
+    return XYe.toByteArray(vwt(i));
   }
-  __name(Pdt, "base64ToBytes");
-  function Ode(i, e, t, r) {
+  __name(Clt, "base64ToBytes");
+  function _fe(i, e, t, r) {
     let a;
     for (a = 0; a < r && !(a + t >= e.length || a >= i.length); ++a) e[a + t] = i[a];
     return a;
   }
-  __name(Ode, "blitBuffer");
-  function r2(i, e) {
+  __name(_fe, "blitBuffer");
+  function W4(i, e) {
     return (
       i instanceof e ||
       (i != null && i.constructor != null && i.constructor.name != null && i.constructor.name === e.name)
     );
   }
-  __name(r2, "isInstance");
-  function bje(i) {
+  __name(W4, "isInstance");
+  function tXe(i) {
     return i !== i;
   }
-  __name(bje, "numberIsNaN");
-  var xmt = (function () {
+  __name(tXe, "numberIsNaN");
+  var Iwt = (function () {
     let i = "0123456789abcdef";
     let e = new Array(256);
     for (let t = 0; t < 16; ++t) {
@@ -1551,12 +1551,12 @@ var requireBuffer = __commonJS((aW) => {
     }
     return e;
   })();
-  function V7(i) {
-    return typeof BigInt > "u" ? Cmt : i;
+  function y7(i) {
+    return typeof BigInt > "u" ? xwt : i;
   }
-  __name(V7, "defineBigIntMethod");
-  function Cmt() {
+  __name(y7, "defineBigIntMethod");
+  function xwt() {
     throw new Error("BigInt not supported");
   }
-  __name(Cmt, "BufferBigIntNotDefined");
+  __name(xwt, "BufferBigIntNotDefined");
 });

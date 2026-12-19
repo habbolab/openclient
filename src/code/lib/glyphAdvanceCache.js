@@ -67,12 +67,12 @@ function resolveOptions(i) {
   let m;
   let v;
   if (p) {
-    let R = __name((k) => Math.max(0, Math.min(255, Math.trunc(k))), "clamp");
+    let T = __name((k) => Math.max(0, Math.min(255, Math.trunc(k))), "clamp");
     v = [
-      R(u[0] * p.redMultiplier + p.redOffset),
-      R(u[1] * p.greenMultiplier + p.greenOffset),
-      R(u[2] * p.blueMultiplier + p.blueOffset),
-      R(u[3] * p.alphaMultiplier + p.alphaOffset),
+      T(u[0] * p.redMultiplier + p.redOffset),
+      T(u[1] * p.greenMultiplier + p.greenOffset),
+      T(u[2] * p.blueMultiplier + p.blueOffset),
+      T(u[3] * p.alphaMultiplier + p.alphaOffset),
     ];
     m = [...v];
     m[3] = quantizeAir32AlphaMultiplier(v[3] / 255);
@@ -83,10 +83,10 @@ function resolveOptions(i) {
   let I = i.textDecoration ?? null;
   if (I !== null && I !== "underline") throw new RangeError("textDecoration must be underline or null");
   let C = I === "underline";
-  let E = resolveHabboEtching(i.etchingColor, i.etchingPosition);
-  if ((C || E) && d !== "habbo-retained")
+  let W = resolveHabboEtching(i.etchingColor, i.etchingPosition);
+  if ((C || W) && d !== "habbo-retained")
     throw new RangeError("textDecoration and etching require renderingPipeline=habbo-retained");
-  if ((C || E) && e !== "advanced")
+  if ((C || W) && e !== "advanced")
     throw new RangeError("Habbo skin effects are currently exact for ADVANCED text only");
   return {
     antiAliasType: e,
@@ -108,7 +108,7 @@ function resolveOptions(i) {
     target: i.target,
     rasterCache: i.rasterCache,
     underline: C,
-    etching: E,
+    etching: W,
   };
 }
 __name(resolveOptions, "resolveOptions");
@@ -363,22 +363,22 @@ function renderAdvancedRetainedPass(i, e, t, r, a, s, o, d, c, f, l, b) {
         C = { entries: new Map(), bytes: 0 };
         glyphCoverageCache.set(i, C);
       }
-      let E = C ? air32GlyphRasterKey(u.codepoint, I.setup, [Math.fround(d.outside), Math.fround(d.inside)]) : null;
-      let R = C?.entries.get(E);
-      if (R) {
-        C.entries.delete(E);
-        C.entries.set(E, R);
+      let W = C ? air32GlyphRasterKey(u.codepoint, I.setup, [Math.fround(d.outside), Math.fround(d.inside)]) : null;
+      let T = C?.entries.get(W);
+      if (T) {
+        C.entries.delete(W);
+        C.entries.set(W, T);
       } else {
         let k = rasterizeRetainedOccurrence(w, I.setup, d);
-        R = { width: k.width, height: k.height, coverage: k.coverage };
-        if (C && R.coverage.byteLength <= 512 * 1024)
-          for (C.entries.set(E, R), C.bytes += R.coverage.byteLength; C.entries.size > 4096 || C.bytes > 512 * 1024;) {
-            let [S, G] = C.entries.entries().next().value;
+        T = { width: k.width, height: k.height, coverage: k.coverage };
+        if (C && T.coverage.byteLength <= 512 * 1024)
+          for (C.entries.set(W, T), C.bytes += T.coverage.byteLength; C.entries.size > 4096 || C.bytes > 512 * 1024;) {
+            let [S, V] = C.entries.entries().next().value;
             C.entries.delete(S);
-            C.bytes -= G.coverage.byteLength;
+            C.bytes -= V.coverage.byteLength;
           }
       }
-      v = { ...R, originX: I.setup.originX, originY: I.setup.originY };
+      v = { ...T, originX: I.setup.originX, originY: I.setup.originY };
       if (p && v.coverage.byteLength <= maxCoverageCacheBytes)
         for (
           p.entries.set(m, v), p.bytes += v.coverage.byteLength;
@@ -457,17 +457,17 @@ function compositeRetainedNativeGlyph(i, e, t, r, a, s, o) {
     let v = s + m;
     let I = (i.height - 1 - m) * i.width + b;
     let C = (v * t + a + b) * 4;
-    for (let E = b; E < _; E++, I++, C += 4) {
-      let R = i.coverage[I];
-      if (R === 0) continue;
+    for (let W = b; W < _; W++, I++, C += 4) {
+      let T = i.coverage[I];
+      if (T === 0) continue;
       let k = e[C];
       let S = e[C + 1];
-      let G = e[C + 2];
+      let V = e[C + 2];
       let z = e[C + 3];
-      e[C] = k + (((d - ((k * l) >> 8)) * R) >> 8);
-      e[C + 1] = S + (((c - ((S * l) >> 8)) * R) >> 8);
-      e[C + 2] = G + (((f - ((G * l) >> 8)) * R) >> 8);
-      e[C + 3] = z + (((l - ((z * l) >> 8)) * R) >> 8);
+      e[C] = k + (((d - ((k * l) >> 8)) * T) >> 8);
+      e[C + 1] = S + (((c - ((S * l) >> 8)) * T) >> 8);
+      e[C + 2] = V + (((f - ((V * l) >> 8)) * T) >> 8);
+      e[C + 3] = z + (((l - ((z * l) >> 8)) * T) >> 8);
     }
   }
 }

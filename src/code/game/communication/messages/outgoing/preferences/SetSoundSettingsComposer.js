@@ -3,8 +3,11 @@ var SetSoundSettingsComposer = class {
     __name(this, "SetSoundSettingsComposer");
   }
   _array = [];
-  constructor(e, t, r) {
+  constructor(e, t, r, a = -1) {
     this._array.push(r, t, e);
+    if (a >= 0) {
+      this._array.push(a);
+    }
   }
   getMessageArray() {
     return this._array ?? [];

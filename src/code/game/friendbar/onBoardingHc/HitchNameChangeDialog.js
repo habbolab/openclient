@@ -55,11 +55,11 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
     this._dialogFrame.addChild(this._errorContainer);
     this._inputDefaultString = this._context?.getLocalization("name", "Enter name here") ?? "Enter name here";
     this._inputField = LoaderUI.createTextField(this._inputDefaultString, 18, 6710886, true, false, true);
+    this._inputField.autoSize = TextFieldAutoSize.NONE;
     this._dialogFrame.addChild(this._inputField);
     this._inputField.x = t.x + 16;
     this._inputField.y = t.y + Math.trunc((t.height - this._inputField.height) / 2);
     this._inputField.width = t.width - 30;
-    this._inputField.addEventListener(FlashMouseEvent.CLICK, this.onInputClicked);
     this._inputField.addEventListener(FlashEvent.CHANGE, this.onInputChange);
     this._nameOkIcon = createOnboardingBitmap("icon_name_ok_png");
     this._dialogFrame.addChild(this._nameOkIcon);

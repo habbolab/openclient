@@ -35,39 +35,39 @@ var FurniAreaMenu = class FurniAreaMenu {
     let v = !p?.propertyExists(m) || p.getBoolean(m);
     let w = r != null && !r.isChooserDisabled();
     for (let { object: I, category: C } of a) {
-      let E = C === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
-      let R = E ? (w ? r.createChooserItem(I.getId()) : null) : t.createChooserItem(I, C);
-      if (R == null || (!E && R.id <= 0)) continue;
-      let k = E && r?.isUserBlocked(R.id);
+      let W = C === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
+      let T = W ? (w ? r.createChooserItem(I.getId()) : null) : t.createChooserItem(I, C);
+      if (T == null || (!W && T.id <= 0)) continue;
+      let k = W && r?.isUserBlocked(T.id);
       let S = k
         ? (o?.localization?.getLocalization("infostand.blocked_user", "Blocked user") ?? "Blocked user")
-        : R.name;
-      let G = b.clone();
-      G.name = `${C}-${R.id}`;
-      G.toolTipCaption = S;
-      let z = G.findChildByName("furni_name");
+        : T.name;
+      let V = b.clone();
+      V.name = `${C}-${T.id}`;
+      V.toolTipCaption = S;
+      let z = V.findChildByName("furni_name");
       if (z != null) {
         z.caption = S;
       }
-      G.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
-      let Y = __name(() => u.hoverRow(G, R), "hoverFurniRow");
-      G.addEventListener(WindowMouseEvent.OVER, Y);
-      G.addEventListener(WindowMouseEvent.MOVE, Y);
-      G.addEventListener(WindowMouseEvent.OUT, () => {
-        if (u._hoveredRow === G) {
+      V.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
+      let X = __name(() => u.hoverRow(V, T), "hoverFurniRow");
+      V.addEventListener(WindowMouseEvent.OVER, X);
+      V.addEventListener(WindowMouseEvent.MOVE, X);
+      V.addEventListener(WindowMouseEvent.OUT, () => {
+        if (u._hoveredRow === V) {
           u.clearHover();
         }
       });
-      G.addEventListener(WindowMouseEvent.CLICK, () => {
+      V.addEventListener(WindowMouseEvent.CLICK, () => {
         u.clearHover();
         if (v) {
           e.closeAreaMenu();
         }
-        !(E && r?.isChooserDisabled()) && e.choose(R.id, C);
+        !(W && r?.isChooserDisabled()) && e.choose(T.id, C);
       });
-      l.addListItem(G);
+      l.addListItem(V);
       if (!k) {
-        FurniAreaMenu.loadRowIcon(G, I, C, d, c, o?.avatarRenderManager_ ?? null);
+        FurniAreaMenu.loadRowIcon(V, I, C, d, c, o?.avatarRenderManager_ ?? null);
       }
     }
     b.dispose();

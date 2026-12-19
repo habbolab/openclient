@@ -1,0 +1,100 @@
+var _i3ec269132af278 = class extends WiredUIPreset {
+  static {
+    __name(this, "_i3ec269132af278");
+  }
+  _content;
+  _variable;
+  _r62d934152ddb58;
+  _r16b76f2246ad53;
+  _r090ab6fe661829;
+  setupPreset(e) {
+    let t = this._presetManager;
+    let r = new TextParam(TextParam.MODE_MULTILINE);
+    r.textColor = this._presetWiredStyle.softTextColor;
+    this._variable = t.createVariablePicker(
+      (a) => a.variableTarget === WiredInputSourcePicker.USER_SOURCE && a.canWriteValue,
+    );
+    this._r62d934152ddb58 = t.createDropdown(
+      new DropdownParam(
+        this.l("variables.operation.tooltip"),
+        _ic38ca0f1746d9b._rae3df9dad9d21c(this.localizations),
+        () => this._rb5e838e0927ee1(),
+        this.l("variables.operation.advanced"),
+        100,
+      ),
+    );
+    this._r16b76f2246ad53 = t.createValueOrVariableSection(
+      2,
+      e,
+      this.l("variables.reference_value"),
+      -2147483648,
+      2147483647,
+      false,
+      0,
+    );
+    this._r090ab6fe661829 = t.createCheckboxGroup(
+      ["next", "timeout", "replaced", "wired", "speaker_left"].map(
+        (a, s) => new CheckboxOptionParam(this.l(`cinematic.speech.completion.${a}`), s),
+      ),
+    );
+    this._content = t.createSimpleListView(true, [
+      t.createText(this.l("cinematic.speech.completion.info"), r),
+      this._variable,
+      t.createSimpleListView(false, [this._r62d934152ddb58, this._r16b76f2246ad53], true),
+      t.createText(this.l("cinematic.speech.completion.when"), new TextParam(TextParam.MODE_MULTILINE, true)),
+      this._r090ab6fe661829,
+    ]);
+  }
+  init(e) {
+    this._variable.init(e.wiredContext.roomVariablesList, e.variableIds[0], WiredInputSourcePicker.USER_SOURCE);
+    this._r16b76f2246ad53.init(
+      e.wiredContext.roomVariablesList,
+      e.variableIds[1],
+      e.getInt(9),
+      e.getInt(7),
+      e.getInt(8),
+    );
+    this._r62d934152ddb58.selectedId = e.getInt(6);
+    this._r090ab6fe661829.mask = e.getInt(11);
+    this._rb5e838e0927ee1();
+  }
+  onEditInitialized() {
+    this._r16b76f2246ad53.onEditInitialized();
+  }
+  hideDetachedWindows() {
+    this._variable.hideDetachedWindows();
+    this._r16b76f2246ad53.hideDetachedWindows();
+  }
+  _rb5e838e0927ee1() {
+    this._r16b76f2246ad53.disabled = !_ic38ca0f1746d9b._rcb04905972033c(this._r62d934152ddb58.selectedId);
+    this._r16b76f2246ad53.hideDetachedWindows();
+    this._r16b76f2246ad53.refreshClaimedSourceVisibility();
+  }
+  get operand() {
+    return this._r16b76f2246ad53;
+  }
+  get intParams() {
+    return [
+      this._r62d934152ddb58.selectedId,
+      _ic38ca0f1746d9b._rcb04905972033c(this._r62d934152ddb58.selectedId) ? this._r16b76f2246ad53.option : 0,
+      this._r16b76f2246ad53.numberValue,
+      this._r16b76f2246ad53.target,
+    ];
+  }
+  get variableIds() {
+    return [this._variable.finalizeSelection, this._r16b76f2246ad53.finalizeSelection];
+  }
+  get _r1f1295eb5c828f() {
+    return this._r090ab6fe661829.mask;
+  }
+  get window() {
+    return this._content.window;
+  }
+  get childPresets() {
+    return [this._content];
+  }
+  resizeToWidth(e) {
+    super.resizeToWidth(e);
+    this._content.resizeToWidth(e);
+  }
+};

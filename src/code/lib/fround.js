@@ -45,17 +45,17 @@ function rasterizeLineRectangle(i, e, t) {
   }
   let b = fround(e * f);
   let _ = fround(e * l);
-  let u = __name((S, G, z) => ({ x: fround(S * t.inverseX), y: fround(G * t.inverseY), distance: z }), "vertex");
+  let u = __name((S, V, z) => ({ x: fround(S * t.inverseX), y: fround(V * t.inverseY), distance: z }), "vertex");
   let p = u(r.x - b, r.y - _, -e);
   let m = u(r.x + b, r.y + _, e);
   let v = u(a.x - b, a.y - _, -e);
   let w = u(a.x + b, a.y + _, e);
   let I = fround(((a.x - r.x) * t.inverseX) / ((a.y - r.y) * t.inverseY));
   let C = fround((f * t.inverseX) / (l * t.inverseY));
-  let E = fround(t.stepY / l);
-  let R = [makeEdge(p, v, I, 0), makeEdge(m, w, I, 0), makeEdge(p, m, C, E), makeEdge(v, w, C, E)];
+  let W = fround(t.stepY / l);
+  let T = [makeEdge(p, v, I, 0), makeEdge(m, w, I, 0), makeEdge(p, m, C, W), makeEdge(v, w, C, W)];
   let k = fround(f * t.stepX);
-  rasterizePolygonRows(R, k, t);
+  rasterizePolygonRows(T, k, t);
 }
 __name(rasterizeLineRectangle, "rasterizeLineRectangle");
 function makeEdge(i, e, t, r) {
@@ -202,10 +202,10 @@ function rasterizeWindingLine(i, e, t) {
   let w = fround(u * m + r + 1);
   let I = f ? 1 : -1;
   let C = b * t.width;
-  for (let E = b; E <= _; E++, C += t.width) {
-    let R = Math.trunc(w);
-    if (R >= 0 && R < t.width) {
-      e[C + R] += I;
+  for (let W = b; W <= _; W++, C += t.width) {
+    let T = Math.trunc(w);
+    if (T >= 0 && T < t.width) {
+      e[C + T] += I;
     }
     w = fround(w + v);
   }

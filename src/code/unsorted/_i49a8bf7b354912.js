@@ -1,0 +1,86 @@
+var _i49a8bf7b354912 = class _i49a8bf7b354912 {
+  constructor(e, t) {
+    this._window = e;
+    this._onClick = t;
+    this._window.procedure = (r) => this.onWindowEvent(r);
+  }
+  static {
+    __name(this, "_i49a8bf7b354912");
+  }
+  static MIN_HEIGHT = 42;
+  _r2147150cda4898 = "";
+  _r338b8156c65ddb = false;
+  get _rae37d8d4b335ac() {
+    return this._r2147150cda4898;
+  }
+  get window() {
+    return this._window;
+  }
+  get disposed() {
+    return this._window.disposed;
+  }
+  get label() {
+    return this._window.findChildByName("label");
+  }
+  render(e, t, r) {
+    this._r2147150cda4898 = t;
+    this._r338b8156c65ddb = false;
+    this._window.width = r;
+    this.label.width = r - 32;
+    this.label.text = e;
+    this.label.height = Math.ceil(this.label.textHeight) + 4;
+    this._window.height = Math.max(_i49a8bf7b354912.MIN_HEIGHT, this.label.height + 20);
+    this._r212cd4ecd15665(false, false);
+  }
+  onWindowEvent(e) {
+    if (!(!(e instanceof WindowMouseEvent) || !this._window.isEnabled()))
+      switch (e.type) {
+        case WindowMouseEvent.CLICK:
+          this._onClick(this);
+          break;
+        case WindowMouseEvent.DOWN:
+          this._r338b8156c65ddb = true;
+          this._r212cd4ecd15665(true, true);
+          break;
+        case WindowMouseEvent.OVER:
+          this._r338b8156c65ddb = this._r338b8156c65ddb && e.buttonDown;
+          this._r212cd4ecd15665(true, this._r338b8156c65ddb);
+          break;
+        case WindowMouseEvent.UP:
+        case WindowMouseEvent.UP_OUTSIDE:
+          this._r338b8156c65ddb = false;
+          this._r212cd4ecd15665(
+            e.type === WindowMouseEvent.UP &&
+              this._window.findChildByName("choice_face").getStateFlag(WindowState.WINDOW_STATE_HOVERING),
+            false,
+          );
+          break;
+        case WindowMouseEvent.OUT:
+          if (e.related == null || !this._window.windowIsChild(e.related)) {
+            this._r212cd4ecd15665(false, false);
+          }
+          break;
+      }
+  }
+  _r212cd4ecd15665(e, t) {
+    for (let r of ["choice_face", "choice_rim"]) {
+      let a = this._window.findChildByName(r);
+      a.setStateFlag(WindowState.WINDOW_STATE_HOVERING, e);
+      a.setStateFlag(WindowState.WINDOW_STATE_PRESSED, t);
+    }
+    this.label.y = Math.floor((this._window.height - this.label.height) / 2) + Number(t);
+  }
+  set disabled(e) {
+    if (this._window.getStateFlag(WindowState.WINDOW_STATE_DISABLED) !== e) {
+      this._r338b8156c65ddb = false;
+      this._r212cd4ecd15665(false, false);
+      WindowUtils.disableSection(this._window, e);
+    }
+  }
+  dispose() {
+    if (!this.disposed) {
+      this._window.procedure = null;
+      this._window.dispose();
+    }
+  }
+};

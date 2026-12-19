@@ -473,41 +473,41 @@ function parseGlyph(i, e, t) {
     i.isComposite = true;
     i.points = [];
     i.components = [];
-    for (var E = true; E;) {
+    for (var W = true; W;) {
       a = r.parseUShort();
-      var R = { glyphIndex: r.parseUShort(), xScale: 1, scale01: 0, scale10: 0, yScale: 1, dx: 0, dy: 0 };
+      var T = { glyphIndex: r.parseUShort(), xScale: 1, scale01: 0, scale10: 0, yScale: 1, dx: 0, dy: 0 };
       if ((a & 1) > 0) {
         if ((a & 2) > 0) {
-          R.dx = r.parseShort();
-          R.dy = r.parseShort();
+          T.dx = r.parseShort();
+          T.dy = r.parseShort();
         } else {
-          R.matchedPoints = [r.parseUShort(), r.parseUShort()];
+          T.matchedPoints = [r.parseUShort(), r.parseUShort()];
         }
       } else {
         if ((a & 2) > 0) {
-          R.dx = r.parseChar();
-          R.dy = r.parseChar();
+          T.dx = r.parseChar();
+          T.dy = r.parseChar();
         } else {
-          R.matchedPoints = [r.parseByte(), r.parseByte()];
+          T.matchedPoints = [r.parseByte(), r.parseByte()];
         }
       }
       if ((a & 8) > 0) {
-        R.xScale = R.yScale = r.parseF2Dot14();
+        T.xScale = T.yScale = r.parseF2Dot14();
       } else {
         if ((a & 64) > 0) {
-          R.xScale = r.parseF2Dot14();
-          R.yScale = r.parseF2Dot14();
+          T.xScale = r.parseF2Dot14();
+          T.yScale = r.parseF2Dot14();
         } else {
           if ((a & 128) > 0) {
-            R.xScale = r.parseF2Dot14();
-            R.scale01 = r.parseF2Dot14();
-            R.scale10 = r.parseF2Dot14();
-            R.yScale = r.parseF2Dot14();
+            T.xScale = r.parseF2Dot14();
+            T.scale01 = r.parseF2Dot14();
+            T.scale10 = r.parseF2Dot14();
+            T.yScale = r.parseF2Dot14();
           }
         }
       }
-      i.components.push(R);
-      E = !!(a & 32);
+      i.components.push(T);
+      W = !!(a & 32);
     }
     if (a & 256) {
       i.instructionLength = r.parseUShort();

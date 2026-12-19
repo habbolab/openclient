@@ -1,4 +1,4 @@
-var ChooseVariableSection = class extends AbstractSectionPreset {
+var ChooseVariableSection = class extends HabbiconState {
   static {
     __name(this, "ChooseVariableSection");
   }

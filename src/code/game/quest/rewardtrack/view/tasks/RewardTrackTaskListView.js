@@ -3,7 +3,7 @@ var RewardTrackTaskListView = class {
     this._controller = e;
     this._window = t;
     this._taskTemplate = r;
-    this._detailsView = a;
+    this.attachWindow = a;
     this._track = s;
     this._theme = o;
     this.getPremiumButton.addEventListener(WindowMouseEvent.CLICK, this.onGetPremiumClicked);
@@ -78,7 +78,7 @@ var RewardTrackTaskListView = class {
     if (t !== null) {
       t.setSelected(true);
     }
-    this._detailsView.selectTask(e, this._shouldAnimate);
+    this.attachWindow.selectTask(e, this._shouldAnimate);
   }
   refresh(e) {
     this._shouldAnimate = e;
@@ -86,7 +86,7 @@ var RewardTrackTaskListView = class {
     this.refreshPremiumInfo();
     for (let t of this._rowViews) t.refresh(e);
     if (this._selectedTask !== null) {
-      this._detailsView.refresh(e);
+      this.attachWindow.refresh(e);
     }
     this.applyFilter();
   }
@@ -103,7 +103,7 @@ var RewardTrackTaskListView = class {
       this.applyFilter();
     }
     if (this._selectedTask === e) {
-      this._detailsView.refresh(a);
+      this.attachWindow.refresh(a);
     }
   }
   premiumUpdated() {
@@ -111,7 +111,7 @@ var RewardTrackTaskListView = class {
   }
   update(e) {
     for (let t of this._rowViews) t.update(e);
-    this._detailsView.update(e);
+    this.attachWindow.update(e);
   }
   applyFilter() {
     this.tasksList.removeListItems();
@@ -128,7 +128,7 @@ var RewardTrackTaskListView = class {
         this.selectTask(e);
       } else {
         this.clearSelectedTask();
-        this._detailsView.clear();
+        this.attachWindow.clear();
       }
     }
   }
@@ -191,7 +191,7 @@ var RewardTrackTaskListView = class {
       this._controller = null;
       this._window = null;
       this._taskTemplate = null;
-      this._detailsView = null;
+      this.attachWindow = null;
       this._track = null;
       this._theme = null;
       this._selectedTask = null;

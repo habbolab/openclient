@@ -104,13 +104,13 @@ var Air32NativeTextRenderer = class {
             if (!w.hasInk) continue;
             let I = requireNativeGlyph(this.font, w.codepoint);
             let C = prepareOccurrence(I, w, d, r.padding, r.textAlign);
-            let E = glyphRunCacheKey(w.codepoint, w.phaseIndex, C.setup, m);
-            if (this.glyphRunCache.has(E)) continue;
-            let R = rasterizeOccurrence(I, C.setup, m);
-            this.glyphRunCache.set(E, {
-              ...R,
-              originOffsetX: R.originX - C.deviceAnchorX,
-              originOffsetY: R.originY - C.deviceAnchorY,
+            let W = glyphRunCacheKey(w.codepoint, w.phaseIndex, C.setup, m);
+            if (this.glyphRunCache.has(W)) continue;
+            let T = rasterizeOccurrence(I, C.setup, m);
+            this.glyphRunCache.set(W, {
+              ...T,
+              originOffsetX: T.originX - C.deviceAnchorX,
+              originOffsetY: T.originY - C.deviceAnchorY,
             });
           }
         for (let v of c.placements) {
@@ -118,15 +118,15 @@ var Air32NativeTextRenderer = class {
           let w = requireNativeGlyph(this.font, v.codepoint);
           let I = prepareOccurrence(w, v, d, r.padding, r.textAlign);
           let C = glyphRunCacheKey(v.codepoint, v.phaseIndex, I.setup, m);
-          let E = this.glyphRunCache.get(C);
-          if (!E) {
+          let W = this.glyphRunCache.get(C);
+          if (!W) {
             let S = rasterizeOccurrence(w, I.setup, m);
-            E = { ...S, originOffsetX: S.originX - I.deviceAnchorX, originOffsetY: S.originY - I.deviceAnchorY };
-            this.glyphRunCache.set(C, E);
+            W = { ...S, originOffsetX: S.originX - I.deviceAnchorX, originOffsetY: S.originY - I.deviceAnchorY };
+            this.glyphRunCache.set(C, W);
           }
-          let R = I.deviceAnchorX + E.originOffsetX;
-          let k = I.deviceAnchorY + E.originOffsetY;
-          compositeNativeGlyph(E, u, f, l, R, k, r.color);
+          let T = I.deviceAnchorX + W.originOffsetX;
+          let k = I.deviceAnchorY + W.originOffsetY;
+          compositeNativeGlyph(W, u, f, l, T, k, r.color);
         }
       }
     }

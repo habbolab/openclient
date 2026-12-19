@@ -5,6 +5,7 @@ var Sound = class Sound extends EventDispatcher {
   OUTPUT_SAMPLE_RATE = null;
   _decodePromise = null;
   _isBuffering = false;
+  _r598d8e1c0a9666 = null;
   constructor(e = null) {
     super();
     if (e != null) {
@@ -92,13 +93,13 @@ var Sound = class Sound extends EventDispatcher {
       let w = Math.min(v + 1, this.OUTPUT_SAMPLE_RATE.length - 1);
       let I = m - v;
       let C = c[v] ?? 0;
-      let E = c[w] ?? 0;
-      let R = f[v] ?? 0;
+      let W = c[w] ?? 0;
+      let T = f[v] ?? 0;
       let k = f[w] ?? 0;
-      let S = C + (E - C) * I;
-      let G = R + (k - R) * I;
+      let S = C + (W - C) * I;
+      let V = T + (k - T) * I;
       b.setFloat32(u, S, _);
-      b.setFloat32(u + 4, G, _);
+      b.setFloat32(u + 4, V, _);
       u += 8;
     }
     e.writeBytes(ByteArray.wrapBytes(l));
@@ -106,20 +107,34 @@ var Sound = class Sound extends EventDispatcher {
   }
   load(e) {
     let t = resolveHttpRequestUrl(e.url ?? "");
-    if (t.length !== 0) {
-      this._isBuffering = true;
-      this._decodePromise = fetch(t)
-        .then(async (r) => {
-          if (!r.ok) throw new Error(`Sound request failed with status ${r.status}`);
-          let a = await r.arrayBuffer();
-          return this.decodeAudioData(a);
-        })
-        .catch(() => {
+    if (t.length === 0) return;
+    this._isBuffering = true;
+    this._r598d8e1c0a9666?.abort();
+    let r = new AbortController();
+    this._r598d8e1c0a9666 = r;
+    this._decodePromise = fetch(t, { signal: r.signal })
+      .then(async (a) => {
+        if (!a.ok) throw new Error(`Sound request failed with status ${a.status}`);
+        let s = await a.arrayBuffer();
+        return this.decodeAudioData(s, r.signal);
+      })
+      .catch(() => {
+        if (!r.signal.aborted) {
           this._isBuffering = false;
           this.dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR));
-          return null;
-        });
-    }
+        }
+        return null;
+      })
+      .finally(() => {
+        if (this._r598d8e1c0a9666 === r) {
+          this._r598d8e1c0a9666 = null;
+        }
+      });
+  }
+  close() {
+    this._r598d8e1c0a9666?.abort();
+    this._r598d8e1c0a9666 = null;
+    this._isBuffering = false;
   }
   whenReady() {
     return this.OUTPUT_SAMPLE_RATE != null
@@ -140,19 +155,20 @@ var Sound = class Sound extends EventDispatcher {
     }
     this.setAudioBuffer(e);
   }
-  async decodeAudioData(e) {
+  async decodeAudioData(e, t) {
     try {
-      let t = getOfflineAudioContext();
-      if (t == null) {
+      let r = getOfflineAudioContext();
+      if (r == null) {
         this._isBuffering = false;
         return null;
       }
-      let r = await t.decodeAudioData(e);
-      this.setAudioBuffer(r);
-      return r;
+      let a = await r.decodeAudioData(e);
+      return t?.aborted ? null : (this.setAudioBuffer(a), a);
     } catch {
-      this._isBuffering = false;
-      this.dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR));
+      if (!t?.aborted) {
+        this._isBuffering = false;
+        this.dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR));
+      }
       return null;
     }
   }

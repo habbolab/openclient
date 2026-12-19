@@ -18,6 +18,7 @@ var RoomSession = class RoomSession {
   _tradeMode = RoomTradingLevelEnum.NO_TRADING;
   _isGuildRoom = false;
   _isSpectatorMode = false;
+  isHanditemControlBlocked = false;
   _arePetsAllowed = false;
   _doorMode = 0;
   _chatSendTimes = new HabboMap();
@@ -172,8 +173,11 @@ var RoomSession = class RoomSession {
             : this.sendOpenFlatConnectionMessage());
   }
   reset(e) {
+    this._ownUserRoomId = -1;
+    this._userDataManager?._r3cc072a2aaaf13();
     if (e !== this._roomId) {
       this._roomId = e;
+      this.isHanditemControlBlocked = false;
       this._isRoomOwner = false;
       this._roomControllerLevel = RoomControllerLevelEnum.NOT_CONTROLLER;
       this._tradeMode = RoomTradingLevelEnum.NO_TRADING;

@@ -26,6 +26,10 @@
   {"name":"position_picker","file":"position_picker.png","mimeType":"image/png"},
   {"name":"badge_part_picker","file":"badge_part_picker.png","mimeType":"image/png"},
   {"name":"badge_part_empty","file":"badge_part_empty.png","mimeType":"image/png"},
-  {"name":"badge_part_add","file":"badge_part_add.png","mimeType":"image/png"}
+  {"name":"badge_part_add","file":"badge_part_add.png","mimeType":"image/png"},
+  {"name":"groups_overview","file":"groups_overview.xml","mimeType":"text/xml"},
+  {"name":"group_invitation","file":"group_invitation.xml","mimeType":"text/xml"},
+  {"name":"group_invitation_settings","file":"group_invitation_settings.xml","mimeType":"text/xml"},
+  {"name":"group_invite_friends","file":"group_invite_friends.xml","mimeType":"text/xml"}
  ]
 }

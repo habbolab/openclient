@@ -1,0 +1,68 @@
+var _id1d31058539673 = class {
+  constructor(e, t) {
+    this.width = e;
+    this.height = t;
+    this._mask = createRenderTexture(e, t);
+    this.output = createRenderTexture(e, t);
+    this._rf7a6f568d4a9e9 = _ibe8ffb9e76d8e9(this._mask);
+  }
+  static {
+    __name(this, "_id1d31058539673");
+  }
+  generation = getRendererContextRestoreCount();
+  output;
+  _mask;
+  _layers = new Container();
+  _colors = new Map();
+  _rf7a6f568d4a9e9;
+  _count = 0;
+  add(e, t, r, a) {
+    if (this._count === 0 && t === 0) return;
+    let s = this._layers.children[this._count++] ?? this._layers.addChild(new Sprite());
+    s.visible = true;
+    s.texture = e;
+    s.position.set(a.tx, a.ty);
+    s.scale.set(a.a, a.d);
+    s.alpha = r;
+    s.tint = 0;
+    if (t === 0) {
+      if (s.filters?.length) {
+        s.filters = null;
+      }
+    } else {
+      let o = this._colors.get(t);
+      if (o == null) {
+        o = createColorMatrixRenderFilter([0, 0, 0, 0, t, 0, 0, 0, 0, t, 0, 0, 0, 0, t, 0, 0, 0, 1, 0]);
+        this._colors.set(t, o);
+      }
+      if (s.filters?.[0] !== o) {
+        s.filters = [o];
+      }
+    }
+  }
+  render(e) {
+    let t = getApplicationRenderer();
+    let r = e.getPixiContainer();
+    let a = r.filters;
+    try {
+      t.render({ container: this._layers, target: this._mask, clear: true, clearColor: [0, 0, 0, 1] });
+      r.filters = [this._rf7a6f568d4a9e9];
+      t.render({ container: r, target: this.output, clear: true });
+    } finally {
+      r.filters = a?.slice() ?? null;
+      for (let s = 0; s < this._count; s++) {
+        let o = this._layers.children[s];
+        o.texture = Texture.EMPTY;
+        o.visible = false;
+      }
+      this._count = 0;
+    }
+  }
+  dispose() {
+    this._layers.destroy({ children: true });
+    for (let e of this._colors.values()) e.destroy();
+    this._rf7a6f568d4a9e9.destroy();
+    this._mask.destroy(true);
+    this.output.destroy(true);
+  }
+};

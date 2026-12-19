@@ -49,6 +49,12 @@ var AlertDialog = class AlertDialog {
   get disposed() {
     return this._disposed;
   }
+  bringToFront() {
+    let e = this._window;
+    if (e == null) return;
+    let t = e.parent;
+    t?.setChildIndex(e, t.numChildren - 1);
+  }
   dispose() {
     if (!this._disposed) {
       if (this._modalDialog != null && !this._modalDialog.disposed) {

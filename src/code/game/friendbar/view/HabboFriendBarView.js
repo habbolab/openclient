@@ -60,13 +60,6 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
   _collapseAnimationTargetReservedWidth = 0;
   _currentFriendBarWidth = 0;
   _notifyMessengerOnStartup = false;
-  onRefreshView = null;
-  onFindFriendsNotification = null;
-  onFriendRequestUpdate = null;
-  onNewInstantMessage = null;
-  _friendNotificationListener = null;
-  onRefreshMessengerConversations = null;
-  _sessionDataPreferencesListener = null;
   constructor(e, t, r) {
     super(e, t, r);
     this._textCropper = new TextCropper();

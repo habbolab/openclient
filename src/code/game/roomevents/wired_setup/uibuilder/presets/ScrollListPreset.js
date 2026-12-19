@@ -8,7 +8,7 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   _elements;
   _center = false;
   _scrollParams;
-  _cachedWidth = 0;
+  _rfe78b61691549d = null;
   _ignoreListeners = false;
   constructor(e, t, r) {
     super(e, t, r);
@@ -50,7 +50,6 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   }
   resizeToWidth(e) {
     this._ignoreListeners = true;
-    this._cachedWidth = e;
     super.resizeToWidth(e);
     let t = e;
     let r = e;
@@ -74,8 +73,11 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
     );
   }
   onScrollableWindowResized = __name((...e) => {
-    if (!(this._ignoreListeners || this.disposing)) {
-      this.resizeToWidth(this._cachedWidth);
+    if (!(this._ignoreListeners || this.disposing || this._rfe78b61691549d !== null)) {
+      this._rfe78b61691549d = setTimeout(() => {
+        this._rfe78b61691549d = null;
+        this.resize();
+      }, 0);
     }
   }, "onScrollableWindowResized");
   set backgroundColor(e) {
@@ -87,6 +89,14 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   }
   dispose() {
     if (!this.disposed) {
+      this._container.scrollableWindow.removeEventListener(
+        WindowEvent.WINDOW_EVENT_RESIZED,
+        this.onScrollableWindowResized,
+      );
+      if (this._rfe78b61691549d !== null) {
+        clearTimeout(this._rfe78b61691549d);
+      }
+      this._rfe78b61691549d = null;
       super.dispose();
       this._container.dispose();
       this._container = null;

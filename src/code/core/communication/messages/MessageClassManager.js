@@ -20,7 +20,7 @@ var MessageClassManager = class {
   registerMessageEvent(e) {
     let t = ClassUtils.getSimpleQualifiedClassName(e);
     let r = this.#eventIdsByClassName.get(t);
-    if (r == null) throw new Error(`2af4c1a422417ddb ${t}`);
+    if (r == null) throw new Error(`d93a15542c820870 ${t}`);
     let a = this.#messageEventsById.get(r);
     if (a != null && a.length > 0) {
       e.parser = a[0].parser;
@@ -54,18 +54,18 @@ var MessageClassManager = class {
     return this.#messageEventsById.get(e);
   }
   #registerMessageComposerClass(e, t) {
-    if (!ClassUtils.implementsInterface(t, IMessageComposer)) throw new Error(`b01bd9a82627d428 ${e}`);
+    if (!ClassUtils.implementsInterface(t, IMessageComposer)) throw new Error(`4e9db792ad5f1049 ${e}`);
     let r = ClassUtils.getSimpleQualifiedClassName(t);
-    if (this.#composerIdsByClassName.has(r)) throw new Error(`65ab5fa0420784c7 ${r}`);
+    if (this.#composerIdsByClassName.has(r)) throw new Error(`bce9f874bbc73e5a ${r}`);
     this.#composerIdsByClassName.set(r, e);
     if (t.prototype instanceof IPreEncryptionMessage) {
       this.#preEncryptionComposerIds.set(t.prototype, e);
     }
   }
   #registerMessageEventClass(e, t) {
-    if (!ClassUtils.implementsInterface(t, IMessageEvent)) throw new Error(`66b929ed7f174d2d ${e}`);
+    if (!ClassUtils.implementsInterface(t, IMessageEvent)) throw new Error(`31290bad0f022952 ${e}`);
     let r = ClassUtils.getSimpleQualifiedClassName(t);
-    if (this.#eventIdsByClassName.has(r)) throw new Error(`25af88bf828af9de ${r}`);
+    if (this.#eventIdsByClassName.has(r)) throw new Error(`52caf16f9fb9d943 ${r}`);
     this.#eventIdsByClassName.set(r, e);
   }
 };

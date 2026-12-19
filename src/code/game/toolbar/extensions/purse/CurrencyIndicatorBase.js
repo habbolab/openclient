@@ -77,7 +77,7 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
       this._windowManager != null &&
       ((this._window = this._windowManager.buildFromXML(r.content, 1)), this._window != null)
     ) {
-      this._window.addEventListener(WindowMouseEvent.CLICK, this.onContainerClick);
+      this._window.addEventListener(WindowMouseEvent.CLICK, this.onContainerClick.bind(this));
       this._window.addEventListener(WindowMouseEvent.OVER, this.onContainerMouseOver);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onContainerMouseOut);
       let a = [];

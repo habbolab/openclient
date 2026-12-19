@@ -334,13 +334,13 @@ var TradingView = class TradingView {
   }
   imageFailed(e) {}
   setSelection(e) {
-    this.removeSelection();
+    this._r4f62556f9ae668();
     if (e != null) {
       this._selection = e;
       this._selection.isSelected = true;
     }
   }
-  removeSelection() {
+  _r4f62556f9ae668() {
     if (this._selection != null) {
       this._selection.isSelected = false;
       this._selection = null;
@@ -411,9 +411,9 @@ var TradingView = class TradingView {
         }
       }
       if (p != null) {
-        let R = p.renderableItem;
-        let k = a.getInventory().habboCatalog?.collectorHub.getProductName(R) ?? "";
-        f.updateContent(t, k, null, R);
+        let T = p.renderableItem;
+        let k = a.getInventory().habboCatalog?.collectorHub.getProductName(T) ?? "";
+        f.updateContent(t, k, null, T);
         f.show();
         return;
       }
@@ -427,20 +427,20 @@ var TradingView = class TradingView {
       let I = u.peek();
       if (I == null) return;
       let C = a.getInventory().getItemImage(I);
-      let E = I.isWallItem ? `\${wallItem.name.${I.type}}` : `\${roomItem.name.${I.type}}`;
+      let W = I.isWallItem ? `\${wallItem.name.${I.type}}` : `\${roomItem.name.${I.type}}`;
       if (I.category === FurniCategory.POSTER) {
-        E = `\${poster_${I.stuffData.getLegacyString()}_name}`;
+        W = `\${poster_${I.stuffData.getLegacyString()}_name}`;
       }
       if (I.category === FurniCategory.ECOTRON_BOX) {
-        let R = new Date(I.creationYear, I.creationMonth - 1, I.creationDay);
-        E = `${l?.getLocalization(`roomItem.name.${I.type}`) ?? E} ${R.toLocaleDateString()}`;
+        let T = new Date(I.creationYear, I.creationMonth - 1, I.creationDay);
+        W = `${l?.getLocalization(`roomItem.name.${I.type}`) ?? W} ${T.toLocaleDateString()}`;
       }
       if (I.category === FurniCategory.TRAX_SONG && b != null) {
-        E = TradingView.getTraxSongFurniName(l, b, u, E, _, true, t.id, r);
+        W = TradingView.getTraxSongFurniName(l, b, u, W, _, true, t.id, r);
       }
       f.updateContent(
         t,
-        E,
+        W,
         C,
         null,
         u.peek()?.stuffData ?? null,

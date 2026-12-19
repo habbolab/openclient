@@ -84,9 +84,9 @@ function buildLine(i, e, t, r, a, s) {
       l.set(i[i.length - 2], i[i.length - 1]);
     }
     let q = (f.x + l.x) * 0.5;
-    let _e = (l.y + f.y) * 0.5;
-    i.unshift(q, _e);
-    i.push(q, _e);
+    let pe = (l.y + f.y) * 0.5;
+    i.unshift(q, pe);
+    i.push(q, pe);
   }
   let u = a;
   let p = i.length / 2;
@@ -95,200 +95,200 @@ function buildLine(i, e, t, r, a, s) {
   let w = d.width / 2;
   let I = w * w;
   let C = d.miterLimit * d.miterLimit;
-  let E = i[0];
-  let R = i[1];
+  let W = i[0];
+  let T = i[1];
   let k = i[2];
   let S = i[3];
-  let G = 0;
+  let V = 0;
   let z = 0;
-  let Y = -(R - S);
-  let X = E - k;
-  let ee = 0;
+  let X = -(T - S);
+  let Y = W - k;
   let te = 0;
-  let oe = Math.sqrt(Y * Y + X * X);
-  Y /= oe;
-  X /= oe;
-  Y *= w;
+  let J = 0;
+  let ce = Math.sqrt(X * X + Y * Y);
+  X /= ce;
+  Y /= ce;
   X *= w;
-  let He = c;
-  let le = (1 - He) * 2;
-  let Qe = He * 2;
+  Y *= w;
+  let Ue = c;
+  let me = (1 - Ue) * 2;
+  let Ye = Ue * 2;
   if (!b) {
     if (d.cap === "round") {
       m +=
         round(
-          E - Y * (le - Qe) * 0.5,
-          R - X * (le - Qe) * 0.5,
-          E - Y * le,
-          R - X * le,
-          E + Y * Qe,
-          R + X * Qe,
+          W - X * (me - Ye) * 0.5,
+          T - Y * (me - Ye) * 0.5,
+          W - X * me,
+          T - Y * me,
+          W + X * Ye,
+          T + Y * Ye,
           u,
           true,
         ) + 2;
     } else {
       if (d.cap === "square") {
-        m += square(E, R, Y, X, le, Qe, true, u);
+        m += square(W, T, X, Y, me, Ye, true, u);
       }
     }
   }
-  u.push(E - Y * le, R - X * le);
-  u.push(E + Y * Qe, R + X * Qe);
+  u.push(W - X * me, T - Y * me);
+  u.push(W + X * Ye, T + Y * Ye);
   for (let q = 1; q < p - 1; ++q) {
-    E = i[(q - 1) * 2];
-    R = i[(q - 1) * 2 + 1];
+    W = i[(q - 1) * 2];
+    T = i[(q - 1) * 2 + 1];
     k = i[q * 2];
     S = i[q * 2 + 1];
-    G = i[(q + 1) * 2];
+    V = i[(q + 1) * 2];
     z = i[(q + 1) * 2 + 1];
-    Y = -(R - S);
-    X = E - k;
-    oe = Math.sqrt(Y * Y + X * X);
-    Y /= oe;
-    X /= oe;
-    Y *= w;
+    X = -(T - S);
+    Y = W - k;
+    ce = Math.sqrt(X * X + Y * Y);
+    X /= ce;
+    Y /= ce;
     X *= w;
-    ee = -(S - z);
-    te = k - G;
-    oe = Math.sqrt(ee * ee + te * te);
-    ee /= oe;
-    te /= oe;
-    ee *= w;
+    Y *= w;
+    te = -(S - z);
+    J = k - V;
+    ce = Math.sqrt(te * te + J * J);
+    te /= ce;
+    J /= ce;
     te *= w;
-    let _e = k - E;
-    let Se = R - S;
-    let Pe = k - G;
-    let Ee = z - S;
-    let pr = _e * Pe + Se * Ee;
-    let lr = Se * Pe - Ee * _e;
-    let Ji = lr < 0;
-    if (Math.abs(lr) < 0.001 * Math.abs(pr)) {
-      u.push(k - Y * le, S - X * le);
-      u.push(k + Y * Qe, S + X * Qe);
-      if (pr >= 0) {
+    J *= w;
+    let pe = k - W;
+    let De = T - S;
+    let Oe = k - V;
+    let Ae = z - S;
+    let wr = pe * Oe + De * Ae;
+    let pr = De * Oe - Ae * pe;
+    let na = pr < 0;
+    if (Math.abs(pr) < 0.001 * Math.abs(wr)) {
+      u.push(k - X * me, S - Y * me);
+      u.push(k + X * Ye, S + Y * Ye);
+      if (wr >= 0) {
         if (d.join === "round") {
-          m += round(k, S, k - Y * le, S - X * le, k - ee * le, S - te * le, u, false) + 4;
+          m += round(k, S, k - X * me, S - Y * me, k - te * me, S - J * me, u, false) + 4;
         } else {
           m += 2;
         }
-        u.push(k - ee * Qe, S - te * Qe);
-        u.push(k + ee * le, S + te * le);
+        u.push(k - te * Ye, S - J * Ye);
+        u.push(k + te * me, S + J * me);
       }
       continue;
     }
-    let vs = (-Y + E) * (-X + S) - (-Y + k) * (-X + R);
-    let vo = (-ee + G) * (-te + S) - (-ee + k) * (-te + z);
-    let $l = (_e * vo - Pe * vs) / lr;
-    let E3 = (Ee * vs - Se * vo) / lr;
-    let Sw = ($l - k) * ($l - k) + (E3 - S) * (E3 - S);
-    let Hh = k + ($l - k) * le;
-    let t_ = S + (E3 - S) * le;
-    let r_ = k - ($l - k) * Qe;
-    let Uh = S - (E3 - S) * Qe;
-    let i7 = Math.min(_e * _e + Se * Se, Pe * Pe + Ee * Ee);
-    let M3 = Ji ? le : Qe;
-    let tq = i7 + M3 * M3 * I;
-    if (Sw <= tq) {
-      if (d.join === "bevel" || Sw / I > C) {
-        if (Ji) {
-          u.push(Hh, t_);
-          u.push(k + Y * Qe, S + X * Qe);
-          u.push(Hh, t_);
-          u.push(k + ee * Qe, S + te * Qe);
+    let Ws = (-X + W) * (-Y + S) - (-X + k) * (-Y + T);
+    let Bo = (-te + V) * (-J + S) - (-te + k) * (-J + z);
+    let bb = (pe * Bo - Oe * Ws) / pr;
+    let J2 = (Ae * Ws - De * Bo) / pr;
+    let py = (bb - k) * (bb - k) + (J2 - S) * (J2 - S);
+    let f0 = k + (bb - k) * me;
+    let m_ = S + (J2 - S) * me;
+    let g_ = k - (bb - k) * Ye;
+    let l0 = S - (J2 - S) * Ye;
+    let L9 = Math.min(pe * pe + De * De, Oe * Oe + Ae * Ae);
+    let e3 = na ? me : Ye;
+    let EJ = L9 + e3 * e3 * I;
+    if (py <= EJ) {
+      if (d.join === "bevel" || py / I > C) {
+        if (na) {
+          u.push(f0, m_);
+          u.push(k + X * Ye, S + Y * Ye);
+          u.push(f0, m_);
+          u.push(k + te * Ye, S + J * Ye);
         } else {
-          u.push(k - Y * le, S - X * le);
-          u.push(r_, Uh);
-          u.push(k - ee * le, S - te * le);
-          u.push(r_, Uh);
+          u.push(k - X * me, S - Y * me);
+          u.push(g_, l0);
+          u.push(k - te * me, S - J * me);
+          u.push(g_, l0);
         }
         m += 2;
       } else {
         if (d.join === "round") {
-          if (Ji) {
-            u.push(Hh, t_);
-            u.push(k + Y * Qe, S + X * Qe);
-            m += round(k, S, k + Y * Qe, S + X * Qe, k + ee * Qe, S + te * Qe, u, true) + 4;
-            u.push(Hh, t_);
-            u.push(k + ee * Qe, S + te * Qe);
+          if (na) {
+            u.push(f0, m_);
+            u.push(k + X * Ye, S + Y * Ye);
+            m += round(k, S, k + X * Ye, S + Y * Ye, k + te * Ye, S + J * Ye, u, true) + 4;
+            u.push(f0, m_);
+            u.push(k + te * Ye, S + J * Ye);
           } else {
-            u.push(k - Y * le, S - X * le);
-            u.push(r_, Uh);
-            m += round(k, S, k - Y * le, S - X * le, k - ee * le, S - te * le, u, false) + 4;
-            u.push(k - ee * le, S - te * le);
-            u.push(r_, Uh);
+            u.push(k - X * me, S - Y * me);
+            u.push(g_, l0);
+            m += round(k, S, k - X * me, S - Y * me, k - te * me, S - J * me, u, false) + 4;
+            u.push(k - te * me, S - J * me);
+            u.push(g_, l0);
           }
         } else {
-          u.push(Hh, t_);
-          u.push(r_, Uh);
+          u.push(f0, m_);
+          u.push(g_, l0);
         }
       }
     } else {
-      u.push(k - Y * le, S - X * le);
-      u.push(k + Y * Qe, S + X * Qe);
+      u.push(k - X * me, S - Y * me);
+      u.push(k + X * Ye, S + Y * Ye);
       if (d.join === "round") {
-        if (Ji) {
-          m += round(k, S, k + Y * Qe, S + X * Qe, k + ee * Qe, S + te * Qe, u, true) + 2;
+        if (na) {
+          m += round(k, S, k + X * Ye, S + Y * Ye, k + te * Ye, S + J * Ye, u, true) + 2;
         } else {
-          m += round(k, S, k - Y * le, S - X * le, k - ee * le, S - te * le, u, false) + 2;
+          m += round(k, S, k - X * me, S - Y * me, k - te * me, S - J * me, u, false) + 2;
         }
       } else {
-        if (d.join === "miter" && Sw / I <= C) {
-          if (Ji) {
-            u.push(r_, Uh);
-            u.push(r_, Uh);
+        if (d.join === "miter" && py / I <= C) {
+          if (na) {
+            u.push(g_, l0);
+            u.push(g_, l0);
           } else {
-            u.push(Hh, t_);
-            u.push(Hh, t_);
+            u.push(f0, m_);
+            u.push(f0, m_);
           }
           m += 2;
         }
       }
-      u.push(k - ee * le, S - te * le);
-      u.push(k + ee * Qe, S + te * Qe);
+      u.push(k - te * me, S - J * me);
+      u.push(k + te * Ye, S + J * Ye);
       m += 2;
     }
   }
-  E = i[(p - 2) * 2];
-  R = i[(p - 2) * 2 + 1];
+  W = i[(p - 2) * 2];
+  T = i[(p - 2) * 2 + 1];
   k = i[(p - 1) * 2];
   S = i[(p - 1) * 2 + 1];
-  Y = -(R - S);
-  X = E - k;
-  oe = Math.sqrt(Y * Y + X * X);
-  Y /= oe;
-  X /= oe;
-  Y *= w;
+  X = -(T - S);
+  Y = W - k;
+  ce = Math.sqrt(X * X + Y * Y);
+  X /= ce;
+  Y /= ce;
   X *= w;
-  u.push(k - Y * le, S - X * le);
-  u.push(k + Y * Qe, S + X * Qe);
+  Y *= w;
+  u.push(k - X * me, S - Y * me);
+  u.push(k + X * Ye, S + Y * Ye);
   if (!b) {
     if (d.cap === "round") {
       m +=
         round(
-          k - Y * (le - Qe) * 0.5,
-          S - X * (le - Qe) * 0.5,
-          k - Y * le,
-          S - X * le,
-          k + Y * Qe,
-          S + X * Qe,
+          k - X * (me - Ye) * 0.5,
+          S - Y * (me - Ye) * 0.5,
+          k - X * me,
+          S - Y * me,
+          k + X * Ye,
+          S + Y * Ye,
           u,
           false,
         ) + 2;
     } else {
       if (d.cap === "square") {
-        m += square(k, S, Y, X, le, Qe, false, u);
+        m += square(k, S, X, Y, me, Ye, false, u);
       }
     }
   }
-  let wt = 1e-4 * 1e-4;
+  let Ct = 1e-4 * 1e-4;
   for (let q = v; q < m + v - 2; ++q) {
-    E = u[q * 2];
-    R = u[q * 2 + 1];
+    W = u[q * 2];
+    T = u[q * 2 + 1];
     k = u[(q + 1) * 2];
     S = u[(q + 1) * 2 + 1];
-    G = u[(q + 2) * 2];
+    V = u[(q + 2) * 2];
     z = u[(q + 2) * 2 + 1];
-    !(Math.abs(E * (S - z) + k * (z - R) + G * (R - S)) < wt) && s.push(q, q + 1, q + 2);
+    !(Math.abs(W * (S - z) + k * (z - T) + V * (T - S)) < Ct) && s.push(q, q + 1, q + 2);
   }
 }
 var initBuildLine = __esm(() => {

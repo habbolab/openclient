@@ -25,38 +25,37 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
     let e = this._navigator?.toolbar?.extensionView;
     if (!this._navigator || !e || !this.enabled) return;
     let t = this._navigator.data.roomEventData != null;
-    let r = this._navigator.data.currentRoomOwner || this._navigator.data.eventMod;
-    let a = this._navigator.data.currentRoomId;
-    let s = this._navigator.roomSessionManager.getSession(a);
-    if (s == null) return;
-    if (s.roomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER) {
-      r = true;
-    }
-    let o = this._navigator.data.currentRoomOwner;
-    if (!t && !o && !r) {
+    let r = this._navigator.data.currentRoomId;
+    let a = this._navigator.roomSessionManager.getSession(r);
+    if (a == null) return;
+    let s = this._navigator.data.currentRoomOwner;
+    let o = a.roomControllerLevel;
+    let d = s || this._navigator.data.eventMod || o === RoomControllerLevelEnum.ROOM_CONTROLLER;
+    let c = d || o === RoomControllerLevelEnum.GUILD_ADMIN;
+    if (!t && !c) {
       this.detachExtension();
       return;
     }
     this.prepareWindow();
     if (this._window == null) return;
-    let d = this._expanded && t && o;
-    this._window.findChildByName("event_bg_owner").visible = d;
-    let c = this._expanded && t && !o;
-    this._window.findChildByName("event_bg_visitor").visible = c;
-    let f = !this._expanded || !t;
-    this._window.findChildByName("event_bg_contracted").visible = f;
-    let l = this._expanded && t && r;
-    this._window.findChildByName("modify_link_region").visible = l;
-    this._window.findChildByName("extend_event_region").visible = l && this.canExtend();
-    let b = !t && r;
-    this._window.findChildByName("get_event").visible = b;
+    let f = this._expanded && t && s;
+    this._window.findChildByName("event_bg_owner").visible = f;
+    let l = this._expanded && t && !s;
+    this._window.findChildByName("event_bg_visitor").visible = l;
+    let b = !this._expanded || !t;
+    this._window.findChildByName("event_bg_contracted").visible = b;
+    let _ = this._expanded && t && d;
+    this._window.findChildByName("modify_link_region").visible = _;
+    this._window.findChildByName("extend_event_region").visible = _ && this.canExtend();
+    let u = !t && c;
+    this._window.findChildByName("get_event").visible = u;
     this._window.findChildByName("create_link").visible = false;
-    let _ = this._expanded && t && !r;
-    this._window.findChildByName("in_progress_txt").visible = _;
-    let u = this._expanded && t;
-    this._window.findChildByName("desc_txt").visible = u;
+    let p = this._expanded && t && !d;
+    this._window.findChildByName("in_progress_txt").visible = p;
+    let m = this._expanded && t;
+    this._window.findChildByName("desc_txt").visible = m;
     this._window.findChildByName("header_txt").visible = t;
-    this._window.visible = (t && (d || c || f || l || _ || u)) || b;
+    this._window.visible = (t && (f || l || b || _ || p || m)) || u;
     if (t) {
       this._window.findChildByName("header_txt").caption = this._navigator.data.roomEventData.eventName;
       this._window.findChildByName("desc_txt").caption = this._navigator.data.roomEventData.eventDescription;

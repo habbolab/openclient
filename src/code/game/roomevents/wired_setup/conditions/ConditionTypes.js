@@ -37,6 +37,9 @@ var ConditionTypes = class {
     this._types.push(new LevelMatches());
     this._types.push(new ChestHasAmount());
     this._types.push(new ChestHasItemTypes());
+    this._types.push(new _i125cef13aed50f());
+    this._types.push(new _i0f5ee443f16ad4());
+    this._types.push(new _ic3a3488f1f41f3());
   }
   get types() {
     return this._types;

@@ -11,6 +11,42 @@ var PresetManager = class {
     r.setupPreset(...t);
     return r;
   }
+  _rb221244412ad14(e, t, r) {
+    return new _i35f3ef5601dea3(this._roomEvents, this, this.wiredStyle, e, t, r);
+  }
+  _r0a4b0c1ec8a3fa(e, t, r) {
+    return new _ic8974f1f640c73(this._roomEvents, this, this.wiredStyle, e, t, r);
+  }
+  _r22a6463506d01a() {
+    return new _i476a655aafaf23(this._roomEvents, this, this.wiredStyle);
+  }
+  _r980a8884768755(e, t) {
+    return new _i23878aecbcdaee(this._roomEvents, this, this.wiredStyle, e, t);
+  }
+  _r708c91cb1b02fe() {
+    return this.createPreset(_i34f37d21e38c4b);
+  }
+  _r36f7f842f08afe(e) {
+    return this.createPreset(_i3ec269132af278, e);
+  }
+  _r84d3b6347e8da2(e, t) {
+    return this.createPreset(_ic7839611f485b0, e, t);
+  }
+  createVerticalSplitter(e) {
+    return this.createPreset(_i42c88a2433edaf, e);
+  }
+  _r2055b99fa9908c() {
+    return this.createPreset(_ia45f52c3950b37);
+  }
+  _r572ba9af070afc() {
+    return this.createPreset(_i5da20e7cda3c27);
+  }
+  _re3b775dd25837c() {
+    return this.createPreset(_i261cc8ecb0f1f9);
+  }
+  _raf25bfdb91bb35() {
+    return this.createPreset(_if6d7efdcd043fa);
+  }
   createSplitter() {
     return this.createPreset(SplitterPreset);
   }
@@ -20,7 +56,7 @@ var PresetManager = class {
   createSpacing(e, t) {
     return this.createPreset(SpacingPreset, e, t);
   }
-  createVerticalSplitter(e) {
+  _rbbae383c49b079(e) {
     return this.createPreset(VerticalSplitterPreset, e);
   }
   createAlignRightWrapper(e) {

@@ -116,7 +116,7 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
     this._onDropdownOpenChanged(false);
   }, "onDropdownCollapsed");
   onPlaceholderOptionSelected(e) {
-    this._onPlaceholderSelected(e.displayString);
+    this._onPlaceholderSelected(e._rd1c4900accedcf);
     this._placeholderDropdown.selectedId = -1;
   }
   resizeToWidth(e) {

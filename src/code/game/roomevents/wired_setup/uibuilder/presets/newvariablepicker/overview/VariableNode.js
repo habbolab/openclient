@@ -10,6 +10,9 @@ var VariableNode = class {
   get name() {
     return this._name;
   }
+  set variable(e) {
+    this._variable = e;
+  }
   get variable() {
     return this._variable;
   }

@@ -586,9 +586,9 @@ var RoomPlaneParser = class RoomPlaneParser {
       let l = RoomWallData.WALL_NORMAL_VECTORS[d];
       let b = -1;
       for (let z = 0; z < c; z++) {
-        let Y = this.getTileHeightInternal(o.x + z * f.x + l.x, o.y + z * f.y + l.y);
-        if (Y >= 0 && (Y < b || b < 0)) {
-          b = Y;
+        let X = this.getTileHeightInternal(o.x + z * f.x + l.x, o.y + z * f.y + l.y);
+        if (X >= 0 && (X < b || b < 0)) {
+          b = X;
         }
       }
       let _ = new Vector3d(o.x, o.y, b);
@@ -609,12 +609,12 @@ var RoomPlaneParser = class RoomPlaneParser {
           C = RoomWallData.WALL_NORMAL_VECTORS[I];
         }
       }
-      let E = e.getLeftTurn(s);
-      let R = e.getLeftTurn((s - 1 + r) % r);
+      let W = e.getLeftTurn(s);
+      let T = e.getLeftTurn((s - 1 + r) % r);
       let k = e.getHideWall((s + 1) % r);
       let S = e.getManuallyLeftCut(s);
-      let G = e.getManuallyRightCut(s);
-      this.addWall(_, p, m, C, !R || S, !E || G, !k);
+      let V = e.getManuallyRightCut(s);
+      this.addWall(_, p, m, C, !T || S, !W || V, !k);
     }
   }
   createWallPlanes() {
@@ -804,39 +804,39 @@ var RoomPlaneParser = class RoomPlaneParser {
         let w = u === 0 || e[_]?.[u - 1] !== p;
         let I = _ === 0 || e[_ - 1]?.[u] !== p;
         let C;
-        let E = false;
+        let W = false;
         for (m = u + 1; m < l && !(e[_]?.[m] !== p || b[_]?.[m] || (_ > 0 && (e[_ - 1]?.[m] === p) === I)); m++);
         C = m === c || e[_]?.[m] !== p;
-        let R = false;
+        let T = false;
         for (
           v = _ + 1;
           v <= f &&
-          !R &&
-          ((E = v === d || e[v]?.[u] !== p),
-          (R = v === f || E || (u > 0 && (e[v]?.[u - 1] === p) === w) || (m < c && (e[v]?.[m] === p) === C)),
+          !T &&
+          ((W = v === d || e[v]?.[u] !== p),
+          (T = v === f || W || (u > 0 && (e[v]?.[u - 1] === p) === w) || (m < c && (e[v]?.[m] === p) === C)),
           v !== d);
           v++
         ) {
-          for (let Y = u; Y < m; Y++)
-            if ((e[v]?.[Y] === p) === E) {
-              R = true;
-              m = Y;
+          for (let X = u; X < m; X++)
+            if ((e[v]?.[X] === p) === W) {
+              T = true;
+              m = X;
               break;
             }
-          if (R) break;
+          if (T) break;
         }
-        E ||= v === d;
+        W ||= v === d;
         C = m === c || e[_]?.[m] !== p;
-        for (let Y = _; Y < v; Y++)
-          for (let X = u; X < m; X++)
-            if (b[Y] != null) {
-              b[Y][X] = true;
+        for (let X = _; X < v; X++)
+          for (let Y = u; Y < m; Y++)
+            if (b[X] != null) {
+              b[X][Y] = true;
             }
         let k = u / 4 - 0.5;
         let S = _ / 4 - 0.5;
-        let G = (m - u) / 4;
+        let V = (m - u) / 4;
         let z = (v - _) / 4;
-        this.addFloor(new Vector3d(k + G, S + z, p / 4), new Vector3d(-G, 0, 0), new Vector3d(0, -z, 0), C, w, E, I, o);
+        this.addFloor(new Vector3d(k + V, S + z, p / 4), new Vector3d(-V, 0, 0), new Vector3d(0, -z, 0), C, w, W, I, o);
       }
   }
   static expandFloorTiles(e) {

@@ -94,22 +94,6 @@
                 <var key="leading" value="0" type="Number"/>
               </variables>
             </text>
-            <region x="473" y="3" width="22" height="25" params="1" style="3" dynamic_style="button" name="discord_region" treshold="0">
-              <children>
-                <static_bitmap x="0" y="1" width="22" height="23" params="16" style="3" tags="%23icon">
-                  <variables>
-                    <var key="asset_uri" value="icon_discord_png" type="String"/>
-                    <var key="stretched_x" value="false" type="Boolean"/>
-                    <var key="stretched_y" value="false" type="Boolean"/>
-                    <var key="etching_color" value="0x48000000" type="hex"/>
-                    <var key="fit_size_to_contents" value="true" type="Boolean"/>
-                  </variables>
-                </static_bitmap>
-              </children>
-              <variables>
-                <var key="tool_tip_caption" value="${wiredmenu.discord_region.tooltip}" type="String"/>
-              </variables>
-            </region>
           </children>
         </container>
         <container x="0" y="82" width="500" height="382" params="16" style="3" name="body_container">

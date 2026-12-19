@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout name="wired_donation_view" width="650" height="510" version="0.1">
+  <window>
+    <frame x="0" y="0" width="650" height="510" params="32769" style="3" name="wired_donation" caption="%24%7Bwireddonation.title%7D" color="0xff418db0">
+      <filters>
+        <DropShadowFilter distance="4" alpha="0.35" blurX="4" blurY="4"/>
+      </filters>
+      <children>
+        <tab_context x="0" y="2" width="640" height="32" params="16" style="3" name="tab_context">
+          <children>
+            <tab_button x="0" y="0" width="108" height="32" params="17" style="3" name="trigger" caption="%24%7Bwireddonation.tab.trigger%7D"/>
+            <tab_button x="108" y="0" width="108" height="32" params="17" style="3" name="condition" caption="%24%7Bwireddonation.tab.condition%7D"/>
+            <tab_button x="216" y="0" width="108" height="32" params="17" style="3" name="action" caption="%24%7Bwireddonation.tab.action%7D"/>
+            <tab_button x="324" y="0" width="108" height="32" params="17" style="3" name="addon" caption="%24%7Bwireddonation.tab.addon%7D"/>
+            <tab_button x="432" y="0" width="108" height="32" params="17" style="3" name="selector" caption="%24%7Bwireddonation.tab.selector%7D"/>
+            <tab_button x="540" y="0" width="110" height="32" params="17" style="3" name="variable" caption="%24%7Bwireddonation.tab.variable%7D"/>
+          </children>
+        </tab_context>
+        <text x="14" y="44" width="620" height="20" params="16" style="3" name="description" caption="%24%7Bwireddonation.description%7D"/>
+        <container x="12" y="73" width="624" height="320" params="16" style="3" name="table"/>
+        <text x="14" y="403" width="620" height="20" params="16" style="3" name="selection" caption="%24%7Bwireddonation.select%7D">
+          <variables>
+            <var key="bold" value="true" type="Boolean"/>
+          </variables>
+        </text>
+        <text x="14" y="437" width="65" height="20" params="16" style="3" caption="%24%7Bselfdonation.amount%7D"/>
+        <container x="81" y="432" width="100" height="35" params="16" style="3" name="amount"/>
+        <button x="510" y="430" width="126" height="32" params="393297" style="3" name="donate" caption="%24%7Bselfdonation.donate%7D"/>
+      </children>
+    </frame>
+  </window>
+</layout>

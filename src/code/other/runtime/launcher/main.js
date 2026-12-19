@@ -59,7 +59,7 @@ async function main() {
   });
   let c = new HabboAirLaunchStage(o.width, o.height);
   d.stage.addChild(c.getPixiContainer());
-  let f = installMouseBridge(d.canvas, c);
+  let f = dispatchFrameEventToBranch(d.canvas, c);
   let l = installMobileTextInputBridge(
     d.canvas,
     c,
@@ -99,6 +99,9 @@ async function main() {
       syncMouseCursor(d.canvas);
       dispatchFrameEvent(c, FlashEvent.ENTER_FRAME);
       dispatchFrameEvent(c, FlashEvent.EXIT_FRAME);
+      if (c._rf6cd3a2baf9a84()) {
+        dispatchFrameEvent(c, FlashEvent._r33e248aabec696);
+      }
       l.sync();
     },
     null,

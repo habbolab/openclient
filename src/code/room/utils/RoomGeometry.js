@@ -121,21 +121,21 @@ var RoomGeometry = class RoomGeometry {
     let w = Math.sin(f);
     let I = new Vector3d(u.x, u.y, u.z);
     let C = Vector3d.sum(Vector3d.product(p, v), Vector3d.product(m, w));
-    let E = Vector3d.sum(Vector3d.product(p, -w), Vector3d.product(m, v));
+    let W = Vector3d.sum(Vector3d.product(p, -w), Vector3d.product(m, v));
     if (l !== 0) {
-      let R = Math.cos(l);
+      let T = Math.cos(l);
       let k = Math.sin(l);
-      let S = Vector3d.sum(Vector3d.product(I, R), Vector3d.product(C, k));
-      let G = Vector3d.sum(Vector3d.product(I, -k), Vector3d.product(C, R));
-      let z = new Vector3d(E.x, E.y, E.z);
+      let S = Vector3d.sum(Vector3d.product(I, T), Vector3d.product(C, k));
+      let V = Vector3d.sum(Vector3d.product(I, -k), Vector3d.product(C, T));
+      let z = new Vector3d(W.x, W.y, W.z);
       this._x.assign(S);
-      this._y.assign(G);
+      this._y.assign(V);
       this._z.assign(z);
       this._directionAxis.assign(this._z);
     } else {
       this._x.assign(I);
       this._y.assign(C);
-      this._z.assign(E);
+      this._z.assign(W);
       this._directionAxis.assign(this._z);
     }
   }
@@ -206,8 +206,8 @@ var RoomGeometry = class RoomGeometry {
     if (d !== 0) {
       let I = Math.cos(d);
       let C = Math.sin(d);
-      let E = Vector3d.sum(Vector3d.product(m, I), Vector3d.product(v, C));
-      let R = Vector3d.sum(Vector3d.product(m, -C), Vector3d.product(v, I));
+      let W = Vector3d.sum(Vector3d.product(m, I), Vector3d.product(v, C));
+      let T = Vector3d.sum(Vector3d.product(m, -C), Vector3d.product(v, I));
       let k = new Vector3d(w.x, w.y, w.z);
       this._depth.assign(k);
     } else this._depth.assign(w);

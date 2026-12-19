@@ -2,7 +2,21 @@ var AvatarWalksOnFurni = class extends DefaultTriggerConf {
   static {
     __name(this, "AvatarWalksOnFurni");
   }
+  _rf38a69da3ad9c4;
   get code() {
     return TriggerConfCodes.AVATAR_WALKS_ON_FURNI;
+  }
+  get inputMode() {
+    return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
+  }
+  buildInputs(e, t, r) {
+    this._rf38a69da3ad9c4 = e.createCheckboxGroup([new CheckboxOptionParam(this.l("walk_on.each_step"))]);
+    r.addElements(e.createSection(this.l("select_options"), this._rf38a69da3ad9c4));
+  }
+  onEditStart(e) {
+    this._rf38a69da3ad9c4.get(0).selected = e.getBoolean(0);
+  }
+  readIntParamsFromForm() {
+    return [this._rf38a69da3ad9c4.get(0).selected ? 1 : 0];
   }
 };

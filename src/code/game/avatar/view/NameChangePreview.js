@@ -24,6 +24,9 @@ var NameChangePreview = class {
   _border;
   _figure = "";
   _name = "";
+  _r8bdd52f43d133a;
+  _r1cebab90c9ddcf;
+  _rb45ab5d51360c8 = false;
   _style = null;
   _disposed = false;
   name = "";
@@ -33,6 +36,9 @@ var NameChangePreview = class {
   dispose() {
     this._disposed = true;
     this._manager.removeUpdateReceiver(this);
+  }
+  avatarImageReady() {
+    this._rb45ab5d51360c8 = true;
   }
   update() {
     let e = this._manager.sessionData;
@@ -50,18 +56,30 @@ var NameChangePreview = class {
     let r = this.name || e?.userName || "";
     let a = this._manager.roomUI;
     let s = a?.currentChatStyle ?? null;
-    if (r === this._name && s === this._style) return;
+    let o = a?.desktop?.roomSession?.roomId;
+    let d = t !== this._r8bdd52f43d133a;
+    if (r === this._name && s === this._style && o === this._r1cebab90c9ddcf && !d && !this._rb45ab5d51360c8) return;
     this._name = r;
     this._style = s;
-    let o = this._bubble.width;
-    let d = s == null ? null : (a?.createNamePreviewBitmap(r, s, o) ?? null);
-    this._bubble.bitmap = d;
-    this._bubble.visible = d != null;
-    this._border.visible = d == null && r.length > 0;
-    if (d == null) {
+    this._r8bdd52f43d133a = t;
+    this._r1cebab90c9ddcf = o;
+    this._rb45ab5d51360c8 = false;
+    if (d && t) {
+      let l = this._manager.avatarRenderManager_;
+      let b = l.createFigureContainer(t);
+      if (b != null && !l.isFigureReady(b)) {
+        l.downloadFigure(b, this);
+      }
+    }
+    let c = this._bubble.width;
+    let f = s == null ? null : (a?.createNamePreviewBitmap(r, s, c) ?? null);
+    this._bubble.bitmap = f;
+    this._bubble.visible = f != null;
+    this._border.visible = f == null && r.length > 0;
+    if (f == null) {
       this._label.text = r;
-      this._border.width = Math.min(o, Math.ceil(this._label.textWidth) + 14);
-      this._border.x = (o - this._border.width) >> 1;
+      this._border.width = Math.min(c, Math.ceil(this._label.textWidth) + 14);
+      this._border.x = (c - this._border.width) >> 1;
       this._label.width = this._border.width - 6;
     }
   }

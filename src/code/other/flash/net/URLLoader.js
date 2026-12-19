@@ -10,47 +10,50 @@ var URLLoader = class extends EventDispatcher {
       this.load(e);
     }
   }
-  async load(e) {
+  async load(e, t) {
     this.dispatchEvent(new FlashEvent(FlashEvent.OPEN));
     try {
-      let t = new Headers();
-      for (let c of e.requestHeaders) t.set(c.name, c.value);
-      let r = { method: e.method, headers: t, credentials: e.manageCookies ? "include" : "same-origin" };
+      t?.throwIfAborted();
+      let r = new Headers();
+      for (let f of e.requestHeaders) r.set(f.name, f.value);
+      let a = { method: e.method, headers: r, signal: t, credentials: e.manageCookies ? "include" : "same-origin" };
       if (e.method !== URLRequestMethod.GET && e.data != null) {
         if (typeof e.data == "string") {
-          r.body = e.data;
+          a.body = e.data;
         } else {
           if (e.data instanceof URLVariables) {
-            r.body = e.data.toString();
+            a.body = e.data.toString();
           } else {
-            r.body = JSON.stringify(e.data);
+            a.body = JSON.stringify(e.data);
           }
         }
       }
-      let a = e.method === URLRequestMethod.GET;
-      let s = e.url;
-      if (a && e.data != null) {
-        let c = e.data instanceof URLVariables ? e.data.toString() : new URLSearchParams(e.data).toString();
-        if (c.length > 0) {
-          s += s.includes("?") ? `&${c}` : `?${c}`;
+      let s = e.method === URLRequestMethod.GET;
+      let o = e.url;
+      if (s && e.data != null) {
+        let f = e.data instanceof URLVariables ? e.data.toString() : new URLSearchParams(e.data).toString();
+        if (f.length > 0) {
+          o += o.includes("?") ? `&${f}` : `?${f}`;
         }
       }
-      let o = resolveHttpRequestUrl(s, a && !e.manageCookies);
-      let d = await fetch(o, r);
-      this.dispatchEvent(new HTTPStatusEvent(HTTPStatusEvent.HTTP_STATUS, false, false, d.status));
+      let d = resolveHttpRequestUrl(o, s && !e.manageCookies);
+      let c = await fetch(d, a);
+      t?.throwIfAborted();
+      this.dispatchEvent(new HTTPStatusEvent(HTTPStatusEvent.HTTP_STATUS, false, false, c.status));
       this.dispatchEvent(new FlashProgressEvent(FlashProgressEvent.PROGRESS, false, false, 0, 0));
       this.data =
-        this.dataFormat === "binary" ? ByteArray.wrapBytes(new Uint8Array(await d.arrayBuffer())) : await d.text();
-      if (!d.ok) throw new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, `Failed to load ${o}: ${d.status}`);
+        this.dataFormat === "binary" ? ByteArray.wrapBytes(new Uint8Array(await c.arrayBuffer())) : await c.text();
+      t?.throwIfAborted();
+      if (!c.ok) throw new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, `Failed to load ${d}: ${c.status}`);
       this.dispatchEvent(new FlashProgressEvent(FlashProgressEvent.PROGRESS, false, false, 1, 1));
       this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
-    } catch (t) {
-      let r =
-        t instanceof IOErrorEvent
-          ? t
-          : new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, t instanceof Error ? t.message : String(t));
-      this.dispatchEvent(r);
-      this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, r.text));
+    } catch (r) {
+      let a =
+        r instanceof IOErrorEvent
+          ? r
+          : new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, r instanceof Error ? r.message : String(r));
+      this.dispatchEvent(a);
+      this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, a.text));
     }
   }
 };

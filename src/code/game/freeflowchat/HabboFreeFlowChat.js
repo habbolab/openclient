@@ -10,6 +10,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   _chatHistoryBuffer = null;
   _chatFlowStage = null;
   _chatHistoryScrollView = null;
+  _r0c086518dec6c7 = true;
+  _re93eb79cf7c244 = true;
   _chatHistoryPulldown = null;
   _chatFlowViewer = null;
   _chatViewController = null;
@@ -188,9 +190,26 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       this._chatHistoryScrollView = new ChatHistoryScrollView(this, this._chatHistoryBuffer);
       this._chatHistoryPulldown = new ChatHistoryTray(this, this._chatHistoryScrollView);
       this._chatViewController = new ChatViewController(this, this._chatFlowViewer, this._chatHistoryPulldown);
+      this._ra51b2bee6cd62b = this._r0c086518dec6c7;
+      this._r6576904ef9d719 = this._re93eb79cf7c244;
+    }
+  }
+  set _ra51b2bee6cd62b(e) {
+    this._r0c086518dec6c7 = e;
+    let t = this._chatFlowViewer?.rootDisplayObject;
+    if (t != null) {
+      t.visible = e;
+    }
+  }
+  set _r6576904ef9d719(e) {
+    this._re93eb79cf7c244 = e;
+    if (this._chatHistoryPulldown != null) {
+      this._chatHistoryPulldown.enabled = e;
     }
   }
   roomLeft() {
+    this._r0c086518dec6c7 = true;
+    this._re93eb79cf7c244 = true;
     this._chatHistoryPulldown?.dispose();
     this._chatHistoryPulldown = null;
     this._chatHistoryScrollView?.dispose();
@@ -211,11 +230,11 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       e.text = e.text.replace(/&#x[0-9]+;/g, "");
     }
     let r = t.textFormat?.color != null ? Number(t.textFormat.color) : 0;
-    e.tableTabMarkupEnabled = t.isNotification && ChatMarkup.hasTableTabMarkup(e.text);
+    e.tableTabMarkupEnabled = t.isNotification && _i49712cf80c534c.hasTableTabMarkup(e.text);
     if (t.isNotification) {
-      e.text = ChatMarkup.applyToElements(e.text, r, e.tableTabMarkupEnabled);
+      e.text = _i49712cf80c534c.applyToElements(e.text, r, e.tableTabMarkupEnabled);
     }
-    e.text = ChatMarkup.applyColourToChat(e.text, r);
+    e.text = _i49712cf80c534c.applyColourToChat(e.text, r);
   }
   insertChat(e) {
     if (!this._perkAllowancesReceived || this._chatHistoryBuffer == null || this._chatFlowStage == null) return;
@@ -476,18 +495,21 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     return this.renderPreviewBubble(s, r, e, null, (o, d) => o.drawToBitmap(d));
   }
   createNamePreviewBitmap(e, t, r, a) {
-    let s = this._roomSessionManager?.getSession(a);
+    let s = a == null ? null : this._roomSessionManager?.getSession(a);
     let o = this._chatBubbleFactory?.chatStyleLibrary?.getStyle(t);
-    if (!s || !(o instanceof ChatStyle) || !this._chatBubbleFactory) return null;
+    if ((a != null && s == null) || !(o instanceof ChatStyle) || !this._chatBubbleFactory) return null;
     let d = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-      s,
-      s.ownUserRoomId,
+      s ?? null,
+      s?.ownUserRoomId ?? 0,
       "\u2026",
       RoomSessionChatEvent.CHAT_TYPE_SPEAK,
       t,
     );
-    let c = new ChatItem(d, getTimer());
+    let c =
+      s == null
+        ? new ChatItem(d, getTimer(), null, 0, null, null, this._sessionDataManager?.figure || null, e)
+        : new ChatItem(d, getTimer());
     let f = e.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
     let l = this._chatBubbleFactory.getNewChatBubble(c, true, { senderName: f, width: r });
     let b = null;
@@ -601,7 +623,7 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   onAccountPreferences = __name((e) => {
     let t = e.getParser();
     this._preferedChatStyle = t.preferedChatStyle;
-    this._chatFontSizeMode = this.clampChatFontSizeMode(t.chatSizePreference);
+    this._chatFontSizeMode = this.clampChatFontSizeMode(t.wiredUiStyle);
     this._chatMode = this.sanitizeChatMode(t.chatMode);
     this._chatBubbleWidth = this.sanitizeChatBubbleWidth(t.chatBubbleWidth);
     this._chatScrollSpeed = this.sanitizeChatScrollSpeed(t.chatScrollSpeed);

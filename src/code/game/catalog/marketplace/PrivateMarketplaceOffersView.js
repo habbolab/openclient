@@ -199,8 +199,8 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
         this._catalog.friendList?.getFriend(b)?.name ??
         localizeWithParameter(f, "catalog.marketplace.private.unknown_habbo", "Habbo #%id%", "id", String(b));
       if (this._query !== "") {
-        let R = this.text(this._marketplace.getDescriptionLocalizationKey(c), "");
-        if (!`${l} ${R} ${_}`.toLowerCase().includes(this._query)) continue;
+        let T = this.text(this._marketplace.getDescriptionLocalizationKey(c), "");
+        if (!`${l} ${T} ${_}`.toLowerCase().includes(this._query)) continue;
       }
       let u = t.clone();
       if (!(u instanceof ContainerController)) {
@@ -272,8 +272,8 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
         }
       }
       e.addListItem(u);
-      let E = PooledChatBubble(this._catalog.roomEngine, c, {
-        imageReady(R, k) {
+      let W = PooledChatBubble(this._catalog.roomEngine, c, {
+        imageReady(T, k) {
           if (!u.disposed) {
             drawMarketplaceItemImage(u, k);
           }
@@ -281,9 +281,9 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
         },
         imageFailed() {},
       });
-      if (E?.data != null) {
-        drawMarketplaceItemImage(u, E.data);
-        E.data.dispose();
+      if (W?.data != null) {
+        drawMarketplaceItemImage(u, W.data);
+        W.data.dispose();
       }
     }
     e.visible = e.numListItems > 0;

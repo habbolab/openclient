@@ -37,11 +37,11 @@ var CursedDragonPreviewView = class CursedDragonPreviewView {
       this._visible = false;
       this._controller.removeUpdateReceiver(this);
       this.previewWidget.visible = false;
-      if (this._previewUsersCreated) {
+      if (this._previewUsersCreated && this._previewer?.isRoomEngineReady) {
         this._roomEngine.disposeObjectUser(this._previewer.previewRoomId, 1);
         this._roomEngine.disposeObjectUser(this._previewer.previewRoomId, 2);
-        this._previewUsersCreated = false;
       }
+      this._previewUsersCreated = false;
     }
   }
   update(e) {
@@ -158,12 +158,14 @@ var CursedDragonPreviewView = class CursedDragonPreviewView {
       this.hide();
       this._disposed = true;
       if (this._background !== null) {
-        this._canvas.removeChild(this._background);
+        this._background.parent?.removeChild(this._background);
         this._background.bitmapData.dispose();
         this._background.bitmapData = null;
         this._background = null;
       }
-      this._roomEngine.disposeRoom(this._previewer.previewRoomId);
+      if (this._previewer?.isRoomEngineReady) {
+        this._roomEngine.disposeRoom(this._previewer.previewRoomId);
+      }
       this._canvas = null;
       this._previewer = null;
       this._roomEngine = null;

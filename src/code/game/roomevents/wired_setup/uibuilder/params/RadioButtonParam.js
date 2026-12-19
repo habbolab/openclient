@@ -4,12 +4,12 @@ var RadioButtonParam = class {
     this._text = t;
     this._extra1 = r;
     this._extra2 = a;
-    this._newLine = s;
+    this._r5b3cd8ba598835 = s;
   }
   static {
     __name(this, "RadioButtonParam");
   }
-  _iconAssetName = null;
+  _ra5fdda3630681c = null;
   get id() {
     return this._id;
   }
@@ -17,10 +17,10 @@ var RadioButtonParam = class {
     return this._text;
   }
   get iconAssetName() {
-    return this._iconAssetName;
+    return this._ra5fdda3630681c;
   }
   set iconAssetName(e) {
-    this._iconAssetName = e;
+    this._ra5fdda3630681c = e;
   }
   get extra1() {
     return this._extra1;
@@ -35,9 +35,9 @@ var RadioButtonParam = class {
     this._extra2 = e;
   }
   get newLine() {
-    return this._newLine;
+    return this._r5b3cd8ba598835;
   }
   set newLine(e) {
-    this._newLine = e;
+    this._r5b3cd8ba598835 = e;
   }
 };

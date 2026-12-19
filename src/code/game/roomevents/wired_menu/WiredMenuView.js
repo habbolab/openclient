@@ -8,7 +8,6 @@ var WiredMenuView = class WiredMenuView {
       WiredMenuView.DESKTOP_WINDOW_LAYER,
     );
     this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
-    this.discordRegion.addEventListener(WindowMouseEvent.CLICK, this.onClickDiscord);
   }
   static {
     __name(this, "WiredMenuView");
@@ -74,7 +73,6 @@ var WiredMenuView = class WiredMenuView {
     if (!this._previewerDisposed) {
       this.hide();
       this.closeButton.removeEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
-      this.discordRegion.removeEventListener(WindowMouseEvent.CLICK, this.onClickDiscord);
       for (let e of this.tabConfigs) {
         let t = this.getTabById(e.id);
         if (t != null) {
@@ -204,9 +202,6 @@ var WiredMenuView = class WiredMenuView {
     }
     return r;
   }
-  onClickDiscord = __name((e) => {
-    HabboWebTools.openWebPageAndMinimizeClient(this._controller.getProperty("wired.discord.link"));
-  }, "onClickDiscord");
   get closeButton() {
     return this._window.findChildByName("header_button_close");
   }
@@ -215,8 +210,5 @@ var WiredMenuView = class WiredMenuView {
   }
   get headerTitle() {
     return this._window.findChildByName("header_title");
-  }
-  get discordRegion() {
-    return this._window.findChildByName("discord_region");
   }
 };

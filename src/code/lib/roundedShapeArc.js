@@ -59,12 +59,12 @@ function roundedShapeArc(i, e, t) {
     }
     let I = d.x + b.nx * w + -b.ny * v * u;
     let C = d.y + b.ny * w + b.nx * v * u;
-    let E = Math.atan2(l.ny, l.nx) + (Math.PI / 2) * u;
-    let R = Math.atan2(b.ny, b.nx) - (Math.PI / 2) * u;
+    let W = Math.atan2(l.ny, l.nx) + (Math.PI / 2) * u;
+    let T = Math.atan2(b.ny, b.nx) - (Math.PI / 2) * u;
     if (o === 0) {
-      i.moveTo(I + Math.cos(E) * v, C + Math.sin(E) * v);
+      i.moveTo(I + Math.cos(W) * v, C + Math.sin(W) * v);
     }
-    i.arc(I, C, v, E, R, p);
+    i.arc(I, C, v, W, T, p);
     s = d;
   }
 }

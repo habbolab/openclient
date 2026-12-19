@@ -1,5 +1,5 @@
 var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapper {
-  constructor(t, r, a, s, o, d = true, c = false) {
+  constructor(t, r, a, s, o, d = true, c = false, f = null) {
     super();
     this._floorItems = t;
     this._wallItems = r;
@@ -8,6 +8,7 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
     this._localization = o;
     this._critical = d;
     this._includeDescriptions = c;
+    this._rd809b48e72a47f = f;
   }
   static {
     __name(this, "FurnitureDataParser");
@@ -348,28 +349,28 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
         let w = Number.parseInt(d[5] ?? "0", 10);
         let I = Number.parseInt(d[6] ?? "0", 10);
         let C = [];
-        for (let wt of (d[7] ?? "").split(","))
-          if (wt.startsWith("#")) {
-            C.push(Number.parseInt(wt.slice(1), 16));
+        for (let Ct of (d[7] ?? "").split(","))
+          if (Ct.startsWith("#")) {
+            C.push(Number.parseInt(Ct.slice(1), 16));
           } else {
-            if (wt.length > 0) {
-              C.push(-Number.parseInt(wt, 10));
+            if (Ct.length > 0) {
+              C.push(-Number.parseInt(Ct, 10));
             }
           }
-        let E = d[10] ?? "";
-        let R = Number.parseInt(d[11] ?? "0", 10);
+        let W = d[10] ?? "";
+        let T = Number.parseInt(d[11] ?? "0", 10);
         let k = d[12] === "true";
         let S = Number.parseInt(d[13] ?? "0", 10);
-        let G = d[14] === "true";
+        let V = d[14] === "true";
         let z = d[15] ?? "";
-        let Y = Number.parseInt(d[16] ?? "0", 10);
-        let X = d[17] === "true";
-        let ee = c === "i";
-        let te = !ee && d[18] === "1";
-        let oe = !ee && d[19] === "1";
-        let He = !ee && d[20] === "1";
-        let le = ee ? d[18] === "1" : d[21] === "1";
-        let Qe = new SessionFurnitureData(
+        let X = Number.parseInt(d[16] ?? "0", 10);
+        let Y = d[17] === "true";
+        let te = c === "i";
+        let J = !te && d[18] === "1";
+        let ce = !te && d[19] === "1";
+        let Ue = !te && d[20] === "1";
+        let me = te ? d[18] === "1" : d[21] === "1";
+        let Ye = new SessionFurnitureData(
           c,
           f,
           l,
@@ -383,33 +384,34 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
           C,
           p,
           u,
-          E,
-          R,
+          W,
+          T,
           k,
           S,
-          G,
-          X,
-          z,
+          V,
           Y,
+          z,
+          X,
           "",
-          te,
-          oe,
-          He,
+          J,
+          ce,
+          Ue,
           false,
           I,
-          le,
+          me,
           "",
           -1,
           true,
           true,
         );
-        this.storeItem(Qe);
-        this.registerFurnitureLocalization(Qe);
+        this.storeItem(Ye);
+        this.registerFurnitureLocalization(Ye);
       }
     }
     this.dispatchEvent(new FlashEvent(FurnitureDataParser.READY));
   }
   storeItem(t) {
+    t._r3633f48ea79e23(this._rd809b48e72a47f);
     let r = null;
     if (t.type === SessionFurnitureData.TYPE_STUFF) {
       this._floorItems?.add(t.id, t);

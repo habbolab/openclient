@@ -30,12 +30,15 @@ var HabboUserDefinedRoomEvents = class extends Component {
     this._wiredContractController = new WiredContractController(this);
     this._rewardNotificationController = new RewardNotificationController(this, e, 0, r);
     this._selfDonationTool = new SelfDonationTool(this, e, 0, r);
-    this.context.attachComponent(this._wiredMenu, [new IIDWiredMenuController()]);
-    this.context.attachComponent(this._wiredChest, [new IIDWiredChestController()]);
-    this.context.attachComponent(this._transactionLogs, [new IIDTransactionLogsController()]);
-    this.context.attachComponent(this._transactionDetails, [new IIDTransactionDetailsController()]);
-    this.context.attachComponent(this._rewardNotificationController, [new IIDRewardNotificationController()]);
-    this.context.attachComponent(this._selfDonationTool, [new IIDSelfDonationTool()]);
+    this.context.attachComponent(this._wiredMenu, [new _icb3157d9c95835()]);
+    this.context.attachComponent(this._wiredChest, [new _i3b15a4d2d7ed88()]);
+    this.context.attachComponent(this._transactionLogs, [new _i0f17cfb8d5fe11()]);
+    this.context.attachComponent(this._transactionDetails, [new _i5a0082891eafd4()]);
+    this.context.attachComponent(this._rewardNotificationController, [new _i378c0812e02d1c()]);
+    this.context.attachComponent(this._selfDonationTool, [new _ieb4f0de5302aef()]);
+  }
+  get soundManager() {
+    return this._soundManager;
   }
   get dependencies() {
     let e = __name((a) => this.roomObjectAddedHandler(a), "roomObjectAddedHandlerCallback");
@@ -46,7 +49,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
         this._communication = a;
         if (this._communication != null) {
           if (this._incomingMessages == null) {
-            this._incomingMessages = new RoomEventsIncomingMessages(this);
+            this._incomingMessages = new _i6a93c9a27b2932(this);
           }
           this._variablesSynchronizer?.onCommunicationReady();
           this._wiredEnvironment?.onCommunicationReady();
@@ -58,6 +61,9 @@ var HabboUserDefinedRoomEvents = class extends Component {
       }),
       new ComponentDependency(new IIDHabboLocalizationManager(), (a) => {
         this._localization = a;
+      }),
+      new ComponentDependency(new IIDHabboSoundManager(), (a) => {
+        this._soundManager = a;
       }),
       new ComponentDependency(new IIDHabboNotifications(), (a) => {
         this._notifications = a;
@@ -87,9 +93,19 @@ var HabboUserDefinedRoomEvents = class extends Component {
         { type: RoomSessionEvent.STARTED, callback: t },
         { type: RoomSessionEvent.ENDED, callback: t },
       ]),
-      new ComponentDependency(new IIDSessionDataManager(), (a) => {
-        this._sessionDataManager = a;
-      }),
+      new ComponentDependency(
+        new IIDSessionDataManager(),
+        (a) => {
+          this._sessionDataManager = a;
+        },
+        true,
+        [
+          {
+            type: SessionDataEvent._rdafd2ce947d42d,
+            callback: __name(() => this._wiredCtrl?._rdce9acb0854ff8(), "callback"),
+          },
+        ],
+      ),
       new ComponentDependency(
         new IIDHabboRoomUI(),
         (a) => {
@@ -140,7 +156,10 @@ var HabboUserDefinedRoomEvents = class extends Component {
   }
   initComponent() {
     if (this._communication != null && this._incomingMessages == null) {
-      this._incomingMessages = new RoomEventsIncomingMessages(this);
+      this._incomingMessages = new _i6a93c9a27b2932(this);
+    }
+    if (this._communication) {
+      this._r155c05763ea7fd = new _i16503e4f112eb2(this);
     }
     this._variableLeaderboardController = new VariableLeaderboardController(
       this,
@@ -159,6 +178,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
       this._incomingMessages = null;
       this._variablesSynchronizer?.dispose();
       this._variablesSynchronizer = null;
+      this._r155c05763ea7fd?.dispose();
+      this._r155c05763ea7fd = null;
       this._wiredEnvironment?.dispose();
       this._wiredEnvironment = null;
       this._wiredMenu?.dispose();
@@ -252,14 +273,11 @@ var HabboUserDefinedRoomEvents = class extends Component {
   get variablePickerHelper() {
     return this._variablePickerHelper;
   }
+  _r34a86366c3aa03(e) {
+    return this._wiredEnvironment?._r34a86366c3aa03(e) ?? false;
+  }
   get achievementsInRoom() {
     return this._wiredEnvironment == null ? [] : this._wiredEnvironment.achievements;
-  }
-  get wiredWhisperDisabled() {
-    return this._wiredMenu.wiredWhisperDisabled;
-  }
-  set wiredWhisperDisabled(e) {
-    this._wiredMenu.wiredWhisperDisabled = e;
   }
   get isGameMode() {
     return this._wiredEnvironment?.clickUserOption === WiredEnvironment.CLICK_USER_CLICK_WALK_BEHIND;
@@ -287,6 +305,12 @@ var HabboUserDefinedRoomEvents = class extends Component {
   }
   showToolbarMenuButton() {
     return this._wiredMenu.isEnabled && this._wiredMenu.hasReadPermission && this.wiredMenu.wiredMenuButton;
+  }
+  _r245e8ba13f7abd(e, t, r) {
+    this.send(new _i99d940093e3225(e, t, r));
+  }
+  enabledAchievements() {
+    return this.hasClickUserWired();
   }
   hasClickUserWired() {
     return this._wiredEnvironment?.hasClickUserWired ?? false;
@@ -381,6 +405,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
       this._wiredEnvironment?.clear();
       this._wiredCtrl.close();
       this._wiredContractController?.clear();
+      this._r155c05763ea7fd?.clear();
     }
   }, "handleRoomEngineEvent");
 };

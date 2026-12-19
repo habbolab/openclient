@@ -49,14 +49,14 @@ var ChatStyle = class {
     w,
     I,
     C,
-    E,
-    R,
+    W,
+    T,
     k = null,
     S = null,
-    G = null,
+    V = null,
     z = false,
-    Y = null,
-    X = false,
+    X = null,
+    Y = false,
   ) {
     this._background = e;
     this._scale9Grid = t;
@@ -76,15 +76,15 @@ var ChatStyle = class {
     this._isSystemStyle = v;
     this._purchasable = w;
     this._isHcOnly = I;
-    this._isAmbassadorOnly = E;
+    this._isAmbassadorOnly = W;
     this._isStaffOverrideable = C;
     this._color = k;
     this._colorOffset = S;
-    this._overlap = G;
+    this._overlap = V;
     this._allowHTML = z;
-    this._styleSheet = Y;
-    this._isNotification = R;
-    this._usePixelPerfectNineSlice = X;
+    this._styleSheet = X;
+    this._isNotification = T;
+    this._usePixelPerfectNineSlice = Y;
   }
   getNewBackgroundSprite(e = 16777215) {
     let t;

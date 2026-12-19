@@ -162,30 +162,30 @@ function parseCFFCharstring(i, e, t) {
     v = i.tables.cff.topDict._defaultWidthX;
     w = i.tables.cff.topDict._nominalWidthX;
   }
-  var E = v;
-  function R(G, z) {
+  var W = v;
+  function T(V, z) {
     if (b) {
       d.closePath();
     }
-    d.moveTo(G, z);
+    d.moveTo(V, z);
     b = true;
   }
-  __name(R, "newContour");
+  __name(T, "newContour");
   function k() {
-    var G;
-    G = c.length % 2 !== 0;
-    if (G && !l) {
-      E = c.shift() + w;
+    var V;
+    V = c.length % 2 !== 0;
+    if (V && !l) {
+      W = c.shift() + w;
     }
     f += c.length >> 1;
     c.length = 0;
     l = true;
   }
   __name(k, "parseStems");
-  function S(G) {
-    for (var z, Y, X, ee, te, oe, He, le, Qe, wt, q, _e, Se = 0; Se < G.length;) {
-      var Pe = G[Se];
-      switch (((Se += 1), Pe)) {
+  function S(V) {
+    for (var z, X, Y, te, J, ce, Ue, me, Ye, Ct, q, pe, De = 0; De < V.length;) {
+      var Oe = V[De];
+      switch (((De += 1), Oe)) {
         case 1:
           k();
           break;
@@ -194,11 +194,11 @@ function parseCFFCharstring(i, e, t) {
           break;
         case 4:
           if (c.length > 1 && !l) {
-            E = c.shift() + w;
+            W = c.shift() + w;
             l = true;
           }
           u += c.pop();
-          R(_, u);
+          T(_, u);
           break;
         case 5:
           for (; c.length > 0;) {
@@ -231,81 +231,81 @@ function parseCFFCharstring(i, e, t) {
           }
           break;
         case 10:
-          te = c.pop() + m;
-          oe = p[te];
-          if (oe) {
-            S(oe);
+          J = c.pop() + m;
+          ce = p[J];
+          if (ce) {
+            S(ce);
           }
           break;
         case 11:
           return;
         case 12:
-          switch (((Pe = G[Se]), (Se += 1), Pe)) {
+          switch (((Oe = V[De]), (De += 1), Oe)) {
             case 35:
               r = _ + c.shift();
               a = u + c.shift();
               s = r + c.shift();
               o = a + c.shift();
-              He = s + c.shift();
-              le = o + c.shift();
-              Qe = He + c.shift();
-              wt = le + c.shift();
-              q = Qe + c.shift();
-              _e = wt + c.shift();
+              Ue = s + c.shift();
+              me = o + c.shift();
+              Ye = Ue + c.shift();
+              Ct = me + c.shift();
+              q = Ye + c.shift();
+              pe = Ct + c.shift();
               _ = q + c.shift();
-              u = _e + c.shift();
+              u = pe + c.shift();
               c.shift();
-              d.curveTo(r, a, s, o, He, le);
-              d.curveTo(Qe, wt, q, _e, _, u);
+              d.curveTo(r, a, s, o, Ue, me);
+              d.curveTo(Ye, Ct, q, pe, _, u);
               break;
             case 34:
               r = _ + c.shift();
               a = u;
               s = r + c.shift();
               o = a + c.shift();
-              He = s + c.shift();
-              le = o;
-              Qe = He + c.shift();
-              wt = o;
-              q = Qe + c.shift();
-              _e = u;
+              Ue = s + c.shift();
+              me = o;
+              Ye = Ue + c.shift();
+              Ct = o;
+              q = Ye + c.shift();
+              pe = u;
               _ = q + c.shift();
-              d.curveTo(r, a, s, o, He, le);
-              d.curveTo(Qe, wt, q, _e, _, u);
+              d.curveTo(r, a, s, o, Ue, me);
+              d.curveTo(Ye, Ct, q, pe, _, u);
               break;
             case 36:
               r = _ + c.shift();
               a = u + c.shift();
               s = r + c.shift();
               o = a + c.shift();
-              He = s + c.shift();
-              le = o;
-              Qe = He + c.shift();
-              wt = o;
-              q = Qe + c.shift();
-              _e = wt + c.shift();
+              Ue = s + c.shift();
+              me = o;
+              Ye = Ue + c.shift();
+              Ct = o;
+              q = Ye + c.shift();
+              pe = Ct + c.shift();
               _ = q + c.shift();
-              d.curveTo(r, a, s, o, He, le);
-              d.curveTo(Qe, wt, q, _e, _, u);
+              d.curveTo(r, a, s, o, Ue, me);
+              d.curveTo(Ye, Ct, q, pe, _, u);
               break;
             case 37:
               r = _ + c.shift();
               a = u + c.shift();
               s = r + c.shift();
               o = a + c.shift();
-              He = s + c.shift();
-              le = o + c.shift();
-              Qe = He + c.shift();
-              wt = le + c.shift();
-              q = Qe + c.shift();
-              _e = wt + c.shift();
-              if (Math.abs(q - _) > Math.abs(_e - u)) {
+              Ue = s + c.shift();
+              me = o + c.shift();
+              Ye = Ue + c.shift();
+              Ct = me + c.shift();
+              q = Ye + c.shift();
+              pe = Ct + c.shift();
+              if (Math.abs(q - _) > Math.abs(pe - u)) {
                 _ = q + c.shift();
               } else {
-                u = _e + c.shift();
+                u = pe + c.shift();
               }
-              d.curveTo(r, a, s, o, He, le);
-              d.curveTo(Qe, wt, q, _e, _, u);
+              d.curveTo(r, a, s, o, Ue, me);
+              d.curveTo(Ye, Ct, q, pe, _, u);
               break;
             default:
               c.length = 0;
@@ -313,7 +313,7 @@ function parseCFFCharstring(i, e, t) {
           break;
         case 14:
           if (c.length > 0 && !l) {
-            E = c.shift() + w;
+            W = c.shift() + w;
             l = true;
           }
           if (b) {
@@ -327,24 +327,24 @@ function parseCFFCharstring(i, e, t) {
         case 19:
         case 20:
           k();
-          Se += (f + 7) >> 3;
+          De += (f + 7) >> 3;
           break;
         case 21:
           if (c.length > 2 && !l) {
-            E = c.shift() + w;
+            W = c.shift() + w;
             l = true;
           }
           u += c.pop();
           _ += c.pop();
-          R(_, u);
+          T(_, u);
           break;
         case 22:
           if (c.length > 1 && !l) {
-            E = c.shift() + w;
+            W = c.shift() + w;
             l = true;
           }
           _ += c.pop();
-          R(_, u);
+          T(_, u);
           break;
         case 23:
           k();
@@ -400,16 +400,16 @@ function parseCFFCharstring(i, e, t) {
           }
           break;
         case 28:
-          z = G[Se];
-          Y = G[Se + 1];
-          c.push(((z << 24) | (Y << 16)) >> 16);
-          Se += 2;
+          z = V[De];
+          X = V[De + 1];
+          c.push(((z << 24) | (X << 16)) >> 16);
+          De += 2;
           break;
         case 29:
-          te = c.pop() + i.gsubrsBias;
-          oe = i.gsubrs[te];
-          if (oe) {
-            S(oe);
+          J = c.pop() + i.gsubrsBias;
+          ce = i.gsubrs[J];
+          if (ce) {
+            S(ce);
           }
           break;
         case 30:
@@ -457,26 +457,26 @@ function parseCFFCharstring(i, e, t) {
           }
           break;
         default:
-          if (!(Pe < 32)) {
-            if (Pe < 247) {
-              c.push(Pe - 139);
+          if (!(Oe < 32)) {
+            if (Oe < 247) {
+              c.push(Oe - 139);
             } else {
-              if (Pe < 251) {
-                z = G[Se];
-                Se += 1;
-                c.push((Pe - 247) * 256 + z + 108);
+              if (Oe < 251) {
+                z = V[De];
+                De += 1;
+                c.push((Oe - 247) * 256 + z + 108);
               } else {
-                if (Pe < 255) {
-                  z = G[Se];
-                  Se += 1;
-                  c.push(-(Pe - 251) * 256 - z - 108);
+                if (Oe < 255) {
+                  z = V[De];
+                  De += 1;
+                  c.push(-(Oe - 251) * 256 - z - 108);
                 } else {
-                  z = G[Se];
-                  Y = G[Se + 1];
-                  X = G[Se + 2];
-                  ee = G[Se + 3];
-                  Se += 4;
-                  c.push(((z << 24) | (Y << 16) | (X << 8) | ee) / 65536);
+                  z = V[De];
+                  X = V[De + 1];
+                  Y = V[De + 2];
+                  te = V[De + 3];
+                  De += 4;
+                  c.push(((z << 24) | (X << 16) | (Y << 8) | te) / 65536);
                 }
               }
             }
@@ -486,7 +486,7 @@ function parseCFFCharstring(i, e, t) {
   }
   __name(S, "parse");
   S(t);
-  e.advanceWidth = E;
+  e.advanceWidth = W;
   return d;
 }
 __name(parseCFFCharstring, "parseCFFCharstring");
@@ -572,27 +572,27 @@ function parseCFFTable(i, e, t, r) {
     C = parseCFFIndex(i, e + l.charStrings);
     t.nGlyphs = C.objects.length;
   }
-  var E = parseCFFCharset(i, e + l.charset, t.nGlyphs, d.objects);
+  var W = parseCFFCharset(i, e + l.charset, t.nGlyphs, d.objects);
   if (l.encoding === 0) {
-    t.cffEncoding = new CffEncoding(cffStandardEncoding, E);
+    t.cffEncoding = new CffEncoding(cffStandardEncoding, W);
   } else {
     if (l.encoding === 1) {
-      t.cffEncoding = new CffEncoding(cffExpertEncoding, E);
+      t.cffEncoding = new CffEncoding(cffExpertEncoding, W);
     } else {
-      t.cffEncoding = parseCFFEncoding(i, e + l.encoding, E);
+      t.cffEncoding = parseCFFEncoding(i, e + l.encoding, W);
     }
   }
   t.encoding = t.encoding || t.cffEncoding;
   t.glyphs = new glyphset.GlyphSet(t);
   if (r.lowMemory)
     t._push = function (S) {
-      var G = getCffIndexObject(S, C.offsets, i, e + l.charStrings);
-      t.glyphs.push(S, glyphset.cffGlyphLoader(t, S, parseCFFCharstring, G));
+      var V = getCffIndexObject(S, C.offsets, i, e + l.charStrings);
+      t.glyphs.push(S, glyphset.cffGlyphLoader(t, S, parseCFFCharstring, V));
     };
   else
-    for (var R = 0; R < t.nGlyphs; R += 1) {
-      var k = C.objects[R];
-      t.glyphs.push(R, glyphset.cffGlyphLoader(t, R, parseCFFCharstring, k));
+    for (var T = 0; T < t.nGlyphs; T += 1) {
+      var k = C.objects[T];
+      t.glyphs.push(T, glyphset.cffGlyphLoader(t, T, parseCFFCharstring, k));
     }
 }
 __name(parseCFFTable, "parseCFFTable");

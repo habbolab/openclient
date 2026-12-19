@@ -47,4 +47,10 @@ var ConditionCodes = class {
   static USER_LEVEL = 44;
   static CHEST_HAS_ITEMS = 45;
   static CHEST_HAS_ITEM_TYPES = 46;
+  static _r51ad4df11f3aee = 48;
+  static _r83ba1cda0d3c12 = 51;
+  static _r9a2dd7470b72bd = 47;
+  static _r7432f685d52897 = 50;
+  static _rb0b310faaf6b7d = 49;
+  static _rb4c99ed4a2f334 = 52;
 };

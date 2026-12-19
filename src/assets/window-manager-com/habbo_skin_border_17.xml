@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<skin name="border_17" version="0.0">
+    <variables>
+        <variable key="asset" value="habbo_cutscene_borders_png" type="String"/>
+    </variables>
+
+    <states>
+        <state name="default" layout="border_17" template="border_17_default"/>
+    </states>
+
+    <templates>
+        <template name="border_17_default" asset="$asset">
+            <entities>
+                <entity name="top_left" type="bitmap"><region><Rectangle x="0" y="0" width="8" height="8"/></region></entity>
+                <entity name="top_center" type="bitmap"><region><Rectangle x="8" y="0" width="1" height="8"/></region></entity>
+                <entity name="top_right" type="bitmap"><region><Rectangle x="9" y="0" width="8" height="8"/></region></entity>
+                <entity name="mid_left" type="bitmap"><region><Rectangle x="0" y="8" width="8" height="1"/></region></entity>
+                <entity name="mid_center" type="bitmap"><region><Rectangle x="8" y="8" width="1" height="1"/></region></entity>
+                <entity name="mid_right" type="bitmap"><region><Rectangle x="9" y="8" width="8" height="1"/></region></entity>
+                <entity name="btm_left" type="bitmap"><region><Rectangle x="0" y="9" width="8" height="8"/></region></entity>
+                <entity name="btm_center" type="bitmap"><region><Rectangle x="8" y="9" width="1" height="8"/></region></entity>
+                <entity name="btm_right" type="bitmap"><region><Rectangle x="9" y="9" width="8" height="8"/></region></entity>
+            </entities>
+        </template>
+    </templates>
+
+    <layouts>
+        <layout name="border_17" transparent="true">
+            <entities>
+                <entity name="top_left" id="0"><region><Rectangle x="0" y="0" width="8" height="8"/></region><scale horizontal="fixed" vertical="fixed"/></entity>
+                <entity name="top_center" id="0"><region><Rectangle x="8" y="0" width="1" height="8"/></region><scale horizontal="strech" vertical="fixed"/></entity>
+                <entity name="top_right" id="0"><region><Rectangle x="9" y="0" width="8" height="8"/></region><scale horizontal="move" vertical="fixed"/></entity>
+                <entity name="mid_left" id="0"><region><Rectangle x="0" y="8" width="8" height="1"/></region><scale horizontal="fixed" vertical="strech"/></entity>
+                <entity name="mid_center" id="0"><region><Rectangle x="8" y="8" width="1" height="1"/></region><scale horizontal="strech" vertical="strech"/></entity>
+                <entity name="mid_right" id="0"><region><Rectangle x="9" y="8" width="8" height="1"/></region><scale horizontal="move" vertical="strech"/></entity>
+                <entity name="btm_left" id="0"><region><Rectangle x="0" y="9" width="8" height="8"/></region><scale horizontal="fixed" vertical="move"/></entity>
+                <entity name="btm_center" id="0"><region><Rectangle x="8" y="9" width="1" height="8"/></region><scale horizontal="strech" vertical="move"/></entity>
+                <entity name="btm_right" id="0"><region><Rectangle x="9" y="9" width="8" height="8"/></region><scale horizontal="move" vertical="move"/></entity>
+            </entities>
+        </layout>
+    </layouts>
+</skin>

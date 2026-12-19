@@ -15,8 +15,8 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     this.searchClearButton.addEventListener(WindowMouseEvent.CLICK, this.onSearchClearClicked);
     this.openHubButton.addEventListener(WindowMouseEvent.CLICK, this.onOpenHubClicked);
     if (this._controller != null) {
-      this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this.onControllerDataUpdated);
-      this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onControllerDataUpdated);
+      this._controller.addEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
+      this._controller.addEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
       this._controller.addEventListener(
         HabbiconControllerEvent.RECENT_HABBICONS_UPDATED,
         this.onRecentHabbiconsUpdated,
@@ -93,11 +93,8 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   dispose() {
     if (!this._disposed) {
       if (this._controller != null) {
-        this._controller.removeEventListener(
-          HabbiconControllerEvent.OWNED_HABBICONS_UPDATED,
-          this.onControllerDataUpdated,
-        );
-        this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this.onControllerDataUpdated);
+        this._controller.removeEventListener(HabbiconControllerEvent.OWNED_HABBICONS_UPDATED, this._rdce53354f5b907);
+        this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
         this._controller.removeEventListener(
           HabbiconControllerEvent.RECENT_HABBICONS_UPDATED,
           this.onRecentHabbiconsUpdated,
@@ -130,7 +127,7 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   get disposed() {
     return this._disposed;
   }
-  onControllerDataUpdated = __name((e) => {
+  _rdce53354f5b907 = __name((e) => {
     let t = TypeCast.as({ value: e, classType: HabbiconControllerEvent });
     if (t != null && t.habbiconId > 0 && !this._sectionsDirty && !this._layoutDirty) {
       if (this.visible) {
@@ -144,7 +141,7 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
     if (this.visible) {
       this.renderIfDirty();
     }
-  }, "onControllerDataUpdated");
+  }, "_rdce53354f5b907");
   onRecentHabbiconsUpdated = __name((e) => {
     if (this.visible) {
       this._recentSectionUpdateDeferred = true;
@@ -414,12 +411,12 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   }
   createEntry(e) {
     let t = e.habbiconState;
-    return t !== HabbiconState.OWNED && t !== HabbiconState.FAVOURITED
+    return t !== _i944d2ca5d333ca.OWNED && t !== _i944d2ca5d333ca.FAVORITED
       ? null
       : new MessengerHabbiconPickerEntry(
           e.habbiconId,
           this.resolveEntryName(e.habbiconId),
-          t === HabbiconState.FAVOURITED,
+          t === _i944d2ca5d333ca.FAVORITED,
         );
   }
   resolveEntryName(e) {

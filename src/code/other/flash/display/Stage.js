@@ -15,6 +15,15 @@ var Stage = class extends DisplayObjectContainer {
     TextField.defaultStageQuality = e;
   }
   _mousePosition = new FlashPoint();
+  _ra519591ac9733e = false;
+  invalidate() {
+    this._ra519591ac9733e = true;
+  }
+  _rf6cd3a2baf9a84() {
+    let e = this._ra519591ac9733e;
+    this._ra519591ac9733e = false;
+    return e;
+  }
   get focus() {
     return this._focus;
   }
@@ -25,6 +34,11 @@ var Stage = class extends DisplayObjectContainer {
     t?.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_OUT, true));
     if (e != null && this._focus === e) {
       e.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_IN, true));
+    }
+  }
+  _r3197faf107a697(e, t = this.focus ?? this) {
+    if (!(this.hasCaptureListener(e.type) && ((e.target = t), this.dispatchCaptureEvent(e), e.isPropagationStopped))) {
+      t.dispatchEvent(e);
     }
   }
   dispatchEvent(e) {
@@ -86,7 +100,7 @@ var Stage = class extends DisplayObjectContainer {
     if (r == null) return false;
     let a = e ?? this.focus ?? this;
     let s = new FlashFocusEvent(FlashFocusEvent.KEY_FOCUS_CHANGE, true, true);
-    a.dispatchEvent(s);
+    this._r3197faf107a697(s, a);
     return s.isDefaultPrevented() ? false : ((this.focus = r), r.setSelection(0, r.length), true);
   }
   findNextFocusableTextField(e, t) {
@@ -120,6 +134,6 @@ var Stage = class extends DisplayObjectContainer {
     }
   }
   isFocusableTextField(e) {
-    return e instanceof TextField && e.canEditSelection();
+    return e instanceof TextField && e._r50f488a3218447 && e.canEditSelection();
   }
 };

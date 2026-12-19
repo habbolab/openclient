@@ -22,11 +22,13 @@ var InfoStandFurniView = class InfoStandFurniView {
   _pickupMode = InfoStandFurniView.PICKUP_MODE_NONE;
   _ownerId = 0;
   _data = null;
+  _r5e8c555484ae94 = null;
   constructor(e, t) {
     this._widget = e;
     this.createWindow(t);
   }
   dispose() {
+    this._r64b021c4d07c05();
     this._catalogButton = null;
     this._bcPlaceButton = null;
     this._rentButton = null;
@@ -46,11 +48,63 @@ var InfoStandFurniView = class InfoStandFurniView {
     return this._window;
   }
   set name(e) {
-    let t = this._infostandElementList?.getListItemByName("name_text");
-    if (t != null) {
-      t.text = e;
-      t.visible = true;
-      t.height = t.textHeight + 5;
+    let t = this._r7ced132d56b321;
+    if (t == null) return;
+    let r = this._widget?.localizations ?? null;
+    let a = e.startsWith("${") ? e.indexOf("}", 2) : -1;
+    if (r != null && a !== -1) {
+      let s = e.slice(2, a);
+      if (this._r5e8c555484ae94?.key === s && this._r5e8c555484ae94.manager === r) return;
+      this._r64b021c4d07c05();
+      if (s.startsWith("poster_")) {
+        let o = __name(() => {
+          this.localization = r._r3d86b014dec240(s, r._r003f477508e8e2(s, s));
+        }, "updateName");
+        r.events.addEventListener?.(HabboLocalizationEventType._r34470928c1c677, o);
+        this._r5e8c555484ae94 = {
+          manager: r,
+          key: s,
+          unsubscribe: __name(
+            () => r.events.removeEventListener?.(HabboLocalizationEventType._r34470928c1c677, o),
+            "unsubscribe",
+          ),
+        };
+        o();
+      } else {
+        this._r5e8c555484ae94 = {
+          manager: r,
+          key: s,
+          unsubscribe: __name(() => r.removeListener(s, this), "unsubscribe"),
+        };
+        r.registerListener(s, this);
+      }
+      return;
+    }
+    this._r64b021c4d07c05();
+    t.text = e;
+    this._re88e1024edb5c9(t);
+  }
+  set localization(e) {
+    let t = this._r7ced132d56b321;
+    if (!(e == null || t == null)) {
+      if (t.text !== e) {
+        t.localization = e;
+      }
+      this._re88e1024edb5c9(t);
+    }
+  }
+  get _r7ced132d56b321() {
+    return this._infostandElementList?.getListItemByName("name_text") ?? null;
+  }
+  _r64b021c4d07c05() {
+    this._r5e8c555484ae94?.unsubscribe();
+    this._r5e8c555484ae94 = null;
+  }
+  _re88e1024edb5c9(e) {
+    let t = Math.ceil(e.textHeight + 5);
+    if (!e.visible || e.height !== t) {
+      e.visible = true;
+      e.height = t;
       this.updateWindow();
     }
   }
@@ -197,7 +251,7 @@ var InfoStandFurniView = class InfoStandFurniView {
     this.showAdFurnitureDetails(d);
     this.showGroupInfo(e.groupId > 0);
     let C = e.stuffData;
-    let E = this.catalog;
+    let W = this.catalog;
     this.updatePurchaseButtonVisibility(
       e.isOwner,
       e.expiration >= 0,
@@ -205,12 +259,12 @@ var InfoStandFurniView = class InfoStandFurniView {
       e.rentOfferId >= 0,
       e.purchaseCouldBeUsedForBuyout,
       e.rentCouldBeUsedForBuyout,
-      e.bcOfferId >= 0 && e.availableForBuildersClub && (E?.canPlaceWithBC() ?? false),
+      e.bcOfferId >= 0 && e.availableForBuildersClub && (W?.canPlaceWithBC() ?? false),
     );
     this.showLimitedItem((C?.uniqueSerialNumber ?? 0) > 0, C);
     this.showRarityItem((C?.rarityLevel ?? -1) >= 0, C);
-    let R = this.getFurnitureData(this._data);
-    this.showChestData(R?.category === FurniCategory.FURNI_CHEST, R?.category === FurniCategory.COINS_CHEST, C);
+    let T = this.getFurnitureData(this._data);
+    this.showChestData(T?.category === FurniCategory.FURNI_CHEST, T?.category === FurniCategory.COINS_CHEST, C);
     if (this._buttons != null) {
       this._buttons.visible = s || o || this._pickupMode !== InfoStandFurniView.PICKUP_MODE_NONE || c || p || b;
     }

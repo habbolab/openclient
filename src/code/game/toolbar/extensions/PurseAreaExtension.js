@@ -6,6 +6,7 @@ var PurseAreaExtension = class PurseAreaExtension {
   _toolbar;
   _window;
   _clubArea;
+  _rc374f89d01cfaf;
   _catalog;
   constructor(e, t) {
     this._toolbar = e;
@@ -13,7 +14,14 @@ var PurseAreaExtension = class PurseAreaExtension {
     this._window = e.windowManager.buildFromXML(e.assets.getAssetByName("purse_xml")?.content);
     if (this._window == null) throw new Error("Failed to construct purse area from XML.");
     this._window.procedure = this.windowProcedure;
-    this._clubArea = new PurseClubArea(e, this._window);
+    this._clubArea = this._window.findChildByName("settings_button").clone();
+    this._clubArea.name = "cinematic_settings_button";
+    this._clubArea.x = this._window.width - this._clubArea.width;
+    this._clubArea.y = 0;
+    this._clubArea.procedure = this._window.procedure;
+    this._window.addChild(this._clubArea);
+    this._r640fa8c1e63732(e.roomEngine?._rcd3705bdcee63e ?? false);
+    this._rc374f89d01cfaf = new PurseClubArea(e, this._window);
     this._catalog.events?.addEventListener?.(PurseEvent.CREDIT_BALANCE, this.onCreditsBalance);
     this._catalog.events?.addEventListener?.(PurseEvent.ACTIVITY_POINT_BALANCE, this.onPointBalance);
     this.updateCreditAndPointValues();
@@ -28,17 +36,26 @@ var PurseAreaExtension = class PurseAreaExtension {
     }
     this.refreshIndicators();
   }
+  _r640fa8c1e63732(e) {
+    let t = this._window?.findChildByName("purse_contents");
+    if (!(this._window == null || t == null)) {
+      t.visible = !e;
+      this._clubArea.visible = e;
+      this._window.height = e ? this._clubArea.height : t.height;
+    }
+  }
   get disposed() {
     return this._toolbar == null;
   }
   get clubArea() {
-    if (this._clubArea == null) throw new Error("Purse club area is not available.");
-    return this._clubArea;
+    if (this._rc374f89d01cfaf == null) throw new Error("Purse club area is not available.");
+    return this._rc374f89d01cfaf;
   }
   dispose() {
     if (!this.disposed) {
-      this._clubArea?.dispose();
-      this._clubArea = null;
+      this._clubArea.dispose();
+      this._rc374f89d01cfaf?.dispose();
+      this._rc374f89d01cfaf = null;
       this._catalog = null;
       this._toolbar = null;
     }
@@ -118,6 +135,7 @@ var PurseAreaExtension = class PurseAreaExtension {
         case "help_button":
           this._toolbar.toggleWindowVisibility(PurseAreaExtension.MENU_HELP);
           break;
+        case "cinematic_settings_button":
         case "settings_button":
           this._toolbar.toggleSettingVisibility();
           break;

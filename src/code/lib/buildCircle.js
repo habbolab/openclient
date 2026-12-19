@@ -15,28 +15,28 @@ var initBuildCircle = __esm(() => {
       let o;
       let d;
       if (i.type === "circle") {
-        let E = i;
-        o = d = E.radius;
+        let W = i;
+        o = d = W.radius;
         if (o <= 0) return false;
-        t = E.x;
-        r = E.y;
+        t = W.x;
+        r = W.y;
         a = s = 0;
       } else if (i.type === "ellipse") {
-        let E = i;
-        o = E.halfWidth;
-        d = E.halfHeight;
+        let W = i;
+        o = W.halfWidth;
+        d = W.halfHeight;
         if (o <= 0 || d <= 0) return false;
-        t = E.x;
-        r = E.y;
+        t = W.x;
+        r = W.y;
         a = s = 0;
       } else {
-        let E = i;
-        let R = E.width / 2;
-        let k = E.height / 2;
-        t = E.x + R;
-        r = E.y + k;
-        o = d = Math.max(0, Math.min(E.radius, Math.min(R, k)));
-        a = R - o;
+        let W = i;
+        let T = W.width / 2;
+        let k = W.height / 2;
+        t = W.x + T;
+        r = W.y + k;
+        o = d = Math.max(0, Math.min(W.radius, Math.min(T, k)));
+        a = T - o;
         s = k - d;
       }
       if (a < 0 || s < 0) return false;
@@ -64,28 +64,28 @@ var initBuildCircle = __esm(() => {
       e[--b] = I;
       e[--b] = w;
       if (s) {
-        let E = r - m;
+        let W = r - m;
         e[_++] = w;
-        e[_++] = E;
-        e[--u] = E;
+        e[_++] = W;
+        e[--u] = W;
         e[--u] = v;
       }
-      for (let E = 1; E < c; E++) {
-        let R = (Math.PI / 2) * (E / c);
-        let k = a + Math.cos(R) * o;
-        let S = s + Math.sin(R) * d;
-        let G = t + k;
+      for (let W = 1; W < c; W++) {
+        let T = (Math.PI / 2) * (W / c);
+        let k = a + Math.cos(T) * o;
+        let S = s + Math.sin(T) * d;
+        let V = t + k;
         let z = t - k;
-        let Y = r + S;
-        let X = r - S;
-        e[l++] = G;
-        e[l++] = Y;
-        e[--b] = Y;
+        let X = r + S;
+        let Y = r - S;
+        e[l++] = V;
+        e[l++] = X;
+        e[--b] = X;
         e[--b] = z;
         e[_++] = z;
-        e[_++] = X;
-        e[--u] = X;
-        e[--u] = G;
+        e[_++] = Y;
+        e[--u] = Y;
+        e[--u] = V;
       }
       p = a;
       m = s + d;

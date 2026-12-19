@@ -49,7 +49,7 @@ var FurnitureOffer = class FurnitureOffer {
         : (this._furniData?.purchaseOfferId ?? -1);
   }
   get localizationId() {
-    return `roomItem.name.${this._furniData?.id ?? 0}`;
+    return `${this._furniData?.type === ProductTypeEnum.PRODUCT_TYPE_ITEM ? "wallItem" : "roomItem"}.name.${this._furniData?.id ?? 0}`;
   }
   get priceInCredits() {
     return 0;
@@ -105,8 +105,10 @@ var FurnitureOffer = class FurnitureOffer {
     return "";
   }
   get localizationName() {
-    let e = this._product?.productData ?? null;
-    return e?.name != null && e.name.length > 0 ? e.name : (this._furniData?.localizedName ?? "");
+    let e = this._furniData?._r3852e66cb6df46;
+    if (e != null) return e;
+    let t = this._product?.productData ?? null;
+    return t?.name != null && t.name.length > 0 ? t.name : (this._furniData?.localizedName ?? "");
   }
   get localizationDescription() {
     return this._furniData?.description ?? "";

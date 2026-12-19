@@ -54,14 +54,14 @@ var ExpandableDropdown = class {
     this._dropdownOptions.splice(0, this._dropdownOptions.length);
     let a = [];
     for (let s of this._options) {
-      if (e === s.id && ((r = this._dropdownOptions.length), s.isAdvanced && !t)) {
+      if (e === s.id && ((r = this._dropdownOptions.length), s._rf63372e60f880e && !t)) {
         this._advancedShown = true;
         this.populate(e, true);
         return;
       }
-      if (!s.isAdvanced || t) {
+      if (!s._rf63372e60f880e || t) {
         this._dropdownOptions.push(s);
-        a.push(s.displayString);
+        a.push(s._rd1c4900accedcf);
       }
     }
     if (this.advancedOptionsAvailable && !t) {
@@ -77,7 +77,7 @@ var ExpandableDropdown = class {
     }
   }
   get advancedOptionsAvailable() {
-    return this._options.some((e) => e.isAdvanced);
+    return this._options.some((e) => e._rf63372e60f880e);
   }
   onSelectAction = __name((e) => {
     if (this._dropdown.selection >= this._dropdownOptions.length) {
@@ -94,7 +94,7 @@ var ExpandableDropdown = class {
       this._ignoreNextCollapse = false;
       return;
     }
-    if (this._advancedShown && (this.selectedOption == null || !this.selectedOption.isAdvanced)) {
+    if (this._advancedShown && (this.selectedOption == null || !this.selectedOption._rf63372e60f880e)) {
       this._advancedShown = false;
       this.populate(this.selectedOptionId, false);
     }

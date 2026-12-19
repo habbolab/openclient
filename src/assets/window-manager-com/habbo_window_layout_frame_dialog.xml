@@ -1,0 +1,73 @@
+<?xml version="1.0"?>
+<layout name="habbo_window_layout_frame_dialog" width="160" height="96" version="0.0">
+    <filters>
+        <DropShadowFilter distance="3" angle="45" color="0" alpha="0.28" blurX="3" blurY="3" />
+    </filters>
+
+    <window>
+        <container name="titlebar" style="10" x="0" y="0" width="160" height="47" treshold="1" tags="_EXCLUDE, _INTERNAL, _COLORIZE">
+            <params>
+                <param name="relative_horizontal_scale_strech" />
+                <param name="relative_vertical_scale_fixed" />
+                <param name="input_event_processor" />
+                <param name="use_parent_graphic_context" />
+                <param name="mouse_dragging_trigger" />
+            </params>
+        </container>
+
+        <static_bitmap name="header_icon" x="23" y="9" width="30" height="30" color="0xffffffff" tags="_EXCLUDE, _INTERNAL">
+            <params>
+                <param name="relative_horizontal_scale_fixed" />
+                <param name="relative_vertical_scale_fixed" />
+                <param name="use_parent_graphic_context" />
+            </params>
+            <variables>
+                <var key="asset_uri" value="dialog_icons_confirmation" type="String" />
+                <var key="stretched_x" value="false" type="Boolean" />
+                <var key="stretched_y" value="false" type="Boolean" />
+                <var key="fit_size_to_contents" value="false" type="Boolean" />
+            </variables>
+        </static_bitmap>
+
+        <label name="header_title_text" x="72" y="22" width="54" height="20" background="false" tags="_TITLE, _EXCLUDE, _INTERNAL">
+            <params>
+                <param name="relative_horizontal_scale_fixed" />
+                <param name="relative_vertical_scale_fixed" />
+                <param name="use_parent_graphic_context" />
+                <param name="inherit_caption" />
+            </params>
+            <variables>
+                <var key="text_style" value="u_frame_title" />
+                <var key="grid_fit_type" value="subpixel" type="String" />
+                <var key="text_color" value="0xffffff" type="hex" />
+            </variables>
+        </label>
+
+        <closebutton name="header_button_close" style="3" x="132" y="22" width="19" height="20" tags="_EXCLUDE, _INTERNAL, close">
+            <params>
+                <param name="relative_horizontal_scale_move" />
+                <param name="relative_vertical_scale_fixed" />
+                <param name="input_event_processor" />
+                <param name="use_parent_graphic_context" />
+            </params>
+        </closebutton>
+
+        <container name="content_area" x="3" y="50" width="154" height="43" tags="_CONTENT, _INTERNAL, _EXCLUDE">
+            <params>
+                <param name="relative_horizontal_scale_strech" />
+                <param name="relative_vertical_scale_strech" />
+                <param name="use_parent_graphic_context" />
+                <param name="reflect_resize_to_parent" />
+            </params>
+        </container>
+
+        <scaler name="_FRAME_SCALER" style="3" x="137" y="73" width="20" height="20" visible="true" treshold="0" tags="_SCALER, _EXCLUDE, _INTERNAL, _COLORIZE">
+            <params>
+                <param name="relative_horizontal_scale_move" />
+                <param name="relative_vertical_scale_move" />
+                <param name="use_parent_graphic_context" />
+                <param name="bound_to_parent_rect" />
+            </params>
+        </scaler>
+    </window>
+</layout>

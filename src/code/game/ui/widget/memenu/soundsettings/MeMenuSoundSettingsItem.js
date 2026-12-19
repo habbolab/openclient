@@ -5,6 +5,7 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
   static TYPE_UI_VOLUME = 0;
   static TYPE_FURNI_VOLUME = 1;
   static TYPE_TRAX_VOLUME = 2;
+  static _r8fb193e054d9b3 = 3;
   _type;
   _volume = 0;
   _window;
@@ -50,13 +51,16 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
   saveVolume(e, t) {
     switch (((this._volume = e), this._type)) {
       case MeMenuSoundSettingsItem.TYPE_UI_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(e, -1, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(e, -1, -1, -1, t);
         break;
       case MeMenuSoundSettingsItem.TYPE_FURNI_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, e, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, e, -1, -1, t);
         break;
       case MeMenuSoundSettingsItem.TYPE_TRAX_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, e, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, e, -1, t);
+        break;
+      case MeMenuSoundSettingsItem._r8fb193e054d9b3:
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, -1, e, t);
         break;
     }
     this.updateSoundIcons();

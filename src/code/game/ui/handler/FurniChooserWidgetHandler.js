@@ -27,6 +27,10 @@ var FurniChooserWidgetHandler = class {
       RoomWidgetRoomObjectMessage.SELECT_OBJECT,
     ];
   }
+  getRoomObject(e, t) {
+    let r = this._container?.roomSession;
+    return r ? (this._container?.roomEngine?.getRoomObject(r.roomId, e, t) ?? null) : null;
+  }
   processWidgetMessage(e) {
     if (e == null || this._container == null) return null;
     switch (e.type) {
@@ -36,8 +40,7 @@ var FurniChooserWidgetHandler = class {
       case RoomWidgetRequestWidgetMessage.REQUEST_FURNI_CHOOSER_ADD: {
         if (!(e instanceof RoomWidgetRequestWidgetMessage)) break;
         let t = e;
-        let r =
-          this._container.roomEngine?.getRoomObject(this._container.roomEngine.activeRoomId, t.id, t.category) ?? null;
+        let r = this.getRoomObject(t.id, t.category);
         let a = this.createChooserItem(r, t.category);
         if (a != null) {
           this._container.events?.dispatchEvent?.(

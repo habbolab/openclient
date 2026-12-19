@@ -1,7 +1,7 @@
 var ExpandableDropdownOption = class {
   constructor(e, t, r = false) {
     this._id = e;
-    this._displayString = t;
+    this._re34784c96bcea8 = t;
     this._isAdvanced = r;
   }
   static {
@@ -10,10 +10,10 @@ var ExpandableDropdownOption = class {
   get id() {
     return this._id;
   }
-  get displayString() {
-    return this._displayString;
+  get _rd1c4900accedcf() {
+    return this._re34784c96bcea8;
   }
-  get isAdvanced() {
+  get _rf63372e60f880e() {
     return this._isAdvanced;
   }
 };

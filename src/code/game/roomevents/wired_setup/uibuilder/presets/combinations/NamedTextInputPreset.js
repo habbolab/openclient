@@ -2,22 +2,21 @@ var NamedTextInputPreset = class extends WiredUIPreset {
   static {
     __name(this, "NamedTextInputPreset");
   }
-  _container;
+  _rowListView;
   _textPreset;
   _textInputPreset;
   constructor(e, t, r) {
     super(e, t, r);
   }
   setupPreset(e, t, r = false) {
-    this._container = this._presetManager.createLayout("horizontal_list_view");
     this._textPreset = this._presetManager.createText(t, new TextParam(TextParam.MODE_STRETCH, r));
-    this._textPreset.window.y = this._presetWiredStyle.namedTextYOffset;
     this._textInputPreset = this._presetManager.createTextInput(e);
-    this._textPreset.window.y = this._presetWiredStyle.namedInputOffset;
-    this._container.spacing = this._presetWiredStyle.genericHorizontalSpacing;
-    this._container.addListItem(this._textPreset.window);
-    this._container.addListItem(this._textInputPreset.window);
-    this._container.height = Math.max(this._textPreset.window.height, this._textInputPreset.window.height);
+    this._rowListView = this._presetManager.createSimpleListView(
+      false,
+      [this._textPreset, this._textInputPreset],
+      true,
+    );
+    this._rowListView.spacing = this._presetWiredStyle.genericHorizontalSpacing;
   }
   get text() {
     return this._textInputPreset.text;
@@ -35,25 +34,23 @@ var NamedTextInputPreset = class extends WiredUIPreset {
     return this._textInputPreset.hasStaticWidth();
   }
   get staticWidth() {
-    if (this.hasStaticWidth()) return this._container.width;
+    if (this.hasStaticWidth()) return this._rowListView.staticWidth;
     throw new Error("Text input has no static width");
   }
   get window() {
-    return this._container;
+    return this._rowListView.window;
   }
   resizeToWidth(e) {
     super.resizeToWidth(e);
-    this._textPreset.resizeToWidth(this._textPreset.width);
-    this._textInputPreset.resizeToWidth(e - this._textInputPreset.window.x);
+    this._rowListView.resizeToWidth(e);
   }
   get childPresets() {
-    return [this._textPreset, this._textInputPreset];
+    return [this._rowListView];
   }
   dispose() {
     if (!this.disposed) {
       super.dispose();
-      this._container.dispose();
-      this._container = null;
+      this._rowListView = null;
       this._textPreset = null;
       this._textInputPreset = null;
     }

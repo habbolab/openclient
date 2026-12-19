@@ -5,6 +5,7 @@ var RoomUsersHandler = class extends BaseHandler {
   constructor(e, t) {
     super(e, t);
     e.addMessageEvent(new UsersMessageEvent((r) => this.onUsers(r)));
+    e.addMessageEvent(new UserUpdateMessageEvent((r) => this.onUserUpdate(r)));
     e.addMessageEvent(new UserRemoveMessageEvent((r) => this.onUserRemove(r)));
     e.addMessageEvent(new HabboUserBadgesMessageEvent((r) => this.onUserBadges(r)));
     e.addMessageEvent(new DoorbellMessageEvent((r) => this.onDoorbell(r)));
@@ -12,26 +13,26 @@ var RoomUsersHandler = class extends BaseHandler {
     e.addMessageEvent(new UserNameChangedMessageEvent((r) => this.onUserNameChange(r)));
     e.addMessageEvent(new UserObjectEvent((r) => this.onUserObject(r)));
     e.addMessageEvent(new PetInfoMessageEvent((r) => this.onPetInfo(r)));
-    e.addMessageEvent(new PetCommandsMessageEvent((r) => this.onPetPlacingError(r)));
-    e.addMessageEvent(new PetPlacingErrorEvent((r) => this.handlePetPlacingError(r)));
+    e.addMessageEvent(new PetCommandsMessageEvent((r) => this.handlePetPlacingError(r)));
+    e.addMessageEvent(new PetPlacingErrorEvent((r) => this._r7c0e070eb7f25e(r)));
     e.addMessageEvent(new PetFigureUpdateEvent((r) => this.onPetFigureUpdate(r)));
     e.addMessageEvent(new PetBreedingResultEvent((r) => this.onPetBreedingResult(r)));
     e.addMessageEvent(new PetBreedingEvent((r) => this.onPetBreedingEvent(r)));
     e.addMessageEvent(new PetStatusUpdateEvent((r) => this.onPetStatusUpdate(r)));
     e.addMessageEvent(new PetLevelUpdateEvent((r) => this.onPetLevelUpdate(r)));
-    e.addMessageEvent(new ConfirmBreedingRequestEvent((r) => this.onConfirmPetBreedingResult(r)));
-    e.addMessageEvent(new ConfirmBreedingResultEvent((r) => this.onNestBreedingSuccess(r)));
-    e.addMessageEvent(new NestBreedingSuccessEvent((r) => this.onBotError(r)));
-    e.addMessageEvent(new BotErrorEvent((r) => this.onFriendRequest(r)));
-    e.addMessageEvent(new NewFriendRequestEvent((r) => this.onRoomUserNewFriendRequest(r)));
+    e.addMessageEvent(new ConfirmBreedingRequestEvent((r) => this.onNestBreedingSuccess(r)));
+    e.addMessageEvent(new ConfirmBreedingResultEvent((r) => this.onBotError(r)));
+    e.addMessageEvent(new NestBreedingSuccessEvent((r) => this.onFriendRequest(r)));
+    e.addMessageEvent(new BotErrorEvent((r) => this.onRoomUserNewFriendRequest(r)));
+    e.addMessageEvent(new NewFriendRequestEvent((r) => this._r641883411516b0(r)));
     e.addMessageEvent(new DanceMessageEvent((r) => this.onDance(r)));
-    e.addMessageEvent(new FavoriteMembershipUpdateMessageEvent((r) => this.onFavoriteMembershipUpdate(r)));
+    e.addMessageEvent(new FavoriteMembershipUpdateMessageEvent((r) => this._r9b5b0ba4d152aa(r)));
     e.addMessageEvent(new BlockUserUpdateMessageEvent((r) => this.onBlockUserUpdate(r)));
   }
   getSession() {
     return this.listener?.getSession(this._sessionRoomId) ?? null;
   }
-  onFavoriteMembershipUpdate(e) {
+  _r9b5b0ba4d152aa(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t == null || r == null) return;
@@ -43,6 +44,19 @@ var RoomUsersHandler = class extends BaseHandler {
         new RoomSessionFavouriteGroupUpdateEvent(r, t.roomIndex, t.habboGroupId, t.status, t.habboGroupName),
       );
     }
+  }
+  onUserUpdate(e) {
+    let t = this.getSession();
+    let r = e.getParser();
+    if (!(!t || !r))
+      for (let a = 0; a < r.userUpdateCount; a++) {
+        let s = r.getUserUpdateData(a);
+        if (!s) continue;
+        let o = t.userDataManager.getUserDataByIndex(s.id);
+        if (o) {
+          o._r4bf070f206f77c = s._r4bf070f206f77c;
+        }
+      }
   }
   onUsers(e) {
     let t = e.getParser();
@@ -65,6 +79,7 @@ var RoomUsersHandler = class extends BaseHandler {
       c.groupID = d.groupID;
       c.groupName = d.groupName;
       c.groupStatus = d.groupStatus;
+      c._r4bf070f206f77c = d._r4bf070f206f77c;
       c.sex = d.sex;
       c.ownerId = d.ownerId;
       c.ownerName = d.ownerName;
@@ -210,7 +225,7 @@ var RoomUsersHandler = class extends BaseHandler {
       this.dispatch(new RoomSessionPetBreedingResultEvent(r, t.resultData, t.otherResultData));
     }
   }
-  onConfirmPetBreedingResult(e) {
+  onNestBreedingSuccess(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t != null && r != null && t.pet1 != null && t.pet2 != null) {
@@ -219,14 +234,14 @@ var RoomUsersHandler = class extends BaseHandler {
       );
     }
   }
-  onNestBreedingSuccess(e) {
+  onBotError(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t != null && r != null) {
       this.dispatch(new RoomSessionConfirmPetBreedingResultEvent(r, t.breedingNestStuffId, t.result));
     }
   }
-  onBotError(e) {
+  onFriendRequest(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t != null && r != null) {
@@ -264,14 +279,14 @@ var RoomUsersHandler = class extends BaseHandler {
       this.dispatch(new RoomSessionPetLevelUpdateEvent(r, t.petId, t.level));
     }
   }
-  onPetPlacingError(e) {
+  handlePetPlacingError(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t != null && r != null) {
       this.dispatch(new RoomSessionPetCommandsUpdateEvent(r, t.petId, t.allCommands ?? [], t.enabledCommands ?? []));
     }
   }
-  handlePetPlacingError(e) {
+  _r7c0e070eb7f25e(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t == null || r == null) return;
@@ -300,7 +315,7 @@ var RoomUsersHandler = class extends BaseHandler {
       this.dispatch(new RoomSessionErrorMessageEvent(a, r));
     }
   }
-  onFriendRequest(e) {
+  onRoomUserNewFriendRequest(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t == null || r == null) return;
@@ -326,7 +341,7 @@ var RoomUsersHandler = class extends BaseHandler {
       this.dispatch(new RoomSessionErrorMessageEvent(a, r));
     }
   }
-  onRoomUserNewFriendRequest(e) {
+  _r641883411516b0(e) {
     let t = e.getParser();
     let r = this.getSession();
     let a = t?.req;

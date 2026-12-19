@@ -1,11 +1,18 @@
 var CameraWidgetHandler = class {
   constructor(e) {
     this._roomDesktop = e;
-    this._cameraStorageUrlEvent = new CameraStorageUrlMessageEvent(this.onCameraStorageUrlEvent);
-    this._purchaseOkEvent = new CameraPurchaseOKMessageEvent(this.onPurchaseOK);
-    this._publishStatusEvent = new CameraPublishStatusMessageEvent(this.onPublishStatus);
-    this._competitionStatusEvent = new CompetitionStatusMessageEvent(this.onCompetitionStatus);
-    this._initCameraEvent = new InitCameraMessageEvent(this.onInitCameraEvent);
+    this._messageEvents = [
+      new CameraStorageUrlMessageEvent(this.onCameraStorageUrlEvent),
+      new CameraPurchaseOKMessageEvent(this.onPurchaseOK),
+      new CameraPublishStatusMessageEvent(this.onPublishStatus),
+      new CompetitionStatusMessageEvent(this.onCompetitionStatus),
+      new InitCameraMessageEvent(this._initCameraEvent),
+      new ConfigurationItemStatesMessageEvent((t) => {
+        if (t instanceof ConfigurationItemStatesMessageEvent && t.getParser().isHanditemControlBlocked) {
+          this._widget?.hide();
+        }
+      }),
+    ];
   }
   static {
     __name(this, "CameraWidgetHandler");
@@ -14,11 +21,7 @@ var CameraWidgetHandler = class {
   _container = null;
   _linkTrackerComponent = null;
   _widget = null;
-  _cameraStorageUrlEvent;
-  _purchaseOkEvent;
-  _publishStatusEvent;
-  _competitionStatusEvent;
-  _initCameraEvent;
+  _messageEvents;
   _creditPrice = 999;
   _ducketPrice = 999;
   _publishDucketPrice = 999;
@@ -54,25 +57,13 @@ var CameraWidgetHandler = class {
       this._container.toolbar.events?.removeEventListener?.(HabboToolbarEvent.CAMERA_TOGGLE, this.onCameraRequested);
     }
     this.unregisterLinkEventTracker();
-    if (this._container?.connection != null) {
-      this._container.connection.removeMessageEvent(this._cameraStorageUrlEvent);
-      this._container.connection.removeMessageEvent(this._purchaseOkEvent);
-      this._container.connection.removeMessageEvent(this._publishStatusEvent);
-      this._container.connection.removeMessageEvent(this._competitionStatusEvent);
-      this._container.connection.removeMessageEvent(this._initCameraEvent);
-    }
+    for (let t of this._messageEvents) this._container?.connection?.removeMessageEvent(t);
     this._container = e;
     if (this._container?.toolbar != null) {
       this._container.toolbar.events?.addEventListener?.(HabboToolbarEvent.CAMERA_TOGGLE, this.onCameraRequested);
     }
     this.registerLinkEventTracker();
-    if (this._container?.connection != null) {
-      this._container.connection.addMessageEvent(this._cameraStorageUrlEvent);
-      this._container.connection.addMessageEvent(this._purchaseOkEvent);
-      this._container.connection.addMessageEvent(this._publishStatusEvent);
-      this._container.connection.addMessageEvent(this._competitionStatusEvent);
-      this._container.connection.addMessageEvent(this._initCameraEvent);
-    }
+    for (let t of this._messageEvents) this._container?.connection?.addMessageEvent(t);
   }
   getWidgetMessages() {
     return [];
@@ -87,17 +78,9 @@ var CameraWidgetHandler = class {
   update() {}
   dispose() {
     if (!this._disposed) {
-      if (this._container?.connection != null) {
-        this._container.connection.removeMessageEvent(this._cameraStorageUrlEvent);
-        this._container.connection.removeMessageEvent(this._purchaseOkEvent);
-        this._container.connection.removeMessageEvent(this._publishStatusEvent);
-        this._container.connection.removeMessageEvent(this._competitionStatusEvent);
-        this._container.connection.removeMessageEvent(this._initCameraEvent);
-      }
-      if (this._container?.toolbar != null) {
-        this._container.toolbar.events?.removeEventListener?.(HabboToolbarEvent.CAMERA_TOGGLE, this.onCameraRequested);
-      }
-      this.unregisterLinkEventTracker();
+      this.container = null;
+      for (let e of this._messageEvents) e.dispose();
+      this._messageEvents.length = 0;
       this._disposed = true;
       this._container = null;
       this._roomDesktop = null;
@@ -139,12 +122,12 @@ var CameraWidgetHandler = class {
     t.iconName = e;
     this._container.toolbar.events.dispatchEvent?.(t);
   }
-  onInitCameraEvent = __name((e) => {
+  _initCameraEvent = __name((e) => {
     let r = e.getParser();
     this._creditPrice = r.getCreditPrice();
     this._ducketPrice = r.getDucketPrice();
     this._publishDucketPrice = r.getPublishDucketPrice();
-  }, "onInitCameraEvent");
+  }, "_initCameraEvent");
   onPurchaseOK = __name((e) => {
     this._widget?.purchaseSuccessful();
   }, "onPurchaseOK");

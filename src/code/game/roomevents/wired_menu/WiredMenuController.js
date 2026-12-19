@@ -15,7 +15,6 @@ var WiredMenuController = class WiredMenuController extends Component {
   _wiredInspectButton = false;
   _playTestMode = false;
   _wiredWhisperDisabled = false;
-  _showAllNotifications = false;
   _uiStyle = "volter";
   _previewerDisposed = false;
   constructor(e, t, r = 0, a = null) {
@@ -114,11 +113,11 @@ var WiredMenuController = class WiredMenuController extends Component {
   set wiredInspectButton(e) {
     this._wiredInspectButton = e;
   }
-  get showAllNotifications() {
-    return this._showAllNotifications;
+  get wiredWhisperDisabled() {
+    return this._wiredWhisperDisabled;
   }
-  set showAllNotifications(e) {
-    this._showAllNotifications = e;
+  set wiredWhisperDisabled(e) {
+    this._wiredWhisperDisabled = e;
   }
   get uiStyle() {
     return this._uiStyle;
@@ -130,13 +129,6 @@ var WiredMenuController = class WiredMenuController extends Component {
         this._roomEvents.wiredCtrl.setPreferredWiredStyleByName(this._uiStyle === "" ? "volter" : this._uiStyle);
       }
     }
-  }
-  get wiredWhisperDisabled() {
-    return this._wiredWhisperDisabled;
-  }
-  set wiredWhisperDisabled(e) {
-    this._wiredWhisperDisabled = e;
-    this.sendPreferences();
   }
   get playTestMode() {
     return this._playTestMode;
@@ -264,7 +256,6 @@ var WiredMenuController = class WiredMenuController extends Component {
         this.wiredInspectButton,
         this.playTestMode,
         this.wiredWhisperDisabled,
-        this.showAllNotifications,
         this.uiStyle,
       ),
     );
@@ -344,8 +335,7 @@ var WiredMenuController = class WiredMenuController extends Component {
       this._wiredInspectButton = t.wiredInspectButton;
       this.setPlayTestMode(t.playTestMode);
       this._wiredWhisperDisabled = t.wiredWhisperDisabled;
-      this._showAllNotifications = t.showAllNotifications;
-      this.uiStyle = t.wiredUiStyle;
+      this.uiStyle = t._r1916d89907795e;
     }
   }
   onControllerMessageEvent(e) {

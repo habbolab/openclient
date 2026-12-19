@@ -1,4 +1,4 @@
-var SliderSection = class extends AbstractSectionPreset {
+var SliderSection = class extends HabbiconState {
   static {
     __name(this, "SliderSection");
   }

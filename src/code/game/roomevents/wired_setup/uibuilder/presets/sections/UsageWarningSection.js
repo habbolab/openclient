@@ -1,4 +1,4 @@
-var UsageWarningSection = class extends AbstractSectionPreset {
+var UsageWarningSection = class extends HabbiconState {
   static {
     __name(this, "UsageWarningSection");
   }

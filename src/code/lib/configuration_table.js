@@ -35,7 +35,7 @@ function DeflateState() {
   this.wrap = 0;
   this.gzhead = null;
   this.gzindex = 0;
-  this.method = xde;
+  this.method = qce;
   this.last_flush = -1;
   this.w_size = 0;
   this.w_bits = 0;

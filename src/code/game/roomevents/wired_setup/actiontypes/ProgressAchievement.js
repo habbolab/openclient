@@ -85,13 +85,13 @@ var ProgressAchievement = class extends DefaultActionType {
   }
   set achievementName(e) {
     for (let t of this._achievementDropdown.dropdownOptions)
-      if (t.displayString === e) {
+      if (t._rd1c4900accedcf === e) {
         this._achievementDropdown.selectedId = t.id;
         return;
       }
     this._achievementDropdown.selectedId = -1;
   }
   get achievementName() {
-    return this._achievementDropdown.selected == null ? "" : this._achievementDropdown.selected.displayString;
+    return this._achievementDropdown.selected == null ? "" : this._achievementDropdown.selected._rd1c4900accedcf;
   }
 };

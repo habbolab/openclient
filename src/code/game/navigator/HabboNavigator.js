@@ -91,7 +91,7 @@ var HabboNavigator = class extends Component {
     this._tabs.setSelectedTab(Tabs.tabIdFromName(t, Tabs.TAB_ROOMS));
     this._roomSettingsCtrl = new RoomSettingsCtrl(this);
     if (ExternalInterface.available) {
-      globalThis[HabboWebTools.GOTO_ROOM_FROM_WEB_CALLBACK] = this.enterRoomWebRequest;
+      globalThis[HabboWebTools.GOTO_ROOM_FROM_WEB_CALLBACK] = (...r) => this.enterRoomWebRequest(...r);
     }
   }
   dispose() {

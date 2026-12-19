@@ -37,10 +37,10 @@ var VariableFxIconOverlayLayout = class VariableFxIconOverlayLayout {
     let C = Math.max(0, -Math.min(m, this.minPlacementY(w)));
     t.contentX = u + I;
     t.contentY = m + C;
-    for (let R of w) t.iconPlacements.push(new VariableFxIconOverlayPlacement(R.x + I, R.y + C));
-    let E = t.iconPlacements[0];
-    t.iconX = E.x;
-    t.iconY = E.y;
+    for (let T of w) t.iconPlacements.push(new VariableFxIconOverlayPlacement(T.x + I, T.y + C));
+    let W = t.iconPlacements[0];
+    t.iconX = W.x;
+    t.iconY = W.y;
     t.frameHeight = Math.max(t.contentY + a, this.maxPlacementBottom(t.iconPlacements, o));
     t.frameWidth = Math.max(t.contentX + r, this.maxPlacementRight(t.iconPlacements, s));
     return t;

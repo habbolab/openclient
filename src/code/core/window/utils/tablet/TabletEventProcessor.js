@@ -6,7 +6,7 @@ var TabletEventProcessor = class extends MouseEventProcessor {
   process(e, t) {
     if (t.length === 0) return;
     this._desktopWindow = e.desktop;
-    this._entityUnderCursor = e.entityUnderCursor;
+    this._entityUnderCursor = e.hoverWindow;
     this._lastClickTarget = e.lastClickTarget;
     this._renderer = e.renderer;
     this._eventTrackers = e.eventTrackers;
@@ -72,7 +72,7 @@ var TabletEventProcessor = class extends MouseEventProcessor {
     }
     t.end();
     e.desktop = this._desktopWindow;
-    e.entityUnderCursor = this._entityUnderCursor;
+    e.hoverWindow = this._entityUnderCursor;
     e.lastClickTarget = this._lastClickTarget;
     e.renderer = this._renderer;
     e.eventTrackers = this._eventTrackers;

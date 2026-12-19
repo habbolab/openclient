@@ -2,9 +2,9 @@ var DefaultElement = class DefaultElement {
   static {
     __name(this, "DefaultElement");
   }
-  static INPUTS_TYPE_NONE = 0;
+  static _rd114ce5cf4e62e = 0;
   static INPUTS_TYPE_UI_BUILDER = 1;
-  _cont_ = null;
+  _r3e6a874ec4316e = null;
   _roomEvents = null;
   _initialized = false;
   get code() {
@@ -78,7 +78,7 @@ var DefaultElement = class DefaultElement {
   }
   buildInputs(e, t, r) {}
   get inputMode() {
-    return DefaultElement.INPUTS_TYPE_NONE;
+    return DefaultElement._rd114ce5cf4e62e;
   }
   mergedSourceOptions(e) {
     let t = [WiredInputSourcePicker.FURNI_SOURCE, WiredInputSourcePicker.USER_SOURCE];
@@ -96,10 +96,10 @@ var DefaultElement = class DefaultElement {
     return false;
   }
   createSourceTypeListener(e) {
-    return new WrappedSourceTypeListener(this, e);
+    return new _ic58fd8ed6e2b48(this, e);
   }
   get cont() {
-    return this._cont_;
+    return this._r3e6a874ec4316e;
   }
   get roomEvents() {
     return this._roomEvents;

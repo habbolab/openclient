@@ -11,29 +11,29 @@ var HabboCatalog = class HabboCatalog extends Component {
   static MAX_SEARCH_RESULTS_LENGTH = 400;
   static NO_KNOWN_OFFER = -1;
   static SEARCH_PRODUCT_CODE_OVERRIDES = {};
-  constructor(e, r = 0, t = null) {
-    super(e, r, t);
+  constructor(e, t = 0, r = null) {
+    super(e, t, r);
     this.initFields();
     this._utils = new HabboCatalogUtils(this);
     this._videoOffers = new VideoOfferManager(this);
     this._collectorHub = {
-      getProductName: __name((i) => this.getProductData(i.itemTypeId)?.name ?? i.itemTypeId, "getProductName"),
-      getProductType: __name((i) => i.itemTypeId, "getProductType"),
-      itemAddedToInventory: __name((i, s, o) => {}, "itemAddedToInventory"),
-      itemRemovedFromInventory: __name((i, s, o) => {}, "itemRemovedFromInventory"),
+      getProductName: __name((a) => this.getProductData(a.itemTypeId)?.name ?? a.itemTypeId, "getProductName"),
+      getProductType: __name((a) => a.itemTypeId, "getProductType"),
+      itemAddedToInventory: __name((a, s, o) => {}, "itemAddedToInventory"),
+      itemRemovedFromInventory: __name((a, s, o) => {}, "itemRemovedFromInventory"),
     };
-    this._earnings = new EarningsController(e, 0, t);
-    this._clubCenter = new HabboClubCenter(e, 0, t);
-    this._collectiblesController = new CollectiblesController(e, 0, t);
-    this._specialItemsController = new SpecialItemsController(e, 0, t);
+    this._earnings = new EarningsController(e, 0, r);
+    this._clubCenter = new HabboClubCenter(e, 0, r);
+    this._collectiblesController = new CollectiblesController(e, 0, r);
+    this._specialItemsController = new SpecialItemsController(e, 0, r);
     this._collectorHub = this._collectiblesController;
     e.attachComponent?.(this._clubCenter, [new IIDHabboClubCenter()]);
     e.attachComponent?.(this._earnings, [new IIDVaultController()]);
     e.attachComponent?.(this._collectiblesController, [new IIDCollectiblesController()]);
-    this._habbiconController = new HabbiconController(e, 0, t);
+    this._habbiconController = new HabbiconController(e, 0, r);
     e.attachComponent?.(this._habbiconController, [new IIDHabbiconController()]);
     e.attachComponent?.(this._specialItemsController, [new IIDSpecialItemsController()]);
-    e.attachComponent(new CursedDragonAdoptionController(e, 0, t), [new IIDCursedDragonAdoptionController()]);
+    e.attachComponent(new CursedDragonAdoptionController(e, 0, r), [new IIDCursedDragonAdoptionController()]);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -62,9 +62,14 @@ var HabboCatalog = class HabboCatalog extends Component {
         false,
       ),
       // end patch 014-catalog-find-groups-new-navigator
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionDataManager = e;
-      }),
+      new ComponentDependency(
+        new IIDSessionDataManager(),
+        (e) => {
+          this._sessionDataManager = e;
+        },
+        true,
+        [{ type: SessionDataEvent._rdafd2ce947d42d, callback: this._rf895dd3dc85e72.bind(this) }],
+      ),
       new ComponentDependency(
         new IIDRoomEngine(),
         (e) => {
@@ -462,8 +467,8 @@ var HabboCatalog = class HabboCatalog extends Component {
     return this._offerCenter;
   }
   getActivityPointName(e) {
-    let r = this.getProperty(`activitypoint.name.${e}`);
-    return this._localization?.getLocalization(r, r) ?? r;
+    let t = this.getProperty(`activitypoint.name.${e}`);
+    return this._localization?.getLocalization(t, t) ?? t;
   }
   openCreditsHabblet() {
     HabboWebTools.openWebPageAndMinimizeClient(this.getProperty("web.shop.relativeUrl"));
@@ -480,15 +485,15 @@ var HabboCatalog = class HabboCatalog extends Component {
   openCatalog() {
     this.toggleCatalog(CatalogType.NORMAL, true);
   }
-  openCatalogPage(e, r = null) {
-    let t = r ?? CatalogType.NORMAL;
-    this.toggleCatalog(t, true, false);
-    let i = this.ensureCatalogState(t);
-    if (!this._initialized || i.catalogNavigator == null || !i.catalogNavigator.initialized) {
-      i._requestedPage.requestByName = e;
+  openCatalogPage(e, t = null) {
+    let r = t ?? CatalogType.NORMAL;
+    this.toggleCatalog(r, true, false);
+    let a = this.ensureCatalogState(r);
+    if (!this._initialized || a.catalogNavigator == null || !a.catalogNavigator.initialized) {
+      a._requestedPage.requestByName = e;
       return;
     }
-    i.catalogNavigator.openPage(e);
+    a.catalogNavigator.openPage(e);
   }
   openRoomAdsExtendPage(e, t, r, a, s, o) {
     let d = this.getCatalogState(CatalogType.NORMAL)?.lastPageRequestId ?? -1;
@@ -508,31 +513,31 @@ var HabboCatalog = class HabboCatalog extends Component {
       this.getRoomAdsPurchaseInfo();
     }
   }
-  openCatalogPageById(e, r, t = null) {
-    let i = t ?? CatalogType.NORMAL;
-    let s = this.getCatalogState(i);
+  openCatalogPageById(e, t, r = null) {
+    let a = r ?? CatalogType.NORMAL;
+    let s = this.getCatalogState(a);
     if (this._initialized && s?.catalogNavigator?.initialized) {
-      this.toggleCatalog(i, true, false);
+      this.toggleCatalog(a, true, false);
       s.catalogViewer?.setForceRefresh();
-      s.catalogNavigator.openPageById(e, r);
+      s.catalogNavigator.openPageById(e, t);
       return;
     }
-    this.toggleCatalog(i);
-    let o = this.ensureCatalogState(i);
+    this.toggleCatalog(a);
+    let o = this.ensureCatalogState(a);
     o._requestedPage.requestById = e;
-    o._requestedPage.requestedOfferId = r;
+    o._requestedPage.requestedOfferId = t;
   }
-  openCatalogPageByOfferId(e, r = null) {
-    let t = r ?? CatalogType.NORMAL;
-    let i = this.getCatalogState(t);
-    if (this._initialized && i?.catalogNavigator?.initialized) {
-      this.toggleCatalog(t, true, false);
-      i.catalogViewer?.setForceRefresh();
-      i.catalogNavigator.openPageByOfferId(e);
+  openCatalogPageByOfferId(e, t = null) {
+    let r = t ?? CatalogType.NORMAL;
+    let a = this.getCatalogState(r);
+    if (this._initialized && a?.catalogNavigator?.initialized) {
+      this.toggleCatalog(r, true, false);
+      a.catalogViewer?.setForceRefresh();
+      a.catalogNavigator.openPageByOfferId(e);
       return;
     }
-    this.toggleCatalog(t);
-    let s = this.ensureCatalogState(t);
+    this.toggleCatalog(r);
+    let s = this.ensureCatalogState(r);
     s._requestedPage.requestById = CatalogNavigator.DUMMY_PAGE_ID_FOR_OFFER_SEARCH;
     s._requestedPage.requestedOfferId = e;
   }
@@ -544,40 +549,40 @@ var HabboCatalog = class HabboCatalog extends Component {
   sendGetProductOffer(e) {
     this.send(new GetProductOfferComposer(e));
   }
-  loadCatalogPage(e, r, t) {
-    let a = this.ensureCatalogState(t);
+  loadCatalogPage(e, t, r) {
+    let a = this.ensureCatalogState(r);
     a.lastPageRequestId = e;
     if (getPrivateMarketplacePage(e) != null) {
-      this.setCatalogBusy(t, false);
+      this.setCatalogBusy(r, false);
       a.catalogViewer?.showCatalogPage(e, "marketplace_private", new PageLocalization([], []), [], -1, false);
       return;
     }
-    this.setCatalogBusy(t, true);
-    this.send(new GetCatalogPageComposer(e, r, t));
+    this.setCatalogBusy(r, true);
+    this.send(new GetCatalogPageComposer(e, t, r));
   }
   getProductData(e) {
     return this._sessionDataManager?.getProductData(e) ?? null;
   }
-  getFurnitureData(e, r) {
+  getFurnitureData(e, t) {
     return this._sessionDataManager == null
       ? null
-      : r === ProductTypeEnum.PRODUCT_TYPE_STUFF
+      : t === ProductTypeEnum.PRODUCT_TYPE_STUFF
         ? this._sessionDataManager.getFloorItemData(e)
-        : r === ProductTypeEnum.PRODUCT_TYPE_ITEM
+        : t === ProductTypeEnum.PRODUCT_TYPE_ITEM
           ? this._sessionDataManager.getWallItemData(e)
           : null;
   }
-  getFurnitureDataByName(e, r, t = 0) {
+  getFurnitureDataByName(e, t, r = 0) {
     return this._sessionDataManager == null
       ? null
-      : r === ProductTypeEnum.PRODUCT_TYPE_STUFF
+      : t === ProductTypeEnum.PRODUCT_TYPE_STUFF
         ? this._sessionDataManager.getFloorItemDataByName(e)
-        : r === ProductTypeEnum.PRODUCT_TYPE_ITEM
+        : t === ProductTypeEnum.PRODUCT_TYPE_ITEM
           ? this._sessionDataManager.getWallItemDataByName(e)
           : null;
   }
-  displayProductIcon(e, r, t) {
-    this._utils.displayProductIcon(e, r, t);
+  displayProductIcon(e, t, r) {
+    this._utils.displayProductIcon(e, t, r);
   }
   getPixelEffectIcon(e) {
     return (
@@ -594,8 +599,8 @@ var HabboCatalog = class HabboCatalog extends Component {
   getSeasonalCurrencyActivityPointType() {
     return this.getInteger("seasonalcurrencyindicator.currency", 1);
   }
-  getPublicMarketPlaceOffers(e, r, t, i, s = true, o = MarketplaceOfferSource.ALL) {
-    this.send(new GetMarketplaceOffersMessageComposer(e, r, t, i, s, o));
+  getPublicMarketPlaceOffers(e, t, r, a, s = true, o = MarketplaceOfferSource.ALL) {
+    this.send(new GetMarketplaceOffersMessageComposer(e, t, r, a, s, o));
   }
   getOwnMarketPlaceOffers(e = MarketPlaceOfferState.OPEN) {
     this.send(new GetMarketplaceOwnOffersMessageComposer(e));
@@ -621,8 +626,8 @@ var HabboCatalog = class HabboCatalog extends Component {
   clearOwnMarketPlaceHistory(e) {
     this.send(new ClearMarketplaceOwnHistoryMessageComposer(e));
   }
-  getMarketplaceItemStats(e, r, t = null) {
-    this.send(new GetMarketplaceItemStatsComposer(e, r, t));
+  getMarketplaceItemStats(e, t, r = null) {
+    this.send(new GetMarketplaceItemStatsComposer(e, t, r));
   }
   getHabboClubOffers(e) {
     this.send(new GetClubOffersMessageComposer(e));
@@ -630,21 +635,21 @@ var HabboCatalog = class HabboCatalog extends Component {
   getRoomAdsPurchaseInfo() {
     this.send(new GetRoomAdPurchaseInfoComposer());
   }
-  purchaseProduct(e, r, t = "", i = 1) {
+  purchaseProduct(e, t, r = "", a = 1) {
     let s = this._roomAdPurchaseData;
-    if (s != null && s.offerId === r) {
+    if (s != null && s.offerId === t) {
       if (s.extended && s.expirationTime != null && s.expirationTime.getTime() < Date.now()) {
         s.extended = false;
       }
       this.send(
-        new PurchaseRoomAdMessageComposer(e, r, s.flatId, s.name ?? "", s.extended, s.description, s.categoryId),
+        new PurchaseRoomAdMessageComposer(e, t, s.flatId, s.name ?? "", s.extended, s.description, s.categoryId),
       );
       return;
     }
-    this.send(new PurchaseFromCatalogComposer(e, r, t, i));
+    this.send(new PurchaseFromCatalogComposer(e, t, r, a));
   }
-  purchaseProductAsGift(e, r, t, i, s, o, d, c, f = false) {
-    this.send(new PurchaseFromCatalogAsGiftComposer(e, r, t, i, s, o, d, c, f));
+  purchaseProductAsGift(e, t, r, a, s, o, d, c, f = false) {
+    this.send(new PurchaseFromCatalogAsGiftComposer(e, t, r, a, s, o, d, c, f));
   }
   sendRecycleItems(e) {
     this.send(new RecycleItemsMessageComposer(e));
@@ -656,44 +661,44 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.send(new PurchaseBasicMembershipExtensionComposer(e));
   }
   buySnowWarTokensOffer(e) {
-    let r = this.getGameTokensOffer(e);
-    if (r != null) {
-      this.showPurchaseConfirmation(r, -1, r.localizationId, 1, null);
+    let t = this.getGameTokensOffer(e);
+    if (t != null) {
+      this.showPurchaseConfirmation(t, -1, t.localizationId, 1, null);
       return;
     }
     this.send(new GetSnowWarGameTokensOfferComposer());
   }
   purchaseGameTokensOffer(e) {
-    let r = this.getGameTokensOffer(e);
-    if (r != null) {
-      this.send(new PurchaseSnowWarGameTokensOfferComposer(r.offerId));
+    let t = this.getGameTokensOffer(e);
+    if (t != null) {
+      this.send(new PurchaseSnowWarGameTokensOfferComposer(t.offerId));
     }
   }
-  purchaseMintTokens(e, r) {
-    this.send(new PurchaseMintTokenMessageComposer(e, r));
+  purchaseMintTokens(e, t) {
+    this.send(new PurchaseMintTokenMessageComposer(e, t));
   }
-  purchaseNftOffer(e, r) {
-    this.send(new NftStorePurchaseMessageComposer(e, r));
+  purchaseNftOffer(e, t) {
+    this.send(new NftStorePurchaseMessageComposer(e, t));
   }
-  purchaseOffer(e, r = "", t = 1) {
+  purchaseOffer(e, t = "", r = 1) {
     let o = (this.getCatalogNavigator(CatalogType.NORMAL)?.getNodesByOfferId(e, true) ?? null)?.[0]?.pageId ?? -1;
     if (o >= 0) {
-      this.purchaseProduct(o, e, r, t);
+      this.purchaseProduct(o, e, t, r);
     }
   }
   purchaseWillBeGift(e) {
     this._purchaseWillBeGift = e;
   }
-  approveName(e, r) {
-    this.send(new ApproveNameMessageComposer(e, r));
+  approveName(e, t) {
+    this.send(new ApproveNameMessageComposer(e, t));
   }
   getSellablePetPalettes(e) {
-    let r = this._sellablePetPalettes.getValue(e) ?? null;
-    return r != null ? r.slice() : (this.send(new GetSellablePetPalettesComposer(e)), null);
+    let t = this._sellablePetPalettes.getValue(e) ?? null;
+    return t != null ? t.slice() : (this.send(new GetSellablePetPalettesComposer(e)), null);
   }
   rememberPageDuringVipPurchase(e) {
-    let r = this.currentCatalogNavigator?.getNodeById(e) ?? null;
-    this._vipPurchaseReturnPage = r?.pageName ?? "frontpage";
+    let t = this.currentCatalogNavigator?.getNodeById(e) ?? null;
+    this._vipPurchaseReturnPage = t?.pageName ?? "frontpage";
   }
   forgetPageDuringVipPurchase() {
     this._vipPurchaseReturnPage = null;
@@ -705,11 +710,11 @@ var HabboCatalog = class HabboCatalog extends Component {
   sendRoomAdPurchaseInitiatedEvent() {
     this.send(new RoomAdPurchaseInitiatedComposer());
   }
-  showPurchaseConfirmation(e, r, t, i, s, o = null, d = true, c = null, f = null) {
-    if (r === CatalogNavigator.DUMMY_PAGE_ID_FOR_OFFER_SEARCH) {
+  showPurchaseConfirmation(e, t, r, a, s, o = null, d = true, c = null, f = null) {
+    if (t === CatalogNavigator.DUMMY_PAGE_ID_FOR_OFFER_SEARCH) {
       let u = this.currentCatalogNavigator?.getNodesByOfferId(e.offerId, true)?.[0] ?? null;
       if (u != null) {
-        r = u.pageId;
+        t = u.pageId;
       }
     }
     if (this.isHabbiconOfferOwned(e)) {
@@ -717,10 +722,10 @@ var HabboCatalog = class HabboCatalog extends Component {
       return;
     }
     let l = this.multiplePurchaseEnabled
-      ? this._utils.calculateBundlePrice(true, e.priceInCredits, i)
+      ? this._utils.calculateBundlePrice(true, e.priceInCredits, a)
       : e.priceInCredits;
     let b = this.multiplePurchaseEnabled
-      ? this._utils.calculateBundlePrice(true, e.priceInActivityPoints, i)
+      ? this._utils.calculateBundlePrice(true, e.priceInActivityPoints, a)
       : e.priceInActivityPoints;
     let _ = e instanceof GameTokensOffer;
     if (l > 0 && l > this._purse.credits && !_) {
@@ -747,16 +752,16 @@ var HabboCatalog = class HabboCatalog extends Component {
       if (p == null) {
         p = this._giftReceiver;
       }
-      this._confirmationDialog.showOffer(this, this._roomEngine, e, r, t, i, s, u, p, f);
+      this._confirmationDialog.showOffer(this, this._roomEngine, e, t, r, a, s, u, p, f);
     } else if (e instanceof ClubBuyOfferData) {
-      if (r === -1) {
+      if (t === -1) {
         let u = this.currentCatalogNavigator?.getNodeByName(CatalogPageName.CATALOG_PAGE_CLUB) ?? null;
         if (u != null) {
-          r = u.pageId;
+          t = u.pageId;
         }
       }
-      if (r >= 0) {
-        this._clubBuyController?.showConfirmation(e, r);
+      if (t >= 0) {
+        this._clubBuyController?.showConfirmation(e, t);
       }
     }
     if (this._purchaseWillBeGift) {
@@ -781,47 +786,47 @@ var HabboCatalog = class HabboCatalog extends Component {
     );
   }
   showNotEnoughActivityPointsAlert(e) {
-    let r = this.getActivityPointName(e);
-    let t = this.localization.getLocalizationWithParams(
+    let t = this.getActivityPointName(e);
+    let r = this.localization.getLocalizationWithParams(
       "catalog.alert.notenough.activitypoints.title",
       "",
       "currencyname",
-      r,
+      t,
     );
-    let i = this.localization.getLocalizationWithParams(
+    let a = this.localization.getLocalizationWithParams(
       "catalog.alert.notenough.activitypoints.description",
       "",
       "currencyname",
-      r,
+      t,
     );
     if (e === ActivityPointTypeEnum.DUCKET) {
-      this._windowManager?.confirm(t, i, 0, this.noDucketsConfirmDialogEventProcessor);
+      this._windowManager?.confirm(r, a, 0, this.noDucketsConfirmDialogEventProcessor);
     } else {
-      this._windowManager?.alert(t, i, 0, this.alertDialogEventProcessor);
+      this._windowManager?.alert(r, a, 0, this.alertDialogEventProcessor);
     }
   }
-  setImageFromAsset(e, r, t) {
-    if (r === "") return;
-    let i = this.assets.getAssetByName(r);
-    if (i?.content instanceof BitmapData) {
+  setImageFromAsset(e, t, r) {
+    if (t === "") return;
+    let a = this.assets.getAssetByName(t);
+    if (a?.content instanceof BitmapData) {
       if (e != null) {
-        HabboCatalog.setElementImageCentered(e, i.content);
+        HabboCatalog.setElementImageCentered(e, a.content);
       }
       return;
     }
-    let s = this.assets.loadAssetFromFile(r, new URLRequest(`${this.imageGalleryHost}${r}.png`), "image/png");
-    if (t != null) {
-      s.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, t);
+    let s = this.assets.loadAssetFromFile(t, new URLRequest(`${this.imageGalleryHost}${t}.png`), "image/png");
+    if (r != null) {
+      s.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, r);
     }
   }
   setLeftPaneVisibility(e) {
-    let r = this._mainContainer?.findChildByName("navigationContainer");
-    if (r != null) {
-      r.visible = e;
-    }
-    let t = this._mainContainer?.findChildByName("searchContainer");
+    let t = this._mainContainer?.findChildByName("navigationContainer");
     if (t != null) {
       t.visible = e;
+    }
+    let r = this._mainContainer?.findChildByName("searchContainer");
+    if (r != null) {
+      r.visible = e;
     }
   }
   isHabbiconOfferOwned(e) {
@@ -856,13 +861,13 @@ var HabboCatalog = class HabboCatalog extends Component {
     return (this._sessionDataManager?.clubLevel ?? 0) >= e ? true : (this.openClubCenter(), false);
   }
   isDraggable(e) {
-    let r = this._currentRoomSession;
+    let t = this._currentRoomSession;
     return (
       this.getBoolean("catalog.drag_and_drop") &&
-      r != null &&
+      t != null &&
       (this._catalogViewer?.currentPage == null || this._catalogViewer.currentPage.allowDragging) &&
       ((this._catalogType === CatalogType.NORMAL &&
-        (r.isRoomOwner || (r.isGuildRoom && r.roomControllerLevel >= RoomControllerLevelEnum.GUILD_MEMBER))) ||
+        (t.isRoomOwner || (t.isGuildRoom && t.roomControllerLevel >= RoomControllerLevelEnum.GUILD_MEMBER))) ||
         (this._catalogType === CatalogType.BUILDER &&
           this.getBuilderFurniPlaceableStatusForOffer(e) === BuilderFurniPlaceableStatus.OKAY)) &&
       e.pricingModel !== Offer.PRICING_MODEL_BUNDLE &&
@@ -876,22 +881,22 @@ var HabboCatalog = class HabboCatalog extends Component {
     if (e == null) return BuilderFurniPlaceableStatus.MISSING_OFFER;
     if (this.builderFurniCount < 0 || this.builderFurniCount >= this.builderFurniLimit)
       return BuilderFurniPlaceableStatus.FURNI_LIMIT_REACHED;
-    let r = this._currentRoomSession;
-    return r == null ? BuilderFurniPlaceableStatus.NOT_IN_ROOM : this.getBuilderFurniPlaceableStatus(r);
+    let t = this._currentRoomSession;
+    return t == null ? BuilderFurniPlaceableStatus.NOT_IN_ROOM : this.getBuilderFurniPlaceableStatus(t);
   }
   canPlaceWithBC() {
     let e = this._currentRoomSession;
     return e == null ? false : this.getBuilderFurniPlaceableStatus(e) === BuilderFurniPlaceableStatus.OKAY;
   }
-  requestSelectedItemToMover(e, r, t = false) {
-    if (!this.isDraggable(r) || this._roomEngine == null || r.product == null) return;
-    let i = RoomObjectCategoryEnum.OBJECT_CATEGORY_UNDEFINED;
-    switch (r.product.productType) {
+  requestSelectedItemToMover(e, t, r = false) {
+    if (!this.isDraggable(t) || this._roomEngine == null || t.product == null) return;
+    let a = RoomObjectCategoryEnum.OBJECT_CATEGORY_UNDEFINED;
+    switch (t.product.productType) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        i = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+        a = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        i = RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
+        a = RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
         break;
       default:
         return;
@@ -899,24 +904,24 @@ var HabboCatalog = class HabboCatalog extends Component {
     if (
       this._roomEngine.initializeRoomObjectInsert(
         RoomObjectPlacementSource.CATALOG,
-        -r.offerId,
-        i,
-        r.product.productClassId,
-        r.product.extraParam || null,
-        r.page?.layoutCode === RecolorableFurnitureCatalogWidget.PAGE_LAYOUT
-          ? RecolorableFurnitureCatalogWidget.createStuffData(r.product.extraParam)
+        -t.offerId,
+        a,
+        t.product.productClassId,
+        t.product.extraParam || null,
+        t.page?.layoutCode === RecolorableFurnitureCatalogWidget.PAGE_LAYOUT
+          ? RecolorableFurnitureCatalogWidget.createStuffData(t.product.extraParam)
           : null,
         -1,
         -1,
         null,
-        t,
+        r,
       )
     ) {
-      this._offerInFurniPlacing = r;
+      this._offerInFurniPlacing = t;
       this._offerPlacingCallbackReceiver = e;
       this.hideMainWindow();
       this._isPlacingFurni = true;
-      this._keepPlacingAfterPurchase = t;
+      this._keepPlacingAfterPurchase = r;
     }
   }
   openInventoryCategory() {
@@ -935,7 +940,7 @@ var HabboCatalog = class HabboCatalog extends Component {
     this._catalogViewer = null;
     this._mainContainer = null;
     if (this._catalogStates != null) {
-      for (let r of this._catalogStates.values()) r.dispose();
+      for (let t of this._catalogStates.values()) t.dispose();
       this._catalogStates = null;
     }
     this._catalogNavigators.clear();
@@ -979,19 +984,42 @@ var HabboCatalog = class HabboCatalog extends Component {
     t.dispose();
     this._placedObjectPurchaseData = null;
   }
-  updateRoom(e, r) {
-    let t = this._roomEngine;
-    if (t == null) return;
-    let i = t.activeRoomId;
-    let s = t.getRoomStringValue(i, RoomObjectVariableEnum.ROOM_WALL_TYPE) || "101";
-    let o = t.getRoomStringValue(i, RoomObjectVariableEnum.ROOM_FLOOR_TYPE) || "101";
-    let d = t.getRoomStringValue(i, RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE) || "1.1";
-    t.updateObjectRoom(i, e === "floor" ? r : o, e === "wallpaper" ? r : s, e === "landscape" ? r : d, true);
+  updateRoom(e, t) {
+    let r = this._roomEngine;
+    if (r == null) return;
+    let a = r.activeRoomId;
+    let s = r.getRoomStringValue(a, RoomObjectVariableEnum.ROOM_WALL_TYPE) || "101";
+    let o = r.getRoomStringValue(a, RoomObjectVariableEnum.ROOM_FLOOR_TYPE) || "101";
+    let d = r.getRoomStringValue(a, RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE) || "1.1";
+    r.updateObjectRoom(a, e === "floor" ? t : o, e === "wallpaper" ? t : s, e === "landscape" ? t : d, true);
   }
   furniDataReady() {
     this._furnitureData = this._sessionDataManager?.getFurniData(this) ?? null;
     this._searchEntriesDirty = true;
     this._furniSearchIndex = null;
+  }
+  _rf895dd3dc85e72() {
+    this.furniDataReady();
+    for (let t of this._catalogStates?.values() ?? []) {
+      let r = t.catalogViewer?.currentPage;
+      if (r?.mode === CatalogPage.MODE_SEARCH) {
+        t._rdaeb5ced385e2f = true;
+      } else {
+        r?._r1755c172046b2c();
+      }
+    }
+    let e = this.getCatalogState(this._catalogType);
+    if (e != null && this.isMainWindowVisible(e)) {
+      this._r9d57c93c84027c(e);
+    }
+  }
+  _r9d57c93c84027c(e) {
+    if (e._rdaeb5ced385e2f) {
+      e._rdaeb5ced385e2f = false;
+      if (e.catalogViewer?.currentPage?.mode === CatalogPage.MODE_SEARCH) {
+        this.performSearch(this._r06859b1836b24b(), true);
+      }
+    }
   }
   productDataReady() {
     this._productsReady = true;
@@ -999,36 +1027,36 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.CATALOG_INITIALIZED));
     if (this._pendingToggleType != null) {
       let e = this._pendingToggleType;
-      let r = this._pendingToggleForceOpen;
-      let t = this._pendingToggleShowFrontPage;
+      let t = this._pendingToggleForceOpen;
+      let r = this._pendingToggleShowFrontPage;
       this._pendingToggleType = null;
-      this.toggleCatalog(e, r, t);
+      this.toggleCatalog(e, t, r);
     }
   }
   update(e) {
     this._roomPreviewer?.updatePreviewRoomView();
     if (getTimer() - this._builderMembershipDisplayUpdateTime > 500) {
-      let r = this.builderSecondsLeft;
-      let t = this.builderSecondsLeftWithGrace;
-      if ((r > -3 && r < 200) || (t > -3 && t < 200)) {
+      let t = this.builderSecondsLeft;
+      let r = this.builderSecondsLeftWithGrace;
+      if ((t > -3 && t < 200) || (r > -3 && r < 200)) {
         this.refreshBuilderStatus();
       }
     }
   }
   linkReceived(e) {
-    let r = e.split("/");
-    if (!(r.length < 2))
-      switch (r[1]) {
+    let t = e.split("/");
+    if (!(t.length < 2))
+      switch (t[1]) {
         case "open":
-          if (r.length > 2) {
-            this.openCatalogPage(r[2] ?? "");
+          if (t.length > 2) {
+            this.openCatalogPage(t[2] ?? "");
           } else {
             this.openCatalog();
           }
           break;
         case "warehouse":
-          if (r.length > 2) {
-            this.openCatalogPage(r[2] ?? "", CatalogType.BUILDER);
+          if (t.length > 2) {
+            this.openCatalogPage(t[2] ?? "", CatalogType.BUILDER);
           } else {
             this.toggleCatalog(CatalogType.BUILDER, true);
           }
@@ -1045,12 +1073,12 @@ var HabboCatalog = class HabboCatalog extends Component {
           break;
       }
   }
-  getProperty(e, r) {
-    if (typeof r == "string") {
-      let t = super.getProperty(e);
-      return t.length > 0 ? t : r;
+  getProperty(e, t) {
+    if (typeof t == "string") {
+      let r = super.getProperty(e);
+      return r.length > 0 ? r : t;
     }
-    return super.getProperty(e, r ?? null);
+    return super.getProperty(e, t ?? null);
   }
   getCatalogNavigator(e) {
     return this._catalogNavigators.get(e) ?? null;
@@ -1064,18 +1092,18 @@ var HabboCatalog = class HabboCatalog extends Component {
   toggleBuilderCatalog() {
     this.toggleCatalog(CatalogType.BUILDER);
   }
-  openRentConfirmationWindow(e, r, t = -1, i = -1, s = false) {
+  openRentConfirmationWindow(e, t, r = -1, a = -1, s = false) {
     this._rentConfirmationWindow ??= new RentConfirmationWindow(this);
-    this._rentConfirmationWindow.show(e, r, t, i, s);
+    this._rentConfirmationWindow.show(e, t, r, a, s);
   }
-  itemAddedToInventory(e, r, t) {
+  itemAddedToInventory(e, t, r) {
     if (
       this._placedObjectPurchaseData == null ||
       this._placedObjectPurchaseData.productClassId !== e ||
       this._placedObjectPurchaseData.roomId !== (this._roomEngine?.activeRoomId ?? 0)
     )
       return;
-    let i = r;
+    let a = t;
     let s = this._placedObjectPurchaseData.category;
     let o = this._placedObjectPurchaseData.wallLocation;
     let d = Math.trunc(this._placedObjectPurchaseData.x);
@@ -1087,7 +1115,7 @@ var HabboCatalog = class HabboCatalog extends Component {
           this._roomEngine?.getRoomStringValue(this._roomEngine.activeRoomId, RoomObjectVariableEnum.ROOM_FLOOR_TYPE) ??
           null;
         if (this._placedObjectPurchaseData.extraParameter !== l) {
-          this.send(new RequestRoomPropertySet(i));
+          this.send(new RequestRoomPropertySet(a));
         }
         break;
       }
@@ -1096,7 +1124,7 @@ var HabboCatalog = class HabboCatalog extends Component {
           this._roomEngine?.getRoomStringValue(this._roomEngine.activeRoomId, RoomObjectVariableEnum.ROOM_WALL_TYPE) ??
           null;
         if (this._placedObjectPurchaseData.extraParameter !== l) {
-          this.send(new RequestRoomPropertySet(i));
+          this.send(new RequestRoomPropertySet(a));
         }
         break;
       }
@@ -1107,17 +1135,17 @@ var HabboCatalog = class HabboCatalog extends Component {
             RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE,
           ) ?? null;
         if (this._placedObjectPurchaseData.extraParameter !== l) {
-          this.send(new RequestRoomPropertySet(i));
+          this.send(new RequestRoomPropertySet(a));
         }
         break;
       }
       default:
-        this.send(new PlaceObjectMessageComposer(i, s, o, d, c, f));
+        this.send(new PlaceObjectMessageComposer(a, s, o, d, c, f));
         break;
     }
     this.resetPlacedOfferData();
   }
-  toggleCatalog(e, r = false, t = true) {
+  toggleCatalog(e, t = false, r = true, a = "manual") {
     if (
       !(this._sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR) ?? false) &&
       !this.getBoolean("builders.club.enabled")
@@ -1126,42 +1154,43 @@ var HabboCatalog = class HabboCatalog extends Component {
     }
     this._keyUpSearchTimer?.stop();
     this.cancelFurniInMover();
+    let s = this._initialized;
     if (this._catalogStates == null && !this.initCatalog(e)) {
       this._pendingToggleType = e;
-      this._pendingToggleForceOpen = r;
-      this._pendingToggleShowFrontPage = t;
+      this._pendingToggleForceOpen = t;
+      this._pendingToggleShowFrontPage = r;
       return;
     }
     this._pendingToggleType = null;
-    let i = this.getCatalogState(this._catalogType);
-    let s = this.setActiveCatalogState(e);
-    let o = this.mainWindowVisible();
-    let d = i != null && i !== s;
-    if (e === CatalogType.BUILDER) {
-      this.send(new BuildersClubQueryFurniCountMessageComposer());
-    }
-    if (s.catalogNavigator == null || !s.catalogNavigator.initialized) {
+    let o = this.getCatalogState(this._catalogType);
+    let d = this.setActiveCatalogState(e);
+    let c = this.mainWindowVisible();
+    let f = o != null && o !== d;
+    if (d.catalogNavigator == null || !d.catalogNavigator.initialized) {
       this.refreshCatalogIndex(e);
     }
-    if (d && i != null && this.isMainWindowVisible(i)) {
-      this.hideMainWindow(i, false);
+    if (f && o != null && this.isMainWindowVisible(o)) {
+      this.hideMainWindow(o, false);
     }
-    if (!d && o && !r) {
-      this.hideMainWindow(s, true);
+    if (!f && c && !t) {
+      this.hideMainWindow(d, true);
     } else {
-      if (!o || r || d) {
+      if (!c || t || f) {
+        if (e === CatalogType.BUILDER && a === "manual" && s && !c) {
+          this.send(new BuildersClubQueryFurniCountMessageComposer());
+        }
         if (this._newAdditionsAvailable) {
           this._newAdditionsAvailable = false;
           this.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.CATALOG_NEW_ITEMS_HIDE));
           this.markNewAdditionPageOpened();
         }
-        this.showMainWindow(s);
-        if (t && s.catalogViewer?.currentPage == null && s.catalogNavigator?.initialized) {
-          s.catalogNavigator.showIndex();
-          s.catalogNavigator.loadFrontPage();
+        this.showMainWindow(d);
+        if (r && d.catalogViewer?.currentPage == null && d.catalogNavigator?.initialized) {
+          d.catalogNavigator.showIndex();
+          d.catalogNavigator.loadFrontPage();
         } else {
-          if (s.catalogViewer?.currentPage != null) {
-            this.dispatchRoomChangedToCatalogPage(s);
+          if (d.catalogViewer?.currentPage != null) {
+            this.dispatchRoomChangedToCatalogPage(d);
           }
         }
       }
@@ -1170,7 +1199,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       this._mainContainer.activate();
       this.focusSearchInput(this._mainContainer);
     }
-    this.refreshCatalogWindowChrome(e, s.mainContainer);
+    this.refreshCatalogWindowChrome(e, d.mainContainer);
     this.refreshBuilderStatus();
     if (this.mainWindowVisible() && this._recycler != null && this.getCurrentLayoutCode() === "recycler") {
       this._recycler.activate();
@@ -1178,7 +1207,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       if (
         !this.mainWindowVisible() &&
         this._recycler != null &&
-        i?.catalogViewer?.getCurrentLayoutCode() === "recycler"
+        o?.catalogViewer?.getCurrentLayoutCode() === "recycler"
       ) {
         this._recycler.cancel();
       }
@@ -1187,17 +1216,17 @@ var HabboCatalog = class HabboCatalog extends Component {
       this.setupInventoryForRecycler(this._recycler.active && this.mainWindowVisible());
     }
   }
-  static setElementImageCentered(e, r) {
-    let t = e;
-    if (t != null) {
-      if (t.bitmap == null) {
-        t.bitmap = new BitmapData(e.width, e.height, true, 16777215);
+  static setElementImageCentered(e, t) {
+    let r = e;
+    if (r != null) {
+      if (r.bitmap == null) {
+        r.bitmap = new BitmapData(e.width, e.height, true, 16777215);
       }
-      t.bitmap.fillRect(t.bitmap.rect, 16777215);
-      t.bitmap.copyPixels(
-        r,
-        r.rect,
-        new FlashPoint((e.width - r.width) / 2, (e.height - r.height) / 2),
+      r.bitmap.fillRect(r.bitmap.rect, 16777215);
+      r.bitmap.copyPixels(
+        t,
+        t.rect,
+        new FlashPoint((e.width - t.width) / 2, (e.height - t.height) / 2),
         null,
         null,
         false,
@@ -1227,57 +1256,58 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.createCatalogWindowState(CatalogType.BUILDER);
   }
   createCatalogWindowState(e) {
-    let r = this._catalogStates?.get(e) ?? null;
-    if (r != null) return r;
-    let t = new CatalogWindowState(e);
-    t.mainContainer = this.createMainWindow(e);
-    if (t.mainContainer != null) {
+    let t = this._catalogStates?.get(e) ?? null;
+    if (t != null) return t;
+    let r = new CatalogWindowState(e);
+    r.mainContainer = this.createMainWindow(e);
+    if (r.mainContainer != null) {
       if (e === CatalogType.BUILDER) {
-        t.mainContainer.height += 15;
+        r.mainContainer.height += 15;
       }
-      t.catalogNavigator = new CatalogNavigator(this, t.mainContainer, e);
-      t.catalogViewer = new CatalogViewer(this, t.mainContainer.findChildByName("layoutContainer"), e);
-      this.setElementImageForContainer(t.mainContainer, "creditsIcon", "purse_coins_small");
-      this.setElementImageForContainer(t.mainContainer, "pixelsIcon", "purse_pixels_small");
-      this.setElementImageForContainer(t.mainContainer, "clubIcon", "purse_club_small");
+      r.catalogNavigator = new CatalogNavigator(this, r.mainContainer, e);
+      r.catalogViewer = new CatalogViewer(this, r.mainContainer.findChildByName("layoutContainer"), e);
+      this.setElementImageForContainer(r.mainContainer, "creditsIcon", "purse_coins_small");
+      this.setElementImageForContainer(r.mainContainer, "pixelsIcon", "purse_pixels_small");
+      this.setElementImageForContainer(r.mainContainer, "clubIcon", "purse_club_small");
     }
     this._catalogStates ??= new Map();
-    this._catalogStates.set(e, t);
-    if (t.catalogNavigator != null) {
-      this._catalogNavigators.set(e, t.catalogNavigator);
+    this._catalogStates.set(e, r);
+    if (r.catalogNavigator != null) {
+      this._catalogNavigators.set(e, r.catalogNavigator);
     }
-    return t;
+    return r;
   }
   createMainWindow(e) {
-    let r = this.getCatalogWindowAssetName(e);
-    let t = this.assets.getAssetByName(r);
-    if (t?.content == null || this._windowManager == null) return null;
-    let i = this._windowManager.buildFromXML(t.content, HabboCatalog.DESKTOP_WINDOW_LAYER);
-    if (i == null) return null;
-    let s = Array.isArray(i.tags) ? i.tags.slice() : [];
+    let t = this.getCatalogWindowAssetName(e);
+    let r = this.assets.getAssetByName(t);
+    if (r?.content == null || this._windowManager == null) return null;
+    let a = this._windowManager.buildFromXML(r.content, HabboCatalog.DESKTOP_WINDOW_LAYER);
+    if (a == null) return null;
+    let s = Array.isArray(a.tags) ? a.tags.slice() : [];
     if (!s.includes("habbo_catalog")) {
       s.push("habbo_catalog");
     }
-    i.tags = s;
-    i.position = this._storedWindowPosition.clone();
-    i.visible = false;
-    i.addEventListener(WindowEvent.WINDOW_EVENT_RELOCATE, this.onMainWindowRelocate);
-    if (i.parent != null) {
-      i.parent.removeChild(i);
+    a.tags = s;
+    a.position = this._storedWindowPosition.clone();
+    a.visible = false;
+    a.addEventListener(WindowEvent.WINDOW_EVENT_RELOCATE, this.onMainWindowRelocate.bind(this));
+    if (a.parent != null) {
+      a.parent.removeChild(a);
     }
-    (i.findChildByName("titlebar_close_button") ?? i.findChildByTag("close"))?.addEventListener(
+    (a.findChildByName("titlebar_close_button") ?? a.findChildByTag("close"))?.addEventListener(
       WindowMouseEvent.CLICK,
       () => this.onWindowClose(),
     );
-    let d = i.findChildByName("search.input");
+    let d = a.findChildByName("search.input");
     if (d != null) {
-      d.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onSearchInputEvent);
-      d.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onSearchInputEvent);
+      let c = this.onSearchInputEvent.bind(this);
+      d.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, c);
+      d.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, c);
       d.setSelection(0, d.text.length);
-      i.findChildByName("clear_search_button")?.addEventListener(WindowMouseEvent.CLICK, this.onClearSearch);
+      a.findChildByName("clear_search_button")?.addEventListener(WindowMouseEvent.CLICK, this.onClearSearch.bind(this));
     }
-    this.refreshCatalogWindowChrome(e, i);
-    return i;
+    this.refreshCatalogWindowChrome(e, a);
+    return a;
   }
   createRecycler() {
     this._recycler = new RecyclerLogic(this, this._windowManager);
@@ -1287,16 +1317,17 @@ var HabboCatalog = class HabboCatalog extends Component {
     !(this._windowManager == null || e?.mainContainer == null || e.mainContainer.parent != null) &&
       (this.applyCatalogWindowPosition(e.mainContainer),
       (e.mainContainer.visible = true),
-      this._windowManager.getDesktop(HabboCatalog.DESKTOP_WINDOW_LAYER)?.addChild(e.mainContainer));
+      this._windowManager.getDesktop(HabboCatalog.DESKTOP_WINDOW_LAYER)?.addChild(e.mainContainer),
+      this._r9d57c93c84027c(e));
   }
-  hideMainWindow(e = null, r = true) {
+  hideMainWindow(e = null, t = true) {
     e ??= this.getCatalogState(this._catalogType);
     !(this._windowManager == null || e?.mainContainer == null || e.mainContainer.parent == null) &&
       (this._doNotCloseAfterVipPurchase ||
         (this.storeCatalogWindowPosition(e.mainContainer),
         (e.mainContainer.visible = false),
         this._windowManager.getDesktop(HabboCatalog.DESKTOP_WINDOW_LAYER)?.removeChild(e.mainContainer),
-        r && e.catalogViewer?.closeCurrentPage()),
+        t && e.catalogViewer?.closeCurrentPage()),
       this._recycler != null &&
         this.getCurrentLayoutCode() === "recycler" &&
         (this._recycler.cancel(), this.setupInventoryForRecycler(false)),
@@ -1317,10 +1348,10 @@ var HabboCatalog = class HabboCatalog extends Component {
   }
   setActiveCatalogState(e) {
     this._catalogType = e;
-    let r = this.ensureCatalogState(e);
-    this._mainContainer = r.mainContainer;
-    this._catalogViewer = r.catalogViewer;
-    return r;
+    let t = this.ensureCatalogState(e);
+    this._mainContainer = t.mainContainer;
+    this._catalogViewer = t.catalogViewer;
+    return t;
   }
   storeCatalogWindowPosition(e) {
     if (!(
@@ -1342,15 +1373,15 @@ var HabboCatalog = class HabboCatalog extends Component {
       for (let e of this._catalogStates.values())
         this.setCatalogWindowPosition(e.mainContainer, this._storedWindowPosition);
   }
-  onMainWindowRelocate = __name((e) => {
+  onMainWindowRelocate(e) {
     if (!this._syncingWindowPositions) {
       this.storeCatalogWindowPosition(e.target);
     }
-  }, "onMainWindowRelocate");
-  setCatalogWindowPosition(e, r) {
-    if (!(e == null || r == null || (e.x === r.x && e.y === r.y))) {
+  }
+  setCatalogWindowPosition(e, t) {
+    if (!(e == null || t == null || (e.x === t.x && e.y === t.y))) {
       this._syncingWindowPositions = true;
-      e.position = r.clone();
+      e.position = t.clone();
       this._syncingWindowPositions = false;
     }
   }
@@ -1464,18 +1495,18 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.addMessageEvent(new LtdRaffleResultMessageEvent((e) => this.onLtdRaffleResult(e)));
     this.addMessageEvent(new SnowWarGameTokensMessageEvent((e) => this.onSnowWarGameTokenOffer(e)));
   }
-  createOffer(e, r = this._catalogType) {
-    let t = [];
-    let i = this.getProductData(e.localizationId);
+  createOffer(e, t = this._catalogType) {
+    let r = [];
+    let a = this.getProductData(e.localizationId);
     for (let o of e.products) {
       let d = this.getFurnitureData(o.furniClassId, o.productType);
-      t.push(
+      r.push(
         new Product(
           o.productType,
           o.furniClassId,
           o.extraParam,
           this.getProductCountOverride(e.localizationId, d, o.productCount),
-          i,
+          a,
           d,
           this,
           o.uniqueLimitedItem,
@@ -1484,7 +1515,7 @@ var HabboCatalog = class HabboCatalog extends Component {
         ),
       );
     }
-    if (t.length === 0 && !HabboCatalogUtils.buildersClub(e.localizationId)) return null;
+    if (r.length === 0 && !HabboCatalogUtils.buildersClub(e.localizationId)) return null;
     let s = new Offer(
       e.offerId,
       e.localizationId,
@@ -1495,23 +1526,23 @@ var HabboCatalog = class HabboCatalog extends Component {
       e.priceInSilver,
       e.giftable,
       e.clubLevel,
-      t,
+      r,
       e.bundlePurchaseAllowed,
       this,
     );
-    return s.productContainer != null && this.isOfferCompatibleWithCatalogType(s, r) ? s : (s.dispose(), null);
+    return s.productContainer != null && this.isOfferCompatibleWithCatalogType(s, t) ? s : (s.dispose(), null);
   }
-  isOfferCompatibleWithCatalogType(e, r) {
+  isOfferCompatibleWithCatalogType(e, t) {
     return (
-      r === CatalogType.NORMAL ||
+      t === CatalogType.NORMAL ||
       (e.pricingModel !== Offer.PRICING_MODEL_BUNDLE && e.pricingModel !== Offer.PRICING_MODEL_MULTI)
     );
   }
-  getProductCountOverride(e, r, t) {
-    return (e === "wf_storage_furni_bd" && r?.className === "wf_storage_furni1") ||
-      (e === "wf_storage_coins_bd" && r?.className === "wf_storage_coins2")
+  getProductCountOverride(e, t, r) {
+    return (e === "wf_storage_furni_bd" && t?.className === "wf_storage_furni1") ||
+      (e === "wf_storage_coins_bd" && t?.className === "wf_storage_coins2")
       ? 5
-      : t;
+      : r;
   }
   updatePurse() {
     if (this._localization == null) return;
@@ -1530,28 +1561,28 @@ var HabboCatalog = class HabboCatalog extends Component {
       this._localization.registerParameter(e, "days", String(this._purse.clubDays));
       this._localization.registerParameter(e, "months", String(this._purse.clubPeriods));
     }
-    for (let r of this._catalogStates?.values() ?? []) {
-      let t = r.mainContainer;
-      if (t == null) continue;
-      let i = t.findChildByName("clubText");
-      if (i != null) {
-        i.caption = this._localization.getLocalization(e);
+    for (let t of this._catalogStates?.values() ?? []) {
+      let r = t.mainContainer;
+      if (r == null) continue;
+      let a = r.findChildByName("clubText");
+      if (a != null) {
+        a.caption = this._localization.getLocalization(e);
       }
-      let s = t.findChildByName("clubIcon");
+      let s = r.findChildByName("clubIcon");
       if (s != null) {
         s.style = this._purse.isVIP ? 20 : 19;
       }
     }
     this.events.dispatchEvent?.(new PurseUpdateEvent(PurseUpdateEvent.CATALOG_PURSE_UPDATE));
   }
-  setElementImage(e, r) {
-    this.setElementImageForContainer(this._mainContainer, e, r);
+  setElementImage(e, t) {
+    this.setElementImageForContainer(this._mainContainer, e, t);
   }
-  setElementImageForContainer(e, r, t) {
-    let i = e?.findChildByName(r);
-    let s = this.assets.getAssetByName(t);
-    if (i != null && s?.content instanceof BitmapData) {
-      HabboCatalog.setElementImageCentered(i, s.content);
+  setElementImageForContainer(e, t, r) {
+    let a = e?.findChildByName(t);
+    let s = this.assets.getAssetByName(r);
+    if (a != null && s?.content instanceof BitmapData) {
+      HabboCatalog.setElementImageCentered(a, s.content);
     }
   }
   getGameTokensOffer(e) {
@@ -1570,206 +1601,217 @@ var HabboCatalog = class HabboCatalog extends Component {
     return this.useNonTabbedCatalog(e) ? "catalog_ubuntu" : "catalog_ubuntu_with_tabs";
   }
   focusSearchInput(e) {
-    let r = e.findChildByName("search.input");
-    if (r != null) {
-      r.focus();
-      r.setSelection(0, r.text.length);
-    }
-  }
-  setCatalogBusy(e, r) {
-    let t = this.getCatalogState(e)?.mainContainer ?? null;
-    if (t == null) return;
-    t.caption = r ? "${generic.loading}" : e === CatalogType.NORMAL ? "${catalog.title}" : "${builder.catalog.title}";
-    let i = t.findChildByName("search_waiting_for_results_mask");
-    if (i != null) {
-      i.visible = r;
-    }
-  }
-  refreshCatalogWindowChrome(e, r) {
-    if (r == null) return;
-    let t = e === CatalogType.NORMAL;
-    r.color = t ? 4296112 : 16758076;
-    r.caption = t ? "${catalog.title}" : "${builder.catalog.title}";
-    let i = r.findChildByName("catalog.header.background.border");
-    if (i != null) {
-      i.color = t ? 4281819765 : 4283320388;
-    }
-    let s = r.findChildByName("catalog.header.background.body");
-    if (s != null) {
-      s.color = t ? 4279123794 : 4281149220;
-    }
-    let o = r.findChildByName("catalog.mode.header");
-    if (o != null) {
-      o.visible = t;
-    }
-    let d = r.findChildByName("builder.mode.header");
-    if (d != null) {
-      d.visible = !t;
-    }
-  }
-  onClearSearch = __name((e = null) => {
-    let r = this._mainContainer?.findChildByName("search.input");
-    if (r == null || this._mainContainer == null) return;
-    this._keyUpSearchTimer?.stop();
-    r.text = "";
-    r.setSelection(0, r.text.length);
-    r.focus();
-    let t = this._mainContainer.findChildByName("search.clear.icon");
+    let t = e.findChildByName("search.input");
     if (t != null) {
-      t.assetUri = "common_small_pen";
+      t.focus();
+      t.setSelection(0, t.text.length);
+    }
+  }
+  setCatalogBusy(e, t) {
+    let r = this.getCatalogState(e)?.mainContainer ?? null;
+    if (r == null) return;
+    r.caption = t ? "${generic.loading}" : e === CatalogType.NORMAL ? "${catalog.title}" : "${builder.catalog.title}";
+    let a = r.findChildByName("search_waiting_for_results_mask");
+    if (a != null) {
+      a.visible = t;
+    }
+  }
+  refreshCatalogWindowChrome(e, t) {
+    if (t == null) return;
+    let r = e === CatalogType.NORMAL;
+    t.color = r ? 4296112 : 16758076;
+    t.caption = r ? "${catalog.title}" : "${builder.catalog.title}";
+    let a = t.findChildByName("catalog.header.background.border");
+    if (a != null) {
+      a.color = r ? 4281819765 : 4283320388;
+    }
+    let s = t.findChildByName("catalog.header.background.body");
+    if (s != null) {
+      s.color = r ? 4279123794 : 4281149220;
+    }
+    let o = t.findChildByName("catalog.mode.header");
+    if (o != null) {
+      o.visible = r;
+    }
+    let d = t.findChildByName("builder.mode.header");
+    if (d != null) {
+      d.visible = !r;
+    }
+  }
+  onClearSearch(e = null) {
+    let t = this._mainContainer?.findChildByName("search.input");
+    if (t == null || this._mainContainer == null) return;
+    this._keyUpSearchTimer?.stop();
+    t.text = "";
+    t.setSelection(0, t.text.length);
+    t.focus();
+    let r = this._mainContainer.findChildByName("search.clear.icon");
+    if (r != null) {
+      r.assetUri = "common_small_pen";
     }
     let a = this._catalogViewer?.previousPageId ?? 0;
     if (a > 0 || getPrivateMarketplacePage(a) != null) {
       this.currentCatalogNavigator?.openPageById(a, -1);
     }
-    let i = this._mainContainer.findChildByName("search.helper");
-    if (i != null) {
-      i.visible = true;
+    let s = this._mainContainer.findChildByName("search.helper");
+    if (s != null) {
+      s.visible = true;
     }
-  }, "onClearSearch");
-  onSearchInputEvent = __name((e) => {
-    let r = e.target;
-    if (r == null || this._mainContainer == null) return;
+  }
+  onSearchInputEvent(e) {
+    let t = e.target;
+    if (t == null || this._mainContainer == null) return;
     if (e instanceof WindowKeyboardEvent) {
-      if (e.keyCode === Keyboard.ENTER && r.text.length > 0) {
-        this.performSearch(r.text);
+      if (e.keyCode === Keyboard.ENTER && t.text.length > 0) {
+        this.performSearch(t.text);
       }
       return;
     }
     this._keyUpSearchTimer ??= new Timer(50, 1);
     this._keyUpSearchTimer.reset();
     this._keyUpSearchTimer.removeEventListener(TimerEvent.TIMER, this.onKeyUpSearchTimer);
-    if (r.text.length >= 3) {
+    if (t.text.length >= 3) {
       this._keyUpSearchTimer.addEventListener(TimerEvent.TIMER, this.onKeyUpSearchTimer);
       this._keyUpSearchTimer.start();
     }
-    let t = this._mainContainer.findChildByName("search.helper");
-    if (t != null) {
-      t.visible = r.text.length === 0;
+    let r = this._mainContainer.findChildByName("search.helper");
+    if (r != null) {
+      r.visible = t.text.length === 0;
     }
-    let i = this._mainContainer.findChildByName("search.clear.icon");
-    if (i != null) {
-      i.assetUri = r.text.length > 0 ? "icons_close" : "common_small_pen";
+    let a = this._mainContainer.findChildByName("search.clear.icon");
+    if (a != null) {
+      a.assetUri = t.text.length > 0 ? "icons_close" : "common_small_pen";
     }
-    if (r.text.length === 0) {
+    if (t.text.length === 0) {
       this.onClearSearch();
     }
-  }, "onSearchInputEvent");
-  onKeyUpSearchTimer = __name((e) => {
-    let r = this._mainContainer?.findChildByName("search.input");
-    if (r != null) {
-      this.performSearch(r.text);
-    }
+  }
+  onKeyUpSearchTimer = __name(() => {
+    this.performSearch(this._r06859b1836b24b());
   }, "onKeyUpSearchTimer");
-  performSearch(e) {
+  _r06859b1836b24b() {
+    return this._mainContainer?.findChildByName("search.input")?.text ?? "";
+  }
+  performSearch(e, t = false) {
     this._keyUpSearchTimer?.stop();
     if (this._furnitureData == null || e == null || e.length === 0) return;
     let r = this.getCatalogState(this._catalogType);
     if (r?.catalogNavigator == null || r.catalogViewer == null || r.mainContainer == null) return;
+    r._rdaeb5ced385e2f = false;
     this.ensureSearchEntries();
-    let t = [];
-    let i = [];
-    let s = new Map();
-    let o = HabboCatalog.normalizeSearchText(e);
-    for (let c of this._searchEntries) {
-      let f = c.furniData;
+    let a = [];
+    let s = [];
+    let o = new Map();
+    let d = HabboCatalog.normalizeSearchText(e);
+    let c = StringUtil.toAlphaNumericLow(e, "tr");
+    for (let l of this._searchEntries) {
+      let f = l.furniData;
       if (
         (this._catalogType === CatalogType.BUILDER && !f.availableForBuildersClub) ||
         (this._catalogType === CatalogType.NORMAL && f.excludedFromDynamic) ||
-        !HabboCatalog.matchesSearchEntry(c, o)
+        !HabboCatalog.matchesSearchEntry(l, d, c)
       )
         continue;
-      let l = this.createSearchResultOffer(c);
-      if (l != null) {
-        this.addMatchingNodesForOffer(l.offerId, s);
+      let _ = this.createSearchResultOffer(l);
+      if (_ != null) {
+        this.addMatchingNodesForOffer(_.offerId, o);
         if (
           !HabboCatalog.isExcludedFromFurnitureSearchResults(f) &&
-          (i.push(l), i.length >= HabboCatalog.MAX_SEARCH_RESULTS_LENGTH)
+          (s.push(_), s.length >= HabboCatalog.MAX_SEARCH_RESULTS_LENGTH)
         )
           break;
       } else if (this._catalogType === CatalogType.BUILDER && f.furniLine !== "") {
         let b = HabboCatalog.normalizeSearchText(f.furniLine);
-        if (b.length > 0 && !t.includes(b)) {
-          t.push(b);
+        if (b.length > 0 && !a.includes(b)) {
+          a.push(b);
         }
       }
     }
-    this._localization?.registerParameter("catalog.search.results", "count", i.length.toString());
+    this._localization?.registerParameter("catalog.search.results", "count", s.length.toString());
     this._localization?.registerParameter("catalog.search.results", "needle", e);
-    let d = r.mainContainer.findChildByName(PageLocalization.HEADER_TITLE);
-    if (d != null) {
-      d.caption = "${catalog.search.header}";
+    let f = r.mainContainer.findChildByName(PageLocalization.HEADER_TITLE);
+    if (f != null) {
+      f.caption = "${catalog.search.header}";
     }
     r.catalogNavigator.deactivateCurrentNode();
-    r.catalogViewer.showSearchResults(i);
-    r.catalogNavigator.filter(o, t, s);
+    r.catalogViewer.showSearchResults(s, t);
+    r.catalogNavigator.filter(d, a, o);
   }
   ensureSearchEntries() {
     if (this._searchEntriesDirty) {
       this._searchEntries = [];
       if (this._furnitureData != null)
         for (let e of this._furnitureData) {
-          let r = HabboCatalog.resolveSearchProductCode(e);
-          let t = "";
-          if (this._productsReady && r.length > 0) {
-            t = this.getProductData(r)?.name ?? "";
+          let t = HabboCatalog.resolveSearchProductCode(e);
+          let r = "";
+          if (this._productsReady && t.length > 0) {
+            r = this.getProductData(t)?.name ?? "";
           }
-          let i = [];
-          HabboCatalog.addSearchTerm(i, e.localizedName);
-          HabboCatalog.addSearchTerm(i, t);
-          this._searchEntries.push(new CatalogSearchEntry(e, i, r));
+          let a = [];
+          let s = e.localizedName;
+          let o = e._rbfe288ce7df3d7 === "tr";
+          if (!o) {
+            HabboCatalog.addSearchTerm(a, s);
+          }
+          if (o || e._r7a595823f57f08 !== s) {
+            HabboCatalog.addSearchTerm(a, e._r7a595823f57f08);
+          }
+          HabboCatalog.addSearchTerm(a, r);
+          let d = o ? StringUtil.toAlphaNumericLow(s, "tr") : "";
+          this._searchEntries.push(new CatalogSearchEntry(e, a, t, d));
         }
       this._searchEntriesDirty = false;
     }
   }
   createSearchResultOffer(e) {
-    let r = e.furniData;
-    let t = HabboCatalog.NO_KNOWN_OFFER;
-    let i = false;
+    let t = e.furniData;
+    let r = HabboCatalog.NO_KNOWN_OFFER;
+    let a = false;
     if (this._catalogType === CatalogType.BUILDER) {
       if (
-        r.bcOfferId !== HabboCatalog.NO_KNOWN_OFFER &&
-        this.currentCatalogNavigator?.getNodesByOfferId(r.bcOfferId, true) != null
+        t.bcOfferId !== HabboCatalog.NO_KNOWN_OFFER &&
+        this.currentCatalogNavigator?.getNodesByOfferId(t.bcOfferId, true) != null
       ) {
-        t = r.bcOfferId;
+        r = t.bcOfferId;
       }
     } else {
       if (
-        r.purchaseOfferId !== HabboCatalog.NO_KNOWN_OFFER &&
-        this.currentCatalogNavigator?.getNodesByOfferId(r.purchaseOfferId, true) != null
+        t.purchaseOfferId !== HabboCatalog.NO_KNOWN_OFFER &&
+        this.currentCatalogNavigator?.getNodesByOfferId(t.purchaseOfferId, true) != null
       ) {
-        t = r.purchaseOfferId;
+        r = t.purchaseOfferId;
       } else {
         if (
-          r.rentOfferId !== HabboCatalog.NO_KNOWN_OFFER &&
-          this.currentCatalogNavigator?.getNodesByOfferId(r.rentOfferId, true) != null
+          t.rentOfferId !== HabboCatalog.NO_KNOWN_OFFER &&
+          this.currentCatalogNavigator?.getNodesByOfferId(t.rentOfferId, true) != null
         ) {
-          t = r.rentOfferId;
-          i = true;
+          r = t.rentOfferId;
+          a = true;
         }
       }
     }
-    return t === HabboCatalog.NO_KNOWN_OFFER ? null : new FurnitureOffer(r, this, t, i, e.productCode);
+    return r === HabboCatalog.NO_KNOWN_OFFER ? null : new FurnitureOffer(t, this, r, a, e.productCode);
   }
-  addMatchingNodesForOffer(e, r) {
-    let t = this.currentCatalogNavigator?.getNodesByOfferId(e, true) ?? null;
-    if (t != null) for (let i of t) r.set(i.pageId, true);
+  addMatchingNodesForOffer(e, t) {
+    let r = this.currentCatalogNavigator?.getNodesByOfferId(e, true) ?? null;
+    if (r != null) for (let a of r) t.set(a.pageId, true);
   }
-  static matchesSearchEntry(e, r) {
-    for (let t of e.searchTerms) if (t.indexOf(r) >= 0) return true;
+  static matchesSearchEntry(e, t, r) {
+    if (e._rfec6300c003a9c.includes(r)) return true;
+    for (let r of e.searchTerms) if (r.indexOf(t) >= 0) return true;
     return false;
   }
-  static addSearchTerm(e, r) {
-    let t = HabboCatalog.normalizeSearchText(r);
-    if (t.length > 0 && !e.includes(t)) {
-      e.push(t);
+  static addSearchTerm(e, t) {
+    let r = HabboCatalog.normalizeSearchText(t);
+    if (r.length > 0 && !e.includes(r)) {
+      e.push(r);
     }
   }
   static isExcludedFromFurnitureSearchResults(e) {
     return HabboCatalog.startsWith(e.className, "bc_");
   }
-  static startsWith(e, r) {
-    return e != null && e.indexOf(r) === 0;
+  static startsWith(e, t) {
+    return e != null && e.indexOf(t) === 0;
   }
   static normalizeSearchText(e) {
     return e == null ? "" : e.toLocaleLowerCase();
@@ -1778,15 +1820,15 @@ var HabboCatalog = class HabboCatalog extends Component {
     return HabboCatalog.SEARCH_PRODUCT_CODE_OVERRIDES[e.className] ?? e.className;
   }
   onCatalogIndex = __name((e) => {
-    let r = this.getCatalogState(e.catalogType);
-    if (r?.catalogNavigator == null || e.root == null) return;
+    let t = this.getCatalogState(e.catalogType);
+    if (t?.catalogNavigator == null || e.root == null) return;
     this._newAdditionsAvailable = e.newAdditionsAvailable;
-    r.catalogNavigator.buildCatalogIndex(e.root);
+    t.catalogNavigator.buildCatalogIndex(e.root);
     if (e.catalogType === this._catalogType) {
-      r.catalogNavigator.showIndex();
+      t.catalogNavigator.showIndex();
     }
-    let t = r._requestedPage;
-    switch (t.requestType) {
+    let r = t._requestedPage;
+    switch (r.requestType) {
       case RequestedPage.REQUEST_TYPE_NONE:
         if (
           this._newAdditionsAvailable &&
@@ -1797,54 +1839,54 @@ var HabboCatalog = class HabboCatalog extends Component {
           this.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.CATALOG_NEW_ITEMS_SHOW));
           this.openCatalogPage(CatalogPageName.CATALOG_PAGE_NEW_ADDITIONS);
         } else {
-          r.catalogNavigator.loadFrontPage();
+          t.catalogNavigator.loadFrontPage();
         }
         break;
       case RequestedPage.REQUEST_TYPE_ID:
-        r.catalogNavigator.openPageById(t.requestId, t.requestedOfferId);
-        t.resetRequest();
+        t.catalogNavigator.openPageById(r.requestId, r.requestedOfferId);
+        r.resetRequest();
         break;
       case RequestedPage.REQUEST_TYPE_NAME:
-        r.catalogNavigator.openPage(t.requestName);
-        t.resetRequest();
+        t.catalogNavigator.openPage(r.requestName);
+        r.resetRequest();
         break;
     }
   }, "onCatalogIndex");
   onCatalogPage = __name((e) => {
-    let r = e.getParser();
-    if (r == null) return;
-    let t = this.getCatalogState(r.catalogType);
-    if (t?.catalogViewer == null) return;
-    let i = new PageLocalization(r.localization?.images.concat() ?? [], r.localization?.texts.concat() ?? []);
+    let t = e.getParser();
+    if (t == null) return;
+    let r = this.getCatalogState(t.catalogType);
+    if (r?.catalogViewer == null) return;
+    let a = new PageLocalization(t.localization?.images.concat() ?? [], t.localization?.texts.concat() ?? []);
     let s = [];
-    for (let o of r.offers) {
-      let d = this.createOffer(o, r.catalogType);
+    for (let o of t.offers) {
+      let d = this.createOffer(o, t.catalogType);
       if (d != null) {
         s.push(d);
       }
     }
-    if (r.frontPageItems.length > 0) {
-      this.__frontPageItems = r.frontPageItems.slice();
+    if (t.frontPageItems.length > 0) {
+      this.__frontPageItems = t.frontPageItems.slice();
     }
-    if (t.lastPageRequestId === r.pageId) {
-      t.catalogViewer.showCatalogPage(r.pageId, r.layoutCode, i, s, r.offerId, r.acceptSeasonCurrencyAsCredits);
+    if (r.lastPageRequestId === t.pageId) {
+      r.catalogViewer.showCatalogPage(t.pageId, t.layoutCode, a, s, t.offerId, t.acceptSeasonCurrencyAsCredits);
     }
     if (this._recycler != null) {
-      if (this.mainWindowVisible() && r.layoutCode === "recycler") {
+      if (this.mainWindowVisible() && t.layoutCode === "recycler") {
         this._recycler.activate();
       }
-      this.setupInventoryForRecycler(this._recycler.active && this.mainWindowVisible() && r.layoutCode === "recycler");
+      this.setupInventoryForRecycler(this._recycler.active && this.mainWindowVisible() && t.layoutCode === "recycler");
     }
-    this.setCatalogBusy(r.catalogType, false);
+    this.setCatalogBusy(t.catalogType, false);
   }, "onCatalogPage");
   onCatalogPublished = __name((e) => {
     if (e.newFurniDataHash !== "") {
       this._sessionDataManager.newFurniDataHash = e.newFurniDataHash;
     }
     this._furniDataRefreshNeeded = true;
-    let r = this.mainWindowVisible();
+    let t = this.mainWindowVisible();
     this.reset();
-    if (r)
+    if (t)
       this._windowManager?.alert(
         "${catalog.alert.published.title}",
         "${catalog.alert.published.description}",
@@ -1852,10 +1894,10 @@ var HabboCatalog = class HabboCatalog extends Component {
         this.alertDialogEventProcessor,
       );
     else {
-      let t =
+      let r =
         this._localization?.getLocalization("catalog.alert.published.description") ??
         "${catalog.alert.published.description}";
-      this._notifications?.addItem(t, NotificationType.INFO, "if_icon_temp_png");
+      this._notifications?.addItem(r, NotificationType.INFO, "if_icon_temp_png");
     }
   }, "onCatalogPublished");
   refreshFurniData() {
@@ -1877,13 +1919,13 @@ var HabboCatalog = class HabboCatalog extends Component {
   onActivityPoints = __name((e) => {
     this._purse.activityPoints = new Map(e.points);
     this.updatePurse();
-    for (let [r, t] of e.points) this.events.dispatchEvent?.(new PurseEvent(PurseEvent.ACTIVITY_POINT_BALANCE, t, r));
+    for (let [t, r] of e.points) this.events.dispatchEvent?.(new PurseEvent(PurseEvent.ACTIVITY_POINT_BALANCE, r, t));
     this.events.dispatchEvent?.(new PurseUpdateEvent(PurseUpdateEvent.CATALOG_PURSE_UPDATE));
   }, "onActivityPoints");
   onActivityPointNotification = __name((e) => {
-    let r = new Map(this._purse.activityPoints);
-    r.set(e.type, e.amount);
-    this._purse.activityPoints = r;
+    let t = new Map(this._purse.activityPoints);
+    t.set(e.type, e.amount);
+    this._purse.activityPoints = t;
     this.updatePurse();
     if (this._soundManager != null && e.type === ActivityPointTypeEnum.DUCKET) {
       this._soundManager.playSound(HabboSoundTypesEnum.SOUND_DUCKET_BALANCE);
@@ -1892,19 +1934,19 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.events.dispatchEvent?.(new PurseUpdateEvent(PurseUpdateEvent.CATALOG_PURSE_UPDATE));
   }, "onActivityPointNotification");
   onSubscriptionInfo = __name((e) => {
-    let r = e.getParser();
-    this._purse.clubDays = r.daysToPeriodEnd;
-    this._purse.clubPeriods = r.periodsSubscribedAhead;
-    this._purse.isVIP = r.isVIP;
-    this._purse.pastClubDays = r.pastClubDays;
-    this._purse.pastVipDays = r.pastVipDays;
-    this._purse.minutesUntilExpiration = r.minutesUntilExpiration;
-    this._purse.minutesSinceLastModified = r.minutesSinceLastModified;
+    let t = e.getParser();
+    this._purse.clubDays = t.daysToPeriodEnd;
+    this._purse.clubPeriods = t.periodsSubscribedAhead;
+    this._purse.isVIP = t.isVIP;
+    this._purse.pastClubDays = t.pastClubDays;
+    this._purse.pastVipDays = t.pastVipDays;
+    this._purse.minutesUntilExpiration = t.minutesUntilExpiration;
+    this._purse.minutesSinceLastModified = t.minutesSinceLastModified;
     this.updatePurse();
     if (this._vipPurchaseReturnPage != null) {
-      let t = this._vipPurchaseReturnPage;
+      let r = this._vipPurchaseReturnPage;
       this._vipPurchaseReturnPage = null;
-      this.openCatalogPage(t);
+      this.openCatalogPage(r);
     }
   }, "onSubscriptionInfo");
   onEmeraldBalance = __name((e) => {
@@ -1920,48 +1962,48 @@ var HabboCatalog = class HabboCatalog extends Component {
     this._confirmationDialog?.receiverNotFound();
   }, "onGiftReceiverNotFound");
   onNotEnoughBalance = __name((e) => {
-    let r = e.getParser();
-    if (r.notEnoughCredits) {
+    let t = e.getParser();
+    if (t.notEnoughCredits) {
       this.showNotEnoughCreditsAlert();
     } else {
-      if (r.notEnoughActivityPoints) {
-        this.showNotEnoughActivityPointsAlert(r.activityPointType);
+      if (t.notEnoughActivityPoints) {
+        this.showNotEnoughActivityPointsAlert(t.activityPointType);
       }
     }
     this._confirmationDialog?.notEnoughCredits();
   }, "onNotEnoughBalance");
   onPurchaseError = __name((e) => {
-    let r = e.getParser().errorCode;
-    let t = r > 0 ? `\${catalog.alert.purchaseerror.description.${r}}` : "${catalog.alert.purchaseerror.description}";
-    this._windowManager?.alert("${catalog.alert.purchaseerror.title}", t, 0, this.alertDialogEventProcessor);
+    let t = e.getParser().errorCode;
+    let r = t > 0 ? `\${catalog.alert.purchaseerror.description.${t}}` : "${catalog.alert.purchaseerror.description}";
+    this._windowManager?.alert("${catalog.alert.purchaseerror.title}", r, 0, this.alertDialogEventProcessor);
     this._confirmationDialog?.dispose();
     this._confirmationDialog = null;
   }, "onPurchaseError");
   onPurchaseNotAllowed = __name((e) => {
-    let r = "${catalog.alert.purchasenotallowed.unknown.description}";
+    let t = "${catalog.alert.purchasenotallowed.unknown.description}";
     switch (e.getParser().errorCode) {
       case 1:
-        r = "${catalog.alert.purchasenotallowed.hc.description}";
+        t = "${catalog.alert.purchasenotallowed.hc.description}";
         break;
     }
-    this._windowManager?.alert("${catalog.alert.purchasenotallowed.title}", r, 0, this.alertDialogEventProcessor);
+    this._windowManager?.alert("${catalog.alert.purchasenotallowed.title}", t, 0, this.alertDialogEventProcessor);
   }, "onPurchaseNotAllowed");
   onPurchaseOK = __name((e) => {
-    let t = e.getParser().offer?.localizationId ?? "";
-    if (t !== "") {
-      this.events.dispatchEvent?.(new CatalogFurniPurchaseEvent(t));
+    let r = e.getParser().offer?.localizationId ?? "";
+    if (r !== "") {
+      this.events.dispatchEvent?.(new CatalogFurniPurchaseEvent(r));
     }
     if (this._confirmationDialog != null) {
       if (!this._isPlacingFurni && !this._confirmationDialog.isGiftPurchase()) {
-        let i = this._confirmationDialog.getIconWrapper();
-        if (i?.bitmap != null) {
+        let a = this._confirmationDialog.getIconWrapper();
+        if (a?.bitmap != null) {
           let s = new FlashPoint();
-          i.getGlobalPosition(s);
+          a.getGlobalPosition(s);
           let o = HabboToolbarIconEnum.INVENTORY;
           if (this._confirmationDialog.productType === ProductTypeEnum.PRODUCT_TYPE_EFFECT) {
             o = HabboToolbarIconEnum.MEMENU;
           }
-          this._toolbar?.createTransitionToIcon(o, i.bitmap.clone(), s.x, s.y);
+          this._toolbar?.createTransitionToIcon(o, a.bitmap.clone(), s.x, s.y);
         }
       }
       this._confirmationDialog.ltdRaffleEnded();
@@ -1970,18 +2012,18 @@ var HabboCatalog = class HabboCatalog extends Component {
     this._confirmationDialog = null;
   }, "onPurchaseOK");
   onVoucherRedeemOk = __name((e) => {
-    let r = "${catalog.alert.voucherredeem.ok.description}";
+    let t = "${catalog.alert.voucherredeem.ok.description}";
     if (e.productName !== "") {
-      let t = "catalog.alert.voucherredeem.ok.description.furni";
-      this._localization?.registerParameter(t, "productName", e.productName);
-      this._localization?.registerParameter(t, "productDescription", e.productDescription);
-      r = `\${${t}}`;
+      let r = "catalog.alert.voucherredeem.ok.description.furni";
+      this._localization?.registerParameter(r, "productName", e.productName);
+      this._localization?.registerParameter(r, "productDescription", e.productDescription);
+      t = `\${${r}}`;
     }
-    this._windowManager?.alert("${catalog.alert.voucherredeem.ok.title}", r, 0, this.alertDialogEventProcessor);
+    this._windowManager?.alert("${catalog.alert.voucherredeem.ok.title}", t, 0, this.alertDialogEventProcessor);
   }, "onVoucherRedeemOk");
   onVoucherRedeemError = __name((e) => {
-    let r = `\${catalog.alert.voucherredeem.error.description.${e.errorCode}}`;
-    this._windowManager?.alert("${catalog.alert.voucherredeem.error.title}", r, 0, this.alertDialogEventProcessor);
+    let t = `\${catalog.alert.voucherredeem.error.description.${e.errorCode}}`;
+    this._windowManager?.alert("${catalog.alert.voucherredeem.error.title}", t, 0, this.alertDialogEventProcessor);
   }, "onVoucherRedeemError");
   onPublicMarketPlaceOffers = __name((e) => {
     this._marketPlace?.onOffers(e);
@@ -2007,34 +2049,34 @@ var HabboCatalog = class HabboCatalog extends Component {
     }
   }, "onMarketplaceConfiguration");
   onNftMarketplaceItemStats = __name((e) => {
-    let r = e.getParser();
-    if (r == null) return;
-    let t = new MarketplaceItemStats();
-    t.averagePrice = r.averagePrice;
-    t.offerCount = r.offerCount;
-    t.historyLength = r.historyLength;
-    t.dayOffsets = r.dayOffsets ?? [];
-    t.averagePrices = r.averagePrices ?? [];
-    t.soldAmounts = r.soldAmounts ?? [];
-    t.lowestCurrentPrice = r.lowestCurrentPrice;
-    t.suggestedPrice = r.suggestedPrice;
-    this._marketPlace?.setNftItemStats(t);
+    let t = e.getParser();
+    if (t == null) return;
+    let r = new MarketplaceItemStats();
+    r.averagePrice = t.averagePrice;
+    r.offerCount = t.offerCount;
+    r.historyLength = t.historyLength;
+    r.dayOffsets = t.dayOffsets ?? [];
+    r.averagePrices = t.averagePrices ?? [];
+    r.soldAmounts = t.soldAmounts ?? [];
+    r.lowestCurrentPrice = t.lowestCurrentPrice;
+    r.suggestedPrice = t.suggestedPrice;
+    this._marketPlace?.setNftItemStats(r);
   }, "onNftMarketplaceItemStats");
   onMarketplaceItemStats = __name((e) => {
-    let r = e.getParser();
-    let t = new MarketplaceItemStats();
-    t.averagePrice = r.averagePrice;
-    t.offerCount = r.offerCount;
-    t.historyLength = r.historyLength;
-    t.dayOffsets = r.dayOffsets;
-    t.averagePrices = r.averagePrices;
-    t.soldAmounts = r.soldAmounts;
-    t.furniCategoryId = r.furniCategoryId;
-    t.furniTypeId = r.furniTypeId;
-    t.lowestCurrentPrice = r.lowestCurrentPrice;
-    t.suggestedPrice = r.suggestedPrice;
+    let t = e.getParser();
+    let r = new MarketplaceItemStats();
+    r.averagePrice = t.averagePrice;
+    r.offerCount = t.offerCount;
+    r.historyLength = t.historyLength;
+    r.dayOffsets = t.dayOffsets;
+    r.averagePrices = t.averagePrices;
+    r.soldAmounts = t.soldAmounts;
+    r.furniCategoryId = t.furniCategoryId;
+    r.furniTypeId = t.furniTypeId;
+    r.lowestCurrentPrice = t.lowestCurrentPrice;
+    r.suggestedPrice = t.suggestedPrice;
     if (this._marketPlace) {
-      this._marketPlace.itemStats = t;
+      this._marketPlace.itemStats = r;
     }
   }, "onMarketplaceItemStats");
   onMarketPlaceOffers = __name((e) => {
@@ -2044,26 +2086,26 @@ var HabboCatalog = class HabboCatalog extends Component {
     this._clubExtendController?.onOffer(e);
   }, "onClubExtendOffer");
   onClubGiftInfo = __name((e) => {
-    let r = e.getParser();
-    let t = [];
-    for (let i of r.offers) {
-      let s = this.createOffer(i);
+    let t = e.getParser();
+    let r = [];
+    for (let a of t.offers) {
+      let s = this.createOffer(a);
       if (s != null) {
-        t.push(s);
+        r.push(s);
       }
     }
-    this._clubGiftController?.setInfo(r.daysUntilNextGift, r.giftsAvailable, t, r.giftData);
+    this._clubGiftController?.setInfo(t.daysUntilNextGift, t.giftsAvailable, r, t.giftData);
   }, "onClubGiftInfo");
   onGuildMemberships = __name((e) => {
     this._groupMembershipsController?.onGuildMembershipsMessageEvent(e);
   }, "onGuildMemberships");
   onBuildersClubSubscriptionStatus = __name((e) => {
-    let r = e.getParser();
-    this._builderFurniLimit = r.furniLimit;
-    this._builderMaxFurniLimit = r._maxFurniLimit;
-    this._builderSecondsLeft = r.secondsLeft;
+    let t = e.getParser();
+    this._builderFurniLimit = t.furniLimit;
+    this._builderMaxFurniLimit = t._maxFurniLimit;
+    this._builderSecondsLeft = t.secondsLeft;
     this._builderMembershipUpdateTime = getTimer();
-    this._builderSecondsLeftWithGrace = r._secondsLeftWithGrace;
+    this._builderSecondsLeftWithGrace = t._secondsLeftWithGrace;
     if (ExternalInterface.available) {
       ExternalInterface.call("FlashExternalInterface.updateBuildersClub", this._builderSecondsLeft > 0);
     }
@@ -2076,13 +2118,13 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.refreshBuilderStatus();
   }, "onBuildersClubFurniCount");
   onProductOffer = __name((e) => {
-    let t = e.getParser().offerData;
-    let i = t?.products?.[0] ?? null;
-    if (t == null || i == null) return;
-    if (i.uniqueLimitedItem) {
-      this._catalogViewer?.currentPage?.updateLimitedItemsLeft(t.offerId, i.uniqueLimitedItemsLeft);
+    let r = e.getParser().offerData;
+    let a = r?.products?.[0] ?? null;
+    if (r == null || a == null) return;
+    if (a.uniqueLimitedItem) {
+      this._catalogViewer?.currentPage?.updateLimitedItemsLeft(r.offerId, a.uniqueLimitedItemsLeft);
     }
-    let s = this.createOffer(t);
+    let s = this.createOffer(r);
     if (!(s == null || this._catalogViewer?.currentPage == null)) {
       s.page = this._catalogViewer.currentPage;
       this._catalogViewer.currentPage.dispatchWidgetEvent(new SelectProductEvent(s));
@@ -2098,8 +2140,8 @@ var HabboCatalog = class HabboCatalog extends Component {
     if (e.getParser().result === 1)
       this._windowManager?.alert("${catalog.alert.purchaseerror.title}", "${notification.nft.purchase.error}", 0, null);
     else {
-      let i = (this._confirmationDialog?.getNftImage() ?? null)?.productInfo ?? null;
-      let s = i != null ? (this._collectiblesController?.getProductName(i) ?? "unknown") : "unknown";
+      let a = (this._confirmationDialog?.getNftImage() ?? null)?.productInfo ?? null;
+      let s = a != null ? (this._collectiblesController?.getProductName(a) ?? "unknown") : "unknown";
       let o =
         this._localization?.getLocalizationWithParams("notifications.text.purchase.ok", "", "productName", s) ??
         `Purchased ${s}`;
@@ -2115,22 +2157,22 @@ var HabboCatalog = class HabboCatalog extends Component {
     this._confirmationDialog?.ltdRaffleEnded();
     this._confirmationDialog?.dispose();
     this._confirmationDialog = null;
-    let r = `notification.raffle.${e.getParser().hasWon ? "won" : "lost"}`;
-    let t = this._localization?.getLocalization(r, r) ?? r;
-    this._notifications?.addItem(t, NotificationType.LTD);
+    let t = `notification.raffle.${e.getParser().hasWon ? "won" : "lost"}`;
+    let r = this._localization?.getLocalization(t, t) ?? t;
+    this._notifications?.addItem(r, NotificationType.LTD);
   }, "onLtdRaffleResult");
   onApproveNameResult = __name((e) => {
     if (this._catalogViewer == null) return;
-    let r = e.getParser();
-    this._catalogViewer.dispatchWidgetEvent(new CatalogWidgetApproveNameResultEvent(r.result, r.nameValidationInfo));
+    let t = e.getParser();
+    this._catalogViewer.dispatchWidgetEvent(new CatalogWidgetApproveNameResultEvent(t.result, t.nameValidationInfo));
   }, "onApproveNameResult");
   onSellablePalettes = __name((e) => {
-    let r = e.getParser();
-    this._sellablePetPalettes.remove(r.productCode);
-    let t = r.sellablePalettes;
-    if (t.length !== 0) {
-      this._sellablePetPalettes.add(r.productCode, t.slice());
-      this._catalogViewer?.dispatchWidgetEvent(new CatalogWidgetSellablePetPalettesEvent(r.productCode, t.slice()));
+    let t = e.getParser();
+    this._sellablePetPalettes.remove(t.productCode);
+    let r = t.sellablePalettes;
+    if (r.length !== 0) {
+      this._sellablePetPalettes.add(t.productCode, r.slice());
+      this._catalogViewer?.dispatchWidgetEvent(new CatalogWidgetSellablePetPalettesEvent(t.productCode, r.slice()));
     }
   }, "onSellablePalettes");
   onBundleDiscountRulesetMessageEvent = __name((e) => {
@@ -2148,45 +2190,45 @@ var HabboCatalog = class HabboCatalog extends Component {
     this._confirmationDialog = null;
   }, "onLimitedEditionSoldOut");
   onRecyclerStatus = __name((e) => {
-    let r = e.getParser();
-    if (!(r == null || this._recycler == null)) {
-      this._recycler.setSystemStatus(r.recyclerStatus, r.recyclerTimeoutSeconds);
+    let t = e.getParser();
+    if (!(t == null || this._recycler == null)) {
+      this._recycler.setSystemStatus(t.recyclerStatus, t.recyclerTimeoutSeconds);
     }
   }, "onRecyclerStatus");
   onRecyclerFinished = __name((e) => {
-    let r = e.getParser();
-    if (!(r == null || this._recycler == null)) {
-      this._recycler.setFinished(r.recyclerFinishedStatus, r.prizeId);
+    let t = e.getParser();
+    if (!(t == null || this._recycler == null)) {
+      this._recycler.setFinished(t.recyclerFinishedStatus, t.prizeId);
     }
   }, "onRecyclerFinished");
   onRecyclerPrizes = __name((e) => {
-    let r = e.getParser();
-    if (!(r == null || this._recycler == null)) {
-      this._recycler.storePrizeTable(r.prizeLevels);
+    let t = e.getParser();
+    if (!(t == null || this._recycler == null)) {
+      this._recycler.storePrizeTable(t.prizeLevels);
     }
   }, "onRecyclerPrizes");
   onSnowWarGameTokenOffer = __name((e) => {
-    let r = e.getParser();
+    let t = e.getParser();
     this._snowWarTokensOffer = null;
     this._snowWarTokensOffer2 = null;
     this._snowWarTokensOffer3 = null;
-    for (let t of r.offers) {
-      let i = new GameTokensOffer(
-        t.offerId,
-        t.localizationId,
-        t.priceInCredits,
-        t.priceInActivityPoints,
-        t.activityPointType,
+    for (let r of t.offers) {
+      let a = new GameTokensOffer(
+        r.offerId,
+        r.localizationId,
+        r.priceInCredits,
+        r.priceInActivityPoints,
+        r.activityPointType,
       );
-      switch (t.localizationId) {
+      switch (r.localizationId) {
         case HabboCatalog.GET_SNOWWAR_TOKENS:
-          this._snowWarTokensOffer = i;
+          this._snowWarTokensOffer = a;
           break;
         case HabboCatalog.GET_SNOWWAR_TOKENS2:
-          this._snowWarTokensOffer2 = i;
+          this._snowWarTokensOffer2 = a;
           break;
         case HabboCatalog.GET_SNOWWAR_TOKENS3:
-          this._snowWarTokensOffer3 = i;
+          this._snowWarTokensOffer3 = a;
           break;
       }
     }
@@ -2213,10 +2255,10 @@ var HabboCatalog = class HabboCatalog extends Component {
   }, "onRoomSessionEvent");
   onObjectPlaceOnUser = __name((e) => {
     if (!this._isPlacingFurni || e.type !== RoomEngineObjectEvent.PLACED_ON_USER) return;
-    let t =
+    let r =
       (this._roomSessionManager?.getSession(e.roomId) ?? null)?.userDataManager.getUserDataByIndex(e.objectId)?.name ??
       null;
-    this._offerPlacingCallbackReceiver?.onDragAndDropDone(true, t);
+    this._offerPlacingCallbackReceiver?.onDragAndDropDone(true, r);
     this.resetObjectMover(false);
   }, "onObjectPlaceOnUser");
   onObjectPlacedInRoom = __name((e) => {
@@ -2231,12 +2273,12 @@ var HabboCatalog = class HabboCatalog extends Component {
       this.resetObjectMover();
       return;
     }
-    let r = this._offerInFurniPlacing;
-    let t = r.product;
-    let i = this._offerPlacingCallbackReceiver;
+    let t = this._offerInFurniPlacing;
+    let r = t.product;
+    let a = this._offerPlacingCallbackReceiver;
     let s = e.placedInRoom;
     if (e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM)
-      switch (r.product?.furnitureData?.className ?? "") {
+      switch (t.product?.furnitureData?.className ?? "") {
         case "floor":
         case "wallpaper":
         case "landscape":
@@ -2258,16 +2300,16 @@ var HabboCatalog = class HabboCatalog extends Component {
       e.x,
       e.y,
       e.direction,
-      r,
+      t,
     );
-    i?.onDragAndDropDone(true, null);
-    if (this._catalogType === CatalogType.NORMAL && t != null) {
+    a?.onDragAndDropDone(true, null);
+    if (this._catalogType === CatalogType.NORMAL && r != null) {
       switch (e.category) {
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
           this._roomEngine?.addObjectFurniture(
             e.roomId,
             e.objectId,
-            t.productClassId,
+            r.productClassId,
             new Vector3d(e.x, e.y, e.z),
             new Vector3d(e.direction, 0, 0),
             0,
@@ -2275,17 +2317,17 @@ var HabboCatalog = class HabboCatalog extends Component {
           );
           break;
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-          switch (t.furnitureData?.className) {
+          switch (r.furnitureData?.className) {
             case "floor":
             case "wallpaper":
             case "landscape":
-              this.updateRoom(t.furnitureData.className, t.extraParam);
+              this.updateRoom(r.furnitureData.className, r.extraParam);
               break;
             default:
               this._roomEngine?.addObjectWallItem(
                 e.roomId,
                 e.objectId,
-                t.productClassId,
+                r.productClassId,
                 new Vector3d(e.x, e.y, e.z),
                 new Vector3d(e.direction * 45, 0, 0),
                 0,
@@ -2302,18 +2344,18 @@ var HabboCatalog = class HabboCatalog extends Component {
         .setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 0.5);
     }
     if (this._catalogType === CatalogType.BUILDER) {
-      let o = r.page?.pageId ?? -1;
+      let o = t.page?.pageId ?? -1;
       switch (
         (o === CatalogNavigator.DUMMY_PAGE_ID_FOR_OFFER_SEARCH &&
-          (o = (this.currentCatalogNavigator?.getNodesByOfferId(r.offerId, true) ?? null)?.[0]?.pageId ?? o),
+          (o = (this.currentCatalogNavigator?.getNodesByOfferId(t.offerId, true) ?? null)?.[0]?.pageId ?? o),
         e.category)
       ) {
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
           this.send(
             new BuildersClubPlaceRoomItemMessageComposer(
               o,
-              r.offerId,
-              r.product?.extraParam ?? "",
+              t.offerId,
+              t.product?.extraParam ?? "",
               e.x,
               e.y,
               e.direction,
@@ -2322,14 +2364,14 @@ var HabboCatalog = class HabboCatalog extends Component {
           break;
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
           this.send(
-            new BuildersClubPlaceWallItemMessageComposer(o, r.offerId, r.product?.extraParam ?? "", e.wallLocation),
+            new BuildersClubPlaceWallItemMessageComposer(o, t.offerId, t.product?.extraParam ?? "", e.wallLocation),
           );
           break;
       }
       if (this._keepPlacingAfterPurchase) {
-        this.requestSelectedItemToMover(i, r, true);
+        this.requestSelectedItemToMover(a, t, true);
       } else {
-        this.toggleBuilderCatalog();
+        this.toggleCatalog(CatalogType.BUILDER, false, true, "placement");
       }
     }
   }, "onObjectPlacedInRoom");
@@ -2350,10 +2392,10 @@ var HabboCatalog = class HabboCatalog extends Component {
     if (e.roomControllerLevel < RoomControllerLevelEnum.GUILD_ADMIN)
       return BuilderFurniPlaceableStatus.NOT_ROOM_OWNER_OR_GROUP_ADMIN;
     if (this.builderSecondsLeft <= 0 && this._roomEngine != null) {
-      let r = this._roomEngine.getRoomObjectCount(e.roomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
-      for (let t = 0; t < r; t++) {
-        let i = this._roomEngine.getRoomObjectWithIndex(e.roomId, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
-        let s = i != null ? e.userDataManager.getUserDataByIndex(i.getId()) : null;
+      let t = this._roomEngine.getRoomObjectCount(e.roomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
+      for (let r = 0; r < t; r++) {
+        let a = this._roomEngine.getRoomObjectWithIndex(e.roomId, r, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
+        let s = a != null ? e.userDataManager.getUserDataByIndex(a.getId()) : null;
         if (
           s != null &&
           s.type === RoomObjectTypeEnum.OBJECT_TYPE_USER &&
@@ -2380,24 +2422,24 @@ var HabboCatalog = class HabboCatalog extends Component {
   refreshBuilderStatus() {
     if (this._localization == null) return;
     let e = this.builderSecondsLeft;
-    let r = this.builderSecondsLeftWithGrace;
-    if (this._isBuilderMember && e <= 0 && r > 0) {
+    let t = this.builderSecondsLeftWithGrace;
+    if (this._isBuilderMember && e <= 0 && t > 0) {
       this.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.CATALOG_BUILDER_MEMBERSHIP_IN_GRACE));
     } else {
-      if (this._isBuilderInGrace && r <= 0) {
+      if (this._isBuilderInGrace && t <= 0) {
         this.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.CATALOG_BUILDER_MEMBERSHIP_EXPIRED));
       }
     }
     this._isBuilderMember = e > 0;
-    this._isBuilderInGrace = r > 0;
-    let t = `builder.header.status.${this._isBuilderMember ? "member" : this._isBuilderInGrace ? "grace" : "trial"}`;
-    let i = this._localization.getLocalization(t);
-    this._localization.registerParameter("builder.header.title", "bcstatus", i);
+    this._isBuilderInGrace = t > 0;
+    let r = `builder.header.status.${this._isBuilderMember ? "member" : this._isBuilderInGrace ? "grace" : "trial"}`;
+    let a = this._localization.getLocalization(r);
+    this._localization.registerParameter("builder.header.title", "bcstatus", a);
     let s = this._isBuilderMember
       ? FriendlyTime.getFriendlyTime(this._localization, e)
       : this._isBuilderInGrace
-        ? FriendlyTime.getFriendlyTime(this._localization, r)
-        : i;
+        ? FriendlyTime.getFriendlyTime(this._localization, t)
+        : a;
     this._localization.registerParameter(
       "builder.header.status.membership",
       "duration",
@@ -2434,15 +2476,15 @@ var HabboCatalog = class HabboCatalog extends Component {
     e[0].dispose();
     this.resetPlacedOfferData();
     if (e[1].type === WindowEvent.WINDOW_EVENT_OK) {
-      let r = this.getProperty("link.format.duckets");
-      if (r !== "") {
+      let t = this.getProperty("link.format.duckets");
+      if (t !== "") {
         this._windowManager?.alert(
           "${catalog.alert.external.link.title}",
           "${catalog.alert.external.link.desc}",
           0,
           this.onExternalLink,
         );
-        HabboWebTools.navigateToURL(r, "habboMain");
+        HabboWebTools.navigateToURL(t, "habboMain");
       }
     }
   }, "noDucketsConfirmDialogEventProcessor");
@@ -2451,9 +2493,9 @@ var HabboCatalog = class HabboCatalog extends Component {
   }, "onExternalLink");
   resetObjectMover(e = true) {
     if (e && this._isPlacingFurni) {
-      let r = this.getCatalogState(this._catalogType);
-      this.showMainWindow(r);
-      this.dispatchRoomChangedToCatalogPage(r);
+      let t = this.getCatalogState(this._catalogType);
+      this.showMainWindow(t);
+      this.dispatchRoomChangedToCatalogPage(t);
     }
     this._isPlacingFurni = false;
     this._offerPlacingCallbackReceiver = null;

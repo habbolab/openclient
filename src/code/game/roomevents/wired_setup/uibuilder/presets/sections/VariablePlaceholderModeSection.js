@@ -1,4 +1,4 @@
-var VariablePlaceholderModeSection = class extends AbstractSectionPreset {
+var VariablePlaceholderModeSection = class extends HabbiconState {
   static {
     __name(this, "VariablePlaceholderModeSection");
   }

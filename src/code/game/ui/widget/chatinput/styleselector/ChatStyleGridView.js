@@ -11,6 +11,7 @@ var ChatStyleGridView = class ChatStyleGridView {
     __name(this, "ChatStyleGridView");
   }
   static CHAT_BAR_POPUP_OFFSET = 55;
+  static _r6015a853ce0cd6 = 8;
   static SCREEN_LEFT_BORDER = 92;
   _window;
   dispose() {
@@ -32,17 +33,24 @@ var ChatStyleGridView = class ChatStyleGridView {
   }
   alignToSelector(e) {
     if (this._window == null || this._window.parent == null) return;
-    let t = new FlashRectangle();
-    e.getGlobalRectangle(t);
-    let r = this._window.parent;
-    r.x = t.right - this._window.width;
-    r.y = t.bottom - this._window.height;
-    let a = new FlashPoint();
-    r.getGlobalPosition(a);
-    if (a.x < ChatStyleGridView.SCREEN_LEFT_BORDER) {
-      r.x += ChatStyleGridView.SCREEN_LEFT_BORDER - a.x;
+    let t = this._window.findChildByName("font_size_title");
+    let r = this.fontSizeList;
+    let a = this.grid;
+    if (t && r && a && r.x < t.right + ChatStyleGridView._r6015a853ce0cd6) {
+      this._window.width += t.right + ChatStyleGridView._r6015a853ce0cd6 - r.x;
+      a.x = Math.floor((this._window.width - a.width) / 2);
     }
-    r.x = t.x;
-    r.y = t.bottom - ChatStyleGridView.CHAT_BAR_POPUP_OFFSET - this._window.height;
+    let s = new FlashRectangle();
+    e.getGlobalRectangle(s);
+    let o = this._window.parent;
+    o.x = s.right - this._window.width;
+    o.y = s.bottom - this._window.height;
+    let d = new FlashPoint();
+    o.getGlobalPosition(d);
+    if (d.x < ChatStyleGridView.SCREEN_LEFT_BORDER) {
+      o.x += ChatStyleGridView.SCREEN_LEFT_BORDER - d.x;
+    }
+    o.x = s.x;
+    o.y = s.bottom - ChatStyleGridView.CHAT_BAR_POPUP_OFFSET - this._window.height;
   }
 };

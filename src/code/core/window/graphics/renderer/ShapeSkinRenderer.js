@@ -141,20 +141,20 @@ var ShapeSkinRenderer = class ShapeSkinRenderer extends SkinRenderer {
       this.drawRectStroke(e, t, r, a, s, u, c);
       return;
     }
-    let E = Math.max(0, l) | 0;
-    let R = Math.min(e.height, _) | 0;
+    let W = Math.max(0, l) | 0;
+    let T = Math.min(e.height, _) | 0;
     let k = Math.max(l + p, v + C) | 0;
     let S = Math.min(_ - p, I - C) | 0;
-    for (let G = E, z; G < R; G = z) {
-      let Y = this.roundRectInset(G, l, _, p);
-      let X = f + Y;
-      let ee = b - Y;
-      z = G >= k && G < S ? Math.min(R, S) | 0 : G + 1;
-      if (m < w && G >= v && G < I) {
-        let te = this.roundRectInset(G, v, I, C);
-        this.blendPixelRect(e, X, G, Math.min(ee, m + te) | 0, z, c);
-        this.blendPixelRect(e, Math.max(X, w - te) | 0, G, ee, z, c);
-      } else this.blendPixelRect(e, X, G, ee, z, c);
+    for (let V = W, z; V < T; V = z) {
+      let X = this.roundRectInset(V, l, _, p);
+      let Y = f + X;
+      let te = b - X;
+      z = V >= k && V < S ? Math.min(T, S) | 0 : V + 1;
+      if (m < w && V >= v && V < I) {
+        let J = this.roundRectInset(V, v, I, C);
+        this.blendPixelRect(e, Y, V, Math.min(te, m + J) | 0, z, c);
+        this.blendPixelRect(e, Math.max(Y, w - J) | 0, V, te, z, c);
+      } else this.blendPixelRect(e, Y, V, te, z, c);
     }
   }
   static rhombusContainsPixel(e, t, r, a, s, o) {

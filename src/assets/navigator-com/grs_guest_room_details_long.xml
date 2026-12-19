@@ -201,6 +201,22 @@
                 </text>
               </children>
             </container>
+            <container x="0" y="215" width="233" height="31" params="16" style="0" name="doormode_friends">
+              <children>
+                <bitmap x="0" y="0" width="19" height="24" params="16" style="0" name="doormode_friends"/>
+                <text x="35" y="0" width="198" height="31" params="16" style="0" name="infotxt" caption="%24%7Broomsettings.access_rights.friends%7D">
+                  <variables>
+                    <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
+                    <var key="sharpness" value="0" type="Number"/>
+                    <var key="thickness" value="0" type="Number"/>
+                    <var key="word_wrap" value="true" type="Boolean"/>
+                    <var key="kerning" value="false" type="Boolean"/>
+                    <var key="spacing" value="0" type="Number"/>
+                    <var key="leading" value="0" type="Number"/>
+                  </variables>
+                </text>
+              </children>
+            </container>
             <container x="0" y="215" width="233" height="20" params="16" style="0" name="trading_allowed">
               <children>
                 <bitmap x="0" y="0" width="31" height="15" params="16" style="0" name="trading_allowed"/>

@@ -28,6 +28,7 @@ var AvatarSaysSomething = class extends DefaultTriggerConf {
       new CheckboxOptionParam(this.l("chat.onlyowner"), 0),
     ]);
     r.addElements(
+      e.createUsageInfoSection("${wiredfurni.params.says_keyword.usage_info}", true),
       e.createSection(this.l("whatissaid"), this._chatInput),
       e.createSection(this.l("chattriggertype"), this._chatTriggerTypeGroup),
       e.createSection(this.l("select_options"), this._options),

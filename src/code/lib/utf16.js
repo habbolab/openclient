@@ -95,9 +95,9 @@ function parseNameTable(i, e, t) {
       }
     }
   }
-  var E = 0;
+  var W = 0;
   if (s === 1) {
-    E = a.parseUShort();
+    W = a.parseUShort();
   }
   return r;
 }
@@ -163,8 +163,8 @@ function makeNameTable(i, e) {
       var w = c[p];
       var I = macLanguageToScript[w];
       var C = getEncoding(v, I, w);
-      var E = opentypeEncode.MACSTRING(m, C);
-      if (E === void 0) {
+      var W = opentypeEncode.MACSTRING(m, C);
+      if (W === void 0) {
         v = 0;
         w = e.indexOf(p);
         if (w < 0) {
@@ -172,24 +172,24 @@ function makeNameTable(i, e) {
           e.push(p);
         }
         I = 4;
-        E = opentypeEncode.UTF16(m);
+        W = opentypeEncode.UTF16(m);
       }
-      var R = addStringToPool(E, b);
-      l.push(makeNameRecord(v, I, w, t, E.length, R));
+      var T = addStringToPool(W, b);
+      l.push(makeNameRecord(v, I, w, t, W.length, T));
       var k = f[p];
       if (k !== void 0) {
         var S = opentypeEncode.UTF16(m);
-        var G = addStringToPool(S, b);
-        l.push(makeNameRecord(3, 1, k, t, S.length, G));
+        var V = addStringToPool(S, b);
+        l.push(makeNameRecord(3, 1, k, t, S.length, V));
       }
     }
   }
-  l.sort(function (X, ee) {
+  l.sort(function (Y, te) {
     return (
-      X.platformID - ee.platformID ||
-      X.encodingID - ee.encodingID ||
-      X.languageID - ee.languageID ||
-      X.nameID - ee.nameID
+      Y.platformID - te.platformID ||
+      Y.encodingID - te.encodingID ||
+      Y.languageID - te.languageID ||
+      Y.nameID - te.nameID
     );
   });
   for (
@@ -198,11 +198,11 @@ function makeNameTable(i, e) {
         { name: "count", type: "USHORT", value: l.length },
         { name: "stringOffset", type: "USHORT", value: 6 + l.length * 12 },
       ]),
-      Y = 0;
-    Y < l.length;
-    Y++
+      X = 0;
+    X < l.length;
+    X++
   )
-    z.fields.push({ name: "record_" + Y, type: "RECORD", value: l[Y] });
+    z.fields.push({ name: "record_" + X, type: "RECORD", value: l[X] });
   z.fields.push({ name: "strings", type: "LITERAL", value: b });
   return z;
 }

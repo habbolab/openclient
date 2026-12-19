@@ -1,0 +1,231 @@
+var _i217beb268d40cd = class {
+  constructor(e) {
+    this._controller = e;
+    this._window = e.createFrame("groups_overview");
+    this._list = new _i3d1ed6c2b32ace(e, this._r4aca681c0d5ead);
+    this._r87a37725906256(true);
+    this._window.center();
+    this._r873d88e2ffb96e();
+  }
+  static {
+    __name(this, "_i217beb268d40cd");
+  }
+  _window;
+  _list;
+  _r9317b48880feca = false;
+  _disposed = false;
+  _r87a37725906256(e) {
+    let t = e ? "addEventListener" : "removeEventListener";
+    this._rd6026d798fbf78[t](WindowMouseEvent.CLICK, this.onSettings);
+    this._r913f3f565bc567[t](WindowMouseEvent.CLICK, this._r05ac8502296b3e);
+    this.closeButton[t](WindowMouseEvent.CLICK, this.onClose);
+    this._r6fd19805bcb7ec[t](WindowMouseEvent.CLICK, this._rae73589239fe17);
+    this._r6fd19805bcb7ec[t](WindowMouseEvent.OVER, this._r18eaea69e7592c);
+    this._r6fd19805bcb7ec[t](WindowMouseEvent.OUT, this._r18eaea69e7592c);
+    this.previousButton[t](WindowMouseEvent.CLICK, this.onPrevious);
+    this.nextButton[t](WindowMouseEvent.CLICK, this.onNext);
+    this.searchInput[t](WindowEvent.WINDOW_EVENT_CHANGE, this.onSearchChanged);
+    this.searchInput[t](WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this._rce799ff485962f);
+    for (let r = 0; r < 6; r++) {
+      let a = this._re45ddce0a2a0fb(r);
+      a[t](WindowMouseEvent.CLICK, this._ra6860fc390623e);
+      a[t](WindowMouseEvent.OVER, this._r965b3f813b2ff5);
+      a[t](WindowMouseEvent.OUT, this._r965b3f813b2ff5);
+    }
+  }
+  show() {
+    this._window.visible = true;
+    this._window.activate();
+  }
+  hide() {
+    this._window.visible = false;
+  }
+  get isShowing() {
+    return this._window.visible;
+  }
+  onClose = __name(() => this.hide(), "onClose");
+  onSettings = __name(() => this._controller._r6798271014b170(), "onSettings");
+  _r05ac8502296b3e = __name(() => this._controller._re5a6cd9e780296(), "_r05ac8502296b3e");
+  _rae73589239fe17 = __name(() => this._controller.createGroup(), "_rae73589239fe17");
+  _r18eaea69e7592c = __name((e) => {
+    this._r4977464705bf17.color = e.type === WindowMouseEvent.OVER ? 4292667885 : 4294375152;
+  }, "_r18eaea69e7592c");
+  onPrevious = __name(() => this._controller._r0dc84b238e8cc7(-1), "onPrevious");
+  onNext = __name(() => this._controller._r0dc84b238e8cc7(1), "onNext");
+  _ra6860fc390623e = __name((e) => this._controller._rf61bc14e417e21(e.target.id), "_ra6860fc390623e");
+  _r965b3f813b2ff5 = __name((e) => {
+    let t = e;
+    this._rbd6867c0c4ba4b(t.target.id, t.type === WindowMouseEvent.OVER);
+  }, "_r965b3f813b2ff5");
+  _rbd6867c0c4ba4b(e, t) {
+    this._rb4180db0b6473b(e).color = e === this._controller._r29479b22697430 ? 4281827225 : t ? 4292667885 : 4294375152;
+  }
+  onSearchChanged = __name(() => {
+    this.searchPlaceholder.visible = this.searchInput.text.length === 0;
+    if (!this._r9317b48880feca) {
+      this._controller._r5bca366628dcf2(this.searchInput.text);
+    }
+  }, "onSearchChanged");
+  _rce799ff485962f = __name((e) => {
+    if (e.keyCode === 13) {
+      this._controller._r40b8dd90f85489();
+    }
+  }, "_rce799ff485962f");
+  _r910673c045d2f1() {
+    for (let e = 0; e < 6; e++) {
+      this._rbd6867c0c4ba4b(e, this._re45ddce0a2a0fb(e).testStateFlag(WindowState.WINDOW_STATE_HOVERING));
+      this._r1068ec982b693f(e).textColor = e === this._controller._r29479b22697430 ? 16777215 : 4539966;
+      this._r1068ec982b693f(e).bold = e === this._controller._r29479b22697430;
+    }
+    this.sectionTitle.caption = "${groups.list." + this._controller._r29479b22697430 + "}";
+    this._rcdcb22e2d618b3.caption = "${groups.list.description." + this._controller._r29479b22697430 + "}";
+    this._r9317b48880feca = true;
+    this.searchInput.text = this._controller.search;
+    this._r9317b48880feca = false;
+    this.searchPlaceholder.visible = this.searchInput.text.length === 0;
+    this.searchBorder.width = this._controller._r29479b22697430 === _if9ca7b9edc8fe3._r5d98e69577a1e4 ? 392 : 498;
+    this._r2deaebabbb77e0();
+  }
+  _r50f00f6bf9b58c(e) {
+    this.statusText.visible = e;
+    if (e) {
+      this.statusText.caption = "${groups.loading}";
+    }
+    WindowUtils.disableSection(this._r4aca681c0d5ead, e);
+    WindowUtils.disableSection(this.previousButton, e || this._controller.pageIndex === 0);
+    WindowUtils.disableSection(this.nextButton, e || this._controller.pageIndex + 1 >= this._controller.pageCount);
+  }
+  showError(e) {
+    this._list.clear();
+    this.statusText.visible = true;
+    this.statusText.caption = "${groups.result." + e + "}";
+  }
+  _r0c69eb42798070() {
+    this._list._r0ac601c0d7e5f9(this._controller.entries);
+    this.statusText.visible = this._controller.entries.length === 0;
+    this.statusText.caption = this._rc08b49dc36316a;
+    this.updatePaging();
+  }
+  updatePaging() {
+    let e = this._controller;
+    this.pageText.text = e.localization.getLocalizationWithParams(
+      "groups.page",
+      "",
+      "page",
+      String(e.pageIndex + 1),
+      "pages",
+      String(e.pageCount),
+      "total",
+      String(e._r64bc5e13ca9876),
+    );
+    WindowUtils.disableSection(this.previousButton, e.pageIndex === 0);
+    WindowUtils.disableSection(this.nextButton, e.pageIndex + 1 >= e.pageCount);
+    this.statusText.visible = e.entries.length === 0;
+    if (this.statusText.visible) {
+      this.statusText.caption = this._rc08b49dc36316a;
+    }
+  }
+  _r873d88e2ffb96e() {
+    this._r70feb806a6be7b.visible = this._controller._r95e301e53ba056 > 0;
+    this._re5ff83a4a97df1.text = String(this._controller._r95e301e53ba056);
+    this._r2deaebabbb77e0();
+  }
+  _r2deaebabbb77e0() {
+    this._r913f3f565bc567.visible = this._controller._r29479b22697430 === _if9ca7b9edc8fe3._r5d98e69577a1e4;
+    WindowUtils.disableSection(
+      this._r913f3f565bc567,
+      this._controller._r95e301e53ba056 === 0 || this._controller._re290057eafffdf,
+    );
+    this._list._r4c8bc238756907();
+  }
+  _rc89e32e6426729(e, t) {
+    this._list._rc89e32e6426729(e, t);
+  }
+  _rde1a57a0731286(e) {
+    this._list._rde1a57a0731286(e);
+  }
+  _ra95c81d45e15ff(e) {
+    this._list._ra95c81d45e15ff(e);
+  }
+  _r1a725ed4733423(e) {
+    this._list._r1a725ed4733423(e);
+  }
+  get _rc08b49dc36316a() {
+    let e = this._controller;
+    return e.search &&
+      (e._r29479b22697430 === _if9ca7b9edc8fe3._r3e251f92f49029 || e._r29479b22697430 === _if9ca7b9edc8fe3.NEW)
+      ? "${groups.empty.search." + e._r29479b22697430 + "}"
+      : "${groups.empty}";
+  }
+  dispose() {
+    if (!this._disposed) {
+      this._disposed = true;
+      this._r87a37725906256(false);
+      this._list.dispose();
+      this._window.dispose();
+    }
+  }
+  get disposed() {
+    return this._disposed;
+  }
+  _re45ddce0a2a0fb(e) {
+    return this._window.findChildByName("navigation_" + e);
+  }
+  _rb4180db0b6473b(e) {
+    return this._re45ddce0a2a0fb(e).findChildByName("selection");
+  }
+  _r1068ec982b693f(e) {
+    return this._re45ddce0a2a0fb(e).findChildByName("label");
+  }
+  get closeButton() {
+    return this._window.findChildByName("header_button_close");
+  }
+  get _rd6026d798fbf78() {
+    return this._window.findChildByName("settings");
+  }
+  get _r913f3f565bc567() {
+    return this._window.findChildByName("reject_all");
+  }
+  get searchBorder() {
+    return this._window.findChildByName("search_border");
+  }
+  get _r6fd19805bcb7ec() {
+    return this._window.findChildByName("create_group");
+  }
+  get _r4977464705bf17() {
+    return this._window.findChildByName("create_group_background");
+  }
+  get _r4aca681c0d5ead() {
+    return this._window.findChildByName("list_container");
+  }
+  get previousButton() {
+    return this._window.findChildByName("previous_page");
+  }
+  get nextButton() {
+    return this._window.findChildByName("next_page");
+  }
+  get searchInput() {
+    return this._window.findChildByName("search_input");
+  }
+  get searchPlaceholder() {
+    return this._window.findChildByName("search_placeholder");
+  }
+  get sectionTitle() {
+    return this._window.findChildByName("section_title");
+  }
+  get _rcdcb22e2d618b3() {
+    return this._window.findChildByName("section_description");
+  }
+  get statusText() {
+    return this._window.findChildByName("status_text");
+  }
+  get pageText() {
+    return this._window.findChildByName("page_text");
+  }
+  get _re5ff83a4a97df1() {
+    return this._window.findChildByName("invitation_count");
+  }
+  get _r70feb806a6be7b() {
+    return this._window.findChildByName("invitation_count_badge");
+  }
+};

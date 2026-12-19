@@ -12,7 +12,7 @@ var MessageHistoryEntry = class {
     this.senderId = e.readInteger();
     this.senderName = e.readString();
     this.senderFigure = e.readString();
-    this._content = InstantMessageContentData.parse(e);
+    this._content = _ic167bb86288609.parse(e);
     this.secondsSinceSent = e.readInteger();
     this.messageId = e.readString();
   }
@@ -20,7 +20,7 @@ var MessageHistoryEntry = class {
     return this._content !== null ? this._content.messageText : "";
   }
   get messageType() {
-    return this._content !== null ? this._content.messageType : InstantMessageContentData.TYPE_TEXT;
+    return this._content !== null ? this._content.messageType : _ic167bb86288609.TYPE_TEXT;
   }
   get habbiconId() {
     return this._content !== null ? this._content.habbiconId : 0;
