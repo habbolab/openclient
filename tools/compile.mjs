@@ -17,9 +17,9 @@ function assemble(code, { minify = true } = {}) {
   });
 }
 
-export function compile(code, { release, date, commit = '', bundles = [], readable = false, packed = false }) {
+export function compile(code, { release, date, builtAt = '', commit = '', bundles = [], readable = false, packed = false }) {
   const define = {
-    __OC_RELEASE__: JSON.stringify(release), __OC_BUILD_DATE__: JSON.stringify(date),
+    __OC_RELEASE__: JSON.stringify(release), __OC_BUILD_DATE__: JSON.stringify(date), __OC_BUILT_AT__: JSON.stringify(builtAt),
     __OC_COMMIT__: JSON.stringify(commit), __OC_BUNDLES__: JSON.stringify(bundles), __OC_PACKED__: JSON.stringify(packed),
   };
   const program = publicFields(assemble(code, { minify: !readable }));

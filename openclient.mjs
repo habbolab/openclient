@@ -78,7 +78,7 @@ async function build() {
   for (const file of ['index.html', 'app.webmanifest']) if (existsSync(join(src, file))) cpSync(join(src, file), join(out, file));
   const include = join(src, 'include');
   const bundles = existsSync(include) ? readdirSync(include).filter((d) => statSync(join(include, d)).isDirectory()).sort() : [];
-  const script = compile(join(src, 'code'), { release: name, date: builtAt.toISOString().slice(0, 10), commit: at, bundles, readable, packed: packedBuild });
+  const script = compile(join(src, 'code'), { release: name, date: builtAt.toISOString().slice(0, 10), builtAt: builtAt.toISOString(), commit: at, bundles, readable, packed: packedBuild });
   writeFileSync(join(out, 'launcher.js'), script);
   console.log(`launcher.js: ${script.length} bytes${readable ? ' (readable)' : ''}`);
 

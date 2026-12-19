@@ -7,6 +7,8 @@ var ocAssetCache = (() => {
   const INDEX = "index";
   const BUDGET = 512 * 1024 * 1024;
   const TOUCH = 3600 * 1000;
+  const RELEASE = `${__OC_RELEASE__}.${__OC_BUILT_AT__}`;
+  const BUNDLES = new URL("./bundles/", __ocScriptUrl || location.href).href;
   let database = null;
   let total = null;
   let pruning = null;
@@ -36,14 +38,26 @@ var ocAssetCache = (() => {
     const quota = await globalThis.navigator?.storage?.estimate?.().then((estimate) => estimate.quota, () => 0);
     return quota ? Math.min(BUDGET, quota / 2) : BUDGET;
   };
-  const lasting = (address) => {
+  const bundle = (url) => url.href.startsWith(BUNDLES) && url.pathname.endsWith(".hab");
+  const keyOf = (address) => {
+    try {
+      const url = new URL(address, location.href);
+      if (bundle(url)) url.hash = RELEASE;
+      return url.href;
+    } catch {
+      return null;
+    }
+  };
+  const lasting = (key) => {
     let url;
     try {
-      url = new URL(address, location.href);
+      url = new URL(key);
     } catch {
       return 0;
     }
     if (!/^https?:$/.test(url.protocol) || url.search) return 0;
+    if (bundle(url)) return url.hash === `#${RELEASE}` ? Infinity : 0;
+    if (url.hash && /\/bundles\/[^/]+\.hab$/.test(url.pathname)) return Infinity;
     if (FOREVER.some((pattern) => pattern.test(url.pathname))) return Infinity;
     if (A_WHILE.some((pattern) => pattern.test(url.pathname))) return WHILE;
     return 0;
@@ -119,10 +133,10 @@ var ocAssetCache = (() => {
 
   const plain = globalThis.fetch.bind(globalThis);
   const pending = new Map();
-  const load = async (key, keep, init) => {
+  const load = async (key, address, keep, init) => {
     const entry = await read(key);
     if (fresh(entry, keep)) return entry;
-    const response = await plain(key, init);
+    const response = await plain(address, init);
     if (!response.ok) return response;
     const loaded = { body: await response.arrayBuffer(), type: response.headers.get("content-type") ?? "", time: Date.now() };
     if (!loaded.type.includes("text/html")) write(key, loaded);
@@ -138,11 +152,11 @@ var ocAssetCache = (() => {
         });
   globalThis.fetch = async (input, init) => {
     const byAddress = typeof input == "string" || input instanceof URL;
-    const keep = byAddress && (!init?.method || init.method === "GET") && !init?.signal?.aborted ? lasting(String(input)) : 0;
+    const key = byAddress && (!init?.method || init.method === "GET") && !init?.signal?.aborted ? keyOf(String(input)) : null;
+    const keep = key ? lasting(key) : 0;
     if (!keep) return plain(input, init);
-    const key = new URL(String(input), location.href).href;
     const { signal, ...shared } = init ?? {};
-    if (!pending.has(key)) pending.set(key, load(key, keep, shared).finally(() => pending.delete(key)));
+    if (!pending.has(key)) pending.set(key, load(key, new URL(String(input), location.href).href, keep, shared).finally(() => pending.delete(key)));
     const result = await until(pending.get(key), signal);
     if (result instanceof Response) return result.clone();
     return new Response(result.body, { status: 200, headers: { "content-type": result.type } });
@@ -151,8 +165,8 @@ var ocAssetCache = (() => {
   return {
     prune,
     async url(address) {
-      const keep = lasting(address);
-      if (!keep) return address;
+      const key = keyOf(address);
+      if (!key || !lasting(key)) return address;
       try {
         const response = await globalThis.fetch(address, { mode: "cors" });
         if (!response.ok) return address;
