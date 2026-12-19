@@ -5,51 +5,82 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: release
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+    permissions:
+      contents: read
+    outputs:
+      name: ${{ steps.name.outputs.name }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: node --test
       - name: Number
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p release
-          today=$(git rev-list --count --since="$(date -u +%Y-%m-%dT00:00:00Z)" HEAD)
-          echo "{\"day\": \"$(date -u +%Y.%m.%d)\", \"build\": $(( today > 0 ? today - 1 : 0 ))}" > release/build.json
+          day=$(date -u +%Y.%m.%d)
+          last=$(gh release view latest --json name --jq .name 2>/dev/null || true)
+          build=0
+          case "$last" in "openclient.$day."*) build=${last##*.} ;; esac
+          [[ "$build" =~ ^[0-9]+$ ]] || build=0
+          echo "{\"day\": \"$day\", \"build\": $build}" > release/build.json
       - run: node openclient.mjs build --packed
+      - id: name
+        run: echo "name=$(readlink release/current)" >> "$GITHUB_OUTPUT"
       - name: Zip
         run: |
           cp -rL release/current openclient
           zip -qr openclient.zip openclient
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: openclient
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: openclient
+          path: openclient.zip
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  release:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: openclient
       - name: Latest release
         env:
           GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.build.outputs.name }}
         run: |
-          gh release view latest >/dev/null 2>&1 || gh release create latest --title "openclient" --notes "Download openclient.zip, unzip it and open index.html."
-          gh release edit latest --title "$(readlink release/current)"
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "$NAME" --notes "Download openclient.zip, unzip it and open index.html."
+          gh release edit latest --title "$NAME"
           gh release upload latest openclient.zip --clobber
           git tag -f latest && git push -f origin latest

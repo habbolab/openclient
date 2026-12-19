@@ -250,3 +250,364 @@ test('the client names bundles as the build does', { skip: !existsSync(join(here
   assert.ok(files.length > 20);
   for (const file of files) for (const [, name] of readFileSync(file, 'utf8').matchAll(/"\.\/bundles\/([\w-]+\.hab)"/g)) assert.ok(built.has(name), `${file}: ${name} is not built`);
 });
+
+const extensionHelpers = (name, global) => {
+  const context = {};
+  vm.runInNewContext(readFileSync(join(here, 'extensions', name, `${name}.js`), 'utf8'), context);
+  return context[global];
+};
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test('the repeater keeps its interval in bounds and its total rate under the cap', () => {
+  const { MAX_PER_SECOND, repeatPlan, perSecond, roomFor } = extensionHelpers('packets', 'packetsWindow');
+  assert.deepEqual(plain(repeatPlan('250', '3')), { every: 250, times: 3 });
+  assert.deepEqual(plain(repeatPlan(5, -2)), { every: 100, times: 0 });
+  assert.deepEqual(plain(repeatPlan('soon', 'x')), { every: 1000, times: 0 });
+  assert.equal(repeatPlan(1e12, 0).every, 24 * 60 * 60 * 1000);
+  assert.equal(perSecond([{ every: 100 }, { every: 500 }]), 12);
+  assert.ok(roomFor([], 100));
+  assert.ok(roomFor([{ every: 100 }], 100));
+  assert.ok(!roomFor([{ every: 100 }, { every: 100 }], 100));
+  assert.ok(!roomFor(Array.from({ length: MAX_PER_SECOND }, () => ({ every: 1000 })), 1000));
+});
+
+test('the packet window hides more with each spam level and compares packets by their field kinds', () => {
+  const { spamOf, signature } = extensionHelpers('packets', 'packetsWindow');
+  assert.equal(spamOf('off').size, 0);
+  assert.ok(spamOf('low').has('Ping'));
+  assert.ok(!spamOf('low').has('UserTyping'));
+  assert.ok(spamOf('high').has('Ping') && spamOf('high').has('UserTyping'));
+  assert.equal(signature([['i', 3], ['s', 'x'], ['b', true]]), 'isb');
+  assert.equal(signature(null), '');
+});
+
+test('the openclient window tells an extension status and its update line', () => {
+  const { statusOf, countsOf, updateLine } = extensionHelpers('settings', 'settingsWindow');
+  const updates = { b: { version: '2.0.0' } };
+  assert.deepEqual(plain(statusOf({ id: 'a', enabled: false, errors: [{ message: 'x' }] }, updates)), ['Turned off', '999999']);
+  assert.deepEqual(plain(statusOf({ id: 'a', errors: [{ message: 'one' }, { message: 'two' }] }, updates)), ['2 errors: two', 'c0392b']);
+  assert.deepEqual(plain(statusOf({ id: 'b' }, updates)), ['Update ready: version 2.0.0', 'c27c0e']);
+  assert.deepEqual(plain(statusOf({ id: 'c' }, updates)), ['Running', '3f9b4c']);
+  assert.equal(countsOf([{ id: 'a', enabled: false }, { id: 'b', errors: [{}] }, { id: 'c' }], updates), '3 installed, 2 running, 1 with errors, 1 to update.');
+  assert.equal(countsOf([], {}), '0 installed, 0 running.');
+  const seen = { checked: true, checkError: '' };
+  assert.deepEqual(plain(updateLine({ builtIn: true }, null, seen)), { version: 'Comes with openclient', status: '', colour: '999999' });
+  assert.deepEqual(plain(updateLine({ version: '1.0.0' }, { version: '2.0.0' }, seen)), { version: 'Version 2.0.0, you have 1.0.0', status: 'Update ready', colour: 'c27c0e' });
+  assert.deepEqual(plain(updateLine({ commit: 'abcdef1234' }, { commit: '1234567890' }, seen)), { version: 'Version 1234567, you have abcdef1', status: 'Update ready', colour: 'c27c0e' });
+  assert.deepEqual(plain(updateLine({}, {}, seen)), { version: 'A new version', status: 'Update ready', colour: 'c27c0e' });
+  assert.deepEqual(plain(updateLine({ version: '1.0.0' }, null, seen)), { version: 'Version 1.0.0', status: 'Up to date', colour: '3f9b4c' });
+  assert.deepEqual(plain(updateLine({}, null, { checked: false, checkError: 'offline' })), { version: 'Installed', status: 'Could not check', colour: 'c0392b' });
+  assert.deepEqual(plain(updateLine({}, null, { checked: false, checkError: '' })), { version: 'Installed', status: '', colour: '999999' });
+});
+
+test('update checks run side by side, skip built-in extensions and keep every failure', async () => {
+  const { collectUpdates } = extensionHelpers('settings', 'settingsWindow');
+  const started = [];
+  const finish = [];
+  const check = (item) => {
+    started.push(item.id);
+    return new Promise((done, failed) => finish.push(() => (item.id === 'bad' ? failed(new Error('no')) : done(item.id === 'old' ? { version: '2' } : null))));
+  };
+  const running = collectUpdates([{ id: 'old' }, { id: 'core', builtIn: true }, { id: 'fine' }, { id: 'bad' }], check);
+  await new Promise((done) => setImmediate(done));
+  assert.deepEqual(started, ['old', 'fine', 'bad']);
+  finish.reverse().forEach((run) => run());
+  const { updates, failures } = await running;
+  assert.deepEqual(plain(updates), { old: { version: '2' } });
+  assert.deepEqual(plain(failures.map((error) => error.message)), ['no']);
+});
+
+test('update checks run at most a few at a time', async () => {
+  const { CHECKS_AT_ONCE, collectUpdates } = extensionHelpers('settings', 'settingsWindow');
+  const started = [];
+  const finish = [];
+  const check = (item) => (started.push(item.id), new Promise((done) => finish.push(() => done(item.id === 'e2' ? { version: '2' } : null))));
+  const items = Array.from({ length: CHECKS_AT_ONCE + 2 }, (_, at) => ({ id: `e${at}` }));
+  const running = collectUpdates(items, check);
+  await settle();
+  assert.equal(started.length, CHECKS_AT_ONCE);
+  finish.shift()();
+  await settle();
+  assert.equal(started.length, CHECKS_AT_ONCE + 1);
+  while (finish.length) {
+    finish.shift()();
+    await settle();
+  }
+  assert.deepEqual(started, items.map((item) => item.id));
+  assert.deepEqual(plain((await running).updates), { e2: { version: '2' } });
+});
+
+const settle = () => new Promise((done) => setImmediate(done));
+const START = Date.parse('2026-01-01T12:00:00Z');
+const fakeClient = (name, { extensions = {}, packets = {} } = {}) => {
+  let clock = START;
+  const timers = [];
+  const intervals = [];
+  const elements = new Map();
+  const element = (key) => {
+    if (!elements.has(key))
+      elements.set(key, {
+        name: key, caption: '', text: '', visible: true, listeners: {}, items: [], cleared: 0,
+        addEventListener(type, run) {
+          this.listeners[type] = run;
+        },
+        destroyGridItems() {
+          this.items = [];
+          this.cleared++;
+        },
+        addGridItem(item) {
+          this.items.push(item);
+        },
+        destroyListItems() {
+          this.items = [];
+          this.cleared++;
+        },
+        addListItem(item) {
+          this.items.push(item);
+        },
+        populate() {},
+      });
+    return elements.get(key);
+  };
+  const desktop = { addChild: (child) => (child.parent = desktop), removeChild: (child) => (child.parent = null) };
+  const view = { parent: null, findChildByName: element, activate() {}, dispose() {} };
+  const part = () => ({ addEventListener() {} });
+  const build = (xml) => (/<layout name="(openclient|packets)"/.test(xml) ? view : { findChildByName: part });
+  const controls = (root) => {
+    const find = (key) => root()?.findChildByName(key) ?? null;
+    const set = (key, field, value) => {
+      const found = find(key);
+      if (found) found[field] = value;
+    };
+    const listen = (key, type, run) => find(key)?.addEventListener(type, run);
+    return {
+      find,
+      show: (key, visible) => set(key, 'visible', visible),
+      setText: (key, value) => set(key, 'caption', String(value ?? '')),
+      fill: (key, value) => set(key, 'caption', String(value ?? '')),
+      tint() {},
+      check() {},
+      valueOf: (key) => String(find(key)?.text ?? ''),
+      onClick: (key, run) => listen(key, 'click', run),
+      onChange: (key, run) => listen(key, 'change', run),
+      on: (key, type, run) => listen(key, type, run),
+    };
+  };
+  const stored = new Map();
+  const ext = {
+    ui: {
+      xml: new Proxy({}, { get: () => () => '' }),
+      controls,
+      build,
+      desktop: () => desktop,
+      bitmap: () => Promise.resolve({}),
+      tableView: () => ({ setObjects() {} }),
+      Row: class {},
+      markdownBlocks: () => [],
+      menu() {},
+      command() {},
+      shortcut() {},
+      toast() {},
+    },
+    storage: { get: (key, fallback) => (stored.has(key) ? stored.get(key) : fallback), set: (key, value) => stored.set(key, value) },
+    state: (values) => {
+      const watchers = [];
+      return new Proxy({ ...values, watch: (run) => watchers.push(run) }, {
+        set(target, key, value) {
+          target[key] = value;
+          for (const run of watchers) run(key, value);
+          return true;
+        },
+      });
+    },
+    setTimeout: (run, ms) => {
+      const timer = { run, at: clock + ms };
+      timers.push(timer);
+      return () => timers.includes(timer) && timers.splice(timers.indexOf(timer), 1);
+    },
+    packets: { intercept() {}, id: () => 1, name: () => 'Move', structure: () => null, send: () => true, inject: () => true, ...packets },
+    game: { on() {} },
+    guard: (run) => run,
+    own() {},
+    on() {},
+    fail() {},
+    images: {},
+  };
+  const oc = {
+    extension: () => ext,
+    class: (type) => ({ WindowMouseEvent: { DOWN: 'down', CLICK: 'click' }, BitmapData: { fromRgbaBytes: () => ({}) } })[type],
+    release: { name: 'openclient.test', built: '2026-01-01' },
+    sdk: { contexts: new Map() },
+    extensions: { list: async () => [], store: async () => [], update: async () => null, readme: async () => '', storeAddress: () => 'https://store.example/index.json', defaultStore: () => 'https://store.example/index.json', ...extensions },
+    Packet: { TYPES: {}, hex: () => '', parse: (text) => ({ direction: 'out', name: 'Move', parts: [], toExpression: () => text }) },
+  };
+  const canvas = () => ({ getContext: () => ({ fillRect() {}, fillText() {}, drawImage() {}, getImageData: (x, y, width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }) }) });
+  const context = {
+    oc,
+    console,
+    navigator: { onLine: true, language: 'en' },
+    location: { protocol: 'https:' },
+    document: { createElement: canvas },
+    Image: class {},
+    Date: class extends Date {
+      constructor(...given) {
+        super(...(given.length ? given : [clock]));
+      }
+      static now() {
+        return clock;
+      }
+    },
+    setInterval: (run, every) => intervals.push({ run, every }),
+    clearInterval() {},
+  };
+  vm.runInNewContext(readFileSync(join(here, 'extensions', name, `${name}.js`), 'utf8'), context);
+  const tick = (ms) => {
+    clock += ms;
+    for (const timer of timers.filter((timer) => timer.at <= clock).sort((a, b) => a.at - b.at)) {
+      timers.splice(timers.indexOf(timer), 1);
+      timer.run();
+    }
+  };
+  return { oc, element, view, tick, intervals };
+};
+
+test('the openclient window checks for updates on open, but not again within ten minutes of a good check', async () => {
+  let checks = 0;
+  let storeFails = true;
+  const installed = [{ id: 'mine', name: 'Mine' }, { id: 'core', name: 'Core', builtIn: true }];
+  const { oc, element, tick } = fakeClient('settings', {
+    extensions: {
+      list: async () => installed,
+      store: async () => {
+        if (storeFails) throw new Error('offline');
+        return [];
+      },
+      update: async () => (checks++, null),
+    },
+  });
+  const reopen = async () => {
+    element('header_button_close').listeners.click?.();
+    await oc.settings('updates');
+    await settle();
+  };
+  await reopen();
+  assert.equal(checks, 1);
+  assert.match(element('upd_checked').caption, /^Could not check: offline/);
+  await reopen();
+  assert.equal(checks, 2);
+  storeFails = false;
+  await reopen();
+  assert.equal(checks, 3);
+  assert.match(element('upd_checked').caption, /^Checked /);
+  await reopen();
+  tick(10 * 60 * 1000 - 1);
+  await reopen();
+  assert.equal(checks, 3);
+  tick(1);
+  await reopen();
+  assert.equal(checks, 4);
+});
+
+test('the store search waits until typing stops', async () => {
+  const store = [{ id: 'a', name: 'Alpha', description: '' }, { id: 'b', name: 'Beta', description: '' }];
+  const { oc, element, tick } = fakeClient('settings', { extensions: { store: async () => store } });
+  await oc.settings('store');
+  await settle();
+  const footer = () => element('store_footer').caption.split(' extensions')[0];
+  assert.equal(footer(), '2 of 2');
+  const search = element('store_search');
+  for (const text of ['a', 'al', 'alp']) {
+    search.text = text;
+    search.listeners.change();
+    tick(100);
+  }
+  assert.equal(footer(), '2 of 2');
+  tick(49);
+  assert.equal(footer(), '2 of 2');
+  tick(1);
+  assert.equal(footer(), '1 of 2');
+});
+
+test('the store grid is built again only when a cell changes, and look-alike entries are told apart', async () => {
+  const store = [{ id: 'x', name: 'Fork', description: 'one' }, { id: 'y', name: 'Fork', description: 'two' }];
+  const { oc, element, tick } = fakeClient('settings', { extensions: { store: async () => store } });
+  await oc.settings('store');
+  await settle();
+  const grid = element('store_grid');
+  const search = element('store_search');
+  const find = (text) => {
+    search.text = text;
+    search.listeners.change();
+    tick(150);
+  };
+  const built = grid.cleared;
+  find('');
+  assert.equal(grid.cleared, built);
+  find('one');
+  assert.equal(grid.cleared, built + 1);
+  find('two');
+  assert.equal(grid.cleared, built + 2);
+  assert.equal(grid.items.length, 1);
+  grid.items[0].procedure({ type: 'down' });
+  assert.equal(element('store_text').caption, 'two');
+});
+
+test('the repeater refuses a repeater that would go over the cap and says so', () => {
+  const { oc, element, intervals } = fakeClient('packets');
+  oc.packetLog.open();
+  element('nav_repeat').listeners.click();
+  const type = (key, text) => {
+    element(key).text = text;
+    element(key).listeners.WINDOW_EVENT_CHANGE();
+  };
+  type('repeat_text', '{out:Move}');
+  type('repeat_every', '100');
+  const start = () => element('repeat_start').listeners.click();
+  start();
+  start();
+  assert.equal(intervals.length, 2);
+  start();
+  assert.equal(intervals.length, 2);
+  assert.equal(element('repeat_status').caption, 'Too fast: at most 20 a second in total');
+  element('repeat_stop_all').listeners.click();
+  start();
+  assert.equal(intervals.length, 3);
+  assert.notEqual(element('repeat_status').caption, 'Too fast: at most 20 a second in total');
+});
+
+test('the built-in extensions load without the client and leave only their helpers behind', () => {
+  for (const [name, global] of [['start', 'startPage'], ['packets', 'packetsWindow'], ['settings', 'settingsWindow']]) {
+    const context = {};
+    vm.runInNewContext(readFileSync(join(here, 'extensions', name, `${name}.js`), 'utf8'), context);
+    assert.deepEqual(Object.keys(context), [global], name);
+  }
+});
+
+test('a flag that needs a value refuses another flag in its place', (t) => {
+  const dir = scratch(t);
+  tree(dir);
+  const r = run(dir, 'build', '--out', '--zip');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /--out needs a value/);
+  assert.ok(!existsSync(join(dir, '--zip')));
+});
+
+test('a broken build.json fails with a message instead of a stack', (t) => {
+  const dir = scratch(t);
+  tree(dir);
+  mkdirSync(join(dir, 'release'), { recursive: true });
+  writeFileSync(join(dir, 'release', 'build.json'), '{ not json');
+  const r = run(dir, 'build');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /build\.json is not valid JSON/);
+});
+
+test('a source tree without a release readme or icons still builds', (t) => {
+  const dir = scratch(t);
+  tree(dir);
+  rmSync(join(dir, 'src', 'release-readme.md'));
+  rmSync(join(dir, 'src', 'icon'), { recursive: true });
+  const r = run(dir, 'build');
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(readdirSync(releaseOf(dir)).sort(), ['bundles', 'client.json', 'extensions', 'index.html', 'launcher.js', 'sdk']);
+});

@@ -1,4 +1,44 @@
 (() => {
+  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const versionOf = (entry) => (entry.version ? `version ${entry.version}` : entry.commit ? `version ${entry.commit.slice(0, 7)}` : "");
+  const statusOf = (item, updates) => {
+    if (item.enabled === false) return ["Turned off", "999999"];
+    if (item.errors?.length) return [`${plural(item.errors.length, "error")}: ${item.errors.at(-1).message}`, "c0392b"];
+    const fresh = updates[item.id];
+    if (fresh) return [`Update ready${fresh.version ? `: version ${fresh.version}` : ""}`, "c27c0e"];
+    return ["Running", "3f9b4c"];
+  };
+  const countsOf = (installed, updates) => {
+    const running = installed.filter((item) => item.enabled !== false).length;
+    const broken = installed.filter((item) => item.errors?.length).length;
+    const waiting = Object.keys(updates).length;
+    return `${installed.length} installed, ${running} running${broken ? `, ${broken} with errors` : ""}${waiting ? `, ${waiting} to update` : ""}.`;
+  };
+  const updateLine = (item, fresh, { checked, checkError }) => {
+    const have = item.version || item.commit?.slice(0, 7);
+    const version = item.builtIn ? "Comes with openclient" : fresh ? `${versionOf(fresh) || "A new version"}${have ? `, you have ${have}` : ""}` : versionOf(item) || "Installed";
+    const [status, colour] = item.builtIn ? ["", "999999"] : fresh ? ["Update ready", "c27c0e"] : checkError ? ["Could not check", "c0392b"] : checked ? ["Up to date", "3f9b4c"] : ["", "999999"];
+    return { version: version.charAt(0).toUpperCase() + version.slice(1), status, colour };
+  };
+  const CHECKS_AT_ONCE = 4;
+  const collectUpdates = async (items, check, atOnce = CHECKS_AT_ONCE) => {
+    const failures = [];
+    const waiting = items.filter((item) => !item.builtIn);
+    const found = [];
+    const worker = async () => {
+      for (let item; (item = waiting.shift()); ) {
+        try {
+          found.push([item.id, await check(item)]);
+        } catch (error) {
+          failures.push(error);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(atOnce, waiting.length) }, worker));
+    return { updates: Object.fromEntries(found.filter(([, fresh]) => fresh)), failures };
+  };
+  if (typeof oc == "undefined") return void (globalThis.settingsWindow = { CHECKS_AT_ONCE, plural, versionOf, statusOf, countsOf, updateLine, collectUpdates });
+
   const ext = oc.extension();
   const { node, variable, background, container, label, picture, action: button, field, card, well, banner, sidebar } = ext.ui.xml;
   const W = 600;
@@ -18,6 +58,12 @@
   const NOTE_FOR = 6000;
   const CHECK_AFTER_LOGIN = 30000;
   const CHECK_EVERY = 20 * 3600 * 1000;
+  const CHECK_ON_OPEN = 10 * 60 * 1000;
+  const SEARCH_AFTER = 150;
+  const FRAME_PARAMS = 1073774593;
+  const GRID_PARAMS = 2065;
+  const LIST_PARAMS = 2064;
+  const CLICKABLE_PARAMS = 17;
   const MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 64" width="48" height="48"><g stroke="#0b0b0b" stroke-width="2.5" stroke-linejoin="round"><path d="M28 6 52 18 28 30 4 18Z" fill="#f3f3ee"/><path d="M4 18 28 30v28L4 46Z" fill="#9fc2d6"/><path d="M52 18 28 30v28l24-12Z" fill="#377998"/></g></svg>`;
 
   const SECTIONS = [
@@ -66,7 +112,7 @@
 
   const grid = (x, y, w, h, name) =>
     well(x, y, w, h, `${name}_well`,
-      node("scrollable_itemgrid_vertical", { x: 4, y: 4, width: w - 8, height: h - 8, params: 2065, style: 3, name }, "",
+      node("scrollable_itemgrid_vertical", { x: 4, y: 4, width: w - 8, height: h - 8, params: GRID_PARAMS, style: 3, name }, "",
         variable("spacing", "4", "int")));
 
   const extensionsPage = () =>
@@ -93,7 +139,7 @@
       button(0, 0, 90, "reader_back", "Back") +
       label(100, 4, PAGE.w - 100, 17, "", "reader_where", { tint: "999999" }) +
       card(0, 32, PAGE.w, PAGE.h - 32, "reader_card",
-        node("scrollable_itemlist_vertical", { x: 10, y: 8, width: PAGE.w - 22, height: PAGE.h - 50, params: 2064, style: 3, name: "reader_list" }, "",
+        node("scrollable_itemlist_vertical", { x: 10, y: 8, width: PAGE.w - 22, height: PAGE.h - 50, params: LIST_PARAMS, style: 3, name: "reader_list" }, "",
           variable("spacing", "6", "int"))), { visible: "false" });
 
   const updatesPage = () =>
@@ -102,7 +148,7 @@
       button(PAGE.w - 206, 0, 100, "upd_check", "Check now", "", 28) +
       button(PAGE.w - 100, 0, 100, "upd_all", "Update all", "green", 28) +
       well(0, 34, PAGE.w, PAGE.h - 34, "upd_well",
-        node("scrollable_itemlist_vertical", { x: 4, y: 4, width: PAGE.w - 8, height: PAGE.h - 42, params: 2064, style: 3, name: "upd_list" }, "",
+        node("scrollable_itemlist_vertical", { x: 4, y: 4, width: PAGE.w - 8, height: PAGE.h - 42, params: LIST_PARAMS, style: 3, name: "upd_list" }, "",
           variable("spacing", "4", "int"))), { visible: "false" });
 
   const settingsPage = () =>
@@ -122,7 +168,7 @@
 
   const layout = () =>
     `<?xml version="1.0" encoding="UTF-8"?><layout name="openclient" width="${W}" height="${H}" version="0.1"><window>${node(
-      "frame", { x: 90, y: 30, width: W, height: H, params: 1073774593, style: 3, name: "openclient_frame", caption: "openclient", color: "0xff418db0" },
+      "frame", { x: 90, y: 30, width: W, height: H, params: FRAME_PARAMS, style: 3, name: "openclient_frame", caption: "openclient", color: "0xff418db0" },
       banner(W) +
       sidebar(NAV.x, NAV.y, NAV.w, NAV.h, SECTIONS,
         background(8, NAV.h - 74, NAV.w - 16, 1, "ffb4b4ae") +
@@ -238,7 +284,6 @@
   const installedIds = () => new Set(state.installed.map((item) => item.id));
   const byline = (item) => [item.author && `by ${item.author}`, item.version && `version ${item.version}`, item.builtIn && "built in"].filter(Boolean).join(", ");
   const usesText = (item) => (item.uses?.length ? `Uses: ${item.uses.map((use) => SHORT_USES[use] ?? use).join(", ")}.` : "");
-  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
   const storeHost = () => {
     try {
       return new URL(oc.extensions.storeAddress()).host;
@@ -258,19 +303,7 @@
       }
     };
   };
-  const statusOf = (item) => {
-    if (item.enabled === false) return ["Turned off", "999999"];
-    if (item.errors?.length) return [`${plural(item.errors.length, "error")}: ${item.errors.at(-1).message}`, "c0392b"];
-    const fresh = state.updates[item.id];
-    if (fresh) return [`Update ready${fresh.version ? `: version ${fresh.version}` : ""}`, "c27c0e"];
-    return ["Running", "3f9b4c"];
-  };
-  const counts = () => {
-    const running = state.installed.filter((item) => item.enabled !== false).length;
-    const broken = state.installed.filter((item) => item.errors?.length).length;
-    const updates = Object.keys(state.updates).length;
-    return `${state.installed.length} installed, ${running} running${broken ? `, ${broken} with errors` : ""}${updates ? `, ${updates} to update` : ""}.`;
-  };
+  const counts = () => countsOf(state.installed, state.updates);
 
   const headings = {
     extensions: () => ["Your extensions", state.note || counts()],
@@ -284,12 +317,15 @@
     reader: () => [state.reading?.name ?? "", byline(state.reading ?? {})],
   };
 
+  const MARK_SIZE = 48;
+  let mark = null;
+  const markPixels = () => (mark ??= loadImage(`data:image/svg+xml,${encodeURIComponent(MARK)}`).then((element) => pixelsOf((paint) => paint.drawImage(element, 0, 0, MARK_SIZE, MARK_SIZE), MARK_SIZE)));
   const renderHeader = () => {
     const [title, text] = headings[state.section]();
     setText("head_title", title);
     setText("head_text", text);
     if (state.section === "reader" && state.reading) setBitmap("head_icon", iconOf(state.reading, 48));
-    else setBitmap("head_icon", loadImage(`data:image/svg+xml,${encodeURIComponent(MARK)}`).then((element) => bitmapOf(48, pixelsOf((paint) => paint.drawImage(element, 0, 0, 48, 48), 48))));
+    else setBitmap("head_icon", markPixels().then((pixels) => bitmapOf(MARK_SIZE, pixels)));
   };
 
   const renderNavigation = () => {
@@ -302,7 +338,7 @@
 
   const cell = (item, picked, dim, flagged) => {
     const element = ext.ui.build(`<?xml version="1.0" encoding="UTF-8"?><layout name="cell" width="${CELL}" height="${CELL}" version="0.1"><window>${node(
-      "region", { x: 0, y: 0, width: CELL, height: CELL, params: 17, style: 0, name: `cell_${item.id}`, treshold: 0 },
+      "region", { x: 0, y: 0, width: CELL, height: CELL, params: CLICKABLE_PARAMS, style: 0, name: `cell_${item.id}`, treshold: 0 },
       background(0, 0, CELL, CELL, picked ? "ff63c5e9" : "ffa1a19b", "", background(2, 2, CELL - 4, CELL - 4, picked ? "ffd6eef8" : "fff4f4ee")) +
       picture(0, 0, CELL, CELL, "image") +
       (flagged ? background(CELL - 14, 4, 10, 10, "ff0b0b0b", "", background(1, 1, 8, 8, "ffffb53c")) : ""))}</window></layout>`);
@@ -312,12 +348,20 @@
     return element;
   };
 
+  const drawnAs = new WeakMap();
+  const unchanged = (target, key) => {
+    if (drawnAs.get(target) === key) return true;
+    drawnAs.set(target, key);
+    return false;
+  };
   const fillGrid = (name, items, pickedId, dim, pick) => {
     const target = find(name);
     if (!target) return;
+    const flagged = (item) => Boolean(state.updates[item.id]) && name === "ext_grid";
+    if (unchanged(target, JSON.stringify(items.map((item) => [item.id, iconKey(item, 50), item.id === pickedId, dim(item), flagged(item)])))) return;
     target.destroyGridItems();
     for (const item of items) {
-      const element = cell(item, item.id === pickedId, dim(item), Boolean(state.updates[item.id]) && name === "ext_grid");
+      const element = cell(item, item.id === pickedId, dim(item), flagged(item));
       const choose = ext.guard(() => pick(item), "picking an extension");
       element.procedure = (event) => event.type === oc.class("WindowMouseEvent").DOWN && choose();
       target.addGridItem(element);
@@ -352,16 +396,14 @@
       x += element.width + 6;
     }
   };
-  const versionOf = (entry) => (entry.version ? `version ${entry.version}` : entry.commit ? `version ${entry.commit.slice(0, 7)}` : "");
   const updateRow = (item, width) => {
     const fresh = state.updates[item.id];
-    const version = item.builtIn ? "Comes with openclient" : fresh ? `${versionOf(fresh) || "A new version"}${item.version || item.commit ? `, you have ${(item.version || item.commit.slice(0, 7))}` : ""}` : versionOf(item) || "Installed";
-    const [status, colour] = item.builtIn ? ["", "999999"] : fresh ? ["Update ready", "c27c0e"] : state.checkError ? ["Could not check", "c0392b"] : state.checked ? ["Up to date", "3f9b4c"] : ["", "999999"];
+    const { version, status, colour } = updateLine(item, fresh, state);
     const element = ext.ui.build(`<?xml version="1.0" encoding="UTF-8"?><layout name="row" width="${width}" height="58" version="0.1"><window>${card(0, 0, width, 58, "row",
-      node("region", { x: 0, y: 0, width: width - 110, height: 56, params: 17, style: 0, name: "open", treshold: 0 },
+      node("region", { x: 0, y: 0, width: width - 110, height: 56, params: CLICKABLE_PARAMS, style: 0, name: "open", treshold: 0 },
         background(4, 4, 48, 48, "ffe9e9e1", "", picture(0, 0, 48, 48, "image")) +
         label(62, 9, width - 180, 18, item.name, "", { tint: "222222", style: "u_bold" }) +
-        label(62, 29, width - 180, 17, version.charAt(0).toUpperCase() + version.slice(1), "", { tint: "777777" })) +
+        label(62, 29, width - 180, 17, version, "", { tint: "777777" })) +
       (fresh ? button(width - 102, 15, 92, "update", "Update", "green", 28) : label(width - 112, 19, 100, 17, status, "", { tint: colour, style: "u_bold", align: "right" })))}</window></layout>`);
     const image = element.findChildByName("image");
     showIcon(image, item, 48);
@@ -389,16 +431,18 @@
     if (check) check.x = PAGE.w - (waiting ? 206 : 100);
     const list = find("upd_list");
     if (!list) return;
+    const rank = (item) => (state.updates[item.id] ? 0 : item.builtIn ? 2 : 1);
+    const items = [...state.installed].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+    if (unchanged(list, JSON.stringify([state.checked, state.checkError, items.map((item) => [iconKey(item, 48), item.builtIn, item.enabled, item.version, item.commit, item.errors?.length, state.updates[item.id] ?? null])]))) return;
     list.destroyListItems();
     const fits = state.installed.length * 62 <= PAGE.h - 42;
-    const rank = (item) => (state.updates[item.id] ? 0 : item.builtIn ? 2 : 1);
-    for (const item of [...state.installed].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))) list.addListItem(updateRow(item, PAGE.w - (fits ? 10 : 26)));
+    for (const item of items) list.addListItem(updateRow(item, PAGE.w - (fits ? 10 : 26)));
   };
   const pickedExtension = () => state.installed.find((item) => item.id === state.picked) ?? state.installed[0] ?? null;
   const renderExtensions = () => {
     const item = pickedExtension();
     state.picked = item?.id ?? null;
-    renderPreview("ext", item, item ? statusOf(item) : ["", "333333"]);
+    renderPreview("ext", item, item ? statusOf(item, state.updates) : ["", "333333"]);
     setText("ext_toggle", item?.enabled === false ? "Turn on" : "Turn off");
     const toggle = find("ext_toggle");
     if (toggle) toggle.color = item?.enabled === false ? 0x01a101 : 0xe33934;
@@ -422,13 +466,19 @@
     return state.store.filter((item) => !query || `${item.name} ${item.author} ${item.description}`.toLowerCase().includes(query));
   };
   const pickedStore = () => shownStore().find((item) => item.id === state.storePicked) ?? shownStore()[0] ?? null;
+  const storeStatus = (item, installed, blocked) => {
+    if (!item) return ["", "333333"];
+    if (installed) return ["Installed", "3f9b4c"];
+    if (blocked) return [`Needs openclient ${item.needs} or newer`, "c0392b"];
+    return item.reviewed ? ["Reviewed for the store", "377998"] : ["Not reviewed: it can do anything with your account", "c0392b"];
+  };
   const renderStore = () => {
     const item = pickedStore();
     if (item) state.storePicked = item.id;
     const have = installedIds();
     const installed = item && have.has(item.id);
     const blocked = item && !installed && item.needs;
-    renderPreview("store", item, item ? (installed ? ["Installed", "3f9b4c"] : blocked ? [`Needs openclient ${item.needs} or newer`, "c0392b"] : item.reviewed ? ["Reviewed for the store", "377998"] : ["Not reviewed: it can do anything with your account", "c0392b"]) : ["", "333333"]);
+    renderPreview("store", item, storeStatus(item, installed, blocked));
     show("store_install", Boolean(item) && !blocked);
     arrangeActions("store", { store_readme: Boolean(item) });
     setText("store_install", installed ? "Open" : state.confirm === item?.id ? "Install anyway" : "Install");
@@ -520,6 +570,7 @@
     render();
   };
   let checkRun = null;
+  let checkedAt = 0;
   const checkUpdates = () =>
     (checkRun ??= (async () => {
       state.checking = true;
@@ -527,16 +578,15 @@
       try {
         const failures = [];
         const listed = await oc.extensions.store().catch((error) => (failures.push(error), null));
-        const updates = {};
-        for (const item of state.installed.filter((entry) => !entry.builtIn)) {
-          const fresh = await oc.extensions.update(item, listed).catch((error) => (failures.push(error), null));
-          if (fresh) updates[item.id] = fresh;
-        }
+        const found = await collectUpdates(state.installed, (item) => oc.extensions.update(item, listed));
+        const updates = found.updates;
+        failures.push(...found.failures);
         if (navigator.onLine === false) failures.push(new Error("offline"));
         state.updates = updates;
         state.checkError = failures.length ? String(failures[0]?.message ?? failures[0]) : "";
         if (failures.length) return Object.keys(updates).length;
-        ext.storage.set("checked", Date.now());
+        checkedAt = Date.now();
+        ext.storage.set("checked", checkedAt);
         state.checked = true;
         return Object.keys(updates).length;
       } finally {
@@ -718,10 +768,15 @@
       }
       await refreshInstalled();
     }));
+    let searching = null;
     onChange("store_search", () => {
       state.query = valueOf("store_search");
       show("store_search_hint", !state.query);
-      renderStore();
+      searching?.();
+      searching = ext.setTimeout(() => {
+        searching = null;
+        renderStore();
+      }, SEARCH_AFTER);
     });
     onClick("store_refresh", loadStore);
     onClick("store_install", once(async () => {
@@ -775,7 +830,7 @@
     if (!view.parent) ext.ui.desktop()?.addChild(view);
     view.activate?.();
     state.installed = await oc.extensions.list();
-    checkUpdates();
+    if (Date.now() - checkedAt >= CHECK_ON_OPEN) checkUpdates();
     const page = String(section ?? "").toLowerCase();
     if (page === "store") {
       if (id) state.storePicked = id;

@@ -115,12 +115,14 @@ or put the folder on any web server. Run `npm test` for the tests.
 | Option | What it does |
 |---|---|
 | --packed | makes every file a script, so the build also opens from disk |
-| --zip | puts a zip of the build next to it |
+| --zip | puts a zip of the build next to it; needs the zip command |
 | --readable | keeps the code readable instead of minified |
 | --gamedata *address* | reads the gamedata from another copy; {hotel} in it becomes the hotel |
 | --protocol *name* | connects with protocols/*name*.json instead of the built-in protocol |
 | --with, --without | adds an extension folder from extensions/ to the build, or leaves a built-in one out |
 | --out *folder* | writes the build somewhere else |
+
+On Windows, release/current is a directory junction instead of a symlink.
 
 `node openclient.mjs patches` lists every change to the original client, and `node openclient.mjs types` writes the
 message types for extensions.
@@ -162,9 +164,24 @@ Files in src/protocols ship with the build and show up under Built in.
 ### Releases
 
 Every push to main is checked, built and published by GitHub Actions: the build goes live on GitHub Pages and
-openclient.zip is attached to the [latest release](https://github.com/habbolab/openclient/releases/latest). The check
-also opens the build in Chrome and takes a picture of the start page and every built-in window; put pictures from a
-good run in test/screens and later runs fail when a window changes.
+openclient.zip is attached to the [latest release](https://github.com/habbolab/openclient/releases/latest).
+
+### Screenshots
+
+The check opens the build in Chrome, takes a picture of the start page and every built-in window, and compares them
+with the pictures in test/screens. The step fails when more than 1.5% of a picture changed; until the pictures in
+test/screens come from a CI run it does not fail the check, and the release does not run it. Pictures are taken with a
+fixed release name, clock, time zone, Habbo versions and an empty store. When a window changes on purpose, update the
+pictures and commit them with the change:
+
+```sh
+npm run build
+node tools/screens.mjs --update
+```
+
+This writes the start page, extensions, updates, settings and packets pictures to test/screens, and leaves them as
+they were when any picture fails. The store is left out. Every check run also keeps its pictures as the screens artifact; if pictures taken on
+your computer differ from the ones CI takes, copy those five from a good run instead.
 
 ### Contributing
 
@@ -175,3 +192,7 @@ and `npm run build` before you open a pull request, and add a picture when you c
 
 openclient is not affiliated with, endorsed or sponsored by Habbo or Sulake. The Habbo client, its assets and the
 name Habbo belong to Sulake.
+
+The [MIT license](LICENSE) covers openclient's own code: the build, the tools, the tests, the extension API in
+src/sdk, src/code/openclient and the built-in extensions. The Habbo client code and assets belong to Sulake and are
+not covered by it.

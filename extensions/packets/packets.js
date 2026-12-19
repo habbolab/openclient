@@ -1,11 +1,15 @@
 (() => {
-  const ext = oc.extension();
   const MAX_ROWS = 5000;
   const MAX_HISTORY = 200;
   const MAX_REPEATERS = 50;
   const MIN_INTERVAL = 100;
   const MAX_INTERVAL = 24 * 60 * 60 * 1000;
+  const DEFAULT_INTERVAL = 1000;
+  const MAX_PER_SECOND = 20;
   const REDRAW_AFTER = 250;
+  const FRAME_PARAMS = 1073774593;
+  const DROPMENU_PARAMS = 177;
+  const INSET_STYLE = 105;
   const SPAM = [
     ["off", "Spam: off", []],
     ["low", "Spam: low", ["Ping", "Pong", "LatencyPingRequest", "LatencyPingResponse"]],
@@ -14,7 +18,18 @@
   ];
   const spamOf = (level) => new Set(SPAM.slice(0, SPAM.findIndex(([id]) => id === level) + 1).flatMap(([, , names]) => names));
   const VIEWS = [["fields", "Fields"], ["structure", "Structure"], ["hex", "Hex"], ["expression", "Expression"]];
+  const signature = (parts) => (parts ?? []).map(([kind]) => kind).join("");
+  const repeatPlan = (every, times) => ({
+    every: Math.min(MAX_INTERVAL, Math.max(MIN_INTERVAL, Number(every) || DEFAULT_INTERVAL)),
+    times: Math.max(0, Number(times) || 0),
+  });
+  const perSecond = (items) => items.reduce((total, item) => total + 1000 / item.every, 0);
+  const roomFor = (running, every) => perSecond(running) + 1000 / every <= MAX_PER_SECOND;
+  if (typeof oc == "undefined") return void (globalThis.packetsWindow = { MAX_PER_SECOND, spamOf, signature, repeatPlan, perSecond, roomFor });
+
+  const ext = oc.extension();
   const TYPES = oc.Packet.TYPES;
+  const KINDS = Object.fromEntries(Object.entries(TYPES).map(([kind, type]) => [type, kind]));
 
   const log = [];
   const history = [];
@@ -106,10 +121,11 @@
     return lines.join("\n") || "(no bytes)";
   };
 
-  const signature = (parts) => (parts ?? []).map(([kind]) => kind).join("");
   const lastSeen = (direction, id) => {
     for (let at = log.length - 1; at >= 0; at--) if (log[at].direction === direction && log[at].id === id && log[at].parts) return signature(log[at].parts);
-    return direction === "in" ? signature((ext.packets.structure(ext.packets.name(id, "in"), "in")?.types ?? []).map((type) => [Object.keys(TYPES).find((kind) => TYPES[kind] === type) ?? type])) : "";
+    if (direction !== "in") return "";
+    const types = ext.packets.structure(ext.packets.name(id, "in"), "in")?.types ?? [];
+    return signature(types.map((type) => [KINDS[type] ?? type]));
   };
   const validate = (text) => {
     if (!String(text).trim()) return { ok: false, empty: true, message: "Write a packet first." };
@@ -125,8 +141,11 @@
     const id = packet.name ? ext.packets.id(packet.name, direction) : packet.id;
     const name = packet.name || ext.packets.name(packet.id, direction);
     if (id < 0 || !name) {
+      const called = packet.name || packet.id;
       const known = packet.name ? ext.packets.id(packet.name, other) >= 0 : Boolean(ext.packets.name(packet.id, other));
-      return { ok: false, message: known ? `${packet.name || packet.id} only ${other === "in" ? "comes from the hotel: write {in:" : "goes to the hotel: write {out:"}${packet.name || packet.id}}` : `There is no ${direction === "in" ? "incoming" : "outgoing"} message ${packet.name || packet.id}.` };
+      if (!known) return { ok: false, message: `There is no ${direction === "in" ? "incoming" : "outgoing"} message ${called}.` };
+      const way = other === "in" ? "comes from the hotel" : "goes to the hotel";
+      return { ok: false, message: `${called} only ${way}: write {${other}:${called}}` };
     }
     const typed = signature(packet.parts);
     const seen = lastSeen(direction, id);
@@ -173,7 +192,12 @@
       return;
     }
     const { packet, direction, name } = result;
-    const item = { key: ++nextKey, name, text: packet.toExpression(packet.parts), every: Math.min(MAX_INTERVAL, Math.max(MIN_INTERVAL, Number(state.every) || 1000)), times: Math.max(0, Number(state.times) || 0), count: 0, status: "Running", timer: null };
+    const { every, times } = repeatPlan(state.every, state.times);
+    if (!roomFor(repeaters.filter((item) => item.timer), every)) {
+      state.repeatStatus = `Too fast: at most ${MAX_PER_SECOND} a second in total`;
+      return;
+    }
+    const item = { key: ++nextKey, name, text: packet.toExpression(packet.parts), every, times, count: 0, status: "Running", timer: null };
     const run = () => {
       const done = transmit(direction, item.text);
       item.count += 1;
@@ -214,7 +238,7 @@
   const LOG_W = 420;
   const layout = () =>
     `<?xml version="1.0" encoding="UTF-8"?><layout name="packets" width="${W}" height="${H}" version="0.1"><window>${node(
-      "frame", { x: 60, y: 30, width: W, height: H, params: 1073774593, style: 3, name: "packets_frame", caption: "Packets", color: "0xff418db0" },
+      "frame", { x: 60, y: 30, width: W, height: H, params: FRAME_PARAMS, style: 3, name: "packets_frame", caption: "Packets", color: "0xff418db0" },
       banner(W) +
       sidebar(NAV.x, NAV.y, NAV.w, NAV.h, SECTIONS,
         background(8, NAV.h - 56, NAV.w - 16, 1, "ffb4b4ae") +
@@ -225,20 +249,20 @@
           field(0, 0, 228, "log_filter", "Filter by name or id") +
           checkbox(240, 2, "log_in", "Incoming", 60) +
           checkbox(330, 2, "log_out", "Outgoing", 62) +
-          node("dropmenu", { x: LOG_W + 8, y: 0, width: PAGE.w - LOG_W - 152, height: 24, params: 177, style: 3, name: "log_spam" }) +
+          node("dropmenu", { x: LOG_W + 8, y: 0, width: PAGE.w - LOG_W - 152, height: 24, params: DROPMENU_PARAMS, style: 3, name: "log_spam" }) +
           button(PAGE.w - 136, 0, 64, "log_pause", "Pause", "", 24) +
           button(PAGE.w - 64, 0, 64, "log_clear", "Clear", "", 24) +
           well(0, 32, LOG_W, PAGE.h - 32, "log_well", container(4, 4, LOG_W - 8, PAGE.h - 40, "log_table")) +
           card(LOG_W + 8, 32, PAGE.w - LOG_W - 8, PAGE.h - 32, "inspect",
             label(10, 8, PAGE.w - LOG_W - 30, 20, "Pick a packet", "inspect_name", { tint: "222222", style: "u_bold", size: 14 }) +
             label(10, 30, PAGE.w - LOG_W - 30, 17, "", "inspect_meta", { tint: "888888" }) +
-            node("dropmenu", { x: 10, y: 54, width: PAGE.w - LOG_W - 30, height: 24, params: 177, style: 3, name: "inspect_view" }) +
+            node("dropmenu", { x: 10, y: 54, width: PAGE.w - LOG_W - 30, height: 24, params: DROPMENU_PARAMS, style: 3, name: "inspect_view" }) +
             container(10, 86, PAGE.w - LOG_W - 30, PAGE.h - 32 - 132, "inspect_table") +
             button(10, PAGE.h - 32 - 36, 70, "inspect_copy", "Copy") +
             button(86, PAGE.h - 32 - 36, 92, "inspect_send", "Send again") +
             button(184, PAGE.h - 32 - 36, 70, "inspect_repeat", "Repeat"))) +
         container(0, 0, PAGE.w, PAGE.h, "page_send",
-          node("border", { x: 0, y: 0, width: PAGE.w, height: 150, params: 16, style: 105 },
+          node("border", { x: 0, y: 0, width: PAGE.w, height: 150, params: 16, style: INSET_STYLE },
             label(8, 6, PAGE.w - 16, 17, "{out:MoveAvatar}{i:3}{i:5}", "send_text_hint", { tint: "aaaaaa" }) +
             node("input", { x: 8, y: 6, width: PAGE.w - 16, height: 138, params: 1, style: 3, name: "send_text", caption: "" }, "",
               variable("text_color", "0x333333", "hex") + variable("multiline", "true", "Boolean") + variable("word_wrap", "true", "Boolean"))) +
@@ -246,7 +270,7 @@
           label(162, 162, PAGE.w - 162, 17, "", "send_result", { style: "u_bold" }) +
           well(0, 192, PAGE.w, PAGE.h - 192, "send_well", container(4, 4, PAGE.w - 8, PAGE.h - 200, "send_table")), "", { visible: "false" }) +
         container(0, 0, PAGE.w, PAGE.h, "page_repeat",
-          node("border", { x: 0, y: 0, width: PAGE.w, height: 110, params: 16, style: 105 },
+          node("border", { x: 0, y: 0, width: PAGE.w, height: 110, params: 16, style: INSET_STYLE },
             label(8, 6, PAGE.w - 16, 17, "{out:AvatarExpression}{i:1}", "repeat_text_hint", { tint: "aaaaaa" }) +
             node("input", { x: 8, y: 6, width: PAGE.w - 16, height: 98, params: 1, style: 3, name: "repeat_text", caption: "" }, "",
               variable("text_color", "0x333333", "hex") + variable("multiline", "true", "Boolean") + variable("word_wrap", "true", "Boolean"))) +
@@ -318,7 +342,9 @@
   };
 
   const renderRepeat = () => {
-    repeatTable?.setObjects(rows(repeaters.map((item) => ({ ...item, key: `${item.key} ${item.count} ${item.status}`, source: item })), (item, column) => ({ name: item.name, every: `${item.every} ms`, sent: item.times ? `${item.count} of ${item.times}` : String(item.count), status: item.status })[column]));
+    const list = repeaters.map((item) => ({ ...item, key: `${item.key} ${item.count} ${item.status}`, source: item }));
+    const cells = (item) => ({ name: item.name, every: `${item.every} ms`, sent: item.times ? `${item.count} of ${item.times}` : String(item.count), status: item.status });
+    repeatTable?.setObjects(rows(list, (item, column) => cells(item)[column]));
     const running = repeaters.filter((item) => item.timer).length;
     setText("repeat_status", state.repeatStatus || (running ? `${running} running` : "Nothing running"));
   };
@@ -450,7 +476,7 @@
       state.repeat = valueOf("repeat_text");
       show("repeat_text_hint", !state.repeat);
     });
-    on("repeat_every", "WINDOW_EVENT_CHANGE", () => (state.every = Number(valueOf("repeat_every")) || 1000));
+    on("repeat_every", "WINDOW_EVENT_CHANGE", () => (state.every = Number(valueOf("repeat_every")) || DEFAULT_INTERVAL));
     on("repeat_times", "WINDOW_EVENT_CHANGE", () => (state.times = Number(valueOf("repeat_times")) || 0));
     fill("repeat_every", state.every);
     fill("repeat_times", state.times);

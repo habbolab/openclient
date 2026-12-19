@@ -3,18 +3,70 @@
   const LANGUAGES = { nl: "nl", de: "de", fr: "fr", it: "it", es: "es", fi: "fi", pt: "com.br", tr: "com.tr" };
   const TICKET = /^(?:hh([a-z]{2})\.)?([0-9a-z-]{16,120}\.v\d+)(?:\..*)?$/i;
   const SERVERS = { us: "com", br: "com.br", tr: "com.tr" };
-  const parse = (text) => {
-    const found = TICKET.exec(text.trim());
-    if (!found) return null;
-    const code = found[1]?.toLowerCase();
-    const hotel = code ? SERVERS[code] ?? code : null;
-    return { ticket: found[2], hotel: HOTELS.includes(hotel) ? hotel : null };
-  };
   const KEY = "openclient.start";
   const TRYING = "openclient.start.trying";
   const WAIT = 8000;
   const SOURCE = "https://github.com/habbolab/openclient";
   const HOST = "game-{hotel}.habbo.com:30001";
+  const DATABASE = "openclient";
+  const ASSETS = "openclient-assets";
+  const OWN_KEY = /^(?:openclient\.|habbo\.|habbo-air-cache:|fuselogin$)/;
+  const OWN_CACHE = /^openclient/;
+
+  const parse = (text) => {
+    const found = TICKET.exec(String(text).trim());
+    if (!found) return null;
+    const code = found[1]?.toLowerCase();
+    const hotel = code ? SERVERS[code] ?? code : null;
+    return { ticket: found[2], hotel: HOTELS.includes(hotel) ? hotel : null };
+  };
+  const session = (hotel, ticket, { source = "", host = HOST } = {}) => {
+    const code = hotel.split(".").at(-1);
+    const game = code === "com" ? "us" : code;
+    const gamedata = source ? source.replace("{hotel}", code) : "";
+    return {
+      server: `hh${game}`,
+      ticket,
+      websocketUrl: `wss://${host.replace("{hotel}", game)}/websocket`,
+      websiteUrl: `https://www.habbo.${hotel}`,
+      ...(gamedata ? { gamedataUrl: gamedata } : {}),
+    };
+  };
+  const order = (language, last) => [...new Set([last, LANGUAGES[String(language ?? "").slice(0, 2).toLowerCase()], ...HOTELS].filter((hotel) => HOTELS.includes(hotel)))];
+  const releases = (list) => list.filter((major) => /^\d+$/.test(major));
+  const knownVersions = (data) => {
+    if (!data || typeof data != "object") return null;
+    const hotels = data.hotels && typeof data.hotels == "object" ? data.hotels : {};
+    return {
+      hotels: Object.fromEntries(Object.entries(hotels).map(([hotel, major]) => [hotel, String(major)]).filter(([, major]) => releases([major]).length)),
+      protocols: releases(Array.isArray(data.protocols) ? data.protocols.map(String) : []),
+    };
+  };
+  const target = (hotel, wanted, known, { major: builtMajor, shipped }) => {
+    if (wanted?.startsWith("built:")) {
+      const major = wanted.slice("built:".length);
+      return { major: shipped.includes(major) ? major : builtMajor, built: true };
+    }
+    const hotels = known?.hotels ?? {};
+    const live = hotels[hotel.split(".").at(-1)];
+    const major = String((wanted === "beta" ? hotels.sandbox : wanted && wanted !== "auto" ? wanted : live) ?? "");
+    const online = (known?.protocols ?? []).map(String);
+    if (online.includes(major)) return { major };
+    if (shipped.includes(major)) return { major, built: true };
+    const closest = [...online, ...shipped].filter((each) => Number(each) <= Number(major)).sort((a, b) => b - a)[0];
+    if (!closest) return { major: builtMajor, built: true, wanted: major };
+    return { major: closest, built: !online.includes(closest), wanted: major };
+  };
+  const ownKey = (key) => OWN_KEY.test(key);
+  const ownCache = (name) => OWN_CACHE.test(name);
+  const clearKeys = (store) => {
+    for (const key of Array.from({ length: store.length }, (_, at) => store.key(at)).filter(ownKey)) store.removeItem(key);
+  };
+  const clearCaches = async (store) => {
+    for (const name of (await store.keys()).filter(ownCache)) await store.delete(name);
+  };
+  if (typeof oc == "undefined") return void (globalThis.startPage = { HOTELS, parse, session, order, knownVersions, target, ownKey, ownCache, clearKeys, clearCaches });
+
   const MARK = `<svg class="oc-mark" viewBox="0 0 56 64" aria-hidden="true"><g stroke-width="2.5" stroke-linejoin="round"><path d="M28 6 52 18 28 30 4 18Z" class="oc-mark-top"/><path d="M4 18 28 30v28L4 46Z" class="oc-mark-left"/><path d="M52 18 28 30v28l24-12Z" class="oc-mark-right"/></g></svg>`;
   const here = oc.base();
   const query = new URLSearchParams(location.search);
@@ -44,33 +96,21 @@
       request.onsuccess = request.onerror = request.onblocked = () => done();
     });
   const clearCache = async () => {
-    await forget("openclient-assets");
-    if (globalThis.caches) for (const name of await caches.keys()) await caches.delete(name);
+    await forget(ASSETS);
+    if (globalThis.caches) await clearCaches(caches);
   };
   const clearStorage = async () => {
-    localStorage.clear();
-    sessionStorage.clear();
-    await forget("openclient");
+    clearKeys(localStorage);
+    clearKeys(sessionStorage);
+    await forget(DATABASE);
   };
-
-  const session = (hotel, ticket) => {
-    const code = hotel.split(".").at(-1);
-    const game = code === "com" ? "us" : code;
-    const gamedata = source() ? source().replace("{hotel}", code) : "";
-    return {
-      server: `hh${game}`,
-      ticket,
-      websocketUrl: `wss://${host().replace("{hotel}", game)}/websocket`,
-      websiteUrl: `https://www.habbo.${hotel}`,
-      ...(gamedata ? { gamedataUrl: gamedata } : {}),
-    };
-  };
+  const sessionFor = (hotel, ticket) => session(hotel, ticket, { source: source(), host: host() });
 
   const prepared = new Set();
   const prepare = async (hotel) => {
     if (prepared.has(hotel)) return;
     prepared.add(hotel);
-    const base = session(hotel, "").gamedataUrl;
+    const base = sessionFor(hotel, "").gamedataUrl;
     const list = base ? await fetch(`${base}/gamedata/hashes2`).then((response) => response.json()).catch(() => null) : null;
     if (!list) prepared.delete(hotel);
     for (const entry of list?.hashes ?? []) fetch(`${entry.url}/${entry.hash}`).catch(() => {});
@@ -83,14 +123,10 @@
   };
   let versionsLoaded = null;
   let versionsFrom = null;
-  const releases = (list) => list.filter((major) => /^\d+$/.test(major));
   const loadVersions = () =>
     fetch(`${mirror()}/versions.json`, { cache: "no-store", signal: AbortSignal.timeout(WAIT) })
       .then((response) => (response.ok ? response.json() : null))
-      .then((data) => (data && typeof data == "object" ? {
-        hotels: Object.fromEntries(Object.entries(data.hotels && typeof data.hotels == "object" ? data.hotels : {}).map(([hotel, major]) => [hotel, String(major)]).filter(([, major]) => releases([major]).length)),
-        protocols: releases(Array.isArray(data.protocols) ? data.protocols.map(String) : []),
-      } : null))
+      .then(knownVersions)
       .catch(() => null);
   const versions = () => {
     if (versionsFrom !== mirror()) {
@@ -100,22 +136,9 @@
     return versionsLoaded;
   };
   const shipped = () => [...new Set([builtMajor, ...(oc.release.config?.protocols ?? []).map(String)])].filter(Boolean);
-  const target = (hotel, wanted, known) => {
-    if (wanted?.startsWith("built:")) {
-      const major = wanted.slice("built:".length);
-      return { major: shipped().includes(major) ? major : builtMajor, built: true };
-    }
-    const hotels = known?.hotels ?? {};
-    const major = String((wanted === "beta" ? hotels.sandbox : wanted && wanted !== "auto" ? wanted : hotels[hotel.split(".").at(-1)]) ?? "");
-    const online = (known?.protocols ?? []).map(String);
-    if (online.includes(major)) return { major };
-    if (shipped().includes(major)) return { major, built: true };
-    const closest = [...online, ...shipped()].filter((each) => Number(each) <= Number(major)).sort((a, b) => b - a)[0];
-    if (!closest) return { major: builtMajor, built: true, wanted: major };
-    return { major: closest, built: !online.includes(closest), wanted: major };
-  };
+  const targetOf = (hotel, wanted, known) => target(hotel, wanted, known, { major: builtMajor, shipped: shipped() });
   const useVersion = async (hotel, wanted) => {
-    const { major, built } = target(hotel, typeof wanted == "string" ? wanted : "auto", await versions());
+    const { major, built } = targetOf(hotel, typeof wanted == "string" ? wanted : "auto", await versions());
     if (!major || major === builtMajor) return;
     const address = built ? new URL(`protocols/${major}.json`, oc.release.script) : `${mirror()}/protocols/${major}.json`;
     try {
@@ -127,10 +150,7 @@
     }
   };
 
-  const order = () => {
-    const language = LANGUAGES[(navigator.language ?? "").slice(0, 2).toLowerCase()];
-    return [...new Set([saved().hotel, language, ...HOTELS].filter((hotel) => HOTELS.includes(hotel)))];
-  };
+  const preferred = () => order(navigator.language, saved().hotel);
 
   const styles = () => {
     const link = document.createElement("link");
@@ -275,8 +295,8 @@
       $("#oc-release").textContent = `${oc.release.name ?? ""}${builtMajor ? ` on ${builtMajor}` : ""}`;
       const picker = $("#oc-version");
       const latest = (known) => {
-        const hotel = parse(ticket.value)?.hotel ?? order()[0] ?? "com";
-        const chosen = target(hotel, "auto", known);
+        const hotel = parse(ticket.value)?.hotel ?? preferred()[0] ?? "com";
+        const chosen = targetOf(hotel, "auto", known);
         picker.options[0].text = `Latest public (${chosen.wanted ? `${chosen.wanted}, using ${chosen.major}` : chosen.major})`;
       };
       const group = (label, majors, value) => {
@@ -290,7 +310,7 @@
         const hotels = known?.hotels ?? {};
         const parts = [hotels.com && `public ${hotels.com}`, hotels.sandbox && `sandbox ${hotels.sandbox}`].filter(Boolean);
         $("#oc-live").textContent = parts.length ? parts.join(", ") : "Not known";
-        const beta = target("sandbox", "beta", known);
+        const beta = targetOf("sandbox", "beta", known);
         if (hotels.sandbox) picker.add(new Option(`Latest beta (${beta.wanted ? `${beta.wanted}, using ${beta.major}` : beta.major})`, "beta"));
         if (known?.protocols?.length) group("Online", known.protocols.map(String), (major) => major);
         group("Built in", shipped(), (major) => `built:${major}`);
@@ -334,7 +354,7 @@
   const start = async (ticket, hotels, version = saved().version) => {
     if (ticket) write(sessionStorage, TRYING, { ticket, hotels });
     await useVersion(hotels[0], version);
-    globalThis.__GAME_SESSION__ = session(hotels[0], ticket);
+    globalThis.__GAME_SESSION__ = sessionFor(hotels[0], ticket);
   };
 
   if (embed) {
@@ -350,7 +370,7 @@
   }
   const choices = () => JSON.stringify([saved().source, saved().version, saved().host]);
   const play = (given, booted) => {
-    const hotels = given.hotel ? [given.hotel] : order();
+    const hotels = given.hotel ? [given.hotel] : preferred();
     if (hotels[0] === booted.hotel && choices() === booted.choices) {
       write(sessionStorage, TRYING, { ticket: given.ticket, hotels });
       oc.login(given.ticket);
@@ -380,7 +400,7 @@
     const found = await fetch(new URL("session-config.json", oc.release.script).href, { cache: "no-store" }).catch(() => null);
     if (found?.ok) return;
     write(sessionStorage, TRYING, null);
-    const booted = { hotel: order()[0], choices: choices() };
+    const booted = { hotel: preferred()[0], choices: choices() };
     ask(trying?.failed === true, booted).then((given) => play(given, booted));
     await start("", [booted.hotel]);
   });

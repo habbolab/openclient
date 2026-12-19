@@ -15,7 +15,7 @@ const WITH_VALUE = ['--out', '--with', '--without', '--protocol', '--gamedata'];
 const USAGE = `usage: node openclient.mjs <command>
   build                  compile src/ into release/${BRAND}.<day>.<n> and point release/current at it
     --packed             make every file a script, so the build also opens from disk
-    --zip                put a zip of the build next to it
+    --zip                put a zip of the build next to it; needs the zip command
     --readable           keep the code readable instead of minified
     --gamedata <address> read the gamedata from another copy; {hotel} becomes the hotel
     --protocol <name>    connect with protocols/<name>.json instead of the built-in protocol
@@ -30,10 +30,27 @@ const USAGE = `usage: node openclient.mjs <command>
 const root = fileURLToPath(new URL('.', import.meta.url));
 const src = join(root, 'src');
 const args = process.argv.slice(2);
-const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const fail = (message) => {
+  console.error(message);
+  process.exit(1);
+};
+const option = (name) => {
+  if (!args.includes(name)) return undefined;
+  const value = args[args.indexOf(name) + 1];
+  if (value === undefined || value.startsWith('--')) fail(`${name} needs a value\n${USAGE}`);
+  return value;
+};
 const command = args.find((a, i) => !a.startsWith('--') && !WITH_VALUE.includes(args[i - 1]));
 const counterFile = join(root, 'release', 'build.json');
-const counter = existsSync(counterFile) ? JSON.parse(readFileSync(counterFile, 'utf8')) : {};
+const readCounter = () => {
+  if (!existsSync(counterFile)) return {};
+  try {
+    return JSON.parse(readFileSync(counterFile, 'utf8'));
+  } catch (error) {
+    fail(`${counterFile} is not valid JSON: ${error.message}`);
+  }
+};
+const counter = readCounter();
 const newest = counter.name ?? `${BRAND}.0000.00.00.0`;
 
 const today = () => {
@@ -45,10 +62,6 @@ const commit = () => {
   const head = git('rev-parse', '--short', 'HEAD');
   if (head.status !== 0 || !head.stdout.trim()) return '';
   return `${head.stdout.trim()}${git('status', '--porcelain').stdout.trim() ? '+' : ''}`;
-};
-const fail = (message) => {
-  console.error(message);
-  process.exit(1);
 };
 const walk = (dir) => (existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)).map((x) => `${f}/${x}`) : [f])) : []);
 
@@ -107,20 +120,23 @@ async function build() {
     sdk.splice(sdk.includes('html.js') ? sdk.indexOf('html.js') : sdk.indexOf('core.js') + 1, 0, 'skin.js');
   }
   emptyDevelopmentConfiguration(out);
-  cpSync(join(src, 'release-readme.md'), join(out, 'README.md'));
-  mkdirSync(join(out, 'icons'), { recursive: true });
-  for (const file of readdirSync(join(src, 'icon'))) cpSync(join(src, 'icon', file), join(out, 'icons', file));
+  if (existsSync(join(src, 'release-readme.md'))) cpSync(join(src, 'release-readme.md'), join(out, 'README.md'));
+  if (existsSync(join(src, 'icon'))) {
+    mkdirSync(join(out, 'icons'), { recursive: true });
+    for (const file of readdirSync(join(src, 'icon'))) cpSync(join(src, 'icon', file), join(out, 'icons', file));
+  }
 
   if (existsSync(join(root, 'types'))) cpSync(join(root, 'types'), join(out, 'types'), { recursive: true });
   const protocols = join(src, 'protocols');
   if (existsSync(protocols)) cpSync(protocols, join(out, 'protocols'), { recursive: true });
+  const habbo = habboRelease(src);
   const shipped = existsSync(protocols) ? readdirSync(protocols).filter((f) => /^\d+\.json$/.test(f)).map((f) => f.slice(0, -5)) : [];
 
   writeFileSync(join(out, 'client.json'), JSON.stringify({
     format: 1,
     ...(option('--protocol') ? { protocol: option('--protocol') } : {}),
     gamedata: option('--gamedata') ?? GAMEDATA,
-    ...(habboRelease(src) ? { habbo: habboRelease(src) } : {}),
+    ...(habbo ? { habbo } : {}),
     ...(shipped.length ? { protocols: shipped.sort((a, b) => a - b) } : {}),
     ...(written.length ? { bundles: written.sort() } : {}),
     release: name, ...(at ? { commit: at } : {}), builtAt: builtAt.toISOString(), ...(readable ? { readable } : {}), sdk, extensions: loaded,
@@ -129,7 +145,8 @@ async function build() {
     writeFileSync(counterFile, JSON.stringify({ day, build: number, name }, null, 1) + '\n');
     const current = join(root, 'release', 'current');
     rmSync(current, { force: true });
-    symlinkSync(name, current, 'dir');
+    if (process.platform === 'win32') symlinkSync(out, current, 'junction');
+    else symlinkSync(name, current, 'dir');
   }
   if (packedBuild) packed(out);
   console.log(`${name} ready: ${out}${readable ? ' (readable)' : ''}${packedBuild ? ' (packed)' : ''}`);
@@ -138,6 +155,7 @@ async function build() {
     const zip = `${out}.zip`;
     rmSync(zip, { force: true });
     const r = spawnSync('zip', ['-qr', zip, basename(out)], { cwd: dirname(out), stdio: 'inherit' });
+    if (r.error?.code === 'ENOENT') fail('--zip needs the zip command, and it is not installed');
     if (r.status !== 0) fail('zip failed');
     console.log(`zipped: ${zip}`);
   }
