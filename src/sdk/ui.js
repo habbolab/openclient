@@ -113,6 +113,22 @@
     return windowManager.buildFromXML(new (oc.class("XML"))(new DOMParser().parseFromString(xml, "text/xml").documentElement), 1);
   };
   const desktop = () => windowManager?.getDesktop(1) ?? null;
+  let typeCodes = null;
+  const styles = (type) => {
+    const skins = windowManager?._skinContainer;
+    if (!skins) return null;
+    if (!typeCodes) oc.class("TypeCodeTable").fillTables((typeCodes = {}));
+    const code = typeCodes[type];
+    if (code == null) return null;
+    const themes = windowManager.getThemeManager();
+    const themeOf = (style) => themes.getThemeAndIntent(code, style).theme;
+    const list = [];
+    for (let style = 0; style < oc.class("SkinContainer").MAX_STYLE_COUNT; style++) {
+      const intent = skins.getIntentByTypeAndStyle(code, style);
+      if (intent != null) list.push({ style, intent, theme: themeOf(style) });
+    }
+    return { list, themeOf, convert: (theme, style) => themes.getStyle(theme, code, themes.getThemeAndIntent(code, style).intent) };
+  };
   const events = () => ({ click: oc.class("WindowMouseEvent").CLICK, ...oc.class("WindowEvent") });
 
   class Row {
@@ -1777,6 +1793,7 @@
         return windowManager;
       },
       desktop,
+      styles,
     };
     return ui;
   };

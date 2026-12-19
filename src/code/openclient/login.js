@@ -4,6 +4,8 @@ var ocLogin = (() => {
   let ticket = "";
   let screen = null;
   let windows = null;
+  let localization = null;
+  let wanted = false;
   const pointer = { x: -1, y: -1, held: false };
   const follow = (event) => {
     Object.assign(pointer, { x: event.clientX, y: event.clientY });
@@ -34,6 +36,9 @@ var ocLogin = (() => {
       shown ? removeEventListener(type, follow, true) : addEventListener(type, follow, true);
     shown ? renderer.runners.prerender.remove(layer) : renderer.runners.prerender.add(layer);
   };
+  const load = () => {
+    if (wanted) localization?.loadLocalizationFromURL(localization.getGameDataHashesUrl(), localization.getProperty("environment.id"));
+  };
   return {
     get waiting() {
       return Boolean(connect) && !ticket;
@@ -43,15 +48,22 @@ var ocLogin = (() => {
       screen = loadingScreen;
       if (connect && !ticket) screen.visible = false;
     },
-    wait(start, windowManager) {
+    wait(start, windowManager, localizationManager) {
       connect = start;
       windows = windowManager;
+      localization = localizationManager;
       if (ticket) {
         show(true);
         return start(ticket);
       }
+      load();
       show(false);
       ocLoading.say("Ready to play");
+    },
+    texts() {
+      if (wanted) return;
+      wanted = true;
+      if (connect && !ticket) load();
     },
     login(given) {
       if (ticket || typeof given != "string" || !given) return false;

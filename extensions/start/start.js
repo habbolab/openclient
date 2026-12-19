@@ -344,6 +344,7 @@
     oc.ready(async () => {
       if (globalThis.__GAME_SESSION__) return;
       await start("", [HOTELS.includes(query.get("hotel")) ? query.get("hotel") : "com"], "auto");
+      oc.texts();
     });
     return;
   }

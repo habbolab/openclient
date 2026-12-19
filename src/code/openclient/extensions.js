@@ -589,6 +589,7 @@ var ocExtensions = (() => {
     },
     // patch 079-ticket-later
     login: (ticket) => ocLogin.login(ticket),
+    texts: () => ocLogin.texts(),
     get waiting() {
       return ocLogin.waiting;
     },

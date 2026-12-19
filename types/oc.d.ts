@@ -338,6 +338,7 @@ export interface UI {
   Row: new (data: { key: unknown }, cells: (column: string) => unknown) => unknown;
   tableView(container: unknown, columns: Array<[id: string, caption: string, width: number, align?: string]>, selectable?: boolean): unknown;
   desktop(): unknown | null;
+  styles(type: string): { list: { style: number; intent: string; theme: string }[]; themeOf(style: number): string; convert(theme: string, style: number): number } | null;
   bitmap(address: string): Promise<unknown>;
   controls(view: unknown | (() => unknown)): {
     find(name: string): any;
@@ -442,6 +443,9 @@ export interface OC {
   get(object: object, field: string): unknown;
   set(object: object, field: string, value: unknown): void;
   ready(work: Promise<unknown> | (() => Promise<unknown>)): void;
+  login(ticket: string): boolean;
+  readonly waiting: boolean;
+  texts(): void;
   release: { name: string; built: string; script: string; config: Record<string, any>; protocol: object | null };
   readonly session: Record<string, unknown> | null;
   messages(): { events: Record<string, number>; composers: Record<string, number> };

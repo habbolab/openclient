@@ -247,6 +247,7 @@ const view = ext.ui.window({ title: "Auto greet", width: 320, watch: state, comm
 | `toast(message, { title, duration })`, `confirm(message, { title, yes, no })` | a short note, and a yes or no |
 | `layout(xml, options)` | a window from the client's own layout XML: below |
 | `build(xml)`, `windowManager`, `desktop()` | the client's own window XML, for anything the rest does not cover; add what `build` returns to `desktop()` to show it |
+| `styles(type)` | the styles the skins have for a window type such as `button`, as `{ style, intent, theme }`, with `themeOf(style)` and `convert(theme, style)`; `null` before the skins load |
 | `xml.banner`, `xml.sidebar`, `xml.card`, `xml.well`, `xml.field`, `xml.label`, `xml.picture`, `xml.action`, `xml.background`, `xml.container` | parts for laying out a window by hand in the client's style, the way the openclient and packet windows are made; each returns XML |
 | `xml.frame`, `xml.header`, `xml.tabs`, `xml.box`, `xml.panel`, `xml.text`, `xml.input`, `xml.button`, `xml.checkbox`, `xml.node`, `xml.variable` | the plainer parts the controls above are built from |
 | `bitmap(address)` | a PNG address or data URL as a bitmap for a `picture`; resolves once it has loaded |
@@ -356,6 +357,7 @@ order, and the last address given replaces the bundle.
 | `oc.messages()` | the ids of every message class: `{ events, composers }`, by class name |
 | `oc.ready(work)` | hold the game back until `work` (a promise, or a function returning one) is done |
 | `oc.login(ticket)`, `oc.waiting` | a session with an empty ticket starts the game without logging in, so its windows work before the login; `oc.login` logs in with the ticket, and `oc.waiting` is true until then |
+| `oc.texts()` | load the hotel's texts while the game waits for the login, so windows show them instead of their keys |
 | `oc.script(address, data)` | load a script, with `data` as its `data-` attributes |
 | `oc.base()`, `oc.on(type, fn)` | the address of the folder of the running script, and openclient's own `ext.on` |
 
@@ -381,7 +383,7 @@ the page is closed before the tool removes it.
 an iframe of its own and draws windows with it. `hotel` picks the hotel (`com`, `nl`, `de`, `fr`, `it`, `es`, `fi`,
 `com.br` or `com.tr`; `com` when not given), and the page around the client shows through where the game draws
 nothing. Only the built-in extensions and temporary ones run there; the player's own extensions stay installed but do
-not start, and the start page's settings are not changed.
+not start, and the start page's settings are not changed. The windows show the hotel's texts, in its language.
 
 ## Compared with traditional scripting
 
