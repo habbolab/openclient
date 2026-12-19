@@ -64,6 +64,9 @@ ext.ui.command(":hello", () => ext.ui.toast(`Hello ${ext.game.me.name}`));
 The [extension guide](docs/extensions.md) covers the whole API, windows in the game's own look, hot reload while
 you work and types for your editor. The [store](https://github.com/habbolab/extensions) is full of examples.
 
+To design a window in Habbo's own layout XML, use [openGlaze](https://habbolab.github.io/openglaze/). It draws your
+window with the real client and gives you the XML, a script that opens it with `ext.ui.layout`, or a whole extension.
+
 ## Versions
 
 Habbo changes its packet ids with every release. The Version list next to the ticket picks which release to talk:
