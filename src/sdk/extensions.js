@@ -7,6 +7,9 @@
   const { read, write, contexts, emit } = oc.sdk;
   const running = new Map();
   const watchers = new Map();
+  const failures = new Map();
+  const RELOAD_EVERY = 1000;
+  const RELOADED_TOAST = 2000;
 
   const settings = () => read(SETTINGS, {});
   const setSetting = (key, value) => write(SETTINGS, { ...settings(), [key]: value || undefined });
@@ -108,30 +111,48 @@
     if (!response.ok) throw new Error(`${address}: HTTP ${response.status}`);
     return blobUrl(await response.blob());
   };
-  const fileName = (value, fallback) => (typeof value == "string" && /^[\w./-]+$/.test(value) && !value.includes("..") ? value : fallback);
+  const MAX_LISTED = 32;
+  const MAX_SCREENSHOTS = 3;
+  const PATH = /^[\w.-]+(\/[\w.-]+)*$/;
+  const isPath = (value) => typeof value == "string" && PATH.test(value) && !value.includes("..");
+  const fileName = (value, fallback) => (isPath(value) ? value : fallback);
+  const names = (list, limit = MAX_LISTED) =>
+    (Array.isArray(list) ? list : [])
+      .slice(0, limit)
+      .map((file) => fileName(String(file), ""))
+      .filter(Boolean);
   const readmeOf = async (base, name) => {
-    const text = await get(new URL(fileName(name, "README.md"), base).href).catch(() => "");
+    const text = await get(within(fileName(name, "README.md"), base)).catch(() => "");
     return text.slice(0, MAX_README);
   };
-  const layoutsOf = async (list, read) =>
-    Object.fromEntries((await Promise.all((Array.isArray(list) ? list : []).slice(0, 32).map((file) => fileName(String(file), "")).filter(Boolean).map(async (file) => {
-      const text = await read(file).catch(() => "");
-      return [file, typeof text == "string" && text.length <= MAX_LAYOUT ? text : ""];
-    }))).filter(([, text]) => text));
+  const layoutsOf = async (list, read) => {
+    const entries = await Promise.all(
+      names(list).map(async (file) => {
+        const text = await read(file).catch(() => "");
+        return [file, typeof text == "string" && text.length <= MAX_LAYOUT ? text : ""];
+      }),
+    );
+    return Object.fromEntries(entries.filter(([, text]) => text));
+  };
   const looks = (manifest) => ({
     color: /^#[0-9a-f]{6}$/i.test(String(manifest.color ?? "")) ? String(manifest.color) : "",
     homepage: /^https:\/\//.test(String(manifest.homepage ?? "")) ? String(manifest.homepage) : "",
   });
 
+  const within = (file, base) => {
+    const address = isPath(file) ? new URL(file, base).href : "";
+    if (!address.startsWith(base)) throw new Error(`${file} is outside the extension`);
+    return address;
+  };
   const remote = (base) => ({
-    text: (file) => get(new URL(file, base).href),
-    picture: (file) => dataUrl(new URL(file, base).href),
-    link: async (file) => new URL(file, base).href,
+    text: async (file) => get(within(file, base)),
+    picture: async (file) => dataUrl(within(file, base)),
+    link: async (file) => within(file, base),
   });
 
   const describe = async (files, where, id) => {
     const manifest = JSON.parse(await files.text("extension.json"));
-    const order = Array.isArray(manifest.files) ? manifest.files.filter((file) => typeof file == "string" && /^[\w./-]+\.js$/.test(file) && !file.includes("..")) : [];
+    const order = Array.isArray(manifest.files) ? manifest.files.filter((file) => isPath(file) && file.endsWith(".js")) : [];
     if (!order.length) throw new Error("extension.json lists no scripts");
     let size = 0;
     const scripts = {};
@@ -154,8 +175,8 @@
       settings: Array.isArray(manifest.settings) ? manifest.settings : [],
       ...looks(manifest),
       icon: manifest.icon ? await files.picture(fileName(manifest.icon, "")).catch(() => "") : "",
-      images: Object.fromEntries(await Promise.all((Array.isArray(manifest.images) ? manifest.images : []).slice(0, 32).map((file) => fileName(String(file), "")).filter(Boolean).map(async (file) => [file, await files.picture(file).catch(() => "")]))),
-      screenshots: (await Promise.all((Array.isArray(manifest.screenshots) ? manifest.screenshots : []).slice(0, 3).map((file) => fileName(String(file), "")).filter(Boolean).map((file) => files.link(file).catch(() => "")))).filter(Boolean),
+      images: Object.fromEntries(await Promise.all(names(manifest.images).map(async (file) => [file, await files.picture(file).catch(() => "")]))),
+      screenshots: (await Promise.all(names(manifest.screenshots, MAX_SCREENSHOTS).map((file) => files.link(file).catch(() => "")))).filter(Boolean),
       layouts: await layoutsOf(manifest.layouts, files.text),
       readme: (await files.text(fileName(manifest.readme, "README.md")).catch(() => "")).slice(0, MAX_README),
       source: where.source,
@@ -284,6 +305,7 @@
   };
 
   const run = async (id, scripts, base, meta) => {
+    failures.delete(id);
     running.set(id, { info: meta, base });
     for (const script of scripts) await oc.script(script.address, { ocId: id, ocBase: base }).finally(() => script.done?.());
     emit("extension-started", { id });
@@ -309,6 +331,7 @@
     context?.dispose();
     contexts.delete(id);
     running.delete(id);
+    failures.delete(id);
     watchers.get(id)?.();
     watchers.delete(id);
     return live;
@@ -318,11 +341,16 @@
       await work();
     } catch (error) {
       console.error(`oc: extension ${id} failed to start`, error);
-      oc.extension(id).fail(error, "starting");
+      const context = oc.extension(id);
+      context.fail(error, "starting");
+      stop(id);
+      failures.set(id, context.errors);
     }
   };
 
   const isLocal = (base) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(base ?? "");
+  const same = (a, b) => JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
+  const edited = (fresh, record) => !same(fresh.files, record.files) || !same(fresh.order, record.order) || !same(fresh.layouts, record.layouts);
   const hotReload = (record) => {
     if (!isLocal(record.base) || watchers.has(record.id)) return;
     let busy = false;
@@ -332,19 +360,19 @@
       try {
         const fresh = await resolve(record.source, { id: record.id });
         if (watchers.get(record.id) !== stopWatching) return;
-        if (JSON.stringify(fresh.files) !== JSON.stringify(record.files) || JSON.stringify(fresh.order) !== JSON.stringify(record.order) || JSON.stringify(fresh.layouts ?? {}) !== JSON.stringify(record.layouts ?? {})) {
+        if (edited(fresh, record)) {
           Object.assign(record, fresh);
           await library.put({ ...record });
           stop(record.id);
           await safely(record.id, () => runRecord(record));
           hotReload(record);
-          oc.sdk.global.ui.toast(`${record.name} reloaded`, { title: "openclient", duration: 2000 });
+          oc.sdk.global.ui.toast(`${record.name} reloaded`, { title: "openclient", duration: RELOADED_TOAST });
         }
       } catch {
       } finally {
         busy = false;
       }
-    }, 1000);
+    }, RELOAD_EVERY);
     const stopWatching = () => clearInterval(timer);
     watchers.set(record.id, stopWatching);
   };
@@ -406,10 +434,16 @@
   };
 
   oc.extensions = {
-    list: async () => [
-      ...builtIn(),
-      ...(await library.all()).map((item) => ({ ...item, files: undefined, layouts: undefined, dev: isLocal(item.base) })),
-    ].map((item) => ({ ...item, running: running.has(item.id), errors: contexts.get(item.id)?.errors ?? [], live: contexts.has(item.id), opens: oc.sdk.menu.has(item.id) })),
+    list: async () => {
+      const saved = (await library.all()).map((item) => ({ ...item, files: undefined, layouts: undefined, dev: isLocal(item.base) }));
+      return [...builtIn(), ...saved].map((item) => ({
+        ...item,
+        running: running.has(item.id),
+        errors: contexts.get(item.id)?.errors ?? failures.get(item.id) ?? [],
+        live: contexts.has(item.id),
+        opens: oc.sdk.menu.has(item.id),
+      }));
+    },
     open: (id) => oc.sdk.menu.open(id),
     info,
     readme: async (item) => {
@@ -432,13 +466,14 @@
     enable: async (id, on) => {
       const { folder, record } = await find(id);
       if (folder?.core) return { live: true };
+      const fresh = record && { ...record, enabled: Boolean(on) };
       if (folder) setDisabled(id, !on);
-      else if (record) await library.put({ ...record, enabled: on });
+      else if (fresh) await library.put(fresh);
       else return { live: true };
       if (!on) return { live: stop(id) };
       if (running.has(id)) return { live: true };
-      await safely(id, () => (folder ? runFolder({ ...folder }) : runRecord(record)));
-      if (record) hotReload(record);
+      await safely(id, () => (folder ? runFolder({ ...folder }) : runRecord(fresh)));
+      if (fresh) hotReload(fresh);
       return { live: true };
     },
     restart: async (id) => {

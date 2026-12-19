@@ -41,6 +41,10 @@ are read once at install and kept as data URLs in `ext.images`, by file name, so
 opened from disk. `layouts` lists window layout XML files in the folder, up to 32 of up to 256 KB each; they are read
 the same way and kept as text in `ext.layouts`, by file name (`"windows/main.xml"`), for `ext.ui.layout`.
 
+Every file name in `files`, `icon`, `readme`, `images`, `screenshots` and `layouts` is a path inside the folder:
+letters, digits, `_`, `.` and `-` in parts joined by `/`, with no leading `/` and no `..`. Any other name is
+skipped, and a script with one is not installed.
+
 `client` is the oldest openclient build the extension works with, as `">=YYYY.MM.DD"`, the day in the build's name
 (`oc.release.name`, like `openclient.2026.12.19.3`). An older client does not install or update it and says it
 "needs openclient 2026.12.19 or newer"; the store shows that instead of Install, and an installed one does not start.
@@ -157,14 +161,15 @@ A message in an intercept has `direction`, `name`, `id`, `time`, `values` (field
 order), `packet`, `parts` (each value read or written with its type), `injected`, and `block()`, `replace(values)`,
 `toExpression()`. Changing `m.packet` (`replaceInt`, `replaceString`, `setBytes`, …) sends or reads the changed bytes
 instead. `block()` and `replace()` only work while the callback runs; a message kept for later keeps its values as
-they were. `send` and `inject` return whether the message went out, and throw for a name the client does not have
-or an expression or packet of the other direction.
+they were. `send` and `inject` return whether the message went out, and throw for a name the client does not have,
+a field the message does not have, or an expression or packet of the other direction.
 
 `oc.Packet` reads and writes the wire format: `readInt`, `readString`, `readBool`, `readShort`, `readByte`,
 `readLong`, `readFloat`, `readDouble`, `read("iisb")`, `peek`, `append`, `write`, `replace…`, `hex`, `clone`,
 `toExpression`, `Packet.parse(expression)`, `Packet.kindOf(value)`, `Packet.hex(bytes)` and `Packet.fromHex(text)`.
 In an expression, `{i:1}` is an int, `{s:"text"}` a string, `{b:true}` a bool, `{u:1}` a short, `{y:1}` a byte,
-`{l:1}` a long, `{f:1.5}` a float, `{d:1.5}` a double and `{x:00ff}` raw bytes.
+`{l:1}` a long, `{f:1.5}` a float, `{d:1.5}` a double and `{x:00ff}` raw bytes. A string is at most 65535 bytes as
+UTF-8; a longer one throws, and so does reading or replacing past the end of a packet.
 
 ## Game
 
@@ -197,6 +202,9 @@ ext.game.move(item, x, y, dir); ext.game.use(item); ext.game.pickup(item); ext.g
 The state is read from the client itself, as the client sees it, so it is right after every move and does not depend
 on how a packet is laid out. `ext.game.watch(fn)` follows it: room enter and leave, users, furni, wall items, your
 rights and your own user; it returns a function that removes it, and a window takes `ext.game` in `watch`.
+`dir` is a direction from 0 to 7, the same in `room.users`, `room.furni`, `me` and the `userJoin` and `furni` events.
+`walk`, `move`, `use` and `pickup` return whether the message went out; `say`, `whisper` and the other actions
+throw when you are not in a room, `whisper` throws without a name to whisper to, and `move`, `use` and `pickup` throw without an item.
 `ext.game.engine` and `ext.game.session` are the client's own objects for anything more.
 
 ## Windows
@@ -370,7 +378,7 @@ what the window uses:
 | `list()`, `info(id)` | the installed extensions, and what one's `extension.json` says |
 | `resolve(source, { id, commit })`, `resolveFiles(files)` | read an extension from a link, or from picked files or a zip, without installing it |
 | `install(source, { id, commit, store, temporary })` | install it; `source` is a link or a list of files |
-| `enable(id, on)`, `restart(id)`, `remove(id)` | each returns `{ live }`, false when a reload is needed to finish |
+| `enable(id, on)`, `restart(id)`, `remove(id)` | each returns `{ live }`, false when a reload is needed to finish; an extension that fails to start is stopped, keeps its `errors` in `list()`, and starts again on the next `enable` or `restart` |
 | `open(id)` | run the extension's menu entry, which opens its window; `opens` in `list()` says if it has one |
 | `store()`, `readme(item)`, `update(record, listed)` | the store's list (`needs` is the build day an entry needs when this client is older), an extension's readme, and the newer version when there is one (`update` rejects when GitHub cannot be asked) |
 | `setSetting(key, value)`, `storeAddress()`, `defaultStore()` | the window's own settings, and where the store list comes from |

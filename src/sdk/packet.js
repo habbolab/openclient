@@ -1,6 +1,9 @@
 (() => {
   const TYPES = { i: "int", s: "string", b: "bool", u: "short", y: "byte", l: "long", f: "float", d: "double", x: "bytes" };
   const READERS = { i: "readInt", s: "readString", b: "readBool", u: "readShort", y: "readByte", l: "readLong", f: "readFloat", d: "readDouble" };
+  const SIZES = { i: 4, u: 2, y: 1, b: 1, l: 8, f: 4, d: 8 };
+  const LENGTH = 2;
+  const MAX_STRING = 0xffff;
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const hex = (bytes, separator = "") => Array.from(bytes ?? [], (b) => b.toString(16).padStart(2, "0")).join(separator);
@@ -32,13 +35,28 @@
         return view(8, (v) => v.setFloat64(0, Number(value)));
       case "s": {
         const text = encoder.encode(String(value));
-        return Uint8Array.of((text.length >>> 8) & 255, text.length & 255, ...text);
+        if (text.length > MAX_STRING) throw new RangeError(`a string is at most ${MAX_STRING} bytes, this one is ${text.length}`);
+        const out = new Uint8Array(LENGTH + text.length);
+        new DataView(out.buffer).setUint16(0, text.length);
+        out.set(text, LENGTH);
+        return out;
       }
       case "x":
         return value instanceof Uint8Array ? value : fromHex(value);
       default:
         throw new Error(`unknown type ${kind}`);
     }
+  };
+
+  const partText = (kind, value) => {
+    if (kind === "s") return JSON.stringify(String(value));
+    if (kind !== "x") return String(value);
+    return typeof value == "string" ? value.replace(/[^0-9a-f]/gi, "") : hex(value);
+  };
+  const sizeAt = (packet, kind) => {
+    if (kind !== "s") return SIZES[kind];
+    packet.need(LENGTH);
+    return LENGTH + packet.view().getUint16(packet.position);
   };
 
   class Packet {
@@ -113,7 +131,7 @@
       return this.take(8, (v, at) => v.getFloat64(at));
     }
     readString() {
-      const size = this.take(2, (v, at) => v.getUint16(at));
+      const size = this.take(LENGTH, (v, at) => v.getUint16(at));
       this.need(size);
       const text = decoder.decode(this.bytes.subarray(this.position, this.position + size));
       this.position += size;
@@ -168,7 +186,7 @@
 
     replace(kind, value) {
       const at = this.position;
-      const size = kind === "s" ? 2 + this.view().getUint16(at) : { i: 4, u: 2, y: 1, b: 1, l: 8, f: 4, d: 8 }[kind];
+      const size = sizeAt(this, kind);
       if (size === undefined) throw new Error(`unknown type ${kind}`);
       this.need(size);
       const data = encodeValue(kind, value);
@@ -213,7 +231,7 @@
     toExpression(parts) {
       const head = `{${this.direction || "out"}:${this.name || this.id}}`;
       if (!parts) return this.bytes.length ? `${head}{x:${hex(this.bytes)}}` : head;
-      return head + parts.map(([kind, value]) => `{${kind}:${kind === "s" ? JSON.stringify(String(value)) : kind === "x" ? (typeof value == "string" ? value.replace(/[^0-9a-f]/gi, "") : hex(value)) : String(value)}}`).join("");
+      return head + parts.map(([kind, value]) => `{${kind}:${partText(kind, value)}}`).join("");
     }
 
     static kindOf(value) {

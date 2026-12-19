@@ -5,6 +5,38 @@
   const FRAME = 40;
   const CONTROL = 28;
   const FIELD = 26;
+  const FLAG = {
+    INPUT: 1,
+    PARENT_GRAPHICS: 16,
+    BOUND_TO_PARENT: 32,
+    STRETCH_X: 128,
+    STRETCH_Y: 2048,
+    DRAG_TARGET: 32768,
+    EXPAND_TO_CHILDREN: 1 << 17,
+    FORCE_CLIPPING: 1 << 30,
+  };
+  const PARAMS = {
+    PLAIN: FLAG.PARENT_GRAPHICS,
+    INPUT: FLAG.INPUT,
+    CLICKABLE: FLAG.PARENT_GRAPHICS | FLAG.INPUT,
+    GROWING: FLAG.EXPAND_TO_CHILDREN | FLAG.PARENT_GRAPHICS | FLAG.INPUT,
+    FRAME: FLAG.FORCE_CLIPPING | FLAG.DRAG_TARGET | FLAG.INPUT,
+    STRETCHED_INPUT: FLAG.STRETCH_X | FLAG.STRETCH_Y | FLAG.INPUT,
+    STRETCH_X: FLAG.STRETCH_X | FLAG.PARENT_GRAPHICS,
+    STRETCH_Y: FLAG.STRETCH_Y | FLAG.PARENT_GRAPHICS,
+    DROPMENU: FLAG.STRETCH_X | FLAG.BOUND_TO_PARENT | FLAG.PARENT_GRAPHICS | FLAG.INPUT,
+  };
+  const STYLE = { DEFAULT: 0, PLAIN: 3, INSET: 4, TINTED: 5, WELL: 6, FIELD: 105 };
+  const CELL_TEXT = 160;
+  const CELL_TIP_FROM = 50;
+  const CELL_TIP = 1200;
+  const SAVE_DELAY = 400;
+  const OPEN_POLL = 250;
+  const TOAST_DURATION = 4000;
+  const COPIED_TOAST = 1500;
+  const COPY_FAILED_TOAST = 2500;
+  const FNV_OFFSET = 2166136261;
+  const FNV_PRIME = 16777619;
   let windowManager = null;
   let uid = 0;
 
@@ -30,9 +62,9 @@
   };
   const variable = (key, value, type) => `<var key="${attribute(key)}" value="${attribute(value)}" type="${attribute(type)}"/>`;
   const box = (x, y, width, height, name, children = "", visible = true, extra = {}) =>
-    node("container", { x, y, width, height, params: 16, style: 3, name, ...(visible ? {} : { visible: "false" }), ...extra }, children);
+    node("container", { x, y, width, height, params: PARAMS.PLAIN, style: STYLE.PLAIN, name, ...(visible ? {} : { visible: "false" }), ...extra }, children);
   const text = (x, y, width, height, caption, name = "", { bold = false, wrap = false, align, color, size } = {}) =>
-    node("text", { x, y, width, height, params: 16, style: 3, ...(name ? { name } : {}), caption }, "",
+    node("text", { x, y, width, height, params: PARAMS.PLAIN, style: STYLE.PLAIN, ...(name ? { name } : {}), caption }, "",
       variable("mouse_wheel_enabled", "false", "Boolean") +
       (bold ? variable("bold", "true", "Boolean") : "") +
       (wrap ? variable("word_wrap", "true", "Boolean") + variable("multiline", "true", "Boolean") : "") +
@@ -40,44 +72,50 @@
       (color ? variable("text_color", paint(color), "hex") : "") +
       (size ? variable("font_size", size, "uint") : ""));
   const input = (x, y, width, name, caption = "", height = 22) =>
-    node("border", { x, y, width, height, params: 16, style: 4, name: `${name}_border` }, node("input", { x: 5, y: Math.floor((height - 17) / 2), width: width - 9, height: 17, params: 2177, style: 3, name, caption }));
-  const button = (x, y, width, name, caption, red = false, height = 25, tint = null) =>
-    node("button", { x, y, width, height, params: 131089, style: red || tint ? 5 : 3, name, caption, ...(red ? { color: RED } : tint ? { color: paint(tint) } : {}), width_min: width, width_max: width }, "", variable("text_style", "button_shiny_regular", "String"));
+    node("border", { x, y, width, height, params: PARAMS.PLAIN, style: STYLE.INSET, name: `${name}_border` }, node("input", { x: 5, y: Math.floor((height - 17) / 2), width: width - 9, height: 17, params: PARAMS.STRETCHED_INPUT, style: STYLE.PLAIN, name, caption }));
+  const button = (x, y, width, name, caption, red = false, height = 25, tint = null) => {
+    const color = red ? { color: RED } : tint ? { color: paint(tint) } : {};
+    const style = red || tint ? STYLE.TINTED : STYLE.PLAIN;
+    return node("button", { x, y, width, height, params: PARAMS.GROWING, style, name, caption, ...color, width_min: width, width_max: width }, "",
+      variable("text_style", "button_shiny_regular", "String"));
+  };
   const checkbox = (x, y, name, caption, width = 120) =>
-    box(x, y, width + 22, 20, `${name}_row`, node("checkbox", { x: 0, y: 1, width: 20, height: 20, params: 17, style: 3, name }) + node("region", { x: 22, y: 0, width, height: 19, params: 1, style: 3, name: `${name}_label` }, text(0, 0, width, 19, caption)));
+    box(x, y, width + 22, 20, `${name}_row`,
+      node("checkbox", { x: 0, y: 1, width: 20, height: 20, params: PARAMS.CLICKABLE, style: STYLE.PLAIN, name }) +
+      node("region", { x: 22, y: 0, width, height: 19, params: PARAMS.INPUT, style: STYLE.PLAIN, name: `${name}_label` }, text(0, 0, width, 19, caption)));
   const panel = (x, y, width, height, children, name = "") =>
-    node("border", { x, y, width, height, params: 144, style: 3, ...(name ? { name } : {}), color: "0x0dadada" }, children);
+    node("border", { x, y, width, height, params: PARAMS.STRETCH_X, style: STYLE.PLAIN, ...(name ? { name } : {}), color: "0x0dadada" }, children);
   const header = (width, caption, y = 32) => {
     const lines = Array.from({ length: Math.ceil(width / 70) + 1 }, (_, i) =>
-      node("static_bitmap", { x: 8 + i * 70, y: i % 2 ? -20 : 20, width: 64, height: 51, params: 16, style: 3, blend: "0.3" }, "",
+      node("static_bitmap", { x: 8 + i * 70, y: i % 2 ? -20 : 20, width: 64, height: 51, params: PARAMS.PLAIN, style: STYLE.PLAIN, blend: "0.3" }, "",
         variable("asset_uri", "wired_box_lines_png", "String") + variable("stretched_x", "false", "Boolean") + variable("stretched_y", "false", "Boolean") + variable("fit_size_to_contents", "true", "Boolean")),
     ).join("");
     return box(1, y, width - 2, 50, "header_container",
-      node("container", { x: 0, y: 0, width: width - 2, height: 50, params: 16, style: 3, name: "header_border", color: "0xffff486f81", background: "true" },
-        node("container", { x: 2, y: 2, width: width - 6, height: 46, params: 16, style: 3, name: "header_inner", color: "0xffff235061", background: "true" })) +
+      node("container", { x: 0, y: 0, width: width - 2, height: 50, params: PARAMS.PLAIN, style: STYLE.PLAIN, name: "header_border", color: "0xffff486f81", background: "true" },
+        node("container", { x: 2, y: 2, width: width - 6, height: 46, params: PARAMS.PLAIN, style: STYLE.PLAIN, name: "header_inner", color: "0xffff235061", background: "true" })) +
       box(0, 0, width, 50, "header_detail", lines) +
-      node("text", { x: 0, y: 14, width, height: 21, params: 16, style: 3, name: "header_title", caption }, "",
+      node("text", { x: 0, y: 14, width, height: 21, params: PARAMS.PLAIN, style: STYLE.PLAIN, name: "header_title", caption }, "",
         variable("auto_size", "center", "String") + variable("font_size", "16", "uint") + variable("text_color", "0xffffff", "hex") + variable("mouse_wheel_enabled", "false", "Boolean") + variable("bold", "true", "Boolean")));
   };
   const tabStrip = (width, list, y = 2, name = "tab_context", x = 0) => {
     let at = 0;
-    return node("tab_context", { x, y, width, height: 30, params: 16, style: 3, name },
+    return node("tab_context", { x, y, width, height: 30, params: PARAMS.PLAIN, style: STYLE.PLAIN, name },
       list.map(([id, caption, size]) => {
         const x = at;
         at += size;
-        return node("tab_button", { x, y: 0, width: size, height: 32, params: 17, style: 3, name: `tab_${id}`, caption });
+        return node("tab_button", { x, y: 0, width: size, height: 32, params: PARAMS.CLICKABLE, style: STYLE.PLAIN, name: `tab_${id}`, caption });
       }).join(""));
   };
   const frame = ({ name, caption, width, height, x = 80, y = 40 }, children) =>
     `<?xml version="1.0" encoding="UTF-8"?><layout name="${name}" width="${width}" height="${height}" version="0.1"><window>${node(
-      "frame", { x, y, width, height, params: 1073774593, style: 3, name: `${name}_frame`, caption, color: "0xff418db0" }, children)}</window></layout>`;
+      "frame", { x, y, width, height, params: PARAMS.FRAME, style: STYLE.PLAIN, name: `${name}_frame`, caption, color: "0xff418db0" }, children)}</window></layout>`;
 
   const color = paint;
   const background = (x, y, w, h, fill, name = "", children = "", extra = {}) =>
-    node("background", { x, y, width: w, height: h, params: 16, style: 3, ...(name ? { name } : {}), color: color(fill, true), background: "true", ...extra }, children);
+    node("background", { x, y, width: w, height: h, params: PARAMS.PLAIN, style: STYLE.PLAIN, ...(name ? { name } : {}), color: color(fill, true), background: "true", ...extra }, children);
   const holder = (x, y, w, h, name, children = "", extra = {}) => box(x, y, w, h, name, children, true, extra);
   const label = (x, y, w, h, caption, name = "", { tint = "333333", style = "", size = 0, wrap = false, align = "left", etch = "" } = {}) =>
-    node("text", { x, y, width: w, height: h, params: 16, style: 3, ...(name ? { name } : {}), caption }, "",
+    node("text", { x, y, width: w, height: h, params: PARAMS.PLAIN, style: STYLE.PLAIN, ...(name ? { name } : {}), caption }, "",
       (wrap ? variable("multiline", "true", "Boolean") + variable("word_wrap", "true", "Boolean") : variable("auto_size", align, "String")) +
       variable("text_color", color(tint), "hex") +
       (style ? variable("text_style", style, "String") : "") +
@@ -85,16 +123,16 @@
       (etch ? variable("etching_color", color(etch), "hex") + variable("etching_position", "top", "String") : "") +
       variable("mouse_wheel_enabled", "false", "Boolean"));
   const picture = (x, y, w, h, name) =>
-    node("bitmap", { x, y, width: w, height: h, params: 16, style: 0, name }, "",
+    node("bitmap", { x, y, width: w, height: h, params: PARAMS.PLAIN, style: STYLE.DEFAULT, name }, "",
       variable("pivot_point", "center", "String") + variable("stretched_x", "false", "Boolean") + variable("stretched_y", "false", "Boolean"));
   const action = (x, y, w, name, caption, kind = "", h = 25) => button(x, y, w, name, caption, kind === "red", h, kind === "green" ? GREEN : null);
   const field = (x, y, w, name, hint = "") =>
-    node("border", { x, y, width: w, height: 24, params: 16, style: 105 },
+    node("border", { x, y, width: w, height: 24, params: PARAMS.PLAIN, style: STYLE.FIELD },
       label(6, 3, w - 12, 17, hint, `${name}_hint`, { tint: "999999" }) +
-      node("input", { x: 6, y: 3, width: w - 12, height: 18, params: 1, style: 3, name, caption: "" }, "", variable("text_color", "0x333333", "hex")));
+      node("input", { x: 6, y: 3, width: w - 12, height: 18, params: PARAMS.INPUT, style: STYLE.PLAIN, name, caption: "" }, "", variable("text_color", "0x333333", "hex")));
   const card = (x, y, w, h, name, children = "") => background(x, y, w, h, "ffa1a19b", name, background(1, 1, w - 2, h - 2, "ffffffff", "", children));
   const well = (x, y, w, h, name, children = "") =>
-    holder(x, y, w, h, name, node("border", { x: 0, y: 0, width: w, height: h, params: 2064, style: 6, blend: "0.5" }) + children);
+    holder(x, y, w, h, name, node("border", { x: 0, y: 0, width: w, height: h, params: PARAMS.STRETCH_Y, style: STYLE.WELL, blend: "0.5" }) + children);
 
   const banner = (width) =>
     background(1, 0, width - 2, 90, "ff376275", "head", background(2, 2, width - 6, 86, "ff0e3f52", "",
@@ -104,7 +142,7 @@
   const sidebar = (x, y, w, h, sections, foot = "") =>
     well(x, y, w, h, "nav",
       sections.map(([id, caption], at) =>
-        node("region", { x: 3, y: 6 + at * 24, width: w - 6, height: 22, params: 131089, style: 0, name: `nav_${id}`, treshold: 0 },
+        node("region", { x: 3, y: 6 + at * 24, width: w - 6, height: 22, params: PARAMS.GROWING, style: STYLE.DEFAULT, name: `nav_${id}`, treshold: 0 },
           background(0, 0, w - 6, 21, "ff82d1ed", `nav_${id}_on`, background(0, 2, w - 6, 16, "ff63c5e9"), { visible: "false" }) +
           picture(3, 0, 22, 22, `nav_${id}_icon`) +
           label(30, 2, w - 40, 17, caption, `nav_${id}_title`, { tint: "666666", style: "u_bold", etch: "ffb4b4ae" }))).join("") + foot);
@@ -152,7 +190,9 @@
     getTableCell(column) {
       const TableCell = oc.class("TableCell");
       const shown = String(this._cells(column) ?? "");
-      return new TableCell(TableCell.TYPE_TEXT, shown.length > 160 ? `${shown.slice(0, 160)}…` : shown, false, false, null, null, false, shown.length > 50 ? shown.slice(0, 1200) : null);
+      const cut = shown.length > CELL_TEXT ? `${shown.slice(0, CELL_TEXT)}…` : shown;
+      const tip = shown.length > CELL_TIP_FROM ? shown.slice(0, CELL_TIP) : null;
+      return new TableCell(TableCell.TYPE_TEXT, cut, false, false, null, null, false, tip);
     }
   }
   const tableView = (container, columns, selectable = false) => {
@@ -474,7 +514,7 @@
       return labelled(this.label, CONTROL);
     }
     xml(x, y, width) {
-      return caption(this.label, x, y, width) + node("dropmenu", { x, y: y + below(this.label) + 2, width, height: 24, params: 177, style: 3, name: this.name });
+      return caption(this.label, x, y, width) + node("dropmenu", { x, y: y + below(this.label) + 2, width, height: 24, params: PARAMS.DROPMENU, style: STYLE.PLAIN, name: this.name });
     }
     mount(view) {
       const menu = this.find();
@@ -617,7 +657,7 @@
       return this.options.height ?? 110;
     }
     xml(x, y, width) {
-      return node("widget", { x: x - 12, y: y - 18, width: Math.max(64, width) + 24, height: this.height() + 20, params: 16, style: 0, name: this.name }, "",
+      return node("widget", { x: x - 12, y: y - 18, width: Math.max(64, width) + 24, height: this.height() + 20, params: PARAMS.PLAIN, style: STYLE.DEFAULT, name: this.name }, "",
         variable("widget_type", "avatar_image", "String") + (this.options.head ? variable("avatar_image:only_head", "true", "Boolean") : ""));
     }
     refresh() {
@@ -862,7 +902,7 @@
     }
     xml(x, y, width) {
       const size = this.width;
-      return node("bitmap", { x: x + Math.max(0, Math.floor((width - size) / 2)), y, width: size, height: this.height(), params: 16, style: 3, name: this.name }, "",
+      return node("bitmap", { x: x + Math.max(0, Math.floor((width - size) / 2)), y, width: size, height: this.height(), params: PARAMS.PLAIN, style: STYLE.PLAIN, name: this.name }, "",
         variable("stretched_x", "true", "Boolean") + variable("stretched_y", "true", "Boolean") + variable("pivot_point", "center", "String"));
     }
     refresh() {
@@ -900,7 +940,7 @@
     xml(x, y, width) {
       const [back, ink] = this.colors();
       const hex = (number) => `0x${(number >>> 0).toString(16)}`;
-      return node("container", { x, y, width, height: 18, params: 16, style: 0, name: this.name, color: hex(back), background: "true" },
+      return node("container", { x, y, width, height: 18, params: PARAMS.PLAIN, style: STYLE.DEFAULT, name: this.name, color: hex(back), background: "true" },
         text(0, 1, width, 16, String(value(this.content) ?? ""), `${this.name}_text`, { bold: true, align: "center", color: hex(ink), size: 10 }));
     }
     refresh() {
@@ -933,9 +973,9 @@
       const inner = super.xml(this.padding, this.padding, width - 2 * this.padding);
       const edge = paint(this.options.edge ?? "0xffcfcfc5", true);
       const fill = paint(this.options.fill ?? "0xffffffff", true);
-      return node("container", { x, y, width, height, params: 16, style: 0, name: this.name, color: edge, background: "true" },
-        node("container", { x: 1, y: 1, width: width - 2, height: height - 2, params: 16, style: 0, name: `${this.name}_fill`, color: fill, background: "true" }) +
-        (this.options.onClick ? node("region", { x: 0, y: 0, width, height, params: 1, style: 3, name: `${this.name}_hit` }) : "") +
+      return node("container", { x, y, width, height, params: PARAMS.PLAIN, style: STYLE.DEFAULT, name: this.name, color: edge, background: "true" },
+        node("container", { x: 1, y: 1, width: width - 2, height: height - 2, params: PARAMS.PLAIN, style: STYLE.DEFAULT, name: `${this.name}_fill`, color: fill, background: "true" }) +
+        (this.options.onClick ? node("region", { x: 0, y: 0, width, height, params: PARAMS.INPUT, style: STYLE.PLAIN, name: `${this.name}_hit` }) : "") +
         inner);
     }
     mount(view) {
@@ -1021,7 +1061,7 @@
     }
     xml(x, y, width) {
       this.layoutWidth = width;
-      return node("scrollable_itemlist_vertical", { x, y, width, height: this.height(), params: 16, style: 3, name: this.name }, "", variable("spacing", String(this.options.gap ?? 6), "int"));
+      return node("scrollable_itemlist_vertical", { x, y, width, height: this.height(), params: PARAMS.PLAIN, style: STYLE.PLAIN, name: this.name }, "", variable("spacing", String(this.options.gap ?? 6), "int"));
     }
     mount() {
       this.signature = null;
@@ -1178,7 +1218,7 @@
       if (moved && this.key) {
         const remember = this.context.guard(() => {
           clearTimeout(this.saving);
-          this.saving = setTimeout(() => this.context.active && this.save(), 400);
+          this.saving = setTimeout(() => this.context.active && this.save(), SAVE_DELAY);
         }, "saving the window position");
         this.window.addEventListener?.(moved, remember);
       }
@@ -1403,9 +1443,9 @@
         this.waiting = null;
         if (this.disposed) return;
         if (ready()) this.open();
-        else this.waiting = this.context.setTimeout(check, 250);
+        else this.waiting = this.context.setTimeout(check, OPEN_POLL);
       };
-      this.waiting = this.context.setTimeout(check, 250);
+      this.waiting = this.context.setTimeout(check, OPEN_POLL);
     }
     open() {
       if (this.disposed || !this.context.active) return this;
@@ -1609,9 +1649,9 @@
         new Button(label, context.guard(async () => {
           try {
             await writeClipboard(String(value(source) ?? ""));
-            ui.toast("Copied", { duration: 1500 });
+            ui.toast("Copied", { duration: COPIED_TOAST });
           } catch {
-            ui.toast("Copy failed", { duration: 2500 });
+            ui.toast("Copy failed", { duration: COPY_FAILED_TOAST });
           }
         }, "the copy button"), options),
       field: (label, content, options) => new Field(label, content, options),
@@ -1624,8 +1664,8 @@
         let seen = null;
         let rows = [];
         const sum = (data) => {
-          let hash = 2166136261;
-          for (let at = 0; at < (data?.length ?? 0); at++) hash = Math.imul(hash ^ data[at], 16777619);
+          let hash = FNV_OFFSET;
+          for (let at = 0; at < (data?.length ?? 0); at++) hash = Math.imul(hash ^ data[at], FNV_PRIME);
           return `${data?.length ?? 0}:${hash >>> 0}`;
         };
         return new Table({ height: 160, ...options, columns: [["at", "At", 0.14, "center"], ["bytes", "Bytes", 0.58], ["text", "Text", 0.28]], rows: () => {
@@ -1744,7 +1784,7 @@
           run(event);
         });
       },
-      toast(message, { title = context.info?.name ?? context.id, duration = 4000 } = {}) {
+      toast(message, { title = context.info?.name ?? context.id, duration = TOAST_DURATION } = {}) {
         if (!ready() || !context.active) return console.log(`[${context.id}]`, message);
         const width = 280;
         const body = String(message);

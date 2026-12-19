@@ -146,7 +146,7 @@ export interface Game {
   readonly me: { id: number; name: string; figure: string; gender: string; club: number; index?: number; x?: number; y?: number; z?: number; dir?: number } | null;
   readonly room: Room | null;
   on(type: "chat" | "shout" | "whisper" | "message", fn: (event: ChatEvent) => void): Dispose;
-  on(type: "userJoin", fn: (event: { user: Partial<User>; message: Message }) => void): Dispose;
+  on(type: "userJoin", fn: (event: { user: User; message: Message }) => void): Dispose;
   on(type: "userLeave", fn: (event: { user: User | null; index: number; message: Message }) => void): Dispose;
   on(type: "furniAdd" | "furniMove", fn: (event: FurniEvent) => void): Dispose;
   on(type: "furniRemove" | "roomEnter", fn: (event: { id: number; message: Message }) => void): Dispose;
@@ -158,16 +158,16 @@ export interface Game {
   watch(fn: () => void): Dispose;
   say(text: string, style?: number): void;
   shout(text: string, style?: number): void;
-  whisper(to: string | User, text: string, style?: number): void;
-  walk(x: number, y: number): void;
+  whisper(to: string | Pick<User, "name">, text: string, style?: number): void;
+  walk(x: number, y: number): boolean;
   sign(number: number): void;
   dance(style?: number): void;
   wave(): void;
   sit(on?: boolean): void;
-  move(item: number | Furni, x: number, y: number, dir?: number): void;
-  use(item: number | Furni, param?: number): void;
-  pickup(item: number | Furni): void;
-  goTo(roomId: number): void;
+  move(item: number | Pick<Furni, "id">, x: number, y: number, dir?: number): boolean;
+  use(item: number | Pick<Furni, "id">, param?: number): boolean;
+  pickup(item: number | (Pick<Furni, "id"> & Partial<Pick<Furni, "wall">>)): boolean;
+  goTo(roomId: number): boolean | undefined;
   readonly engine: unknown;
   readonly session: unknown;
 }

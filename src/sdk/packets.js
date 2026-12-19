@@ -218,6 +218,7 @@
 
   const toBytes = (value) => (value instanceof Packet ? value.bytes : value instanceof Uint8Array ? value : Uint8Array.from(value ?? []));
 
+  const fieldNames = (name) => fieldsOf(classOf("out", name)).fields.filter((field) => field.param >= 0).map((field) => field.name);
   const argsFor = (direction, name, values) => {
     const type = classOf(direction, name);
     if (!type) throw new Error(`no ${direction === "in" ? "incoming" : "outgoing"} message ${name}`);
@@ -257,7 +258,11 @@
       return oc.inject(short(target), first ?? {}) > 0;
     }
     if (values.length === 1 && first && typeof first == "object" && !Array.isArray(first) && !(first instanceof Uint8Array) && !first.constructor?.name?.match(/^(Short|Byte|Long)$/)) {
-      const { args } = argsFor("out", target, first);
+      const { args, rest } = argsFor("out", target, first);
+      const unknown = Object.keys(rest);
+      const fixed = unknown.filter((key) => fieldsOf(classOf("out", target)).fields.some((field) => field.name === key));
+      if (fixed.length) throw new Error(`${short(target)} can not set ${fixed.join(", ")} when sending; it takes ${fieldNames(target).join(", ") || "nothing"}`);
+      if (unknown.length) throw new Error(`${short(target)} has no field ${unknown.join(", ")}; it has ${fieldNames(target).join(", ") || "none"}`);
       return oc.send(short(target), ...args) !== false;
     }
     return oc.send(short(target), ...values) !== false;
