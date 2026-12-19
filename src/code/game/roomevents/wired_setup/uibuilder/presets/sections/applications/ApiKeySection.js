@@ -1,4 +1,4 @@
-var ApiKeySection = class extends HabbiconState {
+var ApiKeySection = class extends AbstractSectionPreset {
   static {
     __name(this, "ApiKeySection");
   }

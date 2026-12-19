@@ -435,7 +435,7 @@ var RoomChatInputView = class RoomChatInputView {
     if (this._window == null || this._inputField == null) return;
     let e = this.widget.anotherFieldHasFocus;
     this._window.visible = !e;
-    this._inputField.editable = !e && !this.widget._r2deb744cd34438;
+    this._inputField.editable = !e && !this.widget.floodBlocked;
     if (e) {
       this._inputField.unfocus();
       this.hideTransientSelectors();
@@ -504,7 +504,7 @@ var RoomChatInputView = class RoomChatInputView {
     if (
       (this._isGameSession && this._window?.visible !== true) ||
       this._bubblecont == null ||
-      this.widget._r2deb744cd34438 ||
+      this.widget.floodBlocked ||
       this.widget.anotherFieldHasFocus ||
       this._rdb7d24d0b36752()
     )
@@ -602,7 +602,7 @@ var RoomChatInputView = class RoomChatInputView {
     if (!(
       this._isGameSession ||
       this.widget.messageListener == null ||
-      this.widget._r2deb744cd34438 ||
+      this.widget.floodBlocked ||
       this.widget.handler.container?.roomSession == null
     )) {
       this.widget.messageListener.processWidgetMessage(new RoomWidgetChatTypingMessage(this._isTyping));
@@ -666,7 +666,7 @@ var RoomChatInputView = class RoomChatInputView {
   sendChatFromInputField(e = false) {
     if (
       (this._isGameSession && this._window?.visible !== true) ||
-      this.widget._r2deb744cd34438 ||
+      this.widget.floodBlocked ||
       this.widget.anotherFieldHasFocus ||
       this._showingPlaceholderText ||
       this._inputField == null ||

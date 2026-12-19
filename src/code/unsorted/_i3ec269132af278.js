@@ -4,7 +4,7 @@ var _i3ec269132af278 = class extends WiredUIPreset {
   }
   _content;
   _variable;
-  _r62d934152ddb58;
+  _operationDropdown;
   _r16b76f2246ad53;
   _r090ab6fe661829;
   setupPreset(e) {
@@ -14,10 +14,10 @@ var _i3ec269132af278 = class extends WiredUIPreset {
     this._variable = t.createVariablePicker(
       (a) => a.variableTarget === WiredInputSourcePicker.USER_SOURCE && a.canWriteValue,
     );
-    this._r62d934152ddb58 = t.createDropdown(
+    this._operationDropdown = t.createDropdown(
       new DropdownParam(
         this.l("variables.operation.tooltip"),
-        _ic38ca0f1746d9b._rae3df9dad9d21c(this.localizations),
+        _ic38ca0f1746d9b.operatorOptions(this.localizations),
         () => this._rb5e838e0927ee1(),
         this.l("variables.operation.advanced"),
         100,
@@ -40,7 +40,7 @@ var _i3ec269132af278 = class extends WiredUIPreset {
     this._content = t.createSimpleListView(true, [
       t.createText(this.l("cinematic.speech.completion.info"), r),
       this._variable,
-      t.createSimpleListView(false, [this._r62d934152ddb58, this._r16b76f2246ad53], true),
+      t.createSimpleListView(false, [this._operationDropdown, this._r16b76f2246ad53], true),
       t.createText(this.l("cinematic.speech.completion.when"), new TextParam(TextParam.MODE_MULTILINE, true)),
       this._r090ab6fe661829,
     ]);
@@ -54,7 +54,7 @@ var _i3ec269132af278 = class extends WiredUIPreset {
       e.getInt(7),
       e.getInt(8),
     );
-    this._r62d934152ddb58.selectedId = e.getInt(6);
+    this._operationDropdown.selectedId = e.getInt(6);
     this._r090ab6fe661829.mask = e.getInt(11);
     this._rb5e838e0927ee1();
   }
@@ -66,7 +66,7 @@ var _i3ec269132af278 = class extends WiredUIPreset {
     this._r16b76f2246ad53.hideDetachedWindows();
   }
   _rb5e838e0927ee1() {
-    this._r16b76f2246ad53.disabled = !_ic38ca0f1746d9b._rcb04905972033c(this._r62d934152ddb58.selectedId);
+    this._r16b76f2246ad53.disabled = !_ic38ca0f1746d9b._rcb04905972033c(this._operationDropdown.selectedId);
     this._r16b76f2246ad53.hideDetachedWindows();
     this._r16b76f2246ad53.refreshClaimedSourceVisibility();
   }
@@ -75,8 +75,8 @@ var _i3ec269132af278 = class extends WiredUIPreset {
   }
   get intParams() {
     return [
-      this._r62d934152ddb58.selectedId,
-      _ic38ca0f1746d9b._rcb04905972033c(this._r62d934152ddb58.selectedId) ? this._r16b76f2246ad53.option : 0,
+      this._operationDropdown.selectedId,
+      _ic38ca0f1746d9b._rcb04905972033c(this._operationDropdown.selectedId) ? this._r16b76f2246ad53.option : 0,
       this._r16b76f2246ad53.numberValue,
       this._r16b76f2246ad53.target,
     ];

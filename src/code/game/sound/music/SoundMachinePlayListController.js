@@ -203,7 +203,7 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
     let t = e;
     let r = ClassUtils.getParserAs(t, PlayListMessageParser);
     if (r == null || (r.furniId !== -1 && r.furniId !== this.startPlaying)) return;
-    let a = r._r30490a12b4ed22;
+    let a = r.synchronizationCount;
     let s = this.convertParserPlayList(r.playList);
     if (s.length === 0) return;
     this._playListEntries = s;

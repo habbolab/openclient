@@ -10,9 +10,7 @@ var AvatarEditorMessageHandler = class {
     this._communication.addHabboConnectionMessageEvent(new WardrobeMessageEvent(this.onWardrobe));
     this._communication.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this.onUserRights));
     this._communication.addHabboConnectionMessageEvent(new AvatarEffectAddedMessageEvent(this.onAvatarEffectAdded));
-    this._communication.addHabboConnectionMessageEvent(
-      new AvatarEffectExpiredMessageEvent(this.onAvatarEffectExpired),
-    );
+    this._communication.addHabboConnectionMessageEvent(new AvatarEffectExpiredMessageEvent(this.onAvatarEffectExpired));
     this._communication.addHabboConnectionMessageEvent(
       new AvatarEffectActivatedMessageEvent(this.onAvatarEffectActivated),
     );
@@ -20,9 +18,7 @@ var AvatarEditorMessageHandler = class {
       new AvatarEffectSelectedMessageEvent(this.onAvatarEffectSelected),
     );
     this._communication.addHabboConnectionMessageEvent(new AvatarEffectMessageEvent(this.onRoomAvatarEffects));
-    this._communication.addHabboConnectionMessageEvent(
-      new CheckUserNameResultMessageEvent(this.onCheckUserNameResult),
-    );
+    this._communication.addHabboConnectionMessageEvent(new CheckUserNameResultMessageEvent(this.onCheckUserNameResult));
   }
   dispose() {
     this._communication = null;

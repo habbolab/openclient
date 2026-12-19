@@ -193,7 +193,7 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     if (r != null) {
       this.events.dispatchEvent?.(new RoomSessionEvent(RoomSessionEvent.ENDED, r, t));
       r.dispose();
-      this._roomEngine?._r3e3c540f654139();
+      this._roomEngine?.purgeRoomContent();
       System.pauseForGCIfCollectionImminent(RoomSessionManager.GC_IMMINENCE);
     }
   }

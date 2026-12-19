@@ -137,7 +137,7 @@ var _i35f3ef5601dea3 = class _i35f3ef5601dea3 extends WiredUIPreset {
         (this._rfbb7398be674dc && !this._variable.selected.hasValue)
         ? this._roomEvents.localization.getLocalization("wiredfurni.error.context_menu.invalid_predicate")
         : this._rfbb7398be674dc
-          ? this._r857c57ee4eb8f1._r5b3688f434eaef
+          ? this._r857c57ee4eb8f1.currentValidationError
           : null
       : null;
   }
@@ -168,7 +168,7 @@ var _i35f3ef5601dea3 = class _i35f3ef5601dea3 extends WiredUIPreset {
           : this._r857c57ee4eb8f1.selected == null
             ? "?"
             : this._r857c57ee4eb8f1.selected.variableName;
-      e = (this._rdfd71a07bb23ff.selected?._rd1c4900accedcf ?? "") + " " + t;
+      e = (this._rdfd71a07bb23ff.selected?.displayString ?? "") + " " + t;
     }
     this._summary.buttonText = this._variable.selected.variableName + " " + e;
   }

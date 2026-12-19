@@ -2909,7 +2909,7 @@ ${o ?? ""}`;
       I.save(w, "Habbo" + o);
     }
   }
-  _r3e3c540f654139() {
+  purgeRoomContent() {
     this._roomContentLoader?.purge();
   }
   get _rcd3705bdcee63e() {

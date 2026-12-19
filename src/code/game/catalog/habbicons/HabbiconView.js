@@ -393,14 +393,14 @@ var HabbiconView = class HabbiconView {
     r.description = "Server-driven habbicon state and price.";
     r.collectionHabbiconCount = t.habbicons.length;
     r.state = e.state;
-    r.favorite = r.state === _i944d2ca5d333ca.FAVORITED;
-    r.owned = r.favorite || r.state === _i944d2ca5d333ca.OWNED;
-    r.claimable = r.state === _i944d2ca5d333ca.CLAIMABLE;
+    r.favorite = r.state === HabbiconState.FAVORITED;
+    r.owned = r.favorite || r.state === HabbiconState.OWNED;
+    r.claimable = r.state === HabbiconState.CLAIMABLE;
     r.isReward = false;
     r.priceCredits = e.priceCredits;
     r.priceActivityPoints = e.priceActivityPoints;
     r.activityPointType = e.activityPointType;
-    r.purchasable = r.state === _i944d2ca5d333ca.NOT_OWNED && this.hasHabbiconPrice(r);
+    r.purchasable = r.state === HabbiconState.NOT_OWNED && this.hasHabbiconPrice(r);
     r.color = this.seededColor((r.habbiconId * 37 + r.collectionId * 11) | 0);
     return r;
   }
@@ -417,9 +417,9 @@ var HabbiconView = class HabbiconView {
     a.description = "Collection reward habbicon.";
     a.collectionHabbiconCount = t.habbicons.length;
     a.state = r;
-    a.favorite = r === _i944d2ca5d333ca.FAVORITED;
-    a.owned = a.favorite || r === _i944d2ca5d333ca.OWNED;
-    a.claimable = r === _i944d2ca5d333ca.CLAIMABLE;
+    a.favorite = r === HabbiconState.FAVORITED;
+    a.owned = a.favorite || r === HabbiconState.OWNED;
+    a.claimable = r === HabbiconState.CLAIMABLE;
     a.purchasable = false;
     a.isReward = true;
     a.priceCredits = 0;

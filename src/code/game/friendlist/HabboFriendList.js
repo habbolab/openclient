@@ -176,8 +176,8 @@ var HabboFriendList = class HabboFriendList extends Component {
   getFriend(e) {
     return this._view == null ? null : this._categories.findFriend(e);
   }
-  _r4ea764caae4b99() {
-    return this._categories?._r4ea764caae4b99() ?? [];
+  getFriends() {
+    return this._categories?.getFriends() ?? [];
   }
   getFriendNames() {
     return this._categories.getFriendNames();

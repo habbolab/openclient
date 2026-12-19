@@ -95,7 +95,7 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
         this._rd9885c21859e6c = a === "" ? null : p;
         this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LOCALIZATION_LOADED));
         if (a !== "" && o()) {
-          this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType._r34470928c1c677));
+          this.events.dispatchEvent?.(new FlashEvent(LocalizationEventType.LANGUAGE_CHANGED));
         }
       }, "finishLoad");
       try {

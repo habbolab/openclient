@@ -1,4 +1,4 @@
-var PlaceholderTypeSection = class extends HabbiconState {
+var PlaceholderTypeSection = class extends AbstractSectionPreset {
   static {
     __name(this, "PlaceholderTypeSection");
   }

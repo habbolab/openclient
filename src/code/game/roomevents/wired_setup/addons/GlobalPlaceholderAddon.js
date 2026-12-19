@@ -64,7 +64,7 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
       let s = e.getInt(2);
       this._roomDropdown.reinit(this.findRooms(), s);
       this.initPlaceholdersForRoom(this._roomDropdown.selected, a);
-      this._lastSelectedPlaceholderName = this._placeholderDropdown.selected?._rd1c4900accedcf ?? null;
+      this._lastSelectedPlaceholderName = this._placeholderDropdown.selected?.displayString ?? null;
     }
   }
   readIntParamsFromForm() {
@@ -80,7 +80,7 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
       e += this._valueInput.text;
     } else {
       if (this._placeholderDropdown.selected != null) {
-        e += this._placeholderDropdown.selected._rd1c4900accedcf;
+        e += this._placeholderDropdown.selected.displayString;
       }
     }
     return e;
@@ -108,9 +108,9 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
       (this._lastSelectedPlaceholderName != null &&
         this._lastSelectedPlaceholderName === this._placeholderNameSection.placeholderName)
     ) {
-      this._placeholderNameSection.placeholderName = e?._rd1c4900accedcf ?? "";
+      this._placeholderNameSection.placeholderName = e?.displayString ?? "";
     }
-    this._lastSelectedPlaceholderName = this._placeholderDropdown.selected?._rd1c4900accedcf ?? null;
+    this._lastSelectedPlaceholderName = this._placeholderDropdown.selected?.displayString ?? null;
   }, "onPlaceholderSelected");
   findRooms() {
     let e = new Set();
@@ -121,7 +121,7 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
           t.push(new ExpandableDropdownOption(r.roomId, r.roomName));
           e.add(r.roomId);
         }
-    t.sort((r, a) => r._rd1c4900accedcf.localeCompare(a._rd1c4900accedcf));
+    t.sort((r, a) => r.displayString.localeCompare(a.displayString));
     return t;
   }
 };

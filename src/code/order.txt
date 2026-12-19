@@ -1383,7 +1383,7 @@ game/communication/messages/incoming/friendfurni/FriendFurniStartConfirmationMes
 game/communication/messages/incoming/friendlist/AcceptFriendFailureData.js
 game/communication/messages/parser/friendlist/AcceptFriendResultMessageParser.js
 game/communication/messages/incoming/friendlist/AcceptFriendResultEvent.js
-unsorted/_ic167bb86288609.js
+game/communication/messages/incoming/friendlist/InstantMessageContentData.js
 game/communication/messages/incoming/friendlist/MessageHistoryEntry.js
 game/communication/messages/parser/friendlist/ConsoleMessageHistoryMessageParser.js
 game/communication/messages/incoming/friendlist/ConsoleMessageHistoryEvent.js
@@ -3387,7 +3387,7 @@ game/communication/messages/incoming/userdefinedroomevents/WiredFurniTransparenc
 game/communication/messages/parser/userdefinedroomevents/FurniTransparencyData.js
 game/communication/messages/parser/userdefinedroomevents/FurniHighlightData.js
 game/communication/messages/parser/userdefinedroomevents/WiredFurniVisualizationStateMessageParser.js
-iid/IIDWiredMenuController.js
+game/communication/messages/incoming/userdefinedroomevents/WiredFurniVisualizationStateMessageEvent.js
 game/communication/messages/parser/userdefinedroomevents/WiredUserHighlightMessageParser.js
 game/communication/messages/incoming/userdefinedroomevents/WiredUserHighlightMessageEvent.js
 game/communication/messages/parser/userdefinedroomevents/WiredUserTransparencyMessageParser.js
@@ -3681,7 +3681,7 @@ iid/IIDHabboClubCenter.js
 iid/IIDSpecialItemsController.js
 iid/IIDVaultController.js
 game/catalog/habbicons/HabbiconControllerEvent.js
-unsorted/_i944d2ca5d333ca.js
+game/catalog/habbicons/HabbiconState.js
 iid/IIDHabbiconController.js
 iid/IIDHabboFreeFlowChat.js
 unsorted/_i49712cf80c534c.js
@@ -4250,7 +4250,7 @@ game/catalog/collectibles/renderer/collections/CollectionProgressColorUtil.js
 game/catalog/collectibles/renderer/collections/CollectionsNavigationNodeRenderer.js
 game/catalog/collectibles/tabs/subviews/CollectibleEffectPreviewer.js
 game/catalog/collectibles/tabs/subviews/CollectibleProductPreviewer.js
-game/communication/messages/incoming/friendlist/InstantMessageContentData.js
+game/catalog/collectibles/renderer/AbstractCollectibleItemRenderer.js
 game/catalog/collectibles/renderer/model/CollectionItemWrapper.js
 game/catalog/collectibles/renderer/collections/CollectibleItemRenderer.js
 game/catalog/collectibles/tabs/subviews/CollectionView.js
@@ -5810,7 +5810,7 @@ unsorted/_i5da20e7cda3c27.js
 unsorted/_if6d7efdcd043fa.js
 unsorted/_ic7839611f485b0.js
 game/roomevents/wired_setup/uibuilder/params/ListScrollParams.js
-game/catalog/habbicons/HabbiconState.js
+game/roomevents/wired_setup/uibuilder/presets/sections/AbstractSectionPreset.js
 game/roomevents/wired_setup/common/VariableExtraSourceTypes.js
 game/roomevents/wired_setup/inputsources/WiredInputSourcePicker.js
 game/roomevents/wired_setup/uibuilder/presets/sections/ValueOrVariableSection.js
@@ -5992,7 +5992,7 @@ unsorted/_i8dd2e8f89ba183.js
 unsorted/_ic6d7c3983f54ac.js
 unsorted/_i489d53752bdb03.js
 unsorted/_i16503e4f112eb2.js
-unsorted/_i6a93c9a27b2932.js
+game/roomevents/RoomEventsIncomingMessages.js
 game/roomevents/misc/SelfDonationToolView.js
 game/roomevents/misc/SelfDonationTool.js
 game/roomevents/wired_menu/tabs/WiredMenuDefaultTab.js

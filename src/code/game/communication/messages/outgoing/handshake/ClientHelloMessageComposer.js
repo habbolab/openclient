@@ -13,7 +13,7 @@ var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
   _clientTypeName = "FLASH34";
   dispose() {}
   getMessageArray() {
-    let e = "134_classic-js-ed9b3b419657";
+    let e = "145_classic-js-2b526329cb8c";
     let t = Reflect.get(globalThis, "__HABBO_AIR_HOST_MODE__");
     let r = ClientPlatformEnum.HTML;
     if (t === "electron") {

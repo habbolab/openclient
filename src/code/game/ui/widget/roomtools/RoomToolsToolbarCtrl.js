@@ -27,7 +27,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
       this._window.procedure = this.onWindowEvent;
       this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowEvent);
-      e.localizations?.events?.addEventListener?.(HabboLocalizationEventType._r34470928c1c677, this._r39afaf846fce13);
+      e.localizations?.events?.addEventListener?.(HabboLocalizationEventType.LANGUAGE_CHANGED, this._r39afaf846fce13);
       this._expandedBranchOffset = this.getCollapsedExpandedOffsetX();
       this.updateVisuals();
       this.ensureUpdateRegistration();
@@ -38,7 +38,7 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     this.removeUpdateRegistration();
     this.removeRoomMouseBlockRect();
     this._widget?.localizations?.events?.removeEventListener?.(
-      HabboLocalizationEventType._r34470928c1c677,
+      HabboLocalizationEventType.LANGUAGE_CHANGED,
       this._r39afaf846fce13,
     );
     this._roomToolsHistory?.dispose();

@@ -1,4 +1,4 @@
-var BorderSection = class extends HabbiconState {
+var BorderSection = class extends AbstractSectionPreset {
   static {
     __name(this, "BorderSection");
   }

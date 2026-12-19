@@ -80,7 +80,7 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
       e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED, this.onSelectionChanged);
       e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onSelectionChanged);
       e.addEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUserRemoved);
-      e.addEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this._ra8259856b503e9);
+      e.addEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideFurniChooserWidget);
       super.registerUpdateEvents(e);
     }
   }
@@ -93,7 +93,7 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
       e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED, this.onSelectionChanged);
       e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.OBJECT_DESELECTED, this.onSelectionChanged);
       e.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.USER_REMOVED, this.onUserRemoved);
-      e.removeEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this._ra8259856b503e9);
+      e.removeEventListener?.(HideRoomWidgetEvent.HIDE_ROOM_WIDGET, this.onHideFurniChooserWidget);
     }
   }
   get items() {
@@ -113,11 +113,11 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
   onUserRemoved = __name((e) => {
     this._areaMenu?.remove(e.id, e.category);
   }, "onUserRemoved");
-  _ra8259856b503e9 = __name((e) => {
+  onHideFurniChooserWidget = __name((e) => {
     if (e.widgetType === RoomWidgetEnum.USER_CHOOSER) {
       this.closeAreaMenu();
     }
-  }, "_ra8259856b503e9");
+  }, "onHideFurniChooserWidget");
   onChooserContent = __name((e) => {
     if (!(e == null || e.items == null)) {
       this.closeAreaMenu();

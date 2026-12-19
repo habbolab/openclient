@@ -34,7 +34,7 @@ var InnerBorderFramePreset = class extends FramePreset {
           f.blendSpacer = l;
           s.push(l);
         }
-        if (s.length === 1 && (f instanceof SectionPreset || f instanceof HabbiconState)) {
+        if (s.length === 1 && (f instanceof SectionPreset || f instanceof AbstractSectionPreset)) {
           f.splitterVisible = false;
         }
       }

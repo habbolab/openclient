@@ -411,12 +411,12 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
   }
   createEntry(e) {
     let t = e.habbiconState;
-    return t !== _i944d2ca5d333ca.OWNED && t !== _i944d2ca5d333ca.FAVORITED
+    return t !== HabbiconState.OWNED && t !== HabbiconState.FAVORITED
       ? null
       : new MessengerHabbiconPickerEntry(
           e.habbiconId,
           this.resolveEntryName(e.habbiconId),
-          t === _i944d2ca5d333ca.FAVORITED,
+          t === HabbiconState.FAVORITED,
         );
   }
   resolveEntryName(e) {

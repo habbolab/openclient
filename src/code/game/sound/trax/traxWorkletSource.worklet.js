@@ -242,50 +242,50 @@ var _ = class extends AudioWorkletProcessor {
   static {
     o(this, "_i0e74bc3a09a08c");
   }
-  _rabe3e18d31328f;
-  _r6985d7ad7af806 = new Float32Array(TraxMixer.BUFFER_LENGTH);
+  _workletMixer;
+  _workletBlock = new Float32Array(TraxMixer.BUFFER_LENGTH);
   _workletBlockLength = 0;
-  _re0a832d86f9e7f = 0;
+  _workletBlockIndex = 0;
   _started = false;
-  _rd10c7786e65fe3 = Number.POSITIVE_INFINITY;
+  _stopAtTime = Number.POSITIVE_INFINITY;
   constructor(i) {
     super();
     let e = i.processorOptions;
     let s = e.samples.map((c) => TraxSampleData.fromSnapshot(c));
     let a = e.sequence.map((c) => c.map(([b, n]) => ({ start: b, sample: s[n] })));
-    this._rabe3e18d31328f = new TraxMixer(a, e.length, e.start, e.end, e.fadeIn, e.fadeOut);
+    this._workletMixer = new TraxMixer(a, e.length, e.start, e.end, e.fadeIn, e.fadeOut);
     this.port.onmessage = (c) => {
       if (c.data[0] === "stop") {
-        this._rabe3e18d31328f = null;
+        this._workletMixer = null;
       } else {
-        this._rd10c7786e65fe3 = c.data[1];
+        this._stopAtTime = c.data[1];
       }
     };
   }
   process(i, e) {
     let s = e[0];
-    if (this._rabe3e18d31328f == null || s.length === 0) return false;
+    if (this._workletMixer == null || s.length === 0) return false;
     if (!this._started) {
       this._started = true;
       this.port.postMessage(["started", currentTime]);
     }
     let a = s[0].length;
     for (let c = 0; c < a; c++) {
-      if (currentTime + c / sampleRate >= this._rd10c7786e65fe3) return this.complete();
+      if (currentTime + c / sampleRate >= this._stopAtTime) return this.complete();
       if (
-        this._re0a832d86f9e7f === this._workletBlockLength &&
-        ((this._workletBlockLength = this._rabe3e18d31328f.read(this._r6985d7ad7af806, true)),
-        (this._re0a832d86f9e7f = 0),
+        this._workletBlockIndex === this._workletBlockLength &&
+        ((this._workletBlockLength = this._workletMixer.read(this._workletBlock, true)),
+        (this._workletBlockIndex = 0),
         this._workletBlockLength === 0)
       )
         return this.complete();
-      let b = this._r6985d7ad7af806[this._re0a832d86f9e7f++];
+      let b = this._workletBlock[this._workletBlockIndex++];
       for (let n of s) n[c] = b;
     }
     return true;
   }
   complete() {
-    this._rabe3e18d31328f = null;
+    this._workletMixer = null;
     this.port.postMessage(["complete"]);
     return false;
   }

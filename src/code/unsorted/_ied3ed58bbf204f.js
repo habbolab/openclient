@@ -50,6 +50,6 @@ var _ied3ed58bbf204f = class extends DefaultTriggerConf {
     return [this._type];
   }
   readStringParamFromForm() {
-    return this._selection.selectedId === -1 ? "" : (this._selection.selected?._rd1c4900accedcf ?? "");
+    return this._selection.selectedId === -1 ? "" : (this._selection.selected?.displayString ?? "");
   }
 };

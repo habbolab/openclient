@@ -559,7 +559,7 @@ var _if9ca7b9edc8fe3 = class _if9ca7b9edc8fe3 extends Component {
     return this._r46668adcc72637.get(t + ":" + r) ?? 0;
   }
   get friends() {
-    return this._manager.friendlist?._r4ea764caae4b99() ?? [];
+    return this._manager.friendlist?.getFriends() ?? [];
   }
   getFriend(t) {
     return this._manager.friendlist?.getFriend(t) ?? null;

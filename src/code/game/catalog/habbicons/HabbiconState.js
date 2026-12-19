@@ -1,38 +1,11 @@
-var HabbiconState = class extends WiredUIPreset {
+var HabbiconState = class {
   static {
     __name(this, "HabbiconState");
   }
-  _section = null;
-  constructor(e, t, r) {
-    super(e, t, r);
-  }
-  setupPreset(...e) {}
-  initializeSection(e, t, r = null) {
-    this._section = this._presetManager.createSection(e, t, r);
-  }
-  get window() {
-    return this._section.window;
-  }
-  set sectionTitle(e) {
-    this._section.titleText = e;
-  }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
-  }
-  set splitterVisible(e) {
-    this._section.splitterVisible = e;
-  }
-  set headerVisible(e) {
-    this._section.headerVisible = !!e;
-  }
-  get childPresets() {
-    return [this._section];
-  }
-  dispose() {
-    if (!this.disposed) {
-      super.dispose();
-      this._section = null;
-    }
-  }
+  static NOT_OWNED = 0;
+  static CLAIMABLE = 1;
+  static OWNED = 2;
+  static FAVORITED = 3;
+  static PURCHASABLE = 4;
+  static REWARD = 5;
 };

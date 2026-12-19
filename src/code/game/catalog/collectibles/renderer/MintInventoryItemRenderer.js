@@ -1,4 +1,4 @@
-var MintInventoryItemRenderer = class extends InstantMessageContentData {
+var MintInventoryItemRenderer = class extends AbstractCollectibleItemRenderer {
   constructor(t, r, a, s, o) {
     super(t, new MintableItemWrapper(r, o), a);
     this._mintInventoryListWidget = s;

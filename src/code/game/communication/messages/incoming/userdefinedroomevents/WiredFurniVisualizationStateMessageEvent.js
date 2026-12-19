@@ -1,6 +1,6 @@
-var IIDWiredMenuController = class extends CoreMessageEvent {
+var WiredFurniVisualizationStateMessageEvent = class extends CoreMessageEvent {
   static {
-    __name(this, "IIDWiredMenuController");
+    __name(this, "WiredFurniVisualizationStateMessageEvent");
   }
   constructor(e) {
     super(e, WiredFurniVisualizationStateMessageParser);

@@ -59,7 +59,7 @@ var HabbiconRewardPanelView = class {
     }
   }
   _r642e70a4fd3645(e) {
-    this._r3a78c2fe065833.visible = e.priceCredits > 0 || e.priceActivityPoints <= 0;
+    this.rewardBuyPrice.visible = e.priceCredits > 0 || e.priceActivityPoints <= 0;
     this.rewardBuyActivityPointsRow.visible = e.priceActivityPoints > 0;
     this.rewardBuyCreditsAmount.text = Math.max(0, e.priceCredits).toString();
     this.rewardBuyCurrencyIcon.text = Math.max(0, e.priceActivityPoints).toString();
@@ -70,7 +70,7 @@ var HabbiconRewardPanelView = class {
     );
     let t = this._rabfc77f35770f3;
     let r = [
-      { group: this._r3a78c2fe065833, amount: this.rewardBuyCreditsAmount, icon: this._r03d7dd67f252c3 },
+      { group: this.rewardBuyPrice, amount: this.rewardBuyCreditsAmount, icon: this._r03d7dd67f252c3 },
       {
         group: this.rewardBuyActivityPointsRow,
         amount: this.rewardBuyCurrencyIcon,
@@ -188,7 +188,7 @@ var HabbiconRewardPanelView = class {
   get rewardBuyCreditsAmount() {
     return this._window.findChildByName("reward_buy_price");
   }
-  get _r3a78c2fe065833() {
+  get rewardBuyPrice() {
     return this._window.findChildByName("reward_buy_credits_row");
   }
   get rewardBuyActivityPointsRow() {

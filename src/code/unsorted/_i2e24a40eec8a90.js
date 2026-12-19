@@ -2,42 +2,42 @@ var _i2e24a40eec8a90 = class {
   static {
     __name(this, "_i2e24a40eec8a90");
   }
-  static _r3d6ea350f81d1e = 8;
-  static _rbb239938995667 = "    ";
-  static _r76baed60ed3120 = "|";
+  static COLUMN_GAP = 8;
+  static LITERAL_TAB_SPACES = "    ";
+  static MEASUREMENT_GUARD_BASE = "|";
   static apply(e, t, r, a, s, o, d) {
     s |= 0;
     if (!d) {
       if (r.tabStops == null) {
         r.tabStops = [];
       }
-      this._r17e3cba67cabd3(e, r, a, s, true);
+      this.configureTextField(e, r, a, s, true);
       e.htmlText = t;
       return;
     }
     let c = t
       .split("	")
-      .join(this._rbb239938995667)
+      .join(this.LITERAL_TAB_SPACES)
       .replace(
         /\r\n?/g,
         `
 `,
       );
-    let f = this._r8c4af2def9fe9d(e, c, r, a, s, o);
+    let f = this.calculateLayout(e, c, r, a, s, o);
     r.tabStops = f.tabStops;
-    this._r17e3cba67cabd3(e, r, a, s, true);
-    e.htmlText = this._r2bee66979dd0c5(c, f._r3fcb4d3490922c);
+    this.configureTextField(e, r, a, s, true);
+    e.htmlText = this.createRenderedHtml(c, f.terminalRows);
   }
-  static _r8c4af2def9fe9d(e, t, r, a, s, o) {
+  static calculateLayout(e, t, r, a, s, o) {
     let d = [];
     let c = [];
     for (let w of t.split(`
 `)) {
-      let I = w.split(_i49712cf80c534c._r2ea4180d847d3a);
+      let I = w.split(_i49712cf80c534c.TABLE_TAB_MARKER);
       d.push(I);
       for (let C of I) c.push(C);
     }
-    let f = this._rabdee6ca1af3e9(t);
+    let f = this.createMeasurementGuard(t);
     let l =
       c.join(
         f +
@@ -45,7 +45,7 @@ var _i2e24a40eec8a90 = class {
 `,
       ) + f;
     r.tabStops = [];
-    this._r17e3cba67cabd3(e, r, a, s, false);
+    this.configureTextField(e, r, a, s, false);
     e.htmlText = l;
     let b = [];
     let _ = [];
@@ -58,23 +58,23 @@ var _i2e24a40eec8a90 = class {
           b[C] = W;
         }
         if (C === I.length - 1 && I.length > 1) {
-          _[w] = !this._r8bd5a124897419(e, u, f);
+          _[w] = !this.hasVisibleContent(e, u, f);
         }
         u++;
       }
     }
-    let p = Math.max(1, Math.round(this._r3d6ea350f81d1e * o)) | 0;
+    let p = Math.max(1, Math.round(this.COLUMN_GAP * o)) | 0;
     let m = 0;
     let v = [];
     for (let w of b) {
       m = (m + (Math.ceil(Number(w)) | 0) + p) | 0;
       v.push(m);
     }
-    return { tabStops: v, _r3fcb4d3490922c: _ };
+    return { tabStops: v, terminalRows: _ };
   }
-  static _rabdee6ca1af3e9(e) {
-    let t = this._r76baed60ed3120;
-    for (; e.indexOf(t) !== -1;) t += this._r76baed60ed3120;
+  static createMeasurementGuard(e) {
+    let t = this.MEASUREMENT_GUARD_BASE;
+    for (; e.indexOf(t) !== -1;) t += this.MEASUREMENT_GUARD_BASE;
     return t;
   }
   static getCellWidth(e, t, r) {
@@ -84,11 +84,11 @@ var _i2e24a40eec8a90 = class {
     let c = e.getLineMetrics(t);
     return d != null ? Math.max(0, d.x - c.x) : Math.max(0, c.width);
   }
-  static _r8bd5a124897419(e, t, r) {
+  static hasVisibleContent(e, t, r) {
     let a = e.getLineText(t);
     return a.substring(0, a.lastIndexOf(r)).search(/[^ \t]/) !== -1;
   }
-  static _r2bee66979dd0c5(e, t) {
+  static createRenderedHtml(e, t) {
     return e
       .split(
         `
@@ -96,14 +96,14 @@ var _i2e24a40eec8a90 = class {
       )
       .map((r, a) => {
         if (t[a]) {
-          let s = r.lastIndexOf(_i49712cf80c534c._r2ea4180d847d3a);
-          r = r.substring(0, s) + r.substring(s + _i49712cf80c534c._r2ea4180d847d3a.length);
+          let s = r.lastIndexOf(_i49712cf80c534c.TABLE_TAB_MARKER);
+          r = r.substring(0, s) + r.substring(s + _i49712cf80c534c.TABLE_TAB_MARKER.length);
         }
-        return r.split(_i49712cf80c534c._r2ea4180d847d3a).join("	");
+        return r.split(_i49712cf80c534c.TABLE_TAB_MARKER).join("	");
       }).join(`
 `);
   }
-  static _r17e3cba67cabd3(e, t, r, a, s) {
+  static configureTextField(e, t, r, a, s) {
     e.styleSheet = null;
     e.defaultTextFormat = t;
     e.styleSheet = r;

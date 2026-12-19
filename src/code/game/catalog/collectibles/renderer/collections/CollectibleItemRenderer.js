@@ -1,4 +1,4 @@
-var CollectibleItemRenderer = class extends InstantMessageContentData {
+var CollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
   constructor(t, r, a, s) {
     super(t, new CollectionItemWrapper(r), a);
     this._collectionView = s;

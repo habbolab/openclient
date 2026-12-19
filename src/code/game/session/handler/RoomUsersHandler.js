@@ -26,13 +26,13 @@ var RoomUsersHandler = class extends BaseHandler {
     e.addMessageEvent(new BotErrorEvent((r) => this.onRoomUserNewFriendRequest(r)));
     e.addMessageEvent(new NewFriendRequestEvent((r) => this._r641883411516b0(r)));
     e.addMessageEvent(new DanceMessageEvent((r) => this.onDance(r)));
-    e.addMessageEvent(new FavoriteMembershipUpdateMessageEvent((r) => this._r9b5b0ba4d152aa(r)));
+    e.addMessageEvent(new FavoriteMembershipUpdateMessageEvent((r) => this.onFavoriteMembershipUpdate(r)));
     e.addMessageEvent(new BlockUserUpdateMessageEvent((r) => this.onBlockUserUpdate(r)));
   }
   getSession() {
     return this.listener?.getSession(this._sessionRoomId) ?? null;
   }
-  _r9b5b0ba4d152aa(e) {
+  onFavoriteMembershipUpdate(e) {
     let t = e.getParser();
     let r = this.getSession();
     if (t == null || r == null) return;

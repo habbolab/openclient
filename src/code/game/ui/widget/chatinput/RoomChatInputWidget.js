@@ -44,7 +44,7 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   _rb1dc90fce93111() {
     this._visualization?._rb1dc90fce93111();
   }
-  get _r2deb744cd34438() {
+  get floodBlocked() {
     return this._floodBlocked;
   }
   get roomUi() {

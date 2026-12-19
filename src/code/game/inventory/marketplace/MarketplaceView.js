@@ -151,7 +151,7 @@ var MarketplaceView = class MarketplaceView {
     let e = this._view?.findChildByName("offer_recipient");
     let t = this._view?.findChildByName("recipient_search");
     if (!(e instanceof DropMenuController) || !t || !this._localization) return;
-    let r = [...(this._inventoryComponent?.friendList?._r4ea764caae4b99() ?? [])].sort((c, f) =>
+    let r = [...(this._inventoryComponent?.friendList?.getFriends() ?? [])].sort((c, f) =>
       c.name.localeCompare(f.name),
     );
     let a = this._localization.getLocalization("shop.marketplace.public.offer", "Public offer");

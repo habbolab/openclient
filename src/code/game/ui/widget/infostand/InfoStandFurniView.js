@@ -60,12 +60,12 @@ var InfoStandFurniView = class InfoStandFurniView {
         let o = __name(() => {
           this.localization = r._r3d86b014dec240(s, r._r003f477508e8e2(s, s));
         }, "updateName");
-        r.events.addEventListener?.(HabboLocalizationEventType._r34470928c1c677, o);
+        r.events.addEventListener?.(HabboLocalizationEventType.LANGUAGE_CHANGED, o);
         this._r5e8c555484ae94 = {
           manager: r,
           key: s,
           unsubscribe: __name(
-            () => r.events.removeEventListener?.(HabboLocalizationEventType._r34470928c1c677, o),
+            () => r.events.removeEventListener?.(HabboLocalizationEventType.LANGUAGE_CHANGED, o),
             "unsubscribe",
           ),
         };

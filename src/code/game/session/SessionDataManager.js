@@ -78,7 +78,7 @@ var SessionDataManager = class SessionDataManager extends Component {
           this._localization = e;
         },
         true,
-        [{ type: HabboLocalizationEventType._r34470928c1c677, callback: this._r39afaf846fce13.bind(this) }],
+        [{ type: HabboLocalizationEventType.LANGUAGE_CHANGED, callback: this._r39afaf846fce13.bind(this) }],
       ),
       new ComponentDependency(
         new IIDHabboRoomSessionManager(),

@@ -329,7 +329,7 @@ var MainView = class MainView {
     this._messenger?.conversationCountUpdated(this.visibleAvatarCount, this.hasUnreadChat && !e);
   }
   createBubbleMessage(e, t, r) {
-    return e === _ic167bb86288609.TYPE_HABBICON
+    return e === InstantMessageContentData.TYPE_HABBICON
       ? IlluminaChatBubbleMessage.habbicon(r)
       : IlluminaChatBubbleMessage.text(t);
   }

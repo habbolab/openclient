@@ -17,7 +17,7 @@ var NewConsoleMessageMessageParser = class {
     return this._content !== null ? this._content.messageText : "";
   }
   get messageType() {
-    return this._content !== null ? this._content.messageType : _ic167bb86288609.TYPE_TEXT;
+    return this._content !== null ? this._content.messageType : InstantMessageContentData.TYPE_TEXT;
   }
   get habbiconId() {
     return this._content !== null ? this._content.habbiconId : 0;
@@ -48,7 +48,7 @@ var NewConsoleMessageMessageParser = class {
   }
   parse(e) {
     this._chatId = e.readInteger();
-    this._content = _ic167bb86288609.parse(e);
+    this._content = InstantMessageContentData.parse(e);
     this._secondsSinceSent = e.readInteger();
     this._messageId = e.readString();
     this._confirmationId = e.readInteger();

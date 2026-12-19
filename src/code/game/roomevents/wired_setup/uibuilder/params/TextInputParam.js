@@ -1,23 +1,23 @@
 var TextInputParam = class TextInputParam {
   constructor(e = "", t = 1e3, r = null, a = -1, s = null, o = true, d = null, c = true) {
-    this._r631838937343bb = e;
-    this._rab9c27749a094c = t;
+    this._initialText = e;
+    this._maxCharacters = t;
     this._placeholder = r;
     this._width = a;
-    this._r40f7279292fe6c = s;
+    this._restrict = s;
     this._editable = o;
     this._tooltip = d;
-    this._re2d5a552529a8b = c;
+    this._showCharacterLimit = c;
   }
   static {
     __name(this, "TextInputParam");
   }
   static DEFAULT = new TextInputParam();
   get initialText() {
-    return this._r631838937343bb;
+    return this._initialText;
   }
   get maxCharacters() {
-    return this._rab9c27749a094c;
+    return this._maxCharacters;
   }
   get placeholder() {
     return this._placeholder;
@@ -26,7 +26,7 @@ var TextInputParam = class TextInputParam {
     return this._width;
   }
   get restrict() {
-    return this._r40f7279292fe6c;
+    return this._restrict;
   }
   get editable() {
     return this._editable;
@@ -35,6 +35,6 @@ var TextInputParam = class TextInputParam {
     return this._tooltip;
   }
   get showCharacterLimit() {
-    return this._re2d5a552529a8b;
+    return this._showCharacterLimit;
   }
 };

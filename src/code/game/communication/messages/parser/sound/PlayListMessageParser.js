@@ -8,7 +8,7 @@ var PlayListMessageParser = class {
   get furniId() {
     return this._furniId;
   }
-  get _r30490a12b4ed22() {
+  get synchronizationCount() {
     return this._playList;
   }
   get playList() {

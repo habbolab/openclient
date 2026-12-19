@@ -261,7 +261,7 @@ var HabbiconController = class HabbiconController extends Component {
   }
   onUserHabbiconStatusChanged(e) {
     let { habbiconState: t, habbiconId: r } = e.getParser();
-    let a = _i944d2ca5d333ca.NOT_OWNED;
+    let a = HabbiconState.NOT_OWNED;
     if (this.isStoredUserState(t)) {
       let s = this._ownedHabbiconsById.get(r);
       if (s == null) {
@@ -411,24 +411,24 @@ var HabbiconController = class HabbiconController extends Component {
     if (
       e == null ||
       e.rewardHabbiconId <= 0 ||
-      e.rewardState === _i944d2ca5d333ca.OWNED ||
-      e.rewardState === _i944d2ca5d333ca.FAVORITED
+      e.rewardState === HabbiconState.OWNED ||
+      e.rewardState === HabbiconState.FAVORITED
     )
       return;
-    e.rewardState = _i944d2ca5d333ca.CLAIMABLE;
+    e.rewardState = HabbiconState.CLAIMABLE;
     let t = this._ownedHabbiconsById.get(e.rewardHabbiconId);
     if (t == null) {
       t = new UserHabbiconData();
       t.habbiconId = e.rewardHabbiconId;
       this._ownedHabbiconsById.set(e.rewardHabbiconId, t);
     }
-    t.habbiconState = _i944d2ca5d333ca.CLAIMABLE;
+    t.habbiconState = HabbiconState.CLAIMABLE;
   }
   isStoredUserState(e) {
-    return e === _i944d2ca5d333ca.CLAIMABLE || e === _i944d2ca5d333ca.OWNED || e === _i944d2ca5d333ca.FAVORITED;
+    return e === HabbiconState.CLAIMABLE || e === HabbiconState.OWNED || e === HabbiconState.FAVORITED;
   }
   isClaimedRewardTransition(e, t) {
-    return e === _i944d2ca5d333ca.CLAIMABLE && (t === _i944d2ca5d333ca.OWNED || t === _i944d2ca5d333ca.FAVORITED);
+    return e === HabbiconState.CLAIMABLE && (t === HabbiconState.OWNED || t === HabbiconState.FAVORITED);
   }
   isCollectionCompleted(e) {
     if (e == null || e.habbicons == null || e.habbicons.length === 0) return false;

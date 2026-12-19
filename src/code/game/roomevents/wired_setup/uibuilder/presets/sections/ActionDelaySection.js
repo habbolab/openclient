@@ -1,4 +1,4 @@
-var ActionDelaySection = class ActionDelaySection extends HabbiconState {
+var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset {
   static {
     __name(this, "ActionDelaySection");
   }

@@ -3,13 +3,13 @@ var TextAreaParam = class {
     this._height = e;
     this._width = t;
     this._maxLines = r;
-    this._rf9a04c04c18608 = a;
-    this._rab9c27749a094c = s;
-    this._r631838937343bb = o;
+    this._maxCharactersPerLine = a;
+    this._maxCharacters = s;
+    this._initialText = o;
     this._placeholder = d;
-    this._r40f7279292fe6c = c;
+    this._restrict = c;
     this._editable = f;
-    this._rb0fa014ba2b6ac = l;
+    this._wordwrap = l;
     this._tooltip = b;
   }
   static {
@@ -24,14 +24,14 @@ var TextAreaParam = class {
   get maxLines() {
     return this._maxLines;
   }
-  get _r662b5e7f1c1331() {
-    return this._rf9a04c04c18608;
+  get maxCharactersPerLine() {
+    return this._maxCharactersPerLine;
   }
   get maxCharacters() {
-    return this._rab9c27749a094c;
+    return this._maxCharacters;
   }
   get initialText() {
-    return this._r631838937343bb;
+    return this._initialText;
   }
   get placeholder() {
     return this._placeholder;
@@ -40,10 +40,10 @@ var TextAreaParam = class {
     return this._editable;
   }
   get restrict() {
-    return this._r40f7279292fe6c;
+    return this._restrict;
   }
   get wordwrap() {
-    return this._rb0fa014ba2b6ac;
+    return this._wordwrap;
   }
   get tooltip() {
     return this._tooltip;

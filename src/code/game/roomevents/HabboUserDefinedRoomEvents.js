@@ -49,7 +49,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
         this._communication = a;
         if (this._communication != null) {
           if (this._incomingMessages == null) {
-            this._incomingMessages = new _i6a93c9a27b2932(this);
+            this._incomingMessages = new RoomEventsIncomingMessages(this);
           }
           this._variablesSynchronizer?.onCommunicationReady();
           this._wiredEnvironment?.onCommunicationReady();
@@ -156,7 +156,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
   }
   initComponent() {
     if (this._communication != null && this._incomingMessages == null) {
-      this._incomingMessages = new _i6a93c9a27b2932(this);
+      this._incomingMessages = new RoomEventsIncomingMessages(this);
     }
     if (this._communication) {
       this._r155c05763ea7fd = new _i16503e4f112eb2(this);

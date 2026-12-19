@@ -1,16 +1,16 @@
 var ListScrollParams = class {
   constructor(e, t, r, a = false, s = false) {
-    this._r3d4b1e795275db = e;
+    this._alwaysShowScrollbar = e;
     this._minHeight = t;
     this._maxHeight = r;
-    this._r6d529eb7262c0e = a;
-    this._rd08ae126283188 = s;
+    this._stickyFooter = a;
+    this._stickyHeader = s;
   }
   static {
     __name(this, "ListScrollParams");
   }
   get alwaysShowScrollbar() {
-    return this._r3d4b1e795275db;
+    return this._alwaysShowScrollbar;
   }
   get minHeight() {
     return this._minHeight;
@@ -19,9 +19,9 @@ var ListScrollParams = class {
     return this._maxHeight;
   }
   get stickyFooter() {
-    return this._r6d529eb7262c0e;
+    return this._stickyFooter;
   }
   get stickyHeader() {
-    return this._rd08ae126283188;
+    return this._stickyHeader;
   }
 };

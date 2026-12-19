@@ -159,7 +159,7 @@ var FriendCategories = class FriendCategories {
     let t = this.findFriend(e);
     return t == null ? false : t.online;
   }
-  _r4ea764caae4b99() {
+  getFriends() {
     return Array.from(this._allFriends.values());
   }
   getFriendNames() {

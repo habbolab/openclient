@@ -196,7 +196,7 @@ var AvatarAnimation = class AvatarAnimation {
   get avatarData() {
     return this._avatarData;
   }
-  get _r1078a50c81b82f() {
+  get directionData() {
     return this._directionData;
   }
   get removeData() {

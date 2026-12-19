@@ -337,13 +337,13 @@ var HabbiconSelector = class HabbiconSelector {
     return e != null && t != null && e.length === t.length && e.every((r, a) => r.habbiconId === t[a].habbiconId);
   }
   createEntry(e) {
-    return e == null || (e.habbiconState !== _i944d2ca5d333ca.OWNED && e.habbiconState !== _i944d2ca5d333ca.FAVORITED)
+    return e == null || (e.habbiconState !== HabbiconState.OWNED && e.habbiconState !== HabbiconState.FAVORITED)
       ? null
       : new HabbiconSelectorEntry(
           e.habbiconId,
           this.resolveEntryName(e.habbiconId),
           this.seededColor((e.habbiconId * 37) | 0),
-          e.habbiconState === _i944d2ca5d333ca.FAVORITED,
+          e.habbiconState === HabbiconState.FAVORITED,
         );
   }
   resolveEntryName(e) {

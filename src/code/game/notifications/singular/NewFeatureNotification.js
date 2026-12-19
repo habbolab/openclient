@@ -311,8 +311,7 @@ var NewFeatureNotification = class NewFeatureNotification {
       this._autoOpenTimer.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onAutoOpenTimerComplete);
       this._autoOpenTimer = null;
       this._toolbar.events.removeEventListener(HabboToolbarEvent.RESIZED, this.onToolbarStateChanged);
-      for (let e of this._autoOpenMessageEvents)
-        this._notifications.communication.removeHabboConnectionMessageEvent(e);
+      for (let e of this._autoOpenMessageEvents) this._notifications.communication.removeHabboConnectionMessageEvent(e);
       this._autoOpenMessageEvents = null;
       this._autoOpenClaimId = null;
       this._autoOpenPending = false;

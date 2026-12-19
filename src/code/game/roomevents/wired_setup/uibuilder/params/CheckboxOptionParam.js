@@ -8,15 +8,15 @@ var CheckboxOptionParam = class {
   static {
     __name(this, "CheckboxOptionParam");
   }
-  _ra5fdda3630681c = null;
+  _iconAssetName = null;
   get text() {
     return this._text;
   }
   get iconAssetName() {
-    return this._ra5fdda3630681c;
+    return this._iconAssetName;
   }
   set iconAssetName(e) {
-    this._ra5fdda3630681c = e;
+    this._iconAssetName = e;
   }
   get extra1() {
     return this._extra1;

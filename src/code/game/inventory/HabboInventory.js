@@ -31,7 +31,7 @@ var HabboInventory = class extends Component {
         true,
         [
           {
-            type: HabboLocalizationEventType._r34470928c1c677,
+            type: HabboLocalizationEventType.LANGUAGE_CHANGED,
             callback: __name(() => this.furniModel?._rf840f3b5244bb4(), "callback"),
           },
         ],

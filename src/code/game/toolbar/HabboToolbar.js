@@ -228,7 +228,7 @@ var HabboToolbar = class extends Component {
     if (this._offerGroups) {
       this._r438bd078d28591(this._offerGroups._ra190b485157f6d);
     }
-    this._r9e331e33be6a5b();
+    this.initRoomEnterEffect();
     this._extensionView = new ExtensionView(this._windowManager, this);
     let e = this.getProperty("new.user.wing");
     if (e !== "") {
@@ -518,7 +518,7 @@ var HabboToolbar = class extends Component {
       "NAVIGATOR_ME_TAB",
     );
   }, "showOwnRoomPromo");
-  _r9e331e33be6a5b() {
+  initRoomEnterEffect() {
     if (this.isNewIdentity() && this.getBoolean("room.enter.effect.enabled")) {
       let e = this.getInteger("room.enter.effect.delay", 4e3);
       let t = this.getInteger("room.enter.effect.duration", 2e3);

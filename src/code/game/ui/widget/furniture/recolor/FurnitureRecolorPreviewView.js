@@ -1,7 +1,7 @@
 var FurnitureRecolorPreviewView = class {
-  constructor(e, r) {
+  constructor(e, t) {
     this._window = e;
-    this._roomEngine = r;
+    this._roomEngine = t;
     this.previewImage.disposesBitmap = true;
   }
   static {
@@ -14,20 +14,20 @@ var FurnitureRecolorPreviewView = class {
   _color = 0;
   _furnitureRecolorPreviewViewImageRequestId = 0;
   _disposed = false;
-  open(e, r) {
+  open(e, t) {
     this._typeId = e.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) | 0;
-    let t = e.getDirection();
-    this._direction = new Vector3d(t.x, t.y, t.z);
+    let r = e.getDirection();
+    this._direction = new Vector3d(r.x, r.y, r.z);
     this._extraData = e.getModel().getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
-    let i = e.getModel().getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
-    this._stuffData = i != null ? i.clone() : new HabboMap();
+    let a = e.getModel().getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
+    this._stuffData = a != null ? a.clone() : new HabboMap();
     if (this._stuffData.getValue("state") == null) {
       this._stuffData.add("state", String(e.getState(0)));
     }
     this._furnitureRecolorPreviewViewImageRequestId = 0;
     this._color = 4294967295;
     this.previewImage.bitmap = null;
-    this.setColor(r);
+    this.setColor(t);
   }
   setColor(e) {
     e >>>= 0;
@@ -43,7 +43,7 @@ var FurnitureRecolorPreviewView = class {
     e.setProperty("r", String((this._color >> 16) & 255));
     e.setProperty("g", String((this._color >> 8) & 255));
     e.setProperty("b", String(this._color & 255));
-    let r = this._roomEngine.getFurnitureImage(
+    let t = this._roomEngine.getFurnitureImage(
       this._typeId,
       this._direction,
       64,
@@ -54,21 +54,21 @@ var FurnitureRecolorPreviewView = class {
       -1,
       new MapStuffData(e),
     );
-    if (r != null) {
-      this._furnitureRecolorPreviewViewImageRequestId = r.id > 0 ? r.id : 0;
-      if (r.data != null) {
-        this.showImage(r.data);
-        r.data.dispose();
+    if (t != null) {
+      this._furnitureRecolorPreviewViewImageRequestId = t.id > 0 ? t.id : 0;
+      if (t.data != null) {
+        this.showImage(t.data);
+        t.data.dispose();
       }
     }
   }
-  imageReady(e, r) {
+  imageReady(e, t) {
     if (!this._disposed && e === this._furnitureRecolorPreviewViewImageRequestId) {
       this._furnitureRecolorPreviewViewImageRequestId = 0;
-      r.dispose();
+      t.dispose();
       this.render();
     } else {
-      r?.dispose();
+      t?.dispose();
     }
   }
   imageFailed(e) {
@@ -77,18 +77,18 @@ var FurnitureRecolorPreviewView = class {
     }
   }
   showImage(e) {
-    let r = this.previewImage.bitmap;
-    if (r == null) {
-      r = new BitmapData(this.previewImage.width, this.previewImage.height, true, 0);
+    let t = this.previewImage.bitmap;
+    if (t == null) {
+      t = new BitmapData(this.previewImage.width, this.previewImage.height, true, 0);
     } else {
-      r.fillRect(r.rect, 0);
+      t.fillRect(t.rect, 0);
     }
-    let t = Math.min(1, r.width / e.width, r.height / e.height);
-    let i = new FlashMatrix();
-    i.scale(t, t);
-    i.translate(Math.round((r.width - e.width * t) / 2), Math.round((r.height - e.height * t) / 2));
-    r.draw(e, i);
-    this.previewImage.bitmap = r;
+    let r = Math.min(1, t.width / e.width, t.height / e.height);
+    let a = new FlashMatrix();
+    a.scale(r, r);
+    a.translate(Math.round((t.width - e.width * r) / 2), Math.round((t.height - e.height * r) / 2));
+    t.draw(e, a);
+    this.previewImage.bitmap = t;
   }
   get disposed() {
     return this._disposed;

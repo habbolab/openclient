@@ -1,4 +1,4 @@
-var _i23878aecbcdaee = class _i23878aecbcdaee extends HabbiconState {
+var _i23878aecbcdaee = class _i23878aecbcdaee extends AbstractSectionPreset {
   static {
     __name(this, "_i23878aecbcdaee");
   }

@@ -4,7 +4,7 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
     this._sourceType = t;
     this._id = r;
     if (this._sourceType === WiredInputSourcePicker.MERGED_SOURCE) {
-      this._r2f0e34c96cdd69 = new Map();
+      this._selectionCache = new Map();
     }
   }
   static {
@@ -13,19 +13,19 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
   static FURNI_SOURCE = 0;
   static USER_SOURCE = 1;
   static MERGED_SOURCE = 2;
-  static _rec5f8fad947a38 = 0;
+  static STUFF_PICKING_MODE_NONE = 0;
   static STUFF_PICKING_MODE_1 = 1;
   static STUFF_PICKING_MODE_2 = 2;
   _disposed = false;
-  _re5a31217ba8024 = null;
+  _triggerable = null;
   _element = null;
-  _r2f0e34c96cdd69 = null;
-  _r3bdb5fe12aa33c = "";
-  _r3d0ea19e72de39 = WiredInputSourcePicker._rec5f8fad947a38;
-  _r82197236ac1ce6 = false;
+  _selectionCache = null;
+  _selectedText = "";
+  _stuffPickingSpecialMode = WiredInputSourcePicker.STUFF_PICKING_MODE_NONE;
+  _isButtonsDisabled = false;
   _disabled = false;
-  _rbd415165939f41 = false;
-  _rda11c6981b0379 = false;
+  _usesNonDefaultSelection = false;
+  _hasMeaningfulSelection = false;
   get disposed() {
     return this._disposed;
   }
@@ -35,63 +35,63 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
   set sourceType(e) {
     e |= 0;
     let t = WiredInputSourcePicker;
-    if (this._sourceType !== t.MERGED_SOURCE || this._re5a31217ba8024 == null || this._element == null) return;
-    let r = this._r1ec55f1c1e795a(this._element);
+    if (this._sourceType !== t.MERGED_SOURCE || this._triggerable == null || this._element == null) return;
+    let r = this.getMergedSelection(this._element);
     if (r == null) return;
     let a = this._element.getMergedType(this._id);
     let s = r[0] | 0;
     let o = r[1] | 0;
-    let d = t._r7ff39b52a79213(this._re5a31217ba8024, a);
-    if (a === t.FURNI_SOURCE && t._ra2982ade9987e5(d, s)) {
-      this._r2f0e34c96cdd69.set(a, d[s]);
+    let d = t.getSelectedSources(this._triggerable, a);
+    if (a === t.FURNI_SOURCE && t.hasIndex(d, s)) {
+      this._selectionCache.set(a, d[s]);
     } else {
-      if (a === t.USER_SOURCE && t._ra2982ade9987e5(d, o)) {
-        this._r2f0e34c96cdd69.set(a, d[o]);
+      if (a === t.USER_SOURCE && t.hasIndex(d, o)) {
+        this._selectionCache.set(a, d[o]);
       }
     }
     this._element.setMergedType(this._id, e);
     let c = e === t.FURNI_SOURCE ? s : e === t.USER_SOURCE ? o : 0;
     if (e === t.FURNI_SOURCE || e === t.USER_SOURCE) {
-      let f = t._recb7370f665d33(this._re5a31217ba8024.inputSourcesConf, e, c);
-      d = t._r7ff39b52a79213(this._re5a31217ba8024, e);
-      if (f != null && f.length > 0 && t._ra2982ade9987e5(d, c)) {
-        let l = this._r2f0e34c96cdd69.get(e);
+      let f = t.getAllowedSources(this._triggerable.inputSourcesConf, e, c);
+      d = t.getSelectedSources(this._triggerable, e);
+      if (f != null && f.length > 0 && t.hasIndex(d, c)) {
+        let l = this._selectionCache.get(e);
         d[c] = l !== void 0 && f.includes(l) ? l : f[0];
       }
     }
-    this.refreshContainer(this._re5a31217ba8024, this._element);
+    this.refreshContainer(this._triggerable, this._element);
   }
   get id() {
     return this._id;
   }
   get selectedText() {
-    return this._r3bdb5fe12aa33c;
+    return this._selectedText;
   }
   get isButtonsDisabled() {
-    return this._r82197236ac1ce6;
+    return this._isButtonsDisabled;
   }
   get stuffPickingSpecialMode() {
-    return this._r3d0ea19e72de39;
+    return this._stuffPickingSpecialMode;
   }
   get disabled() {
     return this._disabled;
   }
   onChangeInputSource(e) {
     let t = WiredInputSourcePicker;
-    if (this._re5a31217ba8024 == null || this._element == null) return;
+    if (this._triggerable == null || this._element == null) return;
     let r = this._sourceType;
     let a = this._id;
     if (r !== t.FURNI_SOURCE && r !== t.USER_SOURCE) {
-      let c = this._r1ec55f1c1e795a(this._element);
+      let c = this.getMergedSelection(this._element);
       if (c == null) return;
       r = this._element.getMergedType(this._id);
       if (r === t.FURNI_SOURCE) a = c[0] | 0;
       else if (r === t.USER_SOURCE) a = c[1] | 0;
       else return;
     }
-    let s = t._recb7370f665d33(this._re5a31217ba8024.inputSourcesConf, r, a);
-    let o = t._r7ff39b52a79213(this._re5a31217ba8024, r);
-    if (s == null || s.length === 0 || !t._ra2982ade9987e5(o, a)) return;
+    let s = t.getAllowedSources(this._triggerable.inputSourcesConf, r, a);
+    let o = t.getSelectedSources(this._triggerable, r);
+    if (s == null || s.length === 0 || !t.hasIndex(o, a)) return;
     let d = s.indexOf(o[a]);
     if (d === -1) {
       d = 0;
@@ -99,15 +99,15 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
       d = e ? (d + 1) % s.length : (d - 1 + s.length) % s.length;
     }
     o[a] = s[d];
-    this.refreshContainer(this._re5a31217ba8024, this._element);
+    this.refreshContainer(this._triggerable, this._element);
   }
   refreshContainer(e, t) {
     if (e == null || t == null) return;
-    if (this._re5a31217ba8024 !== e || this._element !== t) {
-      this._re5a31217ba8024 = e;
+    if (this._triggerable !== e || this._element !== t) {
+      this._triggerable = e;
       this._element = t;
       if (this._sourceType === WiredInputSourcePicker.MERGED_SOURCE) {
-        this._r2f0e34c96cdd69 = new Map();
+        this._selectionCache = new Map();
       }
     }
     let r = WiredInputSourcePicker;
@@ -125,7 +125,7 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
       o = r.USER_SOURCE;
       d = this._id;
     } else {
-      let p = this._r1ec55f1c1e795a(t);
+      let p = this.getMergedSelection(t);
       let m = t.getMergedType(this._id);
       if (p != null && m === r.FURNI_SOURCE) {
         s = "furni";
@@ -142,22 +142,22 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
         }
       }
     }
-    let f = r._r7ff39b52a79213(e, o);
-    if (r._ra2982ade9987e5(f, d)) {
+    let f = r.getSelectedSources(e, o);
+    if (r.hasIndex(f, d)) {
       a = f[d] | 0;
     }
-    let l = r._recb7370f665d33(e.inputSourcesConf, o, d);
-    let b = r._rd8c7bd78c20631(e.inputSourcesConf, o);
-    this._rbd415165939f41 = r._ra2982ade9987e5(f, d) && r._ra2982ade9987e5(b, d) && a !== b[d];
-    this._rda11c6981b0379 = l != null && l.length > 1;
+    let l = r.getAllowedSources(e.inputSourcesConf, o, d);
+    let b = r.getDefaultSources(e.inputSourcesConf, o);
+    this._usesNonDefaultSelection = r.hasIndex(f, d) && r.hasIndex(b, d) && a !== b[d];
+    this._hasMeaningfulSelection = l != null && l.length > 1;
     let _ = c ? `wiredfurni.params.sources.${s}` : `wiredfurni.params.sources.${s}.${a}`;
     let u = this._roomEvents.localization.getLocalization(_, _);
-    this._r3d0ea19e72de39 = WiredInputSourcePicker._rec5f8fad947a38;
+    this._stuffPickingSpecialMode = WiredInputSourcePicker.STUFF_PICKING_MODE_NONE;
     if (s === "furni") {
       let p = e.inputSourcesConf.isDualFurniPickingMode();
       let m = this.wiredCtrl.hidePickFurniInstructions;
       let v = null;
-      let w = WiredInputSourcePicker._rec5f8fad947a38;
+      let w = WiredInputSourcePicker.STUFF_PICKING_MODE_NONE;
       if (a === InputSourcesConf.FURNI_SOURCE_FURNI_PICKS_1 || a === InputSourcesConf.FURNI_SOURCE_SNAPSHOT) {
         v = this.wiredCtrl.getStuffIds();
         w = WiredInputSourcePicker.STUFF_PICKING_MODE_1;
@@ -167,26 +167,26 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
           w = WiredInputSourcePicker.STUFF_PICKING_MODE_2;
         }
       }
-      if (p && w !== WiredInputSourcePicker._rec5f8fad947a38) {
-        this._r3d0ea19e72de39 = w;
+      if (p && w !== WiredInputSourcePicker.STUFF_PICKING_MODE_NONE) {
+        this._stuffPickingSpecialMode = w;
       }
-      if (w !== r._rec5f8fad947a38 && (p || (m && v != null))) {
-        this._rda11c6981b0379 = true;
+      if (w !== r.STUFF_PICKING_MODE_NONE && (p || (m && v != null))) {
+        this._hasMeaningfulSelection = true;
       }
       if ((p || m) && v != null) {
         u += ` [${v.length}/${e.furniLimit}]`;
       }
     }
-    this._r82197236ac1ce6 = c;
-    this._r3bdb5fe12aa33c = u;
+    this._isButtonsDisabled = c;
+    this._selectedText = u;
     this._disabled = t.isInputSourceDisabled(this._id, this._sourceType);
   }
   dispose() {
     if (!this._disposed) {
       this._roomEvents = null;
-      this._re5a31217ba8024 = null;
+      this._triggerable = null;
       this._element = null;
-      this._r2f0e34c96cdd69 = null;
+      this._selectionCache = null;
       this._disposed = true;
     }
   }
@@ -212,22 +212,22 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
           : 1934221;
   }
   get usesNonDefaultSelection() {
-    return this._rbd415165939f41;
+    return this._usesNonDefaultSelection;
   }
   get hasMeaningfulSelection() {
-    return this._rda11c6981b0379;
+    return this._hasMeaningfulSelection;
   }
-  static _ra2982ade9987e5(e, t) {
+  static hasIndex(e, t) {
     return e != null && t >= 0 && t < e.length;
   }
-  _r1ec55f1c1e795a(e) {
+  getMergedSelection(e) {
     if (e == null) return null;
     let t = e.mergedSelections();
-    if (!WiredInputSourcePicker._ra2982ade9987e5(t, this._id)) return null;
+    if (!WiredInputSourcePicker.hasIndex(t, this._id)) return null;
     let r = t[this._id];
     return Array.isArray(r) && r.length >= 2 ? r : null;
   }
-  static _recb7370f665d33(e, t, r) {
+  static getAllowedSources(e, t, r) {
     return e == null
       ? null
       : t === this.FURNI_SOURCE && r >= 0 && r < e.amountFurniSelections
@@ -236,7 +236,7 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
           ? e.getAllowedUserSources(r)
           : null;
   }
-  static _r7ff39b52a79213(e, t) {
+  static getSelectedSources(e, t) {
     return e == null
       ? null
       : t === this.FURNI_SOURCE
@@ -245,7 +245,7 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
           ? e.userSourceTypes
           : null;
   }
-  static _rd8c7bd78c20631(e, t) {
+  static getDefaultSources(e, t) {
     return e == null
       ? null
       : t === this.FURNI_SOURCE

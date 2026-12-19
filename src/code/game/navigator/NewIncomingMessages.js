@@ -147,9 +147,7 @@ var NewIncomingMessages = class {
       t.addHabboConnectionMessageEvent(new DoorbellMessageEvent(this.wrapCallback(this.onDoorbell.bind(this)))),
     );
     this._messageListeners.push(
-      t.addHabboConnectionMessageEvent(
-        new FlatAccessibleMessageEvent(this.wrapCallback(this.onDoorOpened.bind(this))),
-      ),
+      t.addHabboConnectionMessageEvent(new FlatAccessibleMessageEvent(this.wrapCallback(this.onDoorOpened.bind(this)))),
     );
     this._messageListeners.push(
       t.addHabboConnectionMessageEvent(

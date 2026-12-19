@@ -122,7 +122,9 @@ var RoomMessageHandler = class RoomMessageHandler {
         new WiredUserHighlightMessageEvent(this.wrapMessageHandler(this.onWiredUserHighlight.bind(this))),
       );
       e.addMessageEvent(
-        new IIDWiredMenuController(this.wrapMessageHandler(this.onWiredFurniVisualizationState.bind(this))),
+        new WiredFurniVisualizationStateMessageEvent(
+          this.wrapMessageHandler(this.onWiredFurniVisualizationState.bind(this)),
+        ),
       );
       e.addMessageEvent(
         new WiredUserVisualizationStateMessageEvent(

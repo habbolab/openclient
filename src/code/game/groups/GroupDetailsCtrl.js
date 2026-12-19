@@ -187,7 +187,7 @@ var GroupDetailsCtrl = class {
         this.setProc("owner_profile_region", this._rc699f64f14b5de);
       } else {
         this._window = this._manager?.getXmlWindow("group");
-        this.setProc("buy_furni_link_region", this._rddccfee2474043);
+        this.setProc("buy_furni_link_region", this.onBuyFurni);
       }
       if (this._window != null) {
         this.setProc("group_room_link_region", this.onRoomLink);
@@ -302,12 +302,12 @@ var GroupDetailsCtrl = class {
   onJoinFailed() {
     this.attachWindow?._r0ec5396ab851ab(false);
   }
-  _rddccfee2474043 = __name((e, t) => {
+  onBuyFurni = __name((e, t) => {
     if (!(e.type !== WindowMouseEvent.CLICK || this._manager == null)) {
       this._manager.trackGoogle("groupDetails", "groupFurni");
       this._manager.openCatalog(CatalogPageName.CATALOG_PAGE_GROUP_FURNITURE);
     }
-  }, "_rddccfee2474043");
+  }, "onBuyFurni");
   onExternalLink = __name((e, t) => {
     e.dispose();
   }, "onExternalLink");

@@ -1,9 +1,9 @@
 var SectionParam = class SectionParam {
   constructor(e = null, t = 0, r = null, a = 0) {
-    this._r4f552130825a20 = e;
-    this._r01f8c5486d25d7 = t;
+    this._sourceTypeSelectorParam = e;
+    this._expandMode = t;
     this._headerOptionLeft = r;
-    this._rc64ca97d65da6c = a;
+    this._titleYOffset = a;
   }
   static {
     __name(this, "SectionParam");
@@ -14,42 +14,42 @@ var SectionParam = class SectionParam {
   static EXPAND_MODE_NONE = 0;
   static EXPAND_MODE_COLLAPSED = 1;
   static EXPAND_MODE_EXPANDED = 2;
-  _r4acaa39b76d826 = [];
-  _r88a3307cb1ede3 = TextParam.NO_COLOR_OVERRIDE;
+  _miscHeaderOptions = [];
+  _titleTextColor = TextParam.NO_COLOR_OVERRIDE;
   get expandMode() {
-    return this._r01f8c5486d25d7;
+    return this._expandMode;
   }
   get sourceTypeSelectorParam() {
-    return this._r4f552130825a20;
+    return this._sourceTypeSelectorParam;
   }
   set expandMode(e) {
-    this._r01f8c5486d25d7 = e;
+    this._expandMode = e;
   }
   set sourceTypeSelectorParam(e) {
-    this._r4f552130825a20 = e;
+    this._sourceTypeSelectorParam = e;
   }
   addHeaderOption(e) {
-    this._r4acaa39b76d826.push(e);
+    this._miscHeaderOptions.push(e);
   }
   get miscHeaderOptions() {
-    return this._r4acaa39b76d826;
+    return this._miscHeaderOptions;
   }
   get headerOptionLeft() {
     return this._headerOptionLeft;
   }
   get titleYOffset() {
-    return this._rc64ca97d65da6c;
+    return this._titleYOffset;
   }
   get titleTextColor() {
-    return this._r88a3307cb1ede3;
+    return this._titleTextColor;
   }
   set titleTextColor(e) {
-    this._r88a3307cb1ede3 = e >>> 0;
+    this._titleTextColor = e >>> 0;
   }
   set headerOptionLeft(e) {
     this._headerOptionLeft = e;
   }
   set titleYOffset(e) {
-    this._rc64ca97d65da6c = e;
+    this._titleYOffset = e;
   }
 };

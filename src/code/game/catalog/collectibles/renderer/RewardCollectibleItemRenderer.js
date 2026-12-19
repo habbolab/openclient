@@ -1,4 +1,4 @@
-var RewardCollectibleItemRenderer = class extends InstantMessageContentData {
+var RewardCollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
   constructor(t, r, a, s) {
     let o = new BaseItemWrapper(r.claimItem);
     super(t, o, a);
