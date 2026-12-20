@@ -56,9 +56,9 @@ var PaidNameChangeView = class {
       this._window.activate();
       return;
     }
-    let assetByName = this._manager.assets.getAssetByName("avatar_editor_paid_name_change");
-    if (!(assetByName instanceof XmlAsset) || !(assetByName.content instanceof xmlFactory)) return;
-    let window = this._manager.windowManager.buildFromXML(assetByName.content);
+    let editorPaidNameChange = this._manager.assets.getAssetByName("avatar_editor_paid_name_change");
+    if (!(editorPaidNameChange instanceof XmlAsset) || !(editorPaidNameChange.content instanceof xmlFactory)) return;
+    let window = this._manager.windowManager.buildFromXML(editorPaidNameChange.content);
     if (window == null) return;
     this._window = window;
     this._manager.catalog?.events.addEventListener?.(
@@ -66,10 +66,10 @@ var PaidNameChangeView = class {
       this.onNameChangePurseUpdate,
     );
     this._input = window.findChildByName("new_name");
-    let childByName = window.findChildByName("reservations");
-    if (WindowTypeGuards.isWindowContainer(childByName)) {
+    let reservations = window.findChildByName("reservations");
+    if (WindowTypeGuards.isWindowContainer(reservations)) {
       this._reservedNamesList = new ReservedNamesListView(
-        childByName,
+        reservations,
         this.localize("avatareditor.name.release", "Release name"),
       );
     }
@@ -91,13 +91,13 @@ var PaidNameChangeView = class {
     );
     this.setCaption("price_label", this.localize("catalog.purchase.confirmation.dialog.cost", "Price"));
     this.setCaption("name_rules", this.localize("avatareditor.name.rules", "Name rules"));
-    let childByName2 = window.findChildByName("name_rules");
-    let childByName3 = window.findChildByName("name_field");
+    let nameRules = window.findChildByName("name_rules");
+    let nameField = window.findChildByName("name_field");
     let nameLengthLabel = window.findChildByName("name_length");
-    if (childByName2 && childByName3 && nameLengthLabel) {
-      childByName2.immediateClickMode = false;
-      childByName2.x = childByName3.right - childByName2.width;
-      nameLengthLabel.width = Math.max(0, childByName2.x - nameLengthLabel.x - 6);
+    if (nameRules && nameField && nameLengthLabel) {
+      nameRules.immediateClickMode = false;
+      nameRules.x = nameField.right - nameRules.width;
+      nameLengthLabel.width = Math.max(0, nameRules.x - nameLengthLabel.x - 6);
     }
     this.setCaption("close_requirements", this.localize("generic.close", "Close"));
     this.setCaption("manage_reserved", this.localize("avatareditor.name.reserved_names", "Reserved names"));
@@ -263,9 +263,9 @@ var PaidNameChangeView = class {
     let busy = this._state.kind !== "idle" && this._state.kind !== "checked";
     let canEdit = !busy && !blocked;
     let checked = canEdit && this._state.kind === "checked";
-    let childByName = window.findChildByName("available_icon");
-    if (childByName != null) {
-      childByName.visible = checked;
+    let availableIcon = window.findChildByName("available_icon");
+    if (availableIcon != null) {
+      availableIcon.visible = checked;
     }
     this.setEnabled("new_name", canEdit);
     this.setEnabled("check_name", canEdit && !checked && this.enteredName.length >= this.nameLength("min", 3));
@@ -289,26 +289,26 @@ var PaidNameChangeView = class {
         ? this.localize("avatareditor.name.checking_requirements", "Checking requirements\u2026")
         : this._message || this.localize("avatareditor.name.cooldown", "You can change again in 30 days."),
     );
-    let childByName2 = window.findChildByName("name_form");
-    let childByName3 = window.findChildByName("requirements");
+    let nameForm = window.findChildByName("name_form");
+    let requirements2 = window.findChildByName("requirements");
     let costs = window.findChildByName("costs");
     if (!(
-      !WindowTypeGuards.isWindowContainer(childByName2) ||
-      !WindowTypeGuards.isWindowContainer(childByName3) ||
+      !WindowTypeGuards.isWindowContainer(nameForm) ||
+      !WindowTypeGuards.isWindowContainer(requirements2) ||
       !costs
     )) {
-      childByName3.visible = blocked && !loading && !this._showingReservations;
-      childByName2.visible = !childByName3.visible && !this._showingReservations;
+      requirements2.visible = blocked && !loading && !this._showingReservations;
+      nameForm.visible = !requirements2.visible && !this._showingReservations;
       this.setVisible("preview", !this._showingReservations);
       this.setVisible("reservations", this._showingReservations);
-      window.width = childByName3.visible ? 500 : 480;
-      if (childByName3.visible) {
-        requirements.render(childByName3, costs, this.price, this.localize.bind(this));
-        window.height = 46 + childByName3.height;
+      window.width = requirements2.visible ? 500 : 480;
+      if (requirements2.visible) {
+        requirements.render(requirements2, costs, this.price, this.localize.bind(this));
+        window.height = 46 + requirements2.height;
       } else {
-        if (childByName2.visible) {
-          if (costs.parent !== childByName2) {
-            childByName2.addChild(costs);
+        if (nameForm.visible) {
+          if (costs.parent !== nameForm) {
+            nameForm.addChild(costs);
           }
           costs.x = 184;
           costs.y = 129;
@@ -325,13 +325,13 @@ var PaidNameChangeView = class {
   }
   updateNameStatusLayout() {
     let window = this._window;
-    let childByName = window?.findChildByName("name_status");
-    if (!window || !WindowTypeGuards.isTextWindow(childByName)) return;
-    let extraHeight = Math.max(0, Math.ceil(childByName.textHeight) + 6 - 31);
-    childByName.height = 31 + extraHeight;
-    let childByName2 = window.findChildByName("name_form");
-    if (childByName2) {
-      childByName2.height = 224 + extraHeight;
+    let nameStatus = window?.findChildByName("name_status");
+    if (!window || !WindowTypeGuards.isTextWindow(nameStatus)) return;
+    let extraHeight = Math.max(0, Math.ceil(nameStatus.textHeight) + 6 - 31);
+    nameStatus.height = 31 + extraHeight;
+    let nameForm = window.findChildByName("name_form");
+    if (nameForm) {
+      nameForm.height = 224 + extraHeight;
     }
     for (let [controlName, baseY] of [
       ["footer_rule", 191],
@@ -359,19 +359,19 @@ var PaidNameChangeView = class {
       this.hideRulesTip();
       return;
     }
-    let childByName = rulesTip.findChildByName("about_scroll");
-    let childByName2 = rulesTip.findChildByName("about_text");
-    if (!childByName || !childByName2) return;
+    let aboutScroll = rulesTip.findChildByName("about_scroll");
+    let aboutText = rulesTip.findChildByName("about_text");
+    if (!aboutScroll || !aboutText) return;
     let flashRectangle = new FlashRectangle();
     anchor.getGlobalRectangle(flashRectangle);
     let desktop = anchor.desktop;
     let margin = 5;
     let spaceBelow = desktop.height - flashRectangle.bottom - 2 * margin;
     let spaceAbove = flashRectangle.top - 2 * margin;
-    let contentHeight = childByName.y + childByName2.height + 20;
+    let contentHeight = aboutScroll.y + aboutText.height + 20;
     let placeBelow = contentHeight <= spaceBelow || spaceBelow >= spaceAbove;
     rulesTip.height = Math.min(contentHeight, Math.max(60, placeBelow ? spaceBelow : spaceAbove));
-    childByName.height = rulesTip.height - childByName.y - 20;
+    aboutScroll.height = rulesTip.height - aboutScroll.y - 20;
     rulesTip.x = Math.max(
       margin,
       Math.min(flashRectangle.right - rulesTip.width, desktop.width - rulesTip.width - margin),

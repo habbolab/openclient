@@ -32,13 +32,13 @@ var ChestItemGridOverlayWidget = class {
   }
   set contentsCount(contentsCount) {
     this._contentsCount = contentsCount;
-    let childByName = this._widgetRoot?.findChildByName("chest_plaque_number_bitmap");
-    if (childByName != null && this._windowManager != null) {
-      childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
+    let chestPlaqueNumberBitmap = this._widgetRoot?.findChildByName("chest_plaque_number_bitmap");
+    if (chestPlaqueNumberBitmap != null && this._windowManager != null) {
+      chestPlaqueNumberBitmap.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
         this._windowManager.assets,
         this._contentsCount,
-        childByName.width,
-        childByName.height,
+        chestPlaqueNumberBitmap.width,
+        chestPlaqueNumberBitmap.height,
       );
     }
   }
@@ -47,9 +47,9 @@ var ChestItemGridOverlayWidget = class {
   }
   set color(color) {
     this._color = color;
-    let childByName = this._widgetRoot?.findChildByName("chest_plaque_bitmap");
-    if (childByName != null) {
-      childByName.assetUri = `chest_overlay_${color}_plaque`;
+    let chestPlaqueBitmap = this._widgetRoot?.findChildByName("chest_plaque_bitmap");
+    if (chestPlaqueBitmap != null) {
+      chestPlaqueBitmap.assetUri = `chest_overlay_${color}_plaque`;
     }
   }
   get color() {

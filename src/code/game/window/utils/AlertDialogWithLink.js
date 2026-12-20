@@ -18,9 +18,9 @@ var AlertDialogWithLink = class extends AlertDialog {
   }
   set linkTitle(linkTitle) {
     this._linkTitle = linkTitle;
-    let childByTag = this._window?.findChildByTag("LINK");
-    if (childByTag != null) {
-      childByTag.caption = this._linkTitle;
+    let link = this._window?.findChildByTag("LINK");
+    if (link != null) {
+      link.caption = this._linkTitle;
     }
   }
   get linkTitle() {

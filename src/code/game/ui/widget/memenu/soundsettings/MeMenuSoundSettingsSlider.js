@@ -24,9 +24,9 @@ var MeMenuSoundSettingsSlider = class {
     this._sliderButtonBitmap = null;
   }
   setValue(value) {
-    let childByName = this._sliderContainer?.findChildByName("slider_button");
-    if (childByName != null) {
-      childByName.x = this.getSliderPosition(value);
+    let sliderButton = this._sliderContainer?.findChildByName("slider_button");
+    if (sliderButton != null) {
+      sliderButton.x = this.getSliderPosition(value);
     }
   }
   getSliderPosition(value) {
@@ -42,10 +42,10 @@ var MeMenuSoundSettingsSlider = class {
   }, "buttonProcedure");
   displaySlider() {
     if (this._sliderContainer == null) return;
-    let childByName = this._sliderContainer.findChildByName("slider_base");
-    if (childByName != null && this._sliderBaseBitmap != null) {
-      childByName.bitmap = new BitmapData(this._sliderBaseBitmap.width, this._sliderBaseBitmap.height, true, 16777215);
-      childByName.bitmap.copyPixels(
+    let sliderBase = this._sliderContainer.findChildByName("slider_base");
+    if (sliderBase != null && this._sliderBaseBitmap != null) {
+      sliderBase.bitmap = new BitmapData(this._sliderBaseBitmap.width, this._sliderBaseBitmap.height, true, 16777215);
+      sliderBase.bitmap.copyPixels(
         this._sliderBaseBitmap,
         this._sliderBaseBitmap.rect,
         new FlashPoint(0, 0),
@@ -54,10 +54,15 @@ var MeMenuSoundSettingsSlider = class {
         true,
       );
     }
-    let childByName2 = this._sliderContainer.findChildByName("slider_movement_area");
-    let childByName3 = childByName2?.findChildByName("slider_button");
-    let sliderBitmap = childByName3?.findChildByName("slider_bitmap");
-    if (childByName2 != null && childByName3 != null && sliderBitmap != null && this._sliderButtonBitmap != null) {
+    let sliderMovementArea = this._sliderContainer.findChildByName("slider_movement_area");
+    let sliderButton = sliderMovementArea?.findChildByName("slider_button");
+    let sliderBitmap = sliderButton?.findChildByName("slider_bitmap");
+    if (
+      sliderMovementArea != null &&
+      sliderButton != null &&
+      sliderBitmap != null &&
+      this._sliderButtonBitmap != null
+    ) {
       sliderBitmap.bitmap = new BitmapData(
         this._sliderButtonBitmap.width,
         this._sliderButtonBitmap.height,
@@ -72,15 +77,15 @@ var MeMenuSoundSettingsSlider = class {
         null,
         true,
       );
-      childByName3.procedure = this.buttonProcedure;
-      this._referenceWidth = childByName2.width - sliderBitmap.width;
+      sliderButton.procedure = this.buttonProcedure;
+      this._referenceWidth = sliderMovementArea.width - sliderBitmap.width;
     }
   }
   storeAssets(assetLibraryCollection) {
     if (assetLibraryCollection == null) return;
-    let assetByName = assetLibraryCollection.getAssetByName("memenu_settings_slider_base");
-    let assetByName2 = assetLibraryCollection.getAssetByName("memenu_settings_slider_button");
-    this._sliderBaseBitmap = assetByName?.content ?? null;
-    this._sliderButtonBitmap = assetByName2?.content ?? null;
+    let memenuSettingsSliderBase = assetLibraryCollection.getAssetByName("memenu_settings_slider_base");
+    let memenuSettingsSliderButton = assetLibraryCollection.getAssetByName("memenu_settings_slider_button");
+    this._sliderBaseBitmap = memenuSettingsSliderBase?.content ?? null;
+    this._sliderButtonBitmap = memenuSettingsSliderButton?.content ?? null;
   }
 };

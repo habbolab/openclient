@@ -30,18 +30,18 @@ var PurseAreaExtension = class PurseAreaExtension {
       this._window,
       ExtensionFixedSlotsEnum.SLOT_PURSE,
     );
-    let childByName = this._window.findChildByName("credit_count");
-    if (childByName != null) {
-      toolbar.windowManager.registerHintWindow("credit_count", childByName);
+    let creditCount = this._window.findChildByName("credit_count");
+    if (creditCount != null) {
+      toolbar.windowManager.registerHintWindow("credit_count", creditCount);
     }
     this.refreshIndicators();
   }
   _r640fa8c1e63732(showClubArea) {
-    let childByName = this._window?.findChildByName("purse_contents");
-    if (!(this._window == null || childByName == null)) {
-      childByName.visible = !showClubArea;
+    let purseContents = this._window?.findChildByName("purse_contents");
+    if (!(this._window == null || purseContents == null)) {
+      purseContents.visible = !showClubArea;
       this._clubArea.visible = showClubArea;
-      this._window.height = showClubArea ? this._clubArea.height : childByName.height;
+      this._window.height = showClubArea ? this._clubArea.height : purseContents.height;
     }
   }
   get disposed() {
@@ -82,31 +82,31 @@ var PurseAreaExtension = class PurseAreaExtension {
   updateCreditAndPointValues() {
     if (this._catalog == null || this._window == null || this._toolbar == null) return;
     let purse = this._catalog.getPurse();
-    let childByName = this._window.findChildByName("credit_count");
-    if (childByName != null) {
-      childByName.caption = purse.credits.toString();
+    let creditCount = this._window.findChildByName("credit_count");
+    if (creditCount != null) {
+      creditCount.caption = purse.credits.toString();
     }
-    let childByName2 = this._window.findChildByName("ducket_count");
-    if (childByName2 != null) {
-      childByName2.caption = purse.getActivityPointsForType(ActivityPointTypeEnum.DUCKET).toString();
+    let ducketCount = this._window.findChildByName("ducket_count");
+    if (ducketCount != null) {
+      ducketCount.caption = purse.getActivityPointsForType(ActivityPointTypeEnum.DUCKET).toString();
     }
     if (this._toolbar.getBoolean("diamonds.enabled")) {
-      let childByName = this._window.findChildByName("diamond_count");
-      if (childByName != null) {
-        childByName.caption = purse.getActivityPointsForType(ActivityPointTypeEnum.DIAMONDS).toString();
+      let diamondCount = this._window.findChildByName("diamond_count");
+      if (diamondCount != null) {
+        diamondCount.caption = purse.getActivityPointsForType(ActivityPointTypeEnum.DIAMONDS).toString();
       }
     } else {
-      let childByName = this._window.findChildByName("diamond_count_button");
-      let childByName2 = this._window.findChildByName("purse_itemlist");
-      if (childByName != null && childByName2 != null) {
-        childByName2.removeListItem(childByName);
+      let diamondCountButton = this._window.findChildByName("diamond_count_button");
+      let purseItemlist = this._window.findChildByName("purse_itemlist");
+      if (diamondCountButton != null && purseItemlist != null) {
+        purseItemlist.removeListItem(diamondCountButton);
       }
     }
   }
   onCreditsBalance = __name((purseEvent) => {
-    let childByName = this._window?.findChildByName("credit_count");
-    if (childByName != null) {
-      childByName.caption = purseEvent.balance.toString();
+    let creditCount = this._window?.findChildByName("credit_count");
+    if (creditCount != null) {
+      creditCount.caption = purseEvent.balance.toString();
     }
   }, "onCreditsBalance");
   onPointBalance = __name((purseEvent) => {

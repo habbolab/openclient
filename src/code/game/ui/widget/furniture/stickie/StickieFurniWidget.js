@@ -61,8 +61,8 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
   }
   showInterface() {
     if (this._objectId === -1) return;
-    let assetByName = this.assets?.getAssetByName("stickie");
-    if (assetByName?.content == null) return;
+    let stickie = this.assets?.getAssetByName("stickie");
+    if (stickie?.content == null) return;
     if (this._window == null) {
       this._window = this.windowManager?.createWindow(
         this._windowName,
@@ -74,12 +74,12 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
         null,
         0,
       );
-      this._window?.buildFromXML(assetByName.content);
+      this._window?.buildFromXML(stickie.content);
     }
-    let childByName = this._window?.findChildByName("text");
-    if (childByName != null) {
-      childByName.text = this._text;
-      childByName.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onTextWindowEvent);
+    let text = this._window?.findChildByName("text");
+    if (text != null) {
+      text.text = this._text;
+      text.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onTextWindowEvent);
     }
     let element = this._window?.findChildByTag("bg");
     if (element != null) {
@@ -135,8 +135,8 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
     this._controller = false;
   }
   storeTextFromField() {
-    let childByName = this._window?.findChildByName("text");
-    return childByName == null || this._text === childByName.text ? false : ((this._text = childByName.text), true);
+    let text = this._window?.findChildByName("text");
+    return text == null || this._text === text.text ? false : ((this._text = text.text), true);
   }
   sendUpdate() {
     if (!(this._objectId === -1 || !this.storeTextFromField())) {
@@ -206,12 +206,11 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
     }
   }
   onTextWindowEvent = __name((windowEvent) => {
-    let childByName = this._window?.findChildByName("text");
-    if (childByName != null) {
-      childByName.maxChars = StickieFurniWidget.FIELD_MAX_CHARS;
-      !(childByName.numLines < StickieFurniWidget.FIELD_MAX_LINES) &&
-        ((childByName.text = childByName.text.slice(0, childByName.text.length - 1)),
-        (childByName.maxChars = childByName.length));
+    let text = this._window?.findChildByName("text");
+    if (text != null) {
+      text.maxChars = StickieFurniWidget.FIELD_MAX_CHARS;
+      !(text.numLines < StickieFurniWidget.FIELD_MAX_LINES) &&
+        ((text.text = text.text.slice(0, text.text.length - 1)), (text.maxChars = text.length));
     }
   }, "onTextWindowEvent");
 };

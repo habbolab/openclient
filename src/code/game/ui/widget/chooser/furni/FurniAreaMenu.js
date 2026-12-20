@@ -49,9 +49,9 @@ var FurniAreaMenu = class FurniAreaMenu {
       let row = rowTemplate.clone();
       row.name = `${category}-${chooserItem.id}`;
       row.toolTipCaption = rowCaption;
-      let childByName = row.findChildByName("furni_name");
-      if (childByName != null) {
-        childByName.caption = rowCaption;
+      let furniName = row.findChildByName("furni_name");
+      if (furniName != null) {
+        furniName.caption = rowCaption;
       }
       row.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
       let hoverHandler = __name(() => furniAreaMenu.hoverRow(row, chooserItem), "hoverFurniRow");
@@ -90,23 +90,23 @@ var FurniAreaMenu = class FurniAreaMenu {
         furniAreaMenu);
   }
   static loadRowIcon(row, roomObject, category, roomEngine, roomId, avatarRenderManager) {
-    let childByName = row.findChildByName("furni_icon");
-    let childByName2 = row.findChildByName("placeholder");
-    if (!(childByName instanceof BitmapWrapperController)) return;
+    let furniIcon = row.findChildByName("furni_icon");
+    let placeholder = row.findChildByName("placeholder");
+    if (!(furniIcon instanceof BitmapWrapperController)) return;
     let isUserAvatar =
       category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER &&
       RoomObjectUserTypes.getVisualizationType(roomObject.getType()) === RoomObjectUserTypes.USER;
-    childByName.disposesBitmap = true;
+    furniIcon.disposesBitmap = true;
     let paint = __name((bitmap) => {
-      if (childByName.disposed) {
+      if (furniIcon.disposed) {
         bitmap.dispose();
         return;
       }
-      let scale = isUserAvatar ? 1 : Math.min(1, childByName.width / bitmap.width, childByName.height / bitmap.height);
-      childByName.zoomX = childByName.zoomY = scale;
-      childByName.bitmap = bitmap;
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      let scale = isUserAvatar ? 1 : Math.min(1, furniIcon.width / bitmap.width, furniIcon.height / bitmap.height);
+      furniIcon.zoomX = furniIcon.zoomY = scale;
+      furniIcon.bitmap = bitmap;
+      if (placeholder != null) {
+        placeholder.visible = false;
       }
     }, "paint");
     if (isUserAvatar) {
@@ -114,11 +114,11 @@ var FurniAreaMenu = class FurniAreaMenu {
       if (!string || avatarRenderManager == null) return;
       let p = {
         get disposed() {
-          return childByName.disposed;
+          return furniIcon.disposed;
         },
         dispose() {},
         avatarImageReady() {
-          if (childByName.disposed) return;
+          if (furniIcon.disposed) return;
           let avatarImage = avatarRenderManager.createAvatarImage(string, AvatarScaleType.LARGE, null, p);
           if (avatarImage != null) {
             if (!avatarImage.isPlaceholder()) {

@@ -141,8 +141,8 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
   }, "onMouseOver");
   updateThumbVisualization() {
     if (this._window == null || this._window.disposed) return;
-    let childByName = this._window.findChildByName("bitmap");
-    if (childByName != null) {
+    let bitmap2 = this._window.findChildByName("bitmap");
+    if (bitmap2 != null) {
       let thumb = null;
       if (this._iconImage != null && !this._useColors) {
         thumb = this._iconImage;
@@ -150,7 +150,7 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
         thumb = this.renderThumb();
       }
       if (thumb != null) {
-        let bitmap = childByName.bitmap ?? new BitmapData(childByName.width, childByName.height, true, 16777215);
+        let bitmap = bitmap2.bitmap ?? new BitmapData(bitmap2.width, bitmap2.height, true, 16777215);
         bitmap.fillRect(bitmap.rect, 16777215);
         let offsetX = Math.trunc((bitmap.width - thumb.width) / 2);
         let offsetY = Math.trunc((bitmap.height - thumb.height) / 2);
@@ -158,24 +158,24 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
         if (this._isDisabledForWearing) {
           this.setAlpha(bitmap, 0.2);
         }
-        childByName.bitmap = bitmap;
+        bitmap2.bitmap = bitmap;
       }
     }
-    let childByTag = this._window.findChildByTag("CLUB_ICON");
-    let childByTag2 = this._window.findChildByTag("SELLABLE_ICON");
+    let clubIcon = this._window.findChildByTag("CLUB_ICON");
+    let sellableIcon = this._window.findChildByTag("SELLABLE_ICON");
     if (this._partSet != null) {
-      if (childByTag != null) {
-        childByTag.visible = this._partSet.clubLevel > 0;
+      if (clubIcon != null) {
+        clubIcon.visible = this._partSet.clubLevel > 0;
       }
-      if (childByTag2 != null) {
-        childByTag2.visible = this._partSet.isSellable;
+      if (sellableIcon != null) {
+        sellableIcon.visible = this._partSet.isSellable;
       }
     } else {
-      if (childByTag != null) {
-        childByTag.visible = false;
+      if (clubIcon != null) {
+        clubIcon.visible = false;
       }
-      if (childByTag2 != null) {
-        childByTag2.visible = false;
+      if (sellableIcon != null) {
+        sellableIcon.visible = false;
       }
     }
     if (this._bGCOLOR != null) {
@@ -236,10 +236,10 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
     if (this._partSet == null || this._model == null) return null;
     if (this._layerBounds == null && !this.analyzePartLayers()) {
       if (AvatarEditorGridPartItem._defaultPartImage == null) {
-        let assetByName = this._model.controller.manager.windowManager.assets.getAssetByName(
+        let avatarEditorDownloadIcon = this._model.controller.manager.windowManager.assets.getAssetByName(
           "avatar_editor_avatar_editor_download_icon",
         );
-        AvatarEditorGridPartItem._defaultPartImage = assetByName?.content;
+        AvatarEditorGridPartItem._defaultPartImage = avatarEditorDownloadIcon?.content;
       }
       return AvatarEditorGridPartItem._defaultPartImage;
     }

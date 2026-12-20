@@ -48,8 +48,8 @@ var CitizenshipVipDiscountPromoExtension = class {
   }
   createWindow() {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
-    let assetByName = this._toolbar.assets.getAssetByName("vip_discount_promotion_v2_xml");
-    let view = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
+    let discountPromotionV2Xml = this._toolbar.assets.getAssetByName("vip_discount_promotion_v2_xml");
+    let view = this._toolbar.windowManager.buildFromXML(discountPromotionV2Xml?.content, 1);
     if (view == null) throw new Error("Failed to construct citizenship VIP discount promo from XML.");
     view.findChildByName("extend_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     view.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);

@@ -55,17 +55,19 @@ var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
   }
   createMainWindow() {
     if (this.window != null) return;
-    let assetByName = this.assets?.getAssetByName("craftingwidget_xml");
+    let craftingwidgetXml = this.assets?.getAssetByName("craftingwidget_xml");
     let modalDialog =
-      assetByName != null ? (this.windowManager?.buildModalDialogFromXML(assetByName.content) ?? null) : null;
+      craftingwidgetXml != null
+        ? (this.windowManager?.buildModalDialogFromXML(craftingwidgetXml.content) ?? null)
+        : null;
     this._modal = modalDialog;
     let rootWindow = this._modal?.rootWindow;
     if (rootWindow == null) return;
     rootWindow.findChildByTag("close")?.addEventListener?.(WindowMouseEvent.CLICK, this.onClose);
-    let childByName = rootWindow.findChildByName("itemgrid_products");
-    this._itemTemplate = childByName?.getGridItemAt(0);
+    let itemgridProducts = rootWindow.findChildByName("itemgrid_products");
+    this._itemTemplate = itemgridProducts?.getGridItemAt(0);
     if (this._itemTemplate) {
-      childByName?.removeGridItem(this._itemTemplate);
+      itemgridProducts?.removeGridItem(this._itemTemplate);
     }
     rootWindow.procedure = this.onInput;
     rootWindow.center();
@@ -88,9 +90,9 @@ var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
     this.hide();
   }, "onClose");
   setInfoText(text) {
-    let childByName = this.window?.findChildByName("header_mixer");
-    if (childByName != null) {
-      childByName.text = text;
+    let headerMixer = this.window?.findChildByName("header_mixer");
+    if (headerMixer != null) {
+      headerMixer.text = text;
     }
   }
   showWidget() {

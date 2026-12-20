@@ -30,12 +30,12 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
     this._libraryDownloadUrl = libraryDownloadUrl;
     this._libraryNameTemplate = libraryNameTemplate;
     let urlRequest = new URLRequest(this._mapUrl);
-    let assetByName = this._assets.getAssetByName("effectmap");
-    if (assetByName == null) {
+    let effectmap = this._assets.getAssetByName("effectmap");
+    if (effectmap == null) {
       this._mapAssetLoader = this._assets.loadAssetFromFile("effectmap", urlRequest, "text/xml");
       this.addMapLoaderEventListeners();
     } else {
-      let effectMapAsset = assetByName;
+      let effectMapAsset = effectmap;
       this.loadEffectMapData(toXmlElementForEffectAssets(effectMapAsset.content));
     }
     this._downloadShiftTimer = new Timer(EffectAssetDownloadManager.DOWNLOAD_SHIFT_INTERVAL_MS, 1);

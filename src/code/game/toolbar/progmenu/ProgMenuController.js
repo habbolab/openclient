@@ -118,15 +118,15 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
     return this.window.findChildByName("menu_items");
   }
   setQuestsVisibility(visible) {
-    let childByName = this.window.findChildByName("quests");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let quests = this.window.findChildByName("quests");
+    if (quests != null) {
+      quests.visible = visible;
     }
   }
   setDailyTasksVisibility(visible) {
-    let childByName = this.window.findChildByName("dailytasks");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let dailytasks = this.window.findChildByName("dailytasks");
+    if (dailytasks != null) {
+      dailytasks.visible = visible;
     }
   }
 };

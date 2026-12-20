@@ -12,8 +12,8 @@ var BundleGridViewCatalogWidget = class extends CatalogWidget {
     if (!super.init()) return false;
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onSelectProduct);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName("gridItem");
-    this._gridItemLayout = assetByName?.content;
+    let gridItem = this.page?.viewer.catalog?.assets.getAssetByName("gridItem");
+    this._gridItemLayout = gridItem?.content;
     this._itemGrid = this._window?.findChildByName("bundleGrid");
     return true;
   }
@@ -47,9 +47,9 @@ var BundleGridViewCatalogWidget = class extends CatalogWidget {
       for (let product of productContainer.products) {
         if (product.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) continue;
         let gridItem = gridItemTemplate.clone();
-        let childByName = gridItem.findChildByName("clubLevelIcon");
-        if (childByName != null) {
-          childByName.visible = false;
+        let clubLevelIcon = gridItem.findChildByName("clubLevelIcon");
+        if (clubLevelIcon != null) {
+          clubLevelIcon.visible = false;
         }
         this._itemGrid.addGridItem(gridItem);
         product.view = gridItem;

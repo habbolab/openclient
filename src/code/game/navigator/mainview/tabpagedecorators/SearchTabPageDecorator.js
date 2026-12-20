@@ -21,10 +21,10 @@ var SearchTabPageDecorator = class {
     return searchParam;
   }
   refreshRoomCompetitionsHeader(container) {
-    let childByName = container.getChildByName("room_competitions_header");
-    if (childByName == null || this._navigator.data.competitionRoomsData == null) {
-      if (childByName != null) {
-        childByName.visible = false;
+    let roomCompetitionsHeader = container.getChildByName("room_competitions_header");
+    if (roomCompetitionsHeader == null || this._navigator.data.competitionRoomsData == null) {
+      if (roomCompetitionsHeader != null) {
+        roomCompetitionsHeader.visible = false;
       }
       return;
     }
@@ -32,21 +32,21 @@ var SearchTabPageDecorator = class {
     let pageCount = this._navigator.data.competitionRoomsData.pageCount;
     let page = pageIndex + 1;
     if (pageCount < 2) {
-      childByName.visible = false;
+      roomCompetitionsHeader.visible = false;
       return;
     }
-    childByName.visible = true;
+    roomCompetitionsHeader.visible = true;
     this._navigator.registerParameter("navigator.roomcompetitionspager", "page", `${page}`);
     this._navigator.registerParameter("navigator.roomcompetitionspager", "total", `${pageCount}`);
-    let childByName2 = childByName.findChildByName("next_button");
-    let childByName3 = childByName.findChildByName("prev_button");
-    if (childByName2 != null) {
-      childByName2.visible = page < pageCount;
-      childByName2.procedure = this.onNextButton;
+    let nextButton = roomCompetitionsHeader.findChildByName("next_button");
+    let prevButton = roomCompetitionsHeader.findChildByName("prev_button");
+    if (nextButton != null) {
+      nextButton.visible = page < pageCount;
+      nextButton.procedure = this.onNextButton;
     }
-    if (childByName3 != null) {
-      childByName3.visible = page > 1;
-      childByName3.procedure = this.onPrevButton;
+    if (prevButton != null) {
+      prevButton.visible = page > 1;
+      prevButton.procedure = this.onPrevButton;
     }
   }
   onNextButton = __name((event, t) => {

@@ -82,9 +82,9 @@ var CommunityGoalPrizesWidget = class {
     this._container.findChildByName("user_rank_info_txt").caption = this.getCompetitionSpecificText(
       this._data.personalContributionRank > 0 ? "yourrankinfo" : "youarenotrankedinfo",
     );
-    let childByName = this._container.findChildByName("reward_image");
-    if (childByName != null) {
-      childByName.assetUri = "${image.library.url}reception/" + this._data.goalCode + "Reward.png";
+    let rewardImage = this._container.findChildByName("reward_image");
+    if (rewardImage != null) {
+      rewardImage.assetUri = "${image.library.url}reception/" + this._data.goalCode + "Reward.png";
     }
   }
   setPrizeRankLimits(prizeRank) {

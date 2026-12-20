@@ -8,10 +8,10 @@ var NavigatorSimpleAlertView = class extends NavigatorAlertView {
   }
   setupAlertWindow(window) {
     let content = window.content;
-    let childByName = content?.findChildByName("body_text");
+    let bodyText = content?.findChildByName("body_text");
     let childByName2 = content?.findChildByName("ok");
-    if (childByName != null) {
-      childByName.text = this._text;
+    if (bodyText != null) {
+      bodyText.text = this._text;
     }
     childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onOk);
     window.tags.push("SimpleAlertView");

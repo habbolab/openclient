@@ -9,9 +9,9 @@ var CommunityGoalVsModeWidget = class CommunityGoalVsModeWidget extends Communit
   }
   initialize() {
     super.initialize();
-    let childByName = this.container?.findChildByName("community_total_status");
-    if (childByName != null) {
-      childByName.visible = false;
+    let communityTotalStatus = this.container?.findChildByName("community_total_status");
+    if (communityTotalStatus != null) {
+      communityTotalStatus.visible = false;
     }
   }
   update(e) {

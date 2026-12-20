@@ -38,25 +38,27 @@ var GroupDetailsCtrl = class {
     }
     this._r5a24c3b71c4b7f(container);
     if (this._window == null || this._manager == null) return;
-    let childByName = this._window.findChildByName("group_decorate_icon_region");
-    let childByName2 = this._window.findChildByName("group_name");
-    if (childByName2 != null) {
-      childByName2.caption = selectedGroup.groupName;
-      if (childByName != null) {
-        childByName2.x = selectedGroup.membersCanDecorate ? childByName.x + childByName.width : childByName.x;
+    let groupDecorateIconRegion = this._window.findChildByName("group_decorate_icon_region");
+    let groupName = this._window.findChildByName("group_name");
+    if (groupName != null) {
+      groupName.caption = selectedGroup.groupName;
+      if (groupDecorateIconRegion != null) {
+        groupName.x = selectedGroup.membersCanDecorate
+          ? groupDecorateIconRegion.x + groupDecorateIconRegion.width
+          : groupDecorateIconRegion.x;
       }
     }
-    if (childByName != null) {
-      childByName.visible = selectedGroup.membersCanDecorate;
+    if (groupDecorateIconRegion != null) {
+      groupDecorateIconRegion.visible = selectedGroup.membersCanDecorate;
     }
-    let childByName3 = this._window.findChildByName("group_description");
+    let groupDescription = this._window.findChildByName("group_description");
     let descriptionScrollbar = this._window.findChildByName("group_description_scrollbar");
     let descriptionItemList = this._window.findChildByName("group_description_item_list");
-    if (childByName3 != null) {
-      childByName3.caption = selectedGroup.description;
-      childByName3.height = childByName3.textHeight + 5;
+    if (groupDescription != null) {
+      groupDescription.caption = selectedGroup.description;
+      groupDescription.height = groupDescription.textHeight + 5;
       if (descriptionScrollbar != null && descriptionItemList != null) {
-        descriptionScrollbar.visible = childByName3.height > descriptionItemList.height;
+        descriptionScrollbar.visible = groupDescription.height > descriptionItemList.height;
       }
     }
     let inviteFriendsRegion = this._window.findChildByName("invite_friends_link_region");
@@ -140,9 +142,9 @@ var GroupDetailsCtrl = class {
         "amount",
         `${selectedGroup.pendingMemberCount}`,
       );
-      let childByName = this._window.findChildByName("pending_members_txt");
-      if (childByName != null) {
-        childByName.caption = this._manager.localization.getLocalization("group.pendingmembercount");
+      let pendingMembersText = this._window.findChildByName("pending_members_txt");
+      if (pendingMembersText != null) {
+        pendingMembersText.caption = this._manager.localization.getLocalization("group.pendingmembercount");
       }
     }
     let pendingRegionY = pendingMembersRegion?.y ?? 0;

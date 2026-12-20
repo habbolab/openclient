@@ -30,9 +30,9 @@ var WiredUIKeyboardView = class {
     if (this._window) return;
     this._window = this._roomEvents.getXmlWindow("wired_ui_keyboard");
     this._window.visible = false;
-    let childByName = this._window.findChildByName("keyboard_background");
-    childByName.etching = [0, 0, 0];
-    this._window.addChildAt(childByName, 0);
+    let keyboardBackground = this._window.findChildByName("keyboard_background");
+    keyboardBackground.etching = [0, 0, 0];
+    this._window.addChildAt(keyboardBackground, 0);
     this._window.procedure = (event, target) => {
       if (event instanceof WindowEvent && event.type === WindowMouseEvent.DOWN && this._displayStage) {
         this._r5dcfdcc5e0f215();
@@ -42,14 +42,14 @@ var WiredUIKeyboardView = class {
         }
       }
     };
-    let childByTag = this._window.findChildByTag("close");
-    childByTag.visible = false;
+    let close = this._window.findChildByTag("close");
+    close.visible = false;
     this._window.addChild(this._r5e641fd6fa5663);
-    this._r5e641fd6fa5663.rectangle = childByTag.rectangle;
-    let childByName2 = this._window.findChildByName("header_icon");
-    childByName2.assetUri = "dialog_icons_keyboard";
-    childByName2.width = 38;
-    childByName2.x -= 4;
+    this._r5e641fd6fa5663.rectangle = close.rectangle;
+    let headerIcon = this._window.findChildByName("header_icon");
+    headerIcon.assetUri = "dialog_icons_keyboard";
+    headerIcon.width = 38;
+    headerIcon.x -= 4;
     this._re2f2f32f5192da = this._window.content.removeChild(this._window.findChildByName("key_template"));
     this._r13fe84ed1e3c4a.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this._r037c7cb16833bf);
     this._roomEvents.sessionDataManager.events?.addEventListener?.(
@@ -235,14 +235,14 @@ var WiredUIKeyboardView = class {
   _r1a52cd4b4c544a() {
     let mainWindow = this._roomEvents.roomDesktop?.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET)?.mainWindow;
     if (!mainWindow?.visible) return;
-    let childByName = mainWindow.findChildByName("chat_input");
-    if (!(!childByName?.visible || childByName.getStateFlag(WindowState.WINDOW_STATE_DISABLED))) {
+    let chatInput = mainWindow.findChildByName("chat_input");
+    if (!(!chatInput?.visible || chatInput.getStateFlag(WindowState.WINDOW_STATE_DISABLED))) {
       this._r0374f22650bc8d();
-      this._chatInput = childByName;
-      childByName.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this._rb78ec62328e06e);
-      childByName.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this._rae12514ded87f0);
-      childByName.addEventListener(WindowMouseEvent.DOWN, this._rae12514ded87f0);
-      childByName.focus();
+      this._chatInput = chatInput;
+      chatInput.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this._rb78ec62328e06e);
+      chatInput.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this._rae12514ded87f0);
+      chatInput.addEventListener(WindowMouseEvent.DOWN, this._rae12514ded87f0);
+      chatInput.focus();
     }
   }
   _rb78ec62328e06e = __name((event) => {

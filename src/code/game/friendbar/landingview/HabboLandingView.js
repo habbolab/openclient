@@ -206,10 +206,10 @@ var HabboLandingView = class extends AbstractView {
   initialize() {
     this._isInitialized = true;
     let desktop = this._windowManager?.getDesktop(0);
-    let childByName = desktop?.getChildByName("hotel_view_welcome_window") ?? null;
-    if (desktop != null && childByName != null) {
-      desktop.removeChild(childByName);
-      childByName.dispose();
+    let hotelViewWelcomeWindow = desktop?.getChildByName("hotel_view_welcome_window") ?? null;
+    if (desktop != null && hotelViewWelcomeWindow != null) {
+      desktop.removeChild(hotelViewWelcomeWindow);
+      hotelViewWelcomeWindow.dispose();
     }
     if (this.newIdentity && this.getBoolean("landing.view.new_identity_override_enabled")) {
       let newIdentityWidgets = this.getProperty("landing.view.new_identity_widgets").split(",");

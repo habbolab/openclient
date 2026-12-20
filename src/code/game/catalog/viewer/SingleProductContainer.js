@@ -12,20 +12,20 @@ var SingleProductContainer = class extends ProductContainer {
     this.setIconImage(iconImage, true);
   }
   enableLimitedItemLayout() {
-    let childByName = this._view?.findChildByName("unique_item_background_bitmap");
-    if (childByName != null) {
-      childByName.visible = true;
+    let uniqueItemBackgroundBitmap = this._view?.findChildByName("unique_item_background_bitmap");
+    if (uniqueItemBackgroundBitmap != null) {
+      uniqueItemBackgroundBitmap.visible = true;
     }
-    let childByName2 = this._view?.findChildByName("unique_item_overlay_container");
-    let widget = childByName2?.widget;
-    if (childByName2 != null && widget != null && this.firstProduct != null) {
-      childByName2.visible = true;
+    let uniqueItemOverlayContainer = this._view?.findChildByName("unique_item_overlay_container");
+    let widget = uniqueItemOverlayContainer?.widget;
+    if (uniqueItemOverlayContainer != null && widget != null && this.firstProduct != null) {
+      uniqueItemOverlayContainer.visible = true;
       widget.serialNumber = this.firstProduct.uniqueLimitedItemSeriesSize;
       widget.animated = true;
     }
-    let childByName3 = this._view?.findChildByName("unique_item_sold_out_bitmap");
-    if (childByName3 != null) {
-      childByName3.visible = (this.firstProduct?.uniqueLimitedItemsLeft ?? 0) === 0;
+    let itemSoldOutBitmap = this._view?.findChildByName("unique_item_sold_out_bitmap");
+    if (itemSoldOutBitmap != null) {
+      itemSoldOutBitmap.visible = (this.firstProduct?.uniqueLimitedItemsLeft ?? 0) === 0;
     }
   }
   set view(view) {

@@ -59,9 +59,9 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
       return;
     }
     let content = target.assetLoader?.content ?? null;
-    let assetByName = this._dataAssetLibrary?.getAssetByName("productdata");
-    if (assetByName != null) {
-      this._dataAssetLibrary?.removeAsset(assetByName)?.dispose();
+    let productdata = this._dataAssetLibrary?.getAssetByName("productdata");
+    if (productdata != null) {
+      this._dataAssetLibrary?.removeAsset(productdata)?.dispose();
     }
     if (content == null) {
       this.onMalformedData(event.status);

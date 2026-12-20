@@ -21,13 +21,13 @@ var RarityItemGridOverlayWidget = class {
   }
   set rarityLevel(rarityLevel) {
     this._rarityLevel = rarityLevel;
-    let childByName = this._widgetRoot?.findChildByName("rarity_item_overlay_plaque_number_bitmap");
-    if (childByName != null && this._windowManager != null) {
-      childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
+    let overlayPlaqueNumberBitmap = this._widgetRoot?.findChildByName("rarity_item_overlay_plaque_number_bitmap");
+    if (overlayPlaqueNumberBitmap != null && this._windowManager != null) {
+      overlayPlaqueNumberBitmap.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
         this._windowManager.assets,
         this._rarityLevel,
-        childByName.width,
-        childByName.height,
+        overlayPlaqueNumberBitmap.width,
+        overlayPlaqueNumberBitmap.height,
       );
     }
   }

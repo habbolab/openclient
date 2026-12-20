@@ -7,8 +7,8 @@ var AvatarEditorGridItemEffect = class {
   _isSelected = false;
   _effectData;
   constructor(effectData, windowManagerComponent, assetLibraryCollection) {
-    let assetByName = assetLibraryCollection.getAssetByName("avatar_editor_effect_griditem_xml");
-    this._window = windowManagerComponent.buildFromXML(assetByName.content);
+    let editorEffectGriditemXml = assetLibraryCollection.getAssetByName("avatar_editor_effect_griditem_xml");
+    this._window = windowManagerComponent.buildFromXML(editorEffectGriditemXml.content);
     this._bGCOLOR = this._window.findChildByTag("BG_COLOR");
     this._effectData = effectData;
     if (effectData != null) {
@@ -43,27 +43,27 @@ var AvatarEditorGridItemEffect = class {
     }
   }
   set bitmap(bitmapData) {
-    let childByName = this._window.findChildByName("bitmap");
-    if (childByName != null) {
-      childByName.bitmap = bitmapData;
+    let bitmap = this._window.findChildByName("bitmap");
+    if (bitmap != null) {
+      bitmap.bitmap = bitmapData;
     }
   }
   set amount(amount) {
-    let childByName = this._window.findChildByName("effect_amount_bg1");
-    let childByName2 = this._window.findChildByName("effect_amount");
-    if (childByName != null) {
-      childByName.visible = amount > 1;
+    let effectAmountBg1 = this._window.findChildByName("effect_amount_bg1");
+    let effectAmount = this._window.findChildByName("effect_amount");
+    if (effectAmountBg1 != null) {
+      effectAmountBg1.visible = amount > 1;
     }
-    if (childByName2 != null) {
-      childByName2.text = amount.toString();
+    if (effectAmount != null) {
+      effectAmount.text = amount.toString();
     }
   }
   setSecondsLeft(secondsLeft, duration) {
-    let childByName = this._window.findChildByName("duration_container");
-    let childByName2 = this._window.findChildByName("progress_bar");
-    if (childByName == null || childByName2 == null) return;
-    childByName.visible = true;
-    let bitmapData = new BitmapData(childByName2.width, childByName2.height, false, 0);
+    let durationContainer = this._window.findChildByName("duration_container");
+    let progressBar = this._window.findChildByName("progress_bar");
+    if (durationContainer == null || progressBar == null) return;
+    durationContainer.visible = true;
+    let bitmapData = new BitmapData(progressBar.width, progressBar.height, false, 0);
     let flashRectangle = new FlashRectangle(
       0,
       0,
@@ -71,7 +71,7 @@ var AvatarEditorGridItemEffect = class {
       bitmapData.height,
     );
     bitmapData.fillRect(flashRectangle, 2146080);
-    childByName2.bitmap = bitmapData;
+    progressBar.bitmap = bitmapData;
   }
   onMouseOut = __name((event) => {
     if (!this._isSelected && this._bGCOLOR != null) {

@@ -108,11 +108,11 @@ var UserListWidget = class {
     if (this._avatarContainerWidths.length > index) {
       xmlWindow.width = this._avatarContainerWidths[index] ?? xmlWindow.width;
     }
-    let childByName = xmlWindow.findChildByName("extra_link_region");
-    if (childByName != null) {
-      childByName.visible = this.hasExtraLink();
-      childByName.procedure = this.onExtraLink;
-      childByName.id = index;
+    let extraLinkRegion = xmlWindow.findChildByName("extra_link_region");
+    if (extraLinkRegion != null) {
+      extraLinkRegion.visible = this.hasExtraLink();
+      extraLinkRegion.procedure = this.onExtraLink;
+      extraLinkRegion.id = index;
     }
     return xmlWindow;
   }
@@ -126,9 +126,9 @@ var UserListWidget = class {
     if (widget != null) {
       widget.direction = this._avatarDirections[index] ?? ImageDirectionEnum.SOUTH_EAST;
     }
-    let childByName = entryWindow.findChildByName("extra_link_region");
-    if (childByName != null) {
-      childByName.y -= offsetY;
+    let extraLinkRegion = entryWindow.findChildByName("extra_link_region");
+    if (extraLinkRegion != null) {
+      extraLinkRegion.y -= offsetY;
     }
   }
   getEntry(windowModel) {

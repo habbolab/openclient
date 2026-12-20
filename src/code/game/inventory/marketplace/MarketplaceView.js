@@ -77,14 +77,14 @@ var MarketplaceView = class MarketplaceView {
     )
       return;
     this.showNoCredits();
-    let childByName = this._view.findChildByName("price_input");
-    if (childByName != null) {
-      childByName.restrict = "0-9";
+    let priceInput = this._view.findChildByName("price_input");
+    if (priceInput != null) {
+      priceInput.restrict = "0-9";
     }
-    let childByName2 = this._view.findChildByName("amount_input");
-    if (this._amountEnabled && childByName2 != null) {
-      childByName2.restrict = "0-9";
-      childByName2.text = "1";
+    let amountInput = this._view.findChildByName("amount_input");
+    if (this._amountEnabled && amountInput != null) {
+      amountInput.restrict = "0-9";
+      amountInput.text = "1";
     }
     this.checkPrice();
     this._localization.registerParameter(
@@ -148,27 +148,27 @@ var MarketplaceView = class MarketplaceView {
     this._view.center();
     this.resetPriceStats();
     if (furnitureItem.stuffData.uniqueSerialNumber > 0) {
-      let childByName = this._view.findChildByName("unique_item_overlay_widget");
-      if (childByName?.widget != null) {
-        childByName.visible = true;
-        let widget = childByName.widget;
+      let uniqueItemOverlayWidget = this._view.findChildByName("unique_item_overlay_widget");
+      if (uniqueItemOverlayWidget?.widget != null) {
+        uniqueItemOverlayWidget.visible = true;
+        let widget = uniqueItemOverlayWidget.widget;
         widget.serialNumber = furnitureItem.stuffData.uniqueSerialNumber;
         widget.seriesSize = furnitureItem.stuffData.uniqueSeriesSize;
       }
     }
     if (furnitureItem.stuffData.rarityLevel >= 0) {
-      let childByName = this._view.findChildByName("rarity_item_overlay_widget");
-      if (childByName?.widget != null) {
-        childByName.visible = true;
-        let widget = childByName.widget;
+      let rarityItemOverlayWidget = this._view.findChildByName("rarity_item_overlay_widget");
+      if (rarityItemOverlayWidget?.widget != null) {
+        rarityItemOverlayWidget.visible = true;
+        let widget = rarityItemOverlayWidget.widget;
         widget.rarityLevel = furnitureItem.stuffData.rarityLevel;
       }
     }
   }
   showNoCredits() {
-    let childByName = this._view?.findChildByName("offer_recipient");
-    let childByName2 = this._view?.findChildByName("recipient_search");
-    if (!(childByName instanceof DropMenuController) || !childByName2 || !this._localization) return;
+    let offerRecipient = this._view?.findChildByName("offer_recipient");
+    let recipientSearch = this._view?.findChildByName("recipient_search");
+    if (!(offerRecipient instanceof DropMenuController) || !recipientSearch || !this._localization) return;
     let friends = [...(this._inventoryComponent?.friendList?.getFriends() ?? [])].sort((friendA, friendB) =>
       friendA.name.localeCompare(friendB.name),
     );
@@ -176,21 +176,21 @@ var MarketplaceView = class MarketplaceView {
     let localization2 = this._localization.getLocalization("sellinmarketplace.select_friend", "Select a friend");
     let localization3 = this._localization.getLocalization("friendlist.search.nofriendsfound", "No friends found");
     let updateRecipientOptions = __name((selectFirst) => {
-      let previousRecipient = this._recipients[childByName.selection];
-      let searchText = childByName2.text.trim().toLowerCase();
+      let previousRecipient = this._recipients[offerRecipient.selection];
+      let searchText = recipientSearch.text.trim().toLowerCase();
       let matches = friends.filter((friend) => friend.name.toLowerCase().includes(searchText));
       let exactMatch = matches.find((friend) => friend.name.toLowerCase() === searchText);
       let options = (
         exactMatch ? [exactMatch, ...matches.filter((friend) => friend.id !== exactMatch.id)] : matches
       ).slice(0, MarketplaceView.MAX_RECIPIENT_OPTIONS);
       this._recipients = searchText ? options : [null, ...options];
-      childByName.caption = this._recipients.length ? localization2 : localization3;
-      childByName.populate(this._recipients.map((friend) => friend?.name ?? localization));
-      childByName.selection = selectFirst ? 0 : this._recipients.findIndex((friend) => friend === previousRecipient);
+      offerRecipient.caption = this._recipients.length ? localization2 : localization3;
+      offerRecipient.populate(this._recipients.map((friend) => friend?.name ?? localization));
+      offerRecipient.selection = selectFirst ? 0 : this._recipients.findIndex((friend) => friend === previousRecipient);
     }, "updateRecipientOptions");
-    childByName.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
-      let recipient = this._recipients[childByName.selection];
-      let text = childByName.caption;
+    offerRecipient.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
+      let recipient = this._recipients[offerRecipient.selection];
+      let text = offerRecipient.caption;
       if (recipient === null) {
         text = "${inventory.marketplace.make_offer.expiration_info_days}";
       }
@@ -201,7 +201,7 @@ var MarketplaceView = class MarketplaceView {
       this.checkPrice();
     });
     updateRecipientOptions(true);
-    childByName2.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => updateRecipientOptions(false));
+    recipientSearch.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => updateRecipientOptions(false));
   }
   showNotEnoughCredits(price) {
     this._localization?.registerParameter("inventory.marketplace.no_credits.info", "price", String(price));
@@ -240,9 +240,9 @@ var MarketplaceView = class MarketplaceView {
       "inventory.marketplace.make_offer.suggested_price",
       marketplaceItemStats.suggestedPrice,
     );
-    let childByName = this._view.findChildByName("copy_suggested_price_button");
-    if (childByName != null) {
-      childByName.visible = marketplaceItemStats.suggestedPrice > 0;
+    let copySuggestedPriceButton = this._view.findChildByName("copy_suggested_price_button");
+    if (copySuggestedPriceButton != null) {
+      copySuggestedPriceButton.visible = marketplaceItemStats.suggestedPrice > 0;
     }
   }
   imageReady(imageId, bitmapData) {
@@ -259,13 +259,13 @@ var MarketplaceView = class MarketplaceView {
   }
   setFurniImage(bitmapData) {
     if (bitmapData == null || this._view == null) return;
-    let childByName = this._view.findChildByName("furni_image");
-    if (childByName == null) return;
-    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let furniImage = this._view.findChildByName("furni_image");
+    if (furniImage == null) return;
+    let bitmapData2 = new BitmapData(furniImage.width, furniImage.height, true, 0);
     let offsetX = (bitmapData2.width - bitmapData.width) * 0.5;
     let offsetY = (bitmapData2.height - bitmapData.height) * 0.5;
     bitmapData2.draw(bitmapData, new FlashMatrix(1, 0, 0, 1, offsetX, offsetY));
-    childByName.bitmap = bitmapData2;
+    furniImage.bitmap = bitmapData2;
   }
   setText(windowName, text) {
     let childByName = this._view?.findChildByName(windowName);
@@ -370,14 +370,16 @@ var MarketplaceView = class MarketplaceView {
             this._model.releaseItems();
             break;
           case "make_offer_button": {
-            let childByName = this._view?.findChildByName("price_input");
-            if (childByName != null) {
-              let price = Number.parseInt(childByName.text, 10);
+            let priceInput = this._view?.findChildByName("price_input");
+            if (priceInput != null) {
+              let price = Number.parseInt(priceInput.text, 10);
               let amount = this._amountEnabled ? this.parseOfferAmount() : 1;
-              let childByName2 = this._view?.findChildByName("offer_recipient");
-              if (childByName2 instanceof DropMenuController && childByName2.selection < 0) return;
+              let offerRecipient = this._view?.findChildByName("offer_recipient");
+              if (offerRecipient instanceof DropMenuController && offerRecipient.selection < 0) return;
               let recipient =
-                childByName2 instanceof DropMenuController ? (this._recipients[childByName2.selection] ?? null) : null;
+                offerRecipient instanceof DropMenuController
+                  ? (this._recipients[offerRecipient.selection] ?? null)
+                  : null;
               this.showConfirmation(price, amount, recipient);
             }
             this.disposeView();
@@ -385,10 +387,10 @@ var MarketplaceView = class MarketplaceView {
           }
           case "copy_suggested_price_button":
             if (this._suggestedPrice > 0) {
-              let childByName = this._view?.findChildByName("price_input");
-              if (childByName != null) {
-                childByName.text = String(this._suggestedPrice);
-                globalThis.navigator?.clipboard?.writeText(childByName.text).catch(() => {});
+              let priceInput = this._view?.findChildByName("price_input");
+              if (priceInput != null) {
+                priceInput.text = String(this._suggestedPrice);
+                globalThis.navigator?.clipboard?.writeText(priceInput.text).catch(() => {});
                 this.checkPrice();
               }
             }
@@ -420,46 +422,46 @@ var MarketplaceView = class MarketplaceView {
   }
   checkPrice() {
     if (this._view == null || this._model == null) return;
-    let childByName = this._view.findChildByName("price_input");
-    if (childByName == null) return;
-    let price = Number.parseInt(childByName.text, 10);
+    let priceInput = this._view.findChildByName("price_input");
+    if (priceInput == null) return;
+    let price = Number.parseInt(priceInput.text, 10);
     if (Number.isNaN(price)) {
       price = 0;
     }
     if (price > this._model.offerMaxPrice) {
-      childByName.text = String(this._model.offerMaxPrice);
+      priceInput.text = String(this._model.offerMaxPrice);
       price = this._model.offerMaxPrice;
     }
     if (this._amountEnabled) {
       this.parseOfferAmount();
     }
     let finalPrice = this.calculateFinalPrice(price);
-    let childByName2 = this._view.findChildByName("make_offer_button");
-    let childByName3 = this._view.findChildByName("final_price");
-    if (childByName2 == null || childByName3 == null) return;
+    let makeOfferButton = this._view.findChildByName("make_offer_button");
+    let finalPrice2 = this._view.findChildByName("final_price");
+    if (makeOfferButton == null || finalPrice2 == null) return;
     let invalidPriceKey = this._model.isNftOffer
       ? "shop.marketplace.invalid.price.emeralds"
       : "shop.marketplace.invalid.price";
     if (price < this._model.offerMinPrice) {
       this._localization?.registerParameter(invalidPriceKey, "minPrice", String(this._model.offerMinPrice));
       this._localization?.registerParameter(invalidPriceKey, "maxPrice", String(this._model.offerMaxPrice));
-      childByName3.text = "${" + invalidPriceKey + "}";
-      childByName2.disable();
+      finalPrice2.text = "${" + invalidPriceKey + "}";
+      makeOfferButton.disable();
     } else {
-      childByName3.text = `${this._localization?.getLocalization("sell.in.marketplace.revenue.label", "") ?? ""}: ${finalPrice}`;
-      let childByName = this._view.findChildByName("offer_recipient");
-      if (childByName instanceof DropMenuController && childByName.selection < 0) {
-        childByName2.disable();
+      finalPrice2.text = `${this._localization?.getLocalization("sell.in.marketplace.revenue.label", "") ?? ""}: ${finalPrice}`;
+      let offerRecipient = this._view.findChildByName("offer_recipient");
+      if (offerRecipient instanceof DropMenuController && offerRecipient.selection < 0) {
+        makeOfferButton.disable();
       } else {
-        childByName2.enable();
+        makeOfferButton.enable();
       }
     }
   }
   parseOfferAmount() {
     if (this._view == null) return 1;
-    let childByName = this._view.findChildByName("amount_input");
-    if (childByName == null) return 1;
-    let amount = Number.parseInt(childByName.text, 10);
+    let amountInput = this._view.findChildByName("amount_input");
+    if (amountInput == null) return 1;
+    let amount = Number.parseInt(amountInput.text, 10);
     if (Number.isNaN(amount) || amount < 1) {
       amount = 1;
     } else {
@@ -467,7 +469,7 @@ var MarketplaceView = class MarketplaceView {
         amount = this._offerPrice;
       }
     }
-    childByName.text = String(amount);
+    amountInput.text = String(amount);
     return amount;
   }
   resetPriceStats() {

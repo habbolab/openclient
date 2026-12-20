@@ -35,18 +35,18 @@ var CollectionsNavigationNodeRenderer = class {
   }
   createWindow() {
     this._window = this._collectionsWidget.navigationItemTemplate?.clone();
-    let childByTag = this._window?.findChildByTag("ITEM_TITLE");
-    if (childByTag != null) {
-      childByTag.caption = this._collectionsWidget.controller.localizationManager.getLocalization(
+    let itemTitle = this._window?.findChildByTag("ITEM_TITLE");
+    if (itemTitle != null) {
+      itemTitle.caption = this._collectionsWidget.controller.localizationManager.getLocalization(
         `collectibles.set.${this._nftCollection.collectionId}`,
         this._nftCollection.collectionName,
       );
-      this._itemNormalColor = childByTag.textColor;
-      this._itemSelectedEtchingColor = childByTag.etchingColor;
+      this._itemNormalColor = itemTitle.textColor;
+      this._itemSelectedEtchingColor = itemTitle.etchingColor;
     }
-    let childByTag2 = this._window?.findChildByTag("SELECTION_HILIGHT");
-    if (childByTag2 != null) {
-      childByTag2.visible = false;
+    let selectionHilight = this._window?.findChildByTag("SELECTION_HILIGHT");
+    if (selectionHilight != null) {
+      selectionHilight.visible = false;
     }
     this.setProgressLook(false);
     this._window?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
@@ -96,25 +96,25 @@ var CollectionsNavigationNodeRenderer = class {
     this.setProgressLook(this._hovered);
   }
   setInactiveLook() {
-    let childByTag = this._window?.findChildByTag("SELECTION_COLOR");
-    if (childByTag != null) {
-      childByTag.textColor = this._itemNormalColor;
-      childByTag.etchingColor = 0;
+    let selectionColor = this._window?.findChildByTag("SELECTION_COLOR");
+    if (selectionColor != null) {
+      selectionColor.textColor = this._itemNormalColor;
+      selectionColor.etchingColor = 0;
     }
-    let childByTag2 = this._window?.findChildByTag("SELECTION_HILIGHT");
-    if (childByTag2 != null) {
-      childByTag2.visible = false;
+    let selectionHilight = this._window?.findChildByTag("SELECTION_HILIGHT");
+    if (selectionHilight != null) {
+      selectionHilight.visible = false;
     }
   }
   setActiveLook() {
-    let childByTag = this._window?.findChildByTag("SELECTION_COLOR");
-    if (childByTag != null) {
-      childByTag.textColor = 4294967295;
-      childByTag.etchingColor = this._itemSelectedEtchingColor;
+    let selectionColor = this._window?.findChildByTag("SELECTION_COLOR");
+    if (selectionColor != null) {
+      selectionColor.textColor = 4294967295;
+      selectionColor.etchingColor = this._itemSelectedEtchingColor;
     }
-    let childByTag2 = this._window?.findChildByTag("SELECTION_HILIGHT");
-    if (childByTag2 != null) {
-      childByTag2.visible = true;
+    let selectionHilight = this._window?.findChildByTag("SELECTION_HILIGHT");
+    if (selectionHilight != null) {
+      selectionHilight.visible = true;
     }
   }
   get progressContainer() {

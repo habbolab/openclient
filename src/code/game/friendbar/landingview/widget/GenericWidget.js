@@ -59,8 +59,8 @@ var GenericWidget = class GenericWidget {
     if (this._landingView == null || this._container == null) return;
     let conf = GenericWidget.getConf(this._landingView, this._slot, this._configurationCode, "conf");
     if (conf == null || conf === "") return;
-    let childByName = this._container.findChildByName("content_container");
-    if (childByName != null)
+    let contentContainer = this._container.findChildByName("content_container");
+    if (contentContainer != null)
       for (let elementConf of conf.split(";")) {
         let parts = elementConf.split(",");
         let elementType = parts[0] ?? "";
@@ -85,16 +85,16 @@ var GenericWidget = class GenericWidget {
           }
           this._container.addChild(elementWindow);
         } else {
-          childByName.addListItem(elementWindow);
+          contentContainer.addListItem(elementWindow);
         }
       }
   }
   static configureLayout(landingView, slot, configurationCode, container) {
     let conf = this.getConf(landingView, slot, configurationCode, "layout");
-    let childByName = container.findChildByName("bitmap");
-    let childByName2 = container.findChildByName("content_container");
-    if (childByName2 != null) {
-      childByName2.x = this.isWideSlot(slot) ? DynamicLayoutManager.CONTENT_AREA_START_X : 0;
+    let bitmap = container.findChildByName("bitmap");
+    let contentContainer = container.findChildByName("content_container");
+    if (contentContainer != null) {
+      contentContainer.x = this.isWideSlot(slot) ? DynamicLayoutManager.CONTENT_AREA_START_X : 0;
       container.width = this.isWideSlot(slot)
         ? landingView.dynamicLayoutLeftPaneWidth
         : landingView.dynamicLayoutRightPaneWidth;
@@ -102,38 +102,38 @@ var GenericWidget = class GenericWidget {
         let [key, value] = entry.split(",");
         switch (key) {
           case "bitmap.uri":
-            if (childByName != null) {
-              childByName.assetUri = value;
+            if (bitmap != null) {
+              bitmap.assetUri = value;
             }
             break;
           case "bitmap.width":
-            if (childByName != null) {
-              childByName.width = Number.parseInt(value);
+            if (bitmap != null) {
+              bitmap.width = Number.parseInt(value);
             }
             break;
           case "bitmap.height":
-            if (childByName != null) {
-              childByName.height = Number.parseInt(value);
+            if (bitmap != null) {
+              bitmap.height = Number.parseInt(value);
             }
             break;
           case "bitmap.x":
-            if (childByName != null) {
-              childByName.x = Number.parseInt(value);
+            if (bitmap != null) {
+              bitmap.x = Number.parseInt(value);
             }
             break;
           case "bitmap.y":
-            if (childByName != null) {
-              childByName.y = Number.parseInt(value);
+            if (bitmap != null) {
+              bitmap.y = Number.parseInt(value);
             }
             break;
           case "content.x":
-            childByName2.x = Number.parseInt(value);
+            contentContainer.x = Number.parseInt(value);
             break;
           case "content.y":
-            childByName2.y = Number.parseInt(value);
+            contentContainer.y = Number.parseInt(value);
             break;
           case "content.width":
-            childByName2.width = Number.parseInt(value);
+            contentContainer.width = Number.parseInt(value);
             break;
           case "container.height":
             container.height = Math.max(Number.parseInt(value), container.height);

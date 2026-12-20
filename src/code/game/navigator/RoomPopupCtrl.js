@@ -61,102 +61,102 @@ var RoomPopupCtrl = class extends PopupCtrl {
       0,
       0,
     );
-    let childByName = this._details.findChildByName("guild_info");
-    if (childByName != null) {
-      childByName.x = 2;
+    let guildInfo = this._details.findChildByName("guild_info");
+    if (guildInfo != null) {
+      guildInfo.x = 2;
     }
     this._details.height = NavigatorUtil.getLowestPoint(this._details);
   }
   refreshOwnerName() {
     if (this._details == null || this._room == null) return;
-    let childByName = this._details.findChildByName("roomowner");
-    let childByName2 = this._details.findChildByName("roomowner_cont");
-    if (!(childByName == null || childByName2 == null)) {
-      childByName2.procedure = this.onOwnerName;
-      childByName.caption = this._room.showOwner ? this._room.ownerName : "";
-      childByName2.visible = this._room.showOwner && this._room.ownerName !== "" && this._room.ownerName !== "-";
-      ExtendedProfileIcon.setUserInfoState(false, childByName2);
-      NavigatorUtil.layoutChildrenInArea(childByName2, 1e3, 10, 2);
+    let roomowner = this._details.findChildByName("roomowner");
+    let roomownerContainer = this._details.findChildByName("roomowner_cont");
+    if (!(roomowner == null || roomownerContainer == null)) {
+      roomownerContainer.procedure = this.onOwnerName;
+      roomowner.caption = this._room.showOwner ? this._room.ownerName : "";
+      roomownerContainer.visible = this._room.showOwner && this._room.ownerName !== "" && this._room.ownerName !== "-";
+      ExtendedProfileIcon.setUserInfoState(false, roomownerContainer);
+      NavigatorUtil.layoutChildrenInArea(roomownerContainer, 1e3, 10, 2);
     }
   }
   refreshRoomSettings() {
     if (this._details == null || this._room == null) return;
-    let childByName = this._details.findChildByName("roomsettings_cont");
-    if (childByName != null) {
-      childByName.procedure = this.onRoomSettings;
-      childByName.visible = this._habboNavigator.sessionData.userId === this._room.ownerId;
-      NavigatorUtil.layoutChildrenInArea(childByName, 1e3, 10, 2);
+    let roomsettingsContainer = this._details.findChildByName("roomsettings_cont");
+    if (roomsettingsContainer != null) {
+      roomsettingsContainer.procedure = this.onRoomSettings;
+      roomsettingsContainer.visible = this._habboNavigator.sessionData.userId === this._room.ownerId;
+      NavigatorUtil.layoutChildrenInArea(roomsettingsContainer, 1e3, 10, 2);
     }
   }
   refreshExtraCont() {
     if (this._details == null || this._room == null) return;
-    let childByName = this._details.findChildByName("extra_cont");
-    if (childByName != null) {
-      NavigatorUtil.hideChildren(childByName);
-      this._tagRenderer.refreshTags(childByName, this._room.tags);
+    let extraContainer = this._details.findChildByName("extra_cont");
+    if (extraContainer != null) {
+      NavigatorUtil.hideChildren(extraContainer);
+      this._tagRenderer.refreshTags(extraContainer, this._room.tags);
       if (this._room.score > 0) {
-        this.refreshTextWithCaption("rating", childByName, `${this._room.score}`);
-        let childByName2 = childByName.findChildByName("rating_cont");
-        if (childByName2 != null) {
-          childByName2.visible = true;
+        this.refreshTextWithCaption("rating", extraContainer, `${this._room.score}`);
+        let ratingContainer = extraContainer.findChildByName("rating_cont");
+        if (ratingContainer != null) {
+          ratingContainer.visible = true;
         }
       }
-      if (NavigatorUtil.hasVisibleChildren(childByName)) {
-        NavigatorUtil.moveChildrenToColumn(childByName, ["tags", "startedat_cont", "rating_cont"], 0, 3);
-        childByName.height = NavigatorUtil.getLowestPoint(childByName) + 4;
-        childByName.visible = true;
+      if (NavigatorUtil.hasVisibleChildren(extraContainer)) {
+        NavigatorUtil.moveChildrenToColumn(extraContainer, ["tags", "startedat_cont", "rating_cont"], 0, 3);
+        extraContainer.height = NavigatorUtil.getLowestPoint(extraContainer) + 4;
+        extraContainer.visible = true;
       }
     }
   }
   refreshEventInfo(guestRoomData) {
     if (this._details == null || guestRoomData.roomAdName == null || guestRoomData.roomAdName.length === 0) return;
-    let childByName = this._details.findChildByName("eventinfo_cont");
-    if (childByName == null) return;
-    NavigatorUtil.hideChildren(childByName);
-    let childByName2 = childByName.findChildByName("eventinfo_name");
-    let childByName3 = childByName.findChildByName("eventinfo_desc");
-    let expirationTime = childByName.findChildByName("eventinfo_expirationtime");
-    let caption = childByName.findChildByName("eventinfo.caption");
-    let childContainer = childByName.findChildByName("eventinfo_child_container");
+    let eventinfoContainer = this._details.findChildByName("eventinfo_cont");
+    if (eventinfoContainer == null) return;
+    NavigatorUtil.hideChildren(eventinfoContainer);
+    let eventinfoName = eventinfoContainer.findChildByName("eventinfo_name");
+    let eventinfoDescription = eventinfoContainer.findChildByName("eventinfo_desc");
+    let expirationTime = eventinfoContainer.findChildByName("eventinfo_expirationtime");
+    let caption = eventinfoContainer.findChildByName("eventinfo.caption");
+    let childContainer = eventinfoContainer.findChildByName("eventinfo_child_container");
     if (!(
-      childByName2 == null ||
-      childByName3 == null ||
+      eventinfoName == null ||
+      eventinfoDescription == null ||
       expirationTime == null ||
       caption == null ||
       childContainer == null
     )) {
-      childByName2.caption = guestRoomData.roomAdName;
-      childByName3.caption = guestRoomData.roomAdDescription;
+      eventinfoName.caption = guestRoomData.roomAdName;
+      eventinfoDescription.caption = guestRoomData.roomAdDescription;
       expirationTime.caption = FriendlyTime.getFriendlyTime(
         this._habboNavigator.localization,
         guestRoomData.roomAdExpiresInMin * 60,
       );
-      childByName3.height = childByName3.textHeight + 10;
-      expirationTime.y = childByName3.y + childByName3.height;
-      childByName.height = childByName2.height + childByName3.height + expirationTime.height + 20;
+      eventinfoDescription.height = eventinfoDescription.textHeight + 10;
+      expirationTime.y = eventinfoDescription.y + eventinfoDescription.height;
+      eventinfoContainer.height = eventinfoName.height + eventinfoDescription.height + expirationTime.height + 20;
       childContainer.x = caption.textWidth + 5;
       childContainer.height = NavigatorUtil.getLowestPoint(childContainer) + 5;
-      childByName.visible = true;
+      eventinfoContainer.visible = true;
       caption.visible = true;
       childContainer.visible = true;
     }
   }
   refreshRoomName(container, guestRoomData) {
-    let childByName = container.getChildByName("roomname");
-    if (childByName != null) {
-      childByName.visible = true;
-      childByName.text = guestRoomData.roomName;
-      childByName.height = childByName.textHeight + 3;
+    let roomname = container.getChildByName("roomname");
+    if (roomname != null) {
+      roomname.visible = true;
+      roomname.text = guestRoomData.roomName;
+      roomname.height = roomname.textHeight + 3;
     }
   }
   refreshRoomDesc(container, guestRoomData) {
     if (guestRoomData.description === "") return;
-    let childByName = container.getChildByName("roomdesc");
-    if (childByName != null) {
-      childByName.text = guestRoomData.description;
-      childByName.height = childByName.textHeight + 10;
-      childByName.y = NavigatorUtil.getLowestPoint(container);
-      childByName.visible = true;
+    let roomdesc = container.getChildByName("roomdesc");
+    if (roomdesc != null) {
+      roomdesc.text = guestRoomData.description;
+      roomdesc.height = roomdesc.textHeight + 10;
+      roomdesc.y = NavigatorUtil.getLowestPoint(container);
+      roomdesc.visible = true;
     }
   }
   refreshTextWithCaption(name, container, value) {
@@ -177,9 +177,9 @@ var RoomPopupCtrl = class extends PopupCtrl {
       childByName != null &&
       ((childByName.visible = true), this.navigator?.refreshButton(childByName, name, true, null, 0), text != null)
     ) {
-      let childByName2 = childByName.getChildByName("infotxt");
-      if (childByName2 != null) {
-        childByName2.caption = text;
+      let infotxt = childByName.getChildByName("infotxt");
+      if (infotxt != null) {
+        infotxt.caption = text;
       }
     }
   }

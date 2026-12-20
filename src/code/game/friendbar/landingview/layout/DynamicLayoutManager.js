@@ -84,17 +84,17 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     if (slotRoot.numListItems < 2) {
       slotRoot.addListItemAt(this._separatorTemplate.clone(), 0);
     }
-    let listItemByName = slotRoot.getListItemAt(0)?.getListItemByName("separator_title");
-    if (listItemByName != null) {
-      listItemByName.caption = "${" + titleKey + "}";
+    let separatorTitle = slotRoot.getListItemAt(0)?.getListItemByName("separator_title");
+    if (separatorTitle != null) {
+      separatorTitle.caption = "${" + titleKey + "}";
       if (this._commonWidgetSettings?.isTextColorSet) {
-        listItemByName.textColor = this._commonWidgetSettings.textColor;
+        separatorTitle.textColor = this._commonWidgetSettings.textColor;
       }
       if (this._commonWidgetSettings?.isEtchingColorSet) {
-        listItemByName.etchingColor = this._commonWidgetSettings.etchingColor;
+        separatorTitle.etchingColor = this._commonWidgetSettings.etchingColor;
       }
       if (this._commonWidgetSettings?.isEtchingPositionSet) {
-        listItemByName.etchingPosition = this._commonWidgetSettings.etchingPosition;
+        separatorTitle.etchingPosition = this._commonWidgetSettings.etchingPosition;
       }
     }
   }

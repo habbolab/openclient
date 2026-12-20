@@ -452,15 +452,17 @@ var GuideSessionController = class GuideSessionController {
       this.setCheckBoxValue("handle_guide_tickets", this._handleTourRequests),
       !(this._guideHelp?.habboHelp.sessionDataManager?.isPerkAllowed(PerkEnum.JUDGE_CHAT_REVIEWS) ?? true))
     ) {
-      let listItemByName = this._window?.findChildByName("list")?.getListItemByName("handle_selection_container");
-      let childByName = listItemByName?.findChildByName("handle_guardian_tickets");
-      let childByName2 = listItemByName?.findChildByName("selection_separator");
-      childByName?.dispose();
-      if (childByName2 != null) {
-        childByName2.y -= 17;
+      let handleSelectionContainer = this._window
+        ?.findChildByName("list")
+        ?.getListItemByName("handle_selection_container");
+      let handleGuardianTickets = handleSelectionContainer?.findChildByName("handle_guardian_tickets");
+      let selectionSeparator = handleSelectionContainer?.findChildByName("selection_separator");
+      handleGuardianTickets?.dispose();
+      if (selectionSeparator != null) {
+        selectionSeparator.y -= 17;
       }
-      if (listItemByName != null) {
-        listItemByName.height -= 17;
+      if (handleSelectionContainer != null) {
+        handleSelectionContainer.height -= 17;
       }
     }
   }
@@ -559,25 +561,25 @@ var GuideSessionController = class GuideSessionController {
       this.openWindow(this.onGuideAcceptEvent, false);
       this._guideHelp?.habboHelp.soundManager?.playSound(HabboSoundTypesEnum.SOUND_GUIDE_REQUEST);
       if (requestType === GuideTicketType.USER_TOUR || requestType === GuideTicketType.NEW_USER_TOUR) {
-        let childByName = this._window?.findChildByName("frank_greeting");
-        let childByName2 = this._window?.findChildByName("request_title");
-        let childByName3 = this._window?.findChildByName("request_type");
+        let frankGreeting = this._window?.findChildByName("frank_greeting");
+        let requestTitle = this._window?.findChildByName("request_title");
+        let requestType = this._window?.findChildByName("request_type");
         let descriptionWrapper = this._window?.findChildByName("request_description_wrapper");
         let descriptionWindow = this._window?.findChildByName("request_description");
         let itemList = this._window?.findChildByName("itemlist");
         let border = this._window?.findChildByName("border");
         let skipLink = this._window?.findChildByName("skip_link");
-        if (childByName != null) {
-          childByName.visible = true;
+        if (frankGreeting != null) {
+          frankGreeting.visible = true;
         }
-        if (childByName2 != null) {
-          childByName2.caption = "${guide.help.request.guide.accept.tour_request.title}";
+        if (requestTitle != null) {
+          requestTitle.caption = "${guide.help.request.guide.accept.tour_request.title}";
         }
-        childByName3?.dispose();
+        requestType?.dispose();
         if (itemList != null && descriptionWrapper != null && descriptionWindow != null) {
           itemList.addListItemAt(descriptionWindow, itemList.getListItemIndex(descriptionWrapper));
           itemList.removeListItem(descriptionWrapper);
-          descriptionWindow.x = childByName2?.x ?? descriptionWindow.x;
+          descriptionWindow.x = requestTitle?.x ?? descriptionWindow.x;
           descriptionWindow.margins.top = 10;
           descriptionWindow.caption = requestDescription;
           let height = itemList.height;
@@ -731,9 +733,9 @@ var GuideSessionController = class GuideSessionController {
       "result_text",
       `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.RESULT_KEYS[status]}}`,
     );
-    let childByName = this._window?.findChildByName("result_image");
-    if (childByName != null) {
-      childByName.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[status]}`;
+    let resultImage = this._window?.findChildByName("result_image");
+    if (resultImage != null) {
+      resultImage.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[status]}`;
     }
     this.showOwnVote(ownVote);
     this.showStatus(this._window?.findChildByName("results"), finalStatus);
@@ -868,9 +870,9 @@ var GuideSessionController = class GuideSessionController {
         case "create_button": {
           let description = StringUtil.trim(this.getInputWidget()?.message ?? "");
           if (description.length < habboHelp.getInteger("guide.help.request.min.description.length", 15)) {
-            let childByName = this._window.findChildByName("create_error");
-            if (childByName != null) {
-              childByName.visible = true;
+            let createError = this._window.findChildByName("create_error");
+            if (createError != null) {
+              createError.visible = true;
             }
             this._window.findChildByName("list")?.arrangeListItems();
             return;
@@ -1206,9 +1208,9 @@ var GuideSessionController = class GuideSessionController {
         case "submit_button": {
           let message = this.getInputWidget(this._reportWindow)?.message ?? "";
           if (message.length === 0) {
-            let childByName = this._reportWindow.findChildByName("report_error");
-            if (childByName != null) {
-              childByName.visible = true;
+            let reportError = this._reportWindow.findChildByName("report_error");
+            if (reportError != null) {
+              reportError.visible = true;
             }
             this._reportWindow.findChildByName("list")?.arrangeListItems();
             return;
@@ -1233,9 +1235,9 @@ var GuideSessionController = class GuideSessionController {
       return;
     this._window.position = new FlashPoint(this._savedWindowPosition.x, this._savedWindowPosition.y);
     this._window.procedure = callback;
-    let childByName = this._window.findChildByName("header_button_close");
-    if (childByName != null) {
-      childByName.visible = closeButtonVisible;
+    let headerButtonClose = this._window.findChildByName("header_button_close");
+    if (headerButtonClose != null) {
+      headerButtonClose.visible = closeButtonVisible;
     }
     this.resetTypingTimer();
   }
@@ -1268,19 +1270,19 @@ var GuideSessionController = class GuideSessionController {
     }
   }
   setOnDutyStatus(onDuty) {
-    let childByName = this._window?.findChildByName("guide_tool_duty");
+    let guideToolDuty = this._window?.findChildByName("guide_tool_duty");
     this.setOnDuty(onDuty);
-    if (childByName != null) {
-      childByName.isSelected = onDuty;
-      childByName.caption =
+    if (guideToolDuty != null) {
+      guideToolDuty.isSelected = onDuty;
+      guideToolDuty.caption =
         this._guideHelp?.habboHelp.localization?.getLocalization(
           onDuty ? "guide.help.guide.tool.duty.on" : "guide.help.guide.tool.duty.off",
           "",
         ) ?? "";
     }
-    let childByName2 = this._window?.findChildByName("disabled_screen");
-    if (childByName2 != null) {
-      childByName2.visible = onDuty;
+    let disabledScreen = this._window?.findChildByName("disabled_screen");
+    if (disabledScreen != null) {
+      disabledScreen.visible = onDuty;
     }
   }
   setCheckBoxValue(name, selected) {
@@ -1327,14 +1329,14 @@ var GuideSessionController = class GuideSessionController {
       widget.userId = userId;
       widget.appendMessage(message);
       if (messageType === GuideSessionController.CHAT_MSG_INVITE) {
-        let childByName = (chatItem.rootWindow ?? chatItem).findChildByName("message_region");
-        if (childByName != null) {
-          childByName.procedure = this.onChatMessageEvent;
-          childByName.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, true);
-          childByName.id = Number(roomId ?? 0);
-          let childByName2 = childByName.findChildByName("message");
-          if (childByName2 != null) {
-            childByName2.underline = true;
+        let messageRegion = (chatItem.rootWindow ?? chatItem).findChildByName("message_region");
+        if (messageRegion != null) {
+          messageRegion.procedure = this.onChatMessageEvent;
+          messageRegion.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, true);
+          messageRegion.id = Number(roomId ?? 0);
+          let message = messageRegion.findChildByName("message");
+          if (message != null) {
+            message.underline = true;
           }
         }
       }
@@ -1346,18 +1348,18 @@ var GuideSessionController = class GuideSessionController {
       switch (messageType) {
         case GuideSessionController.SYSTEM_MSG_NOTIFICATION: {
           let r = this._chatMsgNotificationTemplate?.clone();
-          let childByName = r?.findChildByName("content");
-          if (r != null && childByName != null) {
-            childByName.caption = message;
+          let content = r?.findChildByName("content");
+          if (r != null && content != null) {
+            content.caption = message;
             this.addItemAndUpdateChatList(r);
           }
           break;
         }
         case GuideSessionController.SYSTEM_MSG_REMINDER: {
           let r = this._chatMsgReminderTemplate?.clone();
-          let childByName = r?.findChildByName("content");
-          if (r != null && childByName != null) {
-            childByName.caption = message;
+          let content = r?.findChildByName("content");
+          if (r != null && content != null) {
+            content.caption = message;
             this.addItemAndUpdateChatList(r);
           }
           break;
@@ -1458,8 +1460,8 @@ var GuideSessionController = class GuideSessionController {
     }
   }
   setStateGuardianChatReviewVote(chatRecord) {
-    let childByName = this._window?.findChildByName("chatlog");
-    if (childByName == null) return;
+    let chatlog = this._window?.findChildByName("chatlog");
+    if (chatlog == null) return;
     let dateParts = chatRecord.substring(0, chatRecord.indexOf(";")).match(/\d+/g) ?? [];
     let incidentTime =
       dateParts.length > 5
@@ -1477,11 +1479,11 @@ var GuideSessionController = class GuideSessionController {
       "incident_time",
       `(${FriendlyTime.getFriendlyTime(this._guideHelp?.habboHelp.localization, secondsAgo, ".ago")})`,
     );
-    let childByName2 = this._window?.findChildByName("reported_user_template");
-    let listItemByName = childByName.getListItemByName("other_user_template");
-    let childByName3 = this._window?.findChildByName("separator_template");
-    if (childByName2 == null || listItemByName == null || childByName3 == null) return;
-    childByName.removeListItems();
+    let reportedUserTemplate = this._window?.findChildByName("reported_user_template");
+    let otherUserTemplate = chatlog.getListItemByName("other_user_template");
+    let separatorTemplate = this._window?.findChildByName("separator_template");
+    if (reportedUserTemplate == null || otherUserTemplate == null || separatorTemplate == null) return;
+    chatlog.removeListItems();
     let lastUserId = -1;
     let lastItem = null;
     for (let line of chatRecord.split("\r")) {
@@ -1491,15 +1493,15 @@ var GuideSessionController = class GuideSessionController {
       let speakerId = Number(fields[1]);
       let message = String(fields[2]).replace("<", "&lt;").replace(">", "&gt;");
       if (speakerId === lastUserId && lastItem != null) {
-        let childByName = lastItem.findChildByName("message");
-        if (childByName != null) {
-          childByName.caption += `
+        let message2 = lastItem.findChildByName("message");
+        if (message2 != null) {
+          message2.caption += `
 ${message}`;
         }
         continue;
       }
       let isPerpetrator = speakerId === 0;
-      lastItem = isPerpetrator ? childByName2.clone() : listItemByName.clone();
+      lastItem = isPerpetrator ? reportedUserTemplate.clone() : otherUserTemplate.clone();
       let speakerLabel = isPerpetrator
         ? (this._guideHelp?.habboHelp.localization?.getLocalization("guide.bully.request.guide.vote.perpetrator", "") ??
           "")
@@ -1509,11 +1511,11 @@ ${message}`;
             "id",
             `${speakerId}`,
           ) ?? "");
-      let childByName3 = lastItem.findChildByName("message");
-      if (childByName3 != null) {
-        childByName3.caption = `<b>${speakerLabel}:</b> ${message}`;
+      let message2 = lastItem.findChildByName("message");
+      if (message2 != null) {
+        message2.caption = `<b>${speakerLabel}:</b> ${message}`;
       }
-      childByName.addListItem(lastItem);
+      chatlog.addListItem(lastItem);
       lastUserId = speakerId;
     }
   }
@@ -1523,9 +1525,9 @@ ${message}`;
       "vote_text",
       `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.STATUS_KEYS[status]}}`,
     );
-    let childByName = this._window?.findChildByName("vote_image");
-    if (childByName != null) {
-      childByName.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[status]}`;
+    let voteImage = this._window?.findChildByName("vote_image");
+    if (voteImage != null) {
+      voteImage.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[status]}`;
     }
   }
   showStatus(itemListWindow, statuses) {
@@ -1540,25 +1542,25 @@ ${message}`;
     newItem?.findChildByName("vote_separator")?.dispose();
     for (let i = 0; i < statuses.length; i++) {
       let listItem = itemListWindow.getListItemAt(i + 1);
-      let childByName = listItem?.findChildByName("vote_text");
-      let childByName2 = listItem?.findChildByName("vote_image");
+      let voteText = listItem?.findChildByName("vote_text");
+      let voteImage = listItem?.findChildByName("vote_image");
       let status = statuses[i];
-      if (childByName != null) {
-        childByName.caption = `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.STATUS_KEYS[status]}}`;
+      if (voteText != null) {
+        voteText.caption = `${GuideSessionController.STATUS_KEY_PREFIX}${GuideSessionController.STATUS_KEYS[status]}}`;
       }
-      this.stopWaitingAnimation(childByName2);
-      if (childByName2 != null)
+      this.stopWaitingAnimation(voteImage);
+      if (voteImage != null)
         switch (status) {
           case ChatReviewSessionVotingStatusMessageParser.AWAITING_VOTE:
           case ChatReviewSessionVotingStatusMessageParser.FINDING_NEW_VOTER:
             this.startWaitingAnimation(
-              childByName2,
+              voteImage,
               `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[status]}`,
               2,
             );
             break;
           default:
-            childByName2.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[status]}`;
+            voteImage.assetUri = `${GuideSessionController.STATUS_ICON_PREFIX}${GuideSessionController.STATUS_KEYS[status]}`;
             break;
         }
     }

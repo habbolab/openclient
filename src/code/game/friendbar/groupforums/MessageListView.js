@@ -53,17 +53,17 @@ var MessageListView = class MessageListView {
     this._list.autoArrangeItems = false;
     for (let i = 0; i < this._list.numListItems; i++) {
       let listItem = this._list.getListItemAt(i);
-      let childByName = listItem.findChildByName("texts_container");
-      let childByName2 = listItem.findChildByName("message_text_container");
+      let textsContainer = listItem.findChildByName("texts_container");
+      let messageTextContainer = listItem.findChildByName("message_text_container");
       listItem.width = this._list.scrollableWindow.width - 2;
       let nextY = 2;
-      for (let j = 0; j < childByName2.numChildren; j++) {
-        let child = childByName2.getChildAt(j);
+      for (let j = 0; j < messageTextContainer.numChildren; j++) {
+        let child = messageTextContainer.getChildAt(j);
         child.y = nextY;
         nextY = child.bottom | 0;
       }
-      childByName2.height = nextY;
-      listItem.height = childByName.height + childByName2.bottom;
+      messageTextContainer.height = nextY;
+      listItem.height = textsContainer.height + messageTextContainer.bottom;
     }
     this._list.autoArrangeItems = true;
   }
@@ -73,28 +73,28 @@ var MessageListView = class MessageListView {
     let state = messageData.state;
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
-    let childByName = listItem.findChildByName("texts_container");
-    childByName.id = messageData.messageId;
-    childByName.findChildByName("date").caption = this._mainView.getAsDaysHoursMinutes(
+    let textsContainer = listItem.findChildByName("texts_container");
+    textsContainer.id = messageData.messageId;
+    textsContainer.findChildByName("date").caption = this._mainView.getAsDaysHoursMinutes(
       messageData.creationTimeAsSecondsAgo,
     );
-    childByName.findChildByName("reply_num").caption = "#" + (messageData.messageIndex + 1);
-    let childByName2 = listItem.findChildByName("message_text");
+    textsContainer.findChildByName("reply_num").caption = "#" + (messageData.messageIndex + 1);
+    let messageText = listItem.findChildByName("message_text");
     if (isUnread) {
       state = MessageListView.UNREAD_MESSAGE_STATUS;
     }
     if (state === ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD && !isStaff) {
-      childByName2.text = this.getModerationMessage(messageData) ?? "";
+      messageText.text = this.getModerationMessage(messageData) ?? "";
     } else {
       if (state > ForumMessageStateEnum.RESTORED_BY_ADMIN && !canModerate) {
-        childByName2.text = this.getModerationMessage(messageData) ?? "";
+        messageText.text = this.getModerationMessage(messageData) ?? "";
       } else {
-        MessageListView.initMessageText(childByName2, messageData.messageText);
+        MessageListView.initMessageText(messageText, messageData.messageText);
       }
     }
-    let childByName3 = listItem.findChildByName("msg_container");
+    let messageContainer = listItem.findChildByName("msg_container");
     let messageColor = MessageListView.getMessageColor(state);
-    childByName3.color = messageColor[0];
+    messageContainer.color = messageColor[0];
     let avatarImage = listItem.findChildByName("avatar_image");
     let messageColor2 = MessageListView.getMessageColor(state);
     avatarImage.color = messageColor2[1];
@@ -132,16 +132,16 @@ var MessageListView = class MessageListView {
     button.removeEventListener(WindowMouseEvent.CLICK, this.onUndelete);
     if (canModerate) {
       button.id = messageData.messageId;
-      let childByName = button.getChildByName("icon");
+      let icon = button.getChildByName("icon");
       switch (state) {
         case ForumMessageStateEnum.HIDDEN_BY_ADMIN:
           button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
-          childByName.assetUri = "forum_forum_unhide";
+          icon.assetUri = "forum_forum_unhide";
           break;
         case ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD:
           if (isStaff) {
             button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
-            childByName.assetUri = "forum_forum_unhide";
+            icon.assetUri = "forum_forum_unhide";
           } else {
             button.visible = false;
           }
@@ -150,7 +150,7 @@ var MessageListView = class MessageListView {
         case ForumMessageStateEnum.RESTORED_BY_ADMIN:
         default:
           button.addEventListener(WindowMouseEvent.CLICK, this.onDelete);
-          childByName.assetUri = "forum_forum_hide";
+          icon.assetUri = "forum_forum_hide";
           break;
       }
     } else button.visible = false;

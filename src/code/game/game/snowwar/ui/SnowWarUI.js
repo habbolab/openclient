@@ -105,10 +105,10 @@ var SnowWarUI = class SnowWarUI {
       this._exit.y = 10;
     }
     this._snowballs = SnowWarWindowUtils.createWindow("snowwar_snowballs");
-    let childByName = this._snowballs?.findChildByName("make_snowball") ?? null;
-    childByName?.addEventListener(WindowMouseEvent.DOWN, this.onMakeSnowballDown);
-    childByName?.addEventListener(WindowMouseEvent.UP, this.onMakeSnowballUp);
-    childByName?.addEventListener(WindowMouseEvent.OUT, this.onMakeSnowballUp);
+    let makeSnowball = this._snowballs?.findChildByName("make_snowball") ?? null;
+    makeSnowball?.addEventListener(WindowMouseEvent.DOWN, this.onMakeSnowballDown);
+    makeSnowball?.addEventListener(WindowMouseEvent.UP, this.onMakeSnowballUp);
+    makeSnowball?.addEventListener(WindowMouseEvent.OUT, this.onMakeSnowballUp);
     this._snowballs?.center();
     if (this._snowballs != null) {
       this._snowballs.x = 10;
@@ -156,9 +156,9 @@ var SnowWarUI = class SnowWarUI {
     this._countDownWindow = SnowWarWindowUtils.createWindow("counter");
     this._countDownWindow?.center();
     if (this._isEmployee && this._timer != null) {
-      let childByName = this._timer.getChildByName("checksumIndicator");
-      if (childByName != null) {
-        childByName.visible = true;
+      let checksumIndicator = this._timer.getChildByName("checksumIndicator");
+      if (checksumIndicator != null) {
+        checksumIndicator.visible = true;
       }
       this._checksumIndicatorColor?.fromInt(this._timer.color);
     }
@@ -254,9 +254,9 @@ var SnowWarUI = class SnowWarUI {
   set timer(displayedTimeLeft) {
     if (this._isEmployee) {
       this._checksumIndicatorColor?.tweenTo(this._checksumIndicatorTargetColor);
-      let childByName = this._timer?.getChildByName("checksumIndicator") ?? null;
-      if (childByName != null && this._checksumIndicatorColor != null) {
-        childByName.color = this._checksumIndicatorColor.rgb;
+      let checksumIndicator = this._timer?.getChildByName("checksumIndicator") ?? null;
+      if (checksumIndicator != null && this._checksumIndicatorColor != null) {
+        checksumIndicator.color = this._checksumIndicatorColor.rgb;
       }
     }
     if (this._displayedTimeLeft === displayedTimeLeft) return;

@@ -16,13 +16,13 @@ var TagRenderer = class {
     this._tagClickCallback = null;
   }
   refreshTags(container, tags) {
-    let childByName = container.findChildByName("tags");
-    if (childByName == null) return;
-    for (let i = 0; i < 4; i++) this.refreshTag(childByName, i, tags[i]);
-    let width = container.width - childByName.x;
-    NavigatorUtil.layoutChildrenInArea(childByName, width, 14);
-    childByName.height = NavigatorUtil.getLowestPoint(childByName);
-    childByName.visible = tags.length > 0;
+    let tags2 = container.findChildByName("tags");
+    if (tags2 == null) return;
+    for (let i = 0; i < 4; i++) this.refreshTag(tags2, i, tags[i]);
+    let width = container.width - tags2.x;
+    NavigatorUtil.layoutChildrenInArea(tags2, width, 14);
+    tags2.height = NavigatorUtil.getLowestPoint(tags2);
+    tags2.visible = tags.length > 0;
   }
   refreshTag(container, index, tag) {
     let name = `tag.${index}`;
@@ -40,11 +40,11 @@ var TagRenderer = class {
       container.addChild(tagWindow);
       tagWindow.procedure = this.tagProcedure;
     }
-    let childByName = tagWindow.findChildByName("txt");
-    if (childByName != null) {
-      childByName.text = `${this._useHashTags ? "#" : ""}${tag}`;
-      childByName.width = childByName.textWidth + 5;
-      tagWindow.width = childByName.width + 3;
+    let text = tagWindow.findChildByName("txt");
+    if (text != null) {
+      text.text = `${this._useHashTags ? "#" : ""}${tag}`;
+      text.width = text.textWidth + 5;
+      tagWindow.width = text.width + 3;
       this.refreshTagBg(tagWindow, false);
       tagWindow.visible = true;
     }
@@ -61,8 +61,8 @@ var TagRenderer = class {
       if (event.type === WindowMouseEvent.OVER) this.refreshTagBg(tagWindow, true);
       else if (event.type === WindowMouseEvent.OUT) this.refreshTagBg(tagWindow, false);
       else if (event.type === WindowMouseEvent.CLICK) {
-        let childByName = tagWindow.findChildByName("txt");
-        let tag = childByName == null ? "" : this._useHashTags ? childByName.text.substring(1) : childByName.text;
+        let text = tagWindow.findChildByName("txt");
+        let tag = text == null ? "" : this._useHashTags ? text.text.substring(1) : text.text;
         this._navigator?.performTagSearch(tag);
         this._tagClickCallback?.();
       }

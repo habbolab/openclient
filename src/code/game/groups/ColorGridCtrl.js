@@ -127,9 +127,9 @@ var ColorGridCtrl = class {
   }
   setSelectedItemVisibility(itemIndex, visible) {
     if (this._colorItemGrid == null || itemIndex < 0 || itemIndex >= this._colorItemGrid.numGridItems) return;
-    let childByName = this._colorItemGrid.getGridItemAt(itemIndex)?.findChildByName("selected");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let selected = this._colorItemGrid.getGridItemAt(itemIndex)?.findChildByName("selected");
+    if (selected != null) {
+      selected.visible = visible;
     }
   }
   onClick(windowEvent, windowModel) {

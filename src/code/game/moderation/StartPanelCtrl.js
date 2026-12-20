@@ -25,18 +25,18 @@ var StartPanelCtrl = class {
     if (this._frame == null) return;
     this._userId = userId;
     this._frame.findChildByName("userinfo_but")?.enable();
-    let childByName = this._frame.findChildByName("userinfo_but")?.findChildByName("offence_name");
-    if (childByName != null) {
-      childByName.textColor = 0;
-      childByName.caption = `User info: ${userName}`;
+    let offenceName = this._frame.findChildByName("userinfo_but")?.findChildByName("offence_name");
+    if (offenceName != null) {
+      offenceName.textColor = 0;
+      offenceName.caption = `User info: ${userName}`;
     }
   }
   guestRoomEntered(roomEntryInfoMessageParser) {
     if (this._frame == null) return;
     this._frame.findChildByName("room_tool_but")?.enable();
-    let childByName = this._frame.findChildByName("room_tool_but")?.findChildByName("offence_name");
-    if (childByName != null) {
-      childByName.textColor = 0;
+    let offenceName = this._frame.findChildByName("room_tool_but")?.findChildByName("offence_name");
+    if (offenceName != null) {
+      offenceName.textColor = 0;
     }
     this.enableChatlogButton();
     this._isGuestRoom = true;
@@ -52,35 +52,35 @@ var StartPanelCtrl = class {
     if (this._frame == null) {
       this._frame = this._main.getXmlWindow("start_panel");
       if (this._frame == null) return;
-      let childByName = this._frame.findChildByName("room_tool_but");
-      let childByName2 = this._frame.findChildByName("chatlog_but");
-      let childByName3 = this._frame.findChildByName("ticket_queue_but");
+      let roomToolButton = this._frame.findChildByName("room_tool_but");
+      let chatlogButton = this._frame.findChildByName("chatlog_but");
+      let ticketQueueButton = this._frame.findChildByName("ticket_queue_but");
       let userInfoButton = this._frame.findChildByName("userinfo_but");
-      childByName?.addEventListener(WindowMouseEvent.CLICK, this.onRoomToolButton);
-      childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onChatlogButton);
-      childByName3?.addEventListener(WindowMouseEvent.CLICK, this.onTicketQueueButton);
+      roomToolButton?.addEventListener(WindowMouseEvent.CLICK, this.onRoomToolButton);
+      chatlogButton?.addEventListener(WindowMouseEvent.CLICK, this.onChatlogButton);
+      ticketQueueButton?.addEventListener(WindowMouseEvent.CLICK, this.onTicketQueueButton);
       userInfoButton?.addEventListener(WindowMouseEvent.CLICK, this.onUserinfoButton);
-      childByName?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      childByName2?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      childByName3?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      roomToolButton?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      chatlogButton?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      ticketQueueButton?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
       userInfoButton?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      childByName?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-      childByName2?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-      childByName3?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+      roomToolButton?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+      chatlogButton?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+      ticketQueueButton?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
       userInfoButton?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
       userInfoButton?.disable();
-      childByName?.disable();
-      childByName2?.disable();
+      roomToolButton?.disable();
+      chatlogButton?.disable();
       if (!this._main.initMsg?.cfhPermission) {
-        childByName3?.disable();
+        ticketQueueButton?.disable();
       }
       if (!this._main.initMsg?.chatlogsPermission) {
-        childByName2?.disable();
+        chatlogButton?.disable();
       }
       for (let buttonName of ["userinfo_but", "room_tool_but", "chatlog_but"]) {
-        let childByName = this._frame.findChildByName(buttonName)?.findChildByName("offence_name");
-        if (childByName != null) {
-          childByName.textColor = 6710886;
+        let offenceName = this._frame.findChildByName(buttonName)?.findChildByName("offence_name");
+        if (offenceName != null) {
+          offenceName.textColor = 6710886;
         }
       }
     }
@@ -89,9 +89,9 @@ var StartPanelCtrl = class {
   enableChatlogButton() {
     if (this._frame != null && this._main.initMsg?.chatlogsPermission) {
       this._frame.findChildByName("chatlog_but")?.enable();
-      let childByName = this._frame.findChildByName("chatlog_but")?.findChildByName("offence_name");
-      if (childByName != null) {
-        childByName.textColor = 0;
+      let offenceName = this._frame.findChildByName("chatlog_but")?.findChildByName("offence_name");
+      if (offenceName != null) {
+        offenceName.textColor = 0;
       }
     }
   }

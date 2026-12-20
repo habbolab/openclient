@@ -93,14 +93,14 @@ var HabboWayQuizController = class HabboWayQuizController {
     this._selectedAnswers = new Array(this.questionCount).fill(null);
     this._answerOrders = new Array(this.questionCount).fill(null).map(() => []);
     this.setCurrentQuestion(0);
-    let listItemByName = this._analysisItemTemplate?.getListItemByName("explanation_container");
+    let explanationContainer = this._analysisItemTemplate?.getListItemByName("explanation_container");
     switch (this._quizCode) {
       case HabboWayQuizController.HABBO_WAY_QUIZ_CODE:
         this._window.findChildByName("question_illustration").assetUri =
           "${image.library.url}habboway/quiz_question.png";
         this._window.findChildByName("indicator_image").assetUri = "help_habboway_dove_on";
         this._window.findChildByName("success_illustration").assetUri = "${image.library.url}habboway/quiz_success.png";
-        (listItemByName?.findChildByName("explanation_illustration")).assetUri = "help_habboway_dove_quizz";
+        (explanationContainer?.findChildByName("explanation_illustration")).assetUri = "help_habboway_dove_quizz";
         break;
       case HabboWayQuizController.SAFETY_QUIZ_CODE:
         this._window.findChildByName("question_illustration").assetUri =
@@ -110,7 +110,7 @@ var HabboWayQuizController = class HabboWayQuizController {
           "${image.library.url}safetyquiz/result_failure.png";
         this._window.findChildByName("success_illustration").assetUri =
           "${image.library.url}safetyquiz/result_success.png";
-        (listItemByName?.findChildByName("explanation_illustration")).assetUri =
+        (explanationContainer?.findChildByName("explanation_illustration")).assetUri =
           "${image.library.url}safetyquiz/safety_on.png";
         break;
     }
@@ -133,14 +133,14 @@ var HabboWayQuizController = class HabboWayQuizController {
     this._window.findChildByName("failure_buttons").visible = page === HabboWayQuizController.PAGE_FAILURE;
     this._window.findChildByName("exit_button_container").visible =
       page === HabboWayQuizController.PAGE_SUCCESS || page === HabboWayQuizController.PAGE_ANALYSIS;
-    let childByName = this._window.findChildByName("top_indicator");
-    let childByName2 = this._window.findChildByName("indicator_image");
+    let topIndicator = this._window.findChildByName("top_indicator");
+    let indicatorImage = this._window.findChildByName("indicator_image");
     switch (page) {
       case HabboWayQuizController.PAGE_QUESTION:
         this._window.caption = this.getFullLocalizationKey("question.title");
-        childByName2.visible = true;
-        childByName.visible = true;
-        childByName.caption =
+        indicatorImage.visible = true;
+        topIndicator.visible = true;
+        topIndicator.caption =
           this._habboHelp?.localization?.getLocalizationWithParams(
             this.getRawLocalizationKey("question.page"),
             "",
@@ -160,9 +160,9 @@ var HabboWayQuizController = class HabboWayQuizController {
             "question_count",
             this.questionCount.toString(),
           ) ?? "";
-        childByName2.visible = false;
-        childByName.visible = false;
-        childByName.caption = "";
+        indicatorImage.visible = false;
+        topIndicator.visible = false;
+        topIndicator.caption = "";
         break;
       case HabboWayQuizController.PAGE_FAILURE: {
         let a = this._questionIds.length - this._questionIdsForWrongAnswers.length;
@@ -177,16 +177,16 @@ var HabboWayQuizController = class HabboWayQuizController {
             "total_count",
             this.questionCount.toString(),
           ) ?? "";
-        childByName2.visible = false;
-        childByName.visible = false;
-        childByName.caption = "";
+        indicatorImage.visible = false;
+        topIndicator.visible = false;
+        topIndicator.caption = "";
         break;
       }
       case HabboWayQuizController.PAGE_ANALYSIS:
         this._window.caption = this.getFullLocalizationKey("analysis.title");
-        childByName2.visible = true;
-        childByName.visible = true;
-        childByName.caption = this.getFullLocalizationKey("analysis.top");
+        indicatorImage.visible = true;
+        topIndicator.visible = true;
+        topIndicator.caption = this.getFullLocalizationKey("analysis.top");
         for (let a of this._questionIdsForWrongAnswers) {
           let index = this._questionIds.indexOf(a);
           let selectedAnswer = this._selectedAnswers[index] ?? 0;
@@ -195,15 +195,15 @@ var HabboWayQuizController = class HabboWayQuizController {
           let keyPrefix = `\${quiz.${this._quizCode}.`;
           let keySuffix = `.${a}.${selectedAnswer}}`;
           analysisItem.getListItemByName("question").caption = `${keyPrefix}question.${a}}`;
-          let listItemByName = analysisItem.getListItemByName("answer_container");
-          let listItemByName2 = analysisItem.getListItemByName("explanation_container");
-          let childByName = listItemByName?.findChildByName("answer");
-          let childByName2 = listItemByName2?.findChildByName("explanation");
-          if (childByName != null) {
-            childByName.caption = `${keyPrefix}answer${keySuffix}`;
+          let answerContainer = analysisItem.getListItemByName("answer_container");
+          let explanationContainer = analysisItem.getListItemByName("explanation_container");
+          let answer = answerContainer?.findChildByName("answer");
+          let explanation = explanationContainer?.findChildByName("explanation");
+          if (answer != null) {
+            answer.caption = `${keyPrefix}answer${keySuffix}`;
           }
-          if (childByName2 != null) {
-            childByName2.caption = `${keyPrefix}explanation${keySuffix}`;
+          if (explanation != null) {
+            explanation.caption = `${keyPrefix}explanation${keySuffix}`;
           }
           this._analysisPane?.addListItem(analysisItem);
         }

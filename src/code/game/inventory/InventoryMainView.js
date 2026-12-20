@@ -75,10 +75,10 @@ var InventoryMainView = class InventoryMainView {
     this._assetSource = null;
   }
   disableNonTradingTabs(disabled) {
-    let childByName = this._mainWindow?.findChildByName("tabs");
-    if (childByName != null)
-      for (let i = 0; i < childByName.numTabItems; i++) {
-        let tabItem = childByName.getTabItemAt(i);
+    let tabs = this._mainWindow?.findChildByName("tabs");
+    if (tabs != null)
+      for (let i = 0; i < tabs.numTabItems; i++) {
+        let tabItem = tabs.getTabItemAt(i);
         if (
           tabItem != null &&
           tabItem.name !== InventoryCategory.COLLECTIBLES &&
@@ -93,16 +93,16 @@ var InventoryMainView = class InventoryMainView {
       this._collectiblesTabVisible = collectiblesTabVisible;
       return;
     }
-    let childByName = this._mainWindow.findChildByName("tabs");
-    if (childByName == null || this._collectiblesTabItem == null) {
+    let tabs = this._mainWindow.findChildByName("tabs");
+    if (tabs == null || this._collectiblesTabItem == null) {
       this._collectiblesTabVisible = collectiblesTabVisible;
       return;
     }
     if (this._collectiblesTabVisible && !collectiblesTabVisible) {
-      childByName.removeTabItem(this._collectiblesTabItem);
+      tabs.removeTabItem(this._collectiblesTabItem);
     } else {
       if (!this._collectiblesTabVisible && collectiblesTabVisible) {
-        childByName.addTabItemAt(this._collectiblesTabItem, this._collectiblesTabIndex);
+        tabs.addTabItemAt(this._collectiblesTabItem, this._collectiblesTabIndex);
       }
     }
     this._collectiblesTabVisible = collectiblesTabVisible;
@@ -239,12 +239,12 @@ var InventoryMainView = class InventoryMainView {
   }
   resizeToFitContents() {
     let mainWindow = this._mainWindow;
-    let childByName = mainWindow?.findChildByName("subContentArea");
-    if (!(mainWindow == null || childByName == null)) {
-      if (childByName.visible) {
-        childByName.height = InventoryUtil.getLowestPoint(childByName);
+    let subContentArea = mainWindow?.findChildByName("subContentArea");
+    if (!(mainWindow == null || subContentArea == null)) {
+      if (subContentArea.visible) {
+        subContentArea.height = InventoryUtil.getLowestPoint(subContentArea);
       } else {
-        childByName.height = 0;
+        subContentArea.height = 0;
       }
       mainWindow.resizeToFitContent();
     }
@@ -305,23 +305,23 @@ var InventoryMainView = class InventoryMainView {
         this.extractWindow(InventoryCategory.PETS);
         this.extractWindow(InventoryCategory.BOTS);
         this.extractWindow(InventoryCategory.BADGES);
-        let childByName = this._mainWindow.findChildByName("tabs");
-        if (childByName != null) {
+        let tabs = this._mainWindow.findChildByName("tabs");
+        if (tabs != null) {
           let tabItems = [];
-          for (; childByName.numTabItems > 0;) {
-            let d = childByName.getTabItemAt(0);
+          for (; tabs.numTabItems > 0;) {
+            let d = tabs.getTabItemAt(0);
             if (d == null) break;
             tabItems.push(d);
-            childByName.removeTabItem(d);
+            tabs.removeTabItem(d);
           }
           for (let d of tabItems)
             switch (d.name) {
               case InventoryCategory.COLLECTIBLES:
                 if (this._controller?.web3tradeEnabled) {
                   this._collectiblesTabItem = d;
-                  this._collectiblesTabIndex = childByName.numTabItems;
+                  this._collectiblesTabIndex = tabs.numTabItems;
                   if (this._collectiblesTabVisible) {
-                    childByName.addTabItem(d);
+                    tabs.addTabItem(d);
                   }
                 }
                 break;
@@ -331,16 +331,16 @@ var InventoryMainView = class InventoryMainView {
                   this._controller?.localization?.getLocalization("inventory.furnibyroom.title", "By Room") ??
                   "By Room";
                 d.caption = localization;
-                let childByName2 = d.findChildByName("furni_by_room_tab_caption");
-                if (childByName2 != null) {
-                  childByName2.caption = localization;
+                let byRoomTabCaption = d.findChildByName("furni_by_room_tab_caption");
+                if (byRoomTabCaption != null) {
+                  byRoomTabCaption.caption = localization;
                 }
-                childByName.addTabItem(d);
+                tabs.addTabItem(d);
                 break;
               }
               case InventoryCategory.BOTS:
                 if (this._controller?.getBoolean("inventory.bots.enabled")) {
-                  childByName.addTabItem(d);
+                  tabs.addTabItem(d);
                 }
                 break;
               case InventoryCategory.RENTABLES:
@@ -348,11 +348,11 @@ var InventoryMainView = class InventoryMainView {
                   !(this._controller?.mergeRentFurni ?? false) &&
                   (this._controller?.getBoolean("duckets.enabled") ?? false)
                 ) {
-                  childByName.addTabItem(d);
+                  tabs.addTabItem(d);
                 }
                 break;
               default:
-                childByName.addTabItem(d);
+                tabs.addTabItem(d);
                 break;
             }
         }
@@ -445,10 +445,10 @@ var InventoryMainView = class InventoryMainView {
     this._controller?.updateView(categoryViewId);
     this._categoryViewContainer = categoryWindowContainer;
     this._categoryViewId = categoryViewId;
-    let childByName = this._mainWindow?.findChildByName("tabs");
-    let selectableByName = childByName?.selector?.getSelectableByName(categoryViewId);
-    if (childByName?.selector != null && selectableByName != null) {
-      childByName.selector.setSelected(selectableByName);
+    let tabs = this._mainWindow?.findChildByName("tabs");
+    let selectableByName = tabs?.selector?.getSelectableByName(categoryViewId);
+    if (tabs?.selector != null && selectableByName != null) {
+      tabs.selector.setSelected(selectableByName);
     }
     this.emptyFurnimaticSlots();
   }
@@ -481,22 +481,22 @@ var InventoryMainView = class InventoryMainView {
   setSubViewToCategory(subCategoryViewId) {
     if (subCategoryViewId.length === 0 || this._mainWindow == null) return;
     this._controller?.checkCategoryInitilization(subCategoryViewId);
-    let childByName = this._mainWindow.findChildByName("subContentArea");
-    if (childByName == null) return;
-    for (; childByName.numChildren > 0;) childByName.removeChildAt(0);
+    let subContentArea = this._mainWindow.findChildByName("subContentArea");
+    if (subContentArea == null) return;
+    for (; subContentArea.numChildren > 0;) subContentArea.removeChildAt(0);
     let categorySubWindowContainer = this._controller?.getCategorySubWindowContainer(subCategoryViewId) ?? null;
     if (categorySubWindowContainer != null) {
       this.disableScaling();
-      childByName.visible = true;
+      subContentArea.visible = true;
       categorySubWindowContainer.visible = true;
-      childByName.addChild(categorySubWindowContainer);
+      subContentArea.addChild(categorySubWindowContainer);
     } else {
       this.enableScaling();
-      childByName.visible = false;
+      subContentArea.visible = false;
     }
-    let childByName2 = this._mainWindow.findChildByName("top_content");
-    if (childByName2 != null) {
-      childByName.y = childByName2.rectangle.bottom + 5;
+    let topContent = this._mainWindow.findChildByName("top_content");
+    if (topContent != null) {
+      subContentArea.y = topContent.rectangle.bottom + 5;
     }
     this.resizeToFitContents();
     if (this._mainWindow.parent != null) {
@@ -525,9 +525,9 @@ var InventoryMainView = class InventoryMainView {
   }
   updateCounter(counter, count) {
     if (counter == null || this._mainWindow == null) return;
-    let childByName = counter.findChildByName("count");
-    if (childByName != null) {
-      childByName.caption = String(count);
+    let count2 = counter.findChildByName("count");
+    if (count2 != null) {
+      count2.caption = String(count);
     }
     counter.visible = count > 0;
     let categoryId = "";
@@ -552,14 +552,14 @@ var InventoryMainView = class InventoryMainView {
         break;
     }
     let childByName2 = this._mainWindow.findChildByName(categoryId);
-    let childByTag = childByName2?.getChildByTag("TITLE");
-    if (childByName2 != null && childByTag != null) {
+    let title = childByName2?.getChildByTag("TITLE");
+    if (childByName2 != null && title != null) {
       if (counter.visible) {
-        childByTag.margins.right = counter.width + 2 * InventoryMainView.COUNTER_MARGIN;
+        title.margins.right = counter.width + 2 * InventoryMainView.COUNTER_MARGIN;
       } else {
-        childByTag.margins.right = childByTag.margins.left;
+        title.margins.right = title.margins.left;
       }
-      childByName2.width = childByTag.width;
+      childByName2.width = title.width;
       counter.x = childByName2.width - counter.width - InventoryMainView.COUNTER_MARGIN;
     }
   }

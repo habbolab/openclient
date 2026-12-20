@@ -263,9 +263,9 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
     this._locales = [];
   }
   handleSubmitFailure(event) {
-    let childByName = this._window?.findChildByName("phone_number_input");
-    if (childByName != null) {
-      childByName.caption = "";
+    let phoneNumberInput = this._window?.findChildByName("phone_number_input");
+    if (phoneNumberInput != null) {
+      phoneNumberInput.caption = "";
     }
     this._inputTextNeedsClearing = true;
     this.setInputStates(true);
@@ -281,19 +281,19 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
       this._window == null)
     )
       return;
-    let childByName = this._window.findChildByName("never_link");
-    let childByName2 = this._window.findChildByName("skip_link");
-    let childByName3 = this._window.findChildByName("ok_button");
+    let neverLink = this._window.findChildByName("never_link");
+    let skipLink = this._window.findChildByName("skip_link");
+    let okButton = this._window.findChildByName("ok_button");
     let closeButton = this._window.findChildByName("header_button_close");
     let phoneNumberInput = this._window.findChildByName("phone_number_input");
-    if (childByName != null) {
-      childByName.procedure = this.onInput;
+    if (neverLink != null) {
+      neverLink.procedure = this.onInput;
     }
-    if (childByName2 != null) {
-      childByName2.procedure = this.onInput;
+    if (skipLink != null) {
+      skipLink.procedure = this.onInput;
     }
-    if (childByName3 != null) {
-      childByName3.procedure = this.onInput;
+    if (okButton != null) {
+      okButton.procedure = this.onInput;
     }
     if (closeButton != null) {
       closeButton.procedure = this.onInput;
@@ -337,16 +337,16 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
     );
     if (menuItem == null) throw new Error("Unable to build phone number country menu item.");
     menuItem.name = countryCode;
-    let childByName = menuItem.findChildByName("country_code");
-    if (childByName != null) {
-      childByName.caption = countryName;
+    let countryCode2 = menuItem.findChildByName("country_code");
+    if (countryCode2 != null) {
+      countryCode2.caption = countryName;
     }
     return menuItem;
   }
   get selectedCountryCode() {
-    let childByName = this._window?.findChildByName("country_list");
-    if (childByName == null || childByName.selection === -1) return "NOT_SELECTED";
-    let locale = this._locales[childByName.selection];
+    let countryList = this._window?.findChildByName("country_list");
+    if (countryList == null || countryList.selection === -1) return "NOT_SELECTED";
+    let locale = this._locales[countryList.selection];
     return locale != null ? locale.code : "--";
   }
   onNeverAgainConfirmClose = __name((alert, event) => {
@@ -357,28 +357,28 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
   }, "onNeverAgainConfirmClose");
   setInputStates(enabled) {
     this._window?.findChildByName("ok_button")?.disable();
-    let childByName = this._window?.findChildByName("phone_number_input");
-    let childByName2 = this._window?.findChildByName("never_link");
-    let childByName3 = this._window?.findChildByName("skip_link");
+    let phoneNumberInput = this._window?.findChildByName("phone_number_input");
+    let neverLink = this._window?.findChildByName("never_link");
+    let skipLink = this._window?.findChildByName("skip_link");
     let closeButton = this._window?.findChildByName("header_button_close");
     let countryList = this._window?.findChildByName("country_list");
     if (enabled) {
-      childByName?.enable();
-      if (childByName2 != null) {
-        childByName2.visible = true;
+      phoneNumberInput?.enable();
+      if (neverLink != null) {
+        neverLink.visible = true;
       }
-      if (childByName3 != null) {
-        childByName3.visible = true;
+      if (skipLink != null) {
+        skipLink.visible = true;
       }
       closeButton?.enable();
       countryList?.enable();
     } else {
-      childByName?.disable();
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      phoneNumberInput?.disable();
+      if (neverLink != null) {
+        neverLink.visible = false;
       }
-      if (childByName3 != null) {
-        childByName3.visible = false;
+      if (skipLink != null) {
+        skipLink.visible = false;
       }
       closeButton?.disable();
       countryList?.disable();
@@ -408,15 +408,15 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
           break;
         case "phone_number_input":
           if (this._inputTextNeedsClearing) {
-            let childByName = this._window?.findChildByName("phone_number_input");
-            if (childByName != null) {
-              childByName.caption = "";
+            let phoneNumberInput = this._window?.findChildByName("phone_number_input");
+            if (phoneNumberInput != null) {
+              phoneNumberInput.caption = "";
             }
             this._inputTextNeedsClearing = false;
           }
-          let childByName = this._window?.findChildByName("phone_number_input");
-          if (childByName != null) {
-            childByName.textColor = 0;
+          let phoneNumberInput = this._window?.findChildByName("phone_number_input");
+          if (phoneNumberInput != null) {
+            phoneNumberInput.textColor = 0;
           }
           break;
       }

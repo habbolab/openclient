@@ -6,12 +6,12 @@ var CollectionsTab = class CollectionsTab {
     this._navigationList = this._previewWidgetWindow?.findChildByName("navigationList");
     this._navigationItemTemplate =
       this._navigationList?.removeListItem(this._navigationList.getListItemByName("item_template")) ?? null;
-    let childByName = this._previewWidgetWindow?.findChildByName("itemgrid_collection");
-    this._gridItemTemplate = childByName?.getGridItemAt(0);
-    childByName?.removeGridItems();
-    let childByName2 = this._previewWidgetWindow?.findChildByName("product_info_list");
-    this._productInfoEntryTemplate = childByName2?.getListItemAt(0);
-    childByName2?.removeListItems();
+    let itemgridCollection = this._previewWidgetWindow?.findChildByName("itemgrid_collection");
+    this._gridItemTemplate = itemgridCollection?.getGridItemAt(0);
+    itemgridCollection?.removeGridItems();
+    let productInfoList = this._previewWidgetWindow?.findChildByName("product_info_list");
+    this._productInfoEntryTemplate = productInfoList?.getListItemAt(0);
+    productInfoList?.removeListItems();
     this.setReady(false);
     this.addMessageEvents();
     if (this._collectiblesView.walletAddresses != null) {

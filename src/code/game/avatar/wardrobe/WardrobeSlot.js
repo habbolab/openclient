@@ -52,9 +52,11 @@ var WardrobeSlot = class WardrobeSlot {
         avatarImage.dispose();
       }
     } else {
-      let assetByName = controller.manager.windowManager.assets.getAssetByName("avatar_editor_wardrobe_empty_slot");
-      if (assetByName?.content instanceof BitmapData) {
-        image = assetByName.content;
+      let editorWardrobeEmptySlot = controller.manager.windowManager.assets.getAssetByName(
+        "avatar_editor_wardrobe_empty_slot",
+      );
+      if (editorWardrobeEmptySlot?.content instanceof BitmapData) {
+        image = editorWardrobeEmptySlot.content;
         disposeImage = false;
       }
     }
@@ -72,13 +74,13 @@ var WardrobeSlot = class WardrobeSlot {
     if (disposeImage) {
       image.dispose();
     }
-    let childByName = this._view?.findChildByName("set_button");
-    if (childByName != null) {
-      childByName.visible = this._isEnabled;
+    let setButton = this._view?.findChildByName("set_button");
+    if (setButton != null) {
+      setButton.visible = this._isEnabled;
     }
-    let childByName2 = this._view?.findChildByName("get_button");
-    if (childByName2 != null) {
-      childByName2.visible = this._isEnabled && this._figure != null;
+    let getButton = this._view?.findChildByName("get_button");
+    if (getButton != null) {
+      getButton.visible = this._isEnabled && this._figure != null;
     }
   }
   avatarImageReady(e) {

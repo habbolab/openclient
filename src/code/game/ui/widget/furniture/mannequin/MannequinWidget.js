@@ -225,45 +225,45 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
     return figureContainer;
   }
   updateClubLevelView(clubLevel) {
-    let childByName = this._window?.findChildByName("club_icon");
-    if (childByName != null)
+    let clubIcon = this._window?.findChildByName("club_icon");
+    if (clubIcon != null)
       switch (clubLevel) {
         case HabboClubLevelEnum.NO_CLUB:
-          childByName.visible = false;
+          clubIcon.visible = false;
           break;
         case HabboClubLevelEnum.CLUB:
-          childByName.style = MannequinWidget.ICON_STYLE_CLUB;
-          childByName.visible = true;
+          clubIcon.style = MannequinWidget.ICON_STYLE_CLUB;
+          clubIcon.visible = true;
           break;
         case HabboClubLevelEnum.VIP:
-          childByName.style = MannequinWidget.ICON_STYLE_VIP;
-          childByName.visible = true;
+          clubIcon.style = MannequinWidget.ICON_STYLE_VIP;
+          clubIcon.visible = true;
           break;
       }
   }
   updatePreviewImage(contentWindow, bitmapData) {
     if (contentWindow == null || bitmapData == null) return;
-    let childByName = contentWindow.findChildByName("preview_image");
-    if (childByName == null) return;
-    if (childByName.bitmap == null) {
-      childByName.bitmap = new BitmapData(childByName.width, childByName.height);
+    let previewImage = contentWindow.findChildByName("preview_image");
+    if (previewImage == null) return;
+    if (previewImage.bitmap == null) {
+      previewImage.bitmap = new BitmapData(previewImage.width, previewImage.height);
     }
     let content = this.assets?.getAssetByName("mannequin_preview_bg_png")?.content;
     if (content != null) {
-      childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+      previewImage.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
     let flashPoint = new FlashPoint(
-      (childByName.width - bitmapData.width) / 2,
-      (childByName.height - bitmapData.height) / 2,
+      (previewImage.width - bitmapData.width) / 2,
+      (previewImage.height - bitmapData.height) / 2,
     );
-    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+    previewImage.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   updateDecorations() {
-    let childByName = this._window?.findChildByName("write_deco");
-    if (childByName != null) {
-      let assetByName = this._assets?.getAssetByName("small_pen");
-      childByName.bitmap = assetByName?.content;
-      childByName.disposesBitmap = false;
+    let writeDeco = this._window?.findChildByName("write_deco");
+    if (writeDeco != null) {
+      let smallPen = this._assets?.getAssetByName("small_pen");
+      writeDeco.bitmap = smallPen?.content;
+      writeDeco.disposesBitmap = false;
     }
   }
   close() {

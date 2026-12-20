@@ -3,8 +3,8 @@ var PickedIssuesView = class {
     this._issueManager = issueManager;
     this._window = window;
     this._window.visible = false;
-    let childByName = this._window.findChildByName("issue_list");
-    this._issueListView = new IssueListView(this._issueManager, issueBrowser.assets, childByName);
+    let issueList = this._window.findChildByName("issue_list");
+    this._issueListView = new IssueListView(this._issueManager, issueBrowser.assets, issueList);
   }
   static {
     __name(this, "PickedIssuesView");

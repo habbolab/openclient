@@ -122,17 +122,17 @@ var EffectView = class EffectView {
     let effectWindow = this._widget.windowManager?.buildFromXML(assetByName?.content);
     if (effectWindow == null) return;
     this._window.addChild(effectWindow);
-    let childByName = this._window.findChildByName("effect_name");
-    if (childByName != null) {
-      childByName.caption = "${fx_" + this._effect.type + "}";
+    let effectName = this._window.findChildByName("effect_name");
+    if (effectName != null) {
+      effectName.caption = "${fx_" + this._effect.type + "}";
     }
-    let childByName2 = this._window.findChildByName("effect_amount");
-    if (childByName2 != null) {
-      childByName2.caption = String(this._effect.amountInInventory);
+    let effectAmount = this._window.findChildByName("effect_amount");
+    if (effectAmount != null) {
+      effectAmount.caption = String(this._effect.amountInInventory);
     }
-    let childByName3 = this._window.findChildByName("effect_amount_bg1");
-    if (this._effect.amountInInventory < 2 && childByName3 != null) {
-      childByName3.visible = false;
+    let effectAmountBg1 = this._window.findChildByName("effect_amount_bg1");
+    if (this._effect.amountInInventory < 2 && effectAmountBg1 != null) {
+      effectAmountBg1.visible = false;
     }
     if (assetName === "memenu_effect_inactive") {
       this._window.findChildByName("activate_effect")?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);

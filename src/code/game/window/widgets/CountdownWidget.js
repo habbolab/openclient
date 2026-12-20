@@ -102,16 +102,16 @@ var CountdownWidget = class CountdownWidget {
     this._colorStyle = Math.trunc(colorStyle);
     let numListItems = this._widgetRoot?.numListItems ?? 0;
     for (let i = 0; i < numListItems; i++) {
-      let childByName = this._widgetRoot?.getListItemAt(i)?.getChildByName("unit");
-      if (childByName == null) continue;
-      let textColor = childByName.textColor;
-      let etchingColor = childByName.etchingColor;
+      let unit = this._widgetRoot?.getListItemAt(i)?.getChildByName("unit");
+      if (unit == null) continue;
+      let textColor = unit.textColor;
+      let etchingColor = unit.etchingColor;
       if (this._colorStyle >= 0 && this._colorStyle < CountdownWidget.COLOR_STYLES_VALUES.length) {
         textColor = CountdownWidget.COLOR_STYLES_VALUES[this._colorStyle];
         etchingColor = CountdownWidget.COLOR_STYLES_ETCHING_VALUES[this._colorStyle];
       }
-      childByName.textColor = textColor;
-      childByName.etchingColor = etchingColor;
+      unit.textColor = textColor;
+      unit.etchingColor = etchingColor;
     }
   }
   get running() {
@@ -168,13 +168,13 @@ var CountdownWidget = class CountdownWidget {
       if (listItem == null) continue;
       let unitValue =
         Math.trunc(seconds / CountdownWidget.UNIT_SECONDS[unitIndex]) % CountdownWidget.UNIT_MAX_VALUES[unitIndex];
-      let childByName = listItem.getChildByName("value");
-      let childByName2 = listItem.getChildByName("unit");
-      if (childByName != null) {
-        childByName.caption = `${unitValue < 10 ? "0" : ""}${unitValue}`;
+      let value = listItem.getChildByName("value");
+      let unit = listItem.getChildByName("unit");
+      if (value != null) {
+        value.caption = `${unitValue < 10 ? "0" : ""}${unitValue}`;
       }
-      if (childByName2 != null) {
-        childByName2.caption = `\${${CountdownWidget.UNIT_KEY_PREFIX}${CountdownWidget.UNIT_KEYS[unitIndex]}}`;
+      if (unit != null) {
+        unit.caption = `\${${CountdownWidget.UNIT_KEY_PREFIX}${CountdownWidget.UNIT_KEYS[unitIndex]}}`;
       }
     }
     this._displayedTime = seconds;

@@ -5,8 +5,8 @@ var BundleProductContainer = class extends ProductContainer {
   _dealIconBitmap;
   constructor(unknownIHabboCatalog1, t, catalog) {
     super(unknownIHabboCatalog1, t, catalog);
-    let assetByName = catalog.assets.getAssetByName("ctlg_pic_deal_icon_narrow");
-    this._dealIconBitmap = assetByName?.content?.clone() ?? new BitmapData(1, 1, true, 16777215);
+    let picDealIconNarrow = catalog.assets.getAssetByName("ctlg_pic_deal_icon_narrow");
+    this._dealIconBitmap = picDealIconNarrow?.content?.clone() ?? new BitmapData(1, 1, true, 16777215);
   }
   dispose() {
     if (!this.disposed) {
@@ -23,9 +23,9 @@ var BundleProductContainer = class extends ProductContainer {
       for (let bundleProduct of this.offer.productContainer?.products ?? []) {
         if (bundleProduct.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) continue;
         let gridItem = itemTemplate.clone();
-        let childByName = gridItem.findChildByName("clubLevelIcon");
-        if (childByName != null) {
-          childByName.visible = false;
+        let clubLevelIcon = gridItem.findChildByName("clubLevelIcon");
+        if (clubLevelIcon != null) {
+          clubLevelIcon.visible = false;
         }
         itemGridWindow.addGridItem(gridItem);
         bundleProduct.view = gridItem;
@@ -34,9 +34,9 @@ var BundleProductContainer = class extends ProductContainer {
       }
   }
   setBundleCounter(count) {
-    let childByName = this._view?.findChildByName("bundleCounter");
-    if (childByName != null) {
-      childByName.caption = count.toString();
+    let bundleCounter = this._view?.findChildByName("bundleCounter");
+    if (bundleCounter != null) {
+      bundleCounter.caption = count.toString();
     }
   }
   select(productGridItem, t) {}

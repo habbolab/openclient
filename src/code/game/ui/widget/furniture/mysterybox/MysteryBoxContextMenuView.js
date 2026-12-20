@@ -21,10 +21,10 @@ var MysteryBoxContextMenuView = class extends FurnitureContextInfoView {
           return;
         this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
         this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
-        let childByName = this._window.findChildByName("minimize");
-        childByName?.addEventListener(WindowMouseEvent.CLICK, this.onMinimize);
-        childByName?.addEventListener(WindowMouseEvent.OVER, this.onMinimizeHover);
-        childByName?.addEventListener(WindowMouseEvent.OUT, this.onMinimizeHover);
+        let minimize = this._window.findChildByName("minimize");
+        minimize?.addEventListener(WindowMouseEvent.CLICK, this.onMinimize);
+        minimize?.addEventListener(WindowMouseEvent.OVER, this.onMinimizeHover);
+        minimize?.addEventListener(WindowMouseEvent.OUT, this.onMinimizeHover);
       }
       this._window.findChildByName("buttons").procedure = this.buttonEventProcBound;
       this._window.visible = false;

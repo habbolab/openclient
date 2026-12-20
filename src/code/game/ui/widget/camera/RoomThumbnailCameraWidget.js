@@ -112,8 +112,8 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
   }
   createWindow() {
     this.destroy();
-    let assetByName = this.assets?.getAssetByName("iro_room_thumbnail_camera_xml");
-    this._window = this.windowManager?.buildFromXML(assetByName?.content);
+    let roomThumbnailCameraXml = this.assets?.getAssetByName("iro_room_thumbnail_camera_xml");
+    this._window = this.windowManager?.buildFromXML(roomThumbnailCameraXml?.content);
     this._imageWrapper = this._window?.findChildByName("viewfinder");
     if (this._window != null) {
       this._window.procedure = this.windowProcedure;

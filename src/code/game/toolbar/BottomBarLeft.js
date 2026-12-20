@@ -54,8 +54,8 @@ var BottomBarLeft = class BottomBarLeft {
     this._windowManager = windowManager;
     this._memenu = new MeMenuNewController(toolbar, this);
     this._progmenu = new ProgMenuController(toolbar, this);
-    let assetByName = assetLibraryCollection.getAssetByName("bottom_bar_left_xml");
-    this._window = windowManager.buildFromXML(assetByName?.content);
+    let bottomBarLeftXml = assetLibraryCollection.getAssetByName("bottom_bar_left_xml");
+    this._window = windowManager.buildFromXML(bottomBarLeftXml?.content);
     if (this._window == null) throw new Error("Failed to construct bottom bar left window from XML.");
     this._window.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this.onParentResized);
     this._window.clipping = true;
@@ -63,10 +63,10 @@ var BottomBarLeft = class BottomBarLeft {
     if (this._buttonContainer != null) {
       this._buttonContainer.clipping = true;
     }
-    let childByName = this._window.getChildByName("arrow_container_left");
-    let childByName2 = this._window.getChildByName("arrow_container_right");
-    this._left_arrow = childByName?.getChildByName("collapse_left");
-    this._right_arrow = childByName2?.getChildByName("collapse_right");
+    let arrowContainerLeft = this._window.getChildByName("arrow_container_left");
+    let arrowContainerRight = this._window.getChildByName("arrow_container_right");
+    this._left_arrow = arrowContainerLeft?.getChildByName("collapse_left");
+    this._right_arrow = arrowContainerRight?.getChildByName("collapse_right");
     this._left_arrow?.addEventListener(WindowMouseEvent.CLICK, this.onCollapseToolsBar);
     this._right_arrow?.addEventListener(WindowMouseEvent.CLICK, this.onCollapseToolsBar);
     this._separatorLine = this._buttonContainer?.getChildByName("line");
@@ -80,8 +80,8 @@ var BottomBarLeft = class BottomBarLeft {
       HabboToolbarIconEnum.getIconName(HabboToolbarIconEnum.GAMES),
       toolbar.getBoolean("games_icon_enabled"),
     );
-    let assetByName2 = assetLibraryCollection.getAssetByName("new_items_label_xml");
-    this._newItemsLabel = windowManager.buildFromXML(assetByName2?.content, 2);
+    let newItemsLabelXml = assetLibraryCollection.getAssetByName("new_items_label_xml");
+    this._newItemsLabel = windowManager.buildFromXML(newItemsLabelXml?.content, 2);
     if (this._newItemsLabel == null) throw new Error("Failed to construct toolbar label from XML.");
     this.registerHintWindow(HabboToolbarIconEnum.NAVIGATOR);
     this.registerHintWindow(HabboToolbarIconEnum.MEMENU);
@@ -341,17 +341,17 @@ var BottomBarLeft = class BottomBarLeft {
   setUnseenItemCount(iconType, count) {
     let unseenItemCounter = this.getUnseenItemCounter(iconType);
     if (unseenItemCounter == null) return;
-    let childByName = unseenItemCounter.findChildByName("count");
+    let count2 = unseenItemCounter.findChildByName("count");
     if (count < 0) {
       unseenItemCounter.visible = true;
-      if (childByName != null) {
-        childByName.caption = " ";
+      if (count2 != null) {
+        count2.caption = " ";
       }
     } else {
       if (count > 0) {
         unseenItemCounter.visible = true;
-        if (childByName != null) {
-          childByName.caption = `${count}`;
+        if (count2 != null) {
+          count2.caption = `${count}`;
         }
       } else {
         unseenItemCounter.visible = false;
@@ -419,9 +419,9 @@ var BottomBarLeft = class BottomBarLeft {
     );
   }
   set onDuty(event) {
-    let childByName = this._window?.findChildByName("guide_icon");
-    if (childByName != null) {
-      childByName.visible = event;
+    let guideIcon = this._window?.findChildByName("guide_icon");
+    if (guideIcon != null) {
+      guideIcon.visible = event;
     }
   }
   set unseenAchievementCount(unseenAchievementCount) {

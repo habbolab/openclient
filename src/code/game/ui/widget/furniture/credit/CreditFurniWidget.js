@@ -44,9 +44,9 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
       this.localizations?.getLocalizationWithParams(localizationKey, "", "value", String(this._activeObjectValue)) ??
       "";
     let localization = this.localizations?.getLocalization("nft.creditfurni.redeem.prompt") ?? "";
-    let assetByName = this.assets?.getAssetByName("credit_redeem");
+    let creditRedeem = this.assets?.getAssetByName("credit_redeem");
     if (
-      assetByName == null ||
+      creditRedeem == null ||
       ((this._window = this.windowManager?.createWindow(
         "creditfurniui_container",
         "",
@@ -60,12 +60,12 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
       this._window == null)
     )
       return;
-    this._window.buildFromXML(assetByName.content);
+    this._window.buildFromXML(creditRedeem.content);
     this._window.background = true;
     this._window.color = 33554431;
-    let childByName = this._window.findChildByName("exchange_text");
-    if (childByName != null) {
-      childByName.caption = this._isNftCredit ? `${localizationWithParams} ${localization}` : localizationWithParams;
+    let exchangeText = this._window.findChildByName("exchange_text");
+    if (exchangeText != null) {
+      exchangeText.caption = this._isNftCredit ? `${localizationWithParams} ${localization}` : localizationWithParams;
     }
     let element = this._window.findChildByName("cancel");
     element?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);

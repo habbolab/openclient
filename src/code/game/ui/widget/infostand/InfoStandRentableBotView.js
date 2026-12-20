@@ -129,8 +129,8 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
     this.setFieldText(InfoStandRentableBotView.FIELD_EXPIRE_HEADER, false, "");
   }
   createWindow(windowName) {
-    let assetByName = this._widget?.assets?.getAssetByName("rentable_bot_view");
-    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
+    let rentableBotView = this._widget?.assets?.getAssetByName("rentable_bot_view");
+    this._window = this._widget?.windowManager?.buildFromXML(rentableBotView?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._infostandElementList = this._border?.findChildByName("infostand_element_list");

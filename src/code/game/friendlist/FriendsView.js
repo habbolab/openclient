@@ -81,12 +81,12 @@ var FriendsView = class FriendsView {
     let childByName = footer.findChildByName(`button_${name}`);
     if (childByName == null) return null;
     childByName.procedure = callback;
-    let childByName2 = childByName.findChildByName("icon");
-    if (childByName2 != null) {
-      childByName2.bitmap = this._friendList?.getButtonImage(name) ?? null;
-      if (childByName2.bitmap != null) {
-        childByName2.width = childByName2.bitmap.width;
-        childByName2.height = childByName2.bitmap.height;
+    let icon = childByName.findChildByName("icon");
+    if (icon != null) {
+      icon.bitmap = this._friendList?.getButtonImage(name) ?? null;
+      if (icon.bitmap != null) {
+        icon.width = icon.bitmap.width;
+        icon.height = icon.bitmap.height;
       }
     }
     return childByName;
@@ -97,9 +97,9 @@ var FriendsView = class FriendsView {
     let odd = index % 2 === 1;
     if (item == null) {
       if (!show || ((item = this._friendList.getXmlWindow("friend_entry")), item == null)) return true;
-      let childByName = item.findChildByName("user_info_region");
-      if (childByName != null) {
-        childByName.procedure = this.onUserInfo.bind(this);
+      let userInfoRegion = item.findChildByName("user_info_region");
+      if (userInfoRegion != null) {
+        userInfoRegion.procedure = this.onUserInfo.bind(this);
       }
       this._list.addListItem(item);
     }
@@ -129,23 +129,23 @@ var FriendsView = class FriendsView {
     );
     this.refreshCatIcon(view, "arrow_down_black", friendCategory.open, friendCategory.id, 6);
     this.refreshCatIcon(view, "arrow_right_black", !friendCategory.open, friendCategory.id, 9);
-    let childByName = view.findChildByName("select_all_region");
-    if (this._selectAllEnabled && childByName != null) {
-      childByName.visible =
+    let selectAllRegion = view.findChildByName("select_all_region");
+    if (this._selectAllEnabled && selectAllRegion != null) {
+      selectAllRegion.visible =
         friendCategory.open &&
         friendCategory.filteredFriends.length >= FriendsView.SELECT_ALL_MIN_FRIENDS &&
         friendCategory.id === FriendCategory.CATID_ONLINE;
-      if (childByName.visible) {
-        let childByName2 = childByName.getChildByName("select_all_text");
-        if (childByName2 != null) {
-          childByName2.caption = this.areAllFriendsSelected(friendCategory)
+      if (selectAllRegion.visible) {
+        let selectAllText = selectAllRegion.getChildByName("select_all_text");
+        if (selectAllText != null) {
+          selectAllText.caption = this.areAllFriendsSelected(friendCategory)
             ? "${friendlist.unselect_all}"
             : "${friendlist.select_all}";
         }
       }
-      childByName.procedure = this.onSelectAllClick.bind(this);
-    } else if (childByName != null) {
-      childByName.visible = false;
+      selectAllRegion.procedure = this.onSelectAllClick.bind(this);
+    } else if (selectAllRegion != null) {
+      selectAllRegion.visible = false;
     }
     view.procedure = this.onCategoryClick.bind(this);
     view.visible = false;
@@ -170,9 +170,9 @@ var FriendsView = class FriendsView {
         view.color = this._friendList.laf.getRowShadingColor(FriendListTabId.TABID_FRIENDS, true);
       }
     }
-    let childByName = view.findChildByName("name");
-    if (childByName != null) {
-      childByName.textColor = this._friendList.laf.getFriendTextColor(friend.selected);
+    let name = view.findChildByName("name");
+    if (name != null) {
+      name.textColor = this._friendList.laf.getFriendTextColor(friend.selected);
     }
     let displayName = friend.name;
     if (friend.realName != null && friend.realName !== "") {
@@ -202,33 +202,33 @@ var FriendsView = class FriendsView {
       friend.id,
     );
     this.refreshFigure(view, friend);
-    let childByName2 = view.findChildByName("user_info_region");
-    if (childByName2 != null) {
-      childByName2.visible = true;
-      childByName2.id = friend.id;
+    let userInfoRegion = view.findChildByName("user_info_region");
+    if (userInfoRegion != null) {
+      userInfoRegion.visible = true;
+      userInfoRegion.id = friend.id;
     }
     ExtendedProfileIcon.setUserInfoState(false, view);
   }
   refreshCatIcon(view, iconName, visible, categoryId, offset) {
     this._friendList?.refreshButton(view, iconName, visible, this.onCategoryClick.bind(this), categoryId);
     if (!visible) return;
-    let childByName = view.findChildByName("caption");
+    let caption = view.findChildByName("caption");
     let childByName2 = view.findChildByName(iconName);
-    if (childByName != null && childByName2 != null) {
-      childByName2.x = childByName.textWidth + offset;
+    if (caption != null && childByName2 != null) {
+      childByName2.x = caption.textWidth + offset;
     }
   }
   refreshFigure(view, friend) {
     if (!view) {
       ErrorReportStorage.addDebugData("FriendsView", "refreshFigure: e is null!");
     }
-    let childByName = view.getChildByName("face");
-    if (childByName == null) {
+    let face2 = view.getChildByName("face");
+    if (face2 == null) {
       ErrorReportStorage.addDebugData("FriendsView", "refreshFigure: child is null!");
       return;
     }
     if (!friend.online || friend.figure == null || friend.figure === "") {
-      childByName.visible = false;
+      face2.visible = false;
       return;
     }
     if (friend.face == null && this._friendList != null) {
@@ -236,19 +236,19 @@ var FriendsView = class FriendsView {
         ? this._friendList.getSmallGroupBadgeBitmap(friend.figure)
         : this._friendList.getAvatarFaceBitmap(friend.figure);
     }
-    if (childByName.bitmap == null) {
-      childByName.bitmap = new BitmapData(childByName.width, childByName.height);
+    if (face2.bitmap == null) {
+      face2.bitmap = new BitmapData(face2.width, face2.height);
     }
-    if (childByName.tags[0] !== friend.figure) {
-      childByName.tags.splice(0, childByName.tags.length);
-      childByName.tags.push(friend.figure);
-      childByName.bitmap.fillRect(childByName.bitmap.rect, 0);
+    if (face2.tags[0] !== friend.figure) {
+      face2.tags.splice(0, face2.tags.length);
+      face2.tags.push(friend.figure);
+      face2.bitmap.fillRect(face2.bitmap.rect, 0);
       let face = friend.face;
       if (face != null) {
-        childByName.bitmap.copyPixels(face, face.rect, new FlashPoint(0, 0), null, null, true);
+        face2.bitmap.copyPixels(face, face.rect, new FlashPoint(0, 0), null, null, true);
       }
     }
-    childByName.visible = true;
+    face2.visible = true;
   }
   refreshButtons() {
     if (this._friendList == null) return;
@@ -464,18 +464,18 @@ var FriendsView = class FriendsView {
   }
   refreshPager(friendCategory, odd) {
     if (friendCategory.view == null || this._friendList == null) return;
-    let childByName = friendCategory.view.findChildByName("pager");
-    if (childByName != null) {
+    let pager = friendCategory.view.findChildByName("pager");
+    if (pager != null) {
       if (friendCategory.getPageCount() < 2 || !friendCategory.open) {
-        childByName.visible = false;
+        pager.visible = false;
         return;
       }
-      childByName.visible = true;
-      Util.hideChildren(childByName);
+      pager.visible = true;
+      Util.hideChildren(pager);
       for (let i = 0; i < friendCategory.getPageCount(); i++)
-        this.refreshPageLink(childByName, i, friendCategory.pageIndex, odd);
-      Util.layoutChildrenInArea(childByName, childByName.width, 15);
-      childByName.height = Util.getLowestPoint(childByName);
+        this.refreshPageLink(pager, i, friendCategory.pageIndex, odd);
+      Util.layoutChildrenInArea(pager, pager.width, 15);
+      pager.height = Util.getLowestPoint(pager);
     }
   }
   refreshPageLink(pager, pageIndex, currentPage, odd) {

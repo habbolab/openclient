@@ -4,14 +4,14 @@ async function main() {
     productionStartupArguments(p, true);
     installWebsiteBridge(window, Reflect.get(p, "websiteUrl"));
   }
-  let i = window.location.href;
-  let e = createBrowserHttpRequestResolver({ baseUrl: i, classicProduction: true });
-  setHttpRequestUrlResolver(e);
+  let href = window.location.href;
+  let browserHttpRequestResolver = createBrowserHttpRequestResolver({ baseUrl: href, classicProduction: true });
+  setHttpRequestUrlResolver(browserHttpRequestResolver);
   installBrowserExternalInterfaces();
   let t = installAppLifecycleBridge();
-  let r = await loadLauncherConfig();
+  let launcherConfig = await loadLauncherConfig();
   // patch 058-extensions
-  await ocExtensions.load(r);
+  await ocExtensions.load(launcherConfig);
   // end patch 058-extensions
   let a = ensureRootElement();
   let s = __name(() => {
@@ -57,23 +57,25 @@ async function main() {
     localFiles: __OC_BUNDLES__,
     // end patch 059-release-layout
   });
-  let c = new HabboAirLaunchStage(o.width, o.height);
-  d.stage.addChild(c.getPixiContainer());
-  let f = dispatchFrameEventToBranch(d.canvas, c);
+  let habboAirLaunchStage = new HabboAirLaunchStage(o.width, o.height);
+  d.stage.addChild(habboAirLaunchStage.getPixiContainer());
+  let f = dispatchFrameEventToBranch(d.canvas, habboAirLaunchStage);
   let l = installMobileTextInputBridge(
     d.canvas,
-    c,
+    habboAirLaunchStage,
     (p, m) => {
-      let v = findDeepestDisplayObjectAtPoint(c, p, m);
-      return v instanceof TextField && v.canEditSelection() ? v : null;
+      let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(habboAirLaunchStage, p, m);
+      return deepestDisplayObjectAtPoint instanceof TextField && deepestDisplayObjectAtPoint.canEditSelection()
+        ? deepestDisplayObjectAtPoint
+        : null;
     },
     f,
   );
-  installKeyboardBridge(d.canvas, c, /Mac|iPhone|iPad/u.test(navigator.platform));
+  installKeyboardBridge(d.canvas, habboAirLaunchStage, /Mac|iPhone|iPad/u.test(navigator.platform));
   let b = await readStartupArguments();
-  let _ = new HabboAir(b);
-  c.addChild(_);
-  await _.initialize();
+  let habboAir = new HabboAir(b);
+  habboAirLaunchStage.addChild(habboAir);
+  await habboAir.initialize();
   let u = __name(() => {
     let p = s();
     let m = p.width !== o.width || p.height !== o.height;
@@ -82,25 +84,25 @@ async function main() {
       d.canvas.style.imageRendering = p.imageRendering;
       o = p;
       if (m) {
-        c.resize(o.width, o.height);
-        c.dispatchEvent(new FlashEvent(FlashEvent.RESIZE));
+        habboAirLaunchStage.resize(o.width, o.height);
+        habboAirLaunchStage.dispatchEvent(new FlashEvent(FlashEvent.RESIZE));
       }
     }
   }, "updateStageSize");
   u();
   window.addEventListener("resize", u);
-  c.addEventListener(FlashEvent.FRAME_RATE_CHANGE, () => {
-    d.ticker.maxFPS = c.frameRate;
+  habboAirLaunchStage.addEventListener(FlashEvent.FRAME_RATE_CHANGE, () => {
+    d.ticker.maxFPS = habboAirLaunchStage.frameRate;
   });
   installFrameScheduler(
     d.ticker,
     () => {
       u();
       syncMouseCursor(d.canvas);
-      dispatchFrameEvent(c, FlashEvent.ENTER_FRAME);
-      dispatchFrameEvent(c, FlashEvent.EXIT_FRAME);
-      if (c._rf6cd3a2baf9a84()) {
-        dispatchFrameEvent(c, FlashEvent._r33e248aabec696);
+      dispatchFrameEvent(habboAirLaunchStage, FlashEvent.ENTER_FRAME);
+      dispatchFrameEvent(habboAirLaunchStage, FlashEvent.EXIT_FRAME);
+      if (habboAirLaunchStage._rf6cd3a2baf9a84()) {
+        dispatchFrameEvent(habboAirLaunchStage, FlashEvent._r33e248aabec696);
       }
       l.sync();
     },

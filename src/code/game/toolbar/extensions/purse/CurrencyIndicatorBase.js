@@ -120,9 +120,9 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
     this._overlayPhase = 0;
     this._overlayStartValue = overlayStartValue;
     this._overlayEndValue = overlayEndValue;
-    let childByName = this._window?.findChildByName("change");
-    if (childByName != null) {
-      childByName.caption = `${overlayEndValue > overlayStartValue ? "+" : ""}${(overlayEndValue - overlayStartValue).toString()}`;
+    let change = this._window?.findChildByName("change");
+    if (change != null) {
+      change.caption = `${overlayEndValue > overlayStartValue ? "+" : ""}${(overlayEndValue - overlayStartValue).toString()}`;
     }
     this._overlayTimer?.start();
     this.onOverlayTimer(null);
@@ -148,15 +148,15 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
     }
   }
   onContainerMouseOver = __name((windowMouseEvent) => {
-    let childByTag = this._window?.findChildByTag("BGCOLOR");
-    if (childByTag != null) {
-      childByTag.color = this._bgColorLight;
+    let bgcolor = this._window?.findChildByTag("BGCOLOR");
+    if (bgcolor != null) {
+      bgcolor.color = this._bgColorLight;
     }
   }, "onContainerMouseOver");
   onContainerMouseOut = __name((windowMouseEvent) => {
-    let childByTag = this._window?.findChildByTag("BGCOLOR");
-    if (childByTag != null) {
-      childByTag.color = this._bgColorDark;
+    let bgcolor = this._window?.findChildByTag("BGCOLOR");
+    if (bgcolor != null) {
+      bgcolor.color = this._bgColorDark;
     }
   }, "onContainerMouseOut");
   onOverlayTimer = __name((timerEvent) => {
@@ -165,15 +165,15 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
         MathUtil.lerp(Math.max(0, this._overlayPhase * 2 - 1), this._overlayStartValue, this._overlayEndValue),
       ),
     );
-    let childByName = this._window?.findChildByName("change_overlay");
-    if (childByName == null || this._window == null) return;
+    let changeOverlay = this._window?.findChildByName("change_overlay");
+    if (changeOverlay == null || this._window == null) return;
     let easedPhase = Math.pow(this._overlayPhase - 0.5, 3) * 4 + 0.5;
-    childByName.visible = true;
-    childByName.blend = 1 - Math.abs(0.5 - easedPhase) * 2;
-    childByName.x = MathUtil.lerp(easedPhase, 0, this._window.width - childByName.width);
+    changeOverlay.visible = true;
+    changeOverlay.blend = 1 - Math.abs(0.5 - easedPhase) * 2;
+    changeOverlay.x = MathUtil.lerp(easedPhase, 0, this._window.width - changeOverlay.width);
     this._overlayPhase += CurrencyIndicatorBase.OVERLAY_PHASE_STEP;
     if (this._overlayPhase >= 1) {
-      childByName.visible = false;
+      changeOverlay.visible = false;
       this._overlayTimer?.stop();
       this.setAmount(this._overlayEndValue);
     }

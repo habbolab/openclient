@@ -18,18 +18,18 @@ var NuxOfferOldUserView = class {
   }
   show() {
     if (this._frame != null) return;
-    let assetByName = this._component?.assets.getAssetByName("nux_offer_old_user_xml");
-    this._frame = this._component?.windowManager.buildFromXML(assetByName?.content);
+    let offerOldUserXml = this._component?.assets.getAssetByName("nux_offer_old_user_xml");
+    this._frame = this._component?.windowManager.buildFromXML(offerOldUserXml?.content);
     if (this._frame == null) throw new Error("Failed to construct window from XML!");
     this._frame.center();
-    let childByTag = this._frame.findChildByTag("close");
-    let childByName = this._frame.findChildByName("btnSkip");
-    let childByName2 = this._frame.findChildByName("btnGo");
-    if (childByTag != null) {
-      childByTag.visible = false;
+    let close = this._frame.findChildByTag("close");
+    let buttonSkip = this._frame.findChildByName("btnSkip");
+    let buttonGo = this._frame.findChildByName("btnGo");
+    if (close != null) {
+      close.visible = false;
     }
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onReject);
-    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onVerify);
+    buttonSkip?.addEventListener(WindowMouseEvent.CLICK, this.onReject);
+    buttonGo?.addEventListener(WindowMouseEvent.CLICK, this.onVerify);
   }
   onClose = __name((event) => {
     this.hide();

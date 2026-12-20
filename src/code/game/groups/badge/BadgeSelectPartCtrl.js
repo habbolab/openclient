@@ -126,20 +126,20 @@ var BadgeSelectPartCtrl = class {
   setGridItemImage(gridItem, badgeEditorPartItem) {
     let partImage = this._layerOptions != null ? badgeEditorPartItem.getComposite(this._layerOptions) : null;
     if (partImage != null) {
-      let childByName = gridItem.findChildByName("part");
-      if (childByName != null) {
-        childByName.bitmap = new BitmapData(partImage.width, partImage.height);
-        childByName.bitmap.copyPixels(partImage, partImage.rect, new FlashPoint());
+      let part = gridItem.findChildByName("part");
+      if (part != null) {
+        part.bitmap = new BitmapData(partImage.width, partImage.height);
+        part.bitmap.copyPixels(partImage, partImage.rect, new FlashPoint());
       }
     }
-    let childByName = gridItem.findChildByName("selected");
-    if (childByName != null && this._manager != null) {
-      childByName.bitmap = this._manager.getButtonImage("badge_part_picker");
+    let selected = gridItem.findChildByName("selected");
+    if (selected != null && this._manager != null) {
+      selected.bitmap = this._manager.getButtonImage("badge_part_picker");
       if (this._layerOptions != null && badgeEditorPartItem.partIndex === this._layerOptions.partIndex) {
-        childByName.visible = true;
-        this._selectedPartMarker = childByName;
+        selected.visible = true;
+        this._selectedPartMarker = selected;
       } else {
-        childByName.visible = false;
+        selected.visible = false;
       }
     }
   }

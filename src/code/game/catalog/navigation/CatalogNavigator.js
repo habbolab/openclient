@@ -3,9 +3,9 @@ var CatalogNavigator = class CatalogNavigator {
     this._catalog = catalog;
     this._container = container;
     this._catalogType = catalogType;
-    let childByName = this._container?.findChildByName("navigationList");
-    if (childByName == null) throw new Error("CatalogNavigator requires navigationList.");
-    this._list = childByName;
+    let navigationList = this._container?.findChildByName("navigationList");
+    if (navigationList == null) throw new Error("CatalogNavigator requires navigationList.");
+    this._list = navigationList;
     this._topItemTemplate = this._list.removeListItem(
       this._list.getListItemByName(`${this._catalogType.toLowerCase()}_topitem_template`),
     );

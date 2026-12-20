@@ -57,9 +57,9 @@ var GuestRoomListCtrl = class {
     if (this._scrollV != null && this.getVisibleEntryCount() !== visibleEntryCount) {
       this._scrollV.scrollV = 0;
     }
-    let childByName = this._content.findChildByName("no_rooms_found");
-    if (childByName != null) {
-      childByName.visible = rooms.length < 1;
+    let noRoomsFound = this._content.findChildByName("no_rooms_found");
+    if (noRoomsFound != null) {
+      noRoomsFound.visible = rooms.length < 1;
     }
   }
   getRooms() {
@@ -85,10 +85,10 @@ var GuestRoomListCtrl = class {
     xmlWindow.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_STRECH, true);
     xmlWindow.color = this.getBgColor(index);
     if (this._showRoomNumbers) {
-      let childByName = xmlWindow.findChildByName("roomname");
-      if (childByName != null) {
-        childByName.x += 20;
-        childByName.width -= 20;
+      let roomname = xmlWindow.findChildByName("roomname");
+      if (roomname != null) {
+        roomname.x += 20;
+        roomname.width -= 20;
       }
     }
     return xmlWindow;
@@ -130,10 +130,10 @@ var GuestRoomListCtrl = class {
       0,
     );
     if (this._showRoomNumbers) {
-      let childByName = entry.findChildByName("room_number");
-      if (childByName != null) {
-        childByName.visible = true;
-        childByName.caption = `${entry.id + 1}.`;
+      let roomNumber = entry.findChildByName("room_number");
+      if (roomNumber != null) {
+        roomNumber.visible = true;
+        roomNumber.caption = `${entry.id + 1}.`;
       }
     }
     this.refreshRoomName(entry, guestRoomData);
@@ -231,24 +231,20 @@ var GuestRoomListCtrl = class {
     return false;
   }
   stretchNewEntryIfNeeded(entry) {
-    let childByName = this._content?.findChildByName("scroller");
-    if (!(childByName == null || childByName.visible)) {
+    let scroller = this._content?.findChildByName("scroller");
+    if (!(scroller == null || scroller.visible)) {
       entry.width += 22;
     }
   }
   refreshRoomName(entry, guestRoomData) {
-    let childByName = entry.getChildByName("roomname");
-    if (childByName == null) return;
-    childByName.visible = true;
+    let roomname = entry.getChildByName("roomname");
+    if (roomname == null) return;
+    roomname.visible = true;
     let visible =
       entry.findChildByName("home")?.visible ||
       entry.findChildByName("favourite")?.visible ||
       entry.findChildByName("make_favourite")?.visible;
-    NavigatorUtil.cutTextToWidth(
-      childByName,
-      guestRoomData.roomName,
-      visible ? childByName.width - 20 : childByName.width,
-    );
+    NavigatorUtil.cutTextToWidth(roomname, guestRoomData.roomName, visible ? roomname.width - 20 : roomname.width);
   }
   getRoomAt(index) {
     return this.getRooms()[index] ?? null;

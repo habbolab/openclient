@@ -17,12 +17,12 @@ var VipBuyItem = class {
     this._window.findChildByName("item_header").caption = headerText;
     this._catalog.utils.showPriceInContainer(this._window.findChildByName("item_price"), this._offer);
     this._window.findChildByName("item_buy")?.addEventListener(WindowMouseEvent.CLICK, this.onBuy);
-    let childByName = this._window.findChildByName("item_gift");
+    let itemGift = this._window.findChildByName("item_gift");
     if (this._offer.giftable) {
-      childByName?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
+      itemGift?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
     } else {
-      if (childByName != null) {
-        childByName.visible = false;
+      if (itemGift != null) {
+        itemGift.visible = false;
       }
     }
   }

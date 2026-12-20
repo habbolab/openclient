@@ -83,10 +83,10 @@ var RoomInfoViewCtrl = class {
       this._raidProtectionSettingsController.canManage(guestRoomData.flatId);
   }
   layoutButtons() {
-    let childByName = this._window.findChildByName("buttons_cont");
-    if (childByName != null) {
+    let buttonsContainer = this._window.findChildByName("buttons_cont");
+    if (buttonsContainer != null) {
       NavigatorUtil.moveChildrenToColumn(
-        childByName,
+        buttonsContainer,
         [
           "room_settings_button",
           "raid_protection_settings_button",
@@ -99,8 +99,8 @@ var RoomInfoViewCtrl = class {
         0,
         3,
       );
-      childByName.visible = NavigatorUtil.hasVisibleChildren(childByName);
-      childByName.height = NavigatorUtil.getLowestPoint(childByName);
+      buttonsContainer.visible = NavigatorUtil.hasVisibleChildren(buttonsContainer);
+      buttonsContainer.height = NavigatorUtil.getLowestPoint(buttonsContainer);
     }
   }
   refresh() {
@@ -132,9 +132,9 @@ var RoomInfoViewCtrl = class {
       0,
       3,
     );
-    let childByName = this._window.findChildByName("guild_info");
-    if (childByName != null) {
-      childByName.x = 11;
+    let guildInfo = this._window.findChildByName("guild_info");
+    if (guildInfo != null) {
+      guildInfo.x = 11;
     }
     this._window.height = NavigatorUtil.getLowestPoint(content) + 45;
   }
@@ -157,20 +157,20 @@ var RoomInfoViewCtrl = class {
       embedInfo.visible = false;
       return;
     }
-    let childByName = embedInfo.findChildByName("embed_info_txt");
-    let childByName2 = embedInfo.findChildByName("embed_src_txt");
-    let childByName3 = embedInfo.findChildByName("embed_info_region");
-    if (!(childByName == null || childByName2 == null || childByName3 == null)) {
+    let embedInfoText = embedInfo.findChildByName("embed_info_txt");
+    let embedSrcText = embedInfo.findChildByName("embed_src_txt");
+    let embedInfoRegion = embedInfo.findChildByName("embed_info_region");
+    if (!(embedInfoText == null || embedSrcText == null || embedInfoRegion == null)) {
       embedInfo.visible = true;
       if (this._embedExpanded) {
-        childByName2.text = this.getEmbedData();
+        embedSrcText.text = this.getEmbedData();
       }
-      childByName.visible = this._embedExpanded;
-      childByName2.visible = this._embedExpanded;
-      childByName3.visible = false;
+      embedInfoText.visible = this._embedExpanded;
+      embedSrcText.visible = this._embedExpanded;
+      embedInfoRegion.visible = false;
       embedInfo.height = NavigatorUtil.getLowestPoint(embedInfo) + 5;
-      childByName3.visible = true;
-      childByName3.height = this._embedExpanded ? childByName2.y : embedInfo.height;
+      embedInfoRegion.visible = true;
+      embedInfoRegion.height = this._embedExpanded ? embedSrcText.y : embedInfo.height;
     }
   }
   refreshRoomDetails(guestRoomData) {
@@ -242,17 +242,17 @@ var RoomInfoViewCtrl = class {
   }
   refreshStaffPick(toggled = false) {
     if (this._window == null || this._navigator == null) return;
-    let childByName = this._window.findChildByName("staff_pick_button");
-    if (childByName == null) return;
+    let staffPickButton = this._window.findChildByName("staff_pick_button");
+    if (staffPickButton == null) return;
     if (!this._navigator.data.roomPicker) {
-      childByName.visible = false;
+      staffPickButton.visible = false;
       return;
     }
-    childByName.visible = true;
+    staffPickButton.visible = true;
     let staffPicked = toggled
       ? !this._navigator.data.currentRoomIsStaffPick
       : this._navigator.data.currentRoomIsStaffPick;
-    childByName.caption = this._navigator.getText(
+    staffPickButton.caption = this._navigator.getText(
       staffPicked ? "navigator.staffpicks.unpick" : "navigator.staffpicks.pick",
     );
   }
@@ -293,10 +293,10 @@ var RoomInfoViewCtrl = class {
     this._navigator.refreshButton(this.find("make_favourite_region"), "make_favourite", true, null, 0);
     this._navigator.refreshButton(this.find("embed_info"), "icon_weblink", true, null, 0);
     this._window.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onCloseButtonClick);
-    let childByName = this._window.findChildByName("owner_name_cont");
-    if (childByName != null) {
-      childByName.procedure = this.onOwnerName;
-      NavigatorUtil.layoutChildrenInArea(childByName, 1e3, 10, 2, 5);
+    let ownerNameContainer = this._window.findChildByName("owner_name_cont");
+    if (ownerNameContainer != null) {
+      ownerNameContainer.procedure = this.onOwnerName;
+      NavigatorUtil.layoutChildrenInArea(ownerNameContainer, 1e3, 10, 2, 5);
     }
     this.setupLabelAndValue("rating_cont", "rating_caption", "rating_txt");
     this.setupLabelAndValue("ranking_cont", "ranking_caption", "ranking_txt");
@@ -307,9 +307,9 @@ var RoomInfoViewCtrl = class {
       NavigatorUtil.moveChildrenToColumn(embedInfo, ["embed_info_txt", "embed_src_txt"], embedInfoText.y, 2);
       embedInfo.height = NavigatorUtil.getLowestPoint(embedInfo) + 5;
       embedInfo.findChildByName("embed_info_region")?.setParamFlag?.(0, false);
-      let childByName = embedInfo.findChildByName("embed_info_region");
-      if (childByName != null) {
-        childByName.procedure = this.onEmbedInfo;
+      let embedInfoRegion = embedInfo.findChildByName("embed_info_region");
+      if (embedInfoRegion != null) {
+        embedInfoRegion.procedure = this.onEmbedInfo;
       }
     }
     if (this._navigator.sessionData.isPerkAllowed(PerkEnum.NAVIGATOR_ROOM_THUMBNAIL_CAMERA)) {
@@ -318,8 +318,8 @@ var RoomInfoViewCtrl = class {
       if (this._navigator.data.canEditRoomSettings) {
         this.addMouseClickListener(addThumbnailRegion, this.onAddRoomThumbnail);
       }
-      let childByName = this._window.findChildByName("thumbnail_image");
-      if (childByName != null && this._navigator.data.enteredGuestRoom != null) {
+      let thumbnailImage = this._window.findChildByName("thumbnail_image");
+      if (thumbnailImage != null && this._navigator.data.enteredGuestRoom != null) {
         let thumbnailUri = "";
         if (this._navigator.data.enteredGuestRoom.officialRoomPicRef != null) {
           if (this._navigator.getBoolean("new.navigator.official.room.thumbnails.in.amazon")) {
@@ -330,7 +330,7 @@ var RoomInfoViewCtrl = class {
         } else {
           thumbnailUri = `${this._navigator.getProperty("navigator.thumbnail.url_base")}${this._navigator.data.enteredGuestRoom.flatId}.png`;
         }
-        childByName.assetUri = thumbnailUri;
+        thumbnailImage.assetUri = thumbnailUri;
       }
     } else this.find("thumbnail_container").visible = false;
   }

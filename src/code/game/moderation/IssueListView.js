@@ -68,14 +68,14 @@ var IssueListView = class {
     }
   }
   setTargetIcon(listItem, issue) {
-    let childByName = listItem.findChildByName("target_icon");
-    if (childByName == null) return;
+    let targetIcon = listItem.findChildByName("target_icon");
+    if (targetIcon == null) return;
     let assetName = issue.reportedUserId ? "user_icon_png" : "room_icon_png";
     let content = this._assets.getAssetByName(assetName)?.content;
     if (content != null && typeof content.clone == "function") {
-      childByName.bitmap = content.clone();
+      targetIcon.bitmap = content.clone();
     } else {
-      childByName.bitmap = null;
+      targetIcon.bitmap = null;
     }
   }
   bindButton(listItem, buttonName, bundleId, listener) {

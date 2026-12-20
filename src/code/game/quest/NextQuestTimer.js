@@ -29,13 +29,13 @@ var NextQuestTimer = class NextQuestTimer {
   }
   onRoomExit() {
     if (this._window == null || !this._window.visible) return;
-    let childByName = this._window.findChildByName("more_info_region");
-    let childByName2 = this._window.findChildByName("more_info_txt");
-    if (childByName != null) {
-      childByName.visible = false;
+    let moreInfoRegion = this._window.findChildByName("more_info_region");
+    let moreInfoText = this._window.findChildByName("more_info_txt");
+    if (moreInfoRegion != null) {
+      moreInfoRegion.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (moreInfoText != null) {
+      moreInfoText.visible = false;
     }
   }
   onQuest(quest) {
@@ -75,17 +75,17 @@ var NextQuestTimer = class NextQuestTimer {
       return;
     this._window.x = 0;
     this._window.y = 0;
-    let childByName = this._window.findChildByName("more_info_region");
-    let childByName2 = this._window.findChildByName("quest_timer_expanded");
-    let childByName3 = this._window.findChildByName("quest_timer_contracted");
-    if (childByName != null) {
-      childByName.procedure = (...args) => this.onMoreInfo(args[0], args[1]);
+    let moreInfoRegion = this._window.findChildByName("more_info_region");
+    let questTimerExpanded = this._window.findChildByName("quest_timer_expanded");
+    let questTimerContracted = this._window.findChildByName("quest_timer_contracted");
+    if (moreInfoRegion != null) {
+      moreInfoRegion.procedure = (...args) => this.onMoreInfo(args[0], args[1]);
     }
-    if (childByName2 != null) {
-      childByName2.procedure = (...args) => this.onToggleExpanded(args[0], args[1]);
+    if (questTimerExpanded != null) {
+      questTimerExpanded.procedure = (...args) => this.onToggleExpanded(args[0], args[1]);
     }
-    if (childByName3 != null) {
-      childByName3.procedure = (...args) => this.onToggleExpanded(args[0], args[1]);
+    if (questTimerContracted != null) {
+      questTimerContracted.procedure = (...args) => this.onToggleExpanded(args[0], args[1]);
     }
   }
   refresh() {
@@ -101,33 +101,33 @@ var NextQuestTimer = class NextQuestTimer {
     let delayedMessageKey = `${this._quest.getCampaignLocalizationKey()}.delayedmsg`;
     this._questEngine.localization.registerParameter("quests.nextquesttimer.caption.contracted", "time", friendlyTime);
     this._questEngine.localization.registerParameter(delayedMessageKey, "time", friendlyTime);
-    let childByName = this._window.findChildByName("quest_header_txt");
-    let childByName2 = this._window.findChildByName("desc_txt");
-    if (childByName != null) {
-      childByName.caption = this._questEngine.localization.getLocalization(
+    let questHeaderText = this._window.findChildByName("quest_header_txt");
+    let descriptionText = this._window.findChildByName("desc_txt");
+    if (questHeaderText != null) {
+      questHeaderText.caption = this._questEngine.localization.getLocalization(
         `quests.nextquesttimer.caption.${this._expanded ? "expanded" : "contracted"}`,
       );
     }
-    if (childByName2 != null) {
-      childByName2.caption = this._questEngine.localization.getLocalization(delayedMessageKey, delayedMessageKey);
+    if (descriptionText != null) {
+      descriptionText.caption = this._questEngine.localization.getLocalization(delayedMessageKey, delayedMessageKey);
     }
   }
   refreshVisibility() {
     if (this._window == null || this._questEngine == null) return;
-    let childByName = this._window.findChildByName("quest_timer_expanded");
-    let childByName2 = this._window.findChildByName("quest_timer_contracted");
-    let childByName3 = this._window.findChildByName("more_info_txt");
+    let questTimerExpanded = this._window.findChildByName("quest_timer_expanded");
+    let questTimerContracted = this._window.findChildByName("quest_timer_contracted");
+    let moreInfoText = this._window.findChildByName("more_info_txt");
     let moreInfoRegion = this._window.findChildByName("more_info_region");
     let questPicBitmap = this._window.findChildByName("quest_pic_bitmap");
     let descTxt = this._window.findChildByName("desc_txt");
-    if (childByName != null) {
-      childByName.visible = this._expanded;
+    if (questTimerExpanded != null) {
+      questTimerExpanded.visible = this._expanded;
     }
-    if (childByName2 != null) {
-      childByName2.visible = !this._expanded;
+    if (questTimerContracted != null) {
+      questTimerContracted.visible = !this._expanded;
     }
-    if (childByName3 != null) {
-      childByName3.visible = this._expanded && this._questEngine.currentlyInRoom;
+    if (moreInfoText != null) {
+      moreInfoText.visible = this._expanded && this._questEngine.currentlyInRoom;
     }
     if (moreInfoRegion != null) {
       moreInfoRegion.visible = this._expanded && this._questEngine.currentlyInRoom;

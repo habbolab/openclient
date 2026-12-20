@@ -45,14 +45,14 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
     this._window.center();
   }
   render(data, width, maxHeight, page) {
-    let childByName = this._window.findChildByName("title");
+    let title = this._window.findChildByName("title");
     let options = this.options;
     let pagination = this.pagination;
     this._window.width = width;
-    childByName.width = width - 48;
-    childByName.text = data.title || "${wired.ui.cutscene.default_title}";
-    childByName.height = Math.ceil(childByName.textHeight) + 6;
-    options.y = childByName.bottom + 18;
+    title.width = width - 48;
+    title.text = data.title || "${wired.ui.cutscene.default_title}";
+    title.height = Math.ceil(title.textHeight) + 6;
+    options.y = title.bottom + 18;
     options.width = width - 32;
     pagination.visible = data.options.length > WiredUICutsceneBaseView._rdd8029f8ce6eb2;
     let paginationHeight = pagination.visible ? pagination.height + options.spacing : 0;
@@ -77,9 +77,9 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
       pagination.width = options.width;
       pagination.y = options.bottom + options.spacing;
       let u = Math.ceil(data.options.length / WiredUICutsceneBaseView.PAGE_SIZE);
-      let childByName = pagination.findChildByName("page_number");
-      childByName.text = page + 1 + " / " + u;
-      let buttonWidth = Math.min(132, Math.max(0, Math.trunc((pagination.width - childByName.width) / 2)));
+      let pageNumber = pagination.findChildByName("page_number");
+      pageNumber.text = page + 1 + " / " + u;
+      let buttonWidth = Math.min(132, Math.max(0, Math.trunc((pagination.width - pageNumber.width) / 2)));
       this._r25b7c113cd73b1.window.width = buttonWidth;
       this._nextPage.window.width = buttonWidth;
       this._nextPage.window.x = pagination.width - buttonWidth;

@@ -29,9 +29,9 @@ var ChooserFurniView = class ChooserFurniView {
     this.populateWithFilters();
   }
   createWindow() {
-    let assetByName = this._widget.assets?.getAssetByName("new_furni_chooser_view");
-    if (assetByName?.content != null) {
-      this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
+    let newFurniChooserView = this._widget.assets?.getAssetByName("new_furni_chooser_view");
+    if (newFurniChooserView?.content != null) {
+      this._window = this._widget.windowManager?.buildFromXML(newFurniChooserView.content);
       if (this._window != null) {
         this._window.caption = this._title;
         this.createTable();

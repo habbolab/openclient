@@ -64,17 +64,17 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
   }
   setBadge(badgeCode) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("achievement_badge");
-    let widget = childByName?.widget;
-    let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
-    if (childByName2 != null) {
-      childByName2.assetUri = "common_loading_icon";
+    let achievementBadge = this._window.findChildByName("achievement_badge");
+    let widget = achievementBadge?.widget;
+    let bitmap = achievementBadge?.rootWindow?.findChildByName("bitmap");
+    if (bitmap != null) {
+      bitmap.assetUri = "common_loading_icon";
     }
     if (widget != null) {
       widget.badgeId = badgeCode;
     }
-    if (childByName != null) {
-      childByName.visible = true;
+    if (achievementBadge != null) {
+      achievementBadge.visible = true;
     }
   }
 };

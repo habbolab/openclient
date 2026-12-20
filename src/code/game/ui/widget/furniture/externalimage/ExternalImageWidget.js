@@ -36,8 +36,8 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     component,
   ) {
     super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
-    let assetByName = assetLibraryCollection.getAssetByName("stories_image_widget_xml");
-    this._window = windowManagerComponent.buildFromXML(assetByName?.content);
+    let storiesImageWidgetXml = assetLibraryCollection.getAssetByName("stories_image_widget_xml");
+    this._window = windowManagerComponent.buildFromXML(storiesImageWidgetXml?.content);
     this._bitmap_2 = this._window?.findChildByName("imageLoader");
     this._moderationText = this._window?.findChildByName("moderationText");
     this._inventory = inventory;
@@ -49,9 +49,9 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     if (this._window != null) {
       this._window.procedure = this.onWindowEvent;
       this._window.center();
-      let childByName = this._window.findChildByName("shareArea");
-      if (childByName != null) {
-        childByName.visible = false;
+      let shareArea = this._window.findChildByName("shareArea");
+      if (shareArea != null) {
+        shareArea.visible = false;
       }
     }
     this.hide();
@@ -63,13 +63,13 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     this._wallItemId = roomObject.getId();
     this._wallItemType = roomObject.getType();
     this._shownFromInventory = false;
-    let childByName = this._window?.findChildByName("removeButtonContainer");
-    let childByName2 = this._window?.findChildByName("reportButtonContainer");
-    if (childByName != null) {
-      childByName.visible = this.ownHandler.hasRightsToRemove();
+    let removeButtonContainer = this._window?.findChildByName("removeButtonContainer");
+    let reportButtonContainer = this._window?.findChildByName("reportButtonContainer");
+    if (removeButtonContainer != null) {
+      removeButtonContainer.visible = this.ownHandler.hasRightsToRemove();
     }
-    if (childByName2 != null) {
-      childByName2.visible =
+    if (reportButtonContainer != null) {
+      reportButtonContainer.visible =
         this.getType() === ExternalImageWidget.TYPE_PHOTO_POSTER || this.ownHandler.isSelfieReportingEnabled();
     }
     this.show(roomObject.getModel()?.getString("furniture_data") ?? null);
@@ -84,13 +84,13 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     this._wallItemId = wallItemId;
     this._wallItemType = this._roomEngine?.getWallItemType(wallItemById.type) ?? "";
     this._shownFromInventory = true;
-    let childByName = this._window?.findChildByName("removeButtonContainer");
-    let childByName2 = this._window?.findChildByName("reportButtonContainer");
-    if (childByName != null) {
-      childByName.visible = false;
+    let removeButtonContainer = this._window?.findChildByName("removeButtonContainer");
+    let reportButtonContainer = this._window?.findChildByName("reportButtonContainer");
+    if (removeButtonContainer != null) {
+      removeButtonContainer.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (reportButtonContainer != null) {
+      reportButtonContainer.visible = false;
     }
     this.show(wallItemById.stuffData.getLegacyString());
   }
@@ -174,16 +174,16 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     }
     if ((this.ownHandler.storiesImageShareUrl?.length ?? 0) > 4) {
       let shareUrl = this.ownHandler.storiesImageShareUrl.replace("%id%", uniqueId);
-      let childByName = this._window?.findChildByName("urlField");
-      if (childByName) {
-        childByName.caption = shareUrl;
+      let urlField = this._window?.findChildByName("urlField");
+      if (urlField) {
+        urlField.caption = shareUrl;
       }
       this._shareUrl = shareUrl;
     }
     let caption = this.getJsonValue(photoData, "m", "caption");
-    let childByName = this._window?.findChildByName("captionText");
-    if (childByName) {
-      childByName.text = caption;
+    let captionText = this._window?.findChildByName("captionText");
+    if (captionText) {
+      captionText.text = caption;
     }
   }
   getJsonValue(photoData, key, fallbackKey = null) {
@@ -228,21 +228,21 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     flashMatrix.tx -= 1;
     this._bitmap_2.bitmap.draw(bitmap, flashMatrix);
     this._window.visible = true;
-    let childByName = this._window.findChildByName("previousButton");
-    let childByName2 = this._window.findChildByName("nextButton");
-    let childByName3 = this._window.findChildByName("bgBorder");
+    let previousButton = this._window.findChildByName("previousButton");
+    let nextButton = this._window.findChildByName("nextButton");
+    let backgroundBorder = this._window.findChildByName("bgBorder");
     let buttonContainer = this._window.findChildByName("buttonContainer");
     let senderNameButton = this._window.findChildByName("senderNameButton");
     let creationDate = this._window.findChildByName("creationDate");
-    if (!(childByName == null || childByName2 == null || childByName3 == null || buttonContainer == null)) {
-      childByName.x = ExternalImageWidget.HORIZONTAL_ITEM_SPACING;
-      childByName3.x = 0;
-      childByName3.y = 0;
-      this._bitmap_2.x = ExternalImageWidget.HORIZONTAL_ITEM_SPACING * 2 + childByName.width;
+    if (!(previousButton == null || nextButton == null || backgroundBorder == null || buttonContainer == null)) {
+      previousButton.x = ExternalImageWidget.HORIZONTAL_ITEM_SPACING;
+      backgroundBorder.x = 0;
+      backgroundBorder.y = 0;
+      this._bitmap_2.x = ExternalImageWidget.HORIZONTAL_ITEM_SPACING * 2 + previousButton.width;
       this._bitmap_2.y = ExternalImageWidget.VERTICAL_SPACE;
-      childByName3.height = this._window.height = this._bitmap_2.height + ExternalImageWidget.VERTICAL_SPACE * 2;
-      childByName3.width = this._window.width =
-        this._bitmap_2.width + ExternalImageWidget.HORIZONTAL_ITEM_SPACING * 4 + childByName.width * 2;
+      backgroundBorder.height = this._window.height = this._bitmap_2.height + ExternalImageWidget.VERTICAL_SPACE * 2;
+      backgroundBorder.width = this._window.width =
+        this._bitmap_2.width + ExternalImageWidget.HORIZONTAL_ITEM_SPACING * 4 + previousButton.width * 2;
       if (senderNameButton) {
         senderNameButton.x = this._bitmap_2.right - senderNameButton.width - 3;
       }
@@ -256,15 +256,15 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
         creationDate.y = this._bitmap_2.bottom;
       }
       buttonContainer.y = 0;
-      buttonContainer.x = childByName3.right - buttonContainer.width;
-      childByName2.x = this._bitmap_2.right + ExternalImageWidget.HORIZONTAL_ITEM_SPACING;
+      buttonContainer.x = backgroundBorder.right - buttonContainer.width;
+      nextButton.x = this._bitmap_2.right + ExternalImageWidget.HORIZONTAL_ITEM_SPACING;
       if (this._shownFromInventory) {
-        childByName.visible = false;
-        childByName2.visible = false;
+        previousButton.visible = false;
+        nextButton.visible = false;
       } else {
         let hasMultipleItems = this.getWallItemsOfCurrentTypeInRoom().length > 1;
-        childByName.visible = hasMultipleItems;
-        childByName2.visible = hasMultipleItems;
+        previousButton.visible = hasMultipleItems;
+        nextButton.visible = hasMultipleItems;
       }
       this._window.activate();
       this.updateWindowPosition();
@@ -322,16 +322,16 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     let verticalFit = (stage.stageHeight - 200) / this._drawnImageHeight;
     this._window.x = horizontalFit < 1 ? 50 : (stage.stageWidth - this._window.width) * 0.5;
     this._window.y = verticalFit < 1 ? 50 : (stage.stageHeight - this._window.height) * 0.5;
-    let childByName = this._window.findChildByName("previousButton");
-    let childByName2 = this._window.findChildByName("nextButton");
-    let childByName3 = this._window.findChildByName("bgBorder");
-    if (childByName != null && childByName2 != null && childByName3 != null) {
+    let previousButton = this._window.findChildByName("previousButton");
+    let nextButton = this._window.findChildByName("nextButton");
+    let backgroundBorder = this._window.findChildByName("bgBorder");
+    if (previousButton != null && nextButton != null && backgroundBorder != null) {
       let buttonY =
-        childByName3.height > stage.stageHeight
-          ? stage.stageHeight / 2 - childByName.height / 2
-          : childByName3.height / 2 - childByName.height / 2;
-      childByName.y = buttonY;
-      childByName2.y = buttonY;
+        backgroundBorder.height > stage.stageHeight
+          ? stage.stageHeight / 2 - previousButton.height / 2
+          : backgroundBorder.height / 2 - previousButton.height / 2;
+      previousButton.y = buttonY;
+      nextButton.y = buttonY;
     }
   }
   onWindowEvent = __name((windowEvent, windowModel) => {
@@ -410,8 +410,8 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
           this.ownHandler.sendMessage(new GetExtendedProfileMessageComposer(this._senderId));
           break;
         case "urlField": {
-          let childByName = this._window?.findChildByName("urlField");
-          childByName?.setSelection(0, childByName.length);
+          let urlField = this._window?.findChildByName("urlField");
+          urlField?.setSelection(0, urlField.length);
           this.ownHandler.container?.habboTracking?.trackEventLog(
             "Stories",
             "fieldselected",

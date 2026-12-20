@@ -466,9 +466,9 @@ var RoomUI = class RoomUI extends Component {
     this._desktop.gameManager = this._gameManager;
     this._desktop.questEngine = this._questEngine;
     this._desktop.freeFlowChat = this._freeFlowChat;
-    let assetByName = this.assets.getAssetByName("room_desktop_layout_xml");
-    if (assetByName != null) {
-      this._desktop.layout = assetByName.content;
+    let roomDesktopLayoutXml = this.assets.getAssetByName("room_desktop_layout_xml");
+    if (roomDesktopLayoutXml != null) {
+      this._desktop.layout = roomDesktopLayoutXml.content;
     }
     this.createDesktopWidget(RoomWidgetEnum.LOADINGBAR);
     this.createDesktopWidget(RoomWidgetEnum.ROOM_QUEUE);

@@ -172,8 +172,8 @@ var BotsView = class BotsView {
     if (this._model?.controller.currentCategoryId !== InventoryCategory.BOTS || this._view == null) return;
     let loadingContainer = this._model.controller.view.loadingContainer;
     let emptyContainer = this._model.controller.view.emptyContainer;
-    let childByName = this._view.findChildByName("grid");
-    let childByName2 = this._view.findChildByName("preview_container");
+    let grid = this._view.findChildByName("grid");
+    let previewContainer = this._view.findChildByName("preview_container");
     switch (this._currentState) {
       case BotsView.STATE_INITIALIZING:
         if (loadingContainer != null) {
@@ -182,11 +182,11 @@ var BotsView = class BotsView {
         if (emptyContainer != null) {
           emptyContainer.visible = false;
         }
-        if (childByName != null) {
-          childByName.visible = false;
+        if (grid != null) {
+          grid.visible = false;
         }
-        if (childByName2 != null) {
-          childByName2.visible = false;
+        if (previewContainer != null) {
+          previewContainer.visible = false;
         }
         break;
       case BotsView.STATE_EMPTY:
@@ -196,11 +196,11 @@ var BotsView = class BotsView {
         if (emptyContainer != null) {
           emptyContainer.visible = true;
         }
-        if (childByName != null) {
-          childByName.visible = false;
+        if (grid != null) {
+          grid.visible = false;
         }
-        if (childByName2 != null) {
-          childByName2.visible = false;
+        if (previewContainer != null) {
+          previewContainer.visible = false;
         }
         break;
       case BotsView.STATE_CONTENT:
@@ -210,11 +210,11 @@ var BotsView = class BotsView {
         if (emptyContainer != null) {
           emptyContainer.visible = false;
         }
-        if (childByName != null) {
-          childByName.visible = true;
+        if (grid != null) {
+          grid.visible = true;
         }
-        if (childByName2 != null) {
-          childByName2.visible = true;
+        if (previewContainer != null) {
+          previewContainer.visible = true;
         }
         break;
     }
@@ -232,25 +232,25 @@ var BotsView = class BotsView {
       image = this.getItemImage(data, 4, true, AvatarScaleType.LARGE) ?? image;
       hasBot = true;
     }
-    let childByName = this._view.findChildByName("preview_image");
-    if (childByName != null) {
-      let bitmapData = new BitmapData(childByName.width, childByName.height, true, 0);
+    let previewImage = this._view.findChildByName("preview_image");
+    if (previewImage != null) {
+      let bitmapData = new BitmapData(previewImage.width, previewImage.height, true, 0);
       bitmapData.copyPixels(
         image,
         image.rect,
         new FlashPoint(bitmapData.width / 2 - image.width / 2, bitmapData.height / 2 - image.height / 2),
       );
-      childByName.bitmap?.dispose();
-      childByName.bitmap = bitmapData;
+      previewImage.bitmap?.dispose();
+      previewImage.bitmap = bitmapData;
     }
     image.dispose();
-    let childByName2 = this._view.findChildByName("bot_name");
-    let childByName3 = this._view.findChildByName("bot_description");
-    if (childByName2 != null) {
-      childByName2.caption = name;
+    let botName = this._view.findChildByName("bot_name");
+    let botDescription = this._view.findChildByName("bot_description");
+    if (botName != null) {
+      botName.caption = name;
     }
-    if (childByName3 != null) {
-      childByName3.caption = motto;
+    if (botDescription != null) {
+      botDescription.caption = motto;
     }
     let areBotsAllowed = this._model?.roomSession?.areBotsAllowed ?? false;
     let isRoomOwner = this._model?.roomSession?.isRoomOwner ?? false;

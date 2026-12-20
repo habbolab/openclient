@@ -33,19 +33,22 @@ var OtherSettingsView = class {
   }
   createWindow() {
     if (this._toolbar == null) return;
-    let assetByName = this._toolbar.assets.getAssetByName("me_menu_other_settings_xml");
-    this._window = this._toolbar.windowManager.buildFromXML(assetByName?.content);
+    let menuOtherSettingsXml = this._toolbar.assets.getAssetByName("me_menu_other_settings_xml");
+    this._window = this._toolbar.windowManager.buildFromXML(menuOtherSettingsXml?.content);
     if (this._window == null) throw new Error("Failed to construct other settings window from XML.");
     this._window.procedure = this.onButtonClicked;
     this._window.findChildByName("ignore_room_invites_checkbox").isSelected =
       this._toolbar.messenger?.getRoomInvitesIgnored() ?? false;
-    let childByName = this._window.findChildByName("collapse_avatar_actions_checkbox");
-    if (childByName != null) {
-      childByName.isSelected = avatarContextMenuSettings.collapsed;
+    let collapseAvatarActionsCheckbox = this._window.findChildByName("collapse_avatar_actions_checkbox");
+    if (collapseAvatarActionsCheckbox != null) {
+      collapseAvatarActionsCheckbox.isSelected = avatarContextMenuSettings.collapsed;
     }
-    let childByName2 = this._window.findChildByName("collapse_avatar_actions_label");
-    if (childByName2 != null) {
-      childByName2.caption = this.localize("memenu.settings.other.avatar.clickthrough", "Click through avatars");
+    let collapseAvatarActionsLabel = this._window.findChildByName("collapse_avatar_actions_label");
+    if (collapseAvatarActionsLabel != null) {
+      collapseAvatarActionsLabel.caption = this.localize(
+        "memenu.settings.other.avatar.clickthrough",
+        "Click through avatars",
+      );
     }
     this._onlineIndicatorDropMenu = this._window.findChildByName("online_indicator_preference");
     if (this._onlineIndicatorDropMenu != null) {
@@ -77,10 +80,10 @@ var OtherSettingsView = class {
     this._window.addEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this._r47f914644414cc);
     this._toolbar.roomEngine?.events.addEventListener?.(RoomEngineEvent._r9d043af42ab042, this._r954a8bc142b5f1);
     this._r954a8bc142b5f1();
-    let childByName3 = this._window.findChildByName("disable_room_camera_follow");
+    let disableRoomCameraFollow = this._window.findChildByName("disable_room_camera_follow");
     let boolean = this._toolbar.getBoolean("room.camera.follow_user");
-    if (childByName3 != null) {
-      childByName3.visible = boolean;
+    if (disableRoomCameraFollow != null) {
+      disableRoomCameraFollow.visible = boolean;
     }
     if (boolean) {
       this._window.findChildByName("disable_room_camera_follow_checkbox").isSelected =
@@ -116,23 +119,23 @@ var OtherSettingsView = class {
     this._toolbar?.roomEngine?.events.removeEventListener?.(RoomEngineEvent._r9d043af42ab042, this._r954a8bc142b5f1);
   }, "_r47f914644414cc");
   _r954a8bc142b5f1 = __name(() => {
-    let childByName = this._window?.findChildByName("disable_room_camera_follow");
-    let childByName2 = this._window?.findChildByName("disable_room_camera_follow_checkbox");
-    if (childByName2 != null) {
-      childByName2.isSelected = this._toolbar?.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
+    let disableRoomCameraFollow = this._window?.findChildByName("disable_room_camera_follow");
+    let roomCameraFollowCheckbox = this._window?.findChildByName("disable_room_camera_follow_checkbox");
+    if (roomCameraFollowCheckbox != null) {
+      roomCameraFollowCheckbox.isSelected = this._toolbar?.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
     }
-    if (childByName != null) {
-      WindowUtils.disableSection(childByName, this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false);
+    if (disableRoomCameraFollow != null) {
+      WindowUtils.disableSection(disableRoomCameraFollow, this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false);
     }
   }, "_r954a8bc142b5f1");
   updateSettingsLayout() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("other_settings_options");
-    let childByName2 = this._window.findChildByName("back_btn");
-    if (childByName == null || childByName2 == null) return;
-    let buttonY = childByName.bottom + 12;
-    this._window.height = buttonY + childByName2.height + 12;
-    childByName2.y = buttonY;
+    let otherSettingsOptions = this._window.findChildByName("other_settings_options");
+    let backButton = this._window.findChildByName("back_btn");
+    if (otherSettingsOptions == null || backButton == null) return;
+    let buttonY = otherSettingsOptions.bottom + 12;
+    this._window.height = buttonY + backButton.height + 12;
+    backButton.y = buttonY;
   }
   localize(key, defaultValue) {
     return this._toolbar?.localization?.getLocalization(key, defaultValue) ?? defaultValue;

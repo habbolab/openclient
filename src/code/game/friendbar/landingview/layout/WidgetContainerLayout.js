@@ -130,23 +130,23 @@ var WidgetContainerLayout = class WidgetContainerLayout {
       : WidgetContainerLayout.DEFAULT_LAYOUT;
     this._window = this._landingView.getXmlWindow(layoutName, 0);
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("warning");
-    if (childByName != null) {
-      childByName.visible = false;
+    let warning = this._window.findChildByName("warning");
+    if (warning != null) {
+      warning.visible = false;
     }
-    let childByName2 = this._window.findChildByName("right_pane_dimmer");
-    if (this._landingView.getBoolean("landing.view.right_pane_dimmer.hidden") && childByName2 != null) {
-      childByName2.visible = false;
+    let rightPaneDimmer = this._window.findChildByName("right_pane_dimmer");
+    if (this._landingView.getBoolean("landing.view.right_pane_dimmer.hidden") && rightPaneDimmer != null) {
+      rightPaneDimmer.visible = false;
     }
     this._originalWindowWidth = this._window.width;
     this._originalWindowHeight = this._window.height;
-    let childByName3 = this._window.findChildByName("widget_placeholder_bottom_slot");
-    if (childByName3 != null) {
+    let widgetPlaceholderBottomSlot = this._window.findChildByName("widget_placeholder_bottom_slot");
+    if (widgetPlaceholderBottomSlot != null) {
       let property = this._landingView.getProperty("landing.view.dynamic.slot.6.widget");
       if (property === "") {
-        childByName3.visible = false;
+        widgetPlaceholderBottomSlot.visible = false;
       } else {
-        childByName3.name = WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + property;
+        widgetPlaceholderBottomSlot.name = WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + property;
       }
     }
   }
@@ -257,10 +257,10 @@ var WidgetContainerLayout = class WidgetContainerLayout {
     }
   }
   get navigatorPosition() {
-    let childByName = this._window?.findChildByName("navigator_placer");
-    if (childByName == null) return null;
+    let navigatorPlacer = this._window?.findChildByName("navigator_placer");
+    if (navigatorPlacer == null) return null;
     let flashPoint = new FlashPoint();
-    childByName.getGlobalPosition(flashPoint);
+    navigatorPlacer.getGlobalPosition(flashPoint);
     return flashPoint;
   }
   onDesktopResized = __name((event) => {

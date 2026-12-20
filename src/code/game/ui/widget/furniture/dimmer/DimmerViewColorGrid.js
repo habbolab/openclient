@@ -57,31 +57,31 @@ var DimmerViewColorGrid = class {
       cell.width = this._colorCellFrame?.width ?? cell.width;
       cell.height = this._colorCellFrame?.height ?? cell.height;
       this._colorGridWindow.addGridItem(cell);
-      let childByTag = cell.findChildByTag("BG_BORDER");
-      if (childByTag != null && this._colorCellFrame != null) {
-        childByTag.bitmap = new BitmapData(this._colorCellFrame.width, this._colorCellFrame.height, true, 0);
-        childByTag.bitmap.copyPixels(this._colorCellFrame, this._colorCellFrame.rect, new FlashPoint(0, 0));
+      let backgroundBorder = cell.findChildByTag("BG_BORDER");
+      if (backgroundBorder != null && this._colorCellFrame != null) {
+        backgroundBorder.bitmap = new BitmapData(this._colorCellFrame.width, this._colorCellFrame.height, true, 0);
+        backgroundBorder.bitmap.copyPixels(this._colorCellFrame, this._colorCellFrame.rect, new FlashPoint(0, 0));
       }
-      let childByTag2 = cell.findChildByTag("COLOR_IMAGE");
-      if (childByTag2 != null && this._colorCellImage != null) {
-        childByTag2.bitmap = new BitmapData(this._colorCellImage.width, this._colorCellImage.height, true, 0);
+      let colorImage = cell.findChildByTag("COLOR_IMAGE");
+      if (colorImage != null && this._colorCellImage != null) {
+        colorImage.bitmap = new BitmapData(this._colorCellImage.width, this._colorCellImage.height, true, 0);
         let red = ((color >> 16) & 255) / 255;
         let green = ((color >> 8) & 255) / 255;
         let blue = (color & 255) / 255;
         let colorTransform = new ColorTransform(red, green, blue);
         let tintedImage = this._colorCellImage.clone();
         tintedImage.colorTransform(tintedImage.rect, colorTransform);
-        childByTag2.bitmap.copyPixels(tintedImage, tintedImage.rect, new FlashPoint(0, 0));
+        colorImage.bitmap.copyPixels(tintedImage, tintedImage.rect, new FlashPoint(0, 0));
       }
-      let childByTag3 = cell.findChildByTag("COLOR_CHOSEN");
-      if (childByTag3 != null && this._colorCellChosenImage != null) {
-        childByTag3.bitmap = new BitmapData(
+      let colorChosen = cell.findChildByTag("COLOR_CHOSEN");
+      if (colorChosen != null && this._colorCellChosenImage != null) {
+        colorChosen.bitmap = new BitmapData(
           this._colorCellChosenImage.width,
           this._colorCellChosenImage.height,
           true,
           16777215,
         );
-        childByTag3.bitmap.copyPixels(
+        colorChosen.bitmap.copyPixels(
           this._colorCellChosenImage,
           this._colorCellChosenImage.rect,
           new FlashPoint(0, 0),
@@ -89,7 +89,7 @@ var DimmerViewColorGrid = class {
           null,
           true,
         );
-        childByTag3.visible = false;
+        colorChosen.visible = false;
       }
     }
   }
@@ -102,8 +102,8 @@ var DimmerViewColorGrid = class {
   }, "onClick");
   storeAssets(assetLibraryCollection) {
     if (assetLibraryCollection == null) return;
-    let assetByName = assetLibraryCollection.getAssetByName("dimmer_color_chooser_cell");
-    this._colorCellXML = assetByName?.content;
+    let dimmerColorChooserCell = assetLibraryCollection.getAssetByName("dimmer_color_chooser_cell");
+    this._colorCellXML = dimmerColorChooserCell?.content;
     let asset = assetLibraryCollection.getAssetByName("dimmer_color_frame");
     this._colorCellFrame = asset?.content;
     asset = assetLibraryCollection.getAssetByName("dimmer_color_button");

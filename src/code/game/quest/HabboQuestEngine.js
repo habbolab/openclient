@@ -319,13 +319,13 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
     return this._localization?.getLocalization(key, key) ?? key;
   }
   setupQuestImage(container, questMessageData) {
-    let childByName = container.findChildByName("quest_pic_bitmap");
+    let questPicBitmap = container.findChildByName("quest_pic_bitmap");
     let imageName =
       questMessageData.waitPeriodSeconds > 0
         ? "quest_timer_questionmark"
         : `${questMessageData.campaignCode}_${questMessageData.localizationCode}${questMessageData.imageVersion}${this.isQuestWithPrompts(questMessageData) ? "_a" : ""}`.toLowerCase();
-    if (childByName != null) {
-      childByName.assetUri = `\${image.library.questing.url}${imageName}.png`;
+    if (questPicBitmap != null) {
+      questPicBitmap.assetUri = `\${image.library.questing.url}${imageName}.png`;
     }
   }
   setupPromptFrameImage(container, questMessageData, r) {
@@ -335,30 +335,30 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
     }
   }
   setupRewardImage(container, activityPointType) {
-    let childByName = container.findChildByName("currency_icon");
-    if (childByName != null) {
-      childByName.style = ActivityPointTypeEnum.getIconStyleFor(activityPointType, this, true);
+    let currencyIcon = container.findChildByName("currency_icon");
+    if (currencyIcon != null) {
+      currencyIcon.style = ActivityPointTypeEnum.getIconStyleFor(activityPointType, this, true);
     }
   }
   setupCampaignImage(container, questMessageData, show) {
-    let childByName = container.findChildByName("campaign_pic_bitmap");
-    if (childByName == null) return;
+    let campaignPicBitmap = container.findChildByName("campaign_pic_bitmap");
+    if (campaignPicBitmap == null) return;
     if (!show) {
-      childByName.visible = false;
+      campaignPicBitmap.visible = false;
       return;
     }
-    childByName.visible = true;
+    campaignPicBitmap.visible = true;
     let imageCode = questMessageData.campaignCode;
     if (this.isSeasonalQuest(questMessageData)) {
       imageCode = `${this.getSeasonalCampaignCodePrefix()}_campaign_icon`;
     }
-    childByName.assetUri = `\${image.library.questing.url}${imageCode}.png`;
+    campaignPicBitmap.assetUri = `\${image.library.questing.url}${imageCode}.png`;
   }
   setupAchievementCategoryImage(container, achievementCategory, r) {
-    let childByName = container.findChildByName("category_pic_bitmap");
-    if (childByName != null) {
-      childByName.assetUri = "";
-      childByName.assetUri = `\${image.library.questing.url}${r ? `ach_category_${achievementCategory.code}` : `achicon_${achievementCategory.code}`}.png`;
+    let categoryPicBitmap = container.findChildByName("category_pic_bitmap");
+    if (categoryPicBitmap != null) {
+      categoryPicBitmap.assetUri = "";
+      categoryPicBitmap.assetUri = `\${image.library.questing.url}${r ? `ach_category_${achievementCategory.code}` : `achicon_${achievementCategory.code}`}.png`;
     }
   }
   isQuestWithPrompts(questMessageData) {
@@ -366,24 +366,24 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   }
   refreshReward(showReward, container, pointType, points) {
     showReward = !(pointType < 0 || points < 1) && showReward;
-    let childByName = container.findChildByName("reward_caption_txt");
-    let childByName2 = container.findChildByName("reward_amount_txt");
-    let childByName3 = container.findChildByName("currency_icon");
-    if (childByName2) {
-      childByName2.visible = showReward;
+    let rewardCaptionText = container.findChildByName("reward_caption_txt");
+    let rewardAmountText = container.findChildByName("reward_amount_txt");
+    let currencyIcon = container.findChildByName("currency_icon");
+    if (rewardAmountText) {
+      rewardAmountText.visible = showReward;
     }
-    if (childByName) {
-      childByName.visible = showReward;
+    if (rewardCaptionText) {
+      rewardCaptionText.visible = showReward;
     }
-    if (childByName3) {
-      childByName3.visible = showReward;
+    if (currencyIcon) {
+      currencyIcon.visible = showReward;
     }
-    !(!showReward || childByName2 == null || childByName == null) &&
-      ((childByName2.caption = `${points}`),
+    !(!showReward || rewardAmountText == null || rewardCaptionText == null) &&
+      ((rewardAmountText.caption = `${points}`),
       HabboQuestEngine.moveChildrenToRow(
         container,
         ["reward_caption_txt", "reward_amount_txt", "currency_icon"],
-        childByName.x,
+        rewardCaptionText.x,
         3,
       ),
       this.setupRewardImage(container, pointType));

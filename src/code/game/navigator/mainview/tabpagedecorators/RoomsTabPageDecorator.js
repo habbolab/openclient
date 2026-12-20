@@ -8,14 +8,14 @@ var RoomsTabPageDecorator = class {
   _filter = null;
   _personalizedNavigatorEnabled = false;
   refreshCustomContent(container) {
-    let childByName = container.getChildByName("rooms_header");
-    if (childByName != null) {
+    let roomsHeader = container.getChildByName("rooms_header");
+    if (roomsHeader != null) {
       if (this._filter == null || this._filter.disposed) {
-        this._filter = childByName.findChildByName("roomCtgFilter");
+        this._filter = roomsHeader.findChildByName("roomCtgFilter");
         this.prepareRoomCategories();
         this._filter?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onFilterSelected);
       }
-      childByName.visible = true;
+      roomsHeader.visible = true;
     }
   }
   tabSelected() {

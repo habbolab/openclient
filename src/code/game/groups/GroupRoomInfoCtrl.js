@@ -67,18 +67,18 @@ var GroupRoomInfoCtrl = class GroupRoomInfoCtrl {
     this._window.findChildByName("bg_expanded").visible = this._expanded;
     this._window.findChildByName("bg_contracted").visible = !this._expanded;
     this._window.findChildByName("group_name_txt").visible = this._expanded;
-    let childByName = this._window.findChildByName("join_button");
-    if (childByName != null) {
-      childByName.visible = this._expanded && this._group.joiningAllowed;
-      childByName.enable();
+    let joinButton = this._window.findChildByName("join_button");
+    if (joinButton != null) {
+      joinButton.visible = this._expanded && this._group.joiningAllowed;
+      joinButton.enable();
     }
-    let childByName2 = this._window.findChildByName("request_membership_button");
-    if (childByName2 != null) {
-      childByName2.visible = this._expanded && this._group.requestMembershipAllowed;
+    let requestMembershipButton = this._window.findChildByName("request_membership_button");
+    if (requestMembershipButton != null) {
+      requestMembershipButton.visible = this._expanded && this._group.requestMembershipAllowed;
     }
-    let childByName3 = this._window.findChildByName("manage_button");
-    if (childByName3 != null) {
-      childByName3.visible = this._expanded && this._group.isOwner;
+    let manageButton = this._window.findChildByName("manage_button");
+    if (manageButton != null) {
+      manageButton.visible = this._expanded && this._group.isOwner;
     }
     this._window.findChildByName("group_logo").visible = this._expanded;
     this._window.findChildByName("group_name_txt").caption = this._group.groupName;

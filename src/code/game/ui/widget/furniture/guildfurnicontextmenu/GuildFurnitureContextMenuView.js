@@ -40,13 +40,13 @@ var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let childByName = this._window.findChildByName("profile_link");
-    if (childByName != null) {
-      childByName.procedure = this.buttonEventProcBound;
-      childByName.toolTipCaption =
+    let profileLink = this._window.findChildByName("profile_link");
+    if (profileLink != null) {
+      profileLink.procedure = this.buttonEventProcBound;
+      profileLink.toolTipCaption =
         this.widget?.localizations?.getLocalization("infostand.profile.link.tooltip", "Click to view profile") ??
         "Click to view profile";
-      childByName.toolTipDelay = 100;
+      profileLink.toolTipDelay = 100;
     }
     this._window.findChildByName("name").caption = this._title;
     this._window.visible = false;

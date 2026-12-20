@@ -45,9 +45,9 @@ var HabboWayPromoWidget = class {
   refreshContent() {
     let scoreText = String(this._promoCommunityTotalScore);
     for (; scoreText.length < 8;) scoreText = "0" + scoreText;
-    let childByName = this._container?.findChildByName("counter_txt");
-    if (childByName != null) {
-      childByName.caption = scoreText;
+    let counterText = this._container?.findChildByName("counter_txt");
+    if (counterText != null) {
+      counterText.caption = scoreText;
     }
   }
 };

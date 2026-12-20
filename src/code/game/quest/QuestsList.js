@@ -90,26 +90,26 @@ var QuestsList = class QuestsList {
     xmlWindow.addChild(xmlWindow3);
     xmlWindow.addChild(campaignCompletedWindow);
     xmlWindow.addChild(entryArrowsWindow);
-    let childByName = xmlWindow3.findChildByName("accept_button");
-    let childByName2 = xmlWindow3.findChildByName("cancel_region");
-    if (childByName != null) {
-      childByName.procedure = onAccept;
+    let acceptButton = xmlWindow3.findChildByName("accept_button");
+    let cancelRegion = xmlWindow3.findChildByName("cancel_region");
+    if (acceptButton != null) {
+      acceptButton.procedure = onAccept;
     }
-    if (childByName2 != null) {
-      childByName2.procedure = onCancel;
+    if (cancelRegion != null) {
+      cancelRegion.procedure = onCancel;
     }
-    let childByName3 = xmlWindow.findChildByName("hint_txt");
+    let hintText = xmlWindow.findChildByName("hint_txt");
     let linkRegion = xmlWindow.findChildByName("link_region");
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    if (hintText != null) {
+      hintText.visible = false;
     }
     if (linkRegion != null) {
       linkRegion.visible = false;
     }
     let cancelText = xmlWindow.findChildByName("cancel_txt");
-    if (childByName2 != null && cancelText != null) {
-      childByName2.width = cancelText.width;
-      childByName2.x = xmlWindow3.width - childByName2.width - QuestsList.CANCEL_LINK_OFFSET_FROM_RIGHT;
+    if (cancelRegion != null && cancelText != null) {
+      cancelRegion.width = cancelText.width;
+      cancelRegion.x = xmlWindow3.width - cancelRegion.width - QuestsList.CANCEL_LINK_OFFSET_FROM_RIGHT;
     }
     xmlWindow3.x = xmlWindow2.x + xmlWindow2.width + QuestsList.COL_SPACING;
     xmlWindow.width = xmlWindow3.x + xmlWindow3.width;
@@ -118,48 +118,49 @@ var QuestsList = class QuestsList {
     return xmlWindow;
   }
   setEntryHeight(entry) {
-    let childByName = entry.findChildByName("campaign_container");
-    let childByName2 = entry.findChildByName("quest_container");
-    let childByName3 = entry.findChildByName("entry_arrows_cont");
-    if (childByName == null || childByName2 == null || childByName3 == null) return;
-    childByName.height = childByName2.height;
-    entry.height = childByName2.height;
-    childByName3.x = childByName.x + childByName.width - 2;
-    childByName3.y = Math.floor((childByName.height - childByName3.height) / 2) + 1;
-    let completionText = childByName.findChildByName("completion_txt");
+    let campaignContainer = entry.findChildByName("campaign_container");
+    let questContainer = entry.findChildByName("quest_container");
+    let entryArrowsContainer = entry.findChildByName("entry_arrows_cont");
+    if (campaignContainer == null || questContainer == null || entryArrowsContainer == null) return;
+    campaignContainer.height = questContainer.height;
+    entry.height = questContainer.height;
+    entryArrowsContainer.x = campaignContainer.x + campaignContainer.width - 2;
+    entryArrowsContainer.y = Math.floor((campaignContainer.height - entryArrowsContainer.height) / 2) + 1;
+    let completionText = campaignContainer.findChildByName("completion_txt");
     if (completionText != null) {
-      completionText.y = childByName.height - QuestsList.COMPLETION_TEXT_OFFSET_FROM_BOTTOM;
+      completionText.y = campaignContainer.height - QuestsList.COMPLETION_TEXT_OFFSET_FROM_BOTTOM;
     }
-    let bgBottom = childByName.findChildByName("bg_bottom");
+    let bgBottom = campaignContainer.findChildByName("bg_bottom");
     if (bgBottom != null) {
-      bgBottom.height = Math.floor((childByName.height - 4) / 2);
+      bgBottom.height = Math.floor((campaignContainer.height - 4) / 2);
       bgBottom.y = 2 + bgBottom.height;
     }
   }
   refreshEntryDetails(entry, questMessageData) {
     if (this._questEngine == null) return;
-    let childByName = entry.findChildByName("campaign_header_txt");
-    if (childByName != null) {
-      childByName.caption = this._questEngine.getCampaignName(questMessageData);
-      childByName.y = childByName.height <= 17 ? 12 : 2;
+    let campaignHeaderText = entry.findChildByName("campaign_header_txt");
+    if (campaignHeaderText != null) {
+      campaignHeaderText.caption = this._questEngine.getCampaignName(questMessageData);
+      campaignHeaderText.y = campaignHeaderText.height <= 17 ? 12 : 2;
     }
-    let childByName2 = entry.findChildByName("completion_txt");
-    if (childByName2 != null) {
-      childByName2.caption = `${questMessageData.completedQuestsInCampaign}/${questMessageData.questCountInCampaign}`;
+    let completionText = entry.findChildByName("completion_txt");
+    if (completionText != null) {
+      completionText.caption = `${questMessageData.completedQuestsInCampaign}/${questMessageData.questCountInCampaign}`;
     }
     this._questEngine.setupCampaignImage(entry, questMessageData, true);
     this.setColor(entry, "bg", questMessageData.accepted, 4290944315, 4284769380);
     this.setColor(entry, "bg_top", questMessageData.accepted, 4294956936, 4290427578);
     this.setColor(entry, "bg_bottom", questMessageData.accepted, 4294952792, 4289440683);
-    let childByName3 = entry.findChildByName("completion_bg_red_bitmap");
+    let completionBackgroundRedBitmap = entry.findChildByName("completion_bg_red_bitmap");
     let completionBgBlue = entry.findChildByName("completion_bg_blue_bitmap");
     let completionBgGreen = entry.findChildByName("completion_bg_green_bitmap");
     let arrow0 = entry.findChildByName("arrow_0");
     let arrow1 = entry.findChildByName("arrow_1");
     let questContainer = entry.findChildByName("quest_container");
     let campaignCompletedContainer = entry.findChildByName("campaign_completed_container");
-    if (childByName3 != null) {
-      childByName3.visible = !questMessageData.completedCampaign && questMessageData.completedQuestsInCampaign < 1;
+    if (completionBackgroundRedBitmap != null) {
+      completionBackgroundRedBitmap.visible =
+        !questMessageData.completedCampaign && questMessageData.completedQuestsInCampaign < 1;
     }
     if (completionBgBlue != null) {
       completionBgBlue.visible = !questMessageData.completedCampaign && questMessageData.completedQuestsInCampaign > 0;
@@ -185,13 +186,13 @@ var QuestsList = class QuestsList {
     }
   }
   refreshDelay(entry, questMessageData) {
-    let childByName = entry.findChildByName("delay_desc_txt");
-    let childByName2 = entry.findChildByName("delay_txt");
-    if (childByName?.visible) {
+    let delayDescriptionText = entry.findChildByName("delay_desc_txt");
+    let delayText = entry.findChildByName("delay_txt");
+    if (delayDescriptionText?.visible) {
       let waitPeriodSeconds = questMessageData.waitPeriodSeconds;
       if (waitPeriodSeconds > 0) {
-        if (childByName2 != null && this._questEngine != null) {
-          childByName2.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, waitPeriodSeconds);
+        if (delayText != null && this._questEngine != null) {
+          delayText.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, waitPeriodSeconds);
         }
       } else {
         this.refreshEntryQuestDetails(entry, questMessageData);
@@ -201,12 +202,12 @@ var QuestsList = class QuestsList {
     return false;
   }
   refreshTimeLeft(entry, questMessageData) {
-    let childByName = entry.findChildByName("timeleft_txt");
-    if (childByName?.visible) {
+    let timeleftText = entry.findChildByName("timeleft_txt");
+    if (timeleftText?.visible) {
       let secondsLeft = questMessageData.secondsLeft;
       if (secondsLeft < 0) return false;
       if (this._questEngine != null) {
-        childByName.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, secondsLeft, ".short", 3);
+        timeleftText.caption = FriendlyTime.getFriendlyTime(this._questEngine.localization, secondsLeft, ".short", 3);
       }
     }
     return true;
@@ -260,9 +261,9 @@ var QuestsList = class QuestsList {
       ((this._window = this._questEngine.getXmlWindow("Quests")), this._window == null)
     )
       return;
-    let childByTag = this._window.findChildByTag("close");
-    if (childByTag != null) {
-      childByTag.procedure = (...args) => this.onWindowClose(args[0], args[1]);
+    let close = this._window.findChildByTag("close");
+    if (close != null) {
+      close.procedure = (...args) => this.onWindowClose(args[0], args[1]);
     }
     this._list = this._window.findChildByName("quest_list");
     this._scrollV = this._window.findChildByName("scroller");
@@ -320,23 +321,23 @@ var QuestsList = class QuestsList {
   }
   refreshEntryQuestDetails(entry, questMessageData) {
     if (this._questEngine == null) return;
-    let childByName = entry.findChildByName("quest_header_txt");
-    let childByName2 = entry.findChildByName("desc_txt");
-    let childByName3 = entry.findChildByName("timeleft_txt");
+    let questHeaderText = entry.findChildByName("quest_header_txt");
+    let descriptionText = entry.findChildByName("desc_txt");
+    let timeleftText = entry.findChildByName("timeleft_txt");
     let hourglassIcon = entry.findChildByName("hourglass_icon");
     let cancelText = entry.findChildByName("cancel_txt");
     let cancelRegion = entry.findChildByName("cancel_region");
     let acceptButton = entry.findChildByName("accept_button");
-    if (childByName != null) {
-      childByName.caption = this._questEngine.getQuestRowTitle(questMessageData);
+    if (questHeaderText != null) {
+      questHeaderText.caption = this._questEngine.getQuestRowTitle(questMessageData);
     }
-    if (childByName2 != null) {
-      childByName2.caption = this._questEngine.getQuestDesc(questMessageData);
+    if (descriptionText != null) {
+      descriptionText.caption = this._questEngine.getQuestDesc(questMessageData);
     }
-    if (childByName3 != null) {
-      childByName3.visible = questMessageData.isSeasonal;
+    if (timeleftText != null) {
+      timeleftText.visible = questMessageData.isSeasonal;
       if (questMessageData.isSeasonal) {
-        childByName3.caption = FriendlyTime.getFriendlyTime(
+        timeleftText.caption = FriendlyTime.getFriendlyTime(
           this._questEngine.localization,
           questMessageData.secondsLeft,
           ".short",
@@ -363,11 +364,11 @@ var QuestsList = class QuestsList {
     }
     this.setColor(entry, null, questMessageData.accepted, 15982264, 13158600);
     this.setColor(entry, "quest_header", questMessageData.accepted, 15577658, 9276813);
-    if (childByName != null) {
-      childByName.textColor = questMessageData.accepted ? 4294967295 : 4281808695;
+    if (questHeaderText != null) {
+      questHeaderText.textColor = questMessageData.accepted ? 4294967295 : 4281808695;
     }
-    if (childByName3 != null) {
-      childByName3.textColor = questMessageData.accepted ? 4294967295 : 4281808695;
+    if (timeleftText != null) {
+      timeleftText.textColor = questMessageData.accepted ? 4294967295 : 4281808695;
     }
     this._questEngine.setupQuestImage(entry, questMessageData);
     this._questEngine.refreshReward(
@@ -384,18 +385,18 @@ var QuestsList = class QuestsList {
     if (delayText != null) {
       delayText.visible = questMessageData.waitPeriodSeconds > 0;
     }
-    if (childByName2 != null) {
-      childByName2.visible = questMessageData.waitPeriodSeconds < 1;
+    if (descriptionText != null) {
+      descriptionText.visible = questMessageData.waitPeriodSeconds < 1;
     }
   }
   initHourglassIcon(entry) {
-    let childByName = entry.findChildByName("hourglass_icon");
-    if (childByName == null || childByName.bitmap != null || this._questEngine == null) return;
+    let hourglassIcon = entry.findChildByName("hourglass_icon");
+    if (hourglassIcon == null || hourglassIcon.bitmap != null || this._questEngine == null) return;
     let content = this._questEngine.assets.getAssetByName("icon_hourglass_png")?.content;
     if (content != null) {
-      childByName.bitmap = content.clone();
-      childByName.width = childByName.bitmap.width;
-      childByName.height = childByName.bitmap.height;
+      hourglassIcon.bitmap = content.clone();
+      hourglassIcon.width = hourglassIcon.bitmap.width;
+      hourglassIcon.height = hourglassIcon.bitmap.height;
     }
   }
   onWindowClose(windowEvent, windowModel) {

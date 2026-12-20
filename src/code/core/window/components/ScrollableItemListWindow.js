@@ -285,9 +285,9 @@ var ScrollableItemListWindow = class extends WindowController {
   }
   resolveItemList() {
     if (this._itemListWindow == null) {
-      let childByTag = this.findChildByTag("_ITEMLIST");
-      if (isItemListWindowForScrollableList(childByTag)) {
-        this._itemListWindow = childByTag;
+      let itemlist = this.findChildByTag("_ITEMLIST");
+      if (isItemListWindowForScrollableList(itemlist)) {
+        this._itemListWindow = itemlist;
         this.applyPendingProperties();
         this.connectScrollBar();
       }
@@ -296,9 +296,9 @@ var ScrollableItemListWindow = class extends WindowController {
   }
   resolveScrollBar() {
     if (this._scrollBarWindow == null) {
-      let childByTag = this.findChildByTag("_SCROLLBAR");
-      if (isScrollbarWindowForItemList(childByTag)) {
-        this._scrollBarWindow = childByTag;
+      let scrollbar = this.findChildByTag("_SCROLLBAR");
+      if (isScrollbarWindowForItemList(scrollbar)) {
+        this._scrollBarWindow = scrollbar;
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_ENABLED, this.scrollBarEventProc);
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_DISABLED, this.scrollBarEventProc);
         this.applyPendingProperties();

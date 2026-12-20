@@ -82,13 +82,13 @@ var TalentTrackController = class TalentTrackController {
     if (emailText != null) {
       emailText.text = parser.email;
     }
-    let childByName = emailContainer.findChildByName("unverified_container");
-    let childByName2 = emailContainer.findChildByName("verified_txt");
-    if (childByName != null) {
-      childByName.visible = !parser.isVerified;
+    let unverifiedContainer = emailContainer.findChildByName("unverified_container");
+    let verifiedText = emailContainer.findChildByName("verified_txt");
+    if (unverifiedContainer != null) {
+      unverifiedContainer.visible = !parser.isVerified;
     }
-    if (childByName2 != null) {
-      childByName2.visible = parser.isVerified;
+    if (verifiedText != null) {
+      verifiedText.visible = parser.isVerified;
     }
   }
   onChangeEmailResult(changeEmailResultEvent) {
@@ -167,25 +167,25 @@ var TalentTrackController = class TalentTrackController {
       "level_description",
       "${talent.track." + this._talentTrack?.name + ".level." + talentTrackLevel.level + ".description}",
     );
-    let childByName = levelPane.findChildByName("level_illustration");
-    if (childByName != null) {
-      childByName.caption =
+    let levelIllustration = levelPane.findChildByName("level_illustration");
+    if (levelIllustration != null) {
+      levelIllustration.caption =
         "${image.library.url}talent/" + this._talentTrack?.name + "_" + talentTrackLevel.level + ".png";
     }
-    let childByName2 = levelPane.findChildByName("task_list_top");
-    let childByName3 = levelPane.findChildByName("task_list_bottom");
+    let taskListTop = levelPane.findChildByName("task_list_top");
+    let taskListBottom = levelPane.findChildByName("task_list_bottom");
     for (let task of talentTrackLevel.tasks) {
       let taskPane = this.createTaskPane(task);
       if (taskPane != null) {
-        if ((childByName2?.numListItems ?? 0) <= (childByName3?.numListItems ?? 0)) {
-          childByName2?.addListItem(taskPane);
+        if ((taskListTop?.numListItems ?? 0) <= (taskListBottom?.numListItems ?? 0)) {
+          taskListTop?.addListItem(taskPane);
         } else {
-          childByName3?.addListItem(taskPane);
+          taskListBottom?.addListItem(taskPane);
         }
       }
     }
-    childByName2?.arrangeListItems();
-    childByName3?.arrangeListItems();
+    taskListTop?.arrangeListItems();
+    taskListBottom?.arrangeListItems();
     return levelPane;
   }
   createTaskPane(task) {
@@ -197,19 +197,17 @@ var TalentTrackController = class TalentTrackController {
           : "task_locked";
     let taskPane = this._window?.findChildByName(paneName)?.clone();
     if (taskPane == null || task.badgeCode === "") return null;
-    let childByName = taskPane.findChildByName("badge");
-    if (childByName?.widget != null && task.state !== TalentTrack.STATE_LOCKED) {
-      childByName.widget.badgeId = task.badgeCode;
+    let badge = taskPane.findChildByName("badge");
+    if (badge?.widget != null && task.state !== TalentTrack.STATE_LOCKED) {
+      badge.widget.badgeId = task.badgeCode;
     }
-    let childByName2 = taskPane.findChildByName("title");
-    let childByName3 = taskPane.findChildByName("description");
-    if (childByName2 != null) {
-      childByName2.caption = (
-        this._habboTalent?.localizationManager?.getAchievementName(task.badgeCode) ?? ""
-      ).toUpperCase();
+    let title = taskPane.findChildByName("title");
+    let description = taskPane.findChildByName("description");
+    if (title != null) {
+      title.caption = (this._habboTalent?.localizationManager?.getAchievementName(task.badgeCode) ?? "").toUpperCase();
     }
-    if (childByName3 != null) {
-      childByName3.caption = this._habboTalent?.localizationManager?.getAchievementInstruction(task.badgeCode) ?? "";
+    if (description != null) {
+      description.caption = this._habboTalent?.localizationManager?.getAchievementInstruction(task.badgeCode) ?? "";
     }
     let ongoingRegion = taskPane.findChildByName("task_ongoing_region");
     if (ongoingRegion != null) {
@@ -231,9 +229,9 @@ var TalentTrackController = class TalentTrackController {
   }
   showAvatarInContainer(container, visible) {
     if (!visible) return;
-    let childByName = container.findChildByName("avatar_image");
-    if (childByName?.widget != null) {
-      childByName.widget.figure = this._habboTalent?.sessionManager?.figure ?? "";
+    let avatarImage = container.findChildByName("avatar_image");
+    if (avatarImage?.widget != null) {
+      avatarImage.widget.figure = this._habboTalent?.sessionManager?.figure ?? "";
     }
   }
   resizeWindow() {
@@ -350,21 +348,21 @@ var TalentTrackController = class TalentTrackController {
         "/" +
         taskByAchievementId.totalScore,
     );
-    let childByName = rootWindow.findChildByName("badge");
-    if (childByName?.widget != null) {
-      childByName.widget.badgeId = taskByAchievementId.badgeCode;
+    let badge = rootWindow.findChildByName("badge");
+    if (badge?.widget != null) {
+      badge.widget.badgeId = taskByAchievementId.badgeCode;
     }
-    let childByName2 = rootWindow.findChildByName("action_link");
-    if (childByName2 != null) {
-      childByName2.name = taskByAchievementId.badgeCode;
+    let actionLink = rootWindow.findChildByName("action_link");
+    if (actionLink != null) {
+      actionLink.name = taskByAchievementId.badgeCode;
     }
     if (taskByAchievementId.badgeCode === TalentTrackTask.EMAIL_VERIFICATION_1 && this.emailChangeEnabled) {
       let emailContainer = this.getEmailContainer();
       if (emailContainer != null) {
         emailContainer.visible = true;
-        let childByName = emailContainer.findChildByName("change_email_region");
-        if (childByName != null) {
-          childByName.procedure = (event) => {
+        let changeEmailRegion = emailContainer.findChildByName("change_email_region");
+        if (changeEmailRegion != null) {
+          changeEmailRegion.procedure = (event) => {
             this.onChangeEmail(event);
           };
         }
@@ -499,18 +497,18 @@ var TalentTrackController = class TalentTrackController {
     if (emailContainer == null) return;
     let showError = submitted && resultCode !== ChangeEmailResultParser.EMAIL_STATUS_OK;
     this.setChildCaption(emailContainer, "error_txt", "${welcome.gift.email.error." + resultCode + "}");
-    let childByName = emailContainer.findChildByName("error_txt");
-    let childByName2 = emailContainer.findChildByName("error_border");
-    let childByName3 = emailContainer.findChildByName("change_email_region");
+    let errorText = emailContainer.findChildByName("error_txt");
+    let errorBorder = emailContainer.findChildByName("error_border");
+    let changeEmailRegion = emailContainer.findChildByName("change_email_region");
     let changedContainer = emailContainer.findChildByName("changed_container");
-    if (childByName != null) {
-      childByName.visible = showError;
+    if (errorText != null) {
+      errorText.visible = showError;
     }
-    if (childByName2 != null) {
-      childByName2.visible = showError;
+    if (errorBorder != null) {
+      errorBorder.visible = showError;
     }
-    if (childByName3 != null) {
-      childByName3.visible = !submitted;
+    if (changeEmailRegion != null) {
+      changeEmailRegion.visible = !submitted;
     }
     if (changedContainer != null) {
       changedContainer.visible = submitted && resultCode === ChangeEmailResultParser.EMAIL_STATUS_OK;

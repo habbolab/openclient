@@ -7,9 +7,9 @@ var ConfirmDialog = class extends AlertDialog {
   }
   _r2bd26f38bb7373(assetUri) {
     let window = this._window;
-    let childByTag = window?.findChildByTag("DESCRIPTION");
+    let description = window?.findChildByTag("DESCRIPTION");
     let childByName = window?.findChildByName(AlertDialog.BUTTON_OK);
-    if (!window?.content || !childByTag || !childByName || window.findChildByName("_alert_illustration")) return;
+    if (!window?.content || !description || !childByName || window.findChildByName("_alert_illustration")) return;
     let illustration = window.context?.create(
       "_alert_illustration",
       "",
@@ -29,16 +29,16 @@ var ConfirmDialog = class extends AlertDialog {
         queueMicrotask(() => {
           if (window.disposed || illustration.disposed) return;
           illustration.fitSizeToContents = false;
-          let d = Math.min(72, childByName.y - childByTag.y - 8);
+          let d = Math.min(72, childByName.y - description.y - 8);
           let c = Math.min(1, 96 / illustration.width, d / illustration.height);
           illustration.stretchedX = illustration.stretchedY = true;
           illustration.width = Math.max(1, Math.round(illustration.width * c));
           illustration.height = Math.max(1, Math.round(illustration.height * c));
           let f = illustration.width + 12;
           window.width += f;
-          illustration.x = childByTag.x;
-          illustration.y = childByTag.y + Math.floor((d - illustration.height) / 2);
-          childByTag.x += f;
+          illustration.x = description.x;
+          illustration.y = description.y + Math.floor((d - illustration.height) / 2);
+          description.x += f;
           childByName.x += f;
           window.center();
         });

@@ -633,8 +633,8 @@ var RoomContentLoader = class RoomContentLoader {
   }
   getAssetLibraryType(assetLibraryCollection) {
     if (assetLibraryCollection == null) return null;
-    let assetByName = assetLibraryCollection.getAssetByName("index");
-    return this.getXmlAttributeOrNull(this.asXmlOrNull(assetByName?.content), "type");
+    let index = assetLibraryCollection.getAssetByName("index");
+    return this.getXmlAttributeOrNull(this.asXmlOrNull(index?.content), "type");
   }
   getVisualizationType(type) {
     return this.getXmlAttributeOrNull(this.getIndexXML(type), "visualization") ?? "";

@@ -24,15 +24,15 @@ var QuickLinksView = class {
       for (let i = 0; i < quickLinks.length; i++) {
         let quickLinkItem = this._template.clone();
         let quickLink = quickLinks[i];
-        let childByName = quickLinkItem.findChildByName("quick_link_text");
+        let quickLinkText = quickLinkItem.findChildByName("quick_link_text");
         quickLinkItem.id = i;
-        childByName.caption =
+        quickLinkText.caption =
           this._navigator.localization.getLocalization(
             `navigator.searchcode.title.${quickLink.searchCode}`,
             quickLink.searchCode,
           ) + (quickLink.filter !== "" ? ` - ${quickLink.filter}` : "");
         if (quickLink.searchCode.indexOf("category__") === 0) {
-          childByName.caption =
+          quickLinkText.caption =
             quickLink.searchCode.substring(10) + (quickLink.filter !== "" ? ` - ${quickLink.filter}` : "");
         }
         quickLinkItem.procedure = this.listItemProcedure.bind(this);

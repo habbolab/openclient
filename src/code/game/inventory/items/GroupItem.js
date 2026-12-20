@@ -469,16 +469,16 @@ var GroupItem = class GroupItem {
   updateRentStateVisual() {
     if (this._window == null || this._window.disposed) return;
     let furnitureItem = this.getAt(0);
-    let childByName = this._window.findChildByName("rent_state");
-    if (childByName == null || furnitureItem == null || !this.isRented) {
-      if (childByName != null) {
-        childByName.visible = false;
+    let rentState = this._window.findChildByName("rent_state");
+    if (rentState == null || furnitureItem == null || !this.isRented) {
+      if (rentState != null) {
+        rentState.visible = false;
       }
       return;
     }
-    childByName.visible = true;
+    rentState.visible = true;
     let integer = this._model.controller.getInteger("purchase.rent.warning_duration_seconds", 172800);
-    childByName.assetUri = furnitureItem.hasRentPeriodStarted
+    rentState.assetUri = furnitureItem.hasRentPeriodStarted
       ? furnitureItem.secondsToExpiration < integer
         ? "inventory_thumb_rent_ending"
         : "inventory_thumb_rent_started"
@@ -488,17 +488,17 @@ var GroupItem = class GroupItem {
     if (this._window == null) return;
     let unlockedCount = this.getUnlockedCount();
     let showCounter = unlockedCount >= this.getMinimumItemsToShowCounter();
-    let childByName = this._window.findChildByName("number_container");
-    if (childByName != null) {
-      childByName.visible = showCounter;
+    let numberContainer = this._window.findChildByName("number_container");
+    if (numberContainer != null) {
+      numberContainer.visible = showCounter;
     }
-    let childByName2 = this._window.findChildByName("number");
-    if (showCounter && childByName2 != null) {
-      childByName2.text = String(unlockedCount);
+    let number = this._window.findChildByName("number");
+    if (showCounter && number != null) {
+      number.text = String(unlockedCount);
     }
-    let childByName3 = this._window.findChildByName("bitmap");
-    if (childByName3 != null) {
-      childByName3.blend =
+    let bitmap = this._window.findChildByName("bitmap");
+    if (bitmap != null) {
+      bitmap.blend =
         unlockedCount <= 0 ? GroupItem.THUMB_BLEND_ITEMS_NOT_AVAILABLE : GroupItem.THUMB_BLEND_ITEMS_AVAILABLE;
     }
   }
@@ -514,33 +514,33 @@ var GroupItem = class GroupItem {
   }
   updateSelectionVisual() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("outline");
-    if (childByName != null) {
-      childByName.visible = this.isSelected;
+    let outline = this._window.findChildByName("outline");
+    if (outline != null) {
+      outline.visible = this.isSelected;
     }
   }
   updateRecycleStatusVisual() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("recyclable_container");
-    if (childByName != null) {
-      childByName.visible = this._showRecyclable && this.getRecyclableCount() > 0;
+    let recyclableContainer = this._window.findChildByName("recyclable_container");
+    if (recyclableContainer != null) {
+      recyclableContainer.visible = this._showRecyclable && this.getRecyclableCount() > 0;
     }
   }
   updateItemImageVisual() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("unique_item_overlay_container");
-    let childByName2 = this._window.findChildByName("rarity_item_overlay_container");
-    let childByName3 = this._window.findChildByName("chest_overlay_container");
+    let uniqueItemOverlayContainer = this._window.findChildByName("unique_item_overlay_container");
+    let rarityItemOverlayContainer = this._window.findChildByName("rarity_item_overlay_container");
+    let chestOverlayContainer = this._window.findChildByName("chest_overlay_container");
     let uniqueBackgroundBitmap = this._window.findChildByName("unique_item_background_bitmap");
     let chestBackgroundBitmap = this._window.findChildByName("chest_background_bitmap");
-    if (childByName != null) {
-      childByName.visible = false;
+    if (uniqueItemOverlayContainer != null) {
+      uniqueItemOverlayContainer.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (rarityItemOverlayContainer != null) {
+      rarityItemOverlayContainer.visible = false;
     }
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    if (chestOverlayContainer != null) {
+      chestOverlayContainer.visible = false;
     }
     if (uniqueBackgroundBitmap != null) {
       uniqueBackgroundBitmap.visible = false;
@@ -548,28 +548,28 @@ var GroupItem = class GroupItem {
     if (chestBackgroundBitmap != null) {
       chestBackgroundBitmap.visible = false;
     }
-    if (this._stuffData.uniqueSerialNumber > 0 && childByName?.widget != null) {
-      let widget = childByName.widget;
+    if (this._stuffData.uniqueSerialNumber > 0 && uniqueItemOverlayContainer?.widget != null) {
+      let widget = uniqueItemOverlayContainer.widget;
       widget.serialNumber = this._stuffData.uniqueSerialNumber;
       widget.seriesSize = this._stuffData.uniqueSeriesSize;
       widget.animated = true;
-      childByName.visible = true;
+      uniqueItemOverlayContainer.visible = true;
       if (uniqueBackgroundBitmap != null) {
         uniqueBackgroundBitmap.visible = true;
       }
-    } else if (this._stuffData.rarityLevel >= 0 && childByName2?.widget != null) {
-      let widget = childByName2.widget;
+    } else if (this._stuffData.rarityLevel >= 0 && rarityItemOverlayContainer?.widget != null) {
+      let widget = rarityItemOverlayContainer.widget;
       widget.rarityLevel = this._stuffData.rarityLevel;
-      childByName2.visible = true;
+      rarityItemOverlayContainer.visible = true;
     } else if (
       (this._category === FurniCategory.COINS_CHEST || this._category === FurniCategory.FURNI_CHEST) &&
-      childByName3?.widget != null
+      chestOverlayContainer?.widget != null
     ) {
-      let widget = childByName3.widget;
+      let widget = chestOverlayContainer.widget;
       let chestColor = this._category === FurniCategory.COINS_CHEST ? "gold" : "brown";
       widget.contentsCount = this._stuffData.contentsCount;
       widget.color = chestColor;
-      childByName3.visible = true;
+      chestOverlayContainer.visible = true;
       if (chestBackgroundBitmap != null) {
         chestBackgroundBitmap.assetUri = `chest_overlay_${chestColor}_background`;
         chestBackgroundBitmap.visible = true;

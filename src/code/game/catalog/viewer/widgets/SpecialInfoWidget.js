@@ -8,9 +8,9 @@ var SpecialInfoWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this.attachWidgetView(CatalogWidgetEnum.SPECIAL_INFO);
-    let childByName = this._window?.findChildByName("ctlg_special_txt");
-    if (childByName != null) {
-      childByName.caption = "";
+    let ctlgSpecialText = this._window?.findChildByName("ctlg_special_txt");
+    if (ctlgSpecialText != null) {
+      ctlgSpecialText.caption = "";
     }
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onPreviewProduct);
     return true;

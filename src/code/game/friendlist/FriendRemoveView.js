@@ -12,10 +12,10 @@ var FriendRemoveView = class extends AlertView {
     super.dispose();
   }
   setupContent(content) {
-    let childByName = content.findChildByName("cancel");
+    let cancel = content.findChildByName("cancel");
     let childByName2 = content.findChildByName("ok");
-    if (childByName != null) {
-      childByName.procedure = this.onClose.bind(this);
+    if (cancel != null) {
+      cancel.procedure = this.onClose.bind(this);
     }
     if (childByName2 != null) {
       childByName2.procedure = this.onRemove.bind(this);

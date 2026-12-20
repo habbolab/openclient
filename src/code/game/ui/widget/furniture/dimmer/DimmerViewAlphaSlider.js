@@ -24,9 +24,9 @@ var DimmerViewAlphaSlider = class {
     this._sliderButtonBitmap = null;
   }
   setValue(value) {
-    let childByName = this._sliderContainer?.findChildByName("slider_button");
-    if (childByName != null) {
-      childByName.x = this.getSliderPosition(value);
+    let sliderButton = this._sliderContainer?.findChildByName("slider_button");
+    if (sliderButton != null) {
+      sliderButton.x = this.getSliderPosition(value);
     }
   }
   set min(minValue) {
@@ -49,10 +49,10 @@ var DimmerViewAlphaSlider = class {
     }
   }, "buttonProcedure");
   displaySlider() {
-    let childByName = this._sliderContainer?.findChildByName("slider_base");
-    if (childByName != null && this._sliderBaseBitmap != null) {
-      childByName.bitmap = new BitmapData(this._sliderBaseBitmap.width, this._sliderBaseBitmap.height, true, 16777215);
-      childByName.bitmap.copyPixels(
+    let sliderBase = this._sliderContainer?.findChildByName("slider_base");
+    if (sliderBase != null && this._sliderBaseBitmap != null) {
+      sliderBase.bitmap = new BitmapData(this._sliderBaseBitmap.width, this._sliderBaseBitmap.height, true, 16777215);
+      sliderBase.bitmap.copyPixels(
         this._sliderBaseBitmap,
         this._sliderBaseBitmap.rect,
         new FlashPoint(0, 0),
@@ -61,16 +61,16 @@ var DimmerViewAlphaSlider = class {
         true,
       );
     }
-    let childByName2 = this._sliderContainer?.findChildByName("slider_movement_area");
-    let childByName3 = childByName2?.findChildByName("slider_button");
-    if (childByName3 != null && this._sliderButtonBitmap != null && childByName2 != null) {
-      childByName3.bitmap = new BitmapData(
+    let sliderMovementArea = this._sliderContainer?.findChildByName("slider_movement_area");
+    let sliderButton = sliderMovementArea?.findChildByName("slider_button");
+    if (sliderButton != null && this._sliderButtonBitmap != null && sliderMovementArea != null) {
+      sliderButton.bitmap = new BitmapData(
         this._sliderButtonBitmap.width,
         this._sliderButtonBitmap.height,
         true,
         16777215,
       );
-      childByName3.bitmap.copyPixels(
+      sliderButton.bitmap.copyPixels(
         this._sliderButtonBitmap,
         this._sliderButtonBitmap.rect,
         new FlashPoint(0, 0),
@@ -78,8 +78,8 @@ var DimmerViewAlphaSlider = class {
         null,
         true,
       );
-      childByName3.procedure = this.buttonProcedure;
-      this._referenceWidth = childByName2.width - childByName3.width;
+      sliderButton.procedure = this.buttonProcedure;
+      this._referenceWidth = sliderMovementArea.width - sliderButton.width;
     }
   }
   storeAssets(assetLibraryCollection) {

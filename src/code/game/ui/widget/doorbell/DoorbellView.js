@@ -32,12 +32,12 @@ var DoorbellView = class {
     return this._frame;
   }
   createListItem(userName, index) {
-    let assetByName = this._doorbell?.assets?.getAssetByName("doorbell_list_entry");
-    let listItem = this._doorbell?.windowManager?.buildFromXML(assetByName?.content);
+    let doorbellListEntry = this._doorbell?.assets?.getAssetByName("doorbell_list_entry");
+    let listItem = this._doorbell?.windowManager?.buildFromXML(doorbellListEntry?.content);
     if (listItem == null) throw new Error("Failed to construct window from XML!");
-    let childByName = listItem.findChildByName("user_name");
-    if (childByName != null) {
-      childByName.caption = userName;
+    let userName2 = listItem.findChildByName("user_name");
+    if (userName2 != null) {
+      userName2.caption = userName;
     }
     listItem.name = userName;
     if (index % 2 === 0) {
@@ -56,13 +56,13 @@ var DoorbellView = class {
   }
   createMainWindow() {
     if (this._frame != null) return;
-    let assetByName = this._doorbell?.assets?.getAssetByName("doorbell");
-    this._frame = this._doorbell?.windowManager?.buildFromXML(assetByName?.content);
+    let doorbell = this._doorbell?.assets?.getAssetByName("doorbell");
+    this._frame = this._doorbell?.windowManager?.buildFromXML(doorbell?.content);
     if (this._frame == null) throw new Error("Failed to construct window from XML!");
     this._list = this._frame.findChildByName("user_list");
     this._frame.visible = false;
-    let childByTag = this._frame.findChildByTag("close");
-    childByTag?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
+    let close = this._frame.findChildByTag("close");
+    close?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
   }
   onClose = __name((event) => {
     this._doorbell?.denyAll();

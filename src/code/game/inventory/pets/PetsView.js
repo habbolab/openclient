@@ -256,9 +256,9 @@ var PetsView = class PetsView {
     if (this._model?.controller.currentCategoryId !== InventoryCategory.PETS || this._view == null) return;
     let loadingContainer = this._model.controller.view.loadingContainer;
     let emptyContainer = this._model.controller.view.emptyContainer;
-    let childByName = this._view.findChildByName("options_container");
-    let childByName2 = this._view.findChildByName("filter.rarity");
-    let childByName3 = this._view.findChildByName("grid");
+    let optionsContainer = this._view.findChildByName("options_container");
+    let filterRarity = this._view.findChildByName("filter.rarity");
+    let grid = this._view.findChildByName("grid");
     let previewContainer = this._view.findChildByName("preview_container");
     switch (this._currentState) {
       case PetsView.STATE_INITIALIZING:
@@ -268,14 +268,14 @@ var PetsView = class PetsView {
         if (emptyContainer != null) {
           emptyContainer.visible = false;
         }
-        if (childByName != null) {
-          childByName.visible = false;
+        if (optionsContainer != null) {
+          optionsContainer.visible = false;
         }
-        if (childByName2 != null) {
-          childByName2.visible = false;
+        if (filterRarity != null) {
+          filterRarity.visible = false;
         }
-        if (childByName3 != null) {
-          childByName3.visible = false;
+        if (grid != null) {
+          grid.visible = false;
         }
         if (previewContainer != null) {
           previewContainer.visible = false;
@@ -288,14 +288,14 @@ var PetsView = class PetsView {
         if (emptyContainer != null) {
           emptyContainer.visible = true;
         }
-        if (childByName != null) {
-          childByName.visible = false;
+        if (optionsContainer != null) {
+          optionsContainer.visible = false;
         }
-        if (childByName2 != null) {
-          childByName2.visible = false;
+        if (filterRarity != null) {
+          filterRarity.visible = false;
         }
-        if (childByName3 != null) {
-          childByName3.visible = false;
+        if (grid != null) {
+          grid.visible = false;
         }
         if (previewContainer != null) {
           previewContainer.visible = false;
@@ -308,14 +308,14 @@ var PetsView = class PetsView {
         if (emptyContainer != null) {
           emptyContainer.visible = false;
         }
-        if (childByName != null) {
-          childByName.visible = true;
+        if (optionsContainer != null) {
+          optionsContainer.visible = true;
         }
-        if (childByName2 != null) {
-          childByName2.visible = true;
+        if (filterRarity != null) {
+          filterRarity.visible = true;
         }
-        if (childByName3 != null) {
-          childByName3.visible = true;
+        if (grid != null) {
+          grid.visible = true;
         }
         if (previewContainer != null) {
           previewContainer.visible = true;
@@ -349,22 +349,22 @@ var PetsView = class PetsView {
       }
       previewImage = this.getPetImage(pet, direction, fullImage, null, imageSize, posture);
     }
-    let childByName = this._view.findChildByName("preview_text");
-    let childByName2 = this._view.findChildByName("preview_description");
-    if (childByName != null) {
-      childByName.caption = petName;
+    let previewText = this._view.findChildByName("preview_text");
+    let previewDescription = this._view.findChildByName("preview_description");
+    if (previewText != null) {
+      previewText.caption = petName;
     }
-    if (childByName2 != null) {
-      childByName2.caption = typeLabel;
+    if (previewDescription != null) {
+      previewDescription.caption = typeLabel;
     }
     let arePetsAllowed = this._model?.roomSession?.arePetsAllowed ?? false;
     let isRoomOwner = this._model?.roomSession?.isRoomOwner ?? false;
     let room = pet?.room;
-    let childByName3 = this._view.findChildByName("preview_info");
-    if (childByName3 != null) {
+    let previewInfo = this._view.findChildByName("preview_info");
+    if (previewInfo != null) {
       let W = this.text("inventory.pets.inroom", "In room");
-      childByName3.visible = room != null;
-      childByName3.text =
+      previewInfo.visible = room != null;
+      previewInfo.text =
         room == null ? "" : room.name || (room.id === this._model?.roomSession?.roomId ? W : `${W} (#${room.id})`);
     }
     let placeButton = this._view.findChildByName("place_button");
@@ -390,10 +390,10 @@ var PetsView = class PetsView {
     if (
       previewContainer != null &&
       this._grid != null &&
-      childByName != null &&
+      previewText != null &&
       previewImageWindow != null &&
-      childByName2 != null &&
-      childByName3 != null &&
+      previewDescription != null &&
+      previewInfo != null &&
       placeButton != null &&
       retireButton != null
     ) {
@@ -401,16 +401,16 @@ var PetsView = class PetsView {
       retireButton.y = W - retireButton.height;
       placeButton.y = (retireButton.visible ? retireButton.y - 4 : W) - placeButton.height;
       let buttonsTop = placeButton.visible ? placeButton.y : W;
-      childByName3.y = buttonsTop - 5 - childByName3.height;
-      let k = buttonsTop - 24 - (childByName3.visible ? childByName3.height : 0);
-      let descriptionMaxY = (childByName3.visible ? childByName3.y : buttonsTop) - childByName2.height - 1;
+      previewInfo.y = buttonsTop - 5 - previewInfo.height;
+      let k = buttonsTop - 24 - (previewInfo.visible ? previewInfo.height : 0);
+      let descriptionMaxY = (previewInfo.visible ? previewInfo.y : buttonsTop) - previewDescription.height - 1;
       let maxImageHeight = 152;
       let imageHeight = Math.min(maxImageHeight, previewImage.height);
-      let nameHeight = childByName.height + 2;
-      childByName.y = Math.max(this._grid.y, Math.min(32, descriptionMaxY - imageHeight - nameHeight));
-      previewImageWindow.y = childByName.y + nameHeight;
-      childByName2.y = Math.max(k, Math.min(previewImageWindow.y + imageHeight, descriptionMaxY));
-      previewImageWindow.height = Math.min(maxImageHeight, Math.max(1, childByName2.y - previewImageWindow.y));
+      let nameHeight = previewText.height + 2;
+      previewText.y = Math.max(this._grid.y, Math.min(32, descriptionMaxY - imageHeight - nameHeight));
+      previewImageWindow.y = previewText.y + nameHeight;
+      previewDescription.y = Math.max(k, Math.min(previewImageWindow.y + imageHeight, descriptionMaxY));
+      previewImageWindow.height = Math.min(maxImageHeight, Math.max(1, previewDescription.y - previewImageWindow.y));
     }
     if (previewImageWindow != null) {
       let bitmapData = new BitmapData(previewImageWindow.width, previewImageWindow.height, true, 0);
@@ -438,10 +438,10 @@ var PetsView = class PetsView {
     if (!(content instanceof xmlFactory) || this._holidayConfirmDialog != null) return;
     let dialog = this._windowManager.buildModalDialogFromXML(content);
     let rootWindow = dialog?.rootWindow;
-    let childByName = rootWindow?.findChildByName("message");
-    let childByName2 = rootWindow?.findChildByName("holiday_icon");
+    let message = rootWindow?.findChildByName("message");
+    let holidayIcon = rootWindow?.findChildByName("holiday_icon");
     let childByName3 = rootWindow?.findChildByName("ok");
-    if (dialog == null || rootWindow == null || childByName == null || childByName2 == null || childByName3 == null) {
+    if (dialog == null || rootWindow == null || message == null || holidayIcon == null || childByName3 == null) {
       dialog?.dispose();
       return;
     }
@@ -458,14 +458,14 @@ var PetsView = class PetsView {
 ${raw.replace("%value%", String(holidayCreditValue))}`
         : "";
     rootWindow.caption = title;
-    childByName.text = `${pet.name}
+    message.text = `${pet.name}
 
 ${description}${creditText}`;
     let content2 = this._assetSource?.getAssetByName("notif_image_pet_holiday_100_png")?.content;
     if (content2 instanceof BitmapData) {
-      childByName2.bitmap = content2;
+      holidayIcon.bitmap = content2;
     }
-    rootWindow.height += Math.max(childByName.bottom, childByName2.bottom) + 12 - childByName3.y;
+    rootWindow.height += Math.max(message.bottom, holidayIcon.bottom) + 12 - childByName3.y;
     rootWindow.center();
     let closeDialog = __name(() => {
       dialog.dispose();
@@ -494,23 +494,23 @@ ${description}${creditText}`;
     this._view.visible = false;
     this._view.procedure = (...args) => this.windowEventProc(args[0], args[1]);
     this._grid = this._view.findChildByName("grid");
-    let childByName = this._view.findChildByName("filter");
-    let childByName2 = this._view.findChildByName("clear_filter_button");
-    if (childByName != null) {
-      childByName.caption = "";
+    let filter = this._view.findChildByName("filter");
+    let clearFilterButton = this._view.findChildByName("clear_filter_button");
+    if (filter != null) {
+      filter.caption = "";
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (clearFilterButton != null) {
+      clearFilterButton.visible = false;
     }
     this.updateFilterOptions();
-    let childByName3 = this._view.findChildByName("filter.location");
-    if (childByName3 != null) {
-      childByName3.populate([
+    let filterLocation = this._view.findChildByName("filter.location");
+    if (filterLocation != null) {
+      filterLocation.populate([
         this.text("inventory.placement.option.anywhere", "Any location"),
         this.text("inventory.pets.ininventory", "In inventory"),
         this.text("inventory.pets.inroom", "In room"),
       ]);
-      childByName3.selection = this._locationFilter;
+      filterLocation.selection = this._locationFilter;
     }
     this._view.findChildByName("place_button")?.addEventListener(WindowMouseEvent.CLICK, this.onPlaceButtonClick);
     this._view.findChildByName("retire_pet_button")?.addEventListener(WindowMouseEvent.CLICK, this.onRetirePetClick);
@@ -526,9 +526,9 @@ ${description}${creditText}`;
     if (this._view != null) {
       if (windowEvent.type === WindowMouseEvent.CLICK) {
         if (windowModel.name === "clear_filter_button") {
-          let childByName = this._view.findChildByName("filter");
-          if (childByName != null) {
-            childByName.caption = "";
+          let filter = this._view.findChildByName("filter");
+          if (filter != null) {
+            filter.caption = "";
           }
           windowModel.visible = false;
           this.update();
@@ -538,14 +538,14 @@ ${description}${creditText}`;
       if (windowEvent.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
         let r = windowEvent;
         if (windowModel.name === "filter") {
-          let childByName = this._view.findChildByName("clear_filter_button");
-          if (childByName != null) {
-            childByName.visible = windowModel.caption.length > 0;
+          let clearFilterButton = this._view.findChildByName("clear_filter_button");
+          if (clearFilterButton != null) {
+            clearFilterButton.visible = windowModel.caption.length > 0;
           }
           if (r.keyCode === 27) {
             windowModel.caption = "";
-            if (childByName != null) {
-              childByName.visible = false;
+            if (clearFilterButton != null) {
+              clearFilterButton.visible = false;
             }
             this.update();
           } else {
@@ -586,8 +586,8 @@ ${description}${creditText}`;
     }
   }
   updateFilterOptions() {
-    let childByName = this._view?.findChildByName("filter.options");
-    if (childByName == null) return;
+    let filterOptions = this._view?.findChildByName("filter.options");
+    if (filterOptions == null) return;
     this._typeFilterIds = this.getAvailableTypeFilterIds();
     if (!this._typeFilterIds.includes(this._selectedTypeFilter)) {
       this._selectedTypeFilter = PetsView.TYPE_FILTER_ALL;
@@ -599,16 +599,16 @@ ${description}${creditText}`;
     ];
     this._ignoreTypeFilterEvents = true;
     try {
-      childByName.populate(labels);
-      childByName.selection = Math.max(0, this._typeFilterIds.indexOf(this._selectedTypeFilter));
+      filterOptions.populate(labels);
+      filterOptions.selection = Math.max(0, this._typeFilterIds.indexOf(this._selectedTypeFilter));
     } finally {
       this._ignoreTypeFilterEvents = false;
     }
     this.updateRarityFilterOptions();
   }
   updateRarityFilterOptions() {
-    let childByName = this._view?.findChildByName("filter.rarity");
-    if (childByName == null) return;
+    let filterRarity = this._view?.findChildByName("filter.rarity");
+    if (filterRarity == null) return;
     this._rarityFilterIds = this.getAvailableRarityFilterIds();
     if (!this._rarityFilterIds.includes(this._selectedRarityFilter)) {
       this._selectedRarityFilter = PetsView.RARITY_FILTER_ALL;
@@ -617,15 +617,15 @@ ${description}${creditText}`;
     this._ignoreRarityFilterEvents = true;
     try {
       let activeRarityFilter = this.isRarityFilterEnabled() ? this._selectedRarityFilter : PetsView.RARITY_FILTER_ALL;
-      childByName.populate(labels);
-      childByName.selection = Math.max(0, this._rarityFilterIds.indexOf(activeRarityFilter));
+      filterRarity.populate(labels);
+      filterRarity.selection = Math.max(0, this._rarityFilterIds.indexOf(activeRarityFilter));
     } finally {
       this._ignoreRarityFilterEvents = false;
     }
     if (this.isRarityFilterEnabled()) {
-      childByName.enable();
+      filterRarity.enable();
     } else {
-      childByName.disable();
+      filterRarity.disable();
     }
   }
   getAvailableTypeFilterIds() {

@@ -43,12 +43,12 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
     let widget = this.widget;
     let data = this._data;
     if (this._window == null || data == null) return;
-    let childByName = this._window.findChildByName("buttons");
-    if (childByName == null) return;
-    childByName.procedure = this.buttonEventProcBound;
-    childByName.autoArrangeItems = false;
-    for (let i = 0; i < childByName.numListItems; i++) {
-      let listItem = childByName.getListItemAt(i);
+    let buttons = this._window.findChildByName("buttons");
+    if (buttons == null) return;
+    buttons.procedure = this.buttonEventProcBound;
+    buttons.autoArrangeItems = false;
+    for (let i = 0; i < buttons.numListItems; i++) {
+      let listItem = buttons.getListItemAt(i);
       if (listItem != null) {
         listItem.visible = false;
       }
@@ -108,8 +108,8 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
       }
     }
     this.showButton("wired_inspect", widget?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false);
-    childByName.autoArrangeItems = true;
-    childByName.visible = true;
+    buttons.autoArrangeItems = true;
+    buttons.visible = true;
   }
   updateWindow() {
     let widget = this.widget;

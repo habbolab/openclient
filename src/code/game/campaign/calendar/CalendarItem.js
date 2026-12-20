@@ -11,97 +11,97 @@ var CalendarItem = class CalendarItem {
   static ICON_LOCKED = "campaign_calendar_generic_lock";
   static populateItem(template, campaignCalendarData, day) {
     let item = template.clone();
-    let childByName = item.findChildByName("bitmap_bg");
-    let childByName2 = item.findChildByName("bitmap_opened_bg");
-    let childByName3 = item.findChildByName("bitmap_lock");
+    let bitmapBackground = item.findChildByName("bitmap_bg");
+    let bitmapOpenedBackground = item.findChildByName("bitmap_opened_bg");
+    let bitmapLock = item.findChildByName("bitmap_lock");
     switch (this.resolveDayState(campaignCalendarData, day)) {
       case CalendarItem.STATE_LOCKED_AVAILABLE:
-        if (childByName) {
-          childByName.assetUri = CalendarItem.IMAGE_CLOSED;
+        if (bitmapBackground) {
+          bitmapBackground.assetUri = CalendarItem.IMAGE_CLOSED;
         }
-        if (childByName3) {
-          childByName3.assetUri = "";
+        if (bitmapLock) {
+          bitmapLock.assetUri = "";
         }
-        if (childByName2) {
-          childByName2.visible = false;
+        if (bitmapOpenedBackground) {
+          bitmapOpenedBackground.visible = false;
         }
         break;
       case CalendarItem.STATE_LOCKED_EXPIRED:
       case CalendarItem.STATE_LOCKED_FUTURE:
-        if (childByName) {
-          childByName.assetUri = CalendarItem.IMAGE_CLOSED;
+        if (bitmapBackground) {
+          bitmapBackground.assetUri = CalendarItem.IMAGE_CLOSED;
         }
-        if (childByName3) {
-          childByName3.assetUri = CalendarItem.ICON_LOCKED;
+        if (bitmapLock) {
+          bitmapLock.assetUri = CalendarItem.ICON_LOCKED;
         }
-        if (childByName2) {
-          childByName2.visible = false;
+        if (bitmapOpenedBackground) {
+          bitmapOpenedBackground.visible = false;
         }
         break;
       case CalendarItem.STATE_UNLOCKED:
-        if (childByName) {
-          childByName.assetUri = CalendarItem.IMAGE_ACTIVATED;
+        if (bitmapBackground) {
+          bitmapBackground.assetUri = CalendarItem.IMAGE_ACTIVATED;
         }
-        if (childByName3) {
-          childByName3.assetUri = "";
+        if (bitmapLock) {
+          bitmapLock.assetUri = "";
         }
-        if (childByName2) {
-          childByName2.visible = true;
+        if (bitmapOpenedBackground) {
+          bitmapOpenedBackground.visible = true;
         }
         break;
     }
     return item;
   }
   static updateState(item, campaignCalendarData, day, selectedDay) {
-    let childByName = item.findChildByName("bitmap_bg");
+    let bitmapBackground = item.findChildByName("bitmap_bg");
     if (
-      childByName != null &&
+      bitmapBackground != null &&
       day === selectedDay &&
       this.resolveDayState(campaignCalendarData, day) === CalendarItem.STATE_LOCKED_AVAILABLE
     ) {
-      this.showWiggleEffect(childByName);
+      this.showWiggleEffect(bitmapBackground);
     }
   }
   static updateThumbnail(item, icon) {
-    let childByName = item.findChildByName("bitmap_bg");
-    let childByName2 = item.findChildByName("bitmap_opened_bg");
-    let childByName3 = item.findChildByName("bitmap_icon");
-    let childByName4 = item.findChildByName("bitmap_icon2");
-    if (childByName) {
-      childByName.assetUri = CalendarItem.IMAGE_ACTIVATED;
+    let bitmapBackground = item.findChildByName("bitmap_bg");
+    let bitmapOpenedBackground = item.findChildByName("bitmap_opened_bg");
+    let bitmapIcon = item.findChildByName("bitmap_icon");
+    let bitmapIcon2 = item.findChildByName("bitmap_icon2");
+    if (bitmapBackground) {
+      bitmapBackground.assetUri = CalendarItem.IMAGE_ACTIVATED;
     }
-    if (childByName3) {
-      childByName3.y = -6;
+    if (bitmapIcon) {
+      bitmapIcon.y = -6;
     }
-    if (childByName4) {
-      childByName4.y = -6;
+    if (bitmapIcon2) {
+      bitmapIcon2.y = -6;
     }
-    if (childByName2) {
-      childByName2.visible = true;
+    if (bitmapOpenedBackground) {
+      bitmapOpenedBackground.visible = true;
     }
     if (typeof icon == "string") {
-      if (childByName3) {
-        childByName3.assetUri = icon;
+      if (bitmapIcon) {
+        bitmapIcon.assetUri = icon;
       }
-      if (childByName4) {
-        childByName4.bitmap = null;
+      if (bitmapIcon2) {
+        bitmapIcon2.bitmap = null;
       }
-      if (childByName3) {
-        this.showWiggleEffect(childByName3);
+      if (bitmapIcon) {
+        this.showWiggleEffect(bitmapIcon);
       }
       return;
     }
-    if (childByName3) {
-      childByName3.assetUri = "";
+    if (bitmapIcon) {
+      bitmapIcon.assetUri = "";
     }
-    if (childByName4) {
-      childByName4.bitmap = icon;
+    if (bitmapIcon2) {
+      bitmapIcon2.bitmap = icon;
     }
-    if (childByName3) {
-      this.showWiggleEffect(childByName3);
+    if (bitmapIcon) {
+      this.showWiggleEffect(bitmapIcon);
     }
-    if (childByName4) {
-      this.showWiggleEffect(childByName4);
+    if (bitmapIcon2) {
+      this.showWiggleEffect(bitmapIcon2);
     }
   }
   static showWiggleEffect(windowModel) {

@@ -54,17 +54,17 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       this._catalog?.sendRoomAdPurchaseInitiatedEvent();
     }
     this._window?.findChildByName("buy_button")?.addEventListener(WindowMouseEvent.CLICK, this.onPurchase);
-    let childByName = this._window?.findChildByName("gift_button");
+    let giftButton = this._window?.findChildByName("gift_button");
     if (this.window?.tags.indexOf("NO_GIFT_OPTION") !== -1) {
       this._noGiftOption = true;
-      if (childByName != null) {
-        childByName.visible = false;
+      if (giftButton != null) {
+        giftButton.visible = false;
       }
     }
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
-    childByName?.disable();
-    let assetByName = this._catalog?.assets.getAssetByName("purchaseWidgetBuyVipStub");
-    this._stubPurchaseVipXML = assetByName?.content ?? null;
+    giftButton?.addEventListener(WindowMouseEvent.CLICK, this.onGift);
+    giftButton?.disable();
+    let widgetBuyVipStub = this._catalog?.assets.getAssetByName("purchaseWidgetBuyVipStub");
+    this._stubPurchaseVipXML = widgetBuyVipStub?.content ?? null;
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onSelectProduct);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SET_EXTRA_PARAMETER, this.onSetParameter);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.PURCHASE_OVERRIDE, this.onPurchaseOverride);
@@ -101,25 +101,25 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     return this.extraParamRequirementsMet && !this._catalog?.isHabbiconOfferOwned(this._offer);
   }
   updatePurchaseLabel() {
-    let childByName = this._window?.findChildByName("purchase_label");
-    if (childByName != null) {
+    let purchaseLabel = this._window?.findChildByName("purchase_label");
+    if (purchaseLabel != null) {
       if (this._catalog?.isHabbiconOfferOwned(this._offer)) {
-        childByName.caption = "${generic.owned}";
+        purchaseLabel.caption = "${generic.owned}";
       } else {
-        RentUtils.updateBuyCaption(this._offer, childByName);
+        RentUtils.updateBuyCaption(this._offer, purchaseLabel);
       }
     }
   }
   onSelectProduct = __name((event) => {
     this._quantity = 1;
     this._offer = event.offer;
-    let childByName = this._window?.findChildByName("selection_information");
-    let childByName2 = this._window?.findChildByName("default_buttons");
-    if (childByName != null) {
-      childByName.visible = false;
+    let selectionInformation = this._window?.findChildByName("selection_information");
+    let defaultButtons = this._window?.findChildByName("default_buttons");
+    if (selectionInformation != null) {
+      selectionInformation.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    if (defaultButtons != null) {
+      defaultButtons.visible = true;
     }
     this.attachStub(this._offer);
     this._catalog?.purchaseWillBeGift(false);
@@ -127,9 +127,9 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       this.enableBuyButton(this.canPurchaseSelectedOffer);
       this.enableGiftButton(this.canPurchaseSelectedOffer);
       this.updatePurchaseLabel();
-      let childByName = this._window?.findChildByName("gift_button");
-      if (childByName != null) {
-        childByName.visible = !this._offer.isRentOffer && !this._noGiftOption;
+      let giftButton = this._window?.findChildByName("gift_button");
+      if (giftButton != null) {
+        giftButton.visible = !this._offer.isRentOffer && !this._noGiftOption;
       }
       if (!this._offer.giftable) {
         this.enableGiftButton(false);

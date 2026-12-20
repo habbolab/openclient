@@ -242,15 +242,15 @@ var FurniGrid = class FurniGrid {
       }
     }
     for (let i = 0; i < pageCount; i++) {
-      let childByTag = this._pages.getListItemAt(i)?.findChildByTag("PAGE");
-      if (childByTag != null) {
-        childByTag.text = i.toString();
+      let page = this._pages.getListItemAt(i)?.findChildByTag("PAGE");
+      if (page != null) {
+        page.text = i.toString();
         if (i === this._currentPage) {
-          childByTag.underline = true;
-          childByTag.textColor = 16711680;
+          page.underline = true;
+          page.textColor = 16711680;
         } else {
-          childByTag.underline = false;
-          childByTag.textColor = 0;
+          page.underline = false;
+          page.textColor = 0;
         }
       }
     }
@@ -258,19 +258,19 @@ var FurniGrid = class FurniGrid {
   onPageEventProc = __name((...args) => {
     let event = args[0];
     let pageIndex = event?.window?.id ?? -1;
-    let childByTag = event?.window?.findChildByTag("PAGE");
-    if (!(event == null || childByTag == null || pageIndex < 0))
+    let page = event?.window?.findChildByTag("PAGE");
+    if (!(event == null || page == null || pageIndex < 0))
       switch (event.type) {
         case WindowMouseEvent.CLICK:
           this.changeToPage(pageIndex);
           this.updatePaging();
           break;
         case WindowMouseEvent.OVER:
-          childByTag.textColor = 16711680;
+          page.textColor = 16711680;
           break;
         case WindowMouseEvent.OUT:
           if (pageIndex !== this._currentPage) {
-            childByTag.textColor = 0;
+            page.textColor = 0;
           }
           break;
       }

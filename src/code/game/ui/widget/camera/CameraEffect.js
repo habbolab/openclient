@@ -236,22 +236,22 @@ var CameraEffect = class CameraEffect {
     this.isOn = chosen;
     if (this.button != null) {
       this.setSelectionHighlight(this.isOn);
-      let childByName = this.button.findChildByName("remove_effect_button");
-      if (childByName != null) {
-        childByName.visible = this.isOn;
+      let removeEffectButton = this.button.findChildByName("remove_effect_button");
+      if (removeEffectButton != null) {
+        removeEffectButton.visible = this.isOn;
       }
       if (!this.allowsOnlyOneInstance()) {
-        let childByName = this.button.findChildByName("active_indicator");
-        if (childByName != null) {
-          childByName.visible = this.isOn;
+        let activeIndicator = this.button.findChildByName("active_indicator");
+        if (activeIndicator != null) {
+          activeIndicator.visible = this.isOn;
         }
       }
     }
   }
   setSelectionHighlight(selected) {
-    let childByName = this.button?.findChildByName("selected_indicator");
-    if (childByName != null) {
-      childByName.visible = selected;
+    let selectedIndicator = this.button?.findChildByName("selected_indicator");
+    if (selectedIndicator != null) {
+      selectedIndicator.visible = selected;
     }
   }
   turnOffHighlight() {

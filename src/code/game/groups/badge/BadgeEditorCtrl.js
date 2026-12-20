@@ -85,13 +85,13 @@ var BadgeEditorCtrl = class {
       ((this._window = this._manager.getXmlWindow("badge_editor")), this._window == null)
     )
       return;
-    let childByName = this._window.findChildByName("guild_badge");
+    let guildBadge = this._window.findChildByName("guild_badge");
     this._badgePreviewImages = [
-      childByName?.findChildByName("layer_0"),
-      childByName?.findChildByName("layer_1"),
-      childByName?.findChildByName("layer_2"),
-      childByName?.findChildByName("layer_3"),
-      childByName?.findChildByName("layer_4"),
+      guildBadge?.findChildByName("layer_0"),
+      guildBadge?.findChildByName("layer_1"),
+      guildBadge?.findChildByName("layer_2"),
+      guildBadge?.findChildByName("layer_3"),
+      guildBadge?.findChildByName("layer_4"),
     ];
     this._partEditContainer = this._window.findChildByName("part_edit");
     this._partSelectContainer = this._window.findChildByName("part_select");

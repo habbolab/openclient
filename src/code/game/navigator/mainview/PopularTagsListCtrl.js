@@ -37,9 +37,9 @@ var PopularTagsListCtrl = class {
     }
     NavigatorUtil.layoutChildrenInArea(row, row.width, 18, 3);
     row.height = NavigatorUtil.getLowestPoint(row);
-    let childByName = this._content.findChildByName("no_tags_found");
-    if (childByName != null) {
-      childByName.visible = tags.length < 1;
+    let noTagsFound = this._content.findChildByName("no_tags_found");
+    if (noTagsFound != null) {
+      noTagsFound.visible = tags.length < 1;
     }
   }
 };

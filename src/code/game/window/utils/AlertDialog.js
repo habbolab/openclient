@@ -143,9 +143,9 @@ var AlertDialog = class AlertDialog {
   set summary(summary) {
     this._summary = summary;
     if (this._window != null) {
-      let childByTag = this._window.findChildByTag("DESCRIPTION");
-      if (childByTag != null) {
-        childByTag.text = this._summary;
+      let description = this._window.findChildByTag("DESCRIPTION");
+      if (description != null) {
+        description.text = this._summary;
       }
     }
   }

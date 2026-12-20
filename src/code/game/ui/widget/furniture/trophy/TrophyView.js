@@ -12,24 +12,24 @@ var TrophyView = class {
     this._widget = null;
   }
   showInterface() {
-    let assetByName = this._widget?.assets?.getAssetByName("trophy");
-    if (assetByName?.content == null) return false;
+    let trophy = this._widget?.assets?.getAssetByName("trophy");
+    if (trophy?.content == null) return false;
     if (this._window == null) {
-      this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
+      this._window = this._widget?.windowManager?.buildFromXML(trophy.content);
     }
     this._window?.center();
     this._window?.findChildByName("close")?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
-    let childByName = this._window?.findChildByName("title_bg");
-    if (childByName != null && this._widget != null) {
-      childByName.color = this._widget.headerColor;
+    let titleBackground = this._window?.findChildByName("title_bg");
+    if (titleBackground != null && this._widget != null) {
+      titleBackground.color = this._widget.headerColor;
     }
-    let childByName2 = this._window?.findChildByName("title");
-    if (childByName2 != null && this._widget != null) {
-      childByName2.text = this._widget.frameTitle;
+    let title = this._window?.findChildByName("title");
+    if (title != null && this._widget != null) {
+      title.text = this._widget.frameTitle;
     }
-    let childByName3 = this._window?.findChildByName("greeting");
-    if (childByName3 != null && this._widget != null) {
-      childByName3.text = this._widget.message.replace(
+    let greeting = this._window?.findChildByName("greeting");
+    if (greeting != null && this._widget != null) {
+      greeting.text = this._widget.message.replace(
         /\\r/g,
         `
 `,

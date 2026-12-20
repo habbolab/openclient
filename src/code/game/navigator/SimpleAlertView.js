@@ -8,10 +8,10 @@ var SimpleAlertView = class extends AlertView {
     this._text = text;
   }
   setupContent(content) {
-    let childByName = content.findChildByName("body_text");
+    let bodyText = content.findChildByName("body_text");
     let childByName2 = content.findChildByName("ok");
-    if (childByName != null) {
-      childByName.text = this._text;
+    if (bodyText != null) {
+      bodyText.text = this._text;
     }
     if (childByName2 != null) {
       childByName2.procedure = this.onOk.bind(this);

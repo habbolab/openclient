@@ -72,19 +72,19 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
   initializeCurrencyLayouts() {
     if (this._toolbar == null || this._catalog == null) return;
     let displayedActivityPointType = this.displayedActivityPointType;
-    let childByName = this.window.findChildByName("seasonal_icon");
-    if (childByName != null) {
-      childByName.style = ActivityPointTypeEnum.getIconStyleFor(displayedActivityPointType, this._toolbar, true);
-      childByName.fitToSize();
+    let seasonalIcon = this.window.findChildByName("seasonal_icon");
+    if (seasonalIcon != null) {
+      seasonalIcon.style = ActivityPointTypeEnum.getIconStyleFor(displayedActivityPointType, this._toolbar, true);
+      seasonalIcon.fitToSize();
     }
-    let childByName2 = this.window.findChildByName("seasonal_name");
-    if (childByName2 != null) {
-      childByName2.text = this._catalog.getActivityPointName(displayedActivityPointType);
-      childByName2.textColor = this.currencyTextColor;
+    let seasonalName = this.window.findChildByName("seasonal_name");
+    if (seasonalName != null) {
+      seasonalName.text = this._catalog.getActivityPointName(displayedActivityPointType);
+      seasonalName.textColor = this.currencyTextColor;
     }
-    let childByName3 = this.window.findChildByName("seasonal_bg");
-    if (childByName3 != null) {
-      childByName3.color = this.currencyBackgroundColor;
+    let seasonalBackground = this.window.findChildByName("seasonal_bg");
+    if (seasonalBackground != null) {
+      seasonalBackground.color = this.currencyBackgroundColor;
     }
     let changeOverlay = this.window.findChildByName("change_overlay");
     if (changeOverlay != null) {

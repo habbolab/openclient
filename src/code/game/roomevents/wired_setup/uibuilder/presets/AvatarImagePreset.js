@@ -9,9 +9,9 @@ var AvatarImagePreset = class extends WiredUIPreset {
   }
   setupPreset() {
     this._container = this._presetManager.createLayout("avatar_image_view");
-    let childByName = this._container.findChildByName("avatar_image");
-    if (childByName != null) {
-      this._avatarWidget = childByName.widget;
+    let avatarImage = this._container.findChildByName("avatar_image");
+    if (avatarImage != null) {
+      this._avatarWidget = avatarImage.widget;
     }
   }
   set figure(figure) {

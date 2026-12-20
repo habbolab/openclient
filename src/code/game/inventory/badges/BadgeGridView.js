@@ -132,34 +132,34 @@ var BadgeGridView = class BadgeGridView {
       }
     }
     for (let i = 0; i < pageCount; i++) {
-      let childByTag = this._pages.getListItemAt(i)?.findChildByTag("PAGE");
-      if (childByTag != null) {
-        childByTag.caption = i.toString();
+      let page = this._pages.getListItemAt(i)?.findChildByTag("PAGE");
+      if (page != null) {
+        page.caption = i.toString();
         if (i === this._currentPage) {
-          childByTag.underline = true;
-          childByTag.textColor = 16711680;
+          page.underline = true;
+          page.textColor = 16711680;
         } else {
-          childByTag.underline = false;
-          childByTag.textColor = 0;
+          page.underline = false;
+          page.textColor = 0;
         }
       }
     }
   }
   onPageEventProc(windowMouseEvent) {
     let pageId = windowMouseEvent.window?.id ?? 0;
-    let childByTag = windowMouseEvent.target?.findChildByTag("PAGE");
-    if (childByTag != null)
+    let page = windowMouseEvent.target?.findChildByTag("PAGE");
+    if (page != null)
       switch (windowMouseEvent.type) {
         case WindowMouseEvent.CLICK:
           this.changeToPage(pageId);
           this.updatePaging();
           break;
         case WindowMouseEvent.OVER:
-          childByTag.textColor = 16711680;
+          page.textColor = 16711680;
           break;
         case WindowMouseEvent.OUT:
           if (pageId !== this._currentPage) {
-            childByTag.textColor = 0;
+            page.textColor = 0;
           }
           break;
       }

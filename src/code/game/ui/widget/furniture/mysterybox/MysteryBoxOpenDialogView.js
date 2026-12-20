@@ -167,13 +167,13 @@ var MysteryBoxOpenDialogView = class {
   }
   set rewardBitmap(bitmapData) {
     if (this._window == null || this._window.disposed || bitmapData == null) return;
-    let childByName = this._window.findChildByName("reward_image");
-    let childByName2 = this._window.findChildByName("bitmap_container");
-    if (childByName != null && childByName2 != null) {
-      childByName.bitmap = bitmapData;
-      childByName2.width = bitmapData.width;
-      childByName2.height = bitmapData.height;
-      childByName2.width++;
+    let rewardImage = this._window.findChildByName("reward_image");
+    let bitmapContainer = this._window.findChildByName("bitmap_container");
+    if (rewardImage != null && bitmapContainer != null) {
+      rewardImage.bitmap = bitmapData;
+      bitmapContainer.width = bitmapData.width;
+      bitmapContainer.height = bitmapData.height;
+      bitmapContainer.width++;
     }
   }
   rewardWindowProcedure = __name((windowEvent, windowModel) => {

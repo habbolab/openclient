@@ -23,13 +23,13 @@ var ClubGiftConfirmationDialog = class {
       return;
     this._view.procedure = this.windowEventHandler;
     this._view.center();
-    let childByName = this._view.findChildByName("item_name");
-    if (childByName != null) {
-      childByName.text = this.getProductName();
+    let itemName = this._view.findChildByName("item_name");
+    if (itemName != null) {
+      itemName.text = this.getProductName();
     }
-    let childByName2 = this._view.findChildByName("image_border");
-    if (!(childByName2 == null || this._offer.productContainer == null)) {
-      this._offer.productContainer.view = childByName2;
+    let imageBorder = this._view.findChildByName("image_border");
+    if (!(imageBorder == null || this._offer.productContainer == null)) {
+      this._offer.productContainer.view = imageBorder;
       this._offer.productContainer.initProductIcon(this._controller.roomEngine);
     }
   }

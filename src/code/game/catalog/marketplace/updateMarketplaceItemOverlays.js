@@ -1,12 +1,12 @@
 function updateMarketplaceItemOverlays(row, offer) {
   let uniqueSerialNumber = offer.stuffData?.uniqueSerialNumber ?? 0;
-  let childByName = row.findChildByName("unique_item_background_bitmap");
-  if (childByName != null) {
-    childByName.visible = uniqueSerialNumber > 0;
+  let uniqueItemBackgroundBitmap = row.findChildByName("unique_item_background_bitmap");
+  if (uniqueItemBackgroundBitmap != null) {
+    uniqueItemBackgroundBitmap.visible = uniqueSerialNumber > 0;
   }
-  let childByName2 = row.findChildByName("unique_item_overlay_widget");
-  if (childByName2 instanceof WidgetWindowController) {
-    let widget = childByName2.widget;
+  let uniqueItemOverlayWidget = row.findChildByName("unique_item_overlay_widget");
+  if (uniqueItemOverlayWidget instanceof WidgetWindowController) {
+    let widget = uniqueItemOverlayWidget.widget;
     if (widget != null && "serialNumber" in widget && "animated" in widget) {
       if (uniqueSerialNumber > 0) {
         widget.serialNumber = uniqueSerialNumber;
@@ -14,32 +14,32 @@ function updateMarketplaceItemOverlays(row, offer) {
       if (widget.animated !== uniqueSerialNumber > 0) {
         widget.animated = uniqueSerialNumber > 0;
       }
-      childByName2.visible = uniqueSerialNumber > 0;
+      uniqueItemOverlayWidget.visible = uniqueSerialNumber > 0;
     }
   }
   let rarityLevel = offer.stuffData?.rarityLevel ?? -1;
-  let childByName3 = row.findChildByName("rarity_item_overlay_widget");
-  if (childByName3 instanceof WidgetWindowController) {
-    let widget = childByName3.widget;
+  let rarityItemOverlayWidget = row.findChildByName("rarity_item_overlay_widget");
+  if (rarityItemOverlayWidget instanceof WidgetWindowController) {
+    let widget = rarityItemOverlayWidget.widget;
     if (widget != null && "rarityLevel" in widget) {
       if (rarityLevel >= 0) {
         widget.rarityLevel = rarityLevel;
       }
-      childByName3.visible = rarityLevel >= 0;
+      rarityItemOverlayWidget.visible = rarityLevel >= 0;
     }
   }
 }
 __name(updateMarketplaceItemOverlays, "updateMarketplaceItemOverlays");
 function updateItemUsageState(row, offer, localization) {
-  let childByName = row.findChildByName("item_usage_state");
-  if (childByName instanceof TextController) {
-    childByName.visible = offer.isUsable;
-    childByName.caption = offer.isUsable
+  let itemUsageState = row.findChildByName("item_usage_state");
+  if (itemUsageState instanceof TextController) {
+    itemUsageState.visible = offer.isUsable;
+    itemUsageState.caption = offer.isUsable
       ? (localization?.getLocalization(
           offer.isUsed ? "catalog.marketplace.offer.used" : "catalog.marketplace.offer.unused",
         ) ?? "")
       : "";
-    childByName.textColor = offer.isUsed ? 4291559424 : 4280195897;
+    itemUsageState.textColor = offer.isUsed ? 4291559424 : 4280195897;
   }
 }
 __name(updateItemUsageState, "updateItemUsageState");

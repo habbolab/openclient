@@ -84,30 +84,30 @@ var UserClassificationCtrl = class UserClassificationCtrl {
     let roomRowWindow = this.getRoomRowWindow();
     let rowColor = shaded ? 4288861930 : 4294967295;
     roomRowWindow.color = rowColor;
-    let childByName = roomRowWindow.findChildByName("user_name_txt");
-    if (childByName != null) {
-      childByName.caption = userClassificationData.username;
-      childByName.color = rowColor;
+    let userNameText = roomRowWindow.findChildByName("user_name_txt");
+    if (userNameText != null) {
+      userNameText.caption = userClassificationData.username;
+      userNameText.color = rowColor;
     }
-    let childByName2 = roomRowWindow.findChildByName("visit_room_txt");
-    if (childByName2 != null) {
-      childByName2.color = rowColor;
+    let visitRoomText = roomRowWindow.findChildByName("visit_room_txt");
+    if (visitRoomText != null) {
+      visitRoomText.color = rowColor;
     }
-    let childByName3 = roomRowWindow.findChildByName("user_classification_txt");
-    if (childByName3 != null) {
-      childByName3.text = userClassificationData.classType;
+    let userClassificationText = roomRowWindow.findChildByName("user_classification_txt");
+    if (userClassificationText != null) {
+      userClassificationText.text = userClassificationData.classType;
     }
-    if (childByName3 != null && childByName2 != null && !this._main.isModerator) {
-      childByName3.visible = false;
-      childByName2.visible = false;
+    if (userClassificationText != null && visitRoomText != null && !this._main.isModerator) {
+      userClassificationText.visible = false;
+      visitRoomText.visible = false;
     }
     this.addClassificationRowToList(roomRowWindow, this._list);
     if (this._main.isModerator) {
-      if (childByName != null) {
-        new OpenUserInfo(this._frame, this._main, childByName, userClassificationData.userId);
+      if (userNameText != null) {
+        new OpenUserInfo(this._frame, this._main, userNameText, userClassificationData.userId);
       }
-      if (childByName2 != null) {
-        childByName2.procedure = (event, window) => {
+      if (visitRoomText != null) {
+        visitRoomText.procedure = (event, window) => {
           this._main.connection?.send(new VisitUserMessageComposer(userClassificationData.username));
           window?.removeEventListener?.(WindowMouseEvent.CLICK, null);
         };
@@ -128,13 +128,13 @@ var UserClassificationCtrl = class UserClassificationCtrl {
       UserClassificationCtrl.CLASSIFICATION_ROW_POOL.length < UserClassificationCtrl.CLASSIFICATION_ROW_POOL_MAX_SIZE &&
       this._row != null
     ) {
-      let childByName = rowWindow.findChildByName("user_name_txt");
-      let childByName2 = rowWindow.findChildByName("visit_room_txt");
-      if (childByName != null) {
-        childByName.procedure = null;
+      let userNameText = rowWindow.findChildByName("user_name_txt");
+      let visitRoomText = rowWindow.findChildByName("visit_room_txt");
+      if (userNameText != null) {
+        userNameText.procedure = null;
       }
-      if (childByName2 != null) {
-        childByName2.procedure = null;
+      if (visitRoomText != null) {
+        visitRoomText.procedure = null;
       }
       rowWindow.width = this._row.width;
       rowWindow.height = this._row.height;
@@ -155,17 +155,17 @@ var UserClassificationCtrl = class UserClassificationCtrl {
     }
   }, "onWindow");
   onResizeTimer = __name(() => {
-    let childByName = this._list?.parent?.getChildByName("scroller") ?? null;
+    let scroller = this._list?.parent?.getChildByName("scroller") ?? null;
     let hasOverflow = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
     let scrollerWidth = 17;
-    if (childByName?.visible ?? false) {
+    if (scroller?.visible ?? false) {
       if (!hasOverflow && this._list != null) {
-        childByName.visible = false;
+        scroller.visible = false;
         this._list.width += scrollerWidth;
       }
     } else {
-      if (hasOverflow && this._list != null && childByName != null) {
-        childByName.visible = true;
+      if (hasOverflow && this._list != null && scroller != null) {
+        scroller.visible = true;
         this._list.width -= scrollerWidth;
       }
     }

@@ -31,9 +31,9 @@ var NavigatorSearchView = class NavigatorSearchView {
     this._inputField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.keyUpHandler.bind(this));
     this._inputField.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInputChanged.bind(this));
     this._inputField.addEventListener(WindowEvent.WINDOW_EVENT_FOCUSED, this.onInputFocused.bind(this));
-    let childByName = this._container.findChildByName("clear_search_button");
-    if (childByName) {
-      childByName.addEventListener(WindowMouseEvent.CLICK, this.onClearSearch.bind(this));
+    let clearSearchButton = this._container.findChildByName("clear_search_button");
+    if (clearSearchButton) {
+      clearSearchButton.addEventListener(WindowMouseEvent.CLICK, this.onClearSearch.bind(this));
     }
     this.clear();
   }
@@ -66,13 +66,13 @@ var NavigatorSearchView = class NavigatorSearchView {
         this.setInputFieldTextFormattingToPlaceholder(false);
       }
     }
-    let childByName = this._container.findChildByName("search.clear.icon");
+    let searchClearIcon = this._container.findChildByName("search.clear.icon");
     if (this._inputField.caption.length !== 0 && this._inputField.caption !== this._inputFieldPlaceholderText) {
       this._container.findChildByName("refreshButtonContainer").visible = true;
-      childByName.assetUri = "icons_close";
+      searchClearIcon.assetUri = "icons_close";
     } else {
       this._container.findChildByName("refreshButtonContainer").visible = false;
-      childByName.assetUri = "common_small_pen";
+      searchClearIcon.assetUri = "common_small_pen";
     }
   }
   get currentInput() {
@@ -82,8 +82,8 @@ var NavigatorSearchView = class NavigatorSearchView {
     if (!this._inputField || !this._container) return;
     this._inputField.focus();
     this._inputField.caption = "";
-    let childByName = this._container.findChildByName("search.clear.icon");
-    childByName.assetUri = "common_small_pen";
+    let searchClearIcon = this._container.findChildByName("search.clear.icon");
+    searchClearIcon.assetUri = "common_small_pen";
   }
   keyUpHandler(event) {
     if (event.keyCode === Keyboard.ENTER && this._navigator.currentResults) {

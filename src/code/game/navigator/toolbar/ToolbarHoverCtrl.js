@@ -70,9 +70,9 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
     if (this._list == null || this._simpleItemBase == null) return;
     let item = this._simpleItemBase.clone();
     item.name = name;
-    let childByName = item.getChildByName("text");
-    if (childByName != null) {
-      childByName.text = text;
+    let text2 = item.getChildByName("text");
+    if (text2 != null) {
+      text2.text = text;
     }
     item.addEventListener(WindowMouseEvent.CLICK, callback);
     item.addEventListener(WindowMouseEvent.OVER, this.setItemBgHoverState);
@@ -127,10 +127,10 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
   }, "onHideTimeout");
   setItemBgHoverState = __name((...args) => {
     let event = args[0];
-    let childByName = event.target?.findChildByName("background");
-    if (childByName != null) {
+    let background = event.target?.findChildByName("background");
+    if (background != null) {
       let isOver = event.type === WindowMouseEvent.OVER;
-      childByName.color = isOver ? ToolbarHoverCtrl.ITEM_BG_COLOR_OVER : ToolbarHoverCtrl.ITEM_BG_COLOR_OUT;
+      background.color = isOver ? ToolbarHoverCtrl.ITEM_BG_COLOR_OVER : ToolbarHoverCtrl.ITEM_BG_COLOR_OUT;
       this.onHoverOutWindow(event);
     }
   }, "setItemBgHoverState");

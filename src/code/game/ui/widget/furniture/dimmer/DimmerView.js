@@ -45,18 +45,18 @@ var DimmerView = class DimmerView {
   }
   update() {
     if (this._window == null || this._widget == null) return;
-    let childByName = this._window.findChildByName("hex_swatch");
-    if (childByName != null) {
-      childByName.color = (4278190080 | this._selectedColor) >>> 0;
+    let hexSwatch = this._window.findChildByName("hex_swatch");
+    if (hexSwatch != null) {
+      hexSwatch.color = (4278190080 | this._selectedColor) >>> 0;
     }
     let isOn = this._widget.isOn;
-    let childByName2 = this._window.findChildByName("on_off_button");
-    if (childByName2 != null) {
-      childByName2.caption = isOn ? "${widget.dimmer.button.off}" : "${widget.dimmer.button.on}";
+    let onOffButton = this._window.findChildByName("on_off_button");
+    if (onOffButton != null) {
+      onOffButton.caption = isOn ? "${widget.dimmer.button.off}" : "${widget.dimmer.button.on}";
     }
-    let childByName3 = this._window.findChildByName("tabbedview");
-    if (childByName3 != null) {
-      childByName3.visible = isOn;
+    let tabbedview = this._window.findChildByName("tabbedview");
+    if (tabbedview != null) {
+      tabbedview.visible = isOn;
     }
     let applyButton = this._window.findChildByName("apply_button");
     if (applyButton != null) {
@@ -100,9 +100,10 @@ var DimmerView = class DimmerView {
       this._hexColorInput.maxChars = 7;
       this._hexColorInput.procedure = this.onHexColorChange;
     }
-    let childByName = this._window?.findChildByName("hex_color_label");
-    if (childByName != null) {
-      childByName.caption = this._widget.localizations?.getLocalization("widget.color.hex", "Hex color") ?? "Hex color";
+    let hexColorLabel = this._window?.findChildByName("hex_color_label");
+    if (hexColorLabel != null) {
+      hexColorLabel.caption =
+        this._widget.localizations?.getLocalization("widget.color.hex", "Hex color") ?? "Hex color";
     }
     let element = this._window?.findChildByTag("close") ?? null;
     if (element != null) {
@@ -110,14 +111,9 @@ var DimmerView = class DimmerView {
     }
     element = this._window?.findChildByName("color_grid_container") ?? null;
     if (element != null) {
-      let childByName = element.findChildByName("color_grid");
-      if (childByName != null) {
-        this._colorItemGrid = new DimmerViewColorGrid(
-          this,
-          childByName,
-          this._widget.windowManager,
-          this._widget.assets,
-        );
+      let colorGrid = element.findChildByName("color_grid");
+      if (colorGrid != null) {
+        this._colorItemGrid = new DimmerViewColorGrid(this, colorGrid, this._widget.windowManager, this._widget.assets);
       }
     }
     element = this._window?.findChildByName("brightness_container") ?? null;
@@ -136,23 +132,23 @@ var DimmerView = class DimmerView {
     element = this._window?.findChildByName("type_checkbox") ?? null;
     element?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
     this.lightingCheckbox?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
-    let childByName2 = this._window?.findChildByName("lighting_label");
-    if (childByName2 != null) {
+    let lightingLabel = this._window?.findChildByName("lighting_label");
+    if (lightingLabel != null) {
       let defaultCaption = "Keep furniture lights unchanged";
-      childByName2.caption =
+      lightingLabel.caption =
         this._widget.localizations?.getLocalization("widget.dimmer.preserve_lights", defaultCaption) ?? defaultCaption;
     }
     element = this._window?.findChildByName("apply_button") ?? null;
     element?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
     element = this._window?.findChildByName("on_off_button") ?? null;
     element?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
-    let childByName3 = this._window?.findChildByName("off_image");
-    let assetByName = this._widget.assets?.getAssetByName("dimmer_info");
-    if (childByName3 != null && assetByName != null) {
-      childByName3.bitmap = new BitmapData(childByName3.width, childByName3.height);
-      let content = assetByName.content;
+    let offImage = this._window?.findChildByName("off_image");
+    let dimmerInfo = this._widget.assets?.getAssetByName("dimmer_info");
+    if (offImage != null && dimmerInfo != null) {
+      offImage.bitmap = new BitmapData(offImage.width, offImage.height);
+      let content = dimmerInfo.content;
       if (content != null) {
-        childByName3.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+        offImage.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
       }
     }
   }
@@ -216,8 +212,8 @@ var DimmerView = class DimmerView {
   }
   get windowXML() {
     if (this._windowXML != null) return this._windowXML;
-    let assetByName = this._widget?.assets?.getAssetByName("dimmer_ui");
-    return assetByName?.content == null ? null : ((this._windowXML = assetByName.content), this._windowXML);
+    let dimmerUi = this._widget?.assets?.getAssetByName("dimmer_ui");
+    return dimmerUi?.content == null ? null : ((this._windowXML = dimmerUi.content), this._windowXML);
   }
   get colors() {
     return this._widget?.colors ?? [];
@@ -225,12 +221,12 @@ var DimmerView = class DimmerView {
   set selectedType(selectedType) {
     if (selectedType !== 1 && selectedType !== 2) return;
     this._selectedType = selectedType;
-    let childByName = this._window?.findChildByName("type_checkbox");
-    if (childByName != null) {
+    let typeCheckbox = this._window?.findChildByName("type_checkbox");
+    if (typeCheckbox != null) {
       if (selectedType === 2) {
-        childByName.select();
+        typeCheckbox.select();
       } else {
-        childByName.unselect();
+        typeCheckbox.unselect();
       }
     }
     if (this._alphaSlider != null) {

@@ -14,10 +14,10 @@ var CraftingProgressBarController = class {
     this._widget = null;
   }
   setProgress(progress) {
-    let childByName = this.container?.findChildByName("bar") ?? null;
-    let childByName2 = this.container?.findChildByName("btn_cancel") ?? null;
-    if (childByName != null && childByName2 != null) {
-      childByName.width = childByName2.width * progress;
+    let bar = this.container?.findChildByName("bar") ?? null;
+    let buttonCancel = this.container?.findChildByName("btn_cancel") ?? null;
+    if (bar != null && buttonCancel != null) {
+      bar.width = buttonCancel.width * progress;
     }
   }
   onProgressTimerEvent = __name((event) => {

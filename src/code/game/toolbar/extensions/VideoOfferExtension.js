@@ -70,28 +70,28 @@ var VideoOfferExtension = class VideoOfferExtension {
   }
   createWindow() {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
-    let assetByName = this._toolbar.assets.getAssetByName("video_offer_promotion_xml");
-    let view = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
+    let videoOfferPromotionXml = this._toolbar.assets.getAssetByName("video_offer_promotion_xml");
+    let view = this._toolbar.windowManager.buildFromXML(videoOfferPromotionXml?.content, 1);
     if (view == null) throw new Error("Failed to construct video offer extension from XML.");
     let localization =
       this._toolbar.localization?.getLocalization(
         "supersaverads.video.promo.offer",
         "Watch a video and earn a credit!",
       ) ?? "Watch a video and earn a credit!";
-    let childByName = view.findChildByName("promo_text");
-    let childByName2 = view.findChildByName("promo_text_shadow");
-    if (childByName != null) {
-      childByName.text = localization;
+    let promoText = view.findChildByName("promo_text");
+    let promoTextShadow = view.findChildByName("promo_text_shadow");
+    if (promoText != null) {
+      promoText.text = localization;
     }
-    if (childByName2 != null) {
-      childByName2.text = localization;
+    if (promoTextShadow != null) {
+      promoTextShadow.text = localization;
     }
-    let assetByName2 = this._toolbar.assets.getAssetByName("offer_icon_png");
-    let childByName3 = view.findChildByName("promo_icon");
-    let content = assetByName2?.content;
-    if (content != null && childByName3 != null) {
-      childByName3.bitmap = new BitmapData(childByName3.width, childByName3.height, true, 0);
-      childByName3.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+    let offerIconPng = this._toolbar.assets.getAssetByName("offer_icon_png");
+    let promoIcon = view.findChildByName("promo_icon");
+    let content = offerIconPng?.content;
+    if (content != null && promoIcon != null) {
+      promoIcon.bitmap = new BitmapData(promoIcon.width, promoIcon.height, true, 0);
+      promoIcon.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
     this._textRegion = view.findChildByName("text_region");
     this._textRegion?.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClicked);
@@ -147,15 +147,15 @@ var VideoOfferExtension = class VideoOfferExtension {
     }
   }, "onTextRegionClicked");
   onTextRegionMouseOver = __name((windowMouseEvent) => {
-    let childByName = this._view?.findChildByName("promo_text");
-    if (childByName != null) {
-      childByName.textColor = VideoOfferExtension.LINK_COLOR_HIGHLIGHT;
+    let promoText = this._view?.findChildByName("promo_text");
+    if (promoText != null) {
+      promoText.textColor = VideoOfferExtension.LINK_COLOR_HIGHLIGHT;
     }
   }, "onTextRegionMouseOver");
   onTextRegionMouseOut = __name((windowMouseEvent) => {
-    let childByName = this._view?.findChildByName("promo_text");
-    if (childByName != null) {
-      childByName.textColor = VideoOfferExtension.LINK_COLOR_NORMAL;
+    let promoText = this._view?.findChildByName("promo_text");
+    if (promoText != null) {
+      promoText.textColor = VideoOfferExtension.LINK_COLOR_NORMAL;
     }
   }, "onTextRegionMouseOut");
 };

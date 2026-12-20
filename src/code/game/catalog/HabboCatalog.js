@@ -898,13 +898,13 @@ var HabboCatalog = class HabboCatalog extends Component {
     }
   }
   setLeftPaneVisibility(visible) {
-    let childByName = this._mainContainer?.findChildByName("navigationContainer");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let navigationContainer = this._mainContainer?.findChildByName("navigationContainer");
+    if (navigationContainer != null) {
+      navigationContainer.visible = visible;
     }
-    let childByName2 = this._mainContainer?.findChildByName("searchContainer");
-    if (childByName2 != null) {
-      childByName2.visible = visible;
+    let searchContainer = this._mainContainer?.findChildByName("searchContainer");
+    if (searchContainer != null) {
+      searchContainer.visible = visible;
     }
   }
   isHabbiconOfferOwned(unknownIHabboCatalog1) {
@@ -1409,12 +1409,12 @@ var HabboCatalog = class HabboCatalog extends Component {
       WindowMouseEvent.CLICK,
       () => this.onWindowClose(),
     );
-    let childByName = mainWindow.findChildByName("search.input");
-    if (childByName != null) {
+    let searchInput = mainWindow.findChildByName("search.input");
+    if (searchInput != null) {
       let searchHandler = this.onSearchInputEvent.bind(this);
-      childByName.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, searchHandler);
-      childByName.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, searchHandler);
-      childByName.setSelection(0, childByName.text.length);
+      searchInput.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, searchHandler);
+      searchInput.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, searchHandler);
+      searchInput.setSelection(0, searchInput.text.length);
       mainWindow
         .findChildByName("clear_search_button")
         ?.addEventListener(WindowMouseEvent.CLICK, this.onClearSearch.bind(this));
@@ -1699,13 +1699,13 @@ var HabboCatalog = class HabboCatalog extends Component {
     for (let catalogState of this._catalogStates?.values() ?? []) {
       let mainContainer = catalogState.mainContainer;
       if (mainContainer == null) continue;
-      let childByName = mainContainer.findChildByName("clubText");
-      if (childByName != null) {
-        childByName.caption = this._localization.getLocalization(clubLocalizationKey);
+      let clubText = mainContainer.findChildByName("clubText");
+      if (clubText != null) {
+        clubText.caption = this._localization.getLocalization(clubLocalizationKey);
       }
-      let childByName2 = mainContainer.findChildByName("clubIcon");
-      if (childByName2 != null) {
-        childByName2.style = this._purse.isVIP ? 20 : 19;
+      let clubIcon = mainContainer.findChildByName("clubIcon");
+      if (clubIcon != null) {
+        clubIcon.style = this._purse.isVIP ? 20 : 19;
       }
     }
     this.events.dispatchEvent?.(new PurseUpdateEvent(PurseUpdateEvent.CATALOG_PURSE_UPDATE));
@@ -1736,10 +1736,10 @@ var HabboCatalog = class HabboCatalog extends Component {
     return this.useNonTabbedCatalog(catalogType) ? "catalog_ubuntu" : "catalog_ubuntu_with_tabs";
   }
   focusSearchInput(container) {
-    let childByName = container.findChildByName("search.input");
-    if (childByName != null) {
-      childByName.focus();
-      childByName.setSelection(0, childByName.text.length);
+    let searchInput = container.findChildByName("search.input");
+    if (searchInput != null) {
+      searchInput.focus();
+      searchInput.setSelection(0, searchInput.text.length);
     }
   }
   setCatalogBusy(catalogType, busy) {
@@ -1750,9 +1750,9 @@ var HabboCatalog = class HabboCatalog extends Component {
       : catalogType === CatalogType.NORMAL
         ? "${catalog.title}"
         : "${builder.catalog.title}";
-    let childByName = mainContainer.findChildByName("search_waiting_for_results_mask");
-    if (childByName != null) {
-      childByName.visible = busy;
+    let waitingForResultsMask = mainContainer.findChildByName("search_waiting_for_results_mask");
+    if (waitingForResultsMask != null) {
+      waitingForResultsMask.visible = busy;
     }
   }
   refreshCatalogWindowChrome(catalogType, window) {
@@ -1760,17 +1760,17 @@ var HabboCatalog = class HabboCatalog extends Component {
     let isNormalCatalog = catalogType === CatalogType.NORMAL;
     window.color = isNormalCatalog ? 4296112 : 16758076;
     window.caption = isNormalCatalog ? "${catalog.title}" : "${builder.catalog.title}";
-    let childByName = window.findChildByName("catalog.header.background.border");
-    if (childByName != null) {
-      childByName.color = isNormalCatalog ? 4281819765 : 4283320388;
+    let catalogHeaderBackgroundBorder = window.findChildByName("catalog.header.background.border");
+    if (catalogHeaderBackgroundBorder != null) {
+      catalogHeaderBackgroundBorder.color = isNormalCatalog ? 4281819765 : 4283320388;
     }
-    let childByName2 = window.findChildByName("catalog.header.background.body");
-    if (childByName2 != null) {
-      childByName2.color = isNormalCatalog ? 4279123794 : 4281149220;
+    let catalogHeaderBackgroundBody = window.findChildByName("catalog.header.background.body");
+    if (catalogHeaderBackgroundBody != null) {
+      catalogHeaderBackgroundBody.color = isNormalCatalog ? 4279123794 : 4281149220;
     }
-    let childByName3 = window.findChildByName("catalog.mode.header");
-    if (childByName3 != null) {
-      childByName3.visible = isNormalCatalog;
+    let catalogModeHeader = window.findChildByName("catalog.mode.header");
+    if (catalogModeHeader != null) {
+      catalogModeHeader.visible = isNormalCatalog;
     }
     let builderHeader = window.findChildByName("builder.mode.header");
     if (builderHeader != null) {
@@ -1778,23 +1778,23 @@ var HabboCatalog = class HabboCatalog extends Component {
     }
   }
   onClearSearch(windowMouseEvent = null) {
-    let childByName = this._mainContainer?.findChildByName("search.input");
-    if (childByName == null || this._mainContainer == null) return;
+    let searchInput = this._mainContainer?.findChildByName("search.input");
+    if (searchInput == null || this._mainContainer == null) return;
     this._keyUpSearchTimer?.stop();
-    childByName.text = "";
-    childByName.setSelection(0, childByName.text.length);
-    childByName.focus();
-    let childByName2 = this._mainContainer.findChildByName("search.clear.icon");
-    if (childByName2 != null) {
-      childByName2.assetUri = "common_small_pen";
+    searchInput.text = "";
+    searchInput.setSelection(0, searchInput.text.length);
+    searchInput.focus();
+    let searchClearIcon = this._mainContainer.findChildByName("search.clear.icon");
+    if (searchClearIcon != null) {
+      searchClearIcon.assetUri = "common_small_pen";
     }
     let previousPageId = this._catalogViewer?.previousPageId ?? 0;
     if (previousPageId > 0 || getPrivateMarketplacePage(previousPageId) != null) {
       this.currentCatalogNavigator?.openPageById(previousPageId, -1);
     }
-    let childByName3 = this._mainContainer.findChildByName("search.helper");
-    if (childByName3 != null) {
-      childByName3.visible = true;
+    let searchHelper = this._mainContainer.findChildByName("search.helper");
+    if (searchHelper != null) {
+      searchHelper.visible = true;
     }
   }
   onSearchInputEvent(windowKeyboardEvent) {
@@ -1813,13 +1813,13 @@ var HabboCatalog = class HabboCatalog extends Component {
       this._keyUpSearchTimer.addEventListener(TimerEvent.TIMER, this.onKeyUpSearchTimer);
       this._keyUpSearchTimer.start();
     }
-    let childByName = this._mainContainer.findChildByName("search.helper");
-    if (childByName != null) {
-      childByName.visible = target.text.length === 0;
+    let searchHelper = this._mainContainer.findChildByName("search.helper");
+    if (searchHelper != null) {
+      searchHelper.visible = target.text.length === 0;
     }
-    let childByName2 = this._mainContainer.findChildByName("search.clear.icon");
-    if (childByName2 != null) {
-      childByName2.assetUri = target.text.length > 0 ? "icons_close" : "common_small_pen";
+    let searchClearIcon = this._mainContainer.findChildByName("search.clear.icon");
+    if (searchClearIcon != null) {
+      searchClearIcon.assetUri = target.text.length > 0 ? "icons_close" : "common_small_pen";
     }
     if (target.text.length === 0) {
       this.onClearSearch();

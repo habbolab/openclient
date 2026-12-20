@@ -80,9 +80,9 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
       return;
     }
     let content = target.assetLoader?.content ?? null;
-    let assetByName = this._dataAssetLibrary?.getAssetByName("furnidata");
-    if (assetByName != null) {
-      this._dataAssetLibrary?.removeAsset(assetByName)?.dispose();
+    let furnidata = this._dataAssetLibrary?.getAssetByName("furnidata");
+    if (furnidata != null) {
+      this._dataAssetLibrary?.removeAsset(furnidata)?.dispose();
     }
     if (content == null) {
       this.onMalformedData(event.status);

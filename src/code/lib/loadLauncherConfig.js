@@ -20,9 +20,9 @@ async function loadLauncherConfig() {
 }
 __name(loadLauncherConfig, "loadLauncherConfig");
 function ensureRootElement() {
-  let i = document.getElementById("app");
-  if (i == null) throw new Error("Missing #app root element.");
-  return i;
+  let elementById = document.getElementById("app");
+  if (elementById == null) throw new Error("Missing #app root element.");
+  return elementById;
 }
 __name(ensureRootElement, "ensureRootElement");
 async function readStartupArguments() {
@@ -36,17 +36,17 @@ async function readStartupArguments() {
     // end patch 038-launcher-error-text
     return productionStartupArguments(await r.json());
   }
-  let i = new URLSearchParams(window.location.search);
+  let urlSearchParams = new URLSearchParams(window.location.search);
   let e = [];
-  let t = i.get("habbo_air_tcp_proxy_config");
-  for (let [r, a] of i.entries())
+  let t = urlSearchParams.get("habbo_air_tcp_proxy_config");
+  for (let [r, a] of urlSearchParams.entries())
     if (!(r === "habbo_air_tcp_proxy_config" || r === airLaunchTokenKey)) {
       e.push(`-${r}`);
       e.push(a);
     }
   if (t != null && t !== "") {
-    let r = await loadTcpProxyConfig(t);
-    for (let [a, s] of Object.entries(r.startupArguments ?? {})) {
+    let tcpProxyConfig = await loadTcpProxyConfig(t);
+    for (let [a, s] of Object.entries(tcpProxyConfig.startupArguments ?? {})) {
       e.push(`-${a}`);
       e.push(String(s));
     }
@@ -102,12 +102,12 @@ function installBrowserExternalInterfaces() {
     try {
       let c = parseSafeHttpUrl(o, window.location.href);
       if (!c) return false;
-      let f = c.href;
+      let href = c.href;
       return typeof Reflect.get(globalThis, "__flashNavigateToURL") == "function"
-        ? (navigateToURL(new URLRequest(f), d), true)
+        ? (navigateToURL(new URLRequest(href), d), true)
         : d === "_self"
-          ? (window.location.assign(f), true)
-          : window.open(f, d, "noopener") != null;
+          ? (window.location.assign(href), true)
+          : window.open(href, d, "noopener") != null;
     } catch {
       return false;
     }
@@ -169,8 +169,8 @@ function installBrowserExternalInterfaces() {
       window.setTimeout(() => {
         try {
           o();
-        } catch (d) {
-          a("warn", "targetedWebOfferCheckFailed", d);
+        } catch (error) {
+          a("warn", "targetedWebOfferCheckFailed", error);
         }
       }, 0);
     }

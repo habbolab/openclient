@@ -83,8 +83,8 @@ var SoundSettingsView = class {
   }
   updateUnseenItemCount(e, t) {}
   createWindow() {
-    let assetByName = this.toolbar.assets.getAssetByName("me_menu_sound_settings_xml");
-    this._window = this.toolbar.windowManager.buildFromXML(assetByName?.content);
+    let menuSoundSettingsXml = this.toolbar.assets.getAssetByName("me_menu_sound_settings_xml");
+    this._window = this.toolbar.windowManager.buildFromXML(menuSoundSettingsXml?.content);
     if (this._window == null) throw new Error("Failed to construct sound settings window from XML.");
     this._window.procedure = this.onButtonClicked;
     this.initGraphicsSettings();
@@ -96,31 +96,31 @@ var SoundSettingsView = class {
   }
   initGraphicsSettings() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("graphics_settings");
+    let graphicsSettings = this._window.findChildByName("graphics_settings");
     let host = RendererSettings.host;
     let hasHost = host != null;
-    if (childByName != null) {
-      childByName.visible = hasHost;
+    if (graphicsSettings != null) {
+      graphicsSettings.visible = hasHost;
     }
     if (hasHost) {
-      let childByName = this._window.findChildByName("graphics_renderer");
-      let childByName2 = this._window.findChildByName("graphics_renderer_option");
-      if (childByName != null && childByName2 != null) {
-        this._rendererMenu = childByName;
+      let graphicsRenderer = this._window.findChildByName("graphics_renderer");
+      let graphicsRendererOption = this._window.findChildByName("graphics_renderer_option");
+      if (graphicsRenderer != null && graphicsRendererOption != null) {
+        this._rendererMenu = graphicsRenderer;
         let renderers = [
           "WebGL",
           this.localize("memenu.settings.graphics.webgpu.experimental", "WebGPU (experimental)"),
         ];
         for (let [index, label] of renderers.entries()) {
-          let menuItem = childByName2.clone();
+          let menuItem = graphicsRendererOption.clone();
           menuItem.visible = true;
           menuItem.findChildByName("graphics_renderer_option_label").caption = label;
           menuItem.findChildByName("active_renderer_check").visible =
             host.backend === (index === 1 ? "webgpu" : "webgl");
-          childByName.addMenuItem(menuItem);
+          graphicsRenderer.addMenuItem(menuItem);
         }
-        childByName.selection = host.preference === "webgpu" ? 1 : 0;
-        childByName.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRendererSelected);
+        graphicsRenderer.selection = host.preference === "webgpu" ? 1 : 0;
+        graphicsRenderer.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRendererSelected);
       }
       this._window.findChildByName("graphics_renderer_label").caption = this.localize(
         "memenu.settings.graphics.renderer",
@@ -144,11 +144,11 @@ var SoundSettingsView = class {
     if (host == null || this._window == null) return;
     let selection = this._rendererMenu?.selection;
     let changed = (selection === 0 || selection === 1) && (selection === 1 ? "webgpu" : "webgl") !== host.preference;
-    let childByName = this._window.findChildByName("graphics_renderer_apply");
+    let graphicsRendererApply = this._window.findChildByName("graphics_renderer_apply");
     if (changed) {
-      childByName?.enable();
+      graphicsRendererApply?.enable();
     } else {
-      childByName?.disable();
+      graphicsRendererApply?.disable();
     }
     let status = "";
     if (changed) status = this.localize("memenu.settings.graphics.reload", "Reloading will reconnect you to Habbo.");
@@ -169,18 +169,20 @@ var SoundSettingsView = class {
   setGraphicsStatus(status) {
     let window = this._window;
     if (window == null) return;
-    let childByName = window.findChildByName("graphics_settings");
-    let childByName2 = window.findChildByName("graphics_renderer_status");
-    let childByName3 = window.findChildByName("back_btn");
-    if (!(childByName == null || childByName2 == null || childByName3 == null)) {
-      childByName2.caption = status;
-      childByName2.visible = status.length > 0;
-      if (childByName2.visible) {
-        childByName2.height = Math.ceil(childByName2.textHeight) + 4;
+    let graphicsSettings = window.findChildByName("graphics_settings");
+    let graphicsRendererStatus = window.findChildByName("graphics_renderer_status");
+    let backButton = window.findChildByName("back_btn");
+    if (!(graphicsSettings == null || graphicsRendererStatus == null || backButton == null)) {
+      graphicsRendererStatus.caption = status;
+      graphicsRendererStatus.visible = status.length > 0;
+      if (graphicsRendererStatus.visible) {
+        graphicsRendererStatus.height = Math.ceil(graphicsRendererStatus.textHeight) + 4;
       }
-      childByName.height = childByName2.visible ? childByName2.bottom : childByName2.y;
-      window.height = childByName.bottom + childByName3.height + 10;
-      childByName3.y = childByName.bottom;
+      graphicsSettings.height = graphicsRendererStatus.visible
+        ? graphicsRendererStatus.bottom
+        : graphicsRendererStatus.y;
+      window.height = graphicsSettings.bottom + backButton.height + 10;
+      backButton.y = graphicsSettings.bottom;
     }
   }
   onButtonClicked = __name((event, target) => {

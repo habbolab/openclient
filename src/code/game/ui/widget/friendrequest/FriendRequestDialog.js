@@ -29,31 +29,31 @@ var FriendRequestDialog = class {
   }
   createWindow() {
     if (this._widget?.assets == null || this._widget.windowManager == null) return;
-    let assetByName = this._widget.assets.getAssetByName("instant_friend_request");
+    let instantFriendRequest = this._widget.assets.getAssetByName("instant_friend_request");
     if (
-      assetByName == null ||
-      ((this._window = this._widget.windowManager.buildFromXML(assetByName.content, 0)), this._window == null)
+      instantFriendRequest == null ||
+      ((this._window = this._widget.windowManager.buildFromXML(instantFriendRequest.content, 0)), this._window == null)
     )
       return;
     this._window.addEventListener(WindowEvent.WINDOW_EVENT_DEACTIVATED, this.onDeactivated);
-    let childByName = this._window.findChildByName("profile_region");
-    if (childByName != null) {
-      childByName.procedure = this.onProfile;
-      childByName.toolTipCaption =
+    let profileRegion = this._window.findChildByName("profile_region");
+    if (profileRegion != null) {
+      profileRegion.procedure = this.onProfile;
+      profileRegion.toolTipCaption =
         this._widget.localizations?.getLocalization("infostand.profile.link.tooltip", "") ?? "";
-      childByName.toolTipDelay = 100;
+      profileRegion.toolTipDelay = 100;
     }
-    let childByName2 = this._window.findChildByName("text");
-    if (childByName2 != null) {
-      childByName2.text =
+    let text = this._window.findChildByName("text");
+    if (text != null) {
+      text.text =
         this._widget.localizations?.registerParameter("widget.friendrequest.from", "username", this._userName) ?? "";
     }
     this.addMouseClickListener(this._window.findChildByName("accept_button"), this.onAccept);
     this.addMouseClickListener(this._window.findChildByName("decline_button"), this.onDecline);
     this.addMouseClickListener(this._window.findChildByName("close_button"), this.onClose);
-    let childByName3 = this._window.findChildByName("profile_icon");
-    if (childByName3 != null) {
-      childByName3.procedure = this.onProfileIcon;
+    let profileIcon = this._window.findChildByName("profile_icon");
+    if (profileIcon != null) {
+      profileIcon.procedure = this.onProfileIcon;
     }
     this._window.procedure = this.windowEventHandler;
     this._window.visible = false;

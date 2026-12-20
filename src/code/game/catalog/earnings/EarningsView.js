@@ -28,18 +28,18 @@ var EarningsView = class EarningsView {
     if (this._window == null) return;
     this._window.procedure = this.windowProcedure;
     this._window.center();
-    let childByName = this._window.findChildByName("scrolling_earnings_list");
-    if (childByName == null) return;
-    let childByName2 = childByName.findChildByName("snowstorm_container");
-    let childByName3 = childByName.findChildByName("games_container");
-    let agencyContainer = childByName.findChildByName("agency_container");
-    let wiredChestContainer = childByName.findChildByName("wiredchest_container");
-    if (!controller.getBoolean("games_icon_enabled") && childByName2 != null) {
-      childByName2.visible = false;
+    let scrollingEarningsList = this._window.findChildByName("scrolling_earnings_list");
+    if (scrollingEarningsList == null) return;
+    let snowstormContainer = scrollingEarningsList.findChildByName("snowstorm_container");
+    let gamesContainer = scrollingEarningsList.findChildByName("games_container");
+    let agencyContainer = scrollingEarningsList.findChildByName("agency_container");
+    let wiredChestContainer = scrollingEarningsList.findChildByName("wiredchest_container");
+    if (!controller.getBoolean("games_icon_enabled") && snowstormContainer != null) {
+      snowstormContainer.visible = false;
     }
     if (!controller.getBoolean("wired.game_earnings")) {
-      if (childByName3 != null) {
-        childByName3.visible = false;
+      if (gamesContainer != null) {
+        gamesContainer.visible = false;
       }
       if (agencyContainer != null) {
         agencyContainer.visible = false;
@@ -94,9 +94,9 @@ var EarningsView = class EarningsView {
     for (let a of this._rewardCategories) {
       let s = categoriesWithRewards.indexOf(a) >= 0;
       if (s && a === "wiredchest") {
-        let childByName = this._window?.findChildByName("wiredchest_container");
-        if (childByName != null) {
-          childByName.visible = true;
+        let wiredchestContainer = this._window?.findChildByName("wiredchest_container");
+        if (wiredchestContainer != null) {
+          wiredchestContainer.visible = true;
         }
       }
       if (s) {

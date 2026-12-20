@@ -77,9 +77,9 @@ var WiredUIKeyboardKey = class WiredUIKeyboardKey {
   }
   set enabled(enabled) {
     WindowUtils.disableSection(this._window, !enabled);
-    let childByName = this._window.getChildByName("key_arrow");
-    if (childByName) {
-      WindowUtils.disableSection(childByName, !enabled);
+    let keyArrow = this._window.getChildByName("key_arrow");
+    if (keyArrow) {
+      WindowUtils.disableSection(keyArrow, !enabled);
     }
   }
   get window() {

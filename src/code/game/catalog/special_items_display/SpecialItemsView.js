@@ -375,13 +375,13 @@ var SpecialItemsView = class SpecialItemsView {
     if (widget != null) {
       widget.blend = plaqueBlend;
     }
-    let childByName = this.itemScrollArea?.findChildByName("_SCROLLBAR")?.findChildByName("slider_track");
-    let childByName2 = childByName?.findChildByName("slider_bar");
-    if (childByName != null) {
-      childByName.blend = plaqueBlend;
+    let sliderTrack = this.itemScrollArea?.findChildByName("_SCROLLBAR")?.findChildByName("slider_track");
+    let sliderBar = sliderTrack?.findChildByName("slider_bar");
+    if (sliderTrack != null) {
+      sliderTrack.blend = plaqueBlend;
     }
-    if (childByName2 != null) {
-      childByName2.blend = plaqueBlend;
+    if (sliderBar != null) {
+      sliderBar.blend = plaqueBlend;
     }
   }
   set selectedPage(pageIndex) {

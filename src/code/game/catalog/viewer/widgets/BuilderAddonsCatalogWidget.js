@@ -9,14 +9,14 @@ var BuilderAddonsCatalogWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this._window.procedure = this.windowProcedure;
-    let childByName = this._window?.findChildByName("addons_list");
-    let itemTemplate = childByName?.removeListItemAt(0);
+    let addonsList = this._window?.findChildByName("addons_list");
+    let itemTemplate = addonsList?.removeListItemAt(0);
     let hasBuilderTime = this._catalog.builderSecondsLeft > 0;
     let offers = this.page?.offers ?? [];
     if (this._window?.findChildByName("trial_warning")) {
       this._window.findChildByName("trial_warning").visible = !hasBuilderTime;
     }
-    if (childByName == null || itemTemplate == null) return true;
+    if (addonsList == null || itemTemplate == null) return true;
     let itemIndex = 0;
     for (let offer of offers) {
       let listItem = itemTemplate.clone();
@@ -26,11 +26,11 @@ var BuilderAddonsCatalogWidget = class extends CatalogWidget {
       if (listItem.findChildByName("item_price")) {
         listItem.findChildByName("item_price").caption = offer.priceInCredits.toString();
       }
-      let childByName2 = listItem.findChildByName("item_buy");
-      if (childByName2 != null) {
-        childByName2.id = itemIndex;
+      let itemBuy = listItem.findChildByName("item_buy");
+      if (itemBuy != null) {
+        itemBuy.id = itemIndex;
         if (!hasBuilderTime) {
-          childByName2.disable();
+          itemBuy.disable();
         }
       }
       if (offer.priceInActivityPoints > 0) {
@@ -44,7 +44,7 @@ var BuilderAddonsCatalogWidget = class extends CatalogWidget {
           listItem.findChildByName("diamonds_price").caption = offer.priceInActivityPoints.toString();
         }
       }
-      childByName.addListItem(listItem);
+      addonsList.addListItem(listItem);
       itemIndex++;
     }
     return true;

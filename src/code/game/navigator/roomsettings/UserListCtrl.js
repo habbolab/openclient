@@ -52,10 +52,10 @@ var UserListCtrl = class UserListCtrl {
   }
   getListEntry(rowId) {
     let rowView = this.getRowView();
-    let childByName = rowView.findChildByName("bg_region");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onRowBgMouseClick);
-    childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
-    childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
+    let backgroundRegion = rowView.findChildByName("bg_region");
+    backgroundRegion?.addEventListener(WindowMouseEvent.CLICK, this.onRowBgMouseClick);
+    backgroundRegion?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
+    backgroundRegion?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
     ExtendedProfileIcon.setup(rowView, this.onUserInfoMouseClick);
     rowView.id = rowId;
     return rowView;
@@ -80,13 +80,13 @@ var UserListCtrl = class UserListCtrl {
   }
   refreshEntryDetails(rowView, bannedUserData) {
     rowView.findChildByName("user_name_txt").caption = bannedUserData.userName;
-    let childByName = rowView.findChildByName("bg_region");
-    if (childByName != null) {
-      childByName.id = bannedUserData.userId;
+    let backgroundRegion = rowView.findChildByName("bg_region");
+    if (backgroundRegion != null) {
+      backgroundRegion.id = bannedUserData.userId;
     }
-    let childByName2 = rowView.findChildByName("user_info_region");
-    if (childByName2 != null) {
-      childByName2.id = bannedUserData.userId;
+    let userInfoRegion = rowView.findChildByName("user_info_region");
+    if (userInfoRegion != null) {
+      userInfoRegion.id = bannedUserData.userId;
     }
     ExtendedProfileIcon.setUserInfoState(false, rowView);
   }
@@ -94,18 +94,18 @@ var UserListCtrl = class UserListCtrl {
     let parent = event.target?.parent;
     if (parent == null) return;
     parent.color = this.getBgColor(-1, true);
-    let childByName = parent.findChildByName("arrow_icon");
-    if (childByName != null) {
-      childByName.visible = true;
+    let arrowIcon = parent.findChildByName("arrow_icon");
+    if (arrowIcon != null) {
+      arrowIcon.visible = true;
     }
   }, "onBgMouseOver");
   onBgMouseOut = __name((event) => {
     let parent = event.target?.parent;
     if (parent == null) return;
     parent.color = this.getBgColor(parent.id, false);
-    let childByName = parent.findChildByName("arrow_icon");
-    if (childByName != null) {
-      childByName.visible = false;
+    let arrowIcon = parent.findChildByName("arrow_icon");
+    if (arrowIcon != null) {
+      arrowIcon.visible = false;
     }
   }, "onBgMouseOut");
   onUserInfoMouseClick = __name((event) => {

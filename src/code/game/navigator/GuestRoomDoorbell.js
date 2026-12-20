@@ -23,9 +23,9 @@ var GuestRoomDoorbell = class {
     }
     this._window.visible = true;
     this._window.activate();
-    let childByName = this._window.findChildByName("room_name");
-    if (childByName != null) {
-      childByName.text = roomData.roomName;
+    let roomName = this._window.findChildByName("room_name");
+    if (roomName != null) {
+      roomName.text = roomData.roomName;
     }
     if (this._isWaitingAtDoor) {
       this.setText("info", "${navigator.doorbell.waiting}");
@@ -69,15 +69,15 @@ var GuestRoomDoorbell = class {
   }
   createWindow() {
     if (this._window != null) return;
-    let assetByName = this._navigator?.assets.getAssetByName("doorbell_xml");
-    this._window = this._navigator?.windowManager.buildFromXML(assetByName?.content, 2);
+    let doorbellXml = this._navigator?.assets.getAssetByName("doorbell_xml");
+    this._window = this._navigator?.windowManager.buildFromXML(doorbellXml?.content, 2);
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("ring");
-    let childByName2 = this._window.findChildByName("cancel_region");
-    let childByTag = this._window.findChildByTag("close");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.ringDoorbell);
-    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.close);
-    childByTag?.addEventListener(WindowMouseEvent.CLICK, this.close);
+    let ring = this._window.findChildByName("ring");
+    let cancelRegion = this._window.findChildByName("cancel_region");
+    let close = this._window.findChildByTag("close");
+    ring?.addEventListener(WindowMouseEvent.CLICK, this.ringDoorbell);
+    cancelRegion?.addEventListener(WindowMouseEvent.CLICK, this.close);
+    close?.addEventListener(WindowMouseEvent.CLICK, this.close);
   }
   setText(name, text) {
     let childByName = this._window?.findChildByName(name);

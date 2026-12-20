@@ -19,9 +19,9 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
   }
   init() {
     if (!super.init()) return false;
-    let childByName = this.window?.getChildByName("catalog_floor_preview_example");
-    if (childByName != null) {
-      childByName.procedure = this.eventProc;
+    let catalogFloorPreviewExample = this.window?.getChildByName("catalog_floor_preview_example");
+    if (catalogFloorPreviewExample != null) {
+      catalogFloorPreviewExample.procedure = this.eventProc;
     }
     this.events?.addEventListener?.(CatalogWidgetEventEnum.UPDATE_ROOM_PREVIEW, this.onUpdateRoomPreview);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onPreviewProduct);
@@ -109,24 +109,43 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
   }, "onUpdateRoomPreview");
   setRoomImage(roomImage, windowImage) {
     if (this.window == null || this.window.disposed) return;
-    let childByName = this.window.getChildByName("catalog_floor_preview_example");
-    if (childByName == null) return;
-    if (childByName.bitmap == null) {
-      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
+    let catalogFloorPreviewExample = this.window.getChildByName("catalog_floor_preview_example");
+    if (catalogFloorPreviewExample == null) return;
+    if (catalogFloorPreviewExample.bitmap == null) {
+      catalogFloorPreviewExample.bitmap = new BitmapData(
+        catalogFloorPreviewExample.width,
+        catalogFloorPreviewExample.height,
+        true,
+        16777215,
+      );
     }
     let offsetX = -45;
     let offsetY = 20;
-    childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
-    let roomX = (childByName.width - roomImage.width) / 2 + offsetX;
-    let roomY = (childByName.height - roomImage.height) / 2 + offsetY;
-    childByName.bitmap.copyPixels(roomImage, roomImage.rect, new FlashPoint(roomX, roomY), null, null, true);
-    let windowX = childByName.width / 2 + offsetX;
-    let windowY = childByName.height / 2 + offsetY - windowImage.height;
+    catalogFloorPreviewExample.bitmap.fillRect(catalogFloorPreviewExample.bitmap.rect, 16777215);
+    let roomX = (catalogFloorPreviewExample.width - roomImage.width) / 2 + offsetX;
+    let roomY = (catalogFloorPreviewExample.height - roomImage.height) / 2 + offsetY;
+    catalogFloorPreviewExample.bitmap.copyPixels(
+      roomImage,
+      roomImage.rect,
+      new FlashPoint(roomX, roomY),
+      null,
+      null,
+      true,
+    );
+    let windowX = catalogFloorPreviewExample.width / 2 + offsetX;
+    let windowY = catalogFloorPreviewExample.height / 2 + offsetY - windowImage.height;
     // patch 011-spaces-preview-window
     windowX += 4;
     windowY += 30;
     // end patch 011-spaces-preview-window
-    childByName.bitmap.copyPixels(windowImage, windowImage.rect, new FlashPoint(windowX, windowY), null, null, true);
-    childByName.invalidate();
+    catalogFloorPreviewExample.bitmap.copyPixels(
+      windowImage,
+      windowImage.rect,
+      new FlashPoint(windowX, windowY),
+      null,
+      null,
+      true,
+    );
+    catalogFloorPreviewExample.invalidate();
   }
 };

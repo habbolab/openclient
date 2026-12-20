@@ -7,13 +7,13 @@ var MultiProductContainer = class extends SingleProductContainer {
   }
   initProductIcon(roomEngine, stuffData = null) {
     super.initProductIcon(roomEngine, stuffData);
-    let childByName = this._view?.findChildByName("multiContainer");
-    if (childByName != null) {
-      childByName.visible = true;
+    let multiContainer = this._view?.findChildByName("multiContainer");
+    if (multiContainer != null) {
+      multiContainer.visible = true;
     }
-    let childByName2 = this._view?.findChildByName("multiCounter");
-    if (childByName2 != null && this.firstProduct != null) {
-      childByName2.text = `x${this.firstProduct.productCount}`;
+    let multiCounter = this._view?.findChildByName("multiCounter");
+    if (multiCounter != null && this.firstProduct != null) {
+      multiCounter.text = `x${this.firstProduct.productCount}`;
     }
     this.setClubIconLevel(this.offer.clubLevel);
   }

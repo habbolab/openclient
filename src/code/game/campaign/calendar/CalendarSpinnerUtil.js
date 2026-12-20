@@ -3,24 +3,24 @@ var CalendarSpinnerUtil = class {
     __name(this, "CalendarSpinnerUtil");
   }
   static createGradients(calendarView, itemCount) {
-    let childByName = calendarView.window.findChildByName("gradient1");
-    if (childByName != null) {
+    let gradient1 = calendarView.window.findChildByName("gradient1");
+    if (gradient1 != null) {
       let leftWidth = Math.max(
         1,
         calendarView.calculateItemListWidth(itemCount) -
           calendarView.itemList.scrollH * calendarView.itemList.maxScrollH,
       );
-      childByName.bitmap = this.createGradientBitmap(leftWidth, calendarView.itemList.height, [0.6, 0.2]);
+      gradient1.bitmap = this.createGradientBitmap(leftWidth, calendarView.itemList.height, [0.6, 0.2]);
     }
-    let childByName2 = calendarView.window.findChildByName("gradient2");
-    if (childByName2 != null) {
-      let width = childByName?.bitmap?.width ?? 0;
+    let gradient2 = calendarView.window.findChildByName("gradient2");
+    if (gradient2 != null) {
+      let width = gradient1?.bitmap?.width ?? 0;
       let rightWidth = Math.max(
         1,
         calendarView.scrollerWidth - (width + calendarView.itemWidth + calendarView.itemGap),
       );
-      childByName2.bitmap = this.createGradientBitmap(rightWidth, calendarView.itemList.height, [0.2, 0.6]);
-      childByName2.x = calendarView.scrollerWidth - rightWidth;
+      gradient2.bitmap = this.createGradientBitmap(rightWidth, calendarView.itemList.height, [0.2, 0.6]);
+      gradient2.x = calendarView.scrollerWidth - rightWidth;
     }
   }
   static createGradientBitmap(width, height, alphaRange) {

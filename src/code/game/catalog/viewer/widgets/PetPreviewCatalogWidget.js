@@ -43,8 +43,8 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
       this._teaserImagePosition = new FlashPoint(this._teaserImage.x, this._teaserImage.y);
     }
     let catalog = this.page?.viewer.catalog;
-    let assetByName = catalog?.assets.getAssetByName("gridItem");
-    this._gridItemLayout = assetByName?.content ?? null;
+    let gridItem = catalog?.assets.getAssetByName("gridItem");
+    this._gridItemLayout = gridItem?.content ?? null;
     let petImage =
       catalog?.roomEngine?.getPetImage(
         PetPreviewCatalogWidget.DEFAULT_PET_TYPE,

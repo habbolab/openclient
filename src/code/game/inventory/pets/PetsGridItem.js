@@ -80,16 +80,16 @@ var PetsGridItem = class PetsGridItem {
     }
   }
   setPetImage(bitmapData) {
-    let childByName = this._window?.findChildByName("bitmap");
-    if (childByName == null || bitmapData == null) return;
-    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let bitmap = this._window?.findChildByName("bitmap");
+    if (bitmap == null || bitmapData == null) return;
+    let bitmapData2 = new BitmapData(bitmap.width, bitmap.height, true, 0);
     bitmapData2.copyPixels(
       bitmapData,
       bitmapData.rect,
       new FlashPoint(bitmapData2.width / 2 - bitmapData.width / 2, bitmapData2.height / 2 - bitmapData.height / 2),
     );
-    childByName.bitmap?.dispose();
-    childByName.bitmap = bitmapData2;
+    bitmap.bitmap?.dispose();
+    bitmap.bitmap = bitmapData2;
   }
   setUnseen(isUnseen) {
     if (this._isUnseen !== isUnseen) {
@@ -122,9 +122,9 @@ var PetsGridItem = class PetsGridItem {
     }
   }
   updateStatusGraphics() {
-    let childByName = this._window?.findChildByName("outline");
-    if (childByName != null) {
-      childByName.visible = this._isSelected;
+    let outline = this._window?.findChildByName("outline");
+    if (outline != null) {
+      outline.visible = this._isSelected;
     }
     if (this._bGCOLOR == null) {
       this._bGCOLOR = this._window?.findChildByTag("BG_COLOR") ?? null;
@@ -135,14 +135,14 @@ var PetsGridItem = class PetsGridItem {
   }
   updateRarityOverlay() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("rarity_item_overlay_container");
-    if (childByName != null)
+    let rarityItemOverlayContainer = this._window.findChildByName("rarity_item_overlay_container");
+    if (rarityItemOverlayContainer != null)
       if (this._petData != null && this._petData.rarityLevel >= 0) {
-        let widget = childByName.widget;
+        let widget = rarityItemOverlayContainer.widget;
         if (widget != null) {
           widget.rarityLevel = this._petData.rarityLevel;
         }
-        childByName.visible = true;
-      } else childByName.visible = false;
+        rarityItemOverlayContainer.visible = true;
+      } else rarityItemOverlayContainer.visible = false;
   }
 };

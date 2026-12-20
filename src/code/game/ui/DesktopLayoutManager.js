@@ -18,9 +18,9 @@ var DesktopLayoutManager = class DesktopLayoutManager {
     this._layoutContainer.width = this._layoutContainer.desktop.width;
     this._layoutContainer.height = this._layoutContainer.desktop.height;
     this._layoutContainer.desktop?.addChild(this._layoutContainer);
-    let childByTag = this._layoutContainer.findChildByTag("room_widget_infostand");
-    if (childByTag != null) {
-      childByTag.y -= DesktopLayoutManager.BOTTOM_MARGIN;
+    let roomWidgetInfostand = this._layoutContainer.findChildByTag("room_widget_infostand");
+    if (roomWidgetInfostand != null) {
+      roomWidgetInfostand.y -= DesktopLayoutManager.BOTTOM_MARGIN;
     }
     for (let i = 0; i < this._layoutContainer.numChildren; i++) {
       let child = this._layoutContainer.getChildAt(i);

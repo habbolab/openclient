@@ -169,18 +169,18 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
   showIcon(bitmapData) {
     let icon = bitmapData ?? new BitmapData(1, 1, true, 0);
     if (this._window == null || this._window.disposed) return;
-    let childByName = this._window.findChildByName("gift_image");
-    if (childByName == null) return;
-    childByName.bitmap?.dispose();
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-    let flashPoint = new FlashPoint((childByName.width - icon.width) / 2, (childByName.height - icon.height) / 2);
-    childByName.bitmap.copyPixels(icon, icon.rect, flashPoint);
+    let giftImage = this._window.findChildByName("gift_image");
+    if (giftImage == null) return;
+    giftImage.bitmap?.dispose();
+    giftImage.bitmap = new BitmapData(giftImage.width, giftImage.height, true, 0);
+    let flashPoint = new FlashPoint((giftImage.width - icon.width) / 2, (giftImage.height - icon.height) / 2);
+    giftImage.bitmap.copyPixels(icon, icon.rect, flashPoint);
   }
   showGiftOpenedInterface() {
     if (this._objectId < 0) return;
     this._window?.dispose();
-    let assetByName = this.assets?.getAssetByName("packagecard_new_opened");
-    this._window = this.windowManager?.buildFromXML(assetByName?.content);
+    let packagecardNewOpened = this.assets?.getAssetByName("packagecard_new_opened");
+    this._window = this.windowManager?.buildFromXML(packagecardNewOpened?.content);
     this._window?.center();
     if (this._window == null) return;
     if (!this.isUnknownSender()) {
@@ -190,32 +190,32 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     }
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this._window.findChildByName("close_button")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    let childByName = this._window.findChildByName("image_bg");
-    let assetByName2 = this.assets?.getAssetByName("gift_icon_background");
-    if (childByName != null && assetByName2?.content != null) {
-      childByName.bitmap?.dispose();
-      childByName.bitmap = assetByName2.content.clone();
+    let imageBackground = this._window.findChildByName("image_bg");
+    let giftIconBackground = this.assets?.getAssetByName("gift_icon_background");
+    if (imageBackground != null && giftIconBackground?.content != null) {
+      imageBackground.bitmap?.dispose();
+      imageBackground.bitmap = giftIconBackground.content.clone();
     }
-    let childByName2 = this._window.findChildByName("gift_message");
-    if (childByName2 != null)
+    let giftMessage = this._window.findChildByName("gift_message");
+    if (giftMessage != null)
       if (this._text != null) {
         let o = "widget.furni.present.message_opened";
         if (this.isSpacesItem()) {
           o = "widget.furni.present.spaces.message_opened";
         }
         this.localizations?.registerParameter(o, "product", this._text);
-        childByName2.text = this.isClubItem()
+        giftMessage.text = this.isClubItem()
           ? this._text
           : (this.localizations?.getLocalization(o, this._text) ?? this._text);
-      } else childByName2.visible = false;
-    let childByName3 = this._window.findChildByName("give_gift_button");
-    if (childByName3 != null)
-      if (this.isUnknownSender()) childByName3.visible = false;
+      } else giftMessage.visible = false;
+    let giveGiftButton = this._window.findChildByName("give_gift_button");
+    if (giveGiftButton != null)
+      if (this.isUnknownSender()) giveGiftButton.visible = false;
       else {
         let o = "widget.furni.present.give_gift";
         this.localizations?.registerParameter(o, "name", this._senderName ?? "");
-        childByName3.caption = this.localizations?.getLocalization(o, this._senderName ?? "") ?? "";
-        childByName3.addEventListener(WindowMouseEvent.CLICK, this.onGiveGiftOpened);
+        giveGiftButton.caption = this.localizations?.getLocalization(o, this._senderName ?? "") ?? "";
+        giveGiftButton.addEventListener(WindowMouseEvent.CLICK, this.onGiveGiftOpened);
       }
     this.prepareAvatarImageContainer();
     this.updateGiftDialogAvatarImage(this._senderFigure ?? "");
@@ -250,24 +250,24 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       this._itemType === ProductTypeEnum.PRODUCT_TYPE_ITEM ||
       this._itemType === ProductTypeEnum.PRODUCT_TYPE_PET;
     let hidePlacementButtons = isSpaces || this.isClubItem() || isBuildersClubItem || !isPlaceable;
-    let childByName = this._window.findChildByName("keep_in_room_button");
-    if (childByName != null) {
-      childByName.addEventListener(WindowMouseEvent.CLICK, this.onKeepInRoom);
-      childByName.visible = this._placedInRoom && !hidePlacementButtons;
+    let keepInRoomButton = this._window.findChildByName("keep_in_room_button");
+    if (keepInRoomButton != null) {
+      keepInRoomButton.addEventListener(WindowMouseEvent.CLICK, this.onKeepInRoom);
+      keepInRoomButton.visible = this._placedInRoom && !hidePlacementButtons;
     }
-    let childByName2 = this._window.findChildByName("place_in_room_button");
-    if (childByName2 != null) {
-      childByName2.addEventListener(WindowMouseEvent.CLICK, this.onPlaceInRoom);
-      childByName2.visible = !this._placedInRoom && !hidePlacementButtons;
+    let placeInRoomButton = this._window.findChildByName("place_in_room_button");
+    if (placeInRoomButton != null) {
+      placeInRoomButton.addEventListener(WindowMouseEvent.CLICK, this.onPlaceInRoom);
+      placeInRoomButton.visible = !this._placedInRoom && !hidePlacementButtons;
       if (isSpaces) {
-        childByName2.disable();
+        placeInRoomButton.disable();
       }
     }
-    let childByName3 = this._window.findChildByName("put_in_inventory_button");
-    if (childByName3 != null) {
-      childByName3.addEventListener(WindowMouseEvent.CLICK, this.onPutInInventory);
-      childByName3.enable();
-      childByName3.visible = !hidePlacementButtons;
+    let putInInventoryButton = this._window.findChildByName("put_in_inventory_button");
+    if (putInInventoryButton != null) {
+      putInInventoryButton.addEventListener(WindowMouseEvent.CLICK, this.onPutInInventory);
+      putInInventoryButton.enable();
+      putInInventoryButton.visible = !hidePlacementButtons;
     }
     let closeButton = this._window.findChildByName("close_button");
     if (closeButton != null) {
@@ -354,8 +354,8 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
   showInterface() {
     if (this._objectId < 0) return;
     this._window?.dispose();
-    let assetByName = this.assets?.getAssetByName("packagecard_new");
-    this._window = this.windowManager?.buildFromXML(assetByName?.content);
+    let packagecardNew = this.assets?.getAssetByName("packagecard_new");
+    this._window = this.windowManager?.buildFromXML(packagecardNew?.content);
     this._window?.center();
     if (this._window == null) return;
     if (!this.isUnknownSender()) {
@@ -364,11 +364,11 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       this._window.caption = this.localizations?.getLocalization(d, this._senderName ?? "") ?? "";
     }
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    let childByName = this._window.findChildByName("gift_card");
-    if (childByName != null) {
+    let giftCard = this._window.findChildByName("gift_card");
+    if (giftCard != null) {
       let property = this._presentConfiguration?.getProperty("catalog.gift_wrapping_new.gift_card") ?? "";
       if (property !== "") {
-        childByName.assetUri = "${image.library.url}Giftcards/" + property + ".png";
+        giftCard.assetUri = "${image.library.url}Giftcards/" + property + ".png";
       }
     }
     this.prepareAvatarImageContainer();
@@ -378,33 +378,33 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       this.updateGiftDialogAvatarImage(this._senderFigure ?? "");
     }
     if (this._trustedSender) {
-      let childByName = this._window.findChildByName("gift_card");
-      if (childByName != null) {
-        childByName.assetUri = "catalogue_giftcard_staff";
+      let giftCard = this._window.findChildByName("gift_card");
+      if (giftCard != null) {
+        giftCard.assetUri = "catalogue_giftcard_staff";
       }
     } else {
-      let childByName = this._window.findChildByName("warning_foreground_border");
-      if (childByName != null) {
-        childByName.color = 11599948;
+      let warningForegroundBorder = this._window.findChildByName("warning_foreground_border");
+      if (warningForegroundBorder != null) {
+        warningForegroundBorder.color = 11599948;
       }
-      let childByName2 = this._window.findChildByName("warning_icon");
-      if (childByName2 != null) {
-        childByName2.assetUri = "catalogue_icon_alert_s";
-        childByName2.width = 26;
-        childByName2.height = 26;
-        childByName2.x = 22;
-        childByName2.y = 12;
+      let warningIcon = this._window.findChildByName("warning_icon");
+      if (warningIcon != null) {
+        warningIcon.assetUri = "catalogue_icon_alert_s";
+        warningIcon.width = 26;
+        warningIcon.height = 26;
+        warningIcon.x = 22;
+        warningIcon.y = 12;
       }
-      let childByName3 = this._window.findChildByName("warning_text");
+      let warningText = this._window.findChildByName("warning_text");
       let untrustedKey = "gift.untrusted.banner.text";
       this.localizations?.registerParameter(untrustedKey, "name", "not trusted gift sender");
-      if (childByName3 != null) {
-        childByName3.text = this.localizations?.getLocalization(untrustedKey, this._senderName ?? "") ?? "";
+      if (warningText != null) {
+        warningText.text = this.localizations?.getLocalization(untrustedKey, this._senderName ?? "") ?? "";
       }
     }
-    let childByName2 = this._window.findChildByName("message_text");
-    if (childByName2 != null) {
-      childByName2.text = this._text;
+    let messageText = this._window.findChildByName("message_text");
+    if (messageText != null) {
+      messageText.text = this._text;
     }
     let childByName3 = this._window.findChildByName("message_from");
     if (childByName3 != null)
@@ -417,26 +417,26 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       }
     let buttonList = this._window.findChildByName("button_list");
     if (buttonList != null) {
-      let listItemByName = buttonList.getListItemByName("give_gift_button");
-      if (listItemByName != null) {
+      let giveGiftButton = buttonList.getListItemByName("give_gift_button");
+      if (giveGiftButton != null) {
         if (!this.isUnknownSender()) {
           let f = "widget.furni.present.give_gift";
           this.localizations?.registerParameter(f, "name", this._senderName ?? "");
-          listItemByName.caption = this.localizations?.getLocalization(f, this._senderName ?? "") ?? "";
+          giveGiftButton.caption = this.localizations?.getLocalization(f, this._senderName ?? "") ?? "";
         }
         if (this._controller) {
-          listItemByName.addEventListener(WindowMouseEvent.CLICK, this.onGiveGift);
+          giveGiftButton.addEventListener(WindowMouseEvent.CLICK, this.onGiveGift);
         }
         if (!this._controller || this.isUnknownSender()) {
-          listItemByName.visible = false;
+          giveGiftButton.visible = false;
         }
       }
-      let childByName = this._window.findChildByName("open_gift_button");
-      if (childByName != null) {
+      let openGiftButton = this._window.findChildByName("open_gift_button");
+      if (openGiftButton != null) {
         if (this._controller) {
-          childByName.addEventListener(WindowMouseEvent.CLICK, this.onOpenGift);
+          openGiftButton.addEventListener(WindowMouseEvent.CLICK, this.onOpenGift);
         } else {
-          childByName.visible = false;
+          openGiftButton.visible = false;
         }
       }
       buttonList.arrangeListItems();
@@ -510,12 +510,12 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     }
   }
   prepareAvatarImageContainer() {
-    let childByName = this._window?.findChildByName("avatar_image_region");
-    if (childByName != null) {
+    let avatarImageRegion = this._window?.findChildByName("avatar_image_region");
+    if (avatarImageRegion != null) {
       if (this.isUnknownSender()) {
-        childByName.disable();
+        avatarImageRegion.disable();
       } else {
-        childByName.addEventListener(WindowMouseEvent.CLICK, this.onSenderImageClick);
+        avatarImageRegion.addEventListener(WindowMouseEvent.CLICK, this.onSenderImageClick);
       }
     }
   }
@@ -533,26 +533,26 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
   }
   updateAvatarImageContainer(bitmapData) {
     if (bitmapData == null || this._window == null) return;
-    let childByName = this._window.findChildByName("avatar_image");
-    if (childByName == null) return;
-    let childByName2 = this._window.findChildByName("staff_image");
-    let childByName3 = this._window.findChildByName("avatar_image_container");
+    let avatarImage = this._window.findChildByName("avatar_image");
+    if (avatarImage == null) return;
+    let staffImage = this._window.findChildByName("staff_image");
+    let avatarImageContainer = this._window.findChildByName("avatar_image_container");
     if (this._trustedSender && this.isUnknownSender()) {
-      childByName.disable();
-      if (childByName2 != null && childByName3 != null) {
-        childByName2.y = childByName3.height / 2 - childByName.height / 2;
+      avatarImage.disable();
+      if (staffImage != null && avatarImageContainer != null) {
+        staffImage.y = avatarImageContainer.height / 2 - avatarImage.height / 2;
       }
     } else {
-      if (childByName3 != null) {
-        childByName.bitmap = bitmapData;
-        childByName.width = bitmapData.width;
-        childByName.height = bitmapData.height;
-        childByName.x = childByName3.width / 2 - childByName.width / 2;
-        childByName.y = childByName3.height / (this._trustedSender ? 1.5 : 2) - childByName.height / 2;
+      if (avatarImageContainer != null) {
+        avatarImage.bitmap = bitmapData;
+        avatarImage.width = bitmapData.width;
+        avatarImage.height = bitmapData.height;
+        avatarImage.x = avatarImageContainer.width / 2 - avatarImage.width / 2;
+        avatarImage.y = avatarImageContainer.height / (this._trustedSender ? 1.5 : 2) - avatarImage.height / 2;
       }
     }
-    if (!this._trustedSender && childByName2 != null) {
-      childByName2.parent?.removeChild(childByName2);
+    if (!this._trustedSender && staffImage != null) {
+      staffImage.parent?.removeChild(staffImage);
     }
   }
   hideInterface() {

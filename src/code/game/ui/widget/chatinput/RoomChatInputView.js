@@ -335,9 +335,9 @@ var RoomChatInputView = class RoomChatInputView {
       this.createChatStyleSelectorMenuItems(styleIds);
       return;
     }
-    let childByName = this._bubblecont?.findChildByName("chat_input_container");
-    if (WindowTypeGuards.isItemListWindow(childByName)) {
-      childByName.removeListItemAt(0);
+    let chatInputContainer = this._bubblecont?.findChildByName("chat_input_container");
+    if (WindowTypeGuards.isItemListWindow(chatInputContainer)) {
+      chatInputContainer.removeListItemAt(0);
     }
   }
   isNftChatStyle(styleId) {
@@ -378,10 +378,10 @@ var RoomChatInputView = class RoomChatInputView {
   onRemoveDimmer(timerEvent) {
     this._removeDimmerTimer?.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onRemoveDimmerBound);
     this._removeDimmerTimer = null;
-    let childByName = this._bubblecont?.findChildByName("chat_dimmer");
-    if (childByName != null && this._bubblecont != null) {
-      this._bubblecont.removeChild(childByName);
-      this.widget.windowManager?.destroy(childByName);
+    let chatDimmer = this._bubblecont?.findChildByName("chat_dimmer");
+    if (chatDimmer != null && this._bubblecont != null) {
+      this._bubblecont.removeChild(chatDimmer);
+      this.widget.windowManager?.destroy(chatDimmer);
     }
   }
   updatePosition(event = null) {
@@ -393,9 +393,9 @@ var RoomChatInputView = class RoomChatInputView {
         RoomChatInputView.GAME_SESSION_MAX_WIDTH,
         Math.max(90, this._window.desktop.width - 2 * RoomChatInputView.GAME_SESSION_MARGIN),
       );
-      let childByName = this._bubblecont.findChildByName("chat_input_container");
-      if (childByName != null) {
-        childByName.width = this._bubblecont.width;
+      let chatInputContainer = this._bubblecont.findChildByName("chat_input_container");
+      if (chatInputContainer != null) {
+        chatInputContainer.width = this._bubblecont.width;
       }
       if (this._inputBorder != null) {
         this._inputBorder.width = this._bubblecont.width;
@@ -726,10 +726,10 @@ var RoomChatInputView = class RoomChatInputView {
     return this.widget.handler.container?.sessionDataManager ?? null;
   }
   createChatStyleSelectorMenuItems(styleIds) {
-    let childByName = this._bubblecont?.findChildByName("styles");
-    if (childByName == null) return;
+    let styles = this._bubblecont?.findChildByName("styles");
+    if (styles == null) return;
     if (this._chatStyleSelector == null) {
-      this._chatStyleSelector = new ChatStyleSelector(this, childByName);
+      this._chatStyleSelector = new ChatStyleSelector(this, styles);
       this._chatStyleSelector.gridColumns = Math.max(
         ChatStyleSelector.MIN_GRID_COLUMNS,
         Math.min(ChatStyleSelector.MAX_GRID_COLUMNS, Math.floor(styleIds.length / 6) + 1),
@@ -752,10 +752,10 @@ var RoomChatInputView = class RoomChatInputView {
     return this._chatStyleMenuContainer;
   }
   getChatInputY() {
-    let childByName = this._window?.findChildByName("chat_input_container");
-    if (childByName == null) return 0;
+    let chatInputContainer = this._window?.findChildByName("chat_input_container");
+    if (chatInputContainer == null) return 0;
     let flashPoint = new FlashPoint();
-    childByName.getGlobalPosition(flashPoint);
+    chatInputContainer.getGlobalPosition(flashPoint);
     return flashPoint.y;
   }
   getChatWindowElements() {

@@ -33,10 +33,10 @@ var WelcomeScreenController = class {
     if (this._window == null) {
       this.initializeWindow();
     }
-    let childByName = this._window?.findChildByName("text");
-    if (childByName != null) {
-      childByName.caption = `\${${captionKey}}`;
-      childByName.height = childByName.textHeight + 5;
+    let text = this._window?.findChildByName("text");
+    if (text != null) {
+      text.caption = `\${${captionKey}}`;
+      text.height = text.textHeight + 5;
     }
     this.updatePosition();
     this.registerUpdates();
@@ -79,26 +79,26 @@ var WelcomeScreenController = class {
       }
   }
   initializeWindow() {
-    let assetByName = this._habboHelp?.assets?.getAssetByName("welcome_screen_xml");
+    let welcomeScreenXml = this._habboHelp?.assets?.getAssetByName("welcome_screen_xml");
     if (
-      assetByName?.content == null ||
-      ((this._window = this._habboHelp?.windowManager?.buildFromXML(assetByName.content, 2)), this._window == null)
+      welcomeScreenXml?.content == null ||
+      ((this._window = this._habboHelp?.windowManager?.buildFromXML(welcomeScreenXml.content, 2)), this._window == null)
     )
       return;
-    let childByName = this._window.findChildByName("frame");
-    if (childByName?.header) {
-      childByName.header.visible = false;
+    let frame = this._window.findChildByName("frame");
+    if (frame?.header) {
+      frame.header.visible = false;
     }
-    if (childByName?.content != null) {
-      childByName.content.y -= 20;
-      childByName.content.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, false);
+    if (frame?.content != null) {
+      frame.content.y -= 20;
+      frame.content.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, false);
     }
-    let childByName2 = this._window.findChildByName("text");
-    if (childByName2 != null) {
-      childByName2.height = childByName2.textHeight + 5;
+    let text = this._window.findChildByName("text");
+    if (text != null) {
+      text.height = text.textHeight + 5;
     }
-    if (childByName != null) {
-      childByName.height -= 20;
+    if (frame != null) {
+      frame.height -= 20;
     }
     this._window.findChildByName("close")?.addEventListener(WindowMouseEvent.CLICK, this.onCloseButton);
     this._window.findChildByName("click")?.addEventListener(WindowMouseEvent.CLICK, this.onRegionClick);
@@ -108,27 +108,27 @@ var WelcomeScreenController = class {
     let iconLocation =
       this._habboHelp?.toolbar?.getIconLocation(this._targetIconId) ??
       new FlashRectangle(0, 0, this._window.width, this._window.height);
-    let childByName = this._window.findChildByName("arrow");
-    let childByName2 = this._window.findChildByName("arrow_right");
+    let arrow = this._window.findChildByName("arrow");
+    let arrowRight = this._window.findChildByName("arrow_right");
     if (this._alignment === WelcomeScreenAlignmentEnum.LEFT) {
       this._targetLoc.x = 72;
       this._window.x = -this._window.width;
-      if (childByName != null) {
-        childByName.y = (this._window.height - childByName.height) / 2;
-        childByName.visible = true;
+      if (arrow != null) {
+        arrow.y = (this._window.height - arrow.height) / 2;
+        arrow.visible = true;
       }
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      if (arrowRight != null) {
+        arrowRight.visible = false;
       }
     } else {
       this._targetLoc.x = iconLocation.x - this._window.width;
       this._window.x = iconLocation.x + iconLocation.width + this._window.width;
-      if (childByName2 != null && childByName != null) {
-        childByName2.y = (this._window.height - childByName.height) / 2;
-        childByName2.visible = true;
+      if (arrowRight != null && arrow != null) {
+        arrowRight.y = (this._window.height - arrow.height) / 2;
+        arrowRight.visible = true;
       }
-      if (childByName != null) {
-        childByName.visible = false;
+      if (arrow != null) {
+        arrow.visible = false;
       }
     }
     this._targetLoc.y = iconLocation.y + iconLocation.height / 2 - this._window.height / 2;

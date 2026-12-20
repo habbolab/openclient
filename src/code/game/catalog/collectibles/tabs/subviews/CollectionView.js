@@ -335,13 +335,13 @@ var CollectionView = class CollectionView {
   addInfoEntry(key, value) {
     let entry = this._collectionsWidget.productInfoEntryTemplate?.clone();
     if (entry == null) return;
-    let childByName = entry.findChildByName("product_info_key");
-    let childByName2 = entry.findChildByName("product_info_value");
-    if (childByName != null) {
-      childByName.caption = key;
+    let productInfoKey = entry.findChildByName("product_info_key");
+    let productInfoValue = entry.findChildByName("product_info_value");
+    if (productInfoKey != null) {
+      productInfoKey.caption = key;
     }
-    if (childByName2 != null) {
-      childByName2.caption = value;
+    if (productInfoValue != null) {
+      productInfoValue.caption = value;
     }
     this.productInfoList?.addListItem(entry);
   }

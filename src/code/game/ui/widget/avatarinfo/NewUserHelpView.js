@@ -19,9 +19,9 @@ var NewUserHelpView = class extends AvatarContextInfoButtonView {
         let content = widget.assets.getAssetByName("new_user_help")?.content ?? null;
         this._window = content != null ? widget.windowManager.buildFromXML(content, 0) : null;
         if (this._window == null) return;
-        let childByName = this._window.findChildByName("help");
-        if (childByName != null) {
-          childByName.caption = this._caption;
+        let help = this._window.findChildByName("help");
+        if (help != null) {
+          help.caption = this._caption;
         }
         this._window.invalidate();
       }

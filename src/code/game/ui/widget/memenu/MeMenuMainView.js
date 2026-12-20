@@ -79,11 +79,11 @@ var MeMenuMainView = class MeMenuMainView {
     if (this._window == null) throw new Error("Failed to construct me menu main window from XML!");
     this._window.name = windowName;
     if (!(this._widget.config?.getBoolean("talent.track.enabled") ?? false) && isSimple) {
-      let childByName = this._window.findChildByName("guide");
-      let childByName2 = this._window.findChildByName("talents");
-      if (childByName != null && childByName2 != null) {
-        childByName.rectangle = childByName2.rectangle.clone();
-        childByName2.visible = false;
+      let guide = this._window.findChildByName("guide");
+      let talents = this._window.findChildByName("talents");
+      if (guide != null && talents != null) {
+        guide.rectangle = talents.rectangle.clone();
+        talents.visible = false;
       }
     }
     if (this._widget.config?.getBoolean("guides.enabled") ?? false) {
@@ -326,11 +326,11 @@ var MeMenuMainView = class MeMenuMainView {
   }, "onPerkAllowances");
   setGuideToolVisibility(visible) {
     if (this._window == null || this._widget == null) return;
-    let childByName = this._window.findChildByName("guide");
-    let childByName2 = this._window.findChildByName("achievements");
-    if (childByName != null) {
-      childByName.visible = visible;
-      this._window.height = visible ? childByName.bottom : (childByName2?.bottom ?? this._window.height);
+    let guide = this._window.findChildByName("guide");
+    let achievements = this._window.findChildByName("achievements");
+    if (guide != null) {
+      guide.visible = visible;
+      this._window.height = visible ? guide.bottom : (achievements?.bottom ?? this._window.height);
       this._widget.updateSize();
     }
   }

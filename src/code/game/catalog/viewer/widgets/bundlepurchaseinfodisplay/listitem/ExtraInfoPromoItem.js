@@ -51,10 +51,10 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
   createWindow() {
     this._window = this._catalog.utils.createWindow("discountPromoItem");
     this._window.procedure = this.windowProcedure;
-    let childByName = this._window?.findChildByName("icon_bitmap");
+    let iconBitmap = this._window?.findChildByName("icon_bitmap");
     let content = this._catalog.assets.getAssetByName("thumb_up")?.content;
-    if (childByName != null && content != null) {
-      HabboCatalogUtils.replaceCenteredImage(childByName, content.clone());
+    if (iconBitmap != null && content != null) {
+      HabboCatalogUtils.replaceCenteredImage(iconBitmap, content.clone());
     }
   }
   render() {
@@ -70,13 +70,13 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
       String(this._nextDiscountMap.get(this._nextDiscountLevel) ?? 0),
     );
     let localization = this._catalog.localization?.getLocalization(ExtraInfoPromoItem.PROMO_LOCALIZATION_KEY, "") ?? "";
-    let childByName = this._window.findChildByName("promo_text");
-    let childByName2 = this._window.findChildByName("promo_text_effect");
-    if (childByName != null) {
-      childByName.caption = localization;
+    let promoText = this._window.findChildByName("promo_text");
+    let promoTextEffect = this._window.findChildByName("promo_text_effect");
+    if (promoText != null) {
+      promoText.caption = localization;
     }
-    if (childByName2 != null) {
-      childByName2.caption = localization;
+    if (promoTextEffect != null) {
+      promoTextEffect.caption = localization;
     }
     this._dirty = false;
   }
@@ -103,9 +103,9 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
   onEffectTimer = __name((event) => {
     if (this._effectBlend <= 0 || this._window == null) return;
     this._effectBlend = Math.max(0, this._effectBlend - 0.1);
-    let childByName = this._window.findChildByName("promo_text_effect");
-    if (childByName != null) {
-      childByName.blend = this._effectBlend;
+    let promoTextEffect = this._window.findChildByName("promo_text_effect");
+    if (promoTextEffect != null) {
+      promoTextEffect.blend = this._effectBlend;
     }
   }, "onEffectTimer");
   windowProcedure = __name((event, target) => {
@@ -121,16 +121,16 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
           );
           break;
         case WindowMouseEvent.OVER: {
-          let childByName = this._window?.findChildByName("promo_text");
-          if (childByName != null) {
-            childByName.textColor = 12582911;
+          let promoText = this._window?.findChildByName("promo_text");
+          if (promoText != null) {
+            promoText.textColor = 12582911;
           }
           break;
         }
         case WindowMouseEvent.OUT: {
-          let childByName = this._window?.findChildByName("promo_text");
-          if (childByName != null) {
-            childByName.textColor = 16777215;
+          let promoText = this._window?.findChildByName("promo_text");
+          if (promoText != null) {
+            promoText.textColor = 16777215;
           }
           break;
         }

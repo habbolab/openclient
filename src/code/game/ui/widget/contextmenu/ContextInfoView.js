@@ -240,9 +240,9 @@ var ContextInfoView = class ContextInfoView {
     this.setMinimized(true);
   }
   handleMinimizeHover(event) {
-    let childByName = event.window?.findChildByName("icon");
-    if (childByName != null) {
-      childByName.color = event.type === WindowMouseEvent.OVER ? ContextInfoView.BUTTON_COLOR_HOVER : 16777215;
+    let icon = event.window?.findChildByName("icon");
+    if (icon != null) {
+      icon.color = event.type === WindowMouseEvent.OVER ? ContextInfoView.BUTTON_COLOR_HOVER : 16777215;
     }
   }
   onTimerComplete = __name((event) => {

@@ -78,12 +78,12 @@ var FurniByRoomModel = class FurniByRoomModel {
       if (template instanceof RegionController) {
         this._rowTemplate = template;
       }
-      let childByName = view.findChildByName("room_list_header");
-      if (list != null && childByName != null) {
+      let roomListHeader = view.findChildByName("room_list_header");
+      if (list != null && roomListHeader != null) {
         let scrollableWindow = list.scrollableWindow;
-        childByName.width = scrollableWindow.width;
+        roomListHeader.width = scrollableWindow.width;
         scrollableWindow.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, () => {
-          childByName.width = scrollableWindow.width;
+          roomListHeader.width = scrollableWindow.width;
           for (let i = 0; i < list.numListItems; i++) {
             let rowItem = list.getListItemAt(i);
             if (rowItem != null) {
@@ -95,20 +95,20 @@ var FurniByRoomModel = class FurniByRoomModel {
       this.setCaption(view, "room_header", this.text("inventory.furnibyroom.roomname", "Room name"));
       this.setCaption(view, "items_header", this.text("inventory.furnibyroom.items", "Items"));
       this.initFilters(view);
-      let childByName2 = view.findChildByName("visit_room");
-      if (childByName2 != null) {
-        childByName2.caption = this.text("inventory.furni.gotoroom", "Go to room");
-        childByName2.addEventListener(WindowMouseEvent.CLICK, () => {
+      let visitRoom = view.findChildByName("visit_room");
+      if (visitRoom != null) {
+        visitRoom.caption = this.text("inventory.furni.gotoroom", "Go to room");
+        visitRoom.addEventListener(WindowMouseEvent.CLICK, () => {
           if (this._selection != null) {
             this._inventory.context.createLinkEvent(`navigator/goto/${this._selection.room.roomId}`);
           }
         });
       }
-      let childByName3 = view.findChildByName("room_owner_link");
-      if (childByName3 instanceof RegionController) {
-        childByName3.toolTipCaption = this.text("navigator.tooltip.roominfo.owner", "Room owner");
-        childByName3.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
-        childByName3.addEventListener(WindowMouseEvent.CLICK, () => {
+      let roomOwnerLink = view.findChildByName("room_owner_link");
+      if (roomOwnerLink instanceof RegionController) {
+        roomOwnerLink.toolTipCaption = this.text("navigator.tooltip.roominfo.owner", "Room owner");
+        roomOwnerLink.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
+        roomOwnerLink.addEventListener(WindowMouseEvent.CLICK, () => {
           if (this._selection != null) {
             let ownerId = this._previews.get(this._selection.room.roomId)?.ownerId ?? 0;
             if (ownerId > 0) {
@@ -126,45 +126,45 @@ var FurniByRoomModel = class FurniByRoomModel {
     return this._container;
   }
   initFilters(container) {
-    let childByName = container.findChildByName("room_ownership");
-    if (childByName instanceof DropMenuController) {
-      childByName.populate(
+    let roomOwnership = container.findChildByName("room_ownership");
+    if (roomOwnership instanceof DropMenuController) {
+      roomOwnership.populate(
         furniByRoomFilters.map(([, localizationKey, defaultLabel]) => this.text(localizationKey, defaultLabel)),
       );
-      childByName.selection = 0;
-      childByName.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
-        let filterId = furniByRoomFilters[childByName.selection]?.[0] ?? "all";
+      roomOwnership.selection = 0;
+      roomOwnership.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, () => {
+        let filterId = furniByRoomFilters[roomOwnership.selection]?.[0] ?? "all";
         if (filterId !== this._ownershipFilter) {
           this._ownershipFilter = filterId;
           this.updateView();
         }
       });
     }
-    let childByName2 = container.findChildByName("room_search");
-    let childByName3 = container.findChildByName("clear_room_search");
+    let roomSearch = container.findChildByName("room_search");
+    let clearRoomSearch2 = container.findChildByName("clear_room_search");
     let searchHint = container.findChildByName("room_search_hint");
-    if (childByName2 instanceof TextFieldController && childByName3 != null && searchHint != null) {
+    if (roomSearch instanceof TextFieldController && clearRoomSearch2 != null && searchHint != null) {
       searchHint.caption = this.text("navigator.filter.input.placeholder", "Filter rooms by\u2026");
       let clearRoomSearch = __name(() => {
-        childByName2.text = "";
-        childByName2.requestChangeEvent();
+        roomSearch.text = "";
+        roomSearch.requestChangeEvent();
       }, "clearRoomSearch");
-      childByName2.toolTipCaption = this.text("generic.search", "Search");
-      childByName2.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => {
-        childByName3.visible = childByName2.text.length > 0;
-        searchHint.visible = !childByName3.visible;
-        let searchText = childByName2.text.trim().toLowerCase();
+      roomSearch.toolTipCaption = this.text("generic.search", "Search");
+      roomSearch.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, () => {
+        clearRoomSearch2.visible = roomSearch.text.length > 0;
+        searchHint.visible = !clearRoomSearch2.visible;
+        let searchText = roomSearch.text.trim().toLowerCase();
         if (searchText !== this._searchFilter) {
           this._searchFilter = searchText;
           this.updateView();
         }
       });
-      childByName2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, (keyEvent) => {
+      roomSearch.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, (keyEvent) => {
         if (keyEvent instanceof WindowKeyboardEvent && keyEvent.keyCode === 27) {
           clearRoomSearch();
         }
       });
-      childByName3.addEventListener(WindowMouseEvent.CLICK, clearRoomSearch);
+      clearRoomSearch2.addEventListener(WindowMouseEvent.CLICK, clearRoomSearch);
     }
   }
   categorySwitch(category) {
@@ -223,32 +223,32 @@ var FurniByRoomModel = class FurniByRoomModel {
     clearTimeout(this._previewRequestTimer);
     this._selection = null;
     list.destroyListItems();
-    let childByName = windowContainer.findChildByName("room_list_status");
+    let roomListStatus = windowContainer.findChildByName("room_list_status");
     let visibleRooms = this.getVisibleRooms();
     list.visible = visibleRooms.length > 0;
-    let childByName2 = windowContainer.findChildByName("room_details");
-    let childByName3 = windowContainer.findChildByName("room_table");
-    if (childByName2 != null) {
-      childByName2.visible = list.visible;
+    let roomDetails = windowContainer.findChildByName("room_details");
+    let roomTable = windowContainer.findChildByName("room_table");
+    if (roomDetails != null) {
+      roomDetails.visible = list.visible;
     }
-    if (childByName3 != null) {
-      childByName3.visible = list.visible;
+    if (roomTable != null) {
+      roomTable.visible = list.visible;
     }
-    if (childByName != null) {
-      childByName.visible = !list.visible;
+    if (roomListStatus != null) {
+      roomListStatus.visible = !list.visible;
       if (this._requestFailed) {
-        childByName.caption = this.text(
+        roomListStatus.caption = this.text(
           "inventory.furnibyroom.load.failed",
           "Could not load rooms. Reopen By Room to try again.",
         );
       } else {
         if (this._rooms == null) {
-          childByName.caption = this.text("generic.loading", "Loading\u2026");
+          roomListStatus.caption = this.text("generic.loading", "Loading\u2026");
         } else {
           if (this._rooms.length === 0) {
-            childByName.caption = this.text("inventory.furnibyroom.empty", "None of your furniture is in a room.");
+            roomListStatus.caption = this.text("inventory.furnibyroom.empty", "None of your furniture is in a room.");
           } else {
-            childByName.caption = this.text("navigator.no_rooms", "No rooms found");
+            roomListStatus.caption = this.text("navigator.no_rooms", "No rooms found");
           }
         }
       }
@@ -316,25 +316,25 @@ var FurniByRoomModel = class FurniByRoomModel {
     this._container = null;
   }
   selectRoom(container, room, row) {
-    let childByName = this._selection?.row.findChildByName("selection");
-    if (childByName != null) {
-      childByName.visible = false;
+    let selection = this._selection?.row.findChildByName("selection");
+    if (selection != null) {
+      selection.visible = false;
     }
-    let childByName2 = row.findChildByName("selection");
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    let selection2 = row.findChildByName("selection");
+    if (selection2 != null) {
+      selection2.visible = true;
     }
     this._selection = { room, row };
     this.setCaption(container, "selected_room_name", room.roomName);
     this.setCaption(container, "room_owner", room.ownerName);
     this.updateRoomPreview(container, room);
     this.requestRoomPreview(room.roomId);
-    let childByName3 = container.findChildByName("room_thumbnail");
+    let roomThumbnail = container.findChildByName("room_thumbnail");
     let property = this._inventory.getProperty("navigator.thumbnail.url_base");
     let thumbnailUrl = property ? `${property}${room.roomId}.png` : "";
-    if (childByName3 instanceof StaticBitmapWrapperController && childByName3.assetUri !== thumbnailUrl) {
-      childByName3.assetUri = "";
-      childByName3.assetUri = thumbnailUrl;
+    if (roomThumbnail instanceof StaticBitmapWrapperController && roomThumbnail.assetUri !== thumbnailUrl) {
+      roomThumbnail.assetUri = "";
+      roomThumbnail.assetUri = thumbnailUrl;
     }
   }
   requestRoomPreview(roomId) {
@@ -356,18 +356,18 @@ var FurniByRoomModel = class FurniByRoomModel {
   updateRoomPreview(container, room) {
     let preview = this._previews.get(room.roomId);
     this.setCaption(container, "room_description", preview?.description ?? "");
-    let childByName = container.findChildByName("room_owner_link");
-    let childByName2 = container.findChildByName("room_owner");
+    let roomOwnerLink = container.findChildByName("room_owner_link");
+    let roomOwner = container.findChildByName("room_owner");
     let hasOwner = (preview?.ownerId ?? 0) > 0;
-    childByName?.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, hasOwner);
-    if (childByName2 instanceof TextController) {
-      childByName2.underline = hasOwner;
+    roomOwnerLink?.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, hasOwner);
+    if (roomOwner instanceof TextController) {
+      roomOwner.underline = hasOwner;
     }
-    let childByName3 = container.findChildByName("pickup_furni");
+    let pickupFurni = container.findChildByName("pickup_furni");
     if (this._pendingPickup == null) {
-      childByName3?.enable();
+      pickupFurni?.enable();
     } else {
-      childByName3?.disable();
+      pickupFurni?.disable();
     }
   }
   onPickupFurniClick() {
@@ -436,8 +436,8 @@ var FurniByRoomModel = class FurniByRoomModel {
     this._inventory.windowManager?.alert(this.text("generic.error_title", "Oops!"), message, 0, null);
   }
   get list() {
-    let childByName = this._container?.findChildByName("room_list");
-    return childByName instanceof ScrollableItemListWindow ? childByName : null;
+    let roomList = this._container?.findChildByName("room_list");
+    return roomList instanceof ScrollableItemListWindow ? roomList : null;
   }
   setCaption(container, windowName, caption) {
     let childByName = container.findChildByName(windowName);

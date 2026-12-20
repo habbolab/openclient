@@ -73,8 +73,8 @@ var ChatHistoryTray = class ChatHistoryTray {
   handleAddedToStage = __name((event) => {
     let stage = this._rootDisplayObject?.stage;
     if (stage == null) return;
-    let childByTag = this._component.windowManager.getDesktop(0).findChildByTag("room_new_chat");
-    childByTag?.parent.addChild(this._tabHandleHitArea);
+    let roomNewChat = this._component.windowManager.getDesktop(0).findChildByTag("room_new_chat");
+    roomNewChat?.parent.addChild(this._tabHandleHitArea);
     this.resize(stage.stageWidth, stage.stageHeight);
   }, "handleAddedToStage");
   onRemovedFromStage = __name((event) => {

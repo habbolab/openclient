@@ -68,9 +68,9 @@ var UserInfoCtrl = class UserInfoCtrl {
     this.setTxt(infoWindow, "id_bans_txt", `${this._data.identityRelatedBanCount}`);
     this.setTxt(infoWindow, "user_class_txt", this._data.userClassification, "-");
     this.setTxt(infoWindow, "last_sanction_time_txt", this._data.lastSanctionTime);
-    let childByName = infoWindow.findChildByName("last_sanction_time_txt");
-    if (childByName != null && this._data.sanctionAgeHours <= 48) {
-      childByName.textColor = ((255 * (48 - this._data.sanctionAgeHours)) / 48) << 16;
+    let lastSanctionTimeText = infoWindow.findChildByName("last_sanction_time_txt");
+    if (lastSanctionTimeText != null && this._data.sanctionAgeHours <= 48) {
+      lastSanctionTimeText.textColor = ((255 * (48 - this._data.sanctionAgeHours)) / 48) << 16;
     }
     if (this._data.primaryEmailAddress === "No identity") {
       infoWindow.findChildByName("modaction_but")?.disable();

@@ -62,9 +62,9 @@ var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
       `page.${this._pageName}`,
       "desc",
     );
-    let childByName = this._container.findChildByName("promo_bitmap");
-    if (childByName != null) {
-      childByName.assetUri =
+    let promoBitmap = this._container.findChildByName("promo_bitmap");
+    if (promoBitmap != null) {
+      promoBitmap.assetUri =
         this._pageImage.length > 0
           ? "${image.library.url}" + this._pageImage
           : "${image.library.url}reception/catalog_teaser_" + this._pageName + ".png";

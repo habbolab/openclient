@@ -74,14 +74,14 @@ var FriendListView = class FriendListView {
     this._mainWindow.content?.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_MASK, false);
     this._mainWindow.content?.setParamFlag(HabboWindowParam.RELATIVE_HORIZONTAL_SCALE_FIXED, true);
     let boolean = this._friendList.getBoolean("friendship.category.management.enabled");
-    let childByName = this._mainWindow.findChildByName("open_edit_ctgs_but");
+    let openEditCtgsButton = this._mainWindow.findChildByName("open_edit_ctgs_but");
     if (boolean && this._friendList.getInteger("spaweb", 0) !== 1) {
-      if (childByName != null) {
-        childByName.procedure = this.onEditCategoriesButtonClick.bind(this);
+      if (openEditCtgsButton != null) {
+        openEditCtgsButton.procedure = this.onEditCategoriesButtonClick.bind(this);
       }
     } else {
-      if (childByName != null) {
-        childByName.visible = false;
+      if (openEditCtgsButton != null) {
+        openEditCtgsButton.visible = false;
       }
     }
     this._infoText = this._mainWindow.findChildByName("info_text");

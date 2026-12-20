@@ -203,15 +203,15 @@ var PetsCatalogWidget = class extends CatalogWidget {
           this.getRaceLocalizationKey(this._petTypeIndex, palette.breedId),
         ) ?? this.getRaceLocalizationKey(this._petTypeIndex, palette.breedId),
       );
-    let childByName = this.window?.findChildByName("type_drop_menu");
-    if (childByName != null) {
+    let typeDropMenu = this.window?.findChildByName("type_drop_menu");
+    if (typeDropMenu != null) {
       if (raceNames.length > 1) {
-        childByName.populate(raceNames);
-        childByName.selection = 0;
-        childByName.procedure = this.onDropMenuEvent;
-        childByName.visible = true;
+        typeDropMenu.populate(raceNames);
+        typeDropMenu.selection = 0;
+        typeDropMenu.procedure = this.onDropMenuEvent;
+        typeDropMenu.visible = true;
       } else {
-        childByName.visible = false;
+        typeDropMenu.visible = false;
       }
       this.updateImage();
     }
@@ -247,13 +247,13 @@ var PetsCatalogWidget = class extends CatalogWidget {
     if (petImage != null) {
       this.setPreviewImage(petImage, true);
     }
-    let childByName = this.window?.findChildByName("ctlg_teaserimg_1") ?? null;
+    let ctlgTeaserimg1 = this.window?.findChildByName("ctlg_teaserimg_1") ?? null;
     if (this._catalog != null && this._window != null) {
       this._priceOnProductWindow = this._catalog.utils.showPriceOnProduct(
         withIndex,
         this._window,
         this._priceOnProductWindow,
-        childByName,
+        ctlgTeaserimg1,
         -6,
         false,
         6,
@@ -298,21 +298,21 @@ ${this.addZeroPadding(color.toString(16).toUpperCase(), 6)}`;
       image = new BitmapData(1, 1);
       disposeAfterDraw = true;
     }
-    let childByName = this.window.findChildByName("ctlg_teaserimg_1");
-    if (childByName != null) {
-      if (childByName.bitmap == null) {
-        childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
+    let ctlgTeaserimg1 = this.window.findChildByName("ctlg_teaserimg_1");
+    if (ctlgTeaserimg1 != null) {
+      if (ctlgTeaserimg1.bitmap == null) {
+        ctlgTeaserimg1.bitmap = new BitmapData(ctlgTeaserimg1.width, ctlgTeaserimg1.height, true, 16777215);
       }
-      childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
+      ctlgTeaserimg1.bitmap.fillRect(ctlgTeaserimg1.bitmap.rect, 16777215);
       let scale = 2;
       let bitmapData = new BitmapData(image.width * scale, image.height * scale, true, 16777215);
       bitmapData.draw(image, new FlashMatrix(scale, 0, 0, scale));
       let flashPoint = new FlashPoint(
-        (childByName.width - bitmapData.width) / 2,
-        (childByName.height - bitmapData.height) / 2,
+        (ctlgTeaserimg1.width - bitmapData.width) / 2,
+        (ctlgTeaserimg1.height - bitmapData.height) / 2,
       );
-      childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
-      childByName.invalidate();
+      ctlgTeaserimg1.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+      ctlgTeaserimg1.invalidate();
       bitmapData.dispose();
     }
     if (disposeAfterDraw) {

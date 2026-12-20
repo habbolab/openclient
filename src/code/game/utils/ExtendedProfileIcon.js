@@ -3,19 +3,19 @@ var ExtendedProfileIcon = class ExtendedProfileIcon {
     __name(this, "ExtendedProfileIcon");
   }
   static setup(window, callback) {
-    let childByName = window.findChildByName("user_info_region");
-    childByName?.addEventListener(WindowMouseEvent.OVER, ExtendedProfileIcon.onUserInfoMouseOverBound);
-    childByName?.addEventListener(WindowMouseEvent.OUT, ExtendedProfileIcon.onUserInfoMouseOutBound);
-    childByName?.addEventListener(WindowMouseEvent.CLICK, callback);
+    let userInfoRegion = window.findChildByName("user_info_region");
+    userInfoRegion?.addEventListener(WindowMouseEvent.OVER, ExtendedProfileIcon.onUserInfoMouseOverBound);
+    userInfoRegion?.addEventListener(WindowMouseEvent.OUT, ExtendedProfileIcon.onUserInfoMouseOutBound);
+    userInfoRegion?.addEventListener(WindowMouseEvent.CLICK, callback);
   }
   static setUserInfoState(over, window) {
-    let childByName = window.findChildByName("icon_eye_off");
-    let childByName2 = window.findChildByName("icon_eye_over");
-    if (childByName) {
-      childByName.visible = !over;
+    let iconEyeOff = window.findChildByName("icon_eye_off");
+    let iconEyeOver = window.findChildByName("icon_eye_over");
+    if (iconEyeOff) {
+      iconEyeOff.visible = !over;
     }
-    if (childByName2) {
-      childByName2.visible = over;
+    if (iconEyeOver) {
+      iconEyeOver.visible = over;
     }
   }
   static onEntry(windowEvent, windowModel) {

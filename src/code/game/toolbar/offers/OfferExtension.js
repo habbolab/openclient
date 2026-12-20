@@ -51,15 +51,15 @@ var OfferExtension = class {
   indicateVideoAvailable(available) {
     if (this._window == null) return;
     this._window.visible ||= available;
-    let childByName = this._window.findChildByName("start_video");
-    if (childByName != null) {
-      childByName.visible = available;
+    let startVideo = this._window.findChildByName("start_video");
+    if (startVideo != null) {
+      startVideo.visible = available;
       if (this._offerCenter?.showingVideo) {
-        childByName.disable();
-        childByName.color = 10066329;
+        startVideo.disable();
+        startVideo.color = 10066329;
       } else {
-        childByName.enable();
-        childByName.color = 12932417;
+        startVideo.enable();
+        startVideo.color = 12932417;
       }
     }
     this.refresh();

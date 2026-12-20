@@ -34,9 +34,9 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
     let content = widget.assets.getAssetByName("mystery_box_toolbar_extension")?.content;
     if (content == null || ((this._window = container.windowManager.buildFromXML(content)), this._window == null))
       return;
-    let childByName = this._window.findChildByName("faq_link");
-    if (childByName != null) {
-      childByName.visible = container.config.getProperty("mysterybox.faq.url") !== "";
+    let faqLink = this._window.findChildByName("faq_link");
+    if (faqLink != null) {
+      faqLink.visible = container.config.getProperty("mysterybox.faq.url") !== "";
     }
     this._window.procedure = this.windowProcedure;
     container.toolbar.extensionView.attachExtension(ToolbarDisplayExtensionIds.MYSTERY_BOX, this._window);

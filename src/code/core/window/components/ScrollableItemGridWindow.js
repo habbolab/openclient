@@ -157,18 +157,18 @@ var ScrollableItemGridWindow = class extends WindowController {
   }
   get _itemGrid() {
     if (this._itemGridWindow === null) {
-      let childByTag = this.findChildByTag("_ITEMGRID");
-      if (isItemGridWindow(childByTag)) {
-        this._itemGridWindow = childByTag;
+      let itemgrid = this.findChildByTag("_ITEMGRID");
+      if (isItemGridWindow(itemgrid)) {
+        this._itemGridWindow = itemgrid;
       }
     }
     return this._itemGridWindow;
   }
   get _scrollBar() {
     if (this._scrollBarWindow === null) {
-      let childByTag = this.findChildByTag("_SCROLLBAR");
-      if (isScrollbarWindowForItemGrid(childByTag)) {
-        this._scrollBarWindow = childByTag;
+      let scrollbar = this.findChildByTag("_SCROLLBAR");
+      if (isScrollbarWindowForItemGrid(scrollbar)) {
+        this._scrollBarWindow = scrollbar;
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_ENABLED, this.scrollBarEventProc);
         this._scrollBarWindow.addEventListener(WindowEvent.WINDOW_EVENT_DISABLED, this.scrollBarEventProc);
       }

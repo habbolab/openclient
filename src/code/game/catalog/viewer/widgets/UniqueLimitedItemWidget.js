@@ -31,8 +31,8 @@ var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidge
   }
   init() {
     if (!super.init()) return false;
-    let childByName = this.window?.findChildByName("unique_item_overlay_container");
-    this._overlayWidget = childByName?.widget;
+    let uniqueItemOverlayContainer = this.window?.findChildByName("unique_item_overlay_container");
+    this._overlayWidget = uniqueItemOverlayContainer?.widget;
     if (this.window != null) {
       this.window.visible = false;
     }

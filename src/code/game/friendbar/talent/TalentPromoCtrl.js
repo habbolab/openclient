@@ -128,15 +128,15 @@ var TalentPromoCtrl = class TalentPromoCtrl {
     return this._level >= this._maxLevel;
   }
   onContainerMouseOver(windowMouseEvent) {
-    let childByTag = this._window?.findChildByTag("BGCOLOR");
-    if (childByTag != null) {
-      childByTag.color = TalentPromoCtrl.BG_COLOR_LIGHT;
+    let bgcolor = this._window?.findChildByTag("BGCOLOR");
+    if (bgcolor != null) {
+      bgcolor.color = TalentPromoCtrl.BG_COLOR_LIGHT;
     }
   }
   onContainerMouseOut(windowMouseEvent) {
-    let childByTag = this._window?.findChildByTag("BGCOLOR");
-    if (childByTag != null) {
-      childByTag.color = TalentPromoCtrl.BG_COLOR_DARK;
+    let bgcolor = this._window?.findChildByTag("BGCOLOR");
+    if (bgcolor != null) {
+      bgcolor.color = TalentPromoCtrl.BG_COLOR_DARK;
     }
   }
 };

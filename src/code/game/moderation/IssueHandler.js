@@ -62,17 +62,17 @@ var IssueHandler = class IssueHandler {
       ((this._window = this._moderationManager.getXmlWindow("issue_handler")), this._window == null)
     )
       return;
-    let childByName = this._window.findChildByName("issues_item_list");
-    this._issueItemTemplate = childByName?.getListItemAt(0);
-    childByName?.removeListItems();
-    let childByName2 = this._window.findChildByName("msg_item_list");
-    this._msgItemTemplate = childByName2?.getListItemAt(0);
-    childByName2?.removeListItems();
+    let issuesItemList = this._window.findChildByName("issues_item_list");
+    this._issueItemTemplate = issuesItemList?.getListItemAt(0);
+    issuesItemList?.removeListItems();
+    let messageItemList = this._window.findChildByName("msg_item_list");
+    this._msgItemTemplate = messageItemList?.getListItemAt(0);
+    messageItemList?.removeListItems();
     this._window.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    let childByName3 = this._window.findChildByName("issue_cont");
-    if (childByName3 != null) {
-      childByName3.addEventListener(WindowEvent.WINDOW_EVENT_RELOCATED, this.onWindowRelocatedOrResized);
-      childByName3.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onWindowRelocatedOrResized);
+    let issueContainer = this._window.findChildByName("issue_cont");
+    if (issueContainer != null) {
+      issueContainer.addEventListener(WindowEvent.WINDOW_EVENT_RELOCATED, this.onWindowRelocatedOrResized);
+      issueContainer.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onWindowRelocatedOrResized);
       this._moderationManager.registerUpdateReceiver(this, 1e3);
     }
     this._lastWindowPreferencesSentTime = getTimer();
@@ -100,13 +100,13 @@ var IssueHandler = class IssueHandler {
     if (this._issueBundle.reportedUserId > 0)
       this._reportedUserInfo.load(reportedUserInfoWindow, this._issueBundle.reportedUserId);
     else {
-      let childByName = this._window.findChildByName("issue_cont");
-      let childByName2 = this._window.findChildByName("reported_user_info_caption");
-      if (childByName2 != null) {
-        childByName?.removeListItem(childByName2);
+      let issueContainer = this._window.findChildByName("issue_cont");
+      let reportedUserInfoCaption = this._window.findChildByName("reported_user_info_caption");
+      if (reportedUserInfoCaption != null) {
+        issueContainer?.removeListItem(reportedUserInfoCaption);
       }
       if (reportedUserInfoWindow != null) {
-        childByName?.removeListItem(reportedUserInfoWindow);
+        issueContainer?.removeListItem(reportedUserInfoWindow);
       }
     }
     this._window.findChildByName("handle_next_checkbox")?.select();
@@ -156,9 +156,9 @@ var IssueHandler = class IssueHandler {
   }
   showDefaultSanction(userId, caption) {
     if (this._window == null || userId !== this._issueBundle.reportedUserId) return;
-    let childByName = this._window.findChildByName("sanction_label");
-    if (childByName != null) {
-      childByName.caption = caption;
+    let sanctionLabel = this._window.findChildByName("sanction_label");
+    if (sanctionLabel != null) {
+      sanctionLabel.caption = caption;
     }
   }
   trackAction(action) {
@@ -199,25 +199,25 @@ var IssueHandler = class IssueHandler {
   }
   updateIssueList() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("issues_item_list");
-    if (childByName == null || this._issueItemTemplate == null) return;
+    let issuesItemList = this._window.findChildByName("issues_item_list");
+    if (issuesItemList == null || this._issueItemTemplate == null) return;
     let issues = this._issueBundle.issues;
-    let numListItems = childByName.numListItems;
+    let numListItems = issuesItemList.numListItems;
     let length = issues.length;
     if (numListItems < length) {
       let f = this._issueItemTemplate.clone();
-      childByName.addListItem(f);
+      issuesItemList.addListItem(f);
       for (let i = 1; i < length - numListItems; i++) {
         f = f.clone();
-        childByName.addListItem(f);
+        issuesItemList.addListItem(f);
       }
     } else if (numListItems > length)
-      for (let i = 0; i < numListItems - length; i++) childByName.removeListItemAt(0)?.dispose();
+      for (let i = 0; i < numListItems - length; i++) issuesItemList.removeListItemAt(0)?.dispose();
     let issueId = this._issueBundle.getHighestPriorityIssue()?.issueId ?? 0;
     let timer = getTimer();
     let index = 0;
     for (let f of issues) {
-      let listItem = childByName.getListItemAt(index);
+      let listItem = issuesItemList.getListItemAt(index);
       if (listItem == null) continue;
       listItem.background = index % 2 === 0;
       listItem.id = f.issueId;
@@ -231,36 +231,36 @@ var IssueHandler = class IssueHandler {
       );
       this.setCaption(listItem.findChildByName("time_open"), f.getOpenTime(timer));
       let fontFace = f.issueId === issueId && length > 1 ? "Volter Bold" : "Volter";
-      let childByName2 = listItem.findChildByName("category");
-      if (childByName2 != null) {
-        childByName2.fontFace = fontFace;
+      let category = listItem.findChildByName("category");
+      if (category != null) {
+        category.fontFace = fontFace;
       }
       index++;
     }
   }
   updateMessages() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("msg_item_list");
-    if (childByName == null || this._msgItemTemplate == null) return;
+    let messageItemList = this._window.findChildByName("msg_item_list");
+    if (messageItemList == null || this._msgItemTemplate == null) return;
     let issues = this._issueBundle.issues;
-    let numListItems = childByName.numListItems;
+    let numListItems = messageItemList.numListItems;
     let length = issues.length;
     if (numListItems < length) {
       let o = this._msgItemTemplate.clone();
       o.selectable = true;
       o.editable = false;
-      childByName.addListItem(o);
+      messageItemList.addListItem(o);
       for (let i = 1; i < length - numListItems; i++) {
         o = o.clone();
-        childByName.addListItem(o);
+        messageItemList.addListItem(o);
       }
     } else if (numListItems > length)
-      for (let i = 0; i < numListItems - length; i++) childByName.removeListItemAt(0)?.dispose();
+      for (let i = 0; i < numListItems - length; i++) messageItemList.removeListItemAt(0)?.dispose();
     let index = 0;
     for (let o of issues) {
-      let listItem = childByName.getListItemAt(index);
+      let listItem = messageItemList.getListItemAt(index);
       if (listItem != null) {
-        listItem.width = childByName.width;
+        listItem.width = messageItemList.width;
         listItem.background = index % 2 === 0;
         listItem.caption = `${o.reporterUserName}: ${o.message}`;
         listItem.height = listItem.textHeight + 10;
@@ -373,14 +373,14 @@ var IssueHandler = class IssueHandler {
     let window = event.window;
     if (window == null) return;
     let list = window;
-    let listItemByName = list?.getListItemByName("issues_item_list");
-    let listItemByName2 = list?.getListItemByName("msg_item_list");
-    if (list == null || listItemByName == null || listItemByName2 == null) return;
+    let issuesItemList = list?.getListItemByName("issues_item_list");
+    let messageItemList = list?.getListItemByName("msg_item_list");
+    if (list == null || issuesItemList == null || messageItemList == null) return;
     let itemHeight =
-      (list.height - list.scrollableRegion.height + listItemByName.height + listItemByName2.height) * 0.5;
+      (list.height - list.scrollableRegion.height + issuesItemList.height + messageItemList.height) * 0.5;
     list.autoArrangeItems = false;
-    listItemByName.height = itemHeight;
-    listItemByName2.height = itemHeight;
+    issuesItemList.height = itemHeight;
+    messageItemList.height = itemHeight;
     list.autoArrangeItems = true;
   }, "onWindowRelocatedOrResized");
   checkAutoHandling() {

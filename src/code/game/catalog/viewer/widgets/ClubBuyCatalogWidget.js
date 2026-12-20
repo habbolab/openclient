@@ -94,11 +94,11 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
     return this.page?.viewer.catalog;
   }
   initLinks() {
-    let childByName = this._window?.findChildByName("club_link");
-    if (childByName != null) {
-      childByName.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
-      childByName.mouseThreshold = 0;
-      childByName.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
+    let clubLink = this._window?.findChildByName("club_link");
+    if (clubLink != null) {
+      clubLink.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
+      clubLink.mouseThreshold = 0;
+      clubLink.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
     }
   }
   onClickLink = __name((event) => {
@@ -127,12 +127,12 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
     (args[0] ?? null)?.dispose();
   }, "onExternalLink");
   showClubInfo() {
-    let childByName = this._window?.findChildByName("item_list_hc");
+    let itemListHc = this._window?.findChildByName("item_list_hc");
     let assetXML = this.getAssetXML("club_buy_info_item");
-    if (childByName == null || assetXML == null || this.page == null) return;
+    if (itemListHc == null || assetXML == null || this.page == null) return;
     let clubInfoItem = this.catalog?.windowManager.buildFromXML(assetXML) ?? null;
     if (clubInfoItem != null) {
-      childByName.addListItem(clubInfoItem);
+      itemListHc.addListItem(clubInfoItem);
     }
   }
 };

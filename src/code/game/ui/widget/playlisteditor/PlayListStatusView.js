@@ -28,27 +28,31 @@ var PlayListStatusView = class PlayListStatusView {
   }
   set nowPlayingTrackName(trackName) {
     if (this._currentView !== PlayListStatusView.NOW_PLAYING) return;
-    let childByName = (this._windows.getValue(this._currentView) ?? null)?.getChildByName("now_playing_track_name");
-    if (childByName != null) {
-      childByName.text = trackName;
+    let nowPlayingTrackName = (this._windows.getValue(this._currentView) ?? null)?.getChildByName(
+      "now_playing_track_name",
+    );
+    if (nowPlayingTrackName != null) {
+      nowPlayingTrackName.text = trackName;
     }
   }
   set nowPlayingAuthorName(authorName) {
     if (this._currentView !== PlayListStatusView.NOW_PLAYING) return;
-    let childByName = (this._windows.getValue(this._currentView) ?? null)?.getChildByName("now_playing_author_name");
-    if (childByName != null) {
-      childByName.text = authorName;
+    let nowPlayingAuthorName = (this._windows.getValue(this._currentView) ?? null)?.getChildByName(
+      "now_playing_author_name",
+    );
+    if (nowPlayingAuthorName != null) {
+      nowPlayingAuthorName.text = authorName;
     }
   }
   set addSongsBackgroundImage(bitmapData) {
     if (bitmapData == null) return;
-    let childByName = (this._windows.getValue(PlayListStatusView.ADD_SONGS) ?? null)?.getChildByName(
+    let backgroundImage = (this._windows.getValue(PlayListStatusView.ADD_SONGS) ?? null)?.getChildByName(
       "background_image",
     );
-    if (childByName != null) {
-      childByName.bitmap = bitmapData.clone();
-      childByName.width = bitmapData.width;
-      childByName.height = bitmapData.height;
+    if (backgroundImage != null) {
+      backgroundImage.bitmap = bitmapData.clone();
+      backgroundImage.width = bitmapData.width;
+      backgroundImage.height = bitmapData.height;
     }
   }
   createWindows() {
@@ -67,9 +71,9 @@ var PlayListStatusView = class PlayListStatusView {
     subWindow = this._widget.windowManager?.buildFromXML(asset?.content);
     if (subWindow != null) {
       this._windows.add(PlayListStatusView.NOW_PLAYING, subWindow);
-      let childByName = subWindow.getChildByName("button_pause");
-      childByName?.addEventListener(WindowMouseEvent.CLICK, this.onPlayPauseClicked);
-      this.assignAssetToElement("icon_pause_large", childByName?.getChildByName("pause_image"));
+      let buttonPause = subWindow.getChildByName("button_pause");
+      buttonPause?.addEventListener(WindowMouseEvent.CLICK, this.onPlayPauseClicked);
+      this.assignAssetToElement("icon_pause_large", buttonPause?.getChildByName("pause_image"));
       this.assignAssetToElement("jb_icon_disc", subWindow.getChildByName("song_name_icon_bitmap"));
       this.assignAssetToElement("jb_icon_composer", subWindow.getChildByName("author_name_icon_bitmap"));
     }

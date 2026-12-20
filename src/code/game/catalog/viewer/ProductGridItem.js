@@ -22,23 +22,23 @@ var ProductGridItem = class ProductGridItem {
     this._icon = this._view.findChildByName("image");
     this._imageWide = this._view.findChildByName("image_wide");
     if (this._imageWide != null) {
-      let childByName = this._view.findChildByName("wide_container");
-      let childByName2 = this._view.findChildByName("small_container");
-      if (childByName != null) {
-        childByName.visible = this.useWideView;
+      let wideContainer = this._view.findChildByName("wide_container");
+      let smallContainer = this._view.findChildByName("small_container");
+      if (wideContainer != null) {
+        wideContainer.visible = this.useWideView;
       }
-      if (childByName2 != null) {
-        childByName2.visible = !this.useWideView;
+      if (smallContainer != null) {
+        smallContainer.visible = !this.useWideView;
       }
       this._view.width = this.useWideView ? this._view.limits.maxWidth : this._view.limits.minWidth;
     } else this._imageWide = this._icon;
-    let childByTag = this._view.findChildByTag("ITEM_HILIGHT");
-    if (childByTag != null) {
-      childByTag.visible = false;
+    let itemHilight = this._view.findChildByTag("ITEM_HILIGHT");
+    if (itemHilight != null) {
+      itemHilight.visible = false;
     }
-    let childByName = this._view.findChildByName("multiContainer");
-    if (childByName != null) {
-      childByName.visible = false;
+    let multiContainer = this._view.findChildByName("multiContainer");
+    if (multiContainer != null) {
+      multiContainer.visible = false;
     }
   }
   set grid(grid) {
@@ -65,9 +65,9 @@ var ProductGridItem = class ProductGridItem {
   }
   activate() {
     if (this._view == null) return;
-    let childByTag = this._view.findChildByTag("ITEM_HILIGHT");
-    if (childByTag != null) {
-      childByTag.visible = true;
+    let itemHilight = this._view.findChildByTag("ITEM_HILIGHT");
+    if (itemHilight != null) {
+      itemHilight.visible = true;
       return;
     }
     let childByName = this._view.getChildByName(ProductGridItem.GRID_ITEM_BORDER);
@@ -77,9 +77,9 @@ var ProductGridItem = class ProductGridItem {
   }
   deactivate() {
     if (this._view == null) return;
-    let childByTag = this._view.findChildByTag("ITEM_HILIGHT");
-    if (childByTag != null) {
-      childByTag.visible = false;
+    let itemHilight = this._view.findChildByTag("ITEM_HILIGHT");
+    if (itemHilight != null) {
+      itemHilight.visible = false;
       return;
     }
     let childByName = this._view.getChildByName(ProductGridItem.GRID_ITEM_BORDER);

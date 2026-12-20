@@ -20,9 +20,9 @@ var ToolbarMeMenuSoundSettingsSlider = class {
   }
   setValue(value) {
     if (this._sliderContainer == null) return;
-    let childByName = this._sliderContainer.findChildByName("slider_button");
-    if (childByName != null) {
-      childByName.x = this.getSliderPosition(value);
+    let sliderButton = this._sliderContainer.findChildByName("slider_button");
+    if (sliderButton != null) {
+      sliderButton.x = this.getSliderPosition(value);
     }
   }
   getSliderPosition(value) {
@@ -38,11 +38,11 @@ var ToolbarMeMenuSoundSettingsSlider = class {
   }, "buttonProcedure");
   displaySlider() {
     if (this._sliderContainer == null) return;
-    let childByName = this._sliderContainer.findChildByName("slider_movement_area");
-    let childByName2 = childByName?.findChildByName("slider_button");
-    if (childByName != null && childByName2 != null) {
-      childByName2.procedure = this.buttonProcedure;
-      this._referenceWidth = childByName.width - childByName2.width;
+    let sliderMovementArea = this._sliderContainer.findChildByName("slider_movement_area");
+    let sliderButton = sliderMovementArea?.findChildByName("slider_button");
+    if (sliderMovementArea != null && sliderButton != null) {
+      sliderButton.procedure = this.buttonProcedure;
+      this._referenceWidth = sliderMovementArea.width - sliderButton.width;
     }
   }
 };

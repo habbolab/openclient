@@ -6,10 +6,12 @@ var SingularNotificationController = class SingularNotificationController {
       this._notifications?.localization ?? null,
       this._notifications?.habboHelp ?? null,
     );
-    let assetByName = this._notifications?.assetLibrary.getAssetByName("habbo_notifications_config_xml");
-    if (assetByName != null) {
+    let habboNotificationsConfigXml = this._notifications?.assetLibrary.getAssetByName(
+      "habbo_notifications_config_xml",
+    );
+    if (habboNotificationsConfigXml != null) {
       XMLVariableParser.parseVariableList(
-        xmlFactory(String(assetByName.content ?? "")).children(),
+        xmlFactory(String(habboNotificationsConfigXml.content ?? "")).children(),
         this._notificationConfig,
       );
     }

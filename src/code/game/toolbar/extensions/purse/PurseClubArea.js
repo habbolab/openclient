@@ -38,9 +38,9 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
     let clubMinutesUntilExpiration = this._toolbar.inventory.clubMinutesUntilExpiration;
     if (this._clubDays !== -1 && this._toolbar.inventory.clubLevel !== HabboClubLevelEnum.NO_CLUB) {
       this.setAmount(clubDays, clubMinutesUntilExpiration);
-      let childByName = this._window?.findChildByName("hc_join_button");
-      if (childByName != null && Motions.getMotionByTarget(childByName) == null) {
-        Motions.runMotion(new DropBounce(childByName, 900, 16));
+      let hcJoinButton = this._window?.findChildByName("hc_join_button");
+      if (hcJoinButton != null && Motions.getMotionByTarget(hcJoinButton) == null) {
+        Motions.runMotion(new DropBounce(hcJoinButton, 900, 16));
       }
     }
     switch (
@@ -60,24 +60,24 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
   }
   setAmount(days, minutesUntilExpiration = -1) {
     if (days < 1) {
-      let childByName = this._window?.findChildByName("days") ?? null;
-      let childByName2 = this._window?.findChildByName("join") ?? null;
-      if (childByName != null) {
-        childByName.visible = false;
+      let days = this._window?.findChildByName("days") ?? null;
+      let join = this._window?.findChildByName("join") ?? null;
+      if (days != null) {
+        days.visible = false;
       }
-      if (childByName2 != null) {
-        childByName2.visible = true;
+      if (join != null) {
+        join.visible = true;
       }
       this.textElementName = "join";
       this.setText(this.amountZeroText ?? "Get");
     } else {
-      let childByName = this._window?.findChildByName("days") ?? null;
-      let childByName2 = this._window?.findChildByName("join") ?? null;
-      if (childByName != null) {
-        childByName.visible = true;
+      let days2 = this._window?.findChildByName("days") ?? null;
+      let join = this._window?.findChildByName("join") ?? null;
+      if (days2 != null) {
+        days2.visible = true;
       }
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      if (join != null) {
+        join.visible = false;
       }
       this.textElementName = "days";
       if (this._toolbar?.localization != null) {
@@ -90,10 +90,10 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
     }
   }
   setClubIcon(iconStyle) {
-    let childByName = this._window?.findChildByName("club_icon");
-    if (childByName != null) {
-      childByName.style = iconStyle;
-      childByName.invalidate();
+    let clubIcon = this._window?.findChildByName("club_icon");
+    if (clubIcon != null) {
+      clubIcon.style = iconStyle;
+      clubIcon.invalidate();
     }
   }
 };

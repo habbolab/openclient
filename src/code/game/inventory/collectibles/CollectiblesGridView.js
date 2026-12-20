@@ -123,15 +123,15 @@ var CollectiblesGridView = class {
       }
     }
     for (let i = 0; i < pageCount; i++) {
-      let childByTag = this._pages.getListItemAt(i)?.findChildByTag("PAGE");
-      if (childByTag != null) {
-        childByTag.caption = i.toString();
+      let page = this._pages.getListItemAt(i)?.findChildByTag("PAGE");
+      if (page != null) {
+        page.caption = i.toString();
         if (i === this._currentPage) {
-          childByTag.underline = true;
-          childByTag.textColor = 16711680;
+          page.underline = true;
+          page.textColor = 16711680;
         } else {
-          childByTag.underline = false;
-          childByTag.textColor = 0;
+          page.underline = false;
+          page.textColor = 0;
         }
       }
     }
@@ -140,20 +140,20 @@ var CollectiblesGridView = class {
     let event = args[0];
     let window = event.window;
     let pageId = window?.id ?? 0;
-    let childByTag = window?.findChildByTag("PAGE");
+    let page = window?.findChildByTag("PAGE");
     switch (event.type) {
       case WindowMouseEvent.CLICK:
         this.changeToPage(pageId);
         this.updatePaging();
         break;
       case WindowMouseEvent.OVER:
-        if (childByTag != null) {
-          childByTag.textColor = 16711680;
+        if (page != null) {
+          page.textColor = 16711680;
         }
         break;
       case WindowMouseEvent.OUT:
-        if (childByTag != null && pageId !== this._currentPage) {
-          childByTag.textColor = 0;
+        if (page != null && pageId !== this._currentPage) {
+          page.textColor = 0;
         }
         break;
     }

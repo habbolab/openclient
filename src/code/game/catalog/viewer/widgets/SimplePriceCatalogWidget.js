@@ -21,13 +21,13 @@ var SimplePriceCatalogWidget = class extends CatalogWidget {
       : false;
   }
   onSelectProduct = __name((event) => {
-    let childByName = this._window?.findChildByName("fake_productimage") ?? null;
+    let fakeProductimage = this._window?.findChildByName("fake_productimage") ?? null;
     if (!(this._catalog?.utils == null || this._window == null)) {
       this._priceOnProductWindow = this._catalog.utils.showPriceOnProduct(
         event.offer,
         this._window,
         this._priceOnProductWindow,
-        childByName,
+        fakeProductimage,
         0,
         true,
         0,

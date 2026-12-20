@@ -217,15 +217,15 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
           }
         }
         if (target.name === NewFriendEntityTab.BTN_PROFILE) {
-          let childByName = target.findChildByName("icon");
-          if (childByName != null) {
-            childByName.style = 22;
+          let icon = target.findChildByName("icon");
+          if (icon != null) {
+            icon.style = 22;
           }
         }
         if (target.name === NewFriendEntityTab.PROFILE) {
-          let childByName = target.getChildByName("name");
-          if (childByName != null) {
-            childByName.underline = true;
+          let name = target.getChildByName("name");
+          if (name != null) {
+            name.underline = true;
           }
         }
       } else if (event.type === WindowMouseEvent.OUT) {
@@ -236,15 +236,15 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
           }
         }
         if (target.name === NewFriendEntityTab.BTN_PROFILE) {
-          let childByName = target.findChildByName("icon");
-          if (childByName != null) {
-            childByName.style = 21;
+          let icon = target.findChildByName("icon");
+          if (icon != null) {
+            icon.style = 21;
           }
         }
         if (target.name === NewFriendEntityTab.PROFILE) {
-          let childByName = target.getChildByName("name");
-          if (childByName != null) {
-            childByName.underline = false;
+          let name = target.getChildByName("name");
+          if (name != null) {
+            name.underline = false;
           }
         }
       }

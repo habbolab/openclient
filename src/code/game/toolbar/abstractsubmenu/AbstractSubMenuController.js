@@ -98,17 +98,17 @@ var AbstractSubMenuController = class {
   setUnseenItemCount(iconName, count) {
     let unseenItemCounter = this.getUnseenItemCounter(iconName);
     if (unseenItemCounter == null) return;
-    let childByName = unseenItemCounter.findChildByName("count");
+    let count2 = unseenItemCounter.findChildByName("count");
     if (count < 0) {
       unseenItemCounter.visible = true;
-      if (childByName != null) {
-        childByName.caption = " ";
+      if (count2 != null) {
+        count2.caption = " ";
       }
     } else {
       if (count > 0) {
         unseenItemCounter.visible = true;
-        if (childByName != null) {
-          childByName.caption = `${count}`;
+        if (count2 != null) {
+          count2.caption = `${count}`;
         }
       } else {
         unseenItemCounter.visible = false;
@@ -130,14 +130,14 @@ var AbstractSubMenuController = class {
     let r = window;
     let childByName = r.findChildByName(`${window.name}_icon_color`);
     let childByName2 = r.findChildByName(`${window.name}_icon_grey`);
-    let childByName3 = r.findChildByName("field_text");
+    let fieldText = r.findChildByName("field_text");
     switch (event.type) {
       case WindowMouseEvent.OVER:
         if (childByName != null && childByName2 != null) {
           childByName.visible = true;
           childByName2.visible = false;
-          if (childByName3 != null) {
-            childByName3.textColor = 2215924;
+          if (fieldText != null) {
+            fieldText.textColor = 2215924;
           }
         }
         break;
@@ -145,8 +145,8 @@ var AbstractSubMenuController = class {
         if (childByName != null && childByName2 != null) {
           childByName.visible = false;
           childByName2.visible = true;
-          if (childByName3 != null) {
-            childByName3.textColor = 16777215;
+          if (fieldText != null) {
+            fieldText.textColor = 16777215;
           }
         }
         break;

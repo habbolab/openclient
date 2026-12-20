@@ -169,9 +169,9 @@ var NewFeatureNotification = class NewFeatureNotification {
       hoverRegion.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     }
     if (this._featureType === NewFeatureNotification.FEATURE_TYPE_COUNTDOWN) {
-      let childByName = this._window.findChildByName("cancel_link_region");
-      if (childByName != null && !childByName.visible) {
-        childByName.visible = true;
+      let cancelLinkRegion = this._window.findChildByName("cancel_link_region");
+      if (cancelLinkRegion != null && !cancelLinkRegion.visible) {
+        cancelLinkRegion.visible = true;
       }
     }
     this.initLayout();
@@ -335,18 +335,18 @@ var NewFeatureNotification = class NewFeatureNotification {
     if (colorString.length === 0) {
       colorString = NewFeatureNotification.BG_COLOR_NORMAL;
     }
-    let childByName = this._window?.findChildByName("desc");
-    if (childByName != null) {
-      childByName.text = this._localizations?.getLocalization(`notifications.new_feature.${this._key}.desc`) ?? "";
+    let description = this._window?.findChildByName("desc");
+    if (description != null) {
+      description.text = this._localizations?.getLocalization(`notifications.new_feature.${this._key}.desc`) ?? "";
     }
-    let childByName2 = this._window?.findChildByName("static_bitmap");
-    if (childByName2 != null) {
-      childByName2.assetUri = string;
+    let staticBitmap = this._window?.findChildByName("static_bitmap");
+    if (staticBitmap != null) {
+      staticBitmap.assetUri = string;
     }
     let color = ColorConverter.hexToUint(colorString);
-    let childByName3 = this._window?.findChildByName("border") ?? this._window;
-    if (childByName3 != null) {
-      childByName3.color = color;
+    let border = this._window?.findChildByName("border") ?? this._window;
+    if (border != null) {
+      border.color = color;
     }
     let hsl = ColorConverter.rgbToHSL(color);
     let openButton = this._window?.findChildByName("open_button");
@@ -355,9 +355,9 @@ var NewFeatureNotification = class NewFeatureNotification {
       openButton.color = ColorConverter.hslToRGB(lightHsl);
     }
     if (this._featureType === NewFeatureNotification.FEATURE_TYPE_COUNTDOWN) {
-      let childByName = this._window?.findChildByName("countdown_widget");
-      if (childByName != null) {
-        let widget = childByName.widget;
+      let countdownWidget = this._window?.findChildByName("countdown_widget");
+      if (countdownWidget != null) {
+        let widget = countdownWidget.widget;
         widget.seconds = this._countdownSecondsLeft;
         widget.running = true;
       }
@@ -379,9 +379,9 @@ var NewFeatureNotification = class NewFeatureNotification {
   }, "eventHandler");
   openConfiguredLink() {
     this.stopAutoOpen();
-    let childByName = this._window.findChildByName("cancel_link_region");
-    if (childByName != null && !childByName.visible) {
-      childByName.visible = true;
+    let cancelLinkRegion = this._window.findChildByName("cancel_link_region");
+    if (cancelLinkRegion != null && !cancelLinkRegion.visible) {
+      cancelLinkRegion.visible = true;
     }
     if (this._claimId) {
       this._r3b45f2a68e6ca5(this._claimId);

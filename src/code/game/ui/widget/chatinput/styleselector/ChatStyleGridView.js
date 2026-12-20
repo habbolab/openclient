@@ -33,16 +33,16 @@ var ChatStyleGridView = class ChatStyleGridView {
   }
   alignToSelector(selectorWindow) {
     if (this._window == null || this._window.parent == null) return;
-    let childByName = this._window.findChildByName("font_size_title");
+    let fontSizeTitle = this._window.findChildByName("font_size_title");
     let fontSizeList = this.fontSizeList;
     let grid = this.grid;
     if (
-      childByName &&
+      fontSizeTitle &&
       fontSizeList &&
       grid &&
-      fontSizeList.x < childByName.right + ChatStyleGridView._r6015a853ce0cd6
+      fontSizeList.x < fontSizeTitle.right + ChatStyleGridView._r6015a853ce0cd6
     ) {
-      this._window.width += childByName.right + ChatStyleGridView._r6015a853ce0cd6 - fontSizeList.x;
+      this._window.width += fontSizeTitle.right + ChatStyleGridView._r6015a853ce0cd6 - fontSizeList.x;
       grid.x = Math.floor((this._window.width - grid.width) / 2);
     }
     let flashRectangle = new FlashRectangle();

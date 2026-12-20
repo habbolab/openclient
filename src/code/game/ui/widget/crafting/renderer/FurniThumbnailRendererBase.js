@@ -7,9 +7,9 @@ var FurniThumbnailRendererBase = class FurniThumbnailRendererBase {
     this.updateItemCount();
     if (this._window != null) {
       this._window.procedure = this.onMouseDown;
-      let childByName = this._window.findChildByName("tooltip");
-      if (childByName != null) {
-        childByName.toolTipCaption = this._data?.furnitureData?.localizedName ?? "";
+      let tooltip = this._window.findChildByName("tooltip");
+      if (tooltip != null) {
+        tooltip.toolTipCaption = this._data?.furnitureData?.localizedName ?? "";
       }
     }
   }
@@ -41,33 +41,33 @@ var FurniThumbnailRendererBase = class FurniThumbnailRendererBase {
   }
   imageReady(id, bitmapData) {
     if (this._window == null) return;
-    let childByTag = this._window.findChildByTag("BITMAP");
-    if (childByTag != null && bitmapData != null) {
-      childByTag.bitmap = bitmapData;
+    let bitmap = this._window.findChildByTag("BITMAP");
+    if (bitmap != null && bitmapData != null) {
+      bitmap.bitmap = bitmapData;
     }
   }
   imageFailed(id) {}
   updateItemCount() {}
   hideItemCount() {
-    let childByName = this._window?.findChildByName("number_container") ?? null;
-    if (childByName != null) {
-      childByName.visible = false;
+    let numberContainer = this._window?.findChildByName("number_container") ?? null;
+    if (numberContainer != null) {
+      numberContainer.visible = false;
     }
   }
   updateGroupItemCount(count) {
     if (this._window == null || this._window.disposed) return;
-    let childByName = this._window.findChildByName("number_container") ?? null;
-    if (childByName != null && ((childByName.visible = count > 0), count > 0)) {
-      let childByName = this._window.findChildByName("number");
-      if (childByName != null) {
-        childByName.text = String(count);
+    let numberContainer = this._window.findChildByName("number_container") ?? null;
+    if (numberContainer != null && ((numberContainer.visible = count > 0), count > 0)) {
+      let number = this._window.findChildByName("number");
+      if (number != null) {
+        number.text = String(count);
       }
     }
   }
   updateBitmapBlend(available) {
-    let childByName = this._window?.findChildByName("bitmap");
-    if (childByName != null) {
-      childByName.blend = available
+    let bitmap = this._window?.findChildByName("bitmap");
+    if (bitmap != null) {
+      bitmap.blend = available
         ? FurniThumbnailRendererBase.THUMB_BLEND_ITEMS_AVAILABLE
         : FurniThumbnailRendererBase.THUMB_BLEND_ITEMS_NOT_AVAILABLE;
     }

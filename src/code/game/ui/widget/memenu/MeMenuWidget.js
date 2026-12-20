@@ -226,9 +226,9 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
   }
   get mainContainer() {
     if (this._mainWindow == null) {
-      let assetByName = this._assets?.getAssetByName("memenu");
-      if (assetByName != null) {
-        this._mainWindow = this.windowManager?.buildFromXML(assetByName.content);
+      let memenu = this._assets?.getAssetByName("memenu");
+      if (memenu != null) {
+        this._mainWindow = this.windowManager?.buildFromXML(memenu.content);
       }
     }
     return this._mainWindow?.findChildByTag("MAIN_CONTENT");

@@ -173,13 +173,13 @@ var Calendar = class Calendar {
         ] ?? 0;
       let pulse = (this._flashElapsedMs % Calendar.FLASH_PULSE_LENGHT_IN_MS) / Calendar.FLASH_PULSE_LENGHT_IN_MS;
       pulse = Math.abs(2 * (pulse > 0.5 ? pulse - 1 : pulse));
-      let childByName = this._entityWindows[this._flashingEntityIndex]?.findChildByName("entity_indicator");
-      if (childByName != null) {
+      let entityIndicator = this._entityWindows[this._flashingEntityIndex]?.findChildByName("entity_indicator");
+      if (entityIndicator != null) {
         let brightness = pulse * Calendar.FLASH_MAX_BRIGHTNESS;
         if (this._hoveredEntityIndex === this._flashingEntityIndex) {
           brightness += 20;
         }
-        childByName.color = Calendar.adjustBrightness(indicatorColor, brightness);
+        entityIndicator.color = Calendar.adjustBrightness(indicatorColor, brightness);
       }
       this._flashElapsedMs += deltaMs;
     }
@@ -276,24 +276,24 @@ var Calendar = class Calendar {
       let entityWindow = this._entityTemplate.clone();
       let length = this._entityWindows.length;
       if (o != null) {
-        let childByName = entityWindow.findChildByName("entity_bitmap");
-        if (childByName != null) {
-          childByName.width = o.width;
-          childByName.height = o.height;
-          childByName.bitmap = o.clone();
+        let entityBitmap = entityWindow.findChildByName("entity_bitmap");
+        if (entityBitmap != null) {
+          entityBitmap.width = o.width;
+          entityBitmap.height = o.height;
+          entityBitmap.bitmap = o.clone();
         }
       } else missingEntityIndexes.push(length);
-      let childByName = entityWindow.findChildByName("entity_mouse_region");
-      if (childByName != null) {
-        childByName.procedure = this.entityMouseRegionWindowProcedure;
+      let entityMouseRegion = entityWindow.findChildByName("entity_mouse_region");
+      if (entityMouseRegion != null) {
+        entityMouseRegion.procedure = this.entityMouseRegionWindowProcedure;
       }
       if (
         (this._states?.[length] === CalendarEntityStateEnums.INACTIVE ||
           this._states?.[length] === CalendarEntityStateEnums.COMPLETED ||
           this._states?.[length] === CalendarEntityStateEnums.UNKNOWN_STATE) &&
-        childByName
+        entityMouseRegion
       ) {
-        childByName.visible = false;
+        entityMouseRegion.visible = false;
       }
       entityWindow.visible = true;
       this._calendarCont.addChild(entityWindow);
@@ -302,17 +302,17 @@ var Calendar = class Calendar {
     }
     this.repositionEntityWrappers();
     this.updateEntityVisibilities();
-    let childByName = this._calendarCont.findChildByName("stripe_mask_left");
-    if (childByName) {
-      this._calendarCont.setChildIndex(childByName, this._calendarCont.numChildren - 1);
+    let stripeMaskLeft = this._calendarCont.findChildByName("stripe_mask_left");
+    if (stripeMaskLeft) {
+      this._calendarCont.setChildIndex(stripeMaskLeft, this._calendarCont.numChildren - 1);
     }
-    let childByName2 = this._calendarCont.findChildByName("stripe_mask_right");
-    if (childByName2) {
-      this._calendarCont.setChildIndex(childByName2, this._calendarCont.numChildren - 1);
+    let stripeMaskRight = this._calendarCont.findChildByName("stripe_mask_right");
+    if (stripeMaskRight) {
+      this._calendarCont.setChildIndex(stripeMaskRight, this._calendarCont.numChildren - 1);
     }
-    let childByName3 = this._calendarCont.findChildByName("button_left");
-    if (childByName3) {
-      this._calendarCont.setChildIndex(childByName3, this._calendarCont.numChildren - 1);
+    let buttonLeft = this._calendarCont.findChildByName("button_left");
+    if (buttonLeft) {
+      this._calendarCont.setChildIndex(buttonLeft, this._calendarCont.numChildren - 1);
     }
     let buttonRightWindow = this._calendarCont.findChildByName("button_right");
     if (buttonRightWindow) {
@@ -355,35 +355,35 @@ var Calendar = class Calendar {
   }
   updateEntityIndicatorPanel(entityIndex, hovered) {
     if (this._entityWindows == null || entityIndex < 0 || entityIndex >= this._entityWindows.length) return;
-    let childByName = this._entityWindows[entityIndex].findChildByName("entity_indicator");
+    let entityIndicator = this._entityWindows[entityIndex].findChildByName("entity_indicator");
     let color =
       CalendarEntityStateEnums.INDICATOR_COLOR[this._states?.[entityIndex] ?? CalendarEntityStateEnums.ACTIVE] ?? 0;
     if (hovered) {
       color += 2105376;
     }
-    if (this._flashingEntityIndex !== entityIndex && childByName != null) {
-      childByName.color = color;
+    if (this._flashingEntityIndex !== entityIndex && entityIndicator != null) {
+      entityIndicator.color = color;
     }
-    let childByName2 = this._entityWindows[entityIndex].findChildByName("entity_indicator_status");
-    if (childByName2 != null)
+    let entityIndicatorStatus = this._entityWindows[entityIndex].findChildByName("entity_indicator_status");
+    if (entityIndicatorStatus != null)
       if (this._states?.[entityIndex] === CalendarEntityStateEnums.COMPLETED) {
         let content = this.getQuestEngineAssets().getAssetByName("calendar_quest_complete")?.content;
         if (content != null) {
-          childByName2.width = content.width;
-          childByName2.height = content.height;
-          childByName2.bitmap = content.clone();
+          entityIndicatorStatus.width = content.width;
+          entityIndicatorStatus.height = content.height;
+          entityIndicatorStatus.bitmap = content.clone();
         }
-      } else childByName2.bitmap = null;
-    let childByName3 = childByName?.findChildByName("entity_indicator_text");
+      } else entityIndicatorStatus.bitmap = null;
+    let entityIndicatorText = entityIndicator?.findChildByName("entity_indicator_text");
     let questByEntityWindowIndex = this.getQuestByEntityWindowIndex(entityIndex);
-    if (childByName3 != null)
+    if (entityIndicatorText != null)
       if (questByEntityWindowIndex != null)
-        childByName3.text = this._questEngine?.getCampaignName(questByEntityWindowIndex) ?? "";
+        entityIndicatorText.text = this._questEngine?.getCampaignName(questByEntityWindowIndex) ?? "";
       else {
         let campaignLocalizationKeyForCode = QuestMessageData.getCampaignLocalizationKeyForCode(
           `${this._questEngine?.getSeasonalCampaignCodePrefix() ?? ""}_${entityIndex + 1}`,
         );
-        childByName3.text = this._questEngine?.getCampaignNameByCode(campaignLocalizationKeyForCode) ?? "";
+        entityIndicatorText.text = this._questEngine?.getCampaignNameByCode(campaignLocalizationKeyForCode) ?? "";
       }
   }
   retrieveEntityImageAsset(day, state, skipDownload = false) {
@@ -569,14 +569,14 @@ var Calendar = class Calendar {
       if (i < firstIndex || i > lastIndex) this._entityWindows[i].visible = false;
       else {
         this._entityWindows[i].visible = true;
-        let childByName = this._entityWindows[i].getChildByName("entity_mouse_region");
+        let entityMouseRegion = this._entityWindows[i].getChildByName("entity_mouse_region");
         if (i === firstIndex || i === lastIndex) {
-          if (childByName) {
-            childByName.visible = false;
+          if (entityMouseRegion) {
+            entityMouseRegion.visible = false;
           }
         } else {
-          if (this._states?.[i] === CalendarEntityStateEnums.ACTIVE && childByName) {
-            childByName.visible = true;
+          if (this._states?.[i] === CalendarEntityStateEnums.ACTIVE && entityMouseRegion) {
+            entityMouseRegion.visible = true;
           }
         }
       }

@@ -19,9 +19,11 @@ var NotificationPopup = class NotificationPopup {
     if (notificationPart2 != null) {
       linkTitle = this.getNotificationPart("linkTitle", false) ?? notificationPart2;
     }
-    let assetByName = notifications.assets.getAssetByName("layout_notification_popup_xml");
+    let layoutNotificationPopupXml = notifications.assets.getAssetByName("layout_notification_popup_xml");
     let modalDialog =
-      assetByName != null ? (notifications.windowManager?.buildModalDialogFromXML(assetByName.content) ?? null) : null;
+      layoutNotificationPopupXml != null
+        ? (notifications.windowManager?.buildModalDialogFromXML(layoutNotificationPopupXml.content) ?? null)
+        : null;
     this._modalDialog = modalDialog;
     let rootWindow = modalDialog?.rootWindow;
     if (rootWindow == null) return;
@@ -32,25 +34,25 @@ var NotificationPopup = class NotificationPopup {
     rootWindow.caption = notificationPart;
     if (notificationPart2 != null)
       if (isEventLink) {
-        let childByName = rootWindow.findChildByName("action");
-        if (childByName != null) {
-          childByName.visible = true;
-          childByName.caption = linkTitle ?? "";
+        let action = rootWindow.findChildByName("action");
+        if (action != null) {
+          action.visible = true;
+          action.caption = linkTitle ?? "";
         }
       } else {
-        let childByName = rootWindow.findChildByName("link");
-        if (childByName != null) {
-          childByName.visible = true;
-          childByName.caption = linkTitle ?? "";
+        let link = rootWindow.findChildByName("link");
+        if (link != null) {
+          link.visible = true;
+          link.caption = linkTitle ?? "";
         }
       }
-    let childByName = rootWindow.findChildByName("message");
-    if (childByName != null) {
-      childByName.caption = message;
+    let message2 = rootWindow.findChildByName("message");
+    if (message2 != null) {
+      message2.caption = message;
     }
-    let childByName2 = rootWindow.findChildByName("illustration");
-    if (childByName2 != null) {
-      childByName2.assetUri = notifications.getNotificationImageUrl(parameters, type);
+    let illustration = rootWindow.findChildByName("illustration");
+    if (illustration != null) {
+      illustration.assetUri = notifications.getNotificationImageUrl(parameters, type);
     }
   }
   get disposed() {

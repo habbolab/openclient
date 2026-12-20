@@ -42,8 +42,8 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
     this._objectId = roomWidgetClothingChangeUpdateEvent.objectId;
     this._objectCategory = roomWidgetClothingChangeUpdateEvent.objectCategory;
     this._roomId = roomWidgetClothingChangeUpdateEvent.roomId;
-    let assetByName = this.assets?.getAssetByName("boygirl");
-    if (assetByName?.content == null) return;
+    let boygirl = this.assets?.getAssetByName("boygirl");
+    if (boygirl?.content == null) return;
     this._genderSelectionWindow = this.windowManager?.createWindow(
       "clothing change gender selection",
       "",
@@ -57,7 +57,7 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
       null,
       0,
     );
-    this._genderSelectionWindow?.buildFromXML(assetByName.content);
+    this._genderSelectionWindow?.buildFromXML(boygirl.content);
     this._genderSelectionWindow?.addEventListener(WindowMouseEvent.CLICK, this.onGenderSelectionMouseEvent);
     this._genderSelectionWindow?.center();
     let element = this._genderSelectionWindow?.findChildByTag("close");

@@ -48,12 +48,12 @@ var VipBuyCatalogWidget = class extends CatalogWidget {
       this._window.findChildByName("vip_title").caption = "${catalog.vip.extend.title}";
       this._window.findChildByName("vip_info").caption = "${catalog.vip.extend.info}";
     }
-    let childByName = this._window?.findChildByName("hccenter_link");
-    if (childByName != null && this._controller != null) {
-      childByName.text =
+    let hccenterLink = this._window?.findChildByName("hccenter_link");
+    if (hccenterLink != null && this._controller != null) {
+      hccenterLink.text =
         this._controller.localization?.getLocalization("catalog.vip.buy.hccenter", "catalog.vip.buy.hccenter") ??
         "catalog.vip.buy.hccenter";
-      childByName.underline = true;
+      hccenterLink.underline = true;
     }
     this.initLinks();
   }
@@ -77,17 +77,17 @@ var VipBuyCatalogWidget = class extends CatalogWidget {
       );
       return;
     }
-    let childByName = this._window?.findChildByName("item_list_vip");
-    if (childByName != null && vipBuyItem.window != null) {
-      childByName.addListItem(vipBuyItem.window);
+    let itemListVip = this._window?.findChildByName("item_list_vip");
+    if (itemListVip != null && vipBuyItem.window != null) {
+      itemListVip.addListItem(vipBuyItem.window);
     }
     this._offers.push(vipBuyItem);
   }
   initLinks() {
-    let childByName = this._window?.findChildByName("vip_link");
-    if (childByName != null) {
-      childByName.addEventListener(WindowMouseEvent.CLICK, this.onBenefits);
-      childByName.mouseThreshold = 0;
+    let vipLink = this._window?.findChildByName("vip_link");
+    if (vipLink != null) {
+      vipLink.addEventListener(WindowMouseEvent.CLICK, this.onBenefits);
+      vipLink.mouseThreshold = 0;
     }
   }
 };

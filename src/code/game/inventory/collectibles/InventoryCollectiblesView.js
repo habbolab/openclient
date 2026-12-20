@@ -145,9 +145,9 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
     if (this._model?.controller.currentCategoryId !== InventoryCategory.COLLECTIBLES || this._view == null) return;
     let loadingContainer = this._model.controller.view.loadingContainer;
     let emptyContainer = this._model.controller.view.emptyContainer;
-    let childByName = this._view.findChildByName("grid_container");
-    let childByName2 = this._view.findChildByName("options_container");
-    let childByName3 = this._view.findChildByName("preview_container");
+    let gridContainer = this._view.findChildByName("grid_container");
+    let optionsContainer = this._view.findChildByName("options_container");
+    let previewContainer = this._view.findChildByName("preview_container");
     switch (this._currentState) {
       case InventoryCollectiblesView.STATE_INITIALIZING:
         if (loadingContainer != null) {
@@ -156,14 +156,14 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
         if (emptyContainer != null) {
           emptyContainer.visible = false;
         }
-        if (childByName != null) {
-          childByName.visible = false;
+        if (gridContainer != null) {
+          gridContainer.visible = false;
         }
-        if (childByName2 != null) {
-          childByName2.visible = false;
+        if (optionsContainer != null) {
+          optionsContainer.visible = false;
         }
-        if (childByName3 != null) {
-          childByName3.visible = false;
+        if (previewContainer != null) {
+          previewContainer.visible = false;
         }
         break;
       case InventoryCollectiblesView.STATE_EMPTY:
@@ -173,14 +173,14 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
         if (emptyContainer != null) {
           emptyContainer.visible = true;
         }
-        if (childByName != null) {
-          childByName.visible = false;
+        if (gridContainer != null) {
+          gridContainer.visible = false;
         }
-        if (childByName2 != null) {
-          childByName2.visible = false;
+        if (optionsContainer != null) {
+          optionsContainer.visible = false;
         }
-        if (childByName3 != null) {
-          childByName3.visible = false;
+        if (previewContainer != null) {
+          previewContainer.visible = false;
         }
         break;
       case InventoryCollectiblesView.STATE_CONTENT:
@@ -190,14 +190,14 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
         if (emptyContainer != null) {
           emptyContainer.visible = false;
         }
-        if (childByName != null) {
-          childByName.visible = true;
+        if (gridContainer != null) {
+          gridContainer.visible = true;
         }
-        if (childByName2 != null) {
-          childByName2.visible = true;
+        if (optionsContainer != null) {
+          optionsContainer.visible = true;
         }
-        if (childByName3 != null) {
-          childByName3.visible = true;
+        if (previewContainer != null) {
+          previewContainer.visible = true;
         }
         break;
     }
@@ -215,12 +215,12 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
     if (this._view == null) return;
     this._view.procedure = (...args) => this.windowEventProc(args[0], args[1]);
     this._view.visible = false;
-    let childByName = this._view.findChildByName("item_grid");
-    let childByName2 = this._view.findChildByName("item_grid_pages");
-    this._grid = new CollectiblesGridView(this, childByName, childByName2);
-    let childByName3 = this._view.findChildByName("filter");
-    if (childByName3 != null) {
-      childByName3.caption = "";
+    let itemGrid = this._view.findChildByName("item_grid");
+    let itemGridPages = this._view.findChildByName("item_grid_pages");
+    this._grid = new CollectiblesGridView(this, itemGrid, itemGridPages);
+    let filter = this._view.findChildByName("filter");
+    if (filter != null) {
+      filter.caption = "";
     }
     this.populateFilterOptions();
     this._isInitialized = true;
@@ -296,9 +296,9 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
       else if (windowEvent.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
         let r = windowEvent;
         if (window.name === "filter") {
-          let childByName = this._view?.findChildByName("clear_filter_button");
-          if (childByName != null) {
-            childByName.visible = window.caption.length > 0;
+          let clearFilterButton = this._view?.findChildByName("clear_filter_button");
+          if (clearFilterButton != null) {
+            clearFilterButton.visible = window.caption.length > 0;
           }
           if (r.keyCode === 13) {
             this.updateFilters();

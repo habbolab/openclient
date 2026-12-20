@@ -45,9 +45,9 @@ var OfferView = class {
     }
   }
   setTimeLeft(timeLeft) {
-    let childByName = this._window?.findChildByName("txt_time_left");
-    if (childByName != null) {
-      childByName.text = this._timeLeftText !== "" ? this._timeLeftText.replace("%timeleft%", timeLeft) : timeLeft;
+    let textTimeLeft = this._window?.findChildByName("txt_time_left");
+    if (textTimeLeft != null) {
+      textTimeLeft.text = this._timeLeftText !== "" ? this._timeLeftText.replace("%timeleft%", timeLeft) : timeLeft;
     }
   }
   getLocalization(key, fallback = null) {

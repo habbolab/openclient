@@ -1,25 +1,25 @@
 var NameChangePreview = class {
   constructor(manager, window) {
     this._manager = manager;
-    let childByName = window.findChildByName("avatar_room");
-    let widget = WindowTypeGuards.isWidgetWindow(childByName) ? childByName.widget : null;
+    let avatarRoom = window.findChildByName("avatar_room");
+    let widget = WindowTypeGuards.isWidgetWindow(avatarRoom) ? avatarRoom.widget : null;
     this._room =
       widget && "roomPreviewer" in widget && widget.roomPreviewer instanceof RoomPreviewer
         ? widget.roomPreviewer
         : null;
-    let childByName2 = window.findChildByName("chat_balloon");
-    let childByName3 = window.findChildByName("preview_name");
+    let chatBalloon = window.findChildByName("chat_balloon");
+    let previewName = window.findChildByName("preview_name");
     let nameBalloon = window.findChildByName("name_balloon");
     if (
-      !WindowTypeGuards.isBitmapWrapperWindow(childByName2) ||
-      !WindowTypeGuards.isTextWindow(childByName3) ||
+      !WindowTypeGuards.isBitmapWrapperWindow(chatBalloon) ||
+      !WindowTypeGuards.isTextWindow(previewName) ||
       !nameBalloon
     )
       throw new Error("Missing name change preview controls");
-    this._bubble = childByName2;
+    this._bubble = chatBalloon;
     this._bubble.disposesBitmap = true;
     this._border = nameBalloon;
-    this._label = childByName3;
+    this._label = previewName;
     this._manager.registerUpdateReceiver(this, 1);
   }
   static {

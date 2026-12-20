@@ -240,11 +240,11 @@ var RoomInfoPopup = class {
   }
   getNewTagItem(tag, index) {
     let tagWindow = this._navigator.windowManager.buildFromXML(xmlFactory(this.requireAssetContent("tag_xml")));
-    let childByName = tagWindow.findChildByName("tag_region");
-    childByName.id = index;
-    childByName.procedure = this.wrapProcedure(this.tagRegionProcedure.bind(this));
+    let tagRegion = tagWindow.findChildByName("tag_region");
+    tagRegion.id = index;
+    tagRegion.procedure = this.wrapProcedure(this.tagRegionProcedure.bind(this));
     this.requireChildOf(tagWindow, "tag_text").caption = `#${tag}`;
-    return childByName;
+    return tagRegion;
   }
   createWindow() {
     this._window = this._navigator.windowManager.buildFromXML(

@@ -66,28 +66,28 @@ var BuilderCatalogWidget = class extends CatalogWidget {
     if (placeableStatus === BuilderFurniPlaceableStatus.NOT_ROOM_OWNER_OR_GROUP_ADMIN && isOwner) {
       placeableStatus = BuilderFurniPlaceableStatus.OKAY;
     }
-    let childByName = this._window.findChildByName("place_one");
-    let childByName2 = this._window.findChildByName("place_many");
-    let childByName3 = this._window.findChildByName("error_container");
+    let placeOne = this._window.findChildByName("place_one");
+    let placeMany = this._window.findChildByName("place_many");
+    let errorContainer = this._window.findChildByName("error_container");
     let errorIcon = this._window.findChildByName("error_icon");
     let errorMessage = this._window.findChildByName("error_message");
     if (placeableStatus === BuilderFurniPlaceableStatus.OKAY) {
-      childByName?.enable();
-      childByName2?.enable();
-      if (childByName3 != null) {
-        childByName3.visible = false;
+      placeOne?.enable();
+      placeMany?.enable();
+      if (errorContainer != null) {
+        errorContainer.visible = false;
       }
       return;
     }
     switch (
-      (childByName?.disable(),
-      childByName2?.disable(),
-      childByName3 != null && (childByName3.visible = true),
+      (placeOne?.disable(),
+      placeMany?.disable(),
+      errorContainer != null && (errorContainer.visible = true),
       placeableStatus)
     ) {
       case BuilderFurniPlaceableStatus.MISSING_OFFER:
-        if (childByName3 != null) {
-          childByName3.visible = false;
+        if (errorContainer != null) {
+          errorContainer.visible = false;
         }
         break;
       case BuilderFurniPlaceableStatus.FURNI_LIMIT_REACHED:

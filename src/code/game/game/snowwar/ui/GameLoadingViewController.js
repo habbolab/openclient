@@ -50,11 +50,11 @@ var GameLoadingViewController = class {
   }
   show(lobbyData) {
     this._lobbyData = lobbyData;
-    let childByName = this._window?.findChildByName("arenaPreview");
+    let arenaPreview = this._window?.findChildByName("arenaPreview");
     let assetByName = this._gameEngine.assets?.getAssetByName(`arena_${lobbyData.fieldType}_preview`);
-    if (childByName != null && assetByName?.content instanceof BitmapData) {
-      childByName.bitmap = assetByName.content;
-      childByName.disposesBitmap = false;
+    if (arenaPreview != null && assetByName?.content instanceof BitmapData) {
+      arenaPreview.bitmap = assetByName.content;
+      arenaPreview.disposesBitmap = false;
     }
     SnowWarWindowUtils.setCaption(
       this._window?.findChildByName("arenaName") ?? null,
@@ -68,11 +68,11 @@ var GameLoadingViewController = class {
       this._loadingAnimations.delete(userId);
     }
     if (this._loadingAnimations.size === 0 && this._window != null && this._gameEngine.assets != null) {
-      let childByName = this._window.findChildByName("mainLoadingIcon");
-      if (childByName != null) {
+      let mainLoadingIcon = this._window.findChildByName("mainLoadingIcon");
+      if (mainLoadingIcon != null) {
         this._loadingAnimations.set(
           -1,
-          new SnowWarAnimatedWindowElement(this._gameEngine.assets, childByName, "load_", 8),
+          new SnowWarAnimatedWindowElement(this._gameEngine.assets, mainLoadingIcon, "load_", 8),
         );
       }
       SnowWarWindowUtils.setCaption(this._window.findChildByName("loadingText"), "${snowwar.loading_arena}");
@@ -90,13 +90,13 @@ var GameLoadingViewController = class {
     SnowWarWindowUtils.hideElement(this._window, "team1Score");
     SnowWarWindowUtils.hideElement(this._window, "team2Score");
     SnowWarWindowUtils.hideElement(this._window, "statusContainer");
-    let childByName = this._window.findChildByName("loadingContainer");
-    if (childByName != null) {
-      childByName.visible = true;
+    let loadingContainer = this._window.findChildByName("loadingContainer");
+    if (loadingContainer != null) {
+      loadingContainer.visible = true;
     }
-    let childByName2 = this._window.findChildByName("leave_link_region");
-    if (childByName2 != null) {
-      childByName2.procedure = this.onCancel;
+    let leaveLinkRegion = this._window.findChildByName("leave_link_region");
+    if (leaveLinkRegion != null) {
+      leaveLinkRegion.procedure = this.onCancel;
     }
   }
   renderPlayers() {
@@ -117,19 +117,19 @@ var GameLoadingViewController = class {
     let childByName = this._window?.findChildByName(`team${teamId}PlayersList`);
     let window = SnowWarWindowUtils.createWindow(`snowwar_results_player_team_${teamId}`);
     if (childByName == null || window == null) return;
-    let listItemByName = window.getListItemByName("playerImageContainer");
-    let listItemByName2 = window.getListItemByName("playerDataContainer");
-    let listItemByName3 = window.getListItemByName("playerScoreContainer");
-    if (listItemByName == null || listItemByName2 == null || listItemByName3 == null) return;
+    let playerImageContainer = window.getListItemByName("playerImageContainer");
+    let playerDataContainer = window.getListItemByName("playerDataContainer");
+    let playerScoreContainer = window.getListItemByName("playerScoreContainer");
+    if (playerImageContainer == null || playerDataContainer == null || playerScoreContainer == null) return;
     if (gameLobbyPlayerData.userId === this._gameEngine.sessionDataManager?.userId) {
       SnowWarWindowUtils.setElementImage(
-        listItemByName.findChildByName("playerImageBackground"),
+        playerImageContainer.findChildByName("playerImageBackground"),
         this.getBitmap("green_square"),
       );
     }
     let direction = teamId === 2 ? 4 : 2;
     SnowWarWindowUtils.setElementImage(
-      this.getElement(listItemByName, "playerImage"),
+      this.getElement(playerImageContainer, "playerImage"),
       this.getAvatarFigure(
         gameLobbyPlayerData.teamId,
         gameLobbyPlayerData.figure,
@@ -137,22 +137,22 @@ var GameLoadingViewController = class {
         direction,
       ),
     );
-    SnowWarWindowUtils.setCaption(this.getElement(listItemByName2, "playerName"), gameLobbyPlayerData.name);
-    SnowWarWindowUtils.hideElement(listItemByName2, "playerStats");
-    SnowWarWindowUtils.hideElement(listItemByName3, "playerScore");
-    SnowWarWindowUtils.hideElement(listItemByName2, "playerTotalStats");
-    let childByName2 = listItemByName2.findChildByName("skillLevel");
-    if (childByName2 != null) {
-      childByName2.bitmap?.dispose();
-      childByName2.bitmap = this.getSkillLevelImage(gameLobbyPlayerData.skillLevel, gameLobbyPlayerData.teamId);
+    SnowWarWindowUtils.setCaption(this.getElement(playerDataContainer, "playerName"), gameLobbyPlayerData.name);
+    SnowWarWindowUtils.hideElement(playerDataContainer, "playerStats");
+    SnowWarWindowUtils.hideElement(playerScoreContainer, "playerScore");
+    SnowWarWindowUtils.hideElement(playerDataContainer, "playerTotalStats");
+    let skillLevel = playerDataContainer.findChildByName("skillLevel");
+    if (skillLevel != null) {
+      skillLevel.bitmap?.dispose();
+      skillLevel.bitmap = this.getSkillLevelImage(gameLobbyPlayerData.skillLevel, gameLobbyPlayerData.teamId);
     }
-    let childByName3 = listItemByName2.findChildByName("scoreTooltip");
-    if (childByName3 != null) {
-      childByName3.toolTipCaption = `${gameLobbyPlayerData.totalScore}/${gameLobbyPlayerData.scoreToNextLevel}`;
-      childByName3.visible = true;
+    let scoreTooltip = playerDataContainer.findChildByName("scoreTooltip");
+    if (scoreTooltip != null) {
+      scoreTooltip.toolTipCaption = `${gameLobbyPlayerData.totalScore}/${gameLobbyPlayerData.scoreToNextLevel}`;
+      scoreTooltip.visible = true;
     }
     childByName.addListItem(window);
-    let loadingIcon = listItemByName3.findChildByName("loadingIcon");
+    let loadingIcon = playerScoreContainer.findChildByName("loadingIcon");
     (this._loadingAnimations.get(gameLobbyPlayerData.userId) ?? null)?.dispose();
     if (loadingIcon != null && this._gameEngine.assets != null) {
       this._loadingAnimations.set(

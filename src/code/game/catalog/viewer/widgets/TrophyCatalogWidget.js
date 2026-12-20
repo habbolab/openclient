@@ -28,10 +28,10 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
     this.events?.addEventListener?.(CatalogWidgetEventEnum.COLOUR_INDEX, this.onColourIndex);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.TEXT_INPUT, this.onTextInput);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
-    let childByName = this.window?.findChildByName("ctlg_nextmodel_button");
-    let childByName2 = this.window?.findChildByName("ctlg_prevmodel_button");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onClickNext);
-    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onClickPrev);
+    let ctlgNextmodelButton = this.window?.findChildByName("ctlg_nextmodel_button");
+    let ctlgPrevmodelButton = this.window?.findChildByName("ctlg_prevmodel_button");
+    ctlgNextmodelButton?.addEventListener(WindowMouseEvent.CLICK, this.onClickNext);
+    ctlgPrevmodelButton?.addEventListener(WindowMouseEvent.CLICK, this.onClickPrev);
     for (let pageOffer of this.page?.offers ?? []) {
       let offer = pageOffer;
       let baseNameFromProduct = this.getBaseNameFromProduct(offer.localizationId);
@@ -45,13 +45,13 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
     }
     if (
       (this.page?.offers.length ?? 0) === 1 &&
-      (childByName != null && (childByName.visible = false),
-      childByName2 != null && (childByName2.visible = false),
+      (ctlgNextmodelButton != null && (ctlgNextmodelButton.visible = false),
+      ctlgPrevmodelButton != null && (ctlgPrevmodelButton.visible = false),
       (this.page?.offers[0] ?? null)?.product?.isColorable === false)
     ) {
-      let childByName = this.window?.parent?.findChildByName("colourGridWidget");
-      if (childByName != null) {
-        childByName.visible = false;
+      let colourGridWidget = this.window?.parent?.findChildByName("colourGridWidget");
+      if (colourGridWidget != null) {
+        colourGridWidget.visible = false;
       }
     }
     return true;

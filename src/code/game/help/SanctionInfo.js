@@ -26,20 +26,20 @@ var SanctionInfo = class {
     this._window.procedure = this.windowEventHandler;
     let parser = ClassUtils.getParserAs(mySanctionStatusMessageEvent, MySanctionStatusMessageParser);
     if (parser == null) return;
-    let childByName = this._window.findChildByName("main_contents_list");
-    let childByName2 = this._window.findChildByName("sanction_info");
-    let childByName3 = this._window.findChildByName("divider");
-    if (childByName == null || childByName2 == null) return;
+    let mainContentsList = this._window.findChildByName("main_contents_list");
+    let sanctionInfo = this._window.findChildByName("sanction_info");
+    let divider = this._window.findChildByName("divider");
+    if (mainContentsList == null || sanctionInfo == null) return;
     let descriptions = this.buildSanctionDescriptions(parser?.sanctions ?? null);
-    childByName.removeListItems();
+    mainContentsList.removeListItems();
     if (descriptions.length === 0) {
-      let emptyItem = childByName2.clone();
+      let emptyItem = sanctionInfo.clone();
       emptyItem.text = this.localize("settings.help.sanction_information.description");
       emptyItem.height = emptyItem.textHeight + 10;
-      childByName.addListItem(emptyItem);
+      mainContentsList.addListItem(emptyItem);
     } else
       for (let i = 0; i < descriptions.length; i += 1) {
-        let listItem = childByName2.clone();
+        let listItem = sanctionInfo.clone();
         let description = descriptions[i];
         if (i > 0) {
           description = `
@@ -52,12 +52,12 @@ ${description}
         }
         listItem.text = description;
         listItem.height = listItem.textHeight + 10;
-        childByName.addListItem(listItem);
-        if (i < descriptions.length - 1 && childByName3 != null) {
-          childByName.addListItem(childByName3.clone());
+        mainContentsList.addListItem(listItem);
+        if (i < descriptions.length - 1 && divider != null) {
+          mainContentsList.addListItem(divider.clone());
         }
       }
-    childByName.arrangeListItems();
+    mainContentsList.arrangeListItems();
   }
   buildSanctionDescriptions(sanctions) {
     let descriptions = [];

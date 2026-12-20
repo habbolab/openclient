@@ -580,25 +580,25 @@ var MainViewCtrl = class MainViewCtrl {
   }
   static refreshScrollbar(viewCtrl, t) {
     if (viewCtrl.content == null || !viewCtrl.content.visible) return;
-    let childByName = viewCtrl.content.findChildByName("item_list");
-    let childByName2 = viewCtrl.content.findChildByName("scroller");
-    if (childByName == null || childByName2 == null) return;
-    let needsScrollbar = childByName.scrollableRegion.height > childByName.height;
-    if (childByName2.visible) {
+    let itemList = viewCtrl.content.findChildByName("item_list");
+    let scroller = viewCtrl.content.findChildByName("scroller");
+    if (itemList == null || scroller == null) return;
+    let needsScrollbar = itemList.scrollableRegion.height > itemList.height;
+    if (scroller.visible) {
       if (!needsScrollbar) {
-        childByName2.visible = false;
-        childByName.width += MainViewCtrl.SCROLLBAR_WIDTH;
+        scroller.visible = false;
+        itemList.width += MainViewCtrl.SCROLLBAR_WIDTH;
       }
     } else {
       if (needsScrollbar) {
-        childByName2.visible = true;
-        childByName.width -= MainViewCtrl.SCROLLBAR_WIDTH;
+        scroller.visible = true;
+        itemList.width -= MainViewCtrl.SCROLLBAR_WIDTH;
       }
     }
   }
   static stretchNewEntryIfNeeded(viewCtrl, entry) {
-    let childByName = viewCtrl.content?.findChildByName("scroller");
-    if (!(childByName == null || childByName.visible)) {
+    let scroller = viewCtrl.content?.findChildByName("scroller");
+    if (!(scroller == null || scroller.visible)) {
       entry.width += MainViewCtrl.SCROLLBAR_WIDTH;
     }
   }

@@ -45,10 +45,10 @@ var ModActionCtrl = class ModActionCtrl {
       this._frame.findChildByName("custom_sanction_button").procedure = this.onCustomSanctionButton;
     }
     this._messageInput = this._frame.findChildByName("message_input");
-    let childByName = this._frame.findChildByName("default_sanction_button");
-    if (childByName != null) {
-      childByName.procedure = this.onDefaultSanctionButton;
-      childByName.disable();
+    let defaultSanctionButton = this._frame.findChildByName("default_sanction_button");
+    if (defaultSanctionButton != null) {
+      defaultSanctionButton.procedure = this.onDefaultSanctionButton;
+      defaultSanctionButton.disable();
     }
     this.initializeTopicToSanctionTypeMapping();
     this.initializeTopicDropdown();
@@ -67,9 +67,9 @@ var ModActionCtrl = class ModActionCtrl {
   }
   showDefaultSanction(userId, caption) {
     if (this._frame == null || userId !== this._targetUserId) return;
-    let childByName = this._frame.findChildByName("default_sanction_label");
-    if (childByName != null) {
-      childByName.caption = caption;
+    let defaultSanctionLabel = this._frame.findChildByName("default_sanction_label");
+    if (defaultSanctionLabel != null) {
+      defaultSanctionLabel.caption = caption;
     }
     this._frame.findChildByName("default_sanction_button")?.enable();
   }

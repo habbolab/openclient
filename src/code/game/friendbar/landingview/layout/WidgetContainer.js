@@ -21,18 +21,18 @@ var WidgetContainer = class {
     this._commonWidgetSettings = null;
   }
   refresh(layoutWindow) {
-    let childByName = layoutWindow.findChildByName("content_background");
+    let contentBackground = layoutWindow.findChildByName("content_background");
     if (this._widget != null) {
       if (!this._initialized)
         if (((this._initialized = true), this._placeholderName != null)) {
-          if (childByName == null) return;
-          let childByName2 = childByName.getChildByName(this._placeholderName);
+          if (contentBackground == null) return;
+          let childByName2 = contentBackground.getChildByName(this._placeholderName);
           if (childByName2 == null) return;
           this._widget.initialize();
-          childByName.addChildAt(this._widget.container, childByName.getChildIndex(childByName2));
+          contentBackground.addChildAt(this._widget.container, contentBackground.getChildIndex(childByName2));
           this._widget.container.x = childByName2.x;
           this._widget.container.y = childByName2.y;
-          childByName.removeChild(childByName2);
+          contentBackground.removeChild(childByName2);
           childByName2.dispose();
         } else if (this._slotContainer != null) {
           this._widget.initialize();

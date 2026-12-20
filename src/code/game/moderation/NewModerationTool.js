@@ -198,10 +198,10 @@ ZXC\\CFOMOY`
   onIsBadgeRequestFulfilled = __name((event) => {}, "onIsBadgeRequestFulfilled");
   initWindow() {
     if (this._windowManager == null || this._window != null) return;
-    let assetByName = this.assets.getAssetByName("new_moderation_tool_xml");
+    let newModerationToolXml = this.assets.getAssetByName("new_moderation_tool_xml");
     if (
-      assetByName?.content == null ||
-      ((this._window = this._windowManager.buildFromXML(assetByName.content, 1)), this._window == null)
+      newModerationToolXml?.content == null ||
+      ((this._window = this._windowManager.buildFromXML(newModerationToolXml.content, 1)), this._window == null)
     )
       return;
     this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onWindowClose);

@@ -127,10 +127,10 @@ var RunningNumberWidget = class RunningNumberWidget {
   set fieldValue(value) {
     let paddedText = String(Math.trunc(value));
     for (; paddedText.length < this._digits;) paddedText = `0${paddedText}`;
-    let childByName = this._widgetRoot?.findChildByName("number_field");
-    if (childByName != null) {
-      childByName.text = paddedText;
-      childByName.invalidate();
+    let numberField = this._widgetRoot?.findChildByName("number_field");
+    if (numberField != null) {
+      numberField.text = paddedText;
+      numberField.invalidate();
     }
   }
 };

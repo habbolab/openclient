@@ -112,14 +112,14 @@ var GameLobbyWindowCtrl = class {
     this._modalDialog = this._mainView.rootWindow?.findChildByName("snowwar_lobby_cont");
     if (this._modalDialog == null) return;
     this._modalDialog.center();
-    let childByName = this._modalDialog.findChildByName("cancel_link_region");
-    if (childByName != null) {
-      childByName.procedure = this.onCancel;
+    let cancelLinkRegion = this._modalDialog.findChildByName("cancel_link_region");
+    if (cancelLinkRegion != null) {
+      cancelLinkRegion.procedure = this.onCancel;
     }
-    let childByName2 = this._modalDialog.findChildByName("players_grid");
+    let playersGrid = this._modalDialog.findChildByName("players_grid");
     let window = SnowWarWindowUtils.createWindow("snowwar_lobby_player");
-    if (childByName2 != null && window != null) {
-      for (let i = 0; i < this._maxPlayerCount; i++) childByName2.addGridItem(window.clone());
+    if (playersGrid != null && window != null) {
+      for (let i = 0; i < this._maxPlayerCount; i++) playersGrid.addGridItem(window.clone());
       window.dispose();
     }
     this._modalDialog.visible = false;
@@ -134,10 +134,10 @@ var GameLobbyWindowCtrl = class {
   }
   updateDialog(updatePlayers, figure = null) {
     if (this._modalDialog == null) return;
-    let childByName = this._modalDialog.findChildByName("wait_text");
-    let childByName2 = this._modalDialog.findChildByName("wait_text_stroke");
+    let waitText = this._modalDialog.findChildByName("wait_text");
+    let waitTextStroke = this._modalDialog.findChildByName("wait_text_stroke");
     let localization = this._gameEngine.localization;
-    if (childByName == null || childByName2 == null || localization == null) return;
+    if (waitText == null || waitTextStroke == null || localization == null) return;
     let localizationKey;
     let fallbackText;
     if (this._counter >= 0) {
@@ -155,11 +155,11 @@ var GameLobbyWindowCtrl = class {
       }
     }
     let localization2 = localization.getLocalization(localizationKey);
-    childByName.caption = localization2 || fallbackText;
-    childByName2.caption = localization2 || fallbackText;
+    waitText.caption = localization2 || fallbackText;
+    waitTextStroke.caption = localization2 || fallbackText;
     if (!updatePlayers) return;
-    let childByName3 = this._modalDialog.findChildByName("players_grid");
-    if (childByName3 == null) return;
+    let playersGrid = this._modalDialog.findChildByName("players_grid");
+    if (playersGrid == null) return;
     let slot = 0;
     for (let lobbyPlayer of this._lobbyPlayerMap.getValues()) {
       let avatarImage = null;
@@ -175,23 +175,23 @@ var GameLobbyWindowCtrl = class {
       if (avatarImage != null) {
         avatarImage.setDirection(AvatarSetType.HEAD, 2);
         let croppedImage = avatarImage.getCroppedImage(AvatarSetType.HEAD);
-        let gridItem = childByName3.getGridItemAt(slot);
+        let gridItem = playersGrid.getGridItemAt(slot);
         if (gridItem != null) {
           gridItem.toolTipCaption = lobbyPlayer.name;
           gridItem.mouseThreshold = 0;
-          let childByName = gridItem.findChildByName("image");
+          let image = gridItem.findChildByName("image");
           if (
-            childByName != null &&
-            (this._loadingAnimations.remove(childByName)?.dispose(),
-            childByName.bitmap?.dispose(),
-            (childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0)),
+            image != null &&
+            (this._loadingAnimations.remove(image)?.dispose(),
+            image.bitmap?.dispose(),
+            (image.bitmap = new BitmapData(image.width, image.height, true, 0)),
             croppedImage != null)
           ) {
             let flashPoint = new FlashPoint(
-              (childByName.width - croppedImage.width) / 2,
-              (childByName.height - croppedImage.height) / 2,
+              (image.width - croppedImage.width) / 2,
+              (image.height - croppedImage.height) / 2,
             );
-            childByName.bitmap.copyPixels(croppedImage, croppedImage.rect, flashPoint);
+            image.bitmap.copyPixels(croppedImage, croppedImage.rect, flashPoint);
           }
         }
         croppedImage?.dispose();
@@ -200,11 +200,11 @@ var GameLobbyWindowCtrl = class {
       slot++;
     }
     for (; slot < this._maxPlayerCount; slot++) {
-      let childByName = childByName3.getGridItemAt(slot)?.findChildByName("image");
-      if (childByName != null && !this._loadingAnimations.hasKey(childByName) && this._gameEngine.assets != null) {
+      let image = playersGrid.getGridItemAt(slot)?.findChildByName("image");
+      if (image != null && !this._loadingAnimations.hasKey(image) && this._gameEngine.assets != null) {
         this._loadingAnimations.add(
-          childByName,
-          new SnowWarAnimatedWindowElement(this._gameEngine.assets, childByName, "load_", 8),
+          image,
+          new SnowWarAnimatedWindowElement(this._gameEngine.assets, image, "load_", 8),
         );
       }
     }

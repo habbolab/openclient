@@ -36,10 +36,10 @@ var ConcurrentUsersInfoElementHandler = class ConcurrentUsersInfoElementHandler 
     this._window = window;
     this._localizationKey = params[1] ?? "";
     this._window.findChildByName("users_desc").caption = "${" + this._localizationKey + "}";
-    let childByName = this._window.findChildByName("badge_image");
+    let badgeImage = this._window.findChildByName("badge_image");
     let badgeName = params.length > 2 ? (params[2] ?? "ConcurrentUsersReward") : "ConcurrentUsersReward";
-    if (childByName != null) {
-      childByName.assetUri = "${image.library.url}album1584/" + badgeName + ".png";
+    if (badgeImage != null) {
+      badgeImage.assetUri = "${image.library.url}album1584/" + badgeName + ".png";
     }
     this.updateLocalization();
     window.procedure = this.onButton;
@@ -113,13 +113,13 @@ var ConcurrentUsersInfoElementHandler = class ConcurrentUsersInfoElementHandler 
         this._window.findChildByName("action_button").visible = false;
         break;
     }
-    let elementByName = this._widget?.getElementByName("bodytext");
-    if (elementByName != null) {
-      elementByName.localizationKey = bodyTextKey;
+    let bodytext = this._widget?.getElementByName("bodytext");
+    if (bodytext != null) {
+      bodytext.localizationKey = bodyTextKey;
     }
-    let elementByName2 = this._widget?.getElementByName("caption");
-    if (elementByName2 != null) {
-      elementByName2.localizationKey = captionKey;
+    let caption = this._widget?.getElementByName("caption");
+    if (caption != null) {
+      caption.localizationKey = captionKey;
     }
   }
   onConcurrentUsersGoalProgress(concurrentUsersGoalProgressMessageEvent) {

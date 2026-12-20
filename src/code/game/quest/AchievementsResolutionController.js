@@ -109,9 +109,9 @@ var AchievementsResolutionController = class AchievementsResolutionController {
   prepareWindow() {
     this._window = this.questEngine.getXmlWindow("AchievementsResolutions");
     if (this._window == null) return;
-    let childByTag = this._window.findChildByTag("close");
-    if (childByTag != null) {
-      childByTag.procedure = (...args) => this.onWindowClose(args[0], args[1]);
+    let close = this._window.findChildByTag("close");
+    if (close != null) {
+      close.procedure = (...args) => this.onWindowClose(args[0], args[1]);
     }
     this._window.center();
     this._window.visible = true;
@@ -161,32 +161,32 @@ var AchievementsResolutionController = class AchievementsResolutionController {
     }
   }
   populateAchievementGrid() {
-    let childByName = this._window?.findChildByName("achievements");
+    let achievements = this._window?.findChildByName("achievements");
     let xmlWindow = this.questEngine.getXmlWindow("AchievementSimple");
-    if (!(childByName == null || xmlWindow == null)) {
-      childByName.destroyGridItems();
+    if (!(achievements == null || xmlWindow == null)) {
+      achievements.destroyGridItems();
       for (let achievement of this._achievements) {
         let gridItem = xmlWindow.clone();
         gridItem.id = achievement.achievementId;
         this.refreshBadgeImage(gridItem, achievement);
-        let childByName2 = gridItem.findChildByName("bg_region");
-        if (childByName2 != null) {
-          childByName2.procedure = (...args) => this.onSelectAchievementProc(args[0], args[1]);
+        let backgroundRegion = gridItem.findChildByName("bg_region");
+        if (backgroundRegion != null) {
+          backgroundRegion.procedure = (...args) => this.onSelectAchievementProc(args[0], args[1]);
         }
-        let childByName3 = gridItem.findChildByName("bg_selected_bitmap");
-        if (childByName3 != null) {
-          childByName3.visible = false;
+        let backgroundSelectedBitmap = gridItem.findChildByName("bg_selected_bitmap");
+        if (backgroundSelectedBitmap != null) {
+          backgroundSelectedBitmap.visible = false;
         }
-        childByName.addGridItem(gridItem);
+        achievements.addGridItem(gridItem);
       }
     }
   }
   hiliteGridItem(achievementId, selected) {
     let gridItemByID = this._window?.findChildByName("achievements")?.getGridItemByID(achievementId);
     if (gridItemByID != null) {
-      let childByName = gridItemByID.findChildByName("bg_selected_bitmap");
-      if (childByName != null) {
-        childByName.visible = selected;
+      let backgroundSelectedBitmap = gridItemByID.findChildByName("bg_selected_bitmap");
+      if (backgroundSelectedBitmap != null) {
+        backgroundSelectedBitmap.visible = selected;
       }
     }
   }
@@ -198,17 +198,17 @@ var AchievementsResolutionController = class AchievementsResolutionController {
     if (achievement == null || this._window == null) return;
     this._selectedAchievementId = selectedAchievementId;
     this.hiliteGridItem(this._selectedAchievementId, true);
-    let childByName = this._window.findChildByName("achievement.name");
-    let childByName2 = this._window.findChildByName("achievement.description");
-    let childByName3 = this._window.findChildByName("achievement.level");
-    if (childByName != null) {
-      childByName.caption = this.questEngine.localization.getBadgeName(achievement.badgeId);
+    let achievementName = this._window.findChildByName("achievement.name");
+    let achievementDescription = this._window.findChildByName("achievement.description");
+    let achievementLevel = this._window.findChildByName("achievement.level");
+    if (achievementName != null) {
+      achievementName.caption = this.questEngine.localization.getBadgeName(achievement.badgeId);
     }
-    if (childByName2 != null) {
-      childByName2.caption = this.questEngine.localization.getBadgeDesc(achievement.badgeId);
+    if (achievementDescription != null) {
+      achievementDescription.caption = this.questEngine.localization.getBadgeDesc(achievement.badgeId);
     }
-    if (childByName3 != null) {
-      childByName3.caption = achievement.level.toString();
+    if (achievementLevel != null) {
+      achievementLevel.caption = achievement.level.toString();
     }
     this.questEngine.localization.registerParameter(
       "resolution.achievement.target.value",
@@ -243,38 +243,38 @@ var AchievementsResolutionController = class AchievementsResolutionController {
     }
   }
   refreshBadgeImage(container, achievementResolutionData) {
-    let childByName = container.findChildByName("achievement_pic_bitmap");
-    let widget = childByName?.widget;
-    let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
-    if (childByName != null) {
+    let achievementPicBitmap = container.findChildByName("achievement_pic_bitmap");
+    let widget = achievementPicBitmap?.widget;
+    let bitmap = achievementPicBitmap?.rootWindow?.findChildByName("bitmap");
+    if (achievementPicBitmap != null) {
       if (achievementResolutionData == null) {
-        childByName.visible = false;
+        achievementPicBitmap.visible = false;
         return;
       }
-      if (childByName2 != null) {
-        childByName2.assetUri = "common_loading_icon";
+      if (bitmap != null) {
+        bitmap.assetUri = "common_loading_icon";
       }
       if (widget != null) {
         widget.badgeId = achievementResolutionData.badgeId;
         widget.greyscale = !achievementResolutionData.enabled;
       }
-      childByName.visible = true;
+      achievementPicBitmap.visible = true;
     }
   }
   refreshBadgeImageLarge(achievementResolutionData) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("achievement_badge");
-    let widget = childByName?.widget;
-    let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
-    if (childByName2 != null) {
-      childByName2.assetUri = "common_loading_icon";
+    let achievementBadge = this._window.findChildByName("achievement_badge");
+    let widget = achievementBadge?.widget;
+    let bitmap = achievementBadge?.rootWindow?.findChildByName("bitmap");
+    if (bitmap != null) {
+      bitmap.assetUri = "common_loading_icon";
     }
     if (widget != null) {
       widget.badgeId = achievementResolutionData.badgeId;
       widget.greyscale = !achievementResolutionData.enabled;
     }
-    if (childByName != null) {
-      childByName.visible = true;
+    if (achievementBadge != null) {
+      achievementBadge.visible = true;
     }
   }
   findAchievement(achievementId) {

@@ -49,11 +49,11 @@ var WordQuizView = class WordQuizView {
     if (topicText != null) {
       this._topicText = topicText;
     }
-    let childByName = this._window.findChildByName("quiz_topic");
-    if (childByName != null) {
-      childByName.caption = this._topicText ?? "";
-      childByName.width = Math.min(660, this.getCorrectTextWidth(state, this._topicText) + 6);
-      childByName.y = 3;
+    let quizTopic = this._window.findChildByName("quiz_topic");
+    if (quizTopic != null) {
+      quizTopic.caption = this._topicText ?? "";
+      quizTopic.width = Math.min(660, this.getCorrectTextWidth(state, this._topicText) + 6);
+      quizTopic.y = 3;
     }
     this.positionWindow();
     this._window.desktop.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onDesktopResized);
@@ -74,9 +74,9 @@ var WordQuizView = class WordQuizView {
     }
   }
   updateCounter(countdown) {
-    let childByName = this._window?.findChildByName("countdown");
-    if (childByName != null) {
-      childByName.caption = countdown === "0" ? "" : countdown;
+    let countdown2 = this._window?.findChildByName("countdown");
+    if (countdown2 != null) {
+      countdown2.caption = countdown === "0" ? "" : countdown;
     }
   }
   updateResults(map) {
@@ -104,10 +104,10 @@ var WordQuizView = class WordQuizView {
     let content = this._widget?.assets?.getAssetByName(assetName)?.content;
     let window = content != null ? this._widget?.windowManager?.buildFromXML(content) : null;
     if (window == null) return 0;
-    let childByName = window.findChildByName("quiz_topic");
-    if (childByName != null) {
-      childByName.caption = topicText ?? "";
-      childByName.width = 660;
+    let quizTopic = window.findChildByName("quiz_topic");
+    if (quizTopic != null) {
+      quizTopic.caption = topicText ?? "";
+      quizTopic.width = 660;
     }
     let textWidth = window.findChildByName("quiz_topic")?.textWidth ?? 0;
     window.dispose();

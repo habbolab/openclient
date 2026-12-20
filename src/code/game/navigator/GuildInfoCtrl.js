@@ -29,9 +29,9 @@ var GuildInfoCtrl = class GuildInfoCtrl {
     }
     guildInfoWindow.visible = true;
     this._navigator.registerParameter("navigator.guildbase", "groupName", guestRoomData.groupName);
-    let childByName = guildInfoWindow.findChildByName("guild_base_txt");
-    if (childByName != null) {
-      childByName.caption = this._navigator.getText("navigator.guildbase");
+    let guildBaseText = guildInfoWindow.findChildByName("guild_base_txt");
+    if (guildBaseText != null) {
+      guildBaseText.caption = this._navigator.getText("navigator.guildbase");
     }
     let widget = parentWindow.findChildByName("guild_badge")?.widget;
     if (widget != null) {

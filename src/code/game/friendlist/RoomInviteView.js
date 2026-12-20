@@ -19,10 +19,10 @@ var RoomInviteView = class extends AlertView {
     if (this._inputMessage != null) {
       this._inputMessage.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onMessageInput);
     }
-    let childByName = window.findChildByName("cancel");
+    let cancel = window.findChildByName("cancel");
     let childByName2 = window.findChildByName("ok");
-    if (childByName != null) {
-      childByName.procedure = this.onClose.bind(this);
+    if (cancel != null) {
+      cancel.procedure = this.onClose.bind(this);
     }
     if (childByName2 != null) {
       childByName2.procedure = this.onInvite.bind(this);

@@ -59,8 +59,8 @@ var RoomQueueWidget = class extends RoomWidgetBase {
   }, "onQueueStatus");
   createWindow() {
     if (this._window != null) return true;
-    let assetByName = this.assets?.getAssetByName("room_queue");
-    this._window = this.windowManager?.buildFromXML(assetByName?.content);
+    let roomQueue = this.assets?.getAssetByName("room_queue");
+    this._window = this.windowManager?.buildFromXML(roomQueue?.content);
     if (this._window == null) return false;
     this._window.visible = false;
     let element = this._window.findChildByTag("close");
@@ -75,21 +75,21 @@ var RoomQueueWidget = class extends RoomWidgetBase {
   }
   showInterface() {
     if (!this.createWindow() || this._window == null) return;
-    let childByName = this._window.findChildByName("info_text");
-    if (childByName != null)
+    let infoText = this._window.findChildByName("info_text");
+    if (infoText != null)
       switch (this._activeTarget) {
         case RoomWidgetRoomQueueUpdateEvent.VISITOR_QUEUE_STATUS:
-          childByName.caption = this._isClubQueue ? "${room.queue.position.hc}" : "${room.queue.position}";
+          infoText.caption = this._isClubQueue ? "${room.queue.position.hc}" : "${room.queue.position}";
           break;
         case RoomWidgetRoomQueueUpdateEvent.SPECTATOR_QUEUE_STATUS:
-          childByName.caption = this._isClubQueue
+          infoText.caption = this._isClubQueue
             ? "${room.queue.spectator.position.hc}"
             : "${room.queue.spectator.position}";
           break;
       }
-    let childByName2 = this._window.findChildByName("club_container");
-    if (childByName2 != null) {
-      childByName2.visible = !this._hasClub;
+    let clubContainer = this._window.findChildByName("club_container");
+    if (clubContainer != null) {
+      clubContainer.visible = !this._hasClub;
     }
     this._window.visible = true;
   }

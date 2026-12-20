@@ -68,21 +68,21 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     this._parent = parent;
     this._popupLocation = popupLocation;
     this._loadingExtraData = false;
-    let childByName = this._popupWindow.findChildByName("item_name_text");
-    if (childByName != null) {
-      childByName.caption = itemName;
+    let itemNameText = this._popupWindow.findChildByName("item_name_text");
+    if (itemNameText != null) {
+      itemNameText.caption = itemName;
     }
-    let childByName2 = this._popupWindow.findChildByName("nft_image");
-    let childByName3 = this._popupWindow.findChildByName("nft_overlay_icon");
+    let nftImage = this._popupWindow.findChildByName("nft_image");
+    let nftOverlayIcon = this._popupWindow.findChildByName("nft_overlay_icon");
     let uniqueOverlay = this._popupWindow.findChildByName("unique_item_overlay_widget");
     let itemImage = this._popupWindow.findChildByName("item_image");
-    let widget = childByName2?.widget;
+    let widget = nftImage?.widget;
     if (productDisplayInfo != null) {
-      if (childByName2 != null) {
-        childByName2.visible = true;
+      if (nftImage != null) {
+        nftImage.visible = true;
       }
-      if (childByName3 != null) {
-        childByName3.visible = true;
+      if (nftOverlayIcon != null) {
+        nftOverlayIcon.visible = true;
       }
       if (uniqueOverlay != null) {
         uniqueOverlay.visible = false;
@@ -93,17 +93,17 @@ var ItemPopupCtrl = class ItemPopupCtrl {
       if (widget != null) {
         widget.productInfo = productDisplayInfo;
       }
-      if (childByName2 != null) {
-        this._popupWindow.height = childByName2.bottom + 28;
+      if (nftImage != null) {
+        this._popupWindow.height = nftImage.bottom + 28;
       }
       return;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (nftImage != null) {
+      nftImage.visible = false;
     }
     widget?.clearPreviewer();
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    if (nftOverlayIcon != null) {
+      nftOverlayIcon.visible = false;
     }
     if (itemImage != null) {
       itemImage.visible = true;
@@ -230,8 +230,8 @@ var ItemPopupCtrl = class ItemPopupCtrl {
   onExtImageLoaded(assetLoaderEvent) {
     if (this._popupWindow == null || !this._loadingExtraData || this._assets == null) return;
     let target = assetLoaderEvent.target;
-    let childByName = this._popupWindow.findChildByName("item_image");
-    if (target == null || childByName == null) return;
+    let itemImage = this._popupWindow.findChildByName("item_image");
+    if (target == null || itemImage == null) return;
     target.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this._extImageLoadedListener);
     let image = new PngBitmapDataDecoder().decode(target.bytes);
     let bitmapData = new BitmapData(
@@ -244,34 +244,34 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     let flashMatrix = new FlashMatrix();
     flashMatrix.scale(scale, scale);
     bitmapData.draw(image, flashMatrix);
-    childByName.bitmap = bitmapData;
-    childByName.width = childByName.bitmap.width;
-    childByName.height = childByName.bitmap.height;
-    childByName.x = (this._popupWindow.width - childByName.width) / 2;
-    this._popupWindow.height = childByName.bottom + 10;
+    itemImage.bitmap = bitmapData;
+    itemImage.width = itemImage.bitmap.width;
+    itemImage.height = itemImage.bitmap.height;
+    itemImage.x = (this._popupWindow.width - itemImage.width) / 2;
+    this._popupWindow.height = itemImage.bottom + 10;
   }
   refreshArrow(popupLocation = ItemPopupCtrl.LOCATION_RIGHT) {
     if (this._popupWindow == null || this._popupWindow.disposed) return;
-    let childByName = this._popupWindow.findChildByName("arrow_pointer");
-    if (!(childByName == null || this._arrowLeftBitmap == null || this._arrowRightBitmap == null)) {
+    let arrowPointer = this._popupWindow.findChildByName("arrow_pointer");
+    if (!(arrowPointer == null || this._arrowLeftBitmap == null || this._arrowRightBitmap == null)) {
       switch (popupLocation) {
         case ItemPopupCtrl.LOCATION_LEFT:
-          childByName.bitmap = this._arrowRightBitmap.clone();
-          childByName.width = this._arrowRightBitmap.width;
-          childByName.height = this._arrowRightBitmap.height;
-          childByName.y = (this._popupWindow.height - this._arrowRightBitmap.height) / 2;
-          childByName.x = this._popupWindow.width - 1;
+          arrowPointer.bitmap = this._arrowRightBitmap.clone();
+          arrowPointer.width = this._arrowRightBitmap.width;
+          arrowPointer.height = this._arrowRightBitmap.height;
+          arrowPointer.y = (this._popupWindow.height - this._arrowRightBitmap.height) / 2;
+          arrowPointer.x = this._popupWindow.width - 1;
           break;
         case ItemPopupCtrl.LOCATION_RIGHT:
         default:
-          childByName.bitmap = this._arrowLeftBitmap.clone();
-          childByName.width = this._arrowLeftBitmap.width;
-          childByName.height = this._arrowLeftBitmap.height;
-          childByName.y = (this._popupWindow.height - this._arrowLeftBitmap.height) / 2;
-          childByName.x = -1 * this._arrowLeftBitmap.width + 1;
+          arrowPointer.bitmap = this._arrowLeftBitmap.clone();
+          arrowPointer.width = this._arrowLeftBitmap.width;
+          arrowPointer.height = this._arrowLeftBitmap.height;
+          arrowPointer.y = (this._popupWindow.height - this._arrowLeftBitmap.height) / 2;
+          arrowPointer.x = -1 * this._arrowLeftBitmap.width + 1;
           break;
       }
-      childByName.invalidate();
+      arrowPointer.invalidate();
     }
   }
   onDisplayTimer(timerEvent) {

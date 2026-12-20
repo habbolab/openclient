@@ -60,13 +60,13 @@ var AvatarEditorGridViewEffects = class {
     this._firstView = false;
   }
   showPalettes(e) {
-    let childByName = this._view?.findChildByName("palette0");
-    let childByName2 = this._view?.findChildByName("palette1");
-    if (childByName != null) {
-      childByName.visible = false;
+    let palette0 = this._view?.findChildByName("palette0");
+    let palette1 = this._view?.findChildByName("palette1");
+    if (palette0 != null) {
+      palette0.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (palette1 != null) {
+      palette1.visible = false;
     }
   }
   updateSelection_(index, isSelected) {

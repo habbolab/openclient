@@ -245,9 +245,9 @@ var RoomCompetitionController = class RoomCompetitionController {
   }
   setRequiredFurniImage(index, bitmapData) {
     let requiredFurniWindow = this.getRequiredFurniWindow(index + 1);
-    let childByName = requiredFurniWindow?.findChildByName("furni_icon");
-    if (requiredFurniWindow == null || childByName == null) return;
-    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let furniIcon = requiredFurniWindow?.findChildByName("furni_icon");
+    if (requiredFurniWindow == null || furniIcon == null) return;
+    let bitmapData2 = new BitmapData(furniIcon.width, furniIcon.height, true, 0);
     if (bitmapData != null) {
       bitmapData2.copyPixels(
         bitmapData,
@@ -255,7 +255,7 @@ var RoomCompetitionController = class RoomCompetitionController {
         new FlashPoint((bitmapData2.width - bitmapData.width) / 2, (bitmapData2.height - bitmapData.height) / 2),
       );
     }
-    childByName.bitmap = bitmapData2;
+    furniIcon.bitmap = bitmapData2;
   }
   getCompetitionName() {
     let key = `roomcompetition.${this._goalCode}.name`;
@@ -422,11 +422,12 @@ var RoomCompetitionController = class RoomCompetitionController {
     return this._window?.findChildByName("submit_image") ?? null;
   }
   getRequiredFurniWindow(windowNumber) {
-    let childByName = this._window?.findChildByName("required_furnis_itemgrid");
-    let templateItem = childByName?.getGridItemAt(0);
-    if (childByName == null || templateItem == null) return null;
-    if (childByName.numGridItems < windowNumber)
-      for (let i = 0; i < windowNumber - childByName.numGridItems; i++) childByName.addGridItem(templateItem.clone());
-    return childByName.getGridItemAt(windowNumber - 1);
+    let requiredFurnisItemgrid = this._window?.findChildByName("required_furnis_itemgrid");
+    let templateItem = requiredFurnisItemgrid?.getGridItemAt(0);
+    if (requiredFurnisItemgrid == null || templateItem == null) return null;
+    if (requiredFurnisItemgrid.numGridItems < windowNumber)
+      for (let i = 0; i < windowNumber - requiredFurnisItemgrid.numGridItems; i++)
+        requiredFurnisItemgrid.addGridItem(templateItem.clone());
+    return requiredFurnisItemgrid.getGridItemAt(windowNumber - 1);
   }
 };

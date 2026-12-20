@@ -111,13 +111,13 @@ var CollectiblesView = class CollectiblesView {
     this._windowManager.getDesktop(CollectiblesView.DESKTOP_WINDOW_LAYER)?.addChild(this._window);
   }
   updateBalances(purse) {
-    let childByName = this._window?.findChildByName("emerald_currency_value");
-    if (childByName != null) {
-      childByName.caption = String(purse.emeraldBalance);
+    let emeraldCurrencyValue = this._window?.findChildByName("emerald_currency_value");
+    if (emeraldCurrencyValue != null) {
+      emeraldCurrencyValue.caption = String(purse.emeraldBalance);
     }
-    let childByName2 = this._window?.findChildByName("silver_currency_value");
-    if (childByName2 != null) {
-      childByName2.caption = String(purse.silverBalance);
+    let silverCurrencyValue = this._window?.findChildByName("silver_currency_value");
+    if (silverCurrencyValue != null) {
+      silverCurrencyValue.caption = String(purse.silverBalance);
     }
     this._transferWidget?.onSilverBalanceUpdated();
   }
@@ -199,9 +199,9 @@ var CollectiblesView = class CollectiblesView {
       }
     }
     selector.x = this._window.width / 2 - totalWidth / 2;
-    let childByName = this.window.findChildByName("tab_bg");
-    if (childByName != null) {
-      childByName.visible = totalWidth > 350;
+    let tabBackground = this.window.findChildByName("tab_bg");
+    if (tabBackground != null) {
+      tabBackground.visible = totalWidth > 350;
     }
   }
   addMessageEvents() {

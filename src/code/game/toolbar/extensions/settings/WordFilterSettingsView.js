@@ -46,8 +46,8 @@ var WordFilterSettingsView = class {
   }
   prepareWindow() {
     if (this._toolbar == null || this._window != null) return;
-    let assetByName = this._toolbar.assets.getAssetByName("custom_word_filter_settings_xml");
-    this._window = this._toolbar.windowManager.buildFromXML(assetByName?.content);
+    let wordFilterSettingsXml = this._toolbar.assets.getAssetByName("custom_word_filter_settings_xml");
+    this._window = this._toolbar.windowManager.buildFromXML(wordFilterSettingsXml?.content);
     if (this._window == null) throw new Error("Failed to construct word filter settings window from XML.");
     this._window.findChildByName("remove_btn")?.addEventListener(WindowMouseEvent.CLICK, this.onRemoveWordClick);
     this._window.findChildByName("add_btn")?.addEventListener(WindowMouseEvent.CLICK, this.onAddWordClick);
@@ -140,13 +140,13 @@ var WordFilterSettingsView = class {
   }
   getListEntry(index) {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
-    let assetByName = this._toolbar.assets.getAssetByName("custom_word_filter_item_xml");
-    let entry = this._toolbar.windowManager.buildFromXML(assetByName?.content);
+    let wordFilterItemXml = this._toolbar.assets.getAssetByName("custom_word_filter_item_xml");
+    let entry = this._toolbar.windowManager.buildFromXML(wordFilterItemXml?.content);
     if (entry == null) throw new Error(`Failed to construct custom word filter item ${index}.`);
-    let childByName = entry.findChildByName("bg_region");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
-    childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
-    childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
+    let backgroundRegion = entry.findChildByName("bg_region");
+    backgroundRegion?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
+    backgroundRegion?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
+    backgroundRegion?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
     entry.id = index;
     return entry;
   }
@@ -155,10 +155,10 @@ var WordFilterSettingsView = class {
   }
   onBgMouseClick = __name((event) => {
     let parent = event.target?.parent;
-    let parentByName = event.target?.findParentByName("wordlist");
+    let wordlist = event.target?.findParentByName("wordlist");
     this._selectedRow = parent?.id ?? -1;
-    if (parentByName != null) {
-      this.refreshColorsAfterClick(parentByName);
+    if (wordlist != null) {
+      this.refreshColorsAfterClick(wordlist);
     }
   }, "onBgMouseClick");
   onBgMouseOver = __name((event) => {

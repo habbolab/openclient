@@ -80,40 +80,40 @@ var ChatReportController = class ChatReportController {
     return entries;
   }
   populateInstantMessageList(ownUserId, userId) {
-    let childByName = this._window?.findChildByName("room_items");
-    let roomItemTemplate = childByName?.getListItemAt(0);
+    let roomItems = this._window?.findChildByName("room_items");
+    let roomItemTemplate = roomItems?.getListItemAt(0);
     let xmlWindow = this._habboHelp?.getXmlWindow("chat_report_item");
-    if (childByName == null || roomItemTemplate == null || xmlWindow == null || this._habboHelp == null) return;
-    childByName.removeListItems();
+    if (roomItems == null || roomItemTemplate == null || xmlWindow == null || this._habboHelp == null) return;
+    roomItems.removeListItems();
     let roomItem = roomItemTemplate.clone();
-    childByName.addListItemAt(roomItem, 0);
-    let childByName2 = roomItem.findChildByName("chat_items");
-    if (childByName2 == null) return;
-    childByName2.removeListItems();
+    roomItems.addListItemAt(roomItem, 0);
+    let chatItems = roomItem.findChildByName("chat_items");
+    if (chatItems == null) return;
+    chatItems.removeListItems();
     this._habboHelp.instantMessageRegistry.holdPurges = true;
     let itemsByUser = this._habboHelp.instantMessageRegistry.getItemsByUser(userId) ?? [];
     for (let instantMessage of itemsByUser) {
       let entryWindow = xmlWindow.clone();
-      let childByName = entryWindow.getChildByName("text");
-      if (childByName != null) {
+      let text = entryWindow.getChildByName("text");
+      if (text != null) {
         if (instantMessage.userId < 0) {
-          childByName.caption = `${instantMessage.userName.split(":")[1] ?? ""}: ${instantMessage.text}`;
+          text.caption = `${instantMessage.userName.split(":")[1] ?? ""}: ${instantMessage.text}`;
         } else {
-          childByName.caption = `${instantMessage.userName}: ${instantMessage.text}`;
+          text.caption = `${instantMessage.userName}: ${instantMessage.text}`;
         }
       }
       entryWindow.id = instantMessage.index;
       entryWindow.procedure = this.onInstantMessageEntryEvent;
       entryWindow.color = ChatReportController.COLOR_ITEM_NORMAL;
-      childByName2.addListItem(entryWindow);
+      chatItems.addListItem(entryWindow);
     }
   }
   populateChatMessageList(ownUserId, userId) {
-    let childByName = this._window?.findChildByName("room_items");
-    let roomItemTemplate = childByName?.getListItemAt(0);
+    let roomItems = this._window?.findChildByName("room_items");
+    let roomItemTemplate = roomItems?.getListItemAt(0);
     let xmlWindow = this._habboHelp?.getXmlWindow("chat_report_item");
-    if (childByName == null || roomItemTemplate == null || xmlWindow == null || this._habboHelp == null) return;
-    childByName.removeListItems();
+    if (roomItems == null || roomItemTemplate == null || xmlWindow == null || this._habboHelp == null) return;
+    roomItems.removeListItems();
     let currentRoomId = 0;
     let roomItem = null;
     let chatItemList = null;
@@ -127,16 +127,16 @@ var ChatReportController = class ChatReportController {
           ((currentRoomId = chatEntry.roomId),
           (roomItem = roomItemTemplate.clone()),
           (roomItem.findChildByName("room_name").caption = `Room: ${chatEntry.roomName}`),
-          childByName.addListItemAt(roomItem, 0),
+          roomItems.addListItemAt(roomItem, 0),
           (chatItemList = roomItem.findChildByName("chat_items")),
           chatItemList?.removeListItems()),
         chatItemList == null)
       )
         continue;
       let entryWindow = xmlWindow.clone();
-      let childByName2 = entryWindow.getChildByName("text");
-      if (childByName2 != null) {
-        childByName2.caption = `${chatEntry.userName}: ${chatEntry.text}`;
+      let text = entryWindow.getChildByName("text");
+      if (text != null) {
+        text.caption = `${chatEntry.userName}: ${chatEntry.text}`;
       }
       entryWindow.id = chatEntry.index;
       entryWindow.procedure = this.onChatEntryEvent;
@@ -182,13 +182,13 @@ var ChatReportController = class ChatReportController {
     }
   }
   refreshChatEntries() {
-    let childByName = this._window?.findChildByName("room_items");
-    if (!(childByName == null || this._habboHelp == null))
-      for (let i = 0; i < childByName.numListItems; i++) {
-        let childByName2 = childByName.getListItemAt(i)?.findChildByName("chat_items");
-        if (childByName2 != null)
-          for (let j = 0; j < childByName2.numListItems; j++) {
-            let itemWindow = childByName2.getListItemAt(j);
+    let roomItems = this._window?.findChildByName("room_items");
+    if (!(roomItems == null || this._habboHelp == null))
+      for (let i = 0; i < roomItems.numListItems; i++) {
+        let chatItems = roomItems.getListItemAt(i)?.findChildByName("chat_items");
+        if (chatItems != null)
+          for (let j = 0; j < chatItems.numListItems; j++) {
+            let itemWindow = chatItems.getListItemAt(j);
             let item = itemWindow != null ? this._habboHelp.chatRegistry.getItem(itemWindow.id) : null;
             if (itemWindow != null && item != null) {
               itemWindow.color = item.selected
@@ -199,13 +199,13 @@ var ChatReportController = class ChatReportController {
       }
   }
   refreshInstantMessageEntries() {
-    let childByName = this._window?.findChildByName("room_items");
-    if (!(childByName == null || this._habboHelp == null))
-      for (let i = 0; i < childByName.numListItems; i++) {
-        let childByName2 = childByName.getListItemAt(i)?.findChildByName("chat_items");
-        if (childByName2 != null)
-          for (let j = 0; j < childByName2.numListItems; j++) {
-            let itemWindow = childByName2.getListItemAt(j);
+    let roomItems = this._window?.findChildByName("room_items");
+    if (!(roomItems == null || this._habboHelp == null))
+      for (let i = 0; i < roomItems.numListItems; i++) {
+        let chatItems = roomItems.getListItemAt(i)?.findChildByName("chat_items");
+        if (chatItems != null)
+          for (let j = 0; j < chatItems.numListItems; j++) {
+            let itemWindow = chatItems.getListItemAt(j);
             let item =
               itemWindow != null
                 ? this._habboHelp.instantMessageRegistry.getItem(this._reportedUserId, itemWindow.id)

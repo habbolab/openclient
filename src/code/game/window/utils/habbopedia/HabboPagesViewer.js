@@ -52,8 +52,8 @@ var HabboPagesViewer = class {
   }
   createStyleSheet() {
     let flashStyleSheet = new FlashStyleSheet();
-    let assetByName = this._windowManager?.assets.getAssetByName("habbopedia_css");
-    let css = typeof assetByName?.content == "string" ? assetByName.content : "";
+    let habbopediaCss = this._windowManager?.assets.getAssetByName("habbopedia_css");
+    let css = typeof habbopediaCss?.content == "string" ? habbopediaCss.content : "";
     if (css.length > 0) {
       flashStyleSheet.parseCSS(css);
     }
@@ -72,9 +72,9 @@ var HabboPagesViewer = class {
         let [windowEvent, windowModel] = args;
         this.windowProcedure(windowEvent, windowModel);
       };
-      let childByName = this._window.findChildByName("content");
-      childByName.styleSheet = this._styleSheet;
-      childByName?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...args) => {
+      let content2 = this._window.findChildByName("content");
+      content2.styleSheet = this._styleSheet;
+      content2?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...args) => {
         this.onChanged(args[0]);
       });
     }
@@ -85,10 +85,10 @@ var HabboPagesViewer = class {
   parseAndSetHtml(html, caption) {
     if (this._window == null) return;
     this._window.caption = caption;
-    let childByName = this._window.findChildByName("content");
-    if (childByName != null) {
-      childByName.htmlText = html;
-      childByName.styleSheet = this._styleSheet;
+    let content = this._window.findChildByName("content");
+    if (content != null) {
+      content.htmlText = html;
+      content.styleSheet = this._styleSheet;
     }
   }
   windowProcedure(windowEvent, windowModel) {
@@ -101,9 +101,9 @@ var HabboPagesViewer = class {
       }
   }
   onChanged = __name((windowEvent) => {
-    let childByName = this._window?.findChildByName("scroller");
-    if (childByName != null) {
-      childByName.scrollV = 0;
+    let scroller = this._window?.findChildByName("scroller");
+    if (scroller != null) {
+      scroller.scrollV = 0;
     }
   }, "onChanged");
   onDownloadError = __name((assetLoaderEvent = null) => {

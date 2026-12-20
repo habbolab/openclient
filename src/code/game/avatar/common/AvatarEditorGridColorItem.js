@@ -65,14 +65,14 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
     let content = this._model?.controller.manager.windowManager.assets.getAssetByName(
       AvatarEditorGridColorItem.COLORIZATION_ASSET,
     )?.content;
-    let childByTag = this._window?.findChildByTag("COLOR_IMAGE");
-    if (content == null || childByTag == null || this._partColor == null) return;
+    let colorImage = this._window?.findChildByTag("COLOR_IMAGE");
+    if (content == null || colorImage == null || this._partColor == null) return;
     let colorTransform = this._partColor.colorTransform;
     if (colorTransform == null) return;
     let colorBitmap = content.clone();
-    childByTag.bitmap = new BitmapData(colorBitmap.width, colorBitmap.height, true, 0);
+    colorImage.bitmap = new BitmapData(colorBitmap.width, colorBitmap.height, true, 0);
     colorBitmap.colorTransform(colorBitmap.rect, colorTransform);
-    childByTag.bitmap.copyPixels(colorBitmap, colorBitmap.rect, new FlashPoint(0, 0));
+    colorImage.bitmap.copyPixels(colorBitmap, colorBitmap.rect, new FlashPoint(0, 0));
     colorBitmap.dispose();
   }
   updateThumbData() {
@@ -80,9 +80,9 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
     if (this._border != null) {
       this._border.assetUri = AvatarEditorGridColorItem.SELECTED_ASSET;
     }
-    let childByTag = this._window.findChildByTag("CLUB_ICON");
-    if (childByTag != null) {
-      childByTag.visible = (this._partColor?.clubLevel ?? 0) > 0;
+    let clubIcon = this._window.findChildByTag("CLUB_ICON");
+    if (clubIcon != null) {
+      clubIcon.visible = (this._partColor?.clubLevel ?? 0) > 0;
     }
   }
 };

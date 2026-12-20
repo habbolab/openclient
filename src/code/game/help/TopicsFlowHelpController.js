@@ -80,9 +80,9 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     this._reportingUserName = true;
     this.showReportingDialog(-1, false);
     this._selectedTopic = this.getTopic(TopicsFlowHelpController.TOPIC_NAME_BAD_USER_NAME);
-    let childByName = this._view?.findChildByName("message_phase_title");
-    if (childByName != null && this._habboHelp?.localization != null && this._selectedTopic != null) {
-      childByName.caption = `${this._habboHelp.localization.getLocalization("generic.reason")} ${this._habboHelp.localization.getLocalization(`help.cfh.topic.${this._selectedTopic.id}`)}`;
+    let messagePhaseTitle = this._view?.findChildByName("message_phase_title");
+    if (messagePhaseTitle != null && this._habboHelp?.localization != null && this._selectedTopic != null) {
+      messagePhaseTitle.caption = `${this._habboHelp.localization.getLocalization("generic.reason")} ${this._habboHelp.localization.getLocalization(`help.cfh.topic.${this._selectedTopic.id}`)}`;
     }
     this.showContainer(TopicsFlowHelpController.MESSAGE_CONTAINER);
   }
@@ -265,27 +265,27 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     if (widget) {
       widget.maxChars = TopicsFlowHelpController.FIELD_MAX_CHARS;
     }
-    let childByName = this._view.findChildByName("third_party_licenses_link");
-    if (childByName != null) {
-      childByName.caption =
+    let thirdPartyLicensesLink = this._view.findChildByName("third_party_licenses_link");
+    if (thirdPartyLicensesLink != null) {
+      thirdPartyLicensesLink.caption =
         this._habboHelp.localization?.getLocalization("memenu.settings.other.licenses", "Third-party licenses") ??
         "Third-party licenses";
     }
     if (!this._habboHelp.getBoolean("my.reports.status.enabled") && this._helpModalDialog?.rootWindow != null) {
-      let childByName2 = this._helpModalDialog.rootWindow.findChildByName("reports_status_bitmap");
-      let childByName3 = this._helpModalDialog.rootWindow.findChildByName("reports_status");
-      if (childByName2) {
-        childByName2.visible = false;
+      let reportsStatusBitmap = this._helpModalDialog.rootWindow.findChildByName("reports_status_bitmap");
+      let reportsStatus = this._helpModalDialog.rootWindow.findChildByName("reports_status");
+      if (reportsStatusBitmap) {
+        reportsStatusBitmap.visible = false;
       }
-      if (childByName3) {
-        childByName3.visible = false;
+      if (reportsStatus) {
+        reportsStatus.visible = false;
       }
       let thirdPartyLicensesIcon = this._view.findChildByName("third_party_licenses_icon");
-      if (childByName3 != null && childByName != null) {
-        childByName.y = childByName3.y;
+      if (reportsStatus != null && thirdPartyLicensesLink != null) {
+        thirdPartyLicensesLink.y = reportsStatus.y;
       }
-      if (childByName2 != null && thirdPartyLicensesIcon != null) {
-        thirdPartyLicensesIcon.y = childByName2.y;
+      if (reportsStatusBitmap != null && thirdPartyLicensesIcon != null) {
+        thirdPartyLicensesIcon.y = reportsStatusBitmap.y;
       }
     }
     this.deselectChatEntries();
@@ -546,12 +546,12 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
       if (value == null || this._habboHelp.chatRegistry.getItemsByUser(value.userId).length === 0) continue;
       let item = this._reportUserItemTemplate.clone();
       let isReported = value.userId === this._habboHelp.reportedUserId;
-      let childByName = item.findChildByName("user_bg");
+      let userBackground = item.findChildByName("user_bg");
       item.name = `${value.userId}`;
       item.procedure = this.onUserSelectEvent;
       item.findChildByName("user_name").caption = value.userName;
-      if (childByName) {
-        childByName.blend = isReported ? 1 : 0;
+      if (userBackground) {
+        userBackground.blend = isReported ? 1 : 0;
       }
       item.findChildByName("room_name").id = value.roomId;
       item.findChildByName("room_name").caption =
@@ -595,9 +595,9 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     if (!(this._userList == null || this._habboHelp == null))
       for (let i = 0; i < this._userList.numListItems; i++) {
         let item = this._userList.getListItemAt(i);
-        let childByName = item?.findChildByName("user_bg");
-        if (childByName != null && item != null) {
-          childByName.blend = Number(item.name) === this._habboHelp.reportedUserId ? 1 : 0;
+        let userBackground = item?.findChildByName("user_bg");
+        if (userBackground != null && item != null) {
+          userBackground.blend = Number(item.name) === this._habboHelp.reportedUserId ? 1 : 0;
         }
       }
   }
@@ -622,15 +622,15 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     let topicId = 34;
     let itemName = "inappropiate_room_group_event";
     let item = this._reportReasonItemTemplate.clone();
-    let childByName = item.findChildByName("name");
+    let name = item.findChildByName("name");
     this._habboHelp.localization?.registerParameter(`help.cfh.topic.${topicId}`, "name", this._reportedUserName);
-    if (childByName != null) {
-      childByName.caption = `\${help.cfh.topic.${topicId}}`;
-      if (childByName.height < childByName.textHeight) {
-        childByName.height = childByName.textHeight + 5;
+    if (name != null) {
+      name.caption = `\${help.cfh.topic.${topicId}}`;
+      if (name.height < name.textHeight) {
+        name.height = name.textHeight + 5;
       }
-      if (item.height < childByName.height + childByName.y * 2 + 5) {
-        item.height = childByName.height + childByName.y * 2 + 5;
+      if (item.height < name.height + name.y * 2 + 5) {
+        item.height = name.height + name.y * 2 + 5;
       }
     }
     item.name = itemName;
@@ -660,15 +660,15 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     this._reasonList.height = height;
     for (let a of topics) {
       let item = this._reportReasonItemTemplate.clone();
-      let childByName = item.findChildByName("name");
+      let name = item.findChildByName("name");
       this._habboHelp.localization?.registerParameter(`help.cfh.topic.${a.id}`, "name", this._reportedUserName);
-      if (childByName != null) {
-        childByName.caption = `\${help.cfh.topic.${a.id}}`;
-        if (childByName.height < childByName.textHeight) {
-          childByName.height = childByName.textHeight + 5;
+      if (name != null) {
+        name.caption = `\${help.cfh.topic.${a.id}}`;
+        if (name.height < name.textHeight) {
+          name.height = name.textHeight + 5;
         }
-        if (item.height < childByName.height + childByName.y * 2 + 5) {
-          item.height = childByName.height + childByName.y * 2 + 5;
+        if (item.height < name.height + name.y * 2 + 5) {
+          item.height = name.height + name.y * 2 + 5;
         }
       }
       item.name = a.name;
@@ -690,21 +690,21 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
     for (let entry of entries) {
       if (entry.userId === this._habboHelp.ownUserId) continue;
       let item = this._reportChatItemTemplate.clone();
-      let childByName = item.findChildByName("chat_text");
-      let childByName2 = item.findChildByName("chat_check");
-      if (childByName != null) {
-        childByName.caption = entry.text;
-        if (childByName.height < childByName.textHeight) {
-          childByName.height = childByName.textHeight + 5;
+      let chatText = item.findChildByName("chat_text");
+      let chatCheck = item.findChildByName("chat_check");
+      if (chatText != null) {
+        chatText.caption = entry.text;
+        if (chatText.height < chatText.textHeight) {
+          chatText.height = chatText.textHeight + 5;
         }
-        if (item.height < childByName.height + childByName.y * 2) {
-          item.height = childByName.height + childByName.y * 2;
+        if (item.height < chatText.height + chatText.y * 2) {
+          item.height = chatText.height + chatText.y * 2;
         }
       }
       item.id = entry.index;
       item.procedure = this.onChatEntryEvent;
-      if (childByName2) {
-        childByName2.isSelected = entry.selected;
+      if (chatCheck) {
+        chatCheck.isSelected = entry.selected;
       }
       this._chatList.addListItem(item);
     }
@@ -715,12 +715,12 @@ var TopicsFlowHelpController = class TopicsFlowHelpController {
       this._habboHelp.instantMessageRegistry.holdPurges = true;
       for (let message of this._habboHelp.instantMessageRegistry.getItemsByUser(this._habboHelp.reportedUserId) ?? []) {
         let item = this._reportChatItemTemplate.clone();
-        let childByName = item.findChildByName("chat_check");
+        let chatCheck = item.findChildByName("chat_check");
         item.findChildByName("chat_text").caption = message.text;
         item.id = message.index;
         item.procedure = this.onInstantMessageEntryEvent;
-        if (childByName) {
-          childByName.isSelected = message.selected;
+        if (chatCheck) {
+          chatCheck.isSelected = message.selected;
         }
         this._chatList.addListItem(item);
       }

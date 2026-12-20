@@ -31,9 +31,9 @@ var CitizenshipPopupController = class {
     rootWindow.procedure = (windowEvent, windowModel) => {
       this.onWindowEvent(windowEvent, windowModel);
     };
-    let childByName = rootWindow.findChildByName("header_button_close");
-    if (childByName != null) {
-      childByName.visible = false;
+    let headerButtonClose = rootWindow.findChildByName("header_button_close");
+    if (headerButtonClose != null) {
+      headerButtonClose.visible = false;
     }
   }
   onRoomEnter(messageEvent) {

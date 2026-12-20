@@ -31,8 +31,8 @@ var EffectsWidget = class EffectsWidget extends RoomWidgetBase {
   }
   open() {
     if (this._view == null) {
-      let assetByName = this.assets?.getAssetByName("effects_widget");
-      this._view = this.windowManager?.buildFromXML(assetByName?.content);
+      let effectsWidget = this.assets?.getAssetByName("effects_widget");
+      this._view = this.windowManager?.buildFromXML(effectsWidget?.content);
       if (this._view == null) return;
       let rect = this.handler.container?.toolbar?.getRect() ?? new FlashRectangle();
       this._view.x = rect.right + EffectsWidget.TOOLBAR_MARGIN;
@@ -66,9 +66,9 @@ var EffectsWidget = class EffectsWidget extends RoomWidgetBase {
     }
     let height = this._list.scrollableRegion.height;
     this._list.height = Math.max(Math.min(height, EffectsWidget.LIST_HEIGHT_MAX), EffectsWidget.LIST_HEIGHT_MIN);
-    let childByName = this._view.findChildByName("no_effects");
-    if (childByName != null) {
-      childByName.visible = avatarEffects.length === 0;
+    let noEffects = this._view.findChildByName("no_effects");
+    if (noEffects != null) {
+      noEffects.visible = avatarEffects.length === 0;
     }
   }
   selectEffect(effectType, isInUse) {

@@ -37,25 +37,25 @@ var ClubBuyConfirmationDialog = class {
     let localizationKey = `catalog.vip.buy.confirm.${subscriptionType}${periodUnit}`;
     let periodCount = this._offer.months === 0 ? this._offer.extraDays : this._offer.months;
     localization?.registerParameter(localizationKey, `num_${periodUnit}`, String(periodCount));
-    let childByName = this._view.findChildByName("subscription_name");
-    if (childByName != null) {
-      childByName.caption = localization?.getLocalization(localizationKey) ?? "";
+    let subscriptionName = this._view.findChildByName("subscription_name");
+    if (subscriptionName != null) {
+      subscriptionName.caption = localization?.getLocalization(localizationKey) ?? "";
     }
     localization?.registerParameter("catalog.vip.buy.confirm.end_date", "day", String(this._offer.day));
     localization?.registerParameter("catalog.vip.buy.confirm.end_date", "month", String(this._offer.month));
     localization?.registerParameter("catalog.vip.buy.confirm.end_date", "year", String(this._offer.year));
-    let childByName2 = this._view.findChildByName("purchase_cost_box");
-    if (childByName2 != null) {
-      this._controller.catalog.utils.showPriceInContainer(childByName2, this._offer);
+    let purchaseCostBox = this._view.findChildByName("purchase_cost_box");
+    if (purchaseCostBox != null) {
+      this._controller.catalog.utils.showPriceInContainer(purchaseCostBox, this._offer);
     }
   }
   setDisclaimerAccepted(accepted) {
-    let childByName = this._view?.findChildByName("select_button");
-    if (childByName != null) {
+    let selectButton = this._view?.findChildByName("select_button");
+    if (selectButton != null) {
       if (accepted) {
-        childByName.enable();
+        selectButton.enable();
       } else {
-        childByName.disable();
+        selectButton.disable();
       }
     }
   }

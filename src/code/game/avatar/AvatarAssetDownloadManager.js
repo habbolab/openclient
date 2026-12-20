@@ -44,12 +44,12 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
       optionalEvents.addEventListener?.("AVATAR_RENDER_READY", this._renderReadyListener);
     }
     let urlRequest = new URLRequest(mapUrl);
-    let assetByName = this._assets.getAssetByName("figuremap");
-    if (assetByName == null) {
+    let figuremap = this._assets.getAssetByName("figuremap");
+    if (figuremap == null) {
       this._mapAssetLoader = this._assets.loadAssetFromFile("figuremap", urlRequest, "text/xml");
       this.addMapLoaderEventListeners();
     } else {
-      let figureMapXml = toXmlElementForAvatarAssets(assetByName.content);
+      let figureMapXml = toXmlElementForAvatarAssets(figuremap.content);
       this.loadFigureMapData(figureMapXml);
     }
     this._downloadShiftTimer = new Timer(AvatarAssetDownloadManager.DOWNLOAD_SHIFT_INTERVAL_MS, 1);

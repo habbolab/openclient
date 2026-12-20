@@ -42,18 +42,18 @@ var LoadingBarWidget = class extends RoomWidgetBase {
   }, "onHideLoadingBar");
   createWindow() {
     if (this._window != null) return true;
-    let assetByName = this.assets?.getAssetByName("room_loading_bar");
+    let roomLoadingBar = this.assets?.getAssetByName("room_loading_bar");
     if (
-      assetByName == null ||
-      ((this._window = this.windowManager?.buildFromXML(assetByName.content)), this._window == null)
+      roomLoadingBar == null ||
+      ((this._window = this.windowManager?.buildFromXML(roomLoadingBar.content)), this._window == null)
     )
       return false;
     this._window.visible = false;
-    let childByName = this._window.findChildByName("region");
-    childByName != null;
-    let childByName2 = this._window.findChildByName("image");
-    if (childByName2 != null) {
-      let height = childByName2.height;
+    let region = this._window.findChildByName("region");
+    region != null;
+    let image = this._window.findChildByName("image");
+    if (image != null) {
+      let height = image.height;
       this._window.scale(0, -height);
     }
     return true;

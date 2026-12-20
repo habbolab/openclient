@@ -51,11 +51,11 @@ var SliderWindowControllerNew = class extends EventDispatcherWrapper {
   }
   updateSliderPosition() {
     if (this._sliderContainer == null) return;
-    let childByName = this._sliderContainer.findChildByName("slider_button");
-    if (childByName != null) {
-      childByName.x = this.getSliderPosition(this._currentValue);
+    let sliderButton = this._sliderContainer.findChildByName("slider_button");
+    if (sliderButton != null) {
+      sliderButton.x = this.getSliderPosition(this._currentValue);
     }
-    childByName?.parent?.invalidate();
+    sliderButton?.parent?.invalidate();
   }
   getSliderPosition(value) {
     return Math.trunc(this.referenceWidth * ((value - this._minValue) / (this._maxValue - this._minValue)));

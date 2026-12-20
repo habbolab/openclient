@@ -51,15 +51,15 @@ var FriendRequestsView = class {
     if (this._list == null || this._friendList == null || friendRequest.view == null) return;
     let view = friendRequest.view;
     Util.hideChildren(view);
-    let childByName = view.findChildByName("bg_region");
-    if (childByName != null) {
-      childByName.visible = true;
-      childByName.procedure = this.onEntry.bind(this);
-      childByName.id = friendRequest.requesterUserId;
+    let backgroundRegion = view.findChildByName("bg_region");
+    if (backgroundRegion != null) {
+      backgroundRegion.visible = true;
+      backgroundRegion.procedure = this.onEntry.bind(this);
+      backgroundRegion.id = friendRequest.requesterUserId;
     }
-    let childByName2 = view.findChildByName("user_info_region");
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    let userInfoRegion = view.findChildByName("user_info_region");
+    if (userInfoRegion != null) {
+      userInfoRegion.visible = true;
     }
     ExtendedProfileIcon.setUserInfoState(false, view);
     this._friendList.refreshText(view, "requester_name_text", true, friendRequest.requesterName);

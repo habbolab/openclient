@@ -56,9 +56,9 @@ var PetCommandTool = class PetCommandTool {
       return;
     this._currentPetId = currentPetId;
     this._currentPetName = currentPetName;
-    let childByName = this._commandToolWindow.findChildByName("pet_name");
-    if (childByName != null) {
-      childByName.text = currentPetName;
+    let petName = this._commandToolWindow.findChildByName("pet_name");
+    if (petName != null) {
+      petName.text = currentPetName;
     }
     this.updatePetImage(bitmapData);
     let value = this._enabledCommands.getValue(currentPetId) ?? null;
@@ -70,18 +70,18 @@ var PetCommandTool = class PetCommandTool {
     }
   }
   updatePetImage(bitmapData) {
-    let childByName = this._commandToolWindow?.findChildByName("avatar_image");
-    if (childByName != null) {
+    let avatarImage = this._commandToolWindow?.findChildByName("avatar_image");
+    if (avatarImage != null) {
       if (bitmapData != null) {
-        let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+        let bitmapData2 = new BitmapData(avatarImage.width, avatarImage.height, true, 0);
         let flashPoint = new FlashPoint(
-          Math.round((childByName.width - bitmapData.width) / 2),
-          Math.round((childByName.height - bitmapData.height) / 2),
+          Math.round((avatarImage.width - bitmapData.width) / 2),
+          Math.round((avatarImage.height - bitmapData.height) / 2),
         );
         bitmapData2.copyPixels(bitmapData, bitmapData.rect, flashPoint);
-        childByName.bitmap = bitmapData2;
-      } else childByName.bitmap = null;
-      childByName.invalidate();
+        avatarImage.bitmap = bitmapData2;
+      } else avatarImage.bitmap = null;
+      avatarImage.invalidate();
     }
   }
   setEnabledCommands(petId, commandConfiguration) {
@@ -115,16 +115,16 @@ var PetCommandTool = class PetCommandTool {
     this._widget?.messageListener?.processWidgetMessage(roomWidgetPetCommandMessage);
   }
   createCommandWindow() {
-    let assetByName = this._widget?.assets?.getAssetByName("pet_commands");
-    this._commandToolWindow = this._widget?.windowManager?.buildFromXML(assetByName?.content);
+    let petCommands = this._widget?.assets?.getAssetByName("pet_commands");
+    this._commandToolWindow = this._widget?.windowManager?.buildFromXML(petCommands?.content);
     if (this._commandToolWindow == null) throw new Error("Failed to construct command window from XML!");
     let commandToolWindow = this._commandToolWindow;
     (commandToolWindow.context?.getDesktopWindow() ?? null)?.addEventListener(
       WindowEvent.WINDOW_EVENT_RESIZED,
       this.onWindowDesktopResized,
     );
-    let childByName = commandToolWindow.findChildByName("commands_container");
-    this._commandButtonTemplate = childByName?.removeChildAt(0) ?? null;
+    let commandsContainer = commandToolWindow.findChildByName("commands_container");
+    this._commandButtonTemplate = commandsContainer?.removeChildAt(0) ?? null;
     commandToolWindow
       .findChildByName("header_button_close")
       ?.addEventListener(WindowMouseEvent.CLICK, this.onCommandWindowClose);
@@ -134,26 +134,26 @@ var PetCommandTool = class PetCommandTool {
     commandToolWindow
       .findChildByName("avatar_image")
       ?.addEventListener(WindowMouseEvent.CLICK, this.onCommandWindowAvatarImageClick);
-    let childByName2 = commandToolWindow.findChildByName("status_skill_icon");
+    let statusSkillIcon = commandToolWindow.findChildByName("status_skill_icon");
     let content = this._widget?.assets?.getAssetByName("icon_pet_skill")?.content;
-    if (childByName2 != null && content != null) {
-      childByName2.bitmap = content.clone();
+    if (statusSkillIcon != null && content != null) {
+      statusSkillIcon.bitmap = content.clone();
     }
     commandToolWindow.position = PetCommandTool.DEFAULT_LOCATION;
   }
   updateCommandButtonsViewState(commandConfiguration) {
-    let childByName = this._commandToolWindow?.findChildByName("commands_container");
-    if (childByName == null) return;
-    PetCommandTool.hideChildren(childByName);
+    let commandsContainer = this._commandToolWindow?.findChildByName("commands_container");
+    if (commandsContainer == null) return;
+    PetCommandTool.hideChildren(commandsContainer);
     let allCommandIds = commandConfiguration.allCommandIds;
     let y = 0;
     for (let i = 0; i < allCommandIds.length; i++) {
-      let button = childByName.getChildAt(i);
+      let button = commandsContainer.getChildAt(i);
       if (button == null) {
         button = this._commandButtonTemplate?.clone();
         button?.addEventListener(WindowMouseEvent.CLICK, this.onTrainButtonMouseClick);
         if (button) {
-          childByName.addChild(button);
+          commandsContainer.addChild(button);
         }
       }
       if (button == null) continue;
@@ -175,15 +175,16 @@ var PetCommandTool = class PetCommandTool {
       }
     }
     let heightOffset = (this._widget?.config?.getBoolean("pet.enhancements.enabled") ?? false) ? 180 : 160;
-    childByName.height = PetCommandTool.getLowestPoint(childByName);
+    commandsContainer.height = PetCommandTool.getLowestPoint(commandsContainer);
     if (this._commandToolWindow != null) {
-      this._commandToolWindow.height = childByName.height + heightOffset;
+      this._commandToolWindow.height = commandsContainer.height + heightOffset;
     }
     this._buttonDisableTimer?.stop();
   }
   disableAllButtons() {
-    let childByName = this._commandToolWindow?.findChildByName("commands_container");
-    if (childByName != null) for (let i = 0; i < childByName.numChildren; i++) childByName.getChildAt(i)?.disable();
+    let commandsContainer = this._commandToolWindow?.findChildByName("commands_container");
+    if (commandsContainer != null)
+      for (let i = 0; i < commandsContainer.numChildren; i++) commandsContainer.getChildAt(i)?.disable();
   }
   static hideChildren(container) {
     for (let i = 0; i < container.numChildren; i++) {

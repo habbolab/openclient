@@ -7,9 +7,9 @@ var WarningCatalogWidget = class extends CatalogWidget {
   }
   init() {
     if (!super.init()) return false;
-    let childByName = this._window?.findChildByName("warning_text");
-    if (childByName != null) {
-      childByName.caption = "";
+    let warningText = this._window?.findChildByName("warning_text");
+    if (warningText != null) {
+      warningText.caption = "";
     }
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SHOW_WARNING_TEXT, this.onWarningText);
     return true;
@@ -19,9 +19,9 @@ var WarningCatalogWidget = class extends CatalogWidget {
     super.dispose();
   }
   onWarningText = __name((event) => {
-    let childByName = this._window?.findChildByName("warning_text");
-    if (childByName != null) {
-      childByName.caption = event.text;
+    let warningText = this._window?.findChildByName("warning_text");
+    if (warningText != null) {
+      warningText.caption = event.text;
     }
   }, "onWarningText");
 };

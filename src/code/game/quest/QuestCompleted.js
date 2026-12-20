@@ -41,35 +41,35 @@ var QuestCompleted = class QuestCompleted {
     if (this._window == null) {
       this._window = this._questEngine.getXmlWindow("QuestCompletedDialog");
       if (this._window == null) return;
-      let childByTag = this._window.findChildByTag("close");
-      let childByName = this._window.findChildByName("next_quest_button");
-      let childByName2 = this._window.findChildByName("more_quests_button");
-      let childByName3 = this._window.findChildByName("catalog_link_region");
-      if (childByTag != null) {
-        childByTag.procedure = (...args) => this.onNextQuest(args[0], args[1]);
+      let close = this._window.findChildByTag("close");
+      let nextQuestButton = this._window.findChildByName("next_quest_button");
+      let moreQuestsButton = this._window.findChildByName("more_quests_button");
+      let catalogLinkRegion = this._window.findChildByName("catalog_link_region");
+      if (close != null) {
+        close.procedure = (...args) => this.onNextQuest(args[0], args[1]);
       }
-      if (childByName != null) {
-        childByName.procedure = (...args) => this.onNextQuest(args[0], args[1]);
+      if (nextQuestButton != null) {
+        nextQuestButton.procedure = (...args) => this.onNextQuest(args[0], args[1]);
       }
-      if (childByName2 != null) {
-        childByName2.procedure = (...args) => this.onMoreQuests(args[0], args[1]);
+      if (moreQuestsButton != null) {
+        moreQuestsButton.procedure = (...args) => this.onMoreQuests(args[0], args[1]);
       }
-      if (childByName3 != null) {
-        childByName3.procedure = (...args) => this.onCatalogLink(args[0], args[1]);
+      if (catalogLinkRegion != null) {
+        catalogLinkRegion.procedure = (...args) => this.onCatalogLink(args[0], args[1]);
       }
       this._twinkleAnimation = this._questEngine.getTwinkleAnimation(this._window);
     }
-    let childByName = this._window.findChildByName("catalog_link_txt");
-    let childByName2 = this._window.findChildByName("reward_txt");
-    let childByName3 = this._window.findChildByName("congrats_txt");
+    let catalogLinkText = this._window.findChildByName("catalog_link_txt");
+    let rewardText = this._window.findChildByName("reward_txt");
+    let congratsText = this._window.findChildByName("congrats_txt");
     let moreQuestsButton = this._window.findChildByName("more_quests_button");
     let campaignRewardIcon = this._window.findChildByName("campaign_reward_icon");
     let catalogLinkRegion = this._window.findChildByName("catalog_link_region");
     let nextQuestButton = this._window.findChildByName("next_quest_button");
     let rewardIcon = this._window.findChildByName("reward_icon");
     let campaignPicBitmap = this._window.findChildByName("campaign_pic_bitmap");
-    if (childByName != null && this._questEngine.catalog != null) {
-      childByName.caption = this._questEngine.localization.getLocalizationWithParams(
+    if (catalogLinkText != null && this._questEngine.catalog != null) {
+      catalogLinkText.caption = this._questEngine.localization.getLocalizationWithParams(
         "quests.completed.cataloglink",
         "",
         "currencyname",
@@ -89,13 +89,13 @@ var QuestCompleted = class QuestCompleted {
         this._questEngine.catalog.getActivityPointName(this._quest.activityPointType),
       );
     }
-    if (childByName2 != null) {
-      childByName2.caption = this._questEngine.localization.getLocalization(rewardKey, rewardKey);
-      childByName2.visible = this._quest.activityPointType >= 0 && this._quest.rewardCurrencyAmount > 0;
+    if (rewardText != null) {
+      rewardText.caption = this._questEngine.localization.getLocalization(rewardKey, rewardKey);
+      rewardText.visible = this._quest.activityPointType >= 0 && this._quest.rewardCurrencyAmount > 0;
     }
     this._window.visible = false;
-    if (childByName3 != null) {
-      childByName3.caption = this._questEngine.localization.getLocalization(
+    if (congratsText != null) {
+      congratsText.caption = this._questEngine.localization.getLocalization(
         this._quest.lastQuestInCampaign ? "quests.completed.campaign.caption" : "quests.completed.quest.caption",
       );
     }
@@ -185,9 +185,9 @@ var QuestCompleted = class QuestCompleted {
   }
   setDesc(descKey) {
     if (this._questEngine == null || this._window == null) return;
-    let childByName = this._window.findChildByName("desc_txt");
-    if (childByName != null) {
-      childByName.caption = this._questEngine.localization.getLocalization(descKey, descKey);
+    let descriptionText = this._window.findChildByName("desc_txt");
+    if (descriptionText != null) {
+      descriptionText.caption = this._questEngine.localization.getLocalization(descKey, descKey);
     }
   }
   onCatalogLink(windowEvent, windowModel = null) {

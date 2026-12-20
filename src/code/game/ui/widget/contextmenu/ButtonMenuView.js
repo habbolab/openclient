@@ -25,9 +25,9 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
     if (listItemByName != null) {
       listItemByName.visible = visible;
       for (let i = 0; i < listItemByName.numGridItems; i++) {
-        let childByTag = listItemByName.getGridItemAt(i)?.findChildByTag("icon");
-        if (childByTag != null) {
-          this.setImageAsset(childByTag, childByTag.name, true);
+        let icon = listItemByName.getGridItemAt(i)?.findChildByTag("icon");
+        if (icon != null) {
+          this.setImageAsset(icon, icon.name, true);
         }
       }
     }
@@ -36,41 +36,36 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
     let listItemByName = this._buttons?.getListItemByName(name);
     if (listItemByName == null) return;
     listItemByName.visible = visible;
-    let childByName = listItemByName.getChildByName("button");
+    let button = listItemByName.getChildByName("button");
     let isEnabled = enabled || showVipIcon;
     if (isEnabled) {
-      childByName?.enable();
+      button?.enable();
     } else {
-      childByName?.disable();
+      button?.disable();
     }
-    let childByName2 = childByName?.getChildByName("label");
-    if (childByName2 != null) {
-      childByName2.textColor =
+    let label = button?.getChildByName("label");
+    if (label != null) {
+      label.textColor =
         isEnabled && !showVipIcon ? ContextInfoView.LINK_COLOR_ENABLED : ContextInfoView.LINK_COLOR_DISABLED;
     }
-    let childByName3 = childByName?.getChildByName("icon");
-    if (childByName3 != null && childByName2 != null) {
-      childByName3.color = isEnabled ? ContextInfoView.ICON_COLOR_ENABLED : ContextInfoView.ICON_COLOR_DISABLED;
-      if (childByName3.tags.indexOf(ButtonMenuView.ICON_ARROW_LEFT) > -1) {
-        childByName3.x =
-          childByName2.x +
-          (childByName2.width - childByName2.textWidth) / 2 -
-          childByName3.width -
-          ButtonMenuView.ICON_MARGIN;
+    let icon = button?.getChildByName("icon");
+    if (icon != null && label != null) {
+      icon.color = isEnabled ? ContextInfoView.ICON_COLOR_ENABLED : ContextInfoView.ICON_COLOR_DISABLED;
+      if (icon.tags.indexOf(ButtonMenuView.ICON_ARROW_LEFT) > -1) {
+        icon.x = label.x + (label.width - label.textWidth) / 2 - icon.width - ButtonMenuView.ICON_MARGIN;
       }
-      if (childByName3.tags.indexOf(ButtonMenuView.ICON_ARROW_RIGHT) > -1) {
-        childByName3.x =
-          childByName2.x + (childByName2.width + childByName2.textWidth) / 2 + ButtonMenuView.ICON_MARGIN;
+      if (icon.tags.indexOf(ButtonMenuView.ICON_ARROW_RIGHT) > -1) {
+        icon.x = label.x + (label.width + label.textWidth) / 2 + ButtonMenuView.ICON_MARGIN;
       }
-      childByName3.visible = showVipIcon || showDucketIcon;
+      icon.visible = showVipIcon || showDucketIcon;
     }
     if (showVipIcon) {
-      let childByName2 = childByName?.getChildByName(ButtonMenuView.ICON_VIP);
+      let childByName2 = button?.getChildByName(ButtonMenuView.ICON_VIP);
       if (childByName2 != null) {
         childByName2.visible = true;
       }
     }
-    let ducketIcon = childByName?.getChildByName(ButtonMenuView.ICON_DUCKET);
+    let ducketIcon = button?.getChildByName(ButtonMenuView.ICON_DUCKET);
     if (ducketIcon != null) {
       ducketIcon.visible = showDucketIcon;
     }
@@ -97,9 +92,9 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
           }
         }
         if (windowModel.name === "profile_link") {
-          let childByName = windowModel.findChildByName("name");
-          if (childByName != null) {
-            childByName.textColor = ContextInfoView.LINK_COLOR_ACTIONS_HOVER;
+          let name = windowModel.findChildByName("name");
+          if (name != null) {
+            name.textColor = ContextInfoView.LINK_COLOR_ACTIONS_HOVER;
           }
         }
       } else if (
@@ -113,9 +108,9 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
                 (windowModel.getChildAt(0).textColor = ButtonMenuView.LINK_COLOR_MODERATE_DEFAULT)),
         windowModel.name === "profile_link")
       ) {
-        let childByName = windowModel.findChildByName("name");
-        if (childByName != null) {
-          childByName.textColor = ContextInfoView.LINK_COLOR_ACTIONS_DEFAULT;
+        let name = windowModel.findChildByName("name");
+        if (name != null) {
+          name.textColor = ContextInfoView.LINK_COLOR_ACTIONS_DEFAULT;
         }
       }
     }

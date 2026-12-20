@@ -56,10 +56,10 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     this._view.center();
     if (!this._offer.vip) {
       this._localizationKey += "basic.";
-      let childByName = this._view.findChildByName("club_level_icon");
-      if (childByName != null) {
-        childByName.style = HabboIconType.CLUB_ICON_GIGANTIC;
-        childByName.x += 15;
+      let clubLevelIcon = this._view.findChildByName("club_level_icon");
+      if (clubLevelIcon != null) {
+        clubLevelIcon.style = HabboIconType.CLUB_ICON_GIGANTIC;
+        clubLevelIcon.x += 15;
       }
     }
     let localization = this._controller.localization;
@@ -105,12 +105,12 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     this.setActivityPointIconStyle("normal_price_icon_right");
     this.setActivityPointIconStyle("you_save_icon_right");
     this.setActivityPointIconStyle("your_price_icon_right");
-    let childByName = this._view.findChildByName("club_teaser");
-    if (childByName != null) {
-      childByName.x = 1;
-      childByName.y = this._view.height - 144;
-      childByName.height = 144;
-      childByName.width = 133;
+    let clubTeaser = this._view.findChildByName("club_teaser");
+    if (clubTeaser != null) {
+      clubTeaser.x = 1;
+      clubTeaser.y = this._view.height - 144;
+      clubTeaser.height = 144;
+      clubTeaser.width = 133;
     }
     let teaserUrl =
       this._controller.config?.interpolate(ClubExtendConfirmationDialog.EXTEND_TEASER_IMAGE_URL) ??
@@ -125,11 +125,11 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       ClubExtendConfirmationDialog.TEASER_IMAGE_MIME_TYPE,
       this.onTeaserLoaded,
     );
-    let childByName2 = this._view.findChildByName("itemlist_vertical");
-    let childByName3 = this._view.findChildByName("total_amount_line");
+    let itemlistVertical = this._view.findChildByName("itemlist_vertical");
+    let totalAmountLine = this._view.findChildByName("total_amount_line");
     let backgroundContainer = this._view.findChildByName("background_container");
-    if (childByName2 != null && childByName3 != null && backgroundContainer != null) {
-      backgroundContainer.height = childByName2.y + childByName3.height + childByName3.y;
+    if (itemlistVertical != null && totalAmountLine != null && backgroundContainer != null) {
+      backgroundContainer.height = itemlistVertical.y + totalAmountLine.height + totalAmountLine.y;
     }
     this._creditAnimationBitmap = this._view.findChildByName(
       ClubExtendConfirmationDialog.YOUR_PRICE_ICON_BITMAP_ELEMENT_NAME,

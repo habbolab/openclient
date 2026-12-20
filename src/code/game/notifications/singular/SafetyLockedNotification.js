@@ -17,10 +17,12 @@ var SafetyLockedNotification = class SafetyLockedNotification {
     }
     this._catalog = catalog;
     this._toolbar = toolbar;
-    let assetByName = assetLibraryCollection.getAssetByName("safety_locked_notification_xml");
+    let safetyLockedNotificationXml = assetLibraryCollection.getAssetByName("safety_locked_notification_xml");
     if (
-      assetByName == null ||
-      ((this._window = windowManagerComponent.buildFromXML(xmlFactory(String(assetByName.content ?? "")))),
+      safetyLockedNotificationXml == null ||
+      ((this._window = windowManagerComponent.buildFromXML(
+        xmlFactory(String(safetyLockedNotificationXml.content ?? "")),
+      )),
       this._window == null)
     )
       return;
@@ -28,10 +30,10 @@ var SafetyLockedNotification = class SafetyLockedNotification {
     window.procedure = this.eventHandler;
     this._toolbar?.extensionView?.attachExtension(SafetyLockedNotification.TOOLBAR_EXTENSION_ID, window);
     this._linkText = window.findChildByName("unlock_link");
-    let childByName = window.findChildByName("unlock_link_region");
-    if (childByName != null) {
-      childByName.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      childByName.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let unlockLinkRegion = window.findChildByName("unlock_link_region");
+    if (unlockLinkRegion != null) {
+      unlockLinkRegion.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      unlockLinkRegion.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     }
   }
   get visible() {

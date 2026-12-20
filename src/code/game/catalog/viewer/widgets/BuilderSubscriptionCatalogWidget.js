@@ -29,34 +29,34 @@ var BuilderSubscriptionCatalogWidget = class extends CatalogWidget {
   }
   updateSubscriptionInfo() {
     let builderSecondsLeft = this._catalog.builderSecondsLeft;
-    let childByName = this._window?.findChildByName("subscribe_button");
-    let childByName2 = this._window?.findChildByName("subscribe_button_sms");
-    let childByName3 = this._window?.findChildByName("subscribe_button_big");
+    let subscribeButton = this._window?.findChildByName("subscribe_button");
+    let subscribeButtonSms = this._window?.findChildByName("subscribe_button_sms");
+    let subscribeButtonBig = this._window?.findChildByName("subscribe_button_big");
     let tryButton = this._window?.findChildByName("try_button");
     let catalogNavigator = this._catalog.getCatalogNavigator(CatalogType.BUILDER);
     let property = this._catalog.getProperty("builders_club.try_page");
     let hasTryPage = catalogNavigator?.getOptionalNodeByName(property) != null;
-    if (!(childByName == null || childByName3 == null || tryButton == null || childByName2 == null)) {
+    if (!(subscribeButton == null || subscribeButtonBig == null || tryButton == null || subscribeButtonSms == null)) {
       if (builderSecondsLeft > 0 || !hasTryPage) {
-        childByName3.visible = true;
-        childByName.visible = false;
+        subscribeButtonBig.visible = true;
+        subscribeButton.visible = false;
         tryButton.visible = false;
-        childByName2.visible = false;
+        subscribeButtonSms.visible = false;
       } else {
-        childByName3.visible = false;
-        childByName.visible = false;
+        subscribeButtonBig.visible = false;
+        subscribeButton.visible = false;
         tryButton.visible = true;
-        childByName2.visible = false;
+        subscribeButtonSms.visible = false;
       }
       if (this._buyMembershipPageUrl !== "") {
-        childByName2.visible = true;
+        subscribeButtonSms.visible = true;
         if (!tryButton.visible) {
-          childByName2.x = tryButton.x;
-          childByName2.y = tryButton.y;
+          subscribeButtonSms.x = tryButton.x;
+          subscribeButtonSms.y = tryButton.y;
         }
-        if (childByName3.visible) {
-          childByName3.visible = false;
-          childByName.visible = false;
+        if (subscribeButtonBig.visible) {
+          subscribeButtonBig.visible = false;
+          subscribeButton.visible = false;
         }
       }
     }

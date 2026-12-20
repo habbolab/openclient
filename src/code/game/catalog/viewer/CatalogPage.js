@@ -84,9 +84,9 @@ var CatalogPage = class CatalogPage {
           this._rd1c34ed2930966(offer);
         }
     if (this._window?.findChildByName(CatalogWidgetEnum.TROPHY) != null) {
-      let childByName = this._window.findChildByName("input_text");
-      childByName?.focus();
-      childByName?.activate();
+      let inputText = this._window.findChildByName("input_text");
+      inputText?.focus();
+      inputText?.activate();
     }
   }
   dispose() {

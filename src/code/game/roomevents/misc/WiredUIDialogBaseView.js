@@ -48,10 +48,10 @@ var WiredUIDialogBaseView = class {
     this.initialize();
     let isWarning = data.type === WiredUIConfiguration.WARNING;
     let a = data.type === WiredUIConfiguration._r78cb04ab0b45d7;
-    let childByName = this.window.findChildByName("header_icon");
+    let headerIcon = this.window.findChildByName("header_icon");
     this.window.color =
       data.type === WiredUIConfiguration.NOTIFICATION ? 4285712001 : isWarning ? 4294954056 : 4283279313;
-    childByName.assetUri =
+    headerIcon.assetUri =
       data.type === WiredUIConfiguration.NOTIFICATION
         ? "dialog_icons_information"
         : isWarning
@@ -74,9 +74,9 @@ var WiredUIDialogBaseView = class {
     this._r5c449c333c0075.caption = data.secondaryButtonLabel || `\${wired.ui.default.secondary.${data.type}}`;
     for (let button of [this._r8fbe746fdf05c2, this._r08638b208abe8c]) {
       button.color = a || isWarning ? this.window.color : 4294967295;
-      let childByName = button.findChildByName("_BTN_TEXT");
-      childByName.textStyle = TextStyleManager.getStyle(a || isWarning ? "button_shiny_bold" : "button_shiny_regular");
-      childByName.textColor = a ? 16777215 : 0;
+      let buttonText = button.findChildByName("_BTN_TEXT");
+      buttonText.textStyle = TextStyleManager.getStyle(a || isWarning ? "button_shiny_bold" : "button_shiny_regular");
+      buttonText.textColor = a ? 16777215 : 0;
     }
     this.layout();
   }
@@ -88,10 +88,10 @@ var WiredUIDialogBaseView = class {
   layout() {
     let width = this.window.content.width;
     let contentWidth = width - 32;
-    let childByName = this.window.findChildByName("body_scroll");
-    childByName.width = contentWidth;
-    this._rb57f333487020c.width = childByName.width;
-    this.body.width = childByName.width - 18;
+    let bodyScroll = this.window.findChildByName("body_scroll");
+    bodyScroll.width = contentWidth;
+    this._rb57f333487020c.width = bodyScroll.width;
+    this.body.width = bodyScroll.width - 18;
     for (let childName of ["separator", "single_buttons", "double_buttons"])
       this.window.findChildByName(childName).width = width;
     let maxButtonWidth = this._r17f3c096c68ffd > 0 ? Math.min(contentWidth, this._r17f3c096c68ffd) : contentWidth;

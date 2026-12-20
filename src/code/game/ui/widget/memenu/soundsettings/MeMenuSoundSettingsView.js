@@ -94,9 +94,9 @@ var MeMenuSoundSettingsView = class {
   }
   updateUnseenItemCount(e, t) {}
   createWindow(windowName) {
-    let assetByName = this._widget?.assets?.getAssetByName("memenu_settings");
-    if (assetByName != null) {
-      this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
+    let memenuSettings = this._widget?.assets?.getAssetByName("memenu_settings");
+    if (memenuSettings != null) {
+      this._window = this._widget?.windowManager?.buildFromXML(memenuSettings.content);
     }
     if (this._window == null) throw new Error("Failed to construct sound settings window from XML!");
     this._window.name = windowName;

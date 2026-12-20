@@ -17,9 +17,9 @@ var RoomHopperNetworkWidget = class {
   initialize() {
     this._container = this._landingView?.getXmlWindow("room_hopper_network");
     this._roomNetworkId = this._landingView?.getInteger("landing.view.roomhopper.network.id", 0) ?? 0;
-    let childByName = this._container?.findChildByName("bitmap");
-    if (childByName != null) {
-      childByName.assetUri = this._landingView?.getProperty("landing.view.roomhopper.image.uri") ?? "";
+    let bitmap = this._container?.findChildByName("bitmap");
+    if (bitmap != null) {
+      bitmap.assetUri = this._landingView?.getProperty("landing.view.roomhopper.image.uri") ?? "";
     }
     this._container?.findChildByName("button")?.addEventListener(WindowMouseEvent.CLICK, this.onRoomForwardButton);
   }

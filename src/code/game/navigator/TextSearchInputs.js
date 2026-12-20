@@ -1,10 +1,10 @@
 var TextSearchInputs = class {
   constructor(navigator, window) {
     this._navigator = navigator;
-    let childByName = window.findChildByName("search_str");
+    let searchStr = window.findChildByName("search_str");
     this._searchStr = new TextFieldManager(
       this._navigator,
-      childByName,
+      searchStr,
       35,
       this.searchRooms,
       this._navigator?.getText("navigator.search.info") ?? null,

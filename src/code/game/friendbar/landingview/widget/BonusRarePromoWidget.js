@@ -67,9 +67,9 @@ var BonusRarePromoWidget = class {
     this._container.visible = this._productClassId !== -1;
     let productData = this._landingView?.getProductData(this._productType, this) ?? null;
     if (productData != null) {
-      let childByName = this._container.findChildByName("promo_image");
-      if (childByName != null) {
-        childByName.assetUri = this._landingView?.getProperty("landing.view.bonus.rare.image.uri") ?? "";
+      let promoImage = this._container.findChildByName("promo_image");
+      if (promoImage != null) {
+        promoImage.assetUri = this._landingView?.getProperty("landing.view.bonus.rare.image.uri") ?? "";
       }
       this._container.findChildByName("header").caption =
         this._landingView?.localizationManager?.getLocalizationWithParams(

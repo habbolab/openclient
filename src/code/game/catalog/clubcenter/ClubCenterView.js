@@ -67,9 +67,9 @@ var ClubCenterView = class {
     statusInfo = statusInfo.replace("%joindate%", scrKickbackData.firstSubscriptionDate);
     statusInfo = statusInfo.replace("%streakduration%", this.formatDays(scrKickbackData.currentHcStreak));
     this.setElementText("status_info", statusInfo);
-    let childByName = this.container?.findChildByName("hc_badge");
-    if (childByName != null && bitmapData != null) {
-      childByName.bitmap = bitmapData;
+    let hcBadge = this.container?.findChildByName("hc_badge");
+    if (hcBadge != null && bitmapData != null) {
+      hcBadge.bitmap = bitmapData;
     }
     if (this._controller?.isKickbackEnabled()) {
       if (scrKickbackData.timeUntilPayday < 60) {
@@ -127,15 +127,15 @@ var ClubCenterView = class {
     return this._controller == null;
   }
   setVideoOfferButtonVisibility(visible, enabled) {
-    let childByName = this._window?.findChildByName("btn_earn");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let buttonEarn = this._window?.findChildByName("btn_earn");
+    if (buttonEarn != null) {
+      buttonEarn.visible = visible;
       if (enabled) {
-        childByName.enable();
-        childByName.alpha = 0;
+        buttonEarn.enable();
+        buttonEarn.alpha = 0;
       } else {
-        childByName.disable();
-        childByName.alpha = 0.2 * 255;
+        buttonEarn.disable();
+        buttonEarn.alpha = 0.2 * 255;
       }
     }
   }

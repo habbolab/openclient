@@ -94,10 +94,10 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
     this.refresh();
     this.refreshBadgeImage();
     this.setupInputs();
-    let childByName = this._window?.findChildByName("edit_guild_tab_context");
+    let editGuildTabContext = this._window?.findChildByName("edit_guild_tab_context");
     let childByName2 = this._window?.findChildByName(`edit_tab_${this._step}`);
-    if (childByName?.selector != null && childByName2 != null) {
-      childByName.selector.setSelected(childByName2);
+    if (editGuildTabContext?.selector != null && childByName2 != null) {
+      editGuildTabContext.selector.setSelected(childByName2);
     }
     if (this._window != null) {
       this._window.visible = true;
@@ -250,23 +250,23 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
     if (this._manager?.guildEditorData == null || this._window == null) return;
     if (this._badgeEditorCtrl?.isIntialized) {
       let badgeBitmap = this._badgeEditorCtrl.getBadgeBitmap();
-      let childByName = this._window.findChildByName("badge_preview_image");
-      if (childByName != null) {
-        childByName.bitmap = badgeBitmap;
+      let badgePreviewImage = this._window.findChildByName("badge_preview_image");
+      if (badgePreviewImage != null) {
+        badgePreviewImage.bitmap = badgeBitmap;
       }
     }
     if (this._primaryColorGridCtrl?.isInitialized) {
       let selectedColorData = this._primaryColorGridCtrl.getSelectedColorData();
-      let childByName = this._window.findChildByName("badge_preview_primary_color_top");
-      if (selectedColorData != null && childByName != null) {
-        childByName.color = selectedColorData.color;
+      let previewPrimaryColorTop = this._window.findChildByName("badge_preview_primary_color_top");
+      if (selectedColorData != null && previewPrimaryColorTop != null) {
+        previewPrimaryColorTop.color = selectedColorData.color;
       }
     }
     if (this._secondaryColorGridCtrl?.isInitialized) {
       let selectedColorData = this._secondaryColorGridCtrl.getSelectedColorData();
-      let childByName = this._window.findChildByName("badge_preview_secondary_color_top");
-      if (selectedColorData != null && childByName != null) {
-        childByName.color = selectedColorData.color;
+      let previewSecondaryColorTop = this._window.findChildByName("badge_preview_secondary_color_top");
+      if (selectedColorData != null && previewSecondaryColorTop != null) {
+        previewSecondaryColorTop.color = selectedColorData.color;
       }
     }
     let hasVip = this._manager.sessionDataManager?.hasVip ?? false;
@@ -484,18 +484,18 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   }
   refreshBadgeImage() {
     if (this._window == null || this._data == null) return;
-    let childByName = this._window.findChildByName("step_1_badge");
+    let step1Badge = this._window.findChildByName("step_1_badge");
     let widget = this._window.findChildByName("group_logo")?.widget;
-    if (!(widget == null || childByName == null)) {
+    if (!(widget == null || step1Badge == null)) {
       if (!this._data.exists) {
-        childByName.visible = false;
-        childByName.invalidate();
+        step1Badge.visible = false;
+        step1Badge.invalidate();
         return;
       }
       widget.badgeId = this._data.badgeCode;
       widget.groupId = this._data.groupId;
-      childByName.visible = true;
-      childByName.invalidate();
+      step1Badge.visible = true;
+      step1Badge.invalidate();
     }
   }
   onTab = __name((event, target) => {
@@ -583,26 +583,26 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   }, "onCloseWindow");
   onPrimaryColorSelected = __name((event) => {
     if (this._window == null || this._manager?.guildEditorData == null) return;
-    let childByName = this._window.findChildByName("guild_color_primary_color_top");
+    let colorPrimaryColorTop = this._window.findChildByName("guild_color_primary_color_top");
     if (
-      childByName != null &&
+      colorPrimaryColorTop != null &&
       event.selectedColorIndex >= 0 &&
       event.selectedColorIndex < this._manager.guildEditorData.guildPrimaryColors.length
     ) {
       let color = this._manager.guildEditorData.guildPrimaryColors[event.selectedColorIndex];
-      childByName.color = color.color;
+      colorPrimaryColorTop.color = color.color;
     }
   }, "onPrimaryColorSelected");
   onSecondaryColorSelected = __name((event) => {
     if (this._window == null || this._manager?.guildEditorData == null) return;
-    let childByName = this._window.findChildByName("guild_color_secondary_color_top");
+    let colorSecondaryColorTop = this._window.findChildByName("guild_color_secondary_color_top");
     if (
-      childByName != null &&
+      colorSecondaryColorTop != null &&
       event.selectedColorIndex >= 0 &&
       event.selectedColorIndex < this._manager.guildEditorData.guildSecondaryColors.length
     ) {
       let color = this._manager.guildEditorData.guildSecondaryColors[event.selectedColorIndex];
-      childByName.color = color.color;
+      colorSecondaryColorTop.color = color.color;
     }
   }, "onSecondaryColorSelected");
   onWindowUnActivated = __name((event) => {

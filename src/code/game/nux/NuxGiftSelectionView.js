@@ -36,24 +36,24 @@ var NuxGiftSelectionView = class {
     if (this._frame != null) {
       this._frame.dispose();
     }
-    let assetByName = this._component?.assets.getAssetByName("nux_gift_selection_xml");
-    this._frame = this._component?.windowManager.buildFromXML(assetByName?.content);
+    let nuxGiftSelectionXml = this._component?.assets.getAssetByName("nux_gift_selection_xml");
+    this._frame = this._component?.windowManager.buildFromXML(nuxGiftSelectionXml?.content);
     if (this._frame == null) throw new Error("Failed to construct window from XML!");
-    let childByTag = this._frame.findChildByTag("close");
-    if (childByTag != null) {
-      childByTag.visible = false;
+    let close = this._frame.findChildByTag("close");
+    if (close != null) {
+      close.visible = false;
     }
     this.populateStep();
   }
   populateStep() {
     if (this._frame == null || this._component == null || this._giftOptions.length === 0) return;
     let giftStep = this._giftOptions[this._currentIndex];
-    let childByName = this._frame.findChildByName("nux_gift_selection_list");
-    if (childByName == null) return;
+    let nuxGiftSelectionList = this._frame.findChildByName("nux_gift_selection_list");
+    if (nuxGiftSelectionList == null) return;
     if (this._optionItemTemplate == null) {
-      this._optionItemTemplate = childByName.getListItemAt(0);
+      this._optionItemTemplate = nuxGiftSelectionList.getListItemAt(0);
     }
-    childByName.removeListItems();
+    nuxGiftSelectionList.removeListItems();
     let separator = decodeURI(
       this._component.localizationManager.getLocalization("nux.gift.selection.separator", ", "),
     );
@@ -61,8 +61,8 @@ var NuxGiftSelectionView = class {
       let option = giftStep.options[i];
       let item = this._optionItemTemplate?.clone();
       if (item == null) continue;
-      let childByName2 = item.getChildByName("option_heading");
-      let childByName3 = item.getChildByName("option_button");
+      let optionHeading = item.getChildByName("option_heading");
+      let optionButton = item.getChildByName("option_button");
       let bitmap = item.getChildByName("option_thumbnail")?.getChildByName("option_bitmap");
       let productNames = "";
       if (option.productOfferList.length > 0)
@@ -76,16 +76,16 @@ var NuxGiftSelectionView = class {
       if (option.thumbnailUrl != null && bitmap != null) {
         bitmap.assetUri = `${this._component.configuration.getProperty("image.library.url")}${option.thumbnailUrl}`;
       }
-      if (childByName2 != null) {
-        childByName2.text = productNames;
+      if (optionHeading != null) {
+        optionHeading.text = productNames;
       }
-      if (childByName3 != null) {
-        childByName3.name = i.toString();
-        childByName3.procedure = this.onSelectOption;
+      if (optionButton != null) {
+        optionButton.name = i.toString();
+        optionButton.procedure = this.onSelectOption;
       }
-      childByName.addListItem(item);
+      nuxGiftSelectionList.addListItem(item);
     }
-    childByName.arrangeListItems();
+    nuxGiftSelectionList.arrangeListItems();
     if (this._giftOptions.length > 1) {
       this._frame.caption = `${this._component.localizationManager.getLocalization("nux.gift.selection.title")} ${this._currentIndex + 1}/${this._giftOptions.length}`;
     }
@@ -109,9 +109,10 @@ var NuxGiftSelectionView = class {
   onSelectOption = __name((event, window) => {
     if (event.type !== WindowMouseEvent.CLICK || this._frame == null || this._component == null) return;
     let giftStep = this._giftOptions[this._currentIndex];
-    let childByName = this._frame.findChildByName("nux_gift_selection_list");
+    let nuxGiftSelectionList = this._frame.findChildByName("nux_gift_selection_list");
     let parent = window.parent;
-    let optionIndex = childByName != null && parent != null ? childByName.getListItemIndex(parent) : -1;
+    let optionIndex =
+      nuxGiftSelectionList != null && parent != null ? nuxGiftSelectionList.getListItemIndex(parent) : -1;
     if (optionIndex !== -1) {
       this._giftSelections.push(
         new NewUserExperienceGetGiftsSelection(giftStep.dayIndex, giftStep.stepIndex, optionIndex),

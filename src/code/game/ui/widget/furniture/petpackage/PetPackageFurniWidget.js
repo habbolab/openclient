@@ -119,15 +119,15 @@ var PetPackageFurniWidget = class extends RoomWidgetBase {
   }
   showPetImage() {
     if (this._petPackageImage == null || this._window == null) return;
-    let childByName = this._window.findChildByName("pet_image");
-    if (childByName == null) return;
-    childByName.bitmap?.dispose();
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
+    let petImage = this._window.findChildByName("pet_image");
+    if (petImage == null) return;
+    petImage.bitmap?.dispose();
+    petImage.bitmap = new BitmapData(petImage.width, petImage.height, true, 0);
     let flashPoint = new FlashPoint(
-      (childByName.width - this._petPackageImage.width) / 2,
-      (childByName.height - this._petPackageImage.height) / 2,
+      (petImage.width - this._petPackageImage.width) / 2,
+      (petImage.height - this._petPackageImage.height) / 2,
     );
-    childByName.bitmap.copyPixels(this._petPackageImage, this._petPackageImage.rect, flashPoint);
+    petImage.bitmap.copyPixels(this._petPackageImage, this._petPackageImage.rect, flashPoint);
   }
   onWindowClose = __name((windowEvent) => {
     if (windowEvent.type === WindowMouseEvent.CLICK) {

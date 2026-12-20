@@ -21,8 +21,8 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
   init() {
     if (!super.init()) return false;
     this._itemGrid = this._window?.findChildByName("badgeGrid");
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName("badgeGridItem");
-    this._gridItemLayout = assetByName?.content ?? null;
+    let badgeGridItem = this.page?.viewer.catalog?.assets.getAssetByName("badgeGridItem");
+    this._gridItemLayout = badgeGridItem?.content ?? null;
     if (this._window != null) {
       this._window.procedure = this.onWidgetEvent;
     }
@@ -92,9 +92,9 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
     return gridItem;
   }
   setBadgeGridItemSelectionBg(index, selected) {
-    let childByName = this._itemGrid?.getGridItemAt(index)?.findChildByName("bg");
-    if (childByName != null) {
-      childByName.style = selected ? 0 : 2;
+    let background = this._itemGrid?.getGridItemAt(index)?.findChildByName("bg");
+    if (background != null) {
+      background.style = selected ? 0 : 2;
     }
   }
   restoreSelectionState() {
@@ -183,17 +183,17 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
     }
   }, "onWidgetEvent");
   focusSearchInput() {
-    let childByName = this._window?.findChildByName("search_input");
-    if (childByName != null) {
-      childByName.focus();
-      childByName.setSelection(0, childByName.text.length);
+    let searchInput = this._window?.findChildByName("search_input");
+    if (searchInput != null) {
+      searchInput.focus();
+      searchInput.setSelection(0, searchInput.text.length);
     }
   }
   clearSearch() {
-    let childByName = this._window?.findChildByName("search_input");
-    if (childByName != null) {
-      childByName.text = "";
-      childByName.scrollH = 0;
+    let searchInput = this._window?.findChildByName("search_input");
+    if (searchInput != null) {
+      searchInput.text = "";
+      searchInput.scrollH = 0;
     }
     this._searchText = "";
     this.applyBadgeFilter();
@@ -225,15 +225,15 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
   }
   updateSearchUiState() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("search_input");
-    let childByName2 = this._window.findChildByName("search_placeholder");
-    let childByName3 = this._window.findChildByName("cancel_search_btn");
-    let hasSearchText = childByName != null && childByName.text.length > 0;
-    if (childByName2 != null) {
-      childByName2.visible = !hasSearchText;
+    let searchInput = this._window.findChildByName("search_input");
+    let searchPlaceholder = this._window.findChildByName("search_placeholder");
+    let cancelSearchButton = this._window.findChildByName("cancel_search_btn");
+    let hasSearchText = searchInput != null && searchInput.text.length > 0;
+    if (searchPlaceholder != null) {
+      searchPlaceholder.visible = !hasSearchText;
     }
-    if (childByName3 != null) {
-      childByName3.visible = hasSearchText;
+    if (cancelSearchButton != null) {
+      cancelSearchButton.visible = hasSearchText;
     }
   }
   onUserBadgesUpdated = __name((event) => {

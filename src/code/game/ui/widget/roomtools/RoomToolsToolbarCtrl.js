@@ -116,30 +116,30 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   }
   updatePosition() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("itemlist_buttons");
-    let childByName2 = this._window.findChildByName("window_bg");
-    let childByName3 = this._window.findChildByName("side_bar_collapse");
+    let itemlistButtons = this._window.findChildByName("itemlist_buttons");
+    let windowBackground = this._window.findChildByName("window_bg");
+    let sideBarCollapse = this._window.findChildByName("side_bar_collapse");
     let sideBarExpand = this._window.findChildByName("side_bar_expand");
     let buttonCollapse = this._window.findChildByName("button_collapse");
     let buttonExpand = this._window.findChildByName("button_expand");
     let arrowCollapse = this._window.findChildByName("arrow_collapse");
     let arrowExpand = this._window.findChildByName("arrow_expand");
-    if (childByName != null && childByName2 != null && childByName3 != null && sideBarExpand != null) {
+    if (itemlistButtons != null && windowBackground != null && sideBarCollapse != null && sideBarExpand != null) {
       let totalHeight = 0;
-      for (let i = 0; i < childByName.numListItems; i++) {
-        let listItem = childByName.getListItemAt(i);
+      for (let i = 0; i < itemlistButtons.numListItems; i++) {
+        let listItem = itemlistButtons.getListItemAt(i);
         if (listItem?.visible) {
           totalHeight += listItem.height;
         }
       }
-      childByName3.height = totalHeight;
-      childByName3.x = 0;
+      sideBarCollapse.height = totalHeight;
+      sideBarCollapse.x = 0;
       sideBarExpand.height = totalHeight;
       sideBarExpand.x = 0;
       sideBarExpand.y = 0;
       this._window.height = totalHeight;
-      childByName.height = totalHeight;
-      childByName2.height = totalHeight;
+      itemlistButtons.height = totalHeight;
+      windowBackground.height = totalHeight;
       if (buttonCollapse != null) {
         buttonCollapse.height = totalHeight;
       }
@@ -191,21 +191,21 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
   get right() {
     if (this._window == null || !this._window.visible) return 0;
     if (this._isCollapsed && !this._isAnimating) {
-      let childByName = this._window.findChildByName("side_bar_expand");
-      return childByName != null ? childByName.width + RoomToolsCtrlBase.TOOLBAR_X : 0;
+      let sideBarExpand = this._window.findChildByName("side_bar_expand");
+      return sideBarExpand != null ? sideBarExpand.width + RoomToolsCtrlBase.TOOLBAR_X : 0;
     }
     let right = 0;
-    let childByName = this._window.findChildByName("window_bg");
-    let childByName2 = this._window.findChildByName("side_bar_expand");
-    let childByName3 = this._window.findChildByName("side_bar_collapse");
-    if (childByName != null && childByName.visible) {
-      right = Math.max(right, Math.round(childByName.x + childByName.width));
+    let windowBackground = this._window.findChildByName("window_bg");
+    let sideBarExpand = this._window.findChildByName("side_bar_expand");
+    let sideBarCollapse = this._window.findChildByName("side_bar_collapse");
+    if (windowBackground != null && windowBackground.visible) {
+      right = Math.max(right, Math.round(windowBackground.x + windowBackground.width));
     }
-    if (childByName2 != null && childByName2.visible) {
-      right = Math.max(right, Math.round(childByName2.x + childByName2.width));
+    if (sideBarExpand != null && sideBarExpand.visible) {
+      right = Math.max(right, Math.round(sideBarExpand.x + sideBarExpand.width));
     }
-    if (childByName3 != null && childByName3.visible) {
-      right = Math.max(right, Math.round(childByName3.x + childByName3.width));
+    if (sideBarCollapse != null && sideBarCollapse.visible) {
+      right = Math.max(right, Math.round(sideBarCollapse.x + sideBarCollapse.width));
     }
     return right + RoomToolsCtrlBase.TOOLBAR_X;
   }
@@ -271,20 +271,20 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     )
       return;
     this._r822a618a8de08b(currentRoomZoomText);
-    let childByName = this._window.findChildByName("zoom_in_btn");
-    if (childByName != null) {
+    let zoomInButton = this._window.findChildByName("zoom_in_btn");
+    if (zoomInButton != null) {
       if (canZoomIn) {
-        childByName.enable();
+        zoomInButton.enable();
       } else {
-        childByName.disable();
+        zoomInButton.disable();
       }
     }
-    let childByName2 = this._window.findChildByName("zoom_out_btn");
-    if (childByName2 != null) {
+    let zoomOutButton = this._window.findChildByName("zoom_out_btn");
+    if (zoomOutButton != null) {
       if (canZoomOut) {
-        childByName2.enable();
+        zoomOutButton.enable();
       } else {
-        childByName2.disable();
+        zoomOutButton.disable();
       }
     }
     this._zoomControlsUpdated = true;
@@ -293,32 +293,32 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     this._lastCanZoomOut = canZoomOut;
   }
   _r822a618a8de08b(zoomText) {
-    let childByName = this._window?.findChildByName("zoom_text");
-    if (childByName == null) return;
+    let zoomText2 = this._window?.findChildByName("zoom_text");
+    if (zoomText2 == null) return;
     let re78453acfdd60e = RoomToolsToolbarCtrl._re78453acfdd60e;
     let localizations = this._widget?.localizations;
     let localizedText = localizations?._r3d86b014dec240(re78453acfdd60e, "");
     if (localizations != null && localizedText && localizedText !== re78453acfdd60e) {
       localizations.registerParameter(re78453acfdd60e, "zoom_level", zoomText);
     } else {
-      childByName.localization = zoomText;
+      zoomText2.localization = zoomText;
     }
   }
   applyExpandedBranchOffset(expandedBranchOffset) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("window_bg");
-    if (childByName != null) {
+    let windowBackground = this._window.findChildByName("window_bg");
+    if (windowBackground != null) {
       this._expandedBranchOffset = expandedBranchOffset;
-      childByName.x = RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X + expandedBranchOffset;
+      windowBackground.x = RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X + expandedBranchOffset;
     }
   }
   getCollapsedExpandedOffsetX() {
     if (this._window == null) return 0;
-    let childByName = this._window.findChildByName("window_bg");
-    let childByName2 = this._window.findChildByName("side_bar_expand");
-    return childByName == null || childByName2 == null
+    let windowBackground = this._window.findChildByName("window_bg");
+    let sideBarExpand = this._window.findChildByName("side_bar_expand");
+    return windowBackground == null || sideBarExpand == null
       ? 0
-      : childByName2.width - childByName.width - RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X;
+      : sideBarExpand.width - windowBackground.width - RoomToolsToolbarCtrl.TOOLBAR_EXPAND_TARGET_X;
   }
   getUpdateComponent() {
     return this.handler?.containerRef?.roomEngine ?? null;
@@ -406,9 +406,9 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
         "embed_src_direct_txt",
         "${url.prefix}/room/%roomId%",
       );
-      let childByName = shareWindow.findChildByName("thumbnail_image");
-      if (childByName != null) {
-        childByName.assetUri = this.getRoomThumbnailUrl() ?? "";
+      let thumbnailImage = shareWindow.findChildByName("thumbnail_image");
+      if (thumbnailImage != null) {
+        thumbnailImage.assetUri = this.getRoomThumbnailUrl() ?? "";
       }
     }
     try {
@@ -451,13 +451,18 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
       this.removeRoomMouseBlockRect();
       return;
     }
-    let childByName = this._window.findChildByName("window_bg");
-    if (childByName == null || !childByName.visible || childByName.width <= 0 || childByName.height <= 0) {
+    let windowBackground = this._window.findChildByName("window_bg");
+    if (
+      windowBackground == null ||
+      !windowBackground.visible ||
+      windowBackground.width <= 0 ||
+      windowBackground.height <= 0
+    ) {
       this.removeRoomMouseBlockRect();
       return;
     }
     let flashRectangle = new FlashRectangle();
-    childByName.getGlobalRectangle(flashRectangle);
+    windowBackground.getGlobalRectangle(flashRectangle);
     if (flashRectangle.isEmpty()) {
       this.removeRoomMouseBlockRect();
       return;

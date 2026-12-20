@@ -19,10 +19,10 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
   init() {
     if (!super.init()) return false;
     this._itemList = this.window?.findChildByName("itemList");
-    let assetByName = this.catalog?.assets.getAssetByName("gridItem");
-    let assetByName2 = this.catalog?.assets.getAssetByName("recyclerPrizesWidgetLevelItem");
-    this._gridItemLayout = assetByName?.content ?? null;
-    this._levelItemLayout = assetByName2?.content ?? null;
+    let gridItem = this.catalog?.assets.getAssetByName("gridItem");
+    let prizesWidgetLevelItem = this.catalog?.assets.getAssetByName("recyclerPrizesWidgetLevelItem");
+    this._gridItemLayout = gridItem?.content ?? null;
+    this._levelItemLayout = prizesWidgetLevelItem?.content ?? null;
     let prizeTable = this.recycler?.getPrizeTable(this.onPrizesReceived);
     if (prizeTable != null) {
       this.onPrizesReceived(prizeTable);
@@ -34,11 +34,11 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
     this._selectedGridItem?.deactivate();
     this._selectedGridItem = selectedGridItem;
     selectedGridItem.activate();
-    let childByName = this.window?.findChildByName("productView");
+    let productView = this.window?.findChildByName("productView");
     let productItem = selectedGridItem;
     this.viewProduct(
       this.page?.viewer.roomEngine ?? null,
-      childByName,
+      productView,
       productItem.productItemType,
       productItem.productItemTypeId,
       productItem.title,
@@ -53,13 +53,13 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
     if (widget != null) {
       widget.productInfo = new RecycleRewardDisplayWrapper(productItemType, productItemTypeId);
     }
-    let childByName = productView?.findChildByName("ctlg_product_name");
-    let childByName2 = productView?.findChildByName("ctlg_description");
-    if (childByName != null) {
-      childByName.caption = title;
+    let ctlgProductName = productView?.findChildByName("ctlg_product_name");
+    let ctlgDescription = productView?.findChildByName("ctlg_description");
+    if (ctlgProductName != null) {
+      ctlgProductName.caption = title;
     }
-    if (childByName2 != null) {
-      childByName2.caption = description || "";
+    if (ctlgDescription != null) {
+      ctlgDescription.caption = description || "";
     }
   }
   get recycler() {
@@ -85,19 +85,19 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
     let levelItem = this.catalog?.windowManager.buildFromXML(this._levelItemLayout);
     if (levelItem == null) return;
     this._itemList.addListItem(levelItem);
-    let childByName = levelItem.findChildByName("level_title");
-    if (childByName != null) {
-      childByName.caption =
+    let levelTitle = levelItem.findChildByName("level_title");
+    if (levelTitle != null) {
+      levelTitle.caption =
         this.catalog?.localization?.getLocalization(`recycler.prizes.category.${prizeLevelContainer.prizeLevelId}`) ??
         "";
     }
-    let childByName2 = levelItem.findChildByName("level_chances");
-    if (childByName2 != null) {
+    let levelChances = levelItem.findChildByName("level_chances");
+    if (levelChances != null) {
       if (prizeLevelContainer.prizeLevelId === 1) {
-        childByName2.visible = false;
+        levelChances.visible = false;
       } else {
-        childByName2.visible = true;
-        childByName2.caption =
+        levelChances.visible = true;
+        levelChances.caption =
           this.catalog?.localization?.getLocalizationWithParams(
             "recycler.prizes.odds",
             "",
@@ -106,9 +106,9 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
           ) ?? "";
       }
     }
-    let childByName3 = levelItem.findChildByName("level_splitter");
-    if (childByName3 != null) {
-      childByName3.visible = prizeLevelContainer.prizeLevelId > 1;
+    let levelSplitter = levelItem.findChildByName("level_splitter");
+    if (levelSplitter != null) {
+      levelSplitter.visible = prizeLevelContainer.prizeLevelId > 1;
     }
     let starIcon = levelItem.findChildByName("star_icon");
     if (starIcon != null) {
@@ -122,9 +122,9 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
       return;
     let gridItem = this.catalog?.windowManager.buildFromXML(this._gridItemLayout);
     if (gridItem == null) return;
-    let childByName = gridItem.findChildByName("clubLevelIcon");
-    if (childByName != null) {
-      childByName.visible = false;
+    let clubLevelIcon = gridItem.findChildByName("clubLevelIcon");
+    if (clubLevelIcon != null) {
+      clubLevelIcon.visible = false;
     }
     prizeContainer.view = gridItem;
     prizeContainer.grid = this;

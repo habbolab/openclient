@@ -119,40 +119,40 @@ var CraftingInfoController = class CraftingInfoController {
         this.setButtonVisible(false);
         break;
     }
-    let childByName = this.mainWindow?.findChildByName("info_text1");
-    if (childByName != null) {
-      childByName.text = infoText;
+    let infoText1 = this.mainWindow?.findChildByName("info_text1");
+    if (infoText1 != null) {
+      infoText1.text = infoText;
     }
-    let childByName2 = this.mainWindow?.findChildByName("info_text2");
-    if (childByName2 != null) {
-      childByName2.text = itemName;
+    let infoText2 = this.mainWindow?.findChildByName("info_text2");
+    if (infoText2 != null) {
+      infoText2.text = itemName;
     }
     false;
   }
   enableButton() {
     this.setButtonVisible(true);
-    let childByName = this.mainWindow?.findChildByName("btn_craft");
-    if (!(childByName == null || this._widget == null)) {
+    let buttonCraft = this.mainWindow?.findChildByName("btn_craft");
+    if (!(buttonCraft == null || this._widget == null)) {
       if (this._widget.handler.isOwner) {
-        childByName.caption = "${crafting.btn.craft}";
-        childByName.enable();
-        childByName.procedure = this.onCraftTriggered;
+        buttonCraft.caption = "${crafting.btn.craft}";
+        buttonCraft.enable();
+        buttonCraft.procedure = this.onCraftTriggered;
       } else {
-        childByName.caption = "${crafting.btn.notowner}";
-        childByName.disable();
+        buttonCraft.caption = "${crafting.btn.notowner}";
+        buttonCraft.disable();
       }
     }
   }
   disableButtonWith(caption) {
     this.setButtonVisible(true);
-    let childByName = this.mainWindow?.findChildByName("btn_craft");
-    if (!(childByName == null || this._widget == null)) {
+    let buttonCraft = this.mainWindow?.findChildByName("btn_craft");
+    if (!(buttonCraft == null || this._widget == null)) {
       if (this._widget.handler.isOwner) {
-        childByName.caption = caption;
+        buttonCraft.caption = caption;
       } else {
-        childByName.caption = "${crafting.btn.notowner}";
+        buttonCraft.caption = "${crafting.btn.notowner}";
       }
-      childByName.disable();
+      buttonCraft.disable();
     }
   }
   craftingSecretRecipesAvailable(otherCount, hasHit) {
@@ -243,18 +243,18 @@ var CraftingInfoController = class CraftingInfoController {
     this._widget?.doCrafting();
   }
   alignElements(bitmapData) {
-    let childByName = this.mainWindow?.findChildByName("furniture_icon");
-    if (childByName != null && !childByName.disposed) {
-      childByName.bitmap = bitmapData;
+    let furnitureIcon = this.mainWindow?.findChildByName("furniture_icon");
+    if (furnitureIcon != null && !furnitureIcon.disposed) {
+      furnitureIcon.bitmap = bitmapData;
       this.onIconUpdated();
     } else {
       bitmapData?.dispose();
     }
   }
   setButtonVisible(visible) {
-    let childByName = this.mainWindow?.findChildByName("btn_craft") ?? null;
-    if (childByName != null) {
-      childByName.visible = visible;
+    let buttonCraft = this.mainWindow?.findChildByName("btn_craft") ?? null;
+    if (buttonCraft != null) {
+      buttonCraft.visible = visible;
     }
   }
   get mainWindow() {

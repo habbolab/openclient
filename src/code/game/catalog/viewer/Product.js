@@ -214,13 +214,13 @@ var Product = class Product extends ProductGridItem {
   }
   set view(view) {
     if (view != null && ((super.view = view), this._productCount > 1)) {
-      let childByName = this._view?.findChildByName("multiContainer");
-      if (childByName != null) {
-        childByName.visible = true;
+      let multiContainer = this._view?.findChildByName("multiContainer");
+      if (multiContainer != null) {
+        multiContainer.visible = true;
       }
-      let childByName2 = this._view?.findChildByName("multiCounter");
-      if (childByName2 != null) {
-        childByName2.text = `x${this.productCount}`;
+      let multiCounter = this._view?.findChildByName("multiCounter");
+      if (multiCounter != null) {
+        multiCounter.text = `x${this.productCount}`;
       }
     }
   }

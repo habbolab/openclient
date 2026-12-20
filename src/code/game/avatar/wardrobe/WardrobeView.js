@@ -10,9 +10,11 @@ var WardrobeView = class WardrobeView {
   _slotTemplate = null;
   constructor(model) {
     this._model = model;
-    let assetByName = model.controller.manager.assets.getAssetByName("avatareditor_wardrobe_base");
+    let avatareditorWardrobeBase = model.controller.manager.assets.getAssetByName("avatareditor_wardrobe_base");
     this._window =
-      assetByName != null ? model.controller.manager.windowManager.buildFromXML(assetByName.content) : null;
+      avatareditorWardrobeBase != null
+        ? model.controller.manager.windowManager.buildFromXML(avatareditorWardrobeBase.content)
+        : null;
     this._slotsColumnsList = this._window?.findChildByName("slots_columns_list");
     this._slotsColumnTemplate = this._slotsColumnsList?.findChildByName("slots_column_template");
     this._slotTemplate = this._slotsColumnTemplate?.findChildByName("slot_template") ?? null;

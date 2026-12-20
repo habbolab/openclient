@@ -835,8 +835,8 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     )
       return;
     assets.addAssetLibrary(this.assets);
-    let assetByName = this.assets.getAssetByName("figure");
-    avatarManager.injectFigureData(assetByName?.content ?? null);
+    let figure = this.assets.getAssetByName("figure");
+    avatarManager.injectFigureData(figure?.content ?? null);
     avatarManager.resetAssetManager();
   }, "onAvatarReady");
   onRoomObjectsInitialized = __name((event) => {

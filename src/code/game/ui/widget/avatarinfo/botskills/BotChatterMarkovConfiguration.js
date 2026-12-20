@@ -44,40 +44,40 @@ var BotChatterMarkovConfiguration = class BotChatterMarkovConfiguration extends 
     this._window?.findChildByName("chat_delay_text")?.deactivate();
   }
   set text(text) {
-    let childByName = this._window?.findChildByName("chat_text");
-    if (childByName != null) {
-      childByName.text = text;
-      childByName.activate();
+    let chatText = this._window?.findChildByName("chat_text");
+    if (chatText != null) {
+      chatText.text = text;
+      chatText.activate();
     }
   }
   get text() {
     return this._window?.findChildByName("chat_text")?.text ?? "";
   }
   set autoChat(autoChat) {
-    let childByName = this._window?.findChildByName("auto_chat_checkbox");
-    if (childByName != null) {
-      childByName.isSelected = autoChat;
-      childByName.activate();
+    let autoChatCheckbox = this._window?.findChildByName("auto_chat_checkbox");
+    if (autoChatCheckbox != null) {
+      autoChatCheckbox.isSelected = autoChat;
+      autoChatCheckbox.activate();
     }
   }
   get autoChat() {
     return this._window?.findChildByName("auto_chat_checkbox")?.isSelected ?? false;
   }
   set markovEnabled(markovEnabled) {
-    let childByName = this._window?.findChildByName("markov_checkbox");
-    if (childByName != null) {
-      childByName.isSelected = markovEnabled;
-      childByName.activate();
+    let markovCheckbox = this._window?.findChildByName("markov_checkbox");
+    if (markovCheckbox != null) {
+      markovCheckbox.isSelected = markovEnabled;
+      markovCheckbox.activate();
     }
   }
   get markovEnabled() {
     return this._window?.findChildByName("markov_checkbox")?.isSelected ?? false;
   }
   set chatDelay(chatDelay) {
-    let childByName = this._window?.findChildByName("chat_delay_text");
-    if (childByName != null) {
-      childByName.text = chatDelay.toString();
-      childByName.activate();
+    let chatDelayText = this._window?.findChildByName("chat_delay_text");
+    if (chatDelayText != null) {
+      chatDelayText.text = chatDelay.toString();
+      chatDelayText.activate();
     }
   }
   get chatDelay() {

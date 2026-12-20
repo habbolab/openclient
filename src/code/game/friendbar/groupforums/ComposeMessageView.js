@@ -62,16 +62,16 @@ var ComposeMessageView = class ComposeMessageView {
     let topArea = GroupForumView.initTopAreaForForum(this._window, this._forumData);
     topArea.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
     topArea.addEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
-    let childByName = this._window.findChildByName("thread_subject_header");
+    let threadSubjectHeader = this._window.findChildByName("thread_subject_header");
     this._subjectText = this._window.findChildByName("thread_subject");
     if (this._threadData != null) {
-      childByName.caption = this._controller.localizationManager.getLocalization(
+      threadSubjectHeader.caption = this._controller.localizationManager.getLocalization(
         "groupforum.compose.subject_replying_to",
       );
       this._subjectText.text = this._threadData.header;
       this._subjectText.disable();
     } else {
-      childByName.caption = this._controller.localizationManager.getLocalization("groupforum.compose.subject");
+      threadSubjectHeader.caption = this._controller.localizationManager.getLocalization("groupforum.compose.subject");
       this._subjectText.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onHeaderKeyUpEvent);
       this._subjectText.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onHeaderKeyUpEvent);
       this._subjectText.maxChars = ComposeMessageView.SUBJECT_MAX_LENGTH;
@@ -84,12 +84,12 @@ var ComposeMessageView = class ComposeMessageView {
     if (messageData != null) {
       this.addQuote(messageData);
     }
-    let childByName2 = this._window.findChildByName("cancel_btn");
-    childByName2?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
-    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
-    let childByName3 = this._window.findChildByName("header_button_close");
-    childByName3?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
-    childByName3?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    let cancelButton = this._window.findChildByName("cancel_btn");
+    cancelButton?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    cancelButton?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    let headerButtonClose = this._window.findChildByName("header_button_close");
+    headerButtonClose?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
+    headerButtonClose?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
     this._postButton = this._window.findChildByName("post_btn");
     this._postButton.removeEventListener(WindowMouseEvent.CLICK, this.onPostButtonClick);
     this._postButton.addEventListener(WindowMouseEvent.CLICK, this.onPostButtonClick);

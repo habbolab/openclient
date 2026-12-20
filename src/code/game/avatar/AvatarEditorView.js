@@ -71,12 +71,12 @@ var AvatarEditorView = class AvatarEditorView {
       this._frameWindow.activate();
       return this._frameWindow;
     }
-    let assetByName = this._editor?.manager.assets.getAssetByName("AvatarEditorFrame");
+    let avatarEditorFrame = this._editor?.manager.assets.getAssetByName("AvatarEditorFrame");
     this._frameWindow =
-      assetByName != null ? this._editor?.manager.windowManager.buildFromXML(assetByName.content) : null;
+      avatarEditorFrame != null ? this._editor?.manager.windowManager.buildFromXML(avatarEditorFrame.content) : null;
     if (this._frameWindow == null) return null;
-    let childByName = this._frameWindow.findChildByName("maincontent");
-    if (!this.embedToContext(childByName, categories)) {
+    let maincontent = this._frameWindow.findChildByName("maincontent");
+    if (!this.embedToContext(maincontent, categories)) {
       this._frameWindow.dispose();
       this._frameWindow = null;
       return null;
@@ -85,9 +85,9 @@ var AvatarEditorView = class AvatarEditorView {
       this._frameWindow.header.title.text = title;
     }
     this._frameWindow.position = AvatarEditorView.DEFAULT_LOCATION;
-    let childByName2 = this._frameWindow.findChildByName("header_button_close");
-    if (childByName2 != null) {
-      childByName2.procedure = this.windowEventProc;
+    let headerButtonClose = this._frameWindow.findChildByName("header_button_close");
+    if (headerButtonClose != null) {
+      headerButtonClose.procedure = this.windowEventProc;
     }
     return this._frameWindow;
   }
@@ -140,9 +140,9 @@ var AvatarEditorView = class AvatarEditorView {
     }
   }
   update() {
-    let childByName = this._contentWindow?.findChildByName("wardrobeButtonContainer");
-    if (childByName != null && this._editor?.manager.sessionData != null) {
-      childByName.visible = this._editor.isSideContentEnabled();
+    let wardrobeButtonContainer = this._contentWindow?.findChildByName("wardrobeButtonContainer");
+    if (wardrobeButtonContainer != null && this._editor?.manager.sessionData != null) {
+      wardrobeButtonContainer.visible = this._editor.isSideContentEnabled();
     }
     let sideContentType = AvatarEditorSideCategory.NOTHING;
     if (this._currentSideContentType === AvatarEditorSideCategory.WARDROBE || this._showWardrobeOnUpdate) {
@@ -200,9 +200,11 @@ var AvatarEditorView = class AvatarEditorView {
   }, "onUpdate");
   createWindow() {
     if (this._contentWindow == null) {
-      let assetByName = this._editor?.manager.assets.getAssetByName("AvatarEditorContent");
+      let avatarEditorContent = this._editor?.manager.assets.getAssetByName("AvatarEditorContent");
       this._contentWindow =
-        assetByName != null ? this._editor?.manager.windowManager.buildFromXML(assetByName.content) : null;
+        avatarEditorContent != null
+          ? this._editor?.manager.windowManager.buildFromXML(avatarEditorContent.content)
+          : null;
     }
     if (this._contentWindow == null) return;
     if (AvatarEditorView.THUMB_WINDOW == null) {
@@ -214,13 +216,13 @@ var AvatarEditorView = class AvatarEditorView {
       this._contentWindow.removeChild(AvatarEditorView.COLOUR_WINDOW);
     }
     if (this._editor?.manager.sessionData != null) {
-      let childByName = this._contentWindow.findChildByName("avatar_name");
-      if (childByName != null) {
-        childByName.caption = this._editor.manager.sessionData.userName;
+      let avatarName = this._contentWindow.findChildByName("avatar_name");
+      if (avatarName != null) {
+        avatarName.caption = this._editor.manager.sessionData.userName;
       }
-      let childByName2 = this._contentWindow.findChildByName("avatar_name_change");
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      let avatarNameChange = this._contentWindow.findChildByName("avatar_name_change");
+      if (avatarNameChange != null) {
+        avatarNameChange.visible = false;
       }
     }
     this._contentWindow.procedure = this.windowEventProc;
@@ -238,11 +240,11 @@ var AvatarEditorView = class AvatarEditorView {
         }
       }
     }
-    let childByName = this._contentWindow.findChildByName("contentArea");
+    let contentArea = this._contentWindow.findChildByName("contentArea");
     for (let categoryName of categoryNames) {
-      let childByName2 = childByName?.findChildByName(`${categoryName}_content`) ?? null;
-      if (childByName2 != null && childByName != null) {
-        this._categoryContainers.set(categoryName, childByName.removeChild(childByName2));
+      let childByName2 = contentArea?.findChildByName(`${categoryName}_content`) ?? null;
+      if (childByName2 != null && contentArea != null) {
+        this._categoryContainers.set(categoryName, contentArea.removeChild(childByName2));
       }
     }
     this._gridView = new AvatarEditorGridView(this._contentWindow.findChildByName("grid_container"));
@@ -263,24 +265,24 @@ var AvatarEditorView = class AvatarEditorView {
   }
   setSideContent(currentSideContentType) {
     if (this._currentSideContentType === currentSideContentType) return;
-    let childByName = this._contentWindow?.findChildByName("sideContainer");
-    if (childByName == null) return;
+    let sideContainer = this._contentWindow?.findChildByName("sideContainer");
+    if (sideContainer == null) return;
     let sideContent = null;
     switch (currentSideContentType) {
       case AvatarEditorSideCategory.WARDROBE:
         sideContent = this._editor?.getSideContentWindowContainer(AvatarEditorSideCategory.WARDROBE) ?? null;
         break;
     }
-    let removedContent = childByName.numChildren > 0 ? childByName.removeChildAt(0) : null;
+    let removedContent = sideContainer.numChildren > 0 ? sideContainer.removeChildAt(0) : null;
     if (removedContent != null && this._contentWindow != null) {
       this._contentWindow.width -= removedContent.width;
     }
     if (sideContent != null) {
-      childByName.addChild(sideContent);
+      sideContainer.addChild(sideContent);
       sideContent.visible = true;
-      childByName.width = sideContent.width;
+      sideContainer.width = sideContent.width;
     } else {
-      childByName.width = 1;
+      sideContainer.width = 1;
     }
     this._currentSideContentType = currentSideContentType;
     if (this._frameWindow?.content != null && this._contentWindow != null) {
@@ -289,23 +291,23 @@ var AvatarEditorView = class AvatarEditorView {
   }
   setViewToCategory(currentViewId) {
     if (currentViewId == null || currentViewId === "" || this._contentWindow == null) return;
-    let childByName = this._contentWindow.findChildByName("contentArea");
-    if (childByName == null) return;
+    let contentArea = this._contentWindow.findChildByName("contentArea");
+    if (contentArea == null) return;
     this.effectsParamViewContainer.visible = currentViewId === AvatarEditorFigureCategory.EFFECTS;
     this.collectiblesAvatarInfoContainer.visible = false;
-    let childByName2 = this._contentWindow.findChildByName("wardrobe");
+    let wardrobe = this._contentWindow.findChildByName("wardrobe");
     if (AvatarEditorFigureCategory.NFT_FIGURES === currentViewId) {
       this._showWardrobeOnUpdate = false;
-      childByName2?.disable();
+      wardrobe?.disable();
       this.setSideContent(AvatarEditorSideCategory.NOTHING);
     } else {
-      childByName2?.enable();
+      wardrobe?.enable();
     }
-    if (childByName.numChildren > 0) {
-      let currentContent = childByName.getChildAt(0);
+    if (contentArea.numChildren > 0) {
+      let currentContent = contentArea.getChildAt(0);
       if (currentContent != null) {
-        childByName.removeChild(currentContent);
-        childByName.invalidate();
+        contentArea.removeChild(currentContent);
+        contentArea.invalidate();
       }
     }
     let categoryWindowContainer = this._editor?.getCategoryWindowContainer(currentViewId) ?? null;
@@ -317,7 +319,7 @@ var AvatarEditorView = class AvatarEditorView {
       this._effectsGridView.window.visible = false;
     }
     categoryWindowContainer.visible = true;
-    childByName.addChild(categoryWindowContainer);
+    contentArea.addChild(categoryWindowContainer);
     this._editor?.activateCategory(currentViewId);
     this._currentViewId = currentViewId;
     let tabItemByName = this._tabContainer?.getTabItemByName(currentViewId) ?? null;

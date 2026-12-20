@@ -64,9 +64,9 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
     let assetByName = this.assets.getAssetByName(assetName);
     if (assetByName == null && localizationId !== "en" && allowFallback)
       return this.loadDefaultEmbedLocalizations("en", false);
-    let assetByName2 = this.assets.getAssetByName("default_localizations");
-    if (assetByName2 != null) {
-      this.parseLocalizationData(String(assetByName2.content ?? ""));
+    let defaultLocalizations = this.assets.getAssetByName("default_localizations");
+    if (defaultLocalizations != null) {
+      this.parseLocalizationData(String(defaultLocalizations.content ?? ""));
     }
     return assetByName != null ? (this.parseLocalizationData(String(assetByName.content ?? "")), true) : false;
   }
@@ -208,9 +208,9 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
         assetByName.dispose();
       }
     }
-    let assetByName = this.assets.getAssetByName("development_localizations");
-    if (assetByName != null) {
-      this.assets.removeAsset(assetByName);
+    let developmentLocalizations = this.assets.getAssetByName("development_localizations");
+    if (developmentLocalizations != null) {
+      this.assets.removeAsset(developmentLocalizations);
     }
   }
   fixBadLocalization(key) {

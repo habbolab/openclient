@@ -41,12 +41,12 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
   updateButtons() {
     let widget = this.widget;
     if (this._window == null || this._data == null) return;
-    let childByName = this._window.findChildByName("buttons");
-    if (childByName == null) return;
-    childByName.procedure = this.buttonEventProcBound;
-    childByName.autoArrangeItems = false;
-    for (let i = 0; i < childByName.numListItems; i++) {
-      let listItem = childByName.getListItemAt(i);
+    let buttons = this._window.findChildByName("buttons");
+    if (buttons == null) return;
+    buttons.procedure = this.buttonEventProcBound;
+    buttons.autoArrangeItems = false;
+    for (let i = 0; i < buttons.numListItems; i++) {
+      let listItem = buttons.getListItemAt(i);
       if (listItem != null) {
         listItem.visible = false;
       }
@@ -70,8 +70,8 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
         "trade",
         this.citizenshipTalentTrackEnabled || (!isAccountSafetyLocked && this._data.canTrade && !isBlocked),
       );
-      let childByName2 = childByName.getListItemByName("trade")?.getChildByName("button");
-      if (childByName2 != null) {
+      let button = buttons.getListItemByName("trade")?.getChildByName("button");
+      if (button != null) {
         let tradeTooltip = "";
         switch (this._data.canTradeReason) {
           case RoomWidgetUserInfoUpdateEvent.TRADE_REASON_SHUTDOWN:
@@ -81,7 +81,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             tradeTooltip = "${infostand.button.trade.tooltip.tradingroom}";
             break;
         }
-        childByName2.toolTipCaption = tradeTooltip;
+        button.toolTipCaption = tradeTooltip;
       }
       this.showButton("whisper", !isBlocked);
       if (
@@ -143,8 +143,8 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
       this.showButton("ambassador_unmute");
       this.showButton("actions");
     }
-    childByName.autoArrangeItems = true;
-    childByName.visible = true;
+    buttons.autoArrangeItems = true;
+    buttons.visible = true;
     AvatarMenuView.lastViewMode = this._mode;
     this._modeSwitched = false;
   }
@@ -169,30 +169,30 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let childByName = this._window.findChildByName("profile_link");
-    if (childByName != null) {
-      childByName.procedure = this.buttonEventProcBound;
+    let profileLink = this._window.findChildByName("profile_link");
+    if (profileLink != null) {
+      profileLink.procedure = this.buttonEventProcBound;
     }
-    let childByName2 = this._window.findChildByName("name");
-    if (childByName2 != null) {
+    let name = this._window.findChildByName("name");
+    if (name != null) {
       if (this._data?.isBlocked) {
-        childByName2.italic = true;
-        childByName2.caption = "${infostand.blocked_user}";
+        name.italic = true;
+        name.caption = "${infostand.blocked_user}";
       } else {
-        childByName2.italic = false;
-        childByName2.caption = this._userName;
+        name.italic = false;
+        name.caption = this._userName;
       }
     }
     this._window.visible = false;
     this.activeView = this._window;
     this.updateButtons();
     this.updateRelationshipStatus();
-    let childByName3 = this._window.findChildByName("relationship_grid");
-    if (childByName3 != null)
-      for (let i = 0; i < childByName3.numGridItems; i++) {
-        let childByName = childByName3.getGridItemAt(i)?.findChildByName("button");
-        if (childByName != null) {
-          childByName.procedure = this.buttonEventProcBound;
+    let relationshipGrid = this._window.findChildByName("relationship_grid");
+    if (relationshipGrid != null)
+      for (let i = 0; i < relationshipGrid.numGridItems; i++) {
+        let button = relationshipGrid.getGridItemAt(i)?.findChildByName("button");
+        if (button != null) {
+          button.procedure = this.buttonEventProcBound;
         }
       }
   }

@@ -790,42 +790,42 @@ var RoomDesktop = class RoomDesktop {
         roomCanvasGeometry.location = new Vector3d(cameraX, cameraY, cameraZ);
       }
     }
-    let assetByName = this._assets?.getAssetByName("room_view_container_xml");
-    if (assetByName == null) return;
-    let roomView = this._windowManager.buildFromXML(assetByName.content);
+    let roomViewContainerXml = this._assets?.getAssetByName("room_view_container_xml");
+    if (roomViewContainerXml == null) return;
+    let roomView = this._windowManager.buildFromXML(roomViewContainerXml.content);
     if (roomView == null) return;
     roomView.width = roomViewRect.width;
     roomView.height = roomViewRect.height;
-    let childByName = roomView.findChildByName("room_canvas_wrapper");
-    if (childByName == null) return;
-    this._roomCanvasWrapper = childByName;
-    childByName.setDisplayObject(roomCanvas);
+    let roomCanvasWrapper = roomView.findChildByName("room_canvas_wrapper");
+    if (roomCanvasWrapper == null) return;
+    this._roomCanvasWrapper = roomCanvasWrapper;
+    roomCanvasWrapper.setDisplayObject(roomCanvas);
     this.checkAndEnableMouseZoomEvent(roomCanvas);
-    childByName.addEventListener(WindowMouseEvent.CLICK, this.canvasMouseHandler);
-    childByName.addEventListener(WindowMouseEvent.RIGHT_CLICK, this.canvasMouseHandler);
-    childByName.addEventListener(WindowMouseEvent.DOUBLE_CLICK, this.canvasMouseHandler);
-    childByName.addEventListener(WindowMouseEvent.MOVE, this.canvasMouseHandler);
-    childByName.addEventListener(WindowMouseEvent.DOWN, this.canvasMouseHandler);
-    childByName.addEventListener(WindowMouseEvent.UP, this.canvasMouseHandler);
-    childByName.addEventListener(WindowMouseEvent.UP_OUTSIDE, this.canvasMouseHandler);
-    childByName.addEventListener(WindowMouseEvent.OUT, this.canvasMouseHandler);
-    childByName.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onRoomViewResized);
-    let childByName2 = roomView.findChildByName("colorizer_wrapper");
-    if (childByName2 != null) {
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.CLICK, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.RIGHT_CLICK, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.DOUBLE_CLICK, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.MOVE, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.DOWN, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.UP, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.UP_OUTSIDE, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowMouseEvent.OUT, this.canvasMouseHandler);
+    roomCanvasWrapper.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onRoomViewResized);
+    let colorizerWrapper = roomView.findChildByName("colorizer_wrapper");
+    if (colorizerWrapper != null) {
       let flashSprite = new FlashSprite();
       flashSprite.mouseEnabled = false;
       flashSprite.blendMode = BlendMode.MULTIPLY;
-      childByName2.setDisplayObject(flashSprite);
-      childByName2.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.resizeColorizer);
-      this.fillColorizer(childByName2, this._roomColor ? 16777215 : this._roomColorValue);
+      colorizerWrapper.setDisplayObject(flashSprite);
+      colorizerWrapper.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.resizeColorizer);
+      this.fillColorizer(colorizerWrapper, this._roomColor ? 16777215 : this._roomColorValue);
     }
-    let childByName3 = roomView.findChildByName("background_wrapper");
-    if (childByName3 != null) {
+    let backgroundWrapper = roomView.findChildByName("background_wrapper");
+    if (backgroundWrapper != null) {
       let flashSprite = new FlashSprite();
       flashSprite.mouseEnabled = false;
-      childByName3.setDisplayObject(flashSprite);
-      childByName3.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.resizeBackgroundColorizer);
-      this.fillBackgroundColorizer(childByName3);
+      backgroundWrapper.setDisplayObject(flashSprite);
+      backgroundWrapper.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.resizeBackgroundColorizer);
+      this.fillBackgroundColorizer(backgroundWrapper);
     }
     if (this._roomSession.isSpectatorMode) {
       let spectatorModeVisualization = this.getSpectatorModeVisualization();
@@ -864,10 +864,10 @@ var RoomDesktop = class RoomDesktop {
   enterAfterSpectate() {
     let roomView = this._layoutManager.getRoomView();
     if (roomView == null) return;
-    let childByName = roomView.findChildByName("spectator_mode_container");
-    if (childByName != null) {
-      roomView.removeChild(childByName);
-      childByName.dispose();
+    let spectatorModeContainer = roomView.findChildByName("spectator_mode_container");
+    if (spectatorModeContainer != null) {
+      roomView.removeChild(spectatorModeContainer);
+      spectatorModeContainer.dispose();
     }
   }
   setRoomViewColor(color, brightness, roomColor = false) {
@@ -1369,9 +1369,9 @@ var RoomDesktop = class RoomDesktop {
       }
   }
   getSpectatorModeVisualization() {
-    let assetByName = this._assets?.getAssetByName("spectator_mode_xml");
-    if (assetByName == null || this._windowManager == null) return null;
-    let spectatorWindow = this._windowManager.buildFromXML(assetByName.content);
+    let spectatorModeXml = this._assets?.getAssetByName("spectator_mode_xml");
+    if (spectatorModeXml == null || this._windowManager == null) return null;
+    let spectatorWindow = this._windowManager.buildFromXML(spectatorModeXml.content);
     return spectatorWindow == null
       ? null
       : (this.setBitmap(spectatorWindow.findChildByName("top_left"), "spec_top_left_png"),
@@ -1693,9 +1693,9 @@ var RoomDesktop = class RoomDesktop {
   drawRoomColor() {
     let roomView = this._layoutManager.getRoomView();
     if (roomView == null) return;
-    let childByName = roomView.getChildByName("colorizer_wrapper");
-    if (childByName != null) {
-      this.fillColorizer(childByName, this._roomColor ? 16777215 : this._roomColorValue);
+    let colorizerWrapper = roomView.getChildByName("colorizer_wrapper");
+    if (colorizerWrapper != null) {
+      this.fillColorizer(colorizerWrapper, this._roomColor ? 16777215 : this._roomColorValue);
     }
     this._roomEngine?.setRoomCanvasColor(
       this._roomSession?.roomId ?? 0,
@@ -1706,21 +1706,21 @@ var RoomDesktop = class RoomDesktop {
   drawRoomBackgroundColor() {
     let roomView = this._layoutManager.getRoomView();
     if (roomView == null) return;
-    let childByName = roomView.getChildByName("background_wrapper");
-    if (childByName != null) {
-      this.fillBackgroundColorizer(childByName);
+    let backgroundWrapper = roomView.getChildByName("background_wrapper");
+    if (backgroundWrapper != null) {
+      this.fillBackgroundColorizer(backgroundWrapper);
     }
   }
   redrawColorizers() {
     let roomView = this._layoutManager.getRoomView();
     if (roomView == null) return;
-    let childByName = roomView.getChildByName("colorizer_wrapper");
-    let childByName2 = roomView.getChildByName("background_wrapper");
-    if (childByName != null) {
-      this.fillColorizer(childByName, this._roomColor ? 16777215 : this._roomColorValue);
+    let colorizerWrapper = roomView.getChildByName("colorizer_wrapper");
+    let backgroundWrapper = roomView.getChildByName("background_wrapper");
+    if (colorizerWrapper != null) {
+      this.fillColorizer(colorizerWrapper, this._roomColor ? 16777215 : this._roomColorValue);
     }
-    if (childByName2 != null) {
-      this.fillBackgroundColorizer(childByName2);
+    if (backgroundWrapper != null) {
+      this.fillBackgroundColorizer(backgroundWrapper);
     }
   }
   fillBackgroundColorizer(displayObjectWrapperController) {

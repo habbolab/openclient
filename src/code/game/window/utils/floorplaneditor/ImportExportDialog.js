@@ -15,9 +15,9 @@ var ImportExportDialog = class {
     }
     if (visible) {
       this._window.visible = true;
-      let childByName = this._window.findChildByName("data");
-      if (childByName != null) {
-        childByName.caption = this._bcFloorPlanEditor.floorPlanCache.getData();
+      let data = this._window.findChildByName("data");
+      if (data != null) {
+        data.caption = this._bcFloorPlanEditor.floorPlanCache.getData();
       }
       if (
         this._bcFloorPlanEditor.bcSecondsLeft > 0 ||
@@ -40,9 +40,9 @@ var ImportExportDialog = class {
           this.visible = false;
           break;
         case "revert": {
-          let childByName = this._window.findChildByName("data");
-          if (childByName != null) {
-            childByName.caption = this._bcFloorPlanEditor.lastReceivedFloorPlan;
+          let data = this._window.findChildByName("data");
+          if (data != null) {
+            data.caption = this._bcFloorPlanEditor.lastReceivedFloorPlan;
           }
           break;
         }

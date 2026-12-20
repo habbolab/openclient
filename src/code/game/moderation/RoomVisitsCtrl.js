@@ -91,20 +91,20 @@ var RoomVisitsCtrl = class RoomVisitsCtrl {
     let roomRowWindow = this.getRoomRowWindow();
     let rowColor = shaded ? 4288861930 : 4294967295;
     roomRowWindow.color = rowColor;
-    let childByName = roomRowWindow.findChildByName("room_name_txt");
-    if (childByName != null) {
-      childByName.caption = roomVisitData.roomName;
-      childByName.color = rowColor;
-      new OpenRoomTool(this._frame, this._main, childByName, roomVisitData.roomId);
+    let roomNameText = roomRowWindow.findChildByName("room_name_txt");
+    if (roomNameText != null) {
+      roomNameText.caption = roomVisitData.roomName;
+      roomNameText.color = rowColor;
+      new OpenRoomTool(this._frame, this._main, roomNameText, roomVisitData.roomId);
     }
-    let childByName2 = roomRowWindow.findChildByName("time_txt");
-    if (childByName2 != null) {
-      childByName2.text = RoomVisitsCtrl.getFormattedTime(roomVisitData.enterHour, roomVisitData.enterMinute);
+    let timeText = roomRowWindow.findChildByName("time_txt");
+    if (timeText != null) {
+      timeText.text = RoomVisitsCtrl.getFormattedTime(roomVisitData.enterHour, roomVisitData.enterMinute);
     }
-    let childByName3 = roomRowWindow.findChildByName("view_room_txt");
-    if (childByName3 != null) {
-      childByName3.color = rowColor;
-      new OpenRoomInSpectatorMode(this._main, childByName3, roomVisitData.roomId);
+    let viewRoomText = roomRowWindow.findChildByName("view_room_txt");
+    if (viewRoomText != null) {
+      viewRoomText.color = rowColor;
+      new OpenRoomInSpectatorMode(this._main, viewRoomText, roomVisitData.roomId);
     }
     this.addRoomRowToList(roomRowWindow, this._list);
   }
@@ -117,13 +117,13 @@ var RoomVisitsCtrl = class RoomVisitsCtrl {
   }
   storeRoomRowWindow(rowWindow) {
     if (RoomVisitsCtrl.ROOM_ROW_POOL.length < RoomVisitsCtrl.ROOM_ROW_POOL_MAX_SIZE && this._row != null) {
-      let childByName = rowWindow.findChildByName("room_name_txt");
-      let childByName2 = rowWindow.findChildByName("view_room_txt");
-      if (childByName != null) {
-        childByName.procedure = null;
+      let roomNameText = rowWindow.findChildByName("room_name_txt");
+      let viewRoomText = rowWindow.findChildByName("view_room_txt");
+      if (roomNameText != null) {
+        roomNameText.procedure = null;
       }
-      if (childByName2 != null) {
-        childByName2.procedure = null;
+      if (viewRoomText != null) {
+        viewRoomText.procedure = null;
       }
       rowWindow.width = this._row.width;
       rowWindow.height = this._row.height;
@@ -144,17 +144,17 @@ var RoomVisitsCtrl = class RoomVisitsCtrl {
     }
   }, "onWindow");
   onResizeTimer = __name(() => {
-    let childByName = this._list?.parent?.getChildByName("scroller") ?? null;
+    let scroller = this._list?.parent?.getChildByName("scroller") ?? null;
     let hasOverflow = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
     let scrollerWidth = 17;
-    if (childByName?.visible ?? false) {
+    if (scroller?.visible ?? false) {
       if (!hasOverflow && this._list != null) {
-        childByName.visible = false;
+        scroller.visible = false;
         this._list.width += scrollerWidth;
       }
     } else {
-      if (hasOverflow && this._list != null && childByName != null) {
-        childByName.visible = true;
+      if (hasOverflow && this._list != null && scroller != null) {
+        scroller.visible = true;
         this._list.width -= scrollerWidth;
       }
     }

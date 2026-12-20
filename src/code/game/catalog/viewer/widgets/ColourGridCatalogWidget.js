@@ -27,9 +27,11 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
       this._colourGrid.width = this.window.width - 6;
       this._colourGrid.height = this.window.height - 6;
     }
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName("color_chooser_cell") ?? null;
+    let colorChooserCell = this.page?.viewer.catalog?.assets.getAssetByName("color_chooser_cell") ?? null;
     this._colourChooserLayout =
-      assetByName instanceof XmlAsset && assetByName.content instanceof xmlFactory ? assetByName.content : null;
+      colorChooserCell instanceof XmlAsset && colorChooserCell.content instanceof xmlFactory
+        ? colorChooserCell.content
+        : null;
     this.events?.addEventListener?.(CatalogWidgetEventEnum.COLOUR_ARRAY, this.onAvailableColours);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.MULTI_COLOUR_ARRAY, this.onAvailableMultiColours);
     return true;
@@ -74,14 +76,14 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
     }
   }, "onAvailableMultiColours");
   select(selectedGridItem) {
-    let childByName = this._selectedGridItem?.getChildByName("chosen");
-    if (childByName != null) {
-      childByName.visible = false;
+    let chosen = this._selectedGridItem?.getChildByName("chosen");
+    if (chosen != null) {
+      chosen.visible = false;
     }
     this._selectedGridItem = selectedGridItem;
-    let childByName2 = this._selectedGridItem?.getChildByName("chosen");
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    let chosen2 = this._selectedGridItem?.getChildByName("chosen");
+    if (chosen2 != null) {
+      chosen2.visible = true;
     }
   }
   populateColourGrid() {
@@ -93,10 +95,10 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
         if (colours.length === 0) continue;
         let colorContainer = this.createColorContainer(colours, i);
         this._colourGrid.addGridItem(colorContainer);
-        let childByTag = colorContainer.findChildByTag("COLOR_CHOSEN");
-        if (childByTag != null && this._chosenColourBitmap != null) {
-          childByTag.bitmap = this._chosenColourBitmap.clone();
-          childByTag.visible = false;
+        let colorChosen = colorContainer.findChildByTag("COLOR_CHOSEN");
+        if (colorChosen != null && this._chosenColourBitmap != null) {
+          colorChosen.bitmap = this._chosenColourBitmap.clone();
+          colorChosen.visible = false;
         }
       }
     }
@@ -114,22 +116,22 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
       colorContainer.width = this._backgroundBitmap.width;
       colorContainer.height = this._backgroundBitmap.height;
     }
-    let childByTag = colorContainer.findChildByTag("BG_BORDER");
-    if (childByTag != null && this._backgroundBitmap != null) {
-      childByTag.bitmap = this._backgroundBitmap.clone();
+    let backgroundBorder = colorContainer.findChildByTag("BG_BORDER");
+    if (backgroundBorder != null && this._backgroundBitmap != null) {
+      backgroundBorder.bitmap = this._backgroundBitmap.clone();
     }
-    let childByTag2 = colorContainer.findChildByTag("COLOR_IMAGE");
-    if (childByTag2 != null && this._colourBitmap != null) {
-      childByTag2.bitmap = new BitmapData(this._colourBitmap.width, this._colourBitmap.height, true, 0);
+    let colorImage = colorContainer.findChildByTag("COLOR_IMAGE");
+    if (colorImage != null && this._colourBitmap != null) {
+      colorImage.bitmap = new BitmapData(this._colourBitmap.width, this._colourBitmap.height, true, 0);
       let tintedBitmap = this._colourBitmap.clone();
       this.tintBitmap(tintedBitmap, colours[0]);
-      childByTag2.bitmap.copyPixels(tintedBitmap, tintedBitmap.rect, new FlashPoint(0, 0));
+      colorImage.bitmap.copyPixels(tintedBitmap, tintedBitmap.rect, new FlashPoint(0, 0));
       tintedBitmap.dispose();
       if (colours.length > 1) {
         let secondTintedBitmap = this._colourBitmap.clone();
         this.tintBitmap(secondTintedBitmap, colours[1]);
         let halfWidth = Math.floor(secondTintedBitmap.width / 2);
-        childByTag2.bitmap.copyPixels(
+        colorImage.bitmap.copyPixels(
           secondTintedBitmap,
           new FlashRectangle(halfWidth, 0, secondTintedBitmap.width - halfWidth, secondTintedBitmap.height),
           new FlashPoint(secondTintedBitmap.width / 2, 0),

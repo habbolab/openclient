@@ -69,9 +69,9 @@ var OfferCenter = class OfferCenter {
     if (content == null || ((this._window = this._windowManager?.buildFromXML(content)), this._window == null)) return;
     this._window.procedure = this.windowProcedure;
     this._window.center();
-    let childByName = this._window.findChildByName("reward_list");
-    if (childByName != null) {
-      this._rewardTemplate = childByName.removeListItemAt(0);
+    let rewardList = this._window.findChildByName("reward_list");
+    if (rewardList != null) {
+      this._rewardTemplate = rewardList.removeListItemAt(0);
       this.populateRewardList();
     }
   }
@@ -125,22 +125,22 @@ var OfferCenter = class OfferCenter {
     let offerReward = new OfferReward(name, contentType, classId);
     this._rewards?.unshift(offerReward);
     if (this.visible) {
-      let childByName = this._window?.findChildByName("reward_list");
+      let rewardList = this._window?.findChildByName("reward_list");
       let rewardItem = this.createRewardItem(offerReward);
-      if (childByName != null && rewardItem != null) {
-        childByName.addListItemAt(rewardItem, 0);
+      if (rewardList != null && rewardItem != null) {
+        rewardList.addListItemAt(rewardItem, 0);
       }
     } else this._offerExtension?.indicateRewards();
   }
   populateRewardList() {
     if (!this.visible) return;
-    let childByName = this._window?.findChildByName("reward_list");
-    if (childByName != null) {
-      childByName.destroyListItems();
+    let rewardList = this._window?.findChildByName("reward_list");
+    if (rewardList != null) {
+      rewardList.destroyListItems();
       for (let offerReward of this._rewards ?? []) {
         let rewardItem = this.createRewardItem(offerReward);
         if (rewardItem != null) {
-          childByName.addListItem(rewardItem);
+          rewardList.addListItem(rewardItem);
         }
       }
     }
@@ -148,17 +148,17 @@ var OfferCenter = class OfferCenter {
   createRewardItem(offerReward) {
     let rewardItem = this._rewardTemplate?.clone();
     if (rewardItem == null) return null;
-    let childByName = rewardItem.findChildByName("reward_date");
-    let childByName2 = rewardItem.findChildByName("reward_name");
-    if (childByName != null) {
-      childByName.caption = new Date().toLocaleString();
+    let rewardDate = rewardItem.findChildByName("reward_date");
+    let rewardName = rewardItem.findChildByName("reward_name");
+    if (rewardDate != null) {
+      rewardDate.caption = new Date().toLocaleString();
     }
-    if (childByName2 != null) {
-      childByName2.caption = offerReward.name;
+    if (rewardName != null) {
+      rewardName.caption = offerReward.name;
     }
-    let childByName3 = rewardItem.findChildByName("reward_icon");
-    if (childByName3 != null) {
-      this._catalog?.displayProductIcon(offerReward.contentType, offerReward.classId, childByName3);
+    let rewardIcon = rewardItem.findChildByName("reward_icon");
+    if (rewardIcon != null) {
+      this._catalog?.displayProductIcon(offerReward.contentType, offerReward.classId, rewardIcon);
     }
     return rewardItem;
   }

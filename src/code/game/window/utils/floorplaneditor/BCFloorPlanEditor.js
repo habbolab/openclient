@@ -143,36 +143,37 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
   }
   updateColorSliderTrack(colorIndex) {
     if (this._editorWindow == null || this._heightMapEditor == null) return;
-    let childByName = this._editorWindow.findChildByName("tile_height_colormap");
-    let childByName2 = this._editorWindow.findChildByName("tile_height_slider_track");
-    if (childByName != null && childByName2 != null) {
-      childByName2.x = colorIndex * (Number(childByName.width) / this._heightMapEditor.heigthColorMap.length);
+    let tileHeightColormap = this._editorWindow.findChildByName("tile_height_colormap");
+    let tileHeightSliderTrack = this._editorWindow.findChildByName("tile_height_slider_track");
+    if (tileHeightColormap != null && tileHeightSliderTrack != null) {
+      tileHeightSliderTrack.x =
+        colorIndex * (Number(tileHeightColormap.width) / this._heightMapEditor.heigthColorMap.length);
     }
   }
   updateWallHeight(wallHeight) {
     if (this._editorWindow == null) return;
-    let childByName = this._editorWindow.findChildByName("walls_fixed_height_enabled_checkbox");
+    let fixedHeightEnabledCheckbox = this._editorWindow.findChildByName("walls_fixed_height_enabled_checkbox");
     if (wallHeight === -1) {
-      childByName?.unselect();
+      fixedHeightEnabledCheckbox?.unselect();
       this.enableWallHeightControls(false);
       return;
     }
-    childByName?.select();
+    fixedHeightEnabledCheckbox?.select();
     this.enableWallHeightControls(true);
-    let childByName2 = this._editorWindow.findChildByName("wall_height_number");
-    let childByName3 = this._editorWindow.findChildByName("wall_height_slider");
+    let wallHeightNumber = this._editorWindow.findChildByName("wall_height_number");
+    let wallHeightSlider = this._editorWindow.findChildByName("wall_height_slider");
     let wallHeightSliderTrack = this._editorWindow.findChildByName("wall_height_slider_track");
-    if (childByName2 != null) {
-      childByName2.caption = String(wallHeight + 1);
+    if (wallHeightNumber != null) {
+      wallHeightNumber.caption = String(wallHeight + 1);
     }
-    if (childByName3 != null && wallHeightSliderTrack != null) {
-      wallHeightSliderTrack.x = wallHeight * (Number(childByName3.width) / BCFloorPlanEditor.WALL_HEIGHT_LIMIT);
+    if (wallHeightSlider != null && wallHeightSliderTrack != null) {
+      wallHeightSliderTrack.x = wallHeight * (Number(wallHeightSlider.width) / BCFloorPlanEditor.WALL_HEIGHT_LIMIT);
     }
   }
   updatePreviewBitmap(bitmapData) {
-    let childByName = this._editorWindow?.findChildByName("preview_bitmap");
-    if (childByName != null) {
-      childByName.bitmap = bitmapData;
+    let previewBitmap = this._editorWindow?.findChildByName("preview_bitmap");
+    if (previewBitmap != null) {
+      previewBitmap.bitmap = bitmapData;
     }
   }
   get windowManager() {
@@ -180,14 +181,14 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
     return this._windowManager;
   }
   get heightMapBitmapElement() {
-    let childByName = this._editorWindow?.findChildByName("heightmap_bitmap");
-    if (childByName == null) throw new Error("Height map bitmap element is not available.");
-    return childByName;
+    let heightmapBitmap = this._editorWindow?.findChildByName("heightmap_bitmap");
+    if (heightmapBitmap == null) throw new Error("Height map bitmap element is not available.");
+    return heightmapBitmap;
   }
   get heightMapMouseCapturer() {
-    let childByName = this._editorWindow?.findChildByName("mouse_capturer");
-    if (childByName == null) throw new Error("Height map mouse capturer is not available.");
-    return childByName;
+    let mouseCapturer = this._editorWindow?.findChildByName("mouse_capturer");
+    if (mouseCapturer == null) throw new Error("Height map mouse capturer is not available.");
+    return mouseCapturer;
   }
   get floorPlanCache() {
     return this._floorPlanCache;
@@ -391,9 +392,9 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
         (this._colorMapMouseDown && windowEvent.type === WindowMouseEvent.MOVE)
       ) {
         let windowMouseEvent = windowEvent;
-        let childByName = this._editorWindow.findChildByName("tile_height_colormap");
+        let tileHeightColormap = this._editorWindow.findChildByName("tile_height_colormap");
         let colorIndex =
-          ((Number(windowMouseEvent.localX) / Number(childByName?.width ?? 0)) *
+          ((Number(windowMouseEvent.localX) / Number(tileHeightColormap?.width ?? 0)) *
             this._heightMapEditor.heigthColorMap.length) >>>
           0;
         this.updateColorSliderTrack(colorIndex);
@@ -411,9 +412,9 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
         (this._wallHeightSliderMouseDown && windowEvent.type === WindowMouseEvent.MOVE)
       ) {
         let windowMouseEvent = windowEvent;
-        let childByName = this._editorWindow.findChildByName("wall_height_slider");
+        let wallHeightSlider = this._editorWindow.findChildByName("wall_height_slider");
         let wallHeight =
-          ((Number(windowMouseEvent.localX) / Number(childByName?.width ?? 0)) *
+          ((Number(windowMouseEvent.localX) / Number(wallHeightSlider?.width ?? 0)) *
             BCFloorPlanEditor.WALL_HEIGHT_LIMIT) >>>
           0;
         this.updateWallHeight(wallHeight);
@@ -475,14 +476,14 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
   }, "onPerkAllowances");
   createTileHeightColorMap(heightColorMap) {
     if (this._editorWindow == null) return;
-    let childByName = this._editorWindow.findChildByName("tile_height_colormap");
-    if (childByName == null) return;
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height, false, 0);
-    let flashRectangle = new FlashRectangle(0, 0, 1, childByName.height);
-    for (let i = 0; i < childByName.width; i += 1) {
+    let tileHeightColormap = this._editorWindow.findChildByName("tile_height_colormap");
+    if (tileHeightColormap == null) return;
+    tileHeightColormap.bitmap = new BitmapData(tileHeightColormap.width, tileHeightColormap.height, false, 0);
+    let flashRectangle = new FlashRectangle(0, 0, 1, tileHeightColormap.height);
+    for (let i = 0; i < tileHeightColormap.width; i += 1) {
       let colorIndex = Math.min(
         heightColorMap.length - 1,
-        Math.trunc((Number(i) / childByName.width) * heightColorMap.length),
+        Math.trunc((Number(i) / tileHeightColormap.width) * heightColorMap.length),
       );
       let rgb = heightColorMap[colorIndex] ?? [0, 0, 0];
       let color =
@@ -490,7 +491,7 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
         ((Math.trunc(255 * rgb[1]) & 255) << 8) +
         (Math.trunc(255 * rgb[2]) & 255);
       flashRectangle.x = i;
-      childByName.bitmap.fillRect(flashRectangle, color);
+      tileHeightColormap.bitmap.fillRect(flashRectangle, color);
     }
   }
   updateEntryDirectionAvatar() {
@@ -514,29 +515,29 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
   }
   updateThicknessSelection() {
     if (this._editorWindow == null) return;
-    let childByName = this._editorWindow.findChildByName("wall_thickness_drop");
-    let childByName2 = this._editorWindow.findChildByName("floor_thickness_drop");
-    if (childByName != null) {
-      childByName.selection = this._wallThickness;
+    let wallThicknessDrop = this._editorWindow.findChildByName("wall_thickness_drop");
+    let floorThicknessDrop = this._editorWindow.findChildByName("floor_thickness_drop");
+    if (wallThicknessDrop != null) {
+      wallThicknessDrop.selection = this._wallThickness;
     }
-    if (childByName2 != null) {
-      childByName2.selection = this._floorThickness;
+    if (floorThicknessDrop != null) {
+      floorThicknessDrop.selection = this._floorThickness;
     }
   }
   centerScrollableViews() {
     if (this._editorWindow == null) return;
-    let childByName = this._editorWindow.findChildByName("heightmap_scroll_horizontal");
-    let childByName2 = this._editorWindow.findChildByName("heightmap_scroll_vertical");
-    let childByName3 = this._editorWindow.findChildByName("preview_scroll_horizontal");
+    let heightmapScrollHorizontal = this._editorWindow.findChildByName("heightmap_scroll_horizontal");
+    let heightmapScrollVertical = this._editorWindow.findChildByName("heightmap_scroll_vertical");
+    let previewScrollHorizontal = this._editorWindow.findChildByName("preview_scroll_horizontal");
     let previewScrollVertical = this._editorWindow.findChildByName("preview_scroll_vertical");
-    if (childByName != null) {
-      childByName.scrollH = 0.5;
+    if (heightmapScrollHorizontal != null) {
+      heightmapScrollHorizontal.scrollH = 0.5;
     }
-    if (childByName2 != null) {
-      childByName2.scrollV = 0.5;
+    if (heightmapScrollVertical != null) {
+      heightmapScrollVertical.scrollV = 0.5;
     }
-    if (childByName3 != null) {
-      childByName3.scrollH = 0.5;
+    if (previewScrollHorizontal != null) {
+      previewScrollHorizontal.scrollH = 0.5;
     }
     if (previewScrollVertical != null) {
       previewScrollVertical.scrollV = 0.5;

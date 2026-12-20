@@ -437,9 +437,9 @@ var HabbiconSelector = class HabbiconSelector {
     let sectionWindow = this._sectionTemplate.clone();
     sectionWindow.visible = true;
     sectionWindow.findChildByName("section_title").caption = habbiconSelectorSection.title;
-    let childByName = sectionWindow.findChildByName("habbicon_grid");
-    let itemTemplate = childByName.getGridItemAt(0);
-    childByName.removeGridItems();
+    let habbiconGrid = sectionWindow.findChildByName("habbicon_grid");
+    let itemTemplate = habbiconGrid.getGridItemAt(0);
+    habbiconGrid.removeGridItems();
     let length = habbiconSelectorSection.entries.length;
     let rowCount = Math.max(1, Math.ceil(length / HabbiconSelector.GRID_COLUMNS));
     for (let i = 0; i < rowCount * HabbiconSelector.GRID_COLUMNS; i++) {
@@ -447,19 +447,19 @@ var HabbiconSelector = class HabbiconSelector {
       let itemWindow = itemTemplate.clone();
       itemWindow.toolTipCaption = entry?.name ?? "";
       this.addWheelListeners(itemWindow);
-      let childByName2 = itemWindow.findChildByName("habbicon_icon");
-      if (childByName2 != null) {
-        this.addWheelListeners(childByName2);
-        if (childByName2.bitmap != null) {
-          childByName2.bitmap.dispose();
-          childByName2.bitmap = null;
+      let habbiconIcon = itemWindow.findChildByName("habbicon_icon");
+      if (habbiconIcon != null) {
+        this.addWheelListeners(habbiconIcon);
+        if (habbiconIcon.bitmap != null) {
+          habbiconIcon.bitmap.dispose();
+          habbiconIcon.bitmap = null;
         }
         if (entry != null) {
-          childByName2.bitmap = this.createHabbiconBitmap(entry.habbiconId, entry.color);
-          childByName2.visible = true;
-          childByName2.invalidate();
+          habbiconIcon.bitmap = this.createHabbiconBitmap(entry.habbiconId, entry.color);
+          habbiconIcon.visible = true;
+          habbiconIcon.invalidate();
         } else {
-          childByName2.visible = false;
+          habbiconIcon.visible = false;
         }
       }
       if (entry != null) {
@@ -468,10 +468,11 @@ var HabbiconSelector = class HabbiconSelector {
         itemWindow.addEventListener(WindowMouseEvent.OUT, this.onHabbiconOut);
       }
       itemWindow.mouseThreshold = entry != null ? 0 : 10;
-      let childByName3 = itemWindow.findChildByName("habbicon_item_bg");
-      if (childByName3 != null) {
-        this.addWheelListeners(childByName3);
-        childByName3.color = entry != null ? HabbiconSelector.SLOT_FILLED_COLOR : HabbiconSelector.SLOT_EMPTY_COLOR;
+      let habbiconItemBackground = itemWindow.findChildByName("habbicon_item_bg");
+      if (habbiconItemBackground != null) {
+        this.addWheelListeners(habbiconItemBackground);
+        habbiconItemBackground.color =
+          entry != null ? HabbiconSelector.SLOT_FILLED_COLOR : HabbiconSelector.SLOT_EMPTY_COLOR;
       }
       if (entry != null && this.isUnseen(entry.habbiconId)) {
         let unseenItemCounter = this._chatInputView.widget.windowManager.createUnseenItemCounter();
@@ -485,14 +486,14 @@ var HabbiconSelector = class HabbiconSelector {
           itemWindow.addChild(unseenItemCounter);
         }
       }
-      childByName.addGridItem(itemWindow);
+      habbiconGrid.addGridItem(itemWindow);
       this._habbiconWindows.set(itemWindow, true);
       if (entry != null) {
         this._entriesByWindow.set(itemWindow, entry);
       }
     }
-    childByName.height = rowCount * HabbiconSelector.SLOT_SIZE + (rowCount - 1) * HabbiconSelector.SLOT_SPACING;
-    sectionWindow.height = 20 + childByName.height + 2;
+    habbiconGrid.height = rowCount * HabbiconSelector.SLOT_SIZE + (rowCount - 1) * HabbiconSelector.SLOT_SPACING;
+    sectionWindow.height = 20 + habbiconGrid.height + 2;
     itemTemplate.dispose();
     return sectionWindow;
   }
@@ -595,16 +596,18 @@ var HabbiconSelector = class HabbiconSelector {
     }
   }, "onSelectorMouseWheel");
   onHabbiconHovered = __name((windowMouseEvent) => {
-    let childByName = this.resolveHabbiconWindow(windowMouseEvent.window)?.findChildByName("habbicon_item_bg");
-    if (childByName != null) {
-      childByName.color = HabbiconSelector.SLOT_FILLED_HOVER_COLOR;
+    let habbiconItemBackground = this.resolveHabbiconWindow(windowMouseEvent.window)?.findChildByName(
+      "habbicon_item_bg",
+    );
+    if (habbiconItemBackground != null) {
+      habbiconItemBackground.color = HabbiconSelector.SLOT_FILLED_HOVER_COLOR;
     }
   }, "onHabbiconHovered");
   onHabbiconOut = __name((windowMouseEvent) => {
     let habbiconWindow = this.resolveHabbiconWindow(windowMouseEvent.window);
-    let childByName = habbiconWindow?.findChildByName("habbicon_item_bg");
-    if (childByName != null) {
-      childByName.color = this._entriesByWindow.has(habbiconWindow)
+    let habbiconItemBackground = habbiconWindow?.findChildByName("habbicon_item_bg");
+    if (habbiconItemBackground != null) {
+      habbiconItemBackground.color = this._entriesByWindow.has(habbiconWindow)
         ? HabbiconSelector.SLOT_FILLED_COLOR
         : HabbiconSelector.SLOT_EMPTY_COLOR;
     }

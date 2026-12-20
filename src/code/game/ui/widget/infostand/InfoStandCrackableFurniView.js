@@ -15,8 +15,8 @@ var InfoStandCrackableFurniView = class extends InfoStandFurniView {
     this.setHitsAndTarget(stuffData?.hits ?? 0, stuffData?.target ?? 0);
   }
   createWindow(windowName) {
-    let assetByName = this._widget?.assets?.getAssetByName("crackable_furni_view");
-    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
+    let crackableFurniView = this._widget?.assets?.getAssetByName("crackable_furni_view");
+    this._window = this._widget?.windowManager?.buildFromXML(crackableFurniView?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._buttons = this._window.getListItemByName("button_list");
@@ -35,21 +35,21 @@ var InfoStandCrackableFurniView = class extends InfoStandFurniView {
     this._extendButton?.addEventListener(WindowMouseEvent.CLICK, this.onExtendButtonClicked);
     this._buyoutButton = this._border?.findChildByName("buyout_button") ?? null;
     this._buyoutButton?.addEventListener(WindowMouseEvent.CLICK, this.onBuyoutButtonClicked);
-    let listItemByName = this._infostandElementList?.getListItemByName("owner_region");
-    listItemByName?.addEventListener(WindowMouseEvent.CLICK, this.onOwnerRegion);
-    listItemByName?.addEventListener(WindowMouseEvent.OVER, this.onOwnerRegion);
-    listItemByName?.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
+    let ownerRegion = this._infostandElementList?.getListItemByName("owner_region");
+    ownerRegion?.addEventListener(WindowMouseEvent.CLICK, this.onOwnerRegion);
+    ownerRegion?.addEventListener(WindowMouseEvent.OVER, this.onOwnerRegion);
+    ownerRegion?.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
   }
   setHitsAndTarget(hits, target) {
-    let listItemByName = this._infostandElementList?.getListItemByName("hits_remaining");
-    if (listItemByName != null) {
+    let hitsRemaining = this._infostandElementList?.getListItemByName("hits_remaining");
+    if (hitsRemaining != null) {
       this._widget?.localizations?.registerParameter("infostand.crackable_furni.hits_remaining", "hits", String(hits));
       this._widget?.localizations?.registerParameter(
         "infostand.crackable_furni.hits_remaining",
         "target",
         String(target),
       );
-      listItemByName.visible = true;
+      hitsRemaining.visible = true;
       this.updateWindow();
     }
   }

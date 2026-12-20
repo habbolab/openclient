@@ -9,24 +9,24 @@ var BuilderLoyaltyCatalogWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this._window.procedure = this.windowProcedure;
-    let childByName = this._window?.findChildByName("loyalty_list");
-    let itemTemplate = childByName?.removeListItemAt(0);
+    let loyaltyList = this._window?.findChildByName("loyalty_list");
+    let itemTemplate = loyaltyList?.removeListItemAt(0);
     let offers = this.page?.offers ?? [];
-    if (childByName == null || itemTemplate == null) return true;
+    if (loyaltyList == null || itemTemplate == null) return true;
     let itemIndex = 0;
     for (let offer of offers) {
       let listItem = itemTemplate.clone();
       if (listItem.findChildByName("item_header")) {
         listItem.findChildByName("item_header").caption = offer.localizationName;
       }
-      let childByName2 = listItem.findChildByName("item_cost_box");
-      if (childByName2) {
-        this._catalog.utils.showPriceInContainer(childByName2, offer);
+      let itemCostBox = listItem.findChildByName("item_cost_box");
+      if (itemCostBox) {
+        this._catalog.utils.showPriceInContainer(itemCostBox, offer);
       }
       if (listItem.findChildByName("item_buy")) {
         listItem.findChildByName("item_buy").id = itemIndex;
       }
-      childByName.addListItem(listItem);
+      loyaltyList.addListItem(listItem);
       itemIndex++;
     }
     return true;

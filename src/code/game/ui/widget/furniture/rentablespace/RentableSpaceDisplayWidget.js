@@ -69,19 +69,19 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
         this._window.findChildByName("rent_view").visible = true;
         this._window.findChildByName("price_label").caption = `${price} x`;
         let canAfford = price <= this.ownHandler.getUsersCreditAmount();
-        let childByName = this._window.findChildByName("cant_rent_error");
-        let childByName2 = this._window.findChildByName("rent_button");
+        let cantRentError = this._window.findChildByName("cant_rent_error");
+        let rentButton = this._window.findChildByName("rent_button");
         if (canRent) {
           if (canAfford) {
-            childByName.visible = false;
-            childByName2?.enable();
+            cantRentError.visible = false;
+            rentButton?.enable();
           } else {
-            childByName.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(200) ?? "";
-            childByName.visible = true;
+            cantRentError.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(200) ?? "";
+            cantRentError.visible = true;
           }
         } else {
-          childByName.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(canRentErrorCode) ?? "";
-          childByName.visible = true;
+          cantRentError.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(canRentErrorCode) ?? "";
+          cantRentError.visible = true;
         }
         this._window.findChildByName("rent_view")?.arrangeListItems();
       }
@@ -101,9 +101,9 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
   }
   createWindow() {
     if (this._window != null) return;
-    let assetByName = this.assets?.getAssetByName("rentablespace_xml");
-    if (assetByName?.content != null) {
-      this._window = this.windowManager?.buildFromXML(assetByName.content);
+    let rentablespaceXml = this.assets?.getAssetByName("rentablespace_xml");
+    if (rentablespaceXml?.content != null) {
+      this._window = this.windowManager?.buildFromXML(rentablespaceXml.content);
       if (this._window != null) {
         this._window.procedure = this.windowProcedure;
         this._window.center();

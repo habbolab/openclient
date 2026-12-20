@@ -75,20 +75,20 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
   imageFailed(t) {}
   setClubIconLevel(clubLevel) {
     if (this.view == null) return;
-    let childByName = this.view.findChildByName("clubLevelIcon");
-    if (childByName != null)
+    let clubLevelIcon = this.view.findChildByName("clubLevelIcon");
+    if (clubLevelIcon != null)
       switch (clubLevel) {
         case HabboClubLevelEnum.NO_CLUB:
-          childByName.visible = false;
+          clubLevelIcon.visible = false;
           break;
         case HabboClubLevelEnum.CLUB:
-          childByName.visible = true;
-          childByName.style = 11;
-          childByName.x += 3;
+          clubLevelIcon.visible = true;
+          clubLevelIcon.style = 11;
+          clubLevelIcon.x += 3;
           break;
         case HabboClubLevelEnum.VIP:
-          childByName.visible = true;
-          childByName.style = 12;
+          clubLevelIcon.visible = true;
+          clubLevelIcon.style = 12;
           break;
       }
   }

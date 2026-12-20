@@ -16,9 +16,9 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
     }
     this._spacedMessageContainer = this._widgetRoot?.findChildByName("spaced_message_container");
     this._userName = this._widgetRoot?.findChildByName("user_name");
-    let childByName = this._widgetRoot?.findChildByName("user_avatar");
-    this._avatarContainer = childByName?.parent ?? null;
-    this._avatarWidget = childByName?.widget;
+    let userAvatar = this._widgetRoot?.findChildByName("user_avatar");
+    this._avatarContainer = userAvatar?.parent ?? null;
+    this._avatarWidget = userAvatar?.widget;
     this._bubbleWrapper = this._widgetRoot?.findChildByName("bubble_wrapper");
     this._postTime = this._widgetRoot?.findChildByName("post_time")?.widget;
     this._offline = this._widgetRoot?.findChildByName("offline_placeholder");
@@ -341,9 +341,9 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
   renderHabbicon(window, habbiconId) {
     window.width = IlluminaChatBubbleWidget.HABBICON_SIZE;
     window.height = IlluminaChatBubbleWidget.HABBICON_SIZE;
-    let childByName = window.findChildByName("habbicon_bitmap");
-    childByName.disposesBitmap = true;
-    childByName.bitmap = this.createHabbiconBitmap(habbiconId);
+    let habbiconBitmap = window.findChildByName("habbicon_bitmap");
+    habbiconBitmap.disposesBitmap = true;
+    habbiconBitmap.bitmap = this.createHabbiconBitmap(habbiconId);
   }
   createHabbiconBitmap(habbiconId) {
     let bitmapData = new BitmapData(

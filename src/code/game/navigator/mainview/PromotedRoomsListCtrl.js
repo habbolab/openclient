@@ -54,11 +54,11 @@ var PromotedRoomsListCtrl = class PromotedRoomsListCtrl {
     entry.findChildByName("open_txt").caption = this._navigator.getText("navigator.promotedrooms.viewtopten");
     entry.findChildByName("close_txt").caption = this._navigator.getText("navigator.promotedrooms.hidetopten");
     entry.findChildByName("room_name_txt").caption = promotedRoomCategoryData.bestRoom.roomName;
-    let childByName = entry.findChildByName("leader_name_txt");
-    childByName.caption = promotedRoomCategoryData.bestRoom.showOwner
+    let leaderNameText = entry.findChildByName("leader_name_txt");
+    leaderNameText.caption = promotedRoomCategoryData.bestRoom.showOwner
       ? promotedRoomCategoryData.bestRoom.ownerName
       : "";
-    childByName.x = this.getLocationAfter(entry, "leader_name_caption_txt", 0);
+    leaderNameText.x = this.getLocationAfter(entry, "leader_name_caption_txt", 0);
     entry.findChildByName("arrow_down_icon").visible = promotedRoomCategoryData.open;
     entry.findChildByName("arrow_right_icon").visible = !promotedRoomCategoryData.open;
     entry.findChildByName("close_txt").visible = promotedRoomCategoryData.open;
@@ -74,11 +74,11 @@ var PromotedRoomsListCtrl = class PromotedRoomsListCtrl {
       35,
     );
     this.refreshAvatarImage(entry, promotedRoomCategoryData);
-    let childByName2 = entry.findChildByName("item_list");
-    if (childByName2 != null) {
-      childByName2.visible = promotedRoomCategoryData.open;
+    let itemList = entry.findChildByName("item_list");
+    if (itemList != null) {
+      itemList.visible = promotedRoomCategoryData.open;
       if (promotedRoomCategoryData.open) {
-        childByName2.height = promotedRoomCategoryData.rooms.length * 17;
+        itemList.height = promotedRoomCategoryData.rooms.length * 17;
         this._promotedRoomsGuestRoomListCtrl.content = entry;
         this._promotedRoomsGuestRoomListCtrl.category = promotedRoomCategoryData;
         this._promotedRoomsGuestRoomListCtrl.refresh();

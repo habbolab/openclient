@@ -27,10 +27,10 @@ var BotChangeNameConfiguration = class extends BotSkillConfigurationViewBase {
   }
   set nameInput(newName) {
     this._newName = newName;
-    let childByName = this._window?.findChildByName("name_input");
-    if (childByName != null) {
-      childByName.text = this._newName;
-      childByName.activate();
+    let nameInput = this._window?.findChildByName("name_input");
+    if (nameInput != null) {
+      nameInput.text = this._newName;
+      nameInput.activate();
     }
   }
   deactivateInputs() {

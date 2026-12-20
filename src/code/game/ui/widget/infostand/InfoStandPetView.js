@@ -225,9 +225,9 @@ var InfoStandPetView = class InfoStandPetView {
   setRarityLevel(rarityLevel, petType) {
     let rarityTypes = [PetTypeEnum.MONSTERPLANT, PetTypeEnum.GNOME];
     let statusContainerKey = petType !== PetTypeEnum.MONSTERPLANT ? "default" : "monsterplant";
-    let listItemByName = this.getStatusContainer(statusContainerKey)?.getListItemByName("status_rarity_level");
-    if (listItemByName != null) {
-      listItemByName.visible = rarityTypes.indexOf(petType) > -1;
+    let statusRarityLevel = this.getStatusContainer(statusContainerKey)?.getListItemByName("status_rarity_level");
+    if (statusRarityLevel != null) {
+      statusRarityLevel.visible = rarityTypes.indexOf(petType) > -1;
       this._widget?.localizations?.registerParameter(
         "infostand.pet.text.raritylevel",
         "level",
@@ -240,8 +240,8 @@ var InfoStandPetView = class InfoStandPetView {
     return `pet.breed.${petType}.${breedId}`;
   }
   createWindow(windowName) {
-    let assetByName = this._widget?.assets?.getAssetByName("pet_view");
-    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
+    let petView = this._widget?.assets?.getAssetByName("pet_view");
+    this._window = this._widget?.windowManager?.buildFromXML(petView?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._infostandElementList = this._border?.findChildByName("infostand_element_list");
@@ -253,9 +253,9 @@ var InfoStandPetView = class InfoStandPetView {
     let commandButtons = [];
     this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON", commandButtons, -1);
     for (let o of commandButtons) o.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    let childByName = this._buttonsContainer.findChildByName("btn_rename");
-    if (childByName != null) {
-      childByName.caption =
+    let buttonRename = this._buttonsContainer.findChildByName("btn_rename");
+    if (buttonRename != null) {
+      buttonRename.caption =
         this._widget?.localizations?.getLocalization("infostand.pet.rename.title", "Rename pet") ?? "Rename pet";
     }
     this.setElementBitmapAsset("petrespect_icon", "icon_petrespect");
@@ -279,51 +279,51 @@ var InfoStandPetView = class InfoStandPetView {
     }
   }
   set name(name) {
-    let listItemByName = this._infostandElementList?.getListItemByName("name_text");
-    if (listItemByName != null) {
-      listItemByName.text = name;
-      listItemByName.visible = true;
+    let nameText = this._infostandElementList?.getListItemByName("name_text");
+    if (nameText != null) {
+      nameText.text = name;
+      nameText.visible = true;
     }
   }
   set image(bitmapData) {
-    let childByName = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("avatar_image");
-    if (bitmapData == null || childByName == null) return;
-    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let avatarImage = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("avatar_image");
+    if (bitmapData == null || avatarImage == null) return;
+    let bitmapData2 = new BitmapData(avatarImage.width, avatarImage.height, true, 0);
     let flashPoint = new FlashPoint(
-      Math.round((childByName.width - bitmapData.width) / 2),
-      Math.round((childByName.height - bitmapData.height) / 2),
+      Math.round((avatarImage.width - bitmapData.width) / 2),
+      Math.round((avatarImage.height - bitmapData.height) / 2),
     );
     bitmapData2.copyPixels(bitmapData, bitmapData.rect, flashPoint);
-    childByName.bitmap = bitmapData2;
-    childByName.invalidate();
+    avatarImage.bitmap = bitmapData2;
+    avatarImage.invalidate();
     this.updateWindow();
   }
   setLevelText(level, maxLevel, visible = true) {
-    let childByName = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("level_text");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let levelText = this._infostandElementList?.getListItemByName("image_container")?.findChildByName("level_text");
+    if (levelText != null) {
+      levelText.visible = visible;
       this._widget?.localizations?.registerParameter("pet.level", "level", String(level));
       this._widget?.localizations?.registerParameter("pet.level", "maxlevel", String(maxLevel));
       this.updateWindow();
     }
   }
   setSpecialSkillLevel(level, skillTresholds, petType) {
-    let listItemByName = this._infostandElementList?.getListItemByName("image_container");
-    let childByName = listItemByName?.findChildByName("status_skill_text");
-    if (listItemByName == null || childByName == null) return;
+    let imageContainer = this._infostandElementList?.getListItemByName("image_container");
+    let statusSkillText = imageContainer?.findChildByName("status_skill_text");
+    if (imageContainer == null || statusSkillText == null) return;
     let isSkillVisible = (this._widget?.config?.getBoolean("pet.enhancements.enabled") ?? false) && petType === 15;
-    childByName.visible = isSkillVisible;
-    let childByName2 = listItemByName.findChildByName("status_skill_text");
-    if (childByName2 != null) {
-      childByName2.caption = `\${infostand.pet.text.skill.${petType}}`;
+    statusSkillText.visible = isSkillVisible;
+    let statusSkillText2 = imageContainer.findChildByName("status_skill_text");
+    if (statusSkillText2 != null) {
+      statusSkillText2.caption = `\${infostand.pet.text.skill.${petType}}`;
     }
-    let childByName3 = listItemByName.findChildByName("skill_level_indicator");
-    if (childByName3 != null) {
-      childByName3.visible = isSkillVisible;
+    let skillLevelIndicator = imageContainer.findChildByName("skill_level_indicator");
+    if (skillLevelIndicator != null) {
+      skillLevelIndicator.visible = isSkillVisible;
       let skillLevelIndex = this.getSkillLevelIndex(level, skillTresholds);
       let content = this._widget?.assets?.getAssetByName(`pet_skill_level_${skillLevelIndex}`)?.content;
       if (content != null) {
-        childByName3.bitmap = content.clone();
+        skillLevelIndicator.bitmap = content.clone();
       }
     }
     this.updateWindow();
@@ -333,9 +333,9 @@ var InfoStandPetView = class InfoStandPetView {
     this.updateWindow();
   }
   set breedText(breedText) {
-    let listItemByName = this._infostandElementList?.getListItemByName("breed_text");
-    if (listItemByName != null) {
-      listItemByName.text = breedText;
+    let breedText2 = this._infostandElementList?.getListItemByName("breed_text");
+    if (breedText2 != null) {
+      breedText2.text = breedText;
       this.updateWindow();
     }
   }
@@ -347,13 +347,13 @@ var InfoStandPetView = class InfoStandPetView {
   }
   updatePetRespect(petRespect, visible) {
     this._widget?.localizations?.registerParameter("infostand.text.petrespect", "count", String(petRespect));
-    let listItemByName = this._infostandElementList?.getListItemByName("petrespect_container");
-    let childByName = listItemByName?.findChildByName("petrespect_text");
-    let childByName2 = listItemByName?.findChildByName("petrespect_icon");
-    if (!(childByName == null || childByName2 == null)) {
-      childByName.visible = visible;
-      childByName2.visible = visible;
-      childByName2.x = childByName.x + childByName.width + 2;
+    let petrespectContainer = this._infostandElementList?.getListItemByName("petrespect_container");
+    let petrespectText = petrespectContainer?.findChildByName("petrespect_text");
+    let petrespectIcon = petrespectContainer?.findChildByName("petrespect_icon");
+    if (!(petrespectText == null || petrespectIcon == null)) {
+      petrespectText.visible = visible;
+      petrespectIcon.visible = visible;
+      petrespectIcon.x = petrespectText.x + petrespectText.width + 2;
       this.updateWindow();
     }
   }
@@ -369,10 +369,10 @@ var InfoStandPetView = class InfoStandPetView {
       ?.findChildByName(`status_item_list_${key}`);
   }
   updateStateWidget(state, seconds) {
-    let listItemByName = this._infostandElementList?.getListItemByName("status_container");
-    let childByName = listItemByName?.findChildByName(`${state}_status_widget`);
+    let statusContainer = this._infostandElementList?.getListItemByName("status_container");
+    let childByName = statusContainer?.findChildByName(`${state}_status_widget`);
     let widget = childByName?.widget;
-    if (!(listItemByName == null || widget == null))
+    if (!(statusContainer == null || widget == null))
       switch (state) {
         case InfoStandPetView.STATE_GROWTH: {
           let growthWidget = widget;
@@ -382,12 +382,12 @@ var InfoStandPetView = class InfoStandPetView {
           if (childByName != null) {
             childByName.visible = hasSeconds;
           }
-          let childByName2 = listItemByName.findChildByName(`${state}_status_text`);
+          let childByName2 = statusContainer.findChildByName(`${state}_status_text`);
           if (childByName2 != null) {
             childByName2.visible = hasSeconds;
           }
           if (visibilityChanged) {
-            listItemByName.findChildByName("status_item_list_monsterplant")?.arrangeListItems();
+            statusContainer.findChildByName("status_item_list_monsterplant")?.arrangeListItems();
           }
           break;
         }
@@ -396,13 +396,13 @@ var InfoStandPetView = class InfoStandPetView {
       }
   }
   updateStateElement(state, value, maxValue, contentColor, highlightColor, valueText = null) {
-    let listItemByName = this._infostandElementList?.getListItemByName("status_container");
-    if (listItemByName == null) return;
-    let childByName = listItemByName.findChildByName(`status_${state}_value_text`);
+    let statusContainer = this._infostandElementList?.getListItemByName("status_container");
+    if (statusContainer == null) return;
+    let childByName = statusContainer.findChildByName(`status_${state}_value_text`);
     if (childByName != null) {
       childByName.text = valueText ?? `${value}/${maxValue}`;
     }
-    let childByName2 = listItemByName.findChildByName(`status_${state}_bitmap`);
+    let childByName2 = statusContainer.findChildByName(`status_${state}_bitmap`);
     if (childByName2 != null) {
       let percentageBar = this.createPercentageBar(value, maxValue, contentColor, highlightColor);
       childByName2.bitmap = percentageBar;
@@ -547,12 +547,12 @@ var InfoStandPetView = class InfoStandPetView {
     return upperTreshold;
   }
   showRarityItem(isRare, infoStandPetData) {
-    let childByName = this._infostandElementList
+    let rarityItemOverlayWidget = this._infostandElementList
       ?.getListItemByName("status_container")
       ?.findChildByName("rarity_item_overlay_widget");
-    let widget = childByName?.widget;
-    if (!(childByName == null || widget == null)) {
-      childByName.visible = isRare;
+    let widget = rarityItemOverlayWidget?.widget;
+    if (!(rarityItemOverlayWidget == null || widget == null)) {
+      rarityItemOverlayWidget.visible = isRare;
       widget.rarityLevel = infoStandPetData.rarityLevel;
     }
   }

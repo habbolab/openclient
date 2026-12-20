@@ -43,10 +43,10 @@ var CatalogPromo = class {
   }
   prepare(frameController) {
     this._window = frameController.findChildByName("catalog_promo_cont");
-    let childByName = this._window?.findChildByName("buy_button") ?? null;
-    childByName?.disable();
-    if (childByName != null) {
-      childByName.procedure = this.onBuyButton;
+    let buyButton = this._window?.findChildByName("buy_button") ?? null;
+    buyButton?.disable();
+    if (buyButton != null) {
+      buyButton.procedure = this.onBuyButton;
     }
     this._connection = this._questEngine?.communication?.connection ?? null;
     if (this._connection != null) {
@@ -58,17 +58,17 @@ var CatalogPromo = class {
     }
   }
   refresh() {
-    let childByName = this._window?.findChildByName("your_balance_txt");
-    let childByName2 = this._window?.findChildByName("currency_icon_cont");
-    if (childByName != null && childByName2 != null) {
-      childByName2.x = childByName.x + childByName.width;
-      for (let i = 0; i < childByName2.numChildren; i++) {
-        let child = childByName2.getChildAt(i);
+    let yourBalanceText = this._window?.findChildByName("your_balance_txt");
+    let currencyIconContainer = this._window?.findChildByName("currency_icon_cont");
+    if (yourBalanceText != null && currencyIconContainer != null) {
+      currencyIconContainer.x = yourBalanceText.x + yourBalanceText.width;
+      for (let i = 0; i < currencyIconContainer.numChildren; i++) {
+        let child = currencyIconContainer.getChildAt(i);
         if (child != null) {
           child.visible = false;
         }
       }
-      let childByName3 = childByName2.findChildByName(`currency_icon_${this.getActivityPointType()}`);
+      let childByName3 = currencyIconContainer.findChildByName(`currency_icon_${this.getActivityPointType()}`);
       if (childByName3 != null) {
         childByName3.visible = true;
       }
@@ -135,9 +135,9 @@ var CatalogPromo = class {
     }
   }, "onDailyOfferMessage");
   showDailyOffer(productData, event) {
-    let childByName = this._window?.findChildByName("promo_info");
-    if (childByName != null) {
-      childByName.text = productData.name;
+    let promoInfo = this._window?.findChildByName("promo_info");
+    if (promoInfo != null) {
+      promoInfo.text = productData.name;
     }
     this._pageId = event.pageId;
     this._offerId = event.offer.offerId;
@@ -147,9 +147,9 @@ var CatalogPromo = class {
     }
   }
   setPromoFurniImage(bitmapData) {
-    let childByName = this._window?.findChildByName("furni_preview");
-    if (childByName == null) return;
-    let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
+    let furniPreview = this._window?.findChildByName("furni_preview");
+    if (furniPreview == null) return;
+    let bitmapData2 = new BitmapData(furniPreview.width, furniPreview.height, true, 0);
     let sourceRect = bitmapData.rect.clone();
     if (sourceRect.width > bitmapData2.rect.width) {
       sourceRect.x = (sourceRect.width - bitmapData2.rect.width) / 2;
@@ -167,7 +167,7 @@ var CatalogPromo = class {
       flashPoint.y = (bitmapData2.rect.height - sourceRect.height) / 2;
     }
     bitmapData2.copyPixels(bitmapData, sourceRect, flashPoint);
-    childByName.bitmap = bitmapData2;
+    furniPreview.bitmap = bitmapData2;
   }
   onCatalogPublished = __name((event) => {
     this._connection?.send(new GetSeasonalCalendarDailyComposer());

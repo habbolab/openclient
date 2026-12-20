@@ -30,9 +30,9 @@ var HabboEpicPopupView = class extends AbstractView {
     let content = this.assets.getAssetByName("epic_popup_frame_xml")?.content;
     let frame = content != null ? this._windowManager?.buildFromXML(content) : null;
     if (frame == null) return;
-    let childByName = frame.findChildByName("content_static_bitmap");
-    if (childByName != null) {
-      childByName.assetUri = imageUri;
+    let contentStaticBitmap = frame.findChildByName("content_static_bitmap");
+    if (contentStaticBitmap != null) {
+      contentStaticBitmap.assetUri = imageUri;
     }
     frame.procedure = (windowEvent, windowModel) => {
       this.windowProc(windowEvent, windowModel);

@@ -54,22 +54,22 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
   }
   createWindow() {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
-    let assetByName = this._toolbar.assets.getAssetByName("club_discount_promotion_xml");
-    let view = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
+    let clubDiscountPromotionXml = this._toolbar.assets.getAssetByName("club_discount_promotion_xml");
+    let view = this._toolbar.windowManager.buildFromXML(clubDiscountPromotionXml?.content, 1);
     if (view == null) throw new Error("Failed to construct club discount promo from XML.");
     this._flashingAnimation = view.findChildByName("flashing_animation");
     if (this._flashingAnimation != null) {
-      let assetByName = this._toolbar.assets.getAssetByName("extend_hilite_png");
-      this._flashBitmap = assetByName?.content;
+      let extendHilitePng = this._toolbar.assets.getAssetByName("extend_hilite_png");
+      this._flashBitmap = extendHilitePng?.content;
       if (this._flashBitmap != null) {
         this._flashingAnimation.bitmap = this._flashBitmap.clone();
       }
       this._flashingAnimation.visible = false;
     }
-    let childByName = view.findChildByName("text_region");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClicked);
-    childByName?.addEventListener(WindowMouseEvent.OVER, this.onTextRegionMouseOver);
-    childByName?.addEventListener(WindowMouseEvent.OUT, this.onTextRegionMouseOut);
+    let textRegion = view.findChildByName("text_region");
+    textRegion?.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClicked);
+    textRegion?.addEventListener(WindowMouseEvent.OVER, this.onTextRegionMouseOver);
+    textRegion?.addEventListener(WindowMouseEvent.OUT, this.onTextRegionMouseOut);
     this.assignState(view);
     return view;
   }
@@ -114,13 +114,13 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
   }
   setText(text) {
     if (this._view == null) return;
-    let childByName = this._view.findChildByName("promo_text");
-    let childByName2 = this._view.findChildByName("promo_text_shadow");
-    if (childByName != null) {
-      childByName.text = text;
+    let promoText = this._view.findChildByName("promo_text");
+    let promoTextShadow = this._view.findChildByName("promo_text_shadow");
+    if (promoText != null) {
+      promoText.text = text;
     }
-    if (childByName2 != null) {
-      childByName2.text = text;
+    if (promoTextShadow != null) {
+      promoTextShadow.text = text;
     }
   }
   animate(start) {
@@ -191,10 +191,10 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
     this.clearAnimation();
   }, "onAnimationTimerComplete");
   setClubIcon(iconStyle) {
-    let childByName = this._view?.findChildByName("club_icon");
-    if (childByName != null) {
-      childByName.style = iconStyle;
-      childByName.invalidate();
+    let clubIcon = this._view?.findChildByName("club_icon");
+    if (clubIcon != null) {
+      clubIcon.style = iconStyle;
+      clubIcon.invalidate();
     }
   }
   onTextRegionClicked = __name((windowMouseEvent) => {
@@ -206,15 +206,15 @@ var ClubDiscountPromoExtension = class ClubDiscountPromoExtension {
     }
   }, "onTextRegionClicked");
   onTextRegionMouseOver = __name((windowMouseEvent) => {
-    let childByName = this._view?.findChildByName("promo_text");
-    if (childByName != null) {
-      childByName.textColor = ClubDiscountPromoExtension.LINK_COLOR_HIGHLIGHT;
+    let promoText = this._view?.findChildByName("promo_text");
+    if (promoText != null) {
+      promoText.textColor = ClubDiscountPromoExtension.LINK_COLOR_HIGHLIGHT;
     }
   }, "onTextRegionMouseOver");
   onTextRegionMouseOut = __name((windowMouseEvent) => {
-    let childByName = this._view?.findChildByName("promo_text");
-    if (childByName != null) {
-      childByName.textColor = ClubDiscountPromoExtension.LINK_COLOR_NORMAL;
+    let promoText = this._view?.findChildByName("promo_text");
+    if (promoText != null) {
+      promoText.textColor = ClubDiscountPromoExtension.LINK_COLOR_NORMAL;
     }
   }, "onTextRegionMouseOut");
 };

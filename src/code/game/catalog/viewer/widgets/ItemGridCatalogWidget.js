@@ -83,9 +83,9 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
     this._selectedGridItem?.deactivate();
     this._selectedGridItem = selectedGridItem;
     selectedGridItem.activate();
-    let childByName = selectedGridItem.view?.findChildByName("border_outline");
-    if (childByName != null) {
-      childByName.color = this._catalogType === "NORMAL" ? 6538729 : 16758076;
+    let borderOutline = selectedGridItem.view?.findChildByName("border_outline");
+    if (borderOutline != null) {
+      borderOutline.color = this._catalogType === "NORMAL" ? 6538729 : 16758076;
     }
     let gridItem = selectedGridItem;
     if (gridItem == null || gridItem.isLazy) return;

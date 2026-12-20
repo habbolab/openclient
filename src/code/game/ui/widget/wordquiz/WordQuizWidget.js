@@ -116,9 +116,9 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
       this._locationTimer.addEventListener(TimerEvent.TIMER, this.onLocationTimer);
       this._locationTimer.start();
     }
-    let childByName = window.getChildByName("colored");
-    if (childByName != null) {
-      childByName.blend = 0;
+    let colored = window.getChildByName("colored");
+    if (colored != null) {
+      colored.blend = 0;
     }
   }, "answeredQuestion");
   onLocationTimer = __name((event) => {
@@ -140,19 +140,19 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
     }
   }, "onLocationTimer");
   handleSignWindowVisibility(signWindow) {
-    let childByName = signWindow.getChildByName("colored");
-    let childByName2 = signWindow.getChildByName("button_like");
-    if (!(signWindow.name in this._showSignCounters) || childByName == null || childByName2 == null) return;
+    let colored = signWindow.getChildByName("colored");
+    let buttonLike = signWindow.getChildByName("button_like");
+    if (!(signWindow.name in this._showSignCounters) || colored == null || buttonLike == null) return;
     let counter = this._showSignCounters[signWindow.name];
     counter -= WordQuizWidget.UPDATE_FREQUENCY;
     this._showSignCounters[signWindow.name] = counter;
     if (counter > this._showResultTime + WordQuizWidget.SIGN_FADE_OUT_TIME) {
       let s = (WordQuizWidget.SIGN_FADE_IN_TIME / WordQuizWidget.UPDATE_FREQUENCY) * 0.01;
-      childByName.blend += s;
-      childByName2.blend = childByName.blend;
+      colored.blend += s;
+      buttonLike.blend = colored.blend;
     } else if (counter > WordQuizWidget.SIGN_FADE_OUT_TIME) {
-      childByName.blend = 1;
-      childByName2.blend = 1;
+      colored.blend = 1;
+      buttonLike.blend = 1;
     } else if (counter < WordQuizWidget.SIGN_FADE_OUT_TIME && counter > 0) {
       let s = WordQuizWidget.SIGN_FADE_OUT_TIME / WordQuizWidget.UPDATE_FREQUENCY;
       signWindow.blend -= s * 0.01;

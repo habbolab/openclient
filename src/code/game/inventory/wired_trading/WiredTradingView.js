@@ -5,8 +5,9 @@ var WiredTradingView = class {
     this._roomEngine = roomEngine;
     this._localization = localization;
     this._soundManager = soundManager;
-    let assetByName = assetLibraryCollection?.getAssetByName("item_popup_xml");
-    let itemPopupWindow = assetByName?.content != null ? this._windowManager?.buildFromXML(assetByName.content) : null;
+    let itemPopupXml = assetLibraryCollection?.getAssetByName("item_popup_xml");
+    let itemPopupWindow =
+      itemPopupXml?.content != null ? this._windowManager?.buildFromXML(itemPopupXml.content) : null;
     if (itemPopupWindow != null) {
       itemPopupWindow.visible = false;
       this._itemPopupCtrl = new ItemPopupCtrl(

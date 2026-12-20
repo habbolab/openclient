@@ -148,10 +148,10 @@ var RoomFilterCtrl = class {
   getListEntry(rowId) {
     let xmlWindow = this._navigator?.getXmlWindow("ros_badword");
     if (xmlWindow == null) return null;
-    let childByName = xmlWindow.findChildByName("bg_region");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
-    childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
-    childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
+    let backgroundRegion = xmlWindow.findChildByName("bg_region");
+    backgroundRegion?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
+    backgroundRegion?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
+    backgroundRegion?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
     xmlWindow.id = rowId;
     return xmlWindow;
   }
@@ -167,10 +167,10 @@ var RoomFilterCtrl = class {
   onBgMouseClick = __name((event) => {
     let target = event.target;
     let parent = target?.parent;
-    let parentByName = target?.findParentByName("badwords_itemlist");
-    if (!(parent == null || parentByName == null)) {
+    let badwordsItemlist = target?.findParentByName("badwords_itemlist");
+    if (!(parent == null || badwordsItemlist == null)) {
       this._selectedRow = parent.id;
-      this.refreshColorsAfterClick(parentByName);
+      this.refreshColorsAfterClick(badwordsItemlist);
     }
   }, "onBgMouseClick");
   onBgMouseOver = __name((event) => {

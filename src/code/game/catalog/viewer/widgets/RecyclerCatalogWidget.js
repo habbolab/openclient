@@ -81,11 +81,11 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
   }
   updateRecycleButton() {
     if (this.disposed || this.window == null || this.recycler == null) return;
-    let childByName = this.window.findChildByName("recycler_recycle");
-    if (childByName == null) return;
+    let recyclerRecycle = this.window.findChildByName("recycler_recycle");
+    if (recyclerRecycle == null) return;
     let secondsToWait = this.recycler.secondsToWait();
     if (secondsToWait > 0) {
-      childByName.caption =
+      recyclerRecycle.caption =
         this.catalog?.localization?.getLocalizationWithParams(
           "catalog.recycler.button.wait",
           "",
@@ -93,12 +93,12 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
           String(secondsToWait),
         ) ?? "";
     } else {
-      childByName.caption = "${catalog.recycler.button.recycle}";
+      recyclerRecycle.caption = "${catalog.recycler.button.recycle}";
     }
     if (this.recycler.isReadyToRecycle() && !(this._engineAnimator?.isBusy() ?? false) && secondsToWait <= 0) {
-      childByName.enable();
+      recyclerRecycle.enable();
     } else {
-      childByName.disable();
+      recyclerRecycle.disable();
     }
     if (this._waitTimer == null && secondsToWait > 0) {
       this.startTimer();
@@ -139,18 +139,18 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
   }
   renderDucketCost() {
     if (this.window == null || this.recycler == null) return;
-    let childByName = this.window.findChildByName("ducket_cost");
-    let childByName2 = this.window.findChildByName("ducket_icon");
+    let ducketCost2 = this.window.findChildByName("ducket_cost");
+    let ducketIcon = this.window.findChildByName("ducket_icon");
     let ducketCost = this.recycler.ducketCost;
-    if (!(childByName == null || childByName2 == null)) {
+    if (!(ducketCost2 == null || ducketIcon == null)) {
       if (ducketCost === 0) {
-        childByName.visible = false;
-        childByName2.visible = false;
+        ducketCost2.visible = false;
+        ducketIcon.visible = false;
         return;
       }
-      childByName.visible = true;
-      childByName2.visible = true;
-      childByName.text = String(ducketCost);
+      ducketCost2.visible = true;
+      ducketIcon.visible = true;
+      ducketCost2.text = String(ducketCost);
     }
   }
   updateImage(bitmapData, bitmapWrapperController) {
@@ -299,9 +299,9 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
     this._engineAnimator?.reset();
   }
   set abortButtonVisible(visible) {
-    let childByName = this.window?.findChildByName("abort_region");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let abortRegion = this.window?.findChildByName("abort_region");
+    if (abortRegion != null) {
+      abortRegion.visible = visible;
     }
   }
   get disabledBorder() {

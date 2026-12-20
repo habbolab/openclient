@@ -277,9 +277,9 @@ var HabboFriendList = class HabboFriendList extends Component {
   }
   refreshRelationshipRegion(container, name, status, callback, id) {
     let childByName = container.findChildByName(name);
-    let childByTag = childByName?.findChildByTag("bitmap");
-    if (childByTag) {
-      childByTag.assetUri =
+    let bitmap = childByName?.findChildByTag("bitmap");
+    if (bitmap) {
+      bitmap.assetUri =
         status === RelationshipStatusEnum.HEART
           ? "relationship_status_heart"
           : status === RelationshipStatusEnum.SMILE
@@ -288,8 +288,8 @@ var HabboFriendList = class HabboFriendList extends Component {
               ? "relationship_status_bobba"
               : "relationship_status_none";
     }
-    if (childByTag != null) {
-      childByTag.visible = true;
+    if (bitmap != null) {
+      bitmap.visible = true;
     }
     if (childByName != null) {
       childByName.id = id;

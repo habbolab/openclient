@@ -111,26 +111,26 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
     }
     if (this._totalLeft != null) {
       this._totalLeft.visible = totalCredits !== discountedCredits;
-      let childByName = this._totalLeft.findChildByName("text");
-      if (childByName) {
-        childByName.caption = this._totalLeft.visible ? String(totalCredits) : "0";
+      let text = this._totalLeft.findChildByName("text");
+      if (text) {
+        text.caption = this._totalLeft.visible ? String(totalCredits) : "0";
       }
-      let childByName2 = this._totalLeft.findChildByName("strike");
-      if (childByName2 != null && childByName != null) {
-        childByName2.width = childByName.width;
+      let strike = this._totalLeft.findChildByName("strike");
+      if (strike != null && text != null) {
+        strike.width = text.width;
       }
     }
     if (this._totalRight != null) {
       let rightTotal = this._offerPriceInSilver > 0 ? totalSilver : totalActivityPoints;
       let rightDiscountedTotal = this._offerPriceInSilver > 0 ? discountedSilver : discountedActivityPoints;
       this._totalRight.visible = rightTotal !== rightDiscountedTotal;
-      let childByName = this._totalRight.findChildByName("text");
-      if (childByName) {
-        childByName.caption = this._totalRight.visible ? String(rightTotal) : "0";
+      let text = this._totalRight.findChildByName("text");
+      if (text) {
+        text.caption = this._totalRight.visible ? String(rightTotal) : "0";
       }
-      let childByName2 = this._totalRight.findChildByName("strike");
-      if (childByName2 != null && childByName != null) {
-        childByName2.width = childByName.width;
+      let strike = this._totalRight.findChildByName("strike");
+      if (strike != null && text != null) {
+        strike.width = text.width;
       }
     }
   }

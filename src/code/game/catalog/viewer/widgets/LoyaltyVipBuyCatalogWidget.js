@@ -47,11 +47,11 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
         this._window.findChildByName("vip_info").caption = "${catalog.vip.extend.info}";
       }
     }
-    let childByName = this._window?.findChildByName("vip_link");
-    if (childByName != null) {
-      childByName.underline = true;
-      childByName.addEventListener(WindowMouseEvent.CLICK, this.onBenefits);
-      childByName.mouseThreshold = 0;
+    let vipLink = this._window?.findChildByName("vip_link");
+    if (vipLink != null) {
+      vipLink.underline = true;
+      vipLink.addEventListener(WindowMouseEvent.CLICK, this.onBenefits);
+      vipLink.mouseThreshold = 0;
     }
   }
   onBenefits = __name((event) => {
@@ -70,9 +70,9 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
       );
       return;
     }
-    let childByName = this._window?.findChildByName("item_list_vip");
-    if (childByName != null && vipBuyItem.window != null) {
-      childByName.addListItem(vipBuyItem.window);
+    let itemListVip = this._window?.findChildByName("item_list_vip");
+    if (itemListVip != null && vipBuyItem.window != null) {
+      itemListVip.addListItem(vipBuyItem.window);
     }
     this._offers.push(vipBuyItem);
   }

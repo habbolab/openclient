@@ -21,10 +21,10 @@ var RoomAdListCtrl = class extends GuestRoomListCtrl {
   }
   refreshEntryDetails(entry, guestRoomData) {
     entry.visible = true;
-    let childByName = entry.getChildByName("adname");
-    if (childByName != null) {
-      childByName.visible = true;
-      NavigatorUtil.cutTextToWidth(childByName, guestRoomData.roomAdName, entry.width);
+    let adname = entry.getChildByName("adname");
+    if (adname != null) {
+      adname.visible = true;
+      NavigatorUtil.cutTextToWidth(adname, guestRoomData.roomAdName, entry.width);
     }
     this.navigator?.refreshButton(
       entry,

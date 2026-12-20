@@ -43,8 +43,8 @@ var CitizenshipVipQuestsPromoExtension = class {
     }
   }
   createWindow() {
-    let assetByName = this._assets?.getAssetByName("vip_quests_promo_xml");
-    let view = this._windowManager?.buildFromXML(assetByName?.content, 1);
+    let vipQuestsPromoXml = this._assets?.getAssetByName("vip_quests_promo_xml");
+    let view = this._windowManager?.buildFromXML(vipQuestsPromoXml?.content, 1);
     if (view == null) throw new Error("Failed to construct citizenship VIP quests promo from XML.");
     view.findChildByName("quests_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     view.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);

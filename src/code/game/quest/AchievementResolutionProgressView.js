@@ -86,28 +86,28 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
   }
   setBadge(badgeCode) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("achievement_badge");
-    let widget = childByName?.widget;
-    let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
-    if (childByName2 != null) {
-      childByName2.assetUri = "common_loading_icon";
+    let achievementBadge = this._window.findChildByName("achievement_badge");
+    let widget = achievementBadge?.widget;
+    let bitmap = achievementBadge?.rootWindow?.findChildByName("bitmap");
+    if (bitmap != null) {
+      bitmap.assetUri = "common_loading_icon";
     }
     if (widget != null) {
       widget.badgeId = badgeCode;
     }
-    if (childByName != null) {
-      childByName.visible = true;
+    if (achievementBadge != null) {
+      achievementBadge.visible = true;
     }
   }
   setLocalizations() {
     if (this._window == null || this._controller == null) return;
-    let childByName = this._window.findChildByName("achievement.name");
-    let childByName2 = this._window.findChildByName("achievement.desc");
-    if (childByName != null) {
-      childByName.caption = this._controller.questEngine.localization.getBadgeName(this._badgeCode);
+    let achievementName = this._window.findChildByName("achievement.name");
+    let achievementDescription = this._window.findChildByName("achievement.desc");
+    if (achievementName != null) {
+      achievementName.caption = this._controller.questEngine.localization.getBadgeName(this._badgeCode);
     }
-    if (childByName2 != null) {
-      childByName2.caption = this._controller.questEngine.localization.getBadgeDesc(this._badgeCode);
+    if (achievementDescription != null) {
+      achievementDescription.caption = this._controller.questEngine.localization.getBadgeDesc(this._badgeCode);
     }
   }
   setCountdown(secondsLeft) {
@@ -125,14 +125,14 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
       this._window == null)
     )
       return;
-    let childByTag = this._window.findChildByTag("close");
-    let childByName = this._window.findChildByName("reset_button");
+    let close = this._window.findChildByTag("close");
+    let resetButton = this._window.findChildByName("reset_button");
     let childByName2 = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_MID);
-    if (childByTag != null) {
-      childByTag.procedure = (...args) => this.onWindowClose(args[0], args[1]);
+    if (close != null) {
+      close.procedure = (...args) => this.onWindowClose(args[0], args[1]);
     }
-    if (childByName != null) {
-      childByName.procedure = (...args) => this.onResetButton(args[0], args[1]);
+    if (resetButton != null) {
+      resetButton.procedure = (...args) => this.onResetButton(args[0], args[1]);
     }
     this._progressBarFullWidth = childByName2?.width ?? 0;
   }

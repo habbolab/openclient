@@ -107,19 +107,19 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
     this._layouts.push(new RoomLayout(-1, 2500, "snowwar2"));
   }
   updateArrowPos = __name((event) => {
-    let childByName = this._selectedLayout?.view?.findChildByName("select_arrow");
-    if (childByName == null) return;
+    let selectArrow = this._selectedLayout?.view?.findChildByName("select_arrow");
+    if (selectArrow == null) return;
     let minY = 0;
     let maxY = 15;
-    let step = Math.abs(childByName.y - minY) < 2 || Math.abs(childByName.y - maxY) < 2 ? 1 : 2;
-    childByName.y += this._arrowMovingDown ? step : -step;
-    if (childByName.y < minY) {
+    let step = Math.abs(selectArrow.y - minY) < 2 || Math.abs(selectArrow.y - maxY) < 2 ? 1 : 2;
+    selectArrow.y += this._arrowMovingDown ? step : -step;
+    if (selectArrow.y < minY) {
       this._arrowMovingDown = true;
-      childByName.y = minY + 1;
+      selectArrow.y = minY + 1;
     } else {
-      if (childByName.y > maxY) {
+      if (selectArrow.y > maxY) {
         this._arrowMovingDown = false;
-        childByName.y = maxY - 1;
+        selectArrow.y = maxY - 1;
       }
     }
   }, "updateArrowPos");
@@ -206,10 +206,10 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
       let isSelected = layout === this._selectedLayout;
       layout.view.findChildByName("bg_sel").visible = isSelected;
       layout.view.findChildByName("bg_unsel").visible = !isSelected;
-      let childByName = layout.view.findChildByName("tile_size_txt");
-      if (childByName != null) {
-        childByName.textColor = isSelected ? 4294967295 : 4278190080;
-        childByName.color = isSelected ? 4285432196 : 4291546059;
+      let tileSizeText = layout.view.findChildByName("tile_size_txt");
+      if (tileSizeText != null) {
+        tileSizeText.textColor = isSelected ? 4294967295 : 4278190080;
+        tileSizeText.color = isSelected ? 4285432196 : 4291546059;
       }
       this._navigator?.refreshButton(layout.view, "tile_icon_black", !isSelected, null, 0);
       this._navigator?.refreshButton(layout.view, "tile_icon_white", isSelected, null, 0);
@@ -249,8 +249,8 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
     if (promoWindowName != null) {
       let xmlWindow = this._navigator.getXmlWindow(promoWindowName);
       if (xmlWindow != null) {
-        let childByName = xmlWindow.findChildByName("link");
-        RoomCreateViewCtrl.addMouseClickListener(childByName, this.onHcMoreClick);
+        let link = xmlWindow.findChildByName("link");
+        RoomCreateViewCtrl.addMouseClickListener(link, this.onHcMoreClick);
         this._list.addListItem(xmlWindow);
       }
     }
@@ -263,21 +263,21 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
       xmlWindow.x = xmlWindow.width;
     }
     RoomCreateViewCtrl.addMouseClickListener(xmlWindow, this.onContPicClick);
-    let childByName = xmlWindow.findChildByName("bg_pic");
-    if (childByName != null) {
-      childByName.assetUri = `\${image.library.url}newroom/model_${roomLayout.name}.png`;
+    let backgroundPic = xmlWindow.findChildByName("bg_pic");
+    if (backgroundPic != null) {
+      backgroundPic.assetUri = `\${image.library.url}newroom/model_${roomLayout.name}.png`;
     }
     row.addChild(xmlWindow);
     row.width = 2 * xmlWindow.width;
     row.height = xmlWindow.height;
     roomLayout.view = xmlWindow;
-    let childByName2 = xmlWindow.findChildByName("tile_size_txt");
-    if (childByName2 != null) {
-      childByName2.text = `${roomLayout.tileSize} ${this._navigator?.getText("navigator.createroom.tilesize") ?? ""}`;
+    let tileSizeText = xmlWindow.findChildByName("tile_size_txt");
+    if (tileSizeText != null) {
+      tileSizeText.text = `${roomLayout.tileSize} ${this._navigator?.getText("navigator.createroom.tilesize") ?? ""}`;
     }
-    let childByName3 = xmlWindow.findChildByName("club_icon");
-    if (childByName3 != null) {
-      childByName3.visible =
+    let clubIcon = xmlWindow.findChildByName("club_icon");
+    if (clubIcon != null) {
+      clubIcon.visible =
         roomLayout.requiredClubLevel === HabboClubLevelEnum.CLUB ||
         roomLayout.requiredClubLevel === HabboClubLevelEnum.VIP;
     }

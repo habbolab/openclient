@@ -114,8 +114,8 @@ var GameEndingViewController = class GameEndingViewController {
     let player = this._players.get(userId) ?? null;
     if (childByName == null || player == null) return;
     player.willRejoin = true;
-    let listItemByName = childByName.getListItemByName("playerScoreContainer");
-    let element = this.getElement(listItemByName, "playerScoreGlow");
+    let playerScoreContainer = childByName.getListItemByName("playerScoreContainer");
+    let element = this.getElement(playerScoreContainer, "playerScoreGlow");
     if (element != null && !this._rematchAnimations.hasKey(element) && this._gameEngine.assets != null) {
       this._rematchAnimations.add(
         element,
@@ -139,14 +139,14 @@ var GameEndingViewController = class GameEndingViewController {
         playerList.removeListItem(childByName);
         removedUserIds.push(r.userId);
       } else {
-        let listItemByName = childByName.getListItemByName("playerDataContainer");
-        let listItemByName2 = childByName.getListItemByName("playerScoreContainer");
-        if (listItemByName?.findChildByName("playerStats")) {
-          listItemByName.findChildByName("playerStats").visible = false;
+        let playerDataContainer = childByName.getListItemByName("playerDataContainer");
+        let playerScoreContainer = childByName.getListItemByName("playerScoreContainer");
+        if (playerDataContainer?.findChildByName("playerStats")) {
+          playerDataContainer.findChildByName("playerStats").visible = false;
         }
-        SnowWarWindowUtils.setCaption(this.getElement(listItemByName, "playerName"), r.userName);
-        if (listItemByName2 != null) {
-          SnowWarWindowUtils.hideElement(listItemByName2, "playerScore");
+        SnowWarWindowUtils.setCaption(this.getElement(playerDataContainer, "playerName"), r.userName);
+        if (playerScoreContainer != null) {
+          SnowWarWindowUtils.hideElement(playerScoreContainer, "playerScore");
         }
       }
     }
@@ -192,10 +192,10 @@ var GameEndingViewController = class GameEndingViewController {
       removedUserIds.push(s.userId);
     }
     for (let s of removedUserIds) this._players.delete(s);
-    let childByName = this._window?.findChildByName("loadingContainer");
-    if (childByName != null) {
-      childByName.visible = true;
-      SnowWarWindowUtils.hideElement(childByName, "loadingText");
+    let loadingContainer = this._window?.findChildByName("loadingContainer");
+    if (loadingContainer != null) {
+      loadingContainer.visible = true;
+      SnowWarWindowUtils.hideElement(loadingContainer, "loadingText");
     }
     SnowWarWindowUtils.setCaption(
       this._window?.findChildByName("arenaName") ?? null,
@@ -221,12 +221,15 @@ var GameEndingViewController = class GameEndingViewController {
     this.renderLobbyPlayers();
   }
   updateGamesLeft() {
-    let childByName = this._window?.findChildByName("buttonsContainer");
-    let childByName2 = this._window?.findChildByName("statusContainer");
-    if (childByName == null || childByName2 == null) return;
-    childByName.visible = true;
-    SnowWarWindowUtils.setCaption(childByName2.findChildByName("games_left"), String(this._gameEngine.freeGamesLeft));
-    let childByName3 = childByName2.findChildByName("games_left_stroke");
+    let buttonsContainer = this._window?.findChildByName("buttonsContainer");
+    let statusContainer = this._window?.findChildByName("statusContainer");
+    if (buttonsContainer == null || statusContainer == null) return;
+    buttonsContainer.visible = true;
+    SnowWarWindowUtils.setCaption(
+      statusContainer.findChildByName("games_left"),
+      String(this._gameEngine.freeGamesLeft),
+    );
+    let gamesLeftStroke = statusContainer.findChildByName("games_left_stroke");
     let rematchButton = this._window?.findChildByName("button_rematch");
     this.updateGettingMoreGamesOption();
     if (this._gameEngine.hasUnlimitedGames) {
@@ -234,7 +237,7 @@ var GameEndingViewController = class GameEndingViewController {
       if (rematchButton != null) {
         rematchButton.color = 5622784;
       }
-      childByName2.visible = false;
+      statusContainer.visible = false;
       return;
     }
     switch (this._gameEngine.freeGamesLeft) {
@@ -243,11 +246,11 @@ var GameEndingViewController = class GameEndingViewController {
         if (rematchButton != null) {
           rematchButton.color = 5622784;
         }
-        childByName2.visible = false;
+        statusContainer.visible = false;
         break;
       case 0:
-        if (childByName3 != null) {
-          childByName3.textColor = 16711680;
+        if (gamesLeftStroke != null) {
+          gamesLeftStroke.textColor = 16711680;
         }
         rematchButton?.enable();
         if (rematchButton != null) {
@@ -255,8 +258,8 @@ var GameEndingViewController = class GameEndingViewController {
         }
         break;
       default:
-        if (childByName3 != null) {
-          childByName3.textColor = 1079212;
+        if (gamesLeftStroke != null) {
+          gamesLeftStroke.textColor = 1079212;
         }
         rematchButton?.enable();
         if (rematchButton != null) {
@@ -270,16 +273,16 @@ var GameEndingViewController = class GameEndingViewController {
     if (this._window == null) return;
     this._window.x = (this._window.desktop.width - this._window.width) / 2;
     this._window.y = this._window.desktop.height > 685 ? 115 : 10;
-    let childByName = this._window.findChildByName("leave_link_region");
-    if (childByName != null) {
-      childByName.procedure = this.onCancel;
+    let leaveLinkRegion = this._window.findChildByName("leave_link_region");
+    if (leaveLinkRegion != null) {
+      leaveLinkRegion.procedure = this.onCancel;
     }
     this._window.findChildByName("button_rematch")?.addEventListener(WindowMouseEvent.CLICK, this.onJoinRematch);
     this._window.findChildByName("button_play_again")?.addEventListener(WindowMouseEvent.CLICK, this.onPlayAgain);
     this._window.findChildByName("button_buy_games")?.addEventListener(WindowMouseEvent.CLICK, this.onBuyMoreGames);
-    let childByName2 = this._window.findChildByName("loadingContainer");
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    let loadingContainer = this._window.findChildByName("loadingContainer");
+    if (loadingContainer != null) {
+      loadingContainer.visible = false;
     }
     this._window.findChildByName("statusContainer")?.addEventListener(WindowMouseEvent.CLICK, this.onGetMore);
   }
@@ -290,50 +293,50 @@ var GameEndingViewController = class GameEndingViewController {
     }
     this._state = GameEndingViewController.STATE_RESULTS_PENDING_REMATCH;
     this._gameEngine.sendRejoinGame();
-    let childByName = this._window?.findChildByName("button_rematch");
-    if (childByName != null) {
-      childByName.color = 13421772;
-      childByName.disable();
+    let buttonRematch = this._window?.findChildByName("button_rematch");
+    if (buttonRematch != null) {
+      buttonRematch.color = 13421772;
+      buttonRematch.disable();
     }
-    let childByName2 = this._window?.findChildByName("statusContainer");
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    let statusContainer = this._window?.findChildByName("statusContainer");
+    if (statusContainer != null) {
+      statusContainer.visible = false;
     }
   }, "onJoinRematch");
   onPlayAgain = __name((mouseEvent) => {
     this._gameEngine.startQuickServerGame(this._gameEngine.gameMode === 1 ? 1 : 2, this._gameEngine.gameMode);
-    let childByName = this._window?.findChildByName("button_play_again");
-    if (childByName != null) {
-      childByName.visible = false;
+    let buttonPlayAgain = this._window?.findChildByName("button_play_again");
+    if (buttonPlayAgain != null) {
+      buttonPlayAgain.visible = false;
     }
-    let childByName2 = this._window?.findChildByName("statusContainer");
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    let statusContainer = this._window?.findChildByName("statusContainer");
+    if (statusContainer != null) {
+      statusContainer.visible = false;
     }
   }, "onPlayAgain");
   onBuyMoreGames = __name((mouseEvent) => {
     this.onGetMore();
   }, "onBuyMoreGames");
   updateGettingMoreGamesOption() {
-    let childByName = this._window?.findChildByName("button_rematch");
-    let childByName2 = this._window?.findChildByName("button_buy_games");
-    let childByName3 = this._window?.findChildByName("status.text_get_vip");
+    let buttonRematch = this._window?.findChildByName("button_rematch");
+    let buttonBuyGames = this._window?.findChildByName("button_buy_games");
+    let statusTextGetVip = this._window?.findChildByName("status.text_get_vip");
     let getMoreGamesText = this._window?.findChildByName("status.text_get_more_games");
     switch (
-      (childByName != null && (childByName.visible = false),
-      childByName2 != null && (childByName2.visible = false),
-      childByName3 != null && (childByName3.visible = false),
+      (buttonRematch != null && (buttonRematch.visible = false),
+      buttonBuyGames != null && (buttonBuyGames.visible = false),
+      statusTextGetVip != null && (statusTextGetVip.visible = false),
       getMoreGamesText != null && (getMoreGamesText.visible = false),
       this._buyButtonMode)
     ) {
       case GameEndingViewController.BUY_BUTTON_MODE_GET_GAMES:
         if (this._gameEngine.freeGamesLeft === 0) {
-          if (childByName2 != null) {
-            childByName2.visible = true;
+          if (buttonBuyGames != null) {
+            buttonBuyGames.visible = true;
           }
         } else {
-          if (childByName != null) {
-            childByName.visible = true;
+          if (buttonRematch != null) {
+            buttonRematch.visible = true;
           }
         }
         if (getMoreGamesText != null) {
@@ -341,11 +344,11 @@ var GameEndingViewController = class GameEndingViewController {
         }
         break;
       default:
-        if (childByName != null) {
-          childByName.visible = true;
+        if (buttonRematch != null) {
+          buttonRematch.visible = true;
         }
-        if (childByName3 != null) {
-          childByName3.visible = true;
+        if (statusTextGetVip != null) {
+          statusTextGetVip.visible = true;
         }
         break;
     }
@@ -419,43 +422,46 @@ var GameEndingViewController = class GameEndingViewController {
     let childByName = this._window?.findChildByName(`team${teamId}PlayersList`);
     let window = SnowWarWindowUtils.createWindow(`snowwar_results_player_team_${game2TeamPlayerData.teamId}`);
     if (childByName == null || window == null) return;
-    let listItemByName = window.getListItemByName("playerImageContainer");
-    let listItemByName2 = window.getListItemByName("playerDataContainer");
-    let listItemByName3 = window.getListItemByName("playerScoreContainer");
-    if (listItemByName == null || listItemByName2 == null || listItemByName3 == null) return;
+    let playerImageContainer = window.getListItemByName("playerImageContainer");
+    let playerDataContainer = window.getListItemByName("playerDataContainer");
+    let playerScoreContainer = window.getListItemByName("playerScoreContainer");
+    if (playerImageContainer == null || playerDataContainer == null || playerScoreContainer == null) return;
     SnowWarWindowUtils.setElementImage(
-      this.getElement(listItemByName, "playerImage"),
+      this.getElement(playerImageContainer, "playerImage"),
       this.getAvatarFigure(game2TeamPlayerData.teamId, game2TeamPlayerData.figure, game2TeamPlayerData.gender),
       0,
       0,
       0,
     );
-    SnowWarWindowUtils.setCaption(this.getElement(listItemByName2, "playerName"), game2TeamPlayerData.userName);
-    SnowWarWindowUtils.hideElement(listItemByName2, "playerTotalStats");
+    SnowWarWindowUtils.setCaption(this.getElement(playerDataContainer, "playerName"), game2TeamPlayerData.userName);
+    SnowWarWindowUtils.hideElement(playerDataContainer, "playerTotalStats");
     SnowWarWindowUtils.setCaption(
-      this.getElement(listItemByName2, "playerHits"),
+      this.getElement(playerDataContainer, "playerHits"),
       String(game2TeamPlayerData.playerStats?.snowballHits ?? 0),
     );
     SnowWarWindowUtils.setCaption(
-      this.getElement(listItemByName2, "playerKills"),
+      this.getElement(playerDataContainer, "playerKills"),
       String(game2TeamPlayerData.playerStats?.kills ?? 0),
     );
-    SnowWarWindowUtils.setCaption(this.getElement(listItemByName3, "playerScore"), String(game2TeamPlayerData.score));
-    let childByName2 = listItemByName.findChildByName("addFriend");
+    SnowWarWindowUtils.setCaption(
+      this.getElement(playerScoreContainer, "playerScore"),
+      String(game2TeamPlayerData.score),
+    );
+    let addFriend = playerImageContainer.findChildByName("addFriend");
     if (
-      childByName2 != null &&
+      addFriend != null &&
       this._gameEngine.friendList?.canBeAskedForAFriend(game2TeamPlayerData.userId) === true &&
       game2TeamPlayerData.userId !== this._gameEngine.sessionDataManager?.userId
     ) {
-      childByName2.id = game2TeamPlayerData.userId;
-      let friendIcon = childByName2.getChildAt(0);
+      addFriend.id = game2TeamPlayerData.userId;
+      let friendIcon = addFriend.getChildAt(0);
       if (friendIcon != null) {
         friendIcon.id = game2TeamPlayerData.teamId;
       }
-      childByName2.addEventListener(WindowMouseEvent.CLICK, this.onAddFriendClick);
-      childByName2.addEventListener(WindowMouseEvent.OVER, this.onAddFriendOver);
-      childByName2.addEventListener(WindowMouseEvent.OUT, this.onAddFriendOut);
-      childByName2.visible = true;
+      addFriend.addEventListener(WindowMouseEvent.CLICK, this.onAddFriendClick);
+      addFriend.addEventListener(WindowMouseEvent.OVER, this.onAddFriendOver);
+      addFriend.addEventListener(WindowMouseEvent.OUT, this.onAddFriendOut);
+      addFriend.visible = true;
     }
     childByName.addListItem(window);
     window.name = `player${game2TeamPlayerData.userId}`;
@@ -490,48 +496,48 @@ var GameEndingViewController = class GameEndingViewController {
   }, "onAddFriendOut");
   showMostHits(userId) {
     let player = this._players.get(userId) ?? null;
-    let childByName = this._window?.findChildByName("mostHitsContainer");
-    if (!(player == null || childByName == null)) {
+    let mostHitsContainer = this._window?.findChildByName("mostHitsContainer");
+    if (!(player == null || mostHitsContainer == null)) {
       if ((player.playerStats?.snowballHits ?? 0) === 0) {
-        childByName.visible = false;
+        mostHitsContainer.visible = false;
         return;
       }
       SnowWarWindowUtils.setElementImage(
-        this.getElement(childByName, "backgroundImage"),
+        this.getElement(mostHitsContainer, "backgroundImage"),
         this.getBitmap(this.getPlayerImageBackground(player.teamId)),
       );
       SnowWarWindowUtils.setElementImage(
-        this.getElement(childByName, "playerImage"),
+        this.getElement(mostHitsContainer, "playerImage"),
         this.getAvatarFigure(player.teamId, player.figure, player.gender),
         0,
         0,
         0,
       );
-      SnowWarWindowUtils.setCaption(this.getElement(childByName, "playerName"), player.userName);
-      SnowWarWindowUtils.colorStrokes(childByName, this.getTeamColor(player.teamId));
+      SnowWarWindowUtils.setCaption(this.getElement(mostHitsContainer, "playerName"), player.userName);
+      SnowWarWindowUtils.colorStrokes(mostHitsContainer, this.getTeamColor(player.teamId));
     }
   }
   showMostKills(userId) {
     let player = this._players.get(userId) ?? null;
-    let childByName = this._window?.findChildByName("mostKillsContainer");
-    if (!(player == null || childByName == null)) {
+    let mostKillsContainer = this._window?.findChildByName("mostKillsContainer");
+    if (!(player == null || mostKillsContainer == null)) {
       if ((player.playerStats?.kills ?? 0) === 0) {
-        childByName.visible = false;
+        mostKillsContainer.visible = false;
         return;
       }
       SnowWarWindowUtils.setElementImage(
-        this.getElement(childByName, "backgroundImage"),
+        this.getElement(mostKillsContainer, "backgroundImage"),
         this.getBitmap(this.getPlayerImageBackground(player.teamId)),
       );
       SnowWarWindowUtils.setElementImage(
-        this.getElement(childByName, "playerImage"),
+        this.getElement(mostKillsContainer, "playerImage"),
         this.getAvatarFigure(player.teamId, player.figure, player.gender),
         0,
         0,
         0,
       );
-      SnowWarWindowUtils.setCaption(this.getElement(childByName, "playerName"), player.userName);
-      SnowWarWindowUtils.colorStrokes(childByName, this.getTeamColor(player.teamId));
+      SnowWarWindowUtils.setCaption(this.getElement(mostKillsContainer, "playerName"), player.userName);
+      SnowWarWindowUtils.colorStrokes(mostKillsContainer, this.getTeamColor(player.teamId));
     }
   }
   getPlayerImageBackground(teamId) {
@@ -586,20 +592,20 @@ var GameEndingViewController = class GameEndingViewController {
     }
     this.hideChatInput();
     if (this._gameEngine.freeGamesLeft === 0) return;
-    let childByName = this._window?.findChildByName("button_rematch");
-    let childByName2 = this._window?.findChildByName("button_play_again");
-    if (childByName != null) {
-      childByName.visible = false;
+    let buttonRematch = this._window?.findChildByName("button_rematch");
+    let buttonPlayAgain = this._window?.findChildByName("button_play_again");
+    if (buttonRematch != null) {
+      buttonRematch.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = true;
-      childByName2.enable();
-      childByName2.color = 5622784;
+    if (buttonPlayAgain != null) {
+      buttonPlayAgain.visible = true;
+      buttonPlayAgain.enable();
+      buttonPlayAgain.color = 5622784;
     }
   }
   updateDialog() {
     if (this._disposed) return;
-    let childByName = this._window?.findChildByName("endingInformation");
+    let endingInformation = this._window?.findChildByName("endingInformation");
     if (this._gameEngine.freeGamesLeft === 0) {
       SnowWarWindowUtils.setCaption(this.getElement(this._window, "button_rematch"), "${catalog.vip.buy.title}");
     } else {
@@ -617,10 +623,10 @@ var GameEndingViewController = class GameEndingViewController {
               "seconds",
               String(this._counter),
             );
-            SnowWarWindowUtils.setCaption(childByName, "${snowwar.lobby_game_start_countdown}");
+            SnowWarWindowUtils.setCaption(endingInformation, "${snowwar.lobby_game_start_countdown}");
           } else {
             if (this._state === GameEndingViewController.STATE_WAITING) {
-              SnowWarWindowUtils.setCaption(childByName, "${snowwar.lobby_waiting_for_more_players}");
+              SnowWarWindowUtils.setCaption(endingInformation, "${snowwar.lobby_waiting_for_more_players}");
             }
           }
         }
@@ -675,27 +681,27 @@ var GameEndingViewController = class GameEndingViewController {
     let childByName = this._window?.findChildByName(`team${teamId}PlayersList`);
     let window = SnowWarWindowUtils.createWindow(`snowwar_lobby_player_team_${teamId}`);
     if (childByName == null || window == null) return;
-    let listItemByName = window.getListItemByName("playerImageContainer");
-    let listItemByName2 = window.getListItemByName("playerDataContainer");
-    let listItemByName3 = window.getListItemByName("playerScoreContainer");
-    if (listItemByName == null || listItemByName2 == null || listItemByName3 == null) return;
+    let playerImageContainer = window.getListItemByName("playerImageContainer");
+    let playerDataContainer = window.getListItemByName("playerDataContainer");
+    let playerScoreContainer = window.getListItemByName("playerScoreContainer");
+    if (playerImageContainer == null || playerDataContainer == null || playerScoreContainer == null) return;
     SnowWarWindowUtils.setElementImage(
-      this.getElement(listItemByName, "playerImage"),
+      this.getElement(playerImageContainer, "playerImage"),
       this.getAvatarFigure(teamId, gameLobbyPlayerData.figure, gameLobbyPlayerData.gender),
     );
-    SnowWarWindowUtils.setCaption(this.getElement(listItemByName2, "playerName"), gameLobbyPlayerData.name);
-    SnowWarWindowUtils.hideElement(listItemByName2, "playerStats");
-    SnowWarWindowUtils.hideElement(listItemByName3, "playerScore");
-    SnowWarWindowUtils.hideElement(listItemByName2, "playerTotalStats");
-    let childByName2 = listItemByName2.findChildByName("skillLevel");
-    if (childByName2 != null) {
-      childByName2.bitmap?.dispose();
-      childByName2.bitmap = this.getSkillLevelImage(gameLobbyPlayerData.skillLevel, teamId);
+    SnowWarWindowUtils.setCaption(this.getElement(playerDataContainer, "playerName"), gameLobbyPlayerData.name);
+    SnowWarWindowUtils.hideElement(playerDataContainer, "playerStats");
+    SnowWarWindowUtils.hideElement(playerScoreContainer, "playerScore");
+    SnowWarWindowUtils.hideElement(playerDataContainer, "playerTotalStats");
+    let skillLevel = playerDataContainer.findChildByName("skillLevel");
+    if (skillLevel != null) {
+      skillLevel.bitmap?.dispose();
+      skillLevel.bitmap = this.getSkillLevelImage(gameLobbyPlayerData.skillLevel, teamId);
     }
-    let childByName3 = listItemByName2.findChildByName("scoreTooltip");
-    if (childByName3 != null) {
-      childByName3.toolTipCaption = `${gameLobbyPlayerData.totalScore}/${gameLobbyPlayerData.scoreToNextLevel}`;
-      childByName3.visible = true;
+    let scoreTooltip = playerDataContainer.findChildByName("scoreTooltip");
+    if (scoreTooltip != null) {
+      scoreTooltip.toolTipCaption = `${gameLobbyPlayerData.totalScore}/${gameLobbyPlayerData.scoreToNextLevel}`;
+      scoreTooltip.visible = true;
     }
     childByName.addListItem(window);
   }

@@ -16,8 +16,8 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     window.procedure = this.onWindowEvent;
     window.blend = 0;
     window.visible = false;
-    let childByTag = this._window.findChildByTag("notification_text");
-    this._resizeMargin = childByTag != null ? this._window.height - childByTag.bottom : 15;
+    let notificationText = this._window.findChildByTag("notification_text");
+    this._resizeMargin = notificationText != null ? this._window.height - notificationText.bottom : 15;
     this._initialHeight = this._window.height;
     this._margin = 4;
     this._targetMargin = this._margin;
@@ -189,9 +189,9 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       : Number(this._viewConfig.getValue("time_display") ?? 0);
   }
   showTreasureHuntNotification(notificationItem) {
-    let childByName = this._window?.findChildByName("treasure_hunt_image");
-    if (childByName != null) {
-      childByName.visible = notificationItem.style.icon == null;
+    let treasureHuntImage = this._window?.findChildByName("treasure_hunt_image");
+    if (treasureHuntImage != null) {
+      treasureHuntImage.visible = notificationItem.style.icon == null;
     }
     this.showNormalNotification(notificationItem);
   }
@@ -202,22 +202,22 @@ var HabboNotificationItemView = class HabboNotificationItemView {
         NotificationExtraDataKey.TOGGLE_BUTTON_CALLBACK,
       );
       this._toggleButtonCallback = typeof extraDataValue == "function" ? extraDataValue : null;
-      let childByTag = this._window?.findChildByTag("button");
+      let button = this._window?.findChildByTag("button");
       this._isStopped = false;
-      if (childByTag != null) {
-        childByTag.caption = "${notification.stop}";
-        childByTag.visible = true;
-        childByTag.addEventListener(WindowMouseEvent.CLICK, this.onToggleButtonClicked);
+      if (button != null) {
+        button.caption = "${notification.stop}";
+        button.visible = true;
+        button.addEventListener(WindowMouseEvent.CLICK, this.onToggleButtonClicked);
       }
     }
     this.showNormalNotification(notificationItem);
   }
   onToggleButtonClicked = __name((event) => {
     if (this._state !== HabboNotificationItemView.STATE_DISPLAY) return;
-    let childByTag = this._window?.findChildByTag("button");
+    let button = this._window?.findChildByTag("button");
     this._isStopped = !this._isStopped;
-    if (childByTag != null) {
-      childByTag.caption = this._isStopped ? "${notification.resume}" : "${notification.stop}";
+    if (button != null) {
+      button.caption = this._isStopped ? "${notification.resume}" : "${notification.stop}";
     }
     this._toggleButtonCallback?.(this._isStopped);
   }, "onToggleButtonClicked");
@@ -230,10 +230,10 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     if (widget != null) {
       widget.productInfo = extraDataValue;
     }
-    let childByName = this._window?.findChildByName("rarity_text");
-    if (childByName != null) {
-      childByName.caption = `${this._localizations.getLocalization("collectibles.item.rarity")}: ${rarity}`;
-      childByName.color = rarityColor;
+    let rarityText = this._window?.findChildByName("rarity_text");
+    if (rarityText != null) {
+      rarityText.caption = `${this._localizations.getLocalization("collectibles.item.rarity")}: ${rarity}`;
+      rarityText.color = rarityColor;
     }
     this._item = item;
     this.reposition();
@@ -243,9 +243,9 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     this.setNotificationText(item.content);
     if (item.style.iconAssetUri == null) this.setNotificationIcon(item.style.icon);
     else {
-      let childByTag = this._window?.findChildByTag("notification_icon_static");
-      if (childByTag != null) {
-        childByTag.assetUri = item.style.iconAssetUri;
+      let notificationIconStatic = this._window?.findChildByTag("notification_icon_static");
+      if (notificationIconStatic != null) {
+        notificationIconStatic.assetUri = item.style.iconAssetUri;
       }
     }
     this._item = item;
@@ -253,32 +253,32 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     this.startFadeIn();
   }
   setNotificationText(text) {
-    let childByTag = this._window?.findChildByTag("notification_text");
-    if (!(childByTag == null || this._window == null)) {
+    let notificationText = this._window?.findChildByTag("notification_text");
+    if (!(notificationText == null || this._window == null)) {
       if (this._viewConfig.hasKey("height")) {
         this._window.height = 0;
-        childByTag.text = text;
-        childByTag.height = childByTag.textHeight + this._resizeMargin;
+        notificationText.text = text;
+        notificationText.height = notificationText.textHeight + this._resizeMargin;
         if (this._window.height < this._initialHeight) {
           this._window.height = this._initialHeight;
         }
       } else {
-        childByTag.text = text;
+        notificationText.text = text;
       }
     }
   }
   setNotificationIcon(bitmapData) {
-    let childByTag = this._window?.findChildByTag("notification_icon");
-    if (childByTag == null) return;
+    let notificationIcon = this._window?.findChildByTag("notification_icon");
+    if (notificationIcon == null) return;
     if (bitmapData == null) {
-      childByTag.bitmap = null;
+      notificationIcon.bitmap = null;
       return;
     }
     let paddedIcon;
-    if (bitmapData.width < childByTag.width && bitmapData.height < childByTag.height) {
-      paddedIcon = new BitmapData(childByTag.width, childByTag.height, true, 0);
-      let a = (childByTag.width - bitmapData.width) / 2;
-      let offsetY = (childByTag.height - bitmapData.height) / 2;
+    if (bitmapData.width < notificationIcon.width && bitmapData.height < notificationIcon.height) {
+      paddedIcon = new BitmapData(notificationIcon.width, notificationIcon.height, true, 0);
+      let a = (notificationIcon.width - bitmapData.width) / 2;
+      let offsetY = (notificationIcon.height - bitmapData.height) / 2;
       paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, offsetY));
     } else if (bitmapData.width < bitmapData.height) {
       paddedIcon = new BitmapData(bitmapData.height, bitmapData.height, true, 0);
@@ -292,7 +292,7 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       paddedIcon = new BitmapData(bitmapData.width, bitmapData.height);
       paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
     }
-    childByTag.bitmap = paddedIcon;
+    notificationIcon.bitmap = paddedIcon;
   }
   startFadeIn() {
     this._fadeInElapsed = 0;

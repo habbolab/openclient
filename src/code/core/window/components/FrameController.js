@@ -101,9 +101,9 @@ var FrameController = class FrameController extends ContainerController {
     this._ready = true;
     this.activate();
     this.setupScaling();
-    let childByName = this.findChildByName("header_button_help");
-    if (childByName !== null) {
-      childByName.procedure = this._helpButtonProc;
+    let headerButtonHelp = this.findChildByName("header_button_help");
+    if (headerButtonHelp !== null) {
+      headerButtonHelp.procedure = this._helpButtonProc;
     }
     this.helpPage = this._helpPage;
     this.menuButtonVisible = false;
@@ -116,9 +116,9 @@ var FrameController = class FrameController extends ContainerController {
   }
   set helpPage(helpPage) {
     this._helpPage = helpPage;
-    let childByName = this.findChildByName("header_button_help");
-    if (childByName !== null) {
-      childByName.visible = this._helpPage !== "";
+    let headerButtonHelp = this.findChildByName("header_button_help");
+    if (headerButtonHelp !== null) {
+      headerButtonHelp.visible = this._helpPage !== "";
     }
   }
   get menuButton() {

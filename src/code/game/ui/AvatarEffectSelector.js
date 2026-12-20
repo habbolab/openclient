@@ -49,15 +49,15 @@ var AvatarEffectSelector = class {
     return this._disposed;
   }
   createWindow() {
-    let assetByName = this._windowManager?.assets.getAssetByName("effect_selector");
-    this._window = this._windowManager?.buildFromXML(assetByName?.content, 2);
+    let effectSelector = this._windowManager?.assets.getAssetByName("effect_selector");
+    this._window = this._windowManager?.buildFromXML(effectSelector?.content, 2);
     if (this._window == null) return;
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    let childByName = this._window.findChildByName("effect_list");
-    if (childByName == null || this._avatarRenderManager == null) return;
+    let effectList = this._window.findChildByName("effect_list");
+    if (effectList == null || this._avatarRenderManager == null) return;
     let animationManager = this._avatarRenderManager.getAnimationManager();
     if (animationManager == null) return;
-    let listItem = childByName.getListItemAt(0);
+    let listItem = effectList.getListItemAt(0);
     if (listItem == null) return;
     let maxEffectId = 0;
     for (let animationName of animationManager.animations?.keys() ?? [])
@@ -70,7 +70,7 @@ var AvatarEffectSelector = class {
       let animation = animationManager.animations?.get(`fx.${i}`) ?? null;
       item.caption = animation == null ? "Empty effect" : `${animation.toString()} (${i})`;
       item.addEventListener(WindowMouseEvent.CLICK, this.onEffectListItemClick);
-      childByName.addListItem(item);
+      effectList.addListItem(item);
     }
   }
   onClose = __name((event) => {

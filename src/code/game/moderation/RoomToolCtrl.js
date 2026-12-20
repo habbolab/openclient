@@ -22,10 +22,10 @@ var RoomToolCtrl = class RoomToolCtrl {
   }
   show() {
     this._frame = this._main.getXmlWindow("roomtool_frame");
-    let listItemByName = this._frame?.findChildByName("list_cont")?.getListItemByName("room_cont");
-    this._roomDataTemplate = listItemByName?.findChildByName("room_data");
+    let roomContainer = this._frame?.findChildByName("list_cont")?.getListItemByName("room_cont");
+    this._roomDataTemplate = roomContainer?.findChildByName("room_data");
     if (this._roomDataTemplate) {
-      listItemByName?.removeChild(this._roomDataTemplate);
+      roomContainer?.removeChild(this._roomDataTemplate);
     }
     this._main.messageHandler.addRoomInfoListener(this);
     this._main.connection?.send(new GetModeratorRoomInfoMessageComposer(this._flatId));
@@ -128,9 +128,9 @@ var RoomToolCtrl = class RoomToolCtrl {
     if (!this._main.initMsg?.roomKickPermission) {
       this._kickCheck?.disable();
     }
-    let childByName = this._frame?.findChildByName("owner_name_txt");
-    if (childByName != null) {
-      childByName.procedure = this.onOwnerName;
+    let ownerNameText = this._frame?.findChildByName("owner_name_txt");
+    if (ownerNameText != null) {
+      ownerNameText.procedure = this.onOwnerName;
     }
     this.onRoomChange();
   }
@@ -150,27 +150,27 @@ var RoomToolCtrl = class RoomToolCtrl {
       return;
     }
     if (roomDataWindow == null) return;
-    let childByName = roomDataWindow.findChildByName("name");
-    if (childByName != null) {
-      childByName.caption = roomData.name;
-      childByName.height = childByName.textHeight + 5;
+    let name = roomDataWindow.findChildByName("name");
+    if (name != null) {
+      name.caption = roomData.name;
+      name.height = name.textHeight + 5;
     }
-    let childByName2 = roomDataWindow.findChildByName("desc");
-    if (childByName2 != null) {
-      childByName2.caption = roomData.desc;
-      childByName2.height = childByName2.textHeight + 5;
+    let description = roomDataWindow.findChildByName("desc");
+    if (description != null) {
+      description.caption = roomData.desc;
+      description.height = description.textHeight + 5;
     }
-    let childByName3 = roomDataWindow.findChildByName("tags_cont");
-    let tagsText = childByName3?.findChildByName("tags_txt");
-    if (childByName3 != null && tagsText != null) {
+    let tagsContainer = roomDataWindow.findChildByName("tags_cont");
+    let tagsText = tagsContainer?.findChildByName("tags_txt");
+    if (tagsContainer != null && tagsText != null) {
       tagsText.caption = this.getTagsAsString(roomData.tags ?? []);
       tagsText.height = tagsText.textHeight + 5;
-      childByName3.height = tagsText.height;
+      tagsContainer.height = tagsText.height;
       if ((roomData.tags?.length ?? 0) < 1) {
-        roomDataWindow.removeChild(childByName3);
+        roomDataWindow.removeChild(tagsContainer);
       }
     }
-    RoomToolCtrl.moveChildrenToColumn(roomDataWindow, childByName?.y ?? 0, 0);
+    RoomToolCtrl.moveChildrenToColumn(roomDataWindow, name?.y ?? 0, 0);
     roomDataWindow.height = RoomToolCtrl.getLowestPoint(roomDataWindow);
     listItemByName.height = roomDataWindow.height + 2 * roomDataWindow.y;
   }

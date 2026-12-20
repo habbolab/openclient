@@ -123,21 +123,21 @@ var PaidNameChangeRequirements = class {
       )
         continue;
       requirementRow.y = nextY;
-      let childByName = requirementRow.findChildByName("mark");
-      if (WindowTypeGuards.isStaticBitmapWrapperWindow(childByName)) {
-        childByName.assetUri = this._requirementsMet[requirementKey] ? "common_check_mark" : "common_check_mark_grey";
+      let mark = requirementRow.findChildByName("mark");
+      if (WindowTypeGuards.isStaticBitmapWrapperWindow(mark)) {
+        mark.assetUri = this._requirementsMet[requirementKey] ? "common_check_mark" : "common_check_mark_grey";
       }
-      let childByName2 = requirementRow.findChildByName("label");
-      if (childByName2)
+      let label = requirementRow.findChildByName("label");
+      if (label)
         switch (requirementKey) {
           case "club":
-            childByName2.caption = localize("profile.requirements.requirement01", "Active Habbo Club membership");
+            label.caption = localize("profile.requirements.requirement01", "Active Habbo Club membership");
             break;
           case "cooldown":
-            childByName2.caption = localize("avatareditor.name.wait_complete", "30-day waiting period complete");
+            label.caption = localize("avatareditor.name.wait_complete", "30-day waiting period complete");
             break;
           case "slots":
-            childByName2.caption = localize(
+            label.caption = localize(
               "avatareditor.name.slots_used",
               `${this._reservationCount} of ${reservationLimit} reserved name slots used`,
               "count",
@@ -154,7 +154,7 @@ var PaidNameChangeRequirements = class {
         costs.x = 28;
         costs.y = 1;
       }
-      requirementRow.height = Math.max(24, childByName2 ? this.textHeight(childByName2) + 1 : costs.height + 1);
+      requirementRow.height = Math.max(24, label ? this.textHeight(label) + 1 : costs.height + 1);
       nextY = requirementRow.bottom + 4;
     }
     let divider = findControl("requirements_divider");

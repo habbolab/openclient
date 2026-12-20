@@ -44,18 +44,18 @@ var TalentLevelUpController = class {
     this._window.procedure = (windowEvent, windowModel) => {
       this.onWindowEvent(windowEvent, windowModel);
     };
-    let childByName = this._window.findChildByName("level_decoration");
-    if (childByName != null) {
-      childByName.assetUri = "${image.library.url}talent/" + track + "_levelup_" + level + ".png";
+    let levelDecoration = this._window.findChildByName("level_decoration");
+    if (levelDecoration != null) {
+      levelDecoration.assetUri = "${image.library.url}talent/" + track + "_levelup_" + level + ".png";
     }
-    let childByName2 = this._window.findChildByName("level_up_message");
-    let childByName3 = this._window.findChildByName("level_title");
+    let levelUpMessage = this._window.findChildByName("level_up_message");
+    let levelTitle = this._window.findChildByName("level_title");
     let levelDescription = this._window.findChildByName("level_description");
-    if (childByName2 != null) {
-      childByName2.caption = "${talent.track." + track + ".levelup.message}";
+    if (levelUpMessage != null) {
+      levelUpMessage.caption = "${talent.track." + track + ".levelup.message}";
     }
-    if (childByName3 != null) {
-      childByName3.caption = "${talent.track." + track + ".level." + level + ".title}";
+    if (levelTitle != null) {
+      levelTitle.caption = "${talent.track." + track + ".level." + level + ".title}";
     }
     if (levelDescription != null) {
       levelDescription.caption = "${talent.track." + track + ".level." + level + ".description}";
@@ -88,12 +88,12 @@ var TalentLevelUpController = class {
       hasReward = true;
     }
     if (rewardList.numListItems < 1) {
-      let childByName = this._window.findChildByName("level_rewards");
-      let childByName2 = this._window.findChildByName("level_up_layout");
-      if (childByName != null) {
-        childByName.visible = false;
+      let levelRewards = this._window.findChildByName("level_rewards");
+      let levelUpLayout = this._window.findChildByName("level_up_layout");
+      if (levelRewards != null) {
+        levelRewards.visible = false;
       }
-      childByName2?.arrangeListItems();
+      levelUpLayout?.arrangeListItems();
     }
   }
   onTalentLevelUp(talentLevelUpMessageEvent) {
@@ -116,13 +116,13 @@ var TalentLevelUpController = class {
   createRewardPerk(talentTrackRewardPerk) {
     let perkItem = this._rewardPerkTemplate?.clone();
     if (perkItem == null) return null;
-    let childByName = perkItem.findChildByName("perk_image");
-    let childByName2 = perkItem.findChildByName("perk_name");
-    if (childByName?.widget != null) {
-      childByName.widget.badgeId = talentTrackRewardPerk.perkId;
+    let perkImage = perkItem.findChildByName("perk_image");
+    let perkName = perkItem.findChildByName("perk_name");
+    if (perkImage?.widget != null) {
+      perkImage.widget.badgeId = talentTrackRewardPerk.perkId;
     }
-    if (childByName2 != null) {
-      childByName2.caption = "${perk." + talentTrackRewardPerk.perkId + ".name}";
+    if (perkName != null) {
+      perkName.caption = "${perk." + talentTrackRewardPerk.perkId + ".name}";
     }
     return perkItem;
   }
@@ -139,9 +139,9 @@ var TalentLevelUpController = class {
       }
     } else {
       rewardItem = this._rewardVipTemplate?.clone() ?? null;
-      let childByName = rewardItem?.findChildByName("vip_length");
-      if (childByName != null) {
-        childByName.caption =
+      let vipLength = rewardItem?.findChildByName("vip_length");
+      if (vipLength != null) {
+        vipLength.caption =
           this._habboTalent?.localizationManager?.getLocalizationWithParams(
             "catalog.vip.item.header.days",
             "",

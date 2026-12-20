@@ -55,9 +55,9 @@ var Badge = class Badge {
     this._isSelected = isSelected;
     if (this._bGCOLOR == null || this._window == null) return;
     this._bGCOLOR.color = this._isUnseen ? Badge.THUMB_COLOR_UNSEEN : Badge.THUMB_COLOR_NORMAL;
-    let childByName = this._window.findChildByName("outline");
-    if (childByName != null) {
-      childByName.visible = isSelected;
+    let outline = this._window.findChildByName("outline");
+    if (outline != null) {
+      outline.visible = isSelected;
     }
   }
   get isUnseen() {
@@ -82,13 +82,13 @@ var Badge = class Badge {
   initWindow() {
     this._window = Badge._badgeItemTemplate?.clone();
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("badge");
-    let widget = childByName?.widget;
+    let badge = this._window.findChildByName("badge");
+    let widget = badge?.widget;
     if (widget != null) {
       widget.badgeId = this.badgeId;
     }
-    if (childByName != null) {
-      childByName.visible = true;
+    if (badge != null) {
+      badge.visible = true;
     }
     this._bGCOLOR = this._window.findChildByTag("BG_COLOR");
     this._window.procedure = (windowEvent, windowModel) => this.itemEventProc(windowEvent, windowModel);

@@ -21,15 +21,15 @@ var MovingBackgroundObjects = class MovingBackgroundObjects {
     this._objectTypeMapping.reset();
   }
   initialize(layoutWindow) {
-    let childByName = layoutWindow.findChildByName("moving_objects_container");
-    if (!(childByName == null || this._objects.length > 0 || this._landingView == null))
+    let movingObjectsContainer = layoutWindow.findChildByName("moving_objects_container");
+    if (!(movingObjectsContainer == null || this._objects.length > 0 || this._landingView == null))
       for (let i = 1; i <= MovingBackgroundObjects.MAX_OBJECTS; i++) {
         let dataContent =
           this._timingCode.length === 0
             ? this._landingView.getProperty(`landing.view.bgobject.${i}`)
             : this._landingView.getProperty(`landing.view.${this._timingCode}.bgobject.${i}`);
         if (dataContent.length === 0) continue;
-        let objectByDataContent = this.getObjectByDataContent(i, dataContent, childByName);
+        let objectByDataContent = this.getObjectByDataContent(i, dataContent, movingObjectsContainer);
         if (objectByDataContent != null) {
           this._objects.push(objectByDataContent);
         }

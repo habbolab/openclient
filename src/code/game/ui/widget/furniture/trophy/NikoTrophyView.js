@@ -13,28 +13,28 @@ var NikoTrophyView = class {
     this._widget = null;
   }
   showInterface() {
-    let assetByName = this._widget?.assets?.getAssetByName("niko_trophy");
-    if (assetByName?.content == null) return false;
+    let nikoTrophy = this._widget?.assets?.getAssetByName("niko_trophy");
+    if (nikoTrophy?.content == null) return false;
     if (this._window == null) {
-      this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
+      this._window = this._widget?.windowManager?.buildFromXML(nikoTrophy.content);
     }
     this._window?.center();
     this._window?.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onCloseElem);
-    let childByName = this._window?.findChildByName("html_textbox");
-    if (childByName != null && this._widget?.localizations != null)
+    let htmlTextbox = this._window?.findChildByName("html_textbox");
+    if (htmlTextbox != null && this._widget?.localizations != null)
       switch (this._viewType) {
         case TrophyFurniWidget.VIEW_NIKO_GOLD:
-          childByName.text = this._widget.localizations.getLocalization("niko.trophy.description.gold");
+          htmlTextbox.text = this._widget.localizations.getLocalization("niko.trophy.description.gold");
           break;
         case TrophyFurniWidget.VIEW_NIKO_SILVER:
-          childByName.text = this._widget.localizations.getLocalization("niko.trophy.description.silver");
+          htmlTextbox.text = this._widget.localizations.getLocalization("niko.trophy.description.silver");
           break;
       }
     this._window?.findChildByName("store_link")?.addEventListener(WindowMouseEvent.CLICK, this.onAppstoreLink);
-    let childByName2 = this._window?.findChildByName("date");
-    if (childByName2 != null && this._widget?.localizations != null) {
+    let date = this._window?.findChildByName("date");
+    if (date != null && this._widget?.localizations != null) {
       this._widget.localizations.registerParameter("trophy.niko.date", "date", this._widget.date);
-      childByName2.text = this._widget.localizations.getLocalization("trophy.niko.date");
+      date.text = this._widget.localizations.getLocalization("trophy.niko.date");
     }
     let image = this._window?.findChildByName("preview_image");
     if (image != null) {

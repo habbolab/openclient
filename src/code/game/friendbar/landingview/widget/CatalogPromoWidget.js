@@ -15,14 +15,14 @@ var CatalogPromoWidget = class {
     this._container = this._landingView?.getXmlWindow(this.xmlAssetName);
     if (this._container == null || this._landingView == null) return;
     this._targetCatalogPageName = this._landingView.getProperty("landing.view.catalog.promo.target");
-    let childByName = this._container.findChildByName("picture");
-    if (childByName != null) {
-      childByName.assetUri = this._landingView.getProperty("landing.view.catalog.promo.image.uri");
+    let picture = this._container.findChildByName("picture");
+    if (picture != null) {
+      picture.assetUri = this._landingView.getProperty("landing.view.catalog.promo.image.uri");
     }
     this._container
       .findChildByName("open_page_button")
       ?.addEventListener(WindowMouseEvent.CLICK, this.onOpenPageButtonClicked);
-    this._container.visible = !(this._targetCatalogPageName === "" && (childByName?.assetUri ?? "") === "");
+    this._container.visible = !(this._targetCatalogPageName === "" && (picture?.assetUri ?? "") === "");
     this.setCustomLocalization(
       "catalog_promo_caption",
       "landing.view.catalog.promo.caption",

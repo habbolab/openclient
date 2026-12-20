@@ -37,10 +37,10 @@ var AbstractTimerElementHandler = class {
     return this._isFloating;
   }
   setTimer(seconds) {
-    let childByName = this._window?.findChildByName("countdown_widget");
-    let widget = childByName?.widget;
-    if (childByName != null) {
-      childByName.visible = seconds > 0;
+    let countdownWidget = this._window?.findChildByName("countdown_widget");
+    let widget = countdownWidget?.widget;
+    if (countdownWidget != null) {
+      countdownWidget.visible = seconds > 0;
     }
     if (widget != null) {
       widget.seconds = seconds;
@@ -48,12 +48,12 @@ var AbstractTimerElementHandler = class {
     this.setCaption(seconds > 0 ? this._timeRemainingKey : this._expiredKey);
   }
   setCaption(captionKey) {
-    let childByName = this._window?.findChildByName("timer_caption_txt");
+    let timerCaptionText = this._window?.findChildByName("timer_caption_txt");
     let hasCaption = captionKey != null && captionKey !== "";
-    if (childByName != null) {
-      childByName.visible = hasCaption;
+    if (timerCaptionText != null) {
+      timerCaptionText.visible = hasCaption;
       if (hasCaption) {
-        childByName.caption = "${" + captionKey + "}";
+        timerCaptionText.caption = "${" + captionKey + "}";
       }
     }
   }

@@ -72,11 +72,11 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   }
   onGroupDetails(groupDetailsData) {
     if (this._selectedGroupId !== groupDetailsData.groupId || this._window == null) return;
-    let childByName = this._window.findChildByName("group_cont");
-    if (childByName != null) {
-      for (; childByName.numChildren > 0;) childByName.removeChildAt(0);
-      this._groupDetailsCtrl?.onGroupDetails(childByName, groupDetailsData);
-      childByName.invalidate?.();
+    let groupContainer = this._window.findChildByName("group_cont");
+    if (groupContainer != null) {
+      for (; groupContainer.numChildren > 0;) groupContainer.removeChildAt(0);
+      this._groupDetailsCtrl?.onGroupDetails(groupContainer, groupDetailsData);
+      groupContainer.invalidate?.();
     }
   }
   onRelationshipStatusInfo(e, map) {
@@ -143,9 +143,9 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     }
     if (this._noGroupsWindow == null) {
       this._noGroupsWindow = this._manager.getXmlWindow("no_groups");
-      let childByName = this._noGroupsWindow?.findChildByName("view_groups_button") ?? null;
-      if (childByName != null) {
-        childByName.procedure = this.onViewGroups;
+      let viewGroupsButton = this._noGroupsWindow?.findChildByName("view_groups_button") ?? null;
+      if (viewGroupsButton != null) {
+        viewGroupsButton.procedure = this.onViewGroups;
       }
     }
     this._window = this._manager.getXmlWindow("new_extended_profile");
@@ -155,13 +155,13 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     this._window.findChildByName("rooms_button").procedure = this.onRooms;
     this._groupsList = this._window.findChildByName("groups_list");
     this._window.center();
-    let childByName = this._window.findChildByName("change_own_name");
-    if (childByName != null) {
-      childByName.caption = this._manager.localization.getLocalization(
+    let changeOwnName = this._window.findChildByName("change_own_name");
+    if (changeOwnName != null) {
+      changeOwnName.caption = this._manager.localization.getLocalization(
         "help.tutorial.button.changename",
         "Change Name",
       );
-      childByName.procedure = (windowEvent) => {
+      changeOwnName.procedure = (windowEvent) => {
         if (
           windowEvent instanceof WindowEvent &&
           windowEvent.type === WindowMouseEvent.CLICK &&
@@ -257,10 +257,10 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
       String(this._data.guilds.length),
     );
     if (this._data.guilds.length < 1 && this._noGroupsWindow != null) {
-      let childByName = this._window.findChildByName("group_cont");
-      if (childByName != null) {
-        for (; childByName.numChildren > 0;) childByName.removeChildAt(0);
-        childByName.addChild(this._noGroupsWindow);
+      let groupContainer = this._window.findChildByName("group_cont");
+      if (groupContainer != null) {
+        for (; groupContainer.numChildren > 0;) groupContainer.removeChildAt(0);
+        groupContainer.addChild(this._noGroupsWindow);
       }
       this._noGroupsWindow.findChildByName("no_groups_caption").caption = this._manager.localization.getLocalization(
         isOwnProfile ? "extendedprofile.nogroups.me" : "extendedprofile.nogroups.user",
@@ -328,16 +328,16 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     this._window.findChildByName("change_own_attributes").visible = isOwnProfile;
     this._window.findChildByName("levelValue").caption = String(this._data._accountLevel);
     this._window.findChildByName("badgeCount").caption = String(this._data._totalBadges);
-    let childByName = this._window.findChildByName("badgeRank");
-    if (childByName != null) {
-      childByName.visible = this._data.totalBadgesRank >= 0;
-      if (childByName.visible) {
-        childByName.caption = `(#${this._data.totalBadgesRank})`;
+    let badgeRank = this._window.findChildByName("badgeRank");
+    if (badgeRank != null) {
+      badgeRank.visible = this._data.totalBadgesRank >= 0;
+      if (badgeRank.visible) {
+        badgeRank.caption = `(#${this._data.totalBadgesRank})`;
       }
     }
-    let childByName2 = this._window.findChildByName("starGemCount");
-    if (childByName2 != null) {
-      childByName2.caption = String(this._data._starGemCount);
+    let starGemCount = this._window.findChildByName("starGemCount");
+    if (starGemCount != null) {
+      starGemCount.caption = String(this._data._starGemCount);
     }
     this._window.findChildByName("blocked_container").visible =
       this._manager.sessionDataManager?.isBlocked(this._data.userId) ?? false;
@@ -428,19 +428,19 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
   }
   populateBadgeDetails(badgeName, badgeDescription, selectedBadgeData) {
     this.createBadgeDetails();
-    let childByName = this._badgeDetails?.findChildByName("details_list");
-    let childByName2 = this._badgeDetails?.findChildByName("name");
-    let childByName3 = this._badgeDetails?.findChildByName("description");
+    let detailsList = this._badgeDetails?.findChildByName("details_list");
+    let name = this._badgeDetails?.findChildByName("name");
+    let description = this._badgeDetails?.findChildByName("description");
     let rarityTag = this._badgeDetails?.findChildByName("rarity_tag");
     let rarityBorder = this._badgeDetails?.findChildByName("rarity_border");
     let rarityText = this._badgeDetails?.findChildByName("rarity");
     let ownerCountText = this._badgeDetails?.findChildByName("owner_count");
-    if (childByName2 != null) {
-      childByName2.text = badgeName;
+    if (name != null) {
+      name.text = badgeName;
     }
-    if (childByName3 != null) {
-      childByName3.visible = badgeDescription !== "";
-      childByName3.text = badgeDescription;
+    if (description != null) {
+      description.visible = badgeDescription !== "";
+      description.text = badgeDescription;
     }
     let hasBadgeData = selectedBadgeData != null;
     if (rarityTag != null) {
@@ -490,9 +490,9 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
           ) ?? "";
       }
     }
-    if (childByName != null && this._badgeDetails != null) {
-      childByName.arrangeListItems();
-      this._badgeDetails.height = childByName.y + childByName.height + 6;
+    if (detailsList != null && this._badgeDetails != null) {
+      detailsList.arrangeListItems();
+      this._badgeDetails.height = detailsList.y + detailsList.height + 6;
     }
   }
   disposeBadgeDetails() {

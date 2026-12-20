@@ -22,9 +22,9 @@ var SearchView = class {
       this._searchStr.procedure = this.onSearchInput.bind(this);
       this._searchStr.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onSearchStrInput);
     }
-    let childByName = container.findChildByName("search_but");
-    if (childByName != null) {
-      childByName.procedure = this.onSearchButtonClick.bind(this);
+    let searchButton = container.findChildByName("search_but");
+    if (searchButton != null) {
+      searchButton.procedure = this.onSearchButtonClick.bind(this);
     }
     this._friendList?.refreshButton(container, "search", true, null, 0);
   }
@@ -109,18 +109,18 @@ var SearchView = class {
     let item = this._list.getListItemAt(index);
     if (item == null) {
       if (!visible || ((item = this._friendList.getXmlWindow("search_entry")), item == null)) return true;
-      let childByName = item.findChildByName("bg_region");
-      if (childByName != null) {
-        childByName.procedure = this.onSearchEntry.bind(this);
+      let backgroundRegion = item.findChildByName("bg_region");
+      if (backgroundRegion != null) {
+        backgroundRegion.procedure = this.onSearchEntry.bind(this);
       }
       this._list.addListItem(item);
     }
     item.height = visible ? 20 : 0;
     item.visible = visible;
     item.id = avatarId;
-    let childByName = item.findChildByName("bg_region");
-    if (childByName != null) {
-      childByName.id = avatarId;
+    let backgroundRegion = item.findChildByName("bg_region");
+    if (backgroundRegion != null) {
+      backgroundRegion.id = avatarId;
     }
     this.refreshFigure(item, figure, avatarId < 0);
     this._friendList.refreshText(item, "name", name != null, name ?? "");
@@ -134,28 +134,28 @@ var SearchView = class {
       avatarId,
     );
     ExtendedProfileIcon.setUserInfoState(false, item);
-    let childByName2 = item.findChildByName("user_info_region");
-    if (childByName2 != null) {
-      childByName2.visible = avatarId > 0;
+    let userInfoRegion = item.findChildByName("user_info_region");
+    if (userInfoRegion != null) {
+      userInfoRegion.visible = avatarId > 0;
     }
     return false;
   }
   refreshFigure(item, figure, isGroup = false) {
-    let childByName = item.getChildByName("face");
-    if (childByName != null) {
+    let face = item.getChildByName("face");
+    if (face != null) {
       if (figure == null || figure === "") {
-        childByName.visible = false;
+        face.visible = false;
         return;
       }
-      childByName.bitmap = isGroup
+      face.bitmap = isGroup
         ? (this._friendList?.getSmallGroupBadgeBitmap(figure) ?? null)
         : (this._friendList?.getAvatarFaceBitmap(figure) ?? null);
-      if (childByName.bitmap != null) {
-        childByName.width = childByName.bitmap.width;
-        childByName.height = childByName.bitmap.height;
-        childByName.visible = true;
+      if (face.bitmap != null) {
+        face.width = face.bitmap.width;
+        face.height = face.bitmap.height;
+        face.visible = true;
       } else {
-        childByName.visible = false;
+        face.visible = false;
       }
     }
   }

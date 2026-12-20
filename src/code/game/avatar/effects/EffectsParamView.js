@@ -29,51 +29,51 @@ var EffectsParamView = class {
   updateView(shownEffect) {
     this._shownEffect = shownEffect;
     this._container.visible = true;
-    let childByName = this._container.findChildByName("time_left_bg");
-    let childByName2 = this._container.findChildByName("save_to_activate");
-    let childByName3 = this._container.findChildByName("effect_name");
+    let timeLeftBackground = this._container.findChildByName("time_left_bg");
+    let saveToActivate = this._container.findChildByName("save_to_activate");
+    let effectName = this._container.findChildByName("effect_name");
     if (shownEffect == null) {
-      if (childByName != null) {
-        childByName.visible = false;
+      if (timeLeftBackground != null) {
+        timeLeftBackground.visible = false;
       }
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      if (saveToActivate != null) {
+        saveToActivate.visible = false;
       }
-      if (childByName3 != null) {
-        childByName3.visible = false;
+      if (effectName != null) {
+        effectName.visible = false;
       }
       return;
     }
-    if (childByName3 != null) {
-      childByName3.visible = true;
-      childByName3.caption = `$${"{fx_" + shownEffect.type + "}"}`;
+    if (effectName != null) {
+      effectName.visible = true;
+      effectName.caption = `$${"{fx_" + shownEffect.type + "}"}`;
     }
     if (!shownEffect.isActive && !shownEffect.isPermanent) {
-      if (childByName != null) {
-        childByName.visible = false;
+      if (timeLeftBackground != null) {
+        timeLeftBackground.visible = false;
       }
-      if (childByName2 != null) {
-        childByName2.visible = true;
+      if (saveToActivate != null) {
+        saveToActivate.visible = true;
       }
       this._countdownTimer?.stop();
     } else {
       this._effectSecondsLeft = shownEffect.secondsLeft;
       this.setSecondsLeft(shownEffect.secondsLeft, shownEffect.duration, shownEffect.isPermanent);
-      if (childByName != null) {
-        childByName.visible = true;
+      if (timeLeftBackground != null) {
+        timeLeftBackground.visible = true;
       }
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      if (saveToActivate != null) {
+        saveToActivate.visible = false;
       }
       this._countdownTimer?.start();
     }
   }
   setSecondsLeft(secondsLeft, duration, isPermanent) {
-    let childByName = this._container.findChildByName("time_left_bg");
-    let childByName2 = childByName?.findChildByName("progress_bar_bitmap");
-    let childByName3 = childByName?.findChildByName("effect_time_left");
-    if (childByName == null || childByName2 == null || childByName3 == null) return;
-    let bitmapData = new BitmapData(childByName2.width, childByName2.height, false, 0);
+    let timeLeftBackground = this._container.findChildByName("time_left_bg");
+    let progressBarBitmap = timeLeftBackground?.findChildByName("progress_bar_bitmap");
+    let effectTimeLeft = timeLeftBackground?.findChildByName("effect_time_left");
+    if (timeLeftBackground == null || progressBarBitmap == null || effectTimeLeft == null) return;
+    let bitmapData = new BitmapData(progressBarBitmap.width, progressBarBitmap.height, false, 0);
     let progressSeconds = isPermanent ? duration : secondsLeft;
     let flashRectangle = new FlashRectangle(
       0,
@@ -82,19 +82,19 @@ var EffectsParamView = class {
       bitmapData.height,
     );
     bitmapData.fillRect(flashRectangle, 2146080);
-    childByName2.bitmap = bitmapData;
+    progressBarBitmap.bitmap = bitmapData;
     let label;
     if (isPermanent) {
-      childByName3.caption = "${avatareditor.effects.active.permanent}";
-      label = childByName3.text;
+      effectTimeLeft.caption = "${avatareditor.effects.active.permanent}";
+      label = effectTimeLeft.text;
     } else if (secondsLeft > 3600 * 24) {
-      childByName3.caption = "${avatareditor.effects.active.daysleft}";
-      label = childByName3.text;
+      effectTimeLeft.caption = "${avatareditor.effects.active.daysleft}";
+      label = effectTimeLeft.text;
       let b = Math.floor(secondsLeft / (3600 * 24));
       label = label.replace("%days_left%", b.toString());
     } else {
-      childByName3.caption = "${avatareditor.effects.active.timeleft}";
-      label = childByName3.text;
+      effectTimeLeft.caption = "${avatareditor.effects.active.timeleft}";
+      label = effectTimeLeft.text;
       let b = secondsLeft;
       let hours = Math.floor(b / 3600);
       let minutes = Math.floor(b / 60) % 60;
@@ -108,7 +108,7 @@ var EffectsParamView = class {
         label = label.replace("%time_left%", `${minutesPad}${minutes}:${secondsPad}${seconds}`);
       }
     }
-    childByName3.text = label;
+    effectTimeLeft.text = label;
   }
   onBuyButtonClick = __name((event) => {
     this._model?.controller.manager.catalog?.openCatalogPage(this._catalogPageName);

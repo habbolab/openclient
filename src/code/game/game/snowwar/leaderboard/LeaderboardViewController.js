@@ -522,10 +522,10 @@ var LeaderboardViewController = class LeaderboardViewController {
           previousItem.findChildByName("divider").visible = false;
         }
       }
-      let childByName = c.findChildByName("imageRegion");
-      if (childByName != null) {
-        childByName.id = d.userId;
-        childByName.addEventListener(WindowMouseEvent.CLICK, isGroup ? this.onGroupImageRegion : this.onImageRegion);
+      let imageRegion = c.findChildByName("imageRegion");
+      if (imageRegion != null) {
+        imageRegion.id = d.userId;
+        imageRegion.addEventListener(WindowMouseEvent.CLICK, isGroup ? this.onGroupImageRegion : this.onImageRegion);
       }
       this._list.addListItem(c);
     }
@@ -551,9 +551,9 @@ var LeaderboardViewController = class LeaderboardViewController {
           if (b != null) {
             b.findChildByName("divider").visible = false;
           }
-          let childByName = emptyItem.findChildByName("imageRegion");
-          if (childByName != null) {
-            emptyItem.removeChild(childByName);
+          let imageRegion = emptyItem.findChildByName("imageRegion");
+          if (imageRegion != null) {
+            emptyItem.removeChild(imageRegion);
           }
           this._list.addListItem(emptyItem);
         }

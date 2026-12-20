@@ -24,16 +24,16 @@ var EnforceCategoryCtrl = class {
     this._window.procedure = this.windowProcedure;
     this._window.center();
     this._window.findChildByName("header_button_close").visible = false;
-    let childByName = this._window.findChildByName("trade_mode");
-    childByName?.populate([
+    let tradeMode = this._window.findChildByName("trade_mode");
+    tradeMode?.populate([
       "${navigator.roomsettings.trade_not_allowed}",
       "${navigator.roomsettings.trade_not_with_Controller}",
       "${navigator.roomsettings.trade_allowed}",
     ]);
-    if (childByName != null) {
-      childByName.selection = 0;
+    if (tradeMode != null) {
+      tradeMode.selection = 0;
     }
-    let childByName2 = this._window.findChildByName("category");
+    let category = this._window.findChildByName("category");
     this._visibleAndSelectableCategories = [];
     for (let category of this._navigator.data.visibleCategories)
       if (
@@ -42,9 +42,9 @@ var EnforceCategoryCtrl = class {
       ) {
         this._visibleAndSelectableCategories.push(category);
       }
-    childByName2?.populate(this._visibleAndSelectableCategories.map((category) => category.visibleName));
-    if (childByName2 != null) {
-      childByName2.selection = 0;
+    category?.populate(this._visibleAndSelectableCategories.map((category) => category.visibleName));
+    if (category != null) {
+      category.selection = 0;
     }
   }
   close() {

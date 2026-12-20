@@ -107,7 +107,7 @@ var MemoryGraphOutput = class MemoryGraphOutput {
     rect.y -= freeMegaBytes;
     rect.height = freeMegaBytes;
     graphBitmap.fillRect(rect, rect.top > graphBitmap.height ? 4294936576 : 4278225151);
-    let childByName = this._window.findChildByName("check_purge");
+    let checkPurge = this._window.findChildByName("check_purge");
     if (MemoryGraphPurgeTrigger.isRunning) {
       graphBitmap.setPixel32(
         graphBitmap.width - 1,
@@ -119,9 +119,9 @@ var MemoryGraphOutput = class MemoryGraphOutput {
         graphBitmap.height - MemoryGraphPurgeTrigger.hardPurgeTriggerMegaBytes,
         4294901760,
       );
-      childByName.select();
+      checkPurge.select();
     } else {
-      childByName.unselect();
+      checkPurge.unselect();
     }
   }
   dialogEventProc = __name((event, window) => {

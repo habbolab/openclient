@@ -3,27 +3,27 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
     this._widget = widget;
     this._caption = caption;
     this._window = this._widget?.getXmlWindow("photo_purchase_confirmation");
-    let childByName = this._window?.content?.getChildByName("contentlist");
+    let contentlist = this._window?.content?.getChildByName("contentlist");
     if (this._widget?.component?.getBoolean("camera.competition.enabled"))
       TextWindowUtils.setHTMLLinkStyle(this._window?.findChildByName("competition_info"), 16777215, 16777215, 16777215);
-    else if (childByName != null) {
-      let listItemByName = childByName.getListItemByName("competition_wrapper");
-      if (listItemByName != null) {
-        childByName.removeListItem(listItemByName);
+    else if (contentlist != null) {
+      let competitionWrapper = contentlist.getListItemByName("competition_wrapper");
+      if (competitionWrapper != null) {
+        contentlist.removeListItem(competitionWrapper);
       }
     }
     if (this._widget?.component?.getBoolean("disclaimer.credit_spending.enabled")) this.setDisclaimerAccepted(false);
-    else if (childByName != null) {
-      let listItemByName = childByName.getListItemByName("disclaimer");
-      if (listItemByName != null) {
-        childByName.removeListItem(listItemByName);
+    else if (contentlist != null) {
+      let disclaimer = contentlist.getListItemByName("disclaimer");
+      if (disclaimer != null) {
+        contentlist.removeListItem(disclaimer);
       }
       this.setDisclaimerAccepted(true);
     }
-    if (!this._widget?.component?.getBoolean("camera.photo.publishing.enabled") && childByName != null) {
-      let listItemByName = childByName.getListItemByName("publish_wrapper");
-      if (listItemByName != null) {
-        childByName.removeListItem(listItemByName);
+    if (!this._widget?.component?.getBoolean("camera.photo.publishing.enabled") && contentlist != null) {
+      let publishWrapper = contentlist.getListItemByName("publish_wrapper");
+      if (publishWrapper != null) {
+        contentlist.removeListItem(publishWrapper);
       }
     }
     this._window?.resizeToFitContent();
@@ -54,9 +54,9 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
   _renderedPhotoLoader = null;
   animateIconToToolbar() {
     if (this._window == null || this._image == null) return;
-    let childByName = this._window.findChildByName("product_image");
+    let productImage = this._window.findChildByName("product_image");
     let flashPoint = new FlashPoint();
-    childByName?.getGlobalPosition(flashPoint);
+    productImage?.getGlobalPosition(flashPoint);
     let bitmapData = new BitmapData(120, 120, true, 0);
     let scale = bitmapData.width / this._image.width;
     let flashMatrix = new FlashMatrix(scale, 0, 0, scale, 0, 0);
@@ -67,14 +67,14 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
       flashPoint.x,
       flashPoint.y,
     );
-    let childByName2 = this._window.findChildByName("status_info");
-    if (childByName2) {
-      childByName2.caption =
+    let statusInfo = this._window.findChildByName("status_info");
+    if (statusInfo) {
+      statusInfo.caption =
         this._widget?.localizations?.getLocalization("camera.purchase.successful", "camera.purchase.successful") ?? "";
     }
-    let childByName3 = this._window.findChildByName("buy_button");
-    if (childByName3) {
-      childByName3.caption =
+    let buyButton = this._window.findChildByName("buy_button");
+    if (buyButton) {
+      buyButton.caption =
         this._widget?.localizations?.getLocalization(
           "camera.buy.another.button.text",
           "camera.buy.another.button.text",
@@ -108,11 +108,11 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
   }
   setRenderingFailed() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("product_image");
-    if (childByName != null) {
-      this._image = new BitmapData(Math.max(1, childByName.width), Math.max(1, childByName.height), false, 0);
-      childByName.bitmap?.dispose();
-      childByName.bitmap = this._image.clone();
+    let productImage = this._window.findChildByName("product_image");
+    if (productImage != null) {
+      this._image = new BitmapData(Math.max(1, productImage.width), Math.max(1, productImage.height), false, 0);
+      productImage.bitmap?.dispose();
+      productImage.bitmap = this._image.clone();
     }
     this.setState(PhotoPurchaseConfirmationDialog.STATE_RENDERING_FAILED);
   }
@@ -213,32 +213,32 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
       );
     }
     this.setState(PhotoPurchaseConfirmationDialog.STATE_IMAGE_LOADED);
-    let childByName = this._window.findChildByName("competition_button");
-    if (childByName != null && childByName.y < 10) {
-      childByName.y = 10;
+    let competitionButton = this._window.findChildByName("competition_button");
+    if (competitionButton != null && competitionButton.y < 10) {
+      competitionButton.y = 10;
     }
   }
   setPrices(creditPrice, ducketPrice, publishDucketPrice) {
-    let childByName = this._window?.findChildByName("purchase_credit_cost_text");
-    if (childByName) {
-      childByName.text = creditPrice.toString();
+    let purchaseCreditCostText = this._window?.findChildByName("purchase_credit_cost_text");
+    if (purchaseCreditCostText) {
+      purchaseCreditCostText.text = creditPrice.toString();
     }
-    let childByName2 = this._window?.findChildByName("purchase_ducket_cost_text");
+    let purchaseDucketCostText = this._window?.findChildByName("purchase_ducket_cost_text");
     if (ducketPrice > 0) {
-      if (childByName2) {
-        childByName2.text = ducketPrice.toString();
+      if (purchaseDucketCostText) {
+        purchaseDucketCostText.text = ducketPrice.toString();
       }
     } else {
-      if (childByName2) {
-        childByName2.visible = false;
+      if (purchaseDucketCostText) {
+        purchaseDucketCostText.visible = false;
       }
       if (this._window?.findChildByName("ducket_icon")) {
         this._window.findChildByName("ducket_icon").visible = false;
       }
     }
-    let childByName3 = this._window?.findChildByName("publish_ducket_cost_text");
-    if (childByName3) {
-      childByName3.text = publishDucketPrice.toString();
+    let publishDucketCostText = this._window?.findChildByName("publish_ducket_cost_text");
+    if (publishDucketCostText) {
+      publishDucketCostText.text = publishDucketPrice.toString();
     }
   }
   hide() {
@@ -265,20 +265,20 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
         : true;
   }
   disableButtons(waiting) {
-    let childByName = this._window?.findChildByName("buy_button");
-    let childByName2 = this._window?.findChildByName("publish_button");
-    let childByName3 = this._window?.findChildByName("competition_button");
-    childByName?.disable();
-    childByName2?.disable();
-    childByName3?.disable();
+    let buyButton = this._window?.findChildByName("buy_button");
+    let publishButton = this._window?.findChildByName("publish_button");
+    let competitionButton = this._window?.findChildByName("competition_button");
+    buyButton?.disable();
+    publishButton?.disable();
+    competitionButton?.disable();
     if (waiting) {
-      let childByName = this._window?.findChildByName("cancel_button");
-      if (childByName) {
-        childByName.caption = this._widget?.localizations?.getLocalization("generic.close", "generic.close") ?? "";
+      let cancelButton = this._window?.findChildByName("cancel_button");
+      if (cancelButton) {
+        cancelButton.caption = this._widget?.localizations?.getLocalization("generic.close", "generic.close") ?? "";
       }
-      let childByName2 = this._window?.findChildByName("status_info");
-      if (childByName2) {
-        childByName2.caption =
+      let statusInfo = this._window?.findChildByName("status_info");
+      if (statusInfo) {
+        statusInfo.caption =
           this._widget?.localizations?.getLocalization("camera.purchase.pleasewait", "camera.purchase.pleasewait") ??
           "";
       }
@@ -287,22 +287,22 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
   setState(state) {
     if (this._window == null) return;
     this._state = state;
-    let childByName = this._window.findChildByName("buy_button");
-    let childByName2 = this._window.findChildByName("publish_button");
-    let childByName3 = this._window.findChildByName("competition_button");
+    let buyButton = this._window.findChildByName("buy_button");
+    let publishButton = this._window.findChildByName("publish_button");
+    let competitionButton = this._window.findChildByName("competition_button");
     switch (state) {
       case PhotoPurchaseConfirmationDialog.STATE_LOADING_IMAGE:
         this.disableButtons(false);
         break;
       case PhotoPurchaseConfirmationDialog.STATE_IMAGE_LOADED:
         if (this._disclaimerAccepted) {
-          childByName?.enable();
+          buyButton?.enable();
         }
         if (!this._publishDisabled) {
-          childByName2?.enable();
+          publishButton?.enable();
         }
         if (!this._competitionSubmitted) {
-          childByName3?.enable();
+          competitionButton?.enable();
         }
         break;
       case PhotoPurchaseConfirmationDialog.STATE_WAITING_PURCHASE_TO_COMPLETE:
@@ -327,12 +327,12 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
   }
   setImage(image) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("product_image");
-    if (childByName == null) return;
-    childByName.bitmap?.dispose();
-    childByName.bitmap = new BitmapData(Math.max(1, childByName.width), Math.max(1, childByName.height), true, 0);
-    let scale = childByName.width / image.width;
-    childByName.bitmap.draw(image, new FlashMatrix(scale, 0, 0, scale, 0, 0), null, null, null, true);
+    let productImage = this._window.findChildByName("product_image");
+    if (productImage == null) return;
+    productImage.bitmap?.dispose();
+    productImage.bitmap = new BitmapData(Math.max(1, productImage.width), Math.max(1, productImage.height), true, 0);
+    let scale = productImage.width / image.width;
+    productImage.bitmap.draw(image, new FlashMatrix(scale, 0, 0, scale, 0, 0), null, null, null, true);
     this._image = image;
   }
   onPublishTimerComplete = __name((event) => {
@@ -349,9 +349,9 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
         let bitmapData = new PngBitmapDataDecoder().decode(target.bytes);
         if (bitmapData != null) {
           this.setImage(bitmapData);
-          let childByName = this._window?.findChildByName("status_info");
-          if (childByName) {
-            childByName.caption =
+          let statusInfo = this._window?.findChildByName("status_info");
+          if (statusInfo) {
+            statusInfo.caption =
               this._widget?.localizations?.getLocalization("camera.confirm_phase.info", "camera.confirm_phase.info") ??
               "";
           }
@@ -429,13 +429,13 @@ var PhotoPurchaseConfirmationDialog = class PhotoPurchaseConfirmationDialog {
       }
   }, "windowEventHandler");
   setDisclaimerAccepted(disclaimerAccepted) {
-    let childByName = this._window?.findChildByName("buy_button");
-    if (childByName != null) {
+    let buyButton = this._window?.findChildByName("buy_button");
+    if (buyButton != null) {
       this._disclaimerAccepted = disclaimerAccepted;
       if (disclaimerAccepted && this._state === PhotoPurchaseConfirmationDialog.STATE_IMAGE_LOADED) {
-        childByName.enable();
+        buyButton.enable();
       } else {
-        childByName.disable();
+        buyButton.disable();
       }
     }
   }

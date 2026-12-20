@@ -89,13 +89,13 @@ var CategoryElementFactory = class CategoryElementFactory {
       k.id = blockIndex;
       k.visible = viewMode === ResultsModeEnum.TILES;
     } else {
-      let listItemByName = controls.getListItemByName("category_toggle_tiles");
-      let listItemByName2 = controls.getListItemByName("category_toggle_rows");
-      if (listItemByName != null) {
-        controls.removeListItem(listItemByName)?.dispose();
+      let categoryToggleTiles = controls.getListItemByName("category_toggle_tiles");
+      let categoryToggleRows = controls.getListItemByName("category_toggle_rows");
+      if (categoryToggleTiles != null) {
+        controls.removeListItem(categoryToggleTiles)?.dispose();
       }
-      if (listItemByName2 != null) {
-        controls.removeListItem(listItemByName2)?.dispose();
+      if (categoryToggleRows != null) {
+        controls.removeListItem(categoryToggleRows)?.dispose();
       }
     }
     controls.arrangeListItems();

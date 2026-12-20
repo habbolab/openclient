@@ -188,10 +188,10 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       this._productImageWidget = this._productImageWidgetWindow.widget;
       this._productImageWidgetWindow.visible = false;
     }
-    let assetByName = this._catalog?.assets.getAssetByName("gridItem");
-    this._gridItemLayout = assetByName?.content ?? null;
-    let assetByName2 = this._catalog?.assets.getAssetByName("ctlg_dyndeal_background");
-    this._dynDealBackground = assetByName2?.content?.clone() ?? null;
+    let gridItem = this._catalog?.assets.getAssetByName("gridItem");
+    this._gridItemLayout = gridItem?.content ?? null;
+    let ctlgDyndealBackground = this._catalog?.assets.getAssetByName("ctlg_dyndeal_background");
+    this._dynDealBackground = ctlgDyndealBackground?.content?.clone() ?? null;
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onPreviewProduct);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.ROOM_CHANGED, this.onRoomChanged);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SET_PREVIEWER_STUFFDATA, this.onStuffDataSet);
@@ -1035,10 +1035,10 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
   getEffectPreviewImage(effectId) {
     if (this._teaserImage == null) return { image: null, offset: null };
     let backgroundColor = 4291611852;
-    let childByName = this._window?.findChildByName("pixelsBackground");
-    if (childByName != null) {
-      childByName.visible = true;
-      backgroundColor = childByName.color;
+    let pixelsBackground = this._window?.findChildByName("pixelsBackground");
+    if (pixelsBackground != null) {
+      pixelsBackground.visible = true;
+      backgroundColor = pixelsBackground.color;
     }
     let bitmapData = new BitmapData(this._teaserImage.width, this._teaserImage.height, false, backgroundColor);
     let figure = this._catalog?.sessionDataManager?.figure ?? "";
@@ -1191,9 +1191,9 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
   }, "onStuffDataSet");
   onSpinnerEvent = __name((event) => {
     if (event.type !== CatalogWidgetSpinnerEvent.VALUE_CHANGED || this._previewProductEvent == null) return;
-    let childByName = this.window?.findChildByName("price_box_new");
-    if (childByName != null && this._catalog?.utils != null) {
-      this._catalog.utils.showPriceInContainer(childByName, this._previewProductEvent.offer);
+    let priceBoxNew = this.window?.findChildByName("price_box_new");
+    if (priceBoxNew != null && this._catalog?.utils != null) {
+      this._catalog.utils.showPriceInContainer(priceBoxNew, this._previewProductEvent.offer);
     }
   }, "onSpinnerEvent");
   onTotalPriceWidgetInitialized = __name((event) => {

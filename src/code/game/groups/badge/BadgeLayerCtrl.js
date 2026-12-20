@@ -33,12 +33,12 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
     let childByName = this._parentCtrl.partEditContainer?.findChildByName(BadgeLayerCtrl.PARENT_CONTAINER_NAME);
     this._layerWindow = this._manager.getXmlWindow("badge_layer");
     if (childByName == null || this._layerWindow == null) return;
-    let childByName2 = this._layerWindow.findChildByName("preview_container");
-    this._partPreview = childByName2?.findChildByName("part_preview");
+    let previewContainer = this._layerWindow.findChildByName("preview_container");
+    this._partPreview = previewContainer?.findChildByName("part_preview");
     if (this._partPreview != null) {
       this._partPreview.bitmap = this._manager.getButtonImage("badge_part_add");
     }
-    this._partButton = childByName2?.findChildByName("part_button");
+    this._partButton = previewContainer?.findChildByName("part_button");
     if (this._partButton != null) {
       this._partButton.procedure = (windowEvent, windowModel) => {
         this.onPartPreviewButtonClick(windowEvent, windowModel);

@@ -35,11 +35,11 @@ var CategoryBaseView = class {
     this._model?.controller.view.gridView.initFromList(this._model, categoryId);
   }
   activateTab(tabName) {
-    let childByTag = this._window?.findChildByName(tabName)?.findChildByTag("BITMAP");
-    TabUtils.setElementImage(childByTag, true);
+    let bitmap = this._window?.findChildByName(tabName)?.findChildByTag("BITMAP");
+    TabUtils.setElementImage(bitmap, true);
   }
   inactivateTab(tabName) {
-    let childByTag = this._window?.findChildByName(tabName)?.findChildByTag("BITMAP");
-    TabUtils.setElementImage(childByTag, false);
+    let bitmap = this._window?.findChildByName(tabName)?.findChildByTag("BITMAP");
+    TabUtils.setElementImage(bitmap, false);
   }
 };

@@ -28,24 +28,24 @@ var PhoneNumberCollectMinimizedView = class PhoneNumberCollectMinimizedView {
     this._window?.addEventListener(WindowMouseEvent.CLICK, this.onWindowClick);
     this._window?.addEventListener(WindowMouseEvent.OVER, this.onContainerMouseOver);
     this._window?.addEventListener(WindowMouseEvent.OUT, this.onContainerMouseOut);
-    let childByTag = this._window?.findChildByTag("BGCOLOR");
-    if (childByTag != null) {
-      childByTag.color = PhoneNumberCollectMinimizedView.BG_COLOR_DARK;
+    let bgcolor = this._window?.findChildByTag("BGCOLOR");
+    if (bgcolor != null) {
+      bgcolor.color = PhoneNumberCollectMinimizedView.BG_COLOR_DARK;
     }
   }
   onWindowClick = __name((event) => {
     this._component?.setCollectViewMinimized(false);
   }, "onWindowClick");
   onContainerMouseOver = __name((event) => {
-    let childByTag = this._window?.findChildByTag("BGCOLOR");
-    if (childByTag != null) {
-      childByTag.color = PhoneNumberCollectMinimizedView.BG_COLOR_LIGHT;
+    let bgcolor = this._window?.findChildByTag("BGCOLOR");
+    if (bgcolor != null) {
+      bgcolor.color = PhoneNumberCollectMinimizedView.BG_COLOR_LIGHT;
     }
   }, "onContainerMouseOver");
   onContainerMouseOut = __name((event) => {
-    let childByTag = this._window?.findChildByTag("BGCOLOR");
-    if (childByTag != null) {
-      childByTag.color = PhoneNumberCollectMinimizedView.BG_COLOR_DARK;
+    let bgcolor = this._window?.findChildByTag("BGCOLOR");
+    if (bgcolor != null) {
+      bgcolor.color = PhoneNumberCollectMinimizedView.BG_COLOR_DARK;
     }
   }, "onContainerMouseOut");
 };

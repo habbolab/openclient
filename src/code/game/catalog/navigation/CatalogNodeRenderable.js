@@ -80,9 +80,9 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     this.showChildren();
     this._isOpen = true;
     if (this.isBranch && this._window != null) {
-      let childByTag = this._window.findChildByTag("DOWNBTN");
-      if (childByTag != null) {
-        childByTag.style = HabboIconType.TRIANGLE_DOWN;
+      let downbtn = this._window.findChildByTag("DOWNBTN");
+      if (downbtn != null) {
+        downbtn.style = HabboIconType.TRIANGLE_DOWN;
       }
     }
   }
@@ -90,9 +90,9 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     this.removeChildren();
     this._isOpen = false;
     if (this.isBranch && this._window != null) {
-      let childByTag = this._window.findChildByTag("DOWNBTN");
-      if (childByTag != null) {
-        childByTag.style = HabboIconType.TRIANGLE_RIGHT;
+      let downbtn = this._window.findChildByTag("DOWNBTN");
+      if (downbtn != null) {
+        downbtn.style = HabboIconType.TRIANGLE_RIGHT;
       }
     }
   }
@@ -160,44 +160,44 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     this._renderDepth = renderDepth;
     this._window = navigator.getItemTemplate(renderDepth)?.clone();
     if (this._window == null) return;
-    let childByTag = this._window.findChildByTag("ITEM_TITLE");
-    let childByTag2 = this._window.findChildByTag("DOWNBTN");
-    if (childByTag != null) {
-      childByTag.caption = this.localization;
-      this._itemNormalColor = childByTag.textColor;
-      this._itemSelectedEtchingColor = childByTag.etchingColor;
+    let itemTitle = this._window.findChildByTag("ITEM_TITLE");
+    let downbtn = this._window.findChildByTag("DOWNBTN");
+    if (itemTitle != null) {
+      itemTitle.caption = this.localization;
+      this._itemNormalColor = itemTitle.textColor;
+      this._itemSelectedEtchingColor = itemTitle.etchingColor;
     }
-    let childByTag3 = this._window.findChildByTag("SELECTION_HILIGHT");
-    if (childByTag3 != null) {
-      childByTag3.visible = false;
+    let selectionHilight = this._window.findChildByTag("SELECTION_HILIGHT");
+    if (selectionHilight != null) {
+      selectionHilight.visible = false;
     }
-    if (childByTag2 != null) {
-      childByTag2.visible = !this.isLeaf;
+    if (downbtn != null) {
+      downbtn.visible = !this.isLeaf;
     }
-    let childByName = this._window.findChildByName("icon");
-    if (childByName != null) {
-      childByName.assetUri = `${navigator.catalog.imageGalleryHost}${this.iconName}.png`;
+    let icon = this._window.findChildByName("icon");
+    if (icon != null) {
+      icon.assetUri = `${navigator.catalog.imageGalleryHost}${this.iconName}.png`;
     }
     if (
       navigator.isDeepHierarchy &&
       (this.depth === 1 &&
-        (childByName != null && (childByName.visible = false),
+        (icon != null && (icon.visible = false),
         this._window.findChildByTag("ITEM_TITLE") && (this._window.findChildByTag("ITEM_TITLE").x = 0)),
       this.depth > 3)
     ) {
-      if (childByName != null) {
-        childByName.visible = true;
-        childByName.x = 15 + 6 * (this.depth - 3);
+      if (icon != null) {
+        icon.visible = true;
+        icon.x = 15 + 6 * (this.depth - 3);
       }
-      let childByTag = this._window.findChildByTag("ITEM_TITLE");
-      if (childByTag != null) {
-        childByTag.x = 42 + 6 * (this.depth - 3);
+      let itemTitle = this._window.findChildByTag("ITEM_TITLE");
+      if (itemTitle != null) {
+        itemTitle.x = 42 + 6 * (this.depth - 3);
       }
     }
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onOut);
-    childByTag2?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    downbtn?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
   }
   onOut = __name(() => {
     if (!this._active) {
@@ -211,26 +211,26 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
   }, "onOver");
   setInactiveLook() {
     if (this._window == null) return;
-    let childByTag = this._window.findChildByTag("SELECTION_COLOR");
-    if (childByTag != null) {
-      childByTag.textColor = this._itemNormalColor;
-      childByTag.etchingColor = 0;
+    let selectionColor = this._window.findChildByTag("SELECTION_COLOR");
+    if (selectionColor != null) {
+      selectionColor.textColor = this._itemNormalColor;
+      selectionColor.etchingColor = 0;
     }
-    let childByTag2 = this._window.findChildByTag("SELECTION_HILIGHT");
-    if (childByTag2 != null) {
-      childByTag2.visible = false;
+    let selectionHilight = this._window.findChildByTag("SELECTION_HILIGHT");
+    if (selectionHilight != null) {
+      selectionHilight.visible = false;
     }
   }
   setActiveLook() {
     if (this._window == null) return;
-    let childByTag = this._window.findChildByTag("SELECTION_COLOR");
-    if (childByTag != null) {
-      childByTag.textColor = CatalogNodeRenderable.ITEM_SELECTION_COLOR;
-      childByTag.etchingColor = this._itemSelectedEtchingColor;
+    let selectionColor = this._window.findChildByTag("SELECTION_COLOR");
+    if (selectionColor != null) {
+      selectionColor.textColor = CatalogNodeRenderable.ITEM_SELECTION_COLOR;
+      selectionColor.etchingColor = this._itemSelectedEtchingColor;
     }
-    let childByTag2 = this._window.findChildByTag("SELECTION_HILIGHT");
-    if (childByTag2 != null) {
-      childByTag2.visible = true;
+    let selectionHilight = this._window.findChildByTag("SELECTION_HILIGHT");
+    if (selectionHilight != null) {
+      selectionHilight.visible = true;
     }
   }
   onButtonClicked = __name(() => {

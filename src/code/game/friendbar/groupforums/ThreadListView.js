@@ -137,8 +137,8 @@ var ThreadListView = class ThreadListView {
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
     let canReport = this._forumData.canReport;
-    let childByName = container.findChildByName("mod_buttons");
-    let button = childByName.getListItemAt(0);
+    let modButtons = container.findChildByName("mod_buttons");
+    let button = modButtons.getListItemAt(0);
     if (button != null)
       if (
         (button.removeEventListener(WindowMouseEvent.CLICK, this.onDelete),
@@ -146,28 +146,28 @@ var ThreadListView = class ThreadListView {
         canModerate || isStaff)
       ) {
         button.id = threadData.threadId;
-        let childByName = button.getChildByName("icon");
+        let icon = button.getChildByName("icon");
         switch (state) {
           case ForumMessageStateEnum.DEFAULT_STATE:
           case ForumMessageStateEnum.RESTORED_BY_ADMIN:
             button.addEventListener(WindowMouseEvent.CLICK, this.onDelete);
-            childByName.assetUri = "forum_forum_hide";
+            icon.assetUri = "forum_forum_hide";
             break;
           case ForumMessageStateEnum.HIDDEN_BY_ADMIN:
             button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
-            childByName.assetUri = "forum_forum_unhide";
+            icon.assetUri = "forum_forum_unhide";
             break;
           case ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD:
             if (isStaff) {
               button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
-              childByName.assetUri = "forum_forum_unhide";
+              icon.assetUri = "forum_forum_unhide";
             } else {
               button.visible = false;
             }
             break;
         }
       } else button.visible = false;
-    button = childByName.getListItemAt(1);
+    button = modButtons.getListItemAt(1);
     if (button != null) {
       button.removeEventListener(WindowMouseEvent.CLICK, this.onReport);
       if (canModerate || isStaff || canReport) {
@@ -181,39 +181,39 @@ var ThreadListView = class ThreadListView {
   handleLeftButtonsVisibility(container, threadData, isLocked, isSticky) {
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
-    let childByName = container.findChildByName("info_buttons");
-    let listItemByName = childByName.getListItemByName("thread_lock");
-    if (listItemByName != null) {
-      listItemByName.removeEventListener(WindowMouseEvent.CLICK, this.onToggleLock);
-      let childByName = listItemByName.getChildByName("icon");
+    let infoButtons = container.findChildByName("info_buttons");
+    let threadLock = infoButtons.getListItemByName("thread_lock");
+    if (threadLock != null) {
+      threadLock.removeEventListener(WindowMouseEvent.CLICK, this.onToggleLock);
+      let icon = threadLock.getChildByName("icon");
       if (canModerate || isStaff) {
-        listItemByName.id = threadData.threadId;
-        listItemByName.addEventListener(WindowMouseEvent.CLICK, this.onToggleLock);
-        childByName.assetUri = isLocked ? "forum_forum_locked" : "forum_forum_unlocked";
-        listItemByName.visible = true;
+        threadLock.id = threadData.threadId;
+        threadLock.addEventListener(WindowMouseEvent.CLICK, this.onToggleLock);
+        icon.assetUri = isLocked ? "forum_forum_locked" : "forum_forum_unlocked";
+        threadLock.visible = true;
       } else {
         if (isLocked) {
-          childByName.assetUri = "forum_forum_locked";
+          icon.assetUri = "forum_forum_locked";
         }
-        listItemByName.visible = isLocked;
-        listItemByName.disable();
+        threadLock.visible = isLocked;
+        threadLock.disable();
       }
     }
-    let listItemByName2 = childByName.getListItemByName("thread_pin");
-    if (listItemByName2 != null) {
-      listItemByName2.removeEventListener(WindowMouseEvent.CLICK, this.onToggleSticky);
-      let childByName = listItemByName2.getChildByName("icon");
+    let threadPin = infoButtons.getListItemByName("thread_pin");
+    if (threadPin != null) {
+      threadPin.removeEventListener(WindowMouseEvent.CLICK, this.onToggleSticky);
+      let icon = threadPin.getChildByName("icon");
       if (canModerate || isStaff) {
-        listItemByName2.id = threadData.threadId;
-        listItemByName2.addEventListener(WindowMouseEvent.CLICK, this.onToggleSticky);
-        childByName.assetUri = isSticky ? "forum_forum_pinned" : "forum_forum_unpinned";
-        listItemByName2.visible = true;
+        threadPin.id = threadData.threadId;
+        threadPin.addEventListener(WindowMouseEvent.CLICK, this.onToggleSticky);
+        icon.assetUri = isSticky ? "forum_forum_pinned" : "forum_forum_unpinned";
+        threadPin.visible = true;
       } else {
         if (isSticky) {
-          childByName.assetUri = "forum_forum_pinned";
+          icon.assetUri = "forum_forum_pinned";
         }
-        listItemByName2.visible = isSticky;
-        listItemByName2.disable();
+        threadPin.visible = isSticky;
+        threadPin.disable();
       }
     }
   }

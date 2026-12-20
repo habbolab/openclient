@@ -186,14 +186,14 @@ var MainWindowHandler = class MainWindowHandler {
     }
   }
   createWindow() {
-    let assetByName = this._widget.assets?.getAssetByName("playlisteditor_main_window");
-    this._mainWindow = this._widget.windowManager?.buildFromXML(assetByName?.content);
+    let playlisteditorMainWindow = this._widget.assets?.getAssetByName("playlisteditor_main_window");
+    this._mainWindow = this._widget.windowManager?.buildFromXML(playlisteditorMainWindow?.content);
     if (this._mainWindow == null) throw new Error("Failed to construct window from XML!");
     this._mainWindow.position = new FlashPoint(80, 0);
-    let childByName = this._mainWindow.getChildByName("content_area");
-    if (childByName == null) throw new Error("Window is missing 'content_area' element");
-    this._myMusicBorder = childByName.getChildByName("my_music_border");
-    this._playlistBorder = childByName.getChildByName("playlist_border");
+    let contentArea = this._mainWindow.getChildByName("content_area");
+    if (contentArea == null) throw new Error("Window is missing 'content_area' element");
+    this._myMusicBorder = contentArea.getChildByName("my_music_border");
+    this._playlistBorder = contentArea.getChildByName("playlist_border");
     if (this._myMusicBorder == null) throw new Error("Window content area is missing 'my_music_border' window element");
     if (this._playlistBorder == null)
       throw new Error("Window content area is missing 'playlist_border' window element");

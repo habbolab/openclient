@@ -31,14 +31,14 @@ var PetRenameView = class {
       this.dispose();
       return false;
     }
-    let childByName = this._window.findChildByName("configuration_title");
-    let childByName2 = this._window.findChildByName("configuration_label");
-    if (childByName != null) {
-      childByName.caption =
+    let configurationTitle = this._window.findChildByName("configuration_title");
+    let configurationLabel = this._window.findChildByName("configuration_label");
+    if (configurationTitle != null) {
+      configurationTitle.caption =
         this._host.localizations?.getLocalization("infostand.pet.rename.title", "Rename pet") ?? "Rename pet";
     }
-    if (childByName2 != null) {
-      childByName2.caption =
+    if (configurationLabel != null) {
+      configurationLabel.caption =
         this._host.localizations?.getLocalization("infostand.pet.rename.name", "New name") ?? "New name";
     }
     this._window.center();

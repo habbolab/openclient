@@ -57,29 +57,29 @@ var GroupForumView = class GroupForumView {
     this._listHeader.caption = this._controller.localizationManager.getLocalization(
       `groupforum.view.forums_list.${this._forumsListData.listCode}`,
     );
-    let childByName = this._window.findChildByName("top_part");
-    let childByName2 = childByName.findChildByName("group_icon");
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    let topPart = this._window.findChildByName("top_part");
+    let groupIcon = topPart.findChildByName("group_icon");
+    if (groupIcon != null) {
+      groupIcon.visible = false;
     }
-    let childByName3 = childByName.findChildByName("header_icon");
-    if (childByName3 != null) {
-      childByName3.visible = true;
-      childByName3.assetUri = `forum_forum_list${this._forumsListData.listCode}`;
+    let headerIcon = topPart.findChildByName("header_icon");
+    if (headerIcon != null) {
+      headerIcon.visible = true;
+      headerIcon.assetUri = `forum_forum_list${this._forumsListData.listCode}`;
     }
-    let headerText = childByName.findChildByName("top_header_text");
+    let headerText = topPart.findChildByName("top_header_text");
     if (headerText != null) {
       headerText.text = this._controller.localizationManager.getLocalization(
         `groupforum.view.forums_header.${this._forumsListData.listCode}`,
       );
     }
-    let descriptionText = childByName.findChildByName("top_text");
+    let descriptionText = topPart.findChildByName("top_text");
     if (descriptionText != null) {
       descriptionText.text = this._controller.localizationManager.getLocalization(
         `groupforum.view.forums_description.${this._forumsListData.listCode}`,
       );
     }
-    let clickArea = childByName.findChildByName("top_click_area");
+    let clickArea = topPart.findChildByName("top_click_area");
     clickArea?.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
     clickArea?.disable();
     this.initCommonControls();
@@ -219,67 +219,67 @@ var GroupForumView = class GroupForumView {
     }
   }
   static initTopAreaForForum(frameController, forumData) {
-    let childByName = frameController.findChildByName("top_part");
-    let childByName2 = childByName.findChildByName("group_icon");
-    if (childByName2 != null) {
-      childByName2.visible = true;
-      let widget = childByName2.widget;
+    let topPart = frameController.findChildByName("top_part");
+    let groupIcon = topPart.findChildByName("group_icon");
+    if (groupIcon != null) {
+      groupIcon.visible = true;
+      let widget = groupIcon.widget;
       if (widget != null) {
         widget.badgeId = forumData.icon;
         widget.groupId = forumData.groupId;
         widget.type = BadgeImageTypeEnum.GROUP;
       }
     }
-    let childByName3 = childByName.findChildByName("header_icon");
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    let headerIcon = topPart.findChildByName("header_icon");
+    if (headerIcon != null) {
+      headerIcon.visible = false;
     }
-    let headerText = childByName.findChildByName("top_header_text");
+    let headerText = topPart.findChildByName("top_header_text");
     if (headerText != null) {
       headerText.text = forumData.name;
     }
-    let descriptionText = childByName.findChildByName("top_text");
+    let descriptionText = topPart.findChildByName("top_text");
     if (descriptionText != null) {
       descriptionText.text = forumData.description;
     }
-    return childByName.findChildByName("top_click_area");
+    return topPart.findChildByName("top_click_area");
   }
   initCommonControls() {
-    let childByName = this._window.findChildByName("settings_button");
+    let settingsButton = this._window.findChildByName("settings_button");
     if (this._forumData != null && this._forumData.canChangeSettings) {
-      childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
-      childByName?.addEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
-      if (childByName != null) {
-        childByName.visible = true;
+      settingsButton?.removeEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
+      settingsButton?.addEventListener(WindowMouseEvent.CLICK, this.onSettingsButtonClick);
+      if (settingsButton != null) {
+        settingsButton.visible = true;
       }
     } else {
-      if (childByName != null) {
-        childByName.visible = false;
+      if (settingsButton != null) {
+        settingsButton.visible = false;
       }
     }
-    let childByName2 = this._backButton?.findChildByName("back_button_label");
+    let backButtonLabel = this._backButton?.findChildByName("back_button_label");
     if (this._threadListView != null) {
       if (this._backButton != null) {
         this._backButton.visible = true;
       }
-      if (childByName2 != null) {
-        childByName2.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
+      if (backButtonLabel != null) {
+        backButtonLabel.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
       }
     } else {
       if (this._messageListView != null) {
         if (this._backButton != null) {
           this._backButton.visible = true;
         }
-        if (childByName2 != null) {
-          childByName2.text = this._controller.localizationManager.getLocalization("groupforum.view.back");
+        if (backButtonLabel != null) {
+          backButtonLabel.text = this._controller.localizationManager.getLocalization("groupforum.view.back");
         }
       } else {
         if (this._forumsListView != null) {
           if (this._backButton != null) {
             this._backButton.visible = true;
           }
-          if (childByName2 != null) {
-            childByName2.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
+          if (backButtonLabel != null) {
+            backButtonLabel.text = this._controller.localizationManager.getLocalization("groupforum.view.mark_read");
           }
         } else {
           if (this._backButton != null) {
@@ -288,21 +288,21 @@ var GroupForumView = class GroupForumView {
         }
       }
     }
-    let childByName3 = this._postButton?.findChildByName("post_button_label");
+    let postButtonLabel = this._postButton?.findChildByName("post_button_label");
     if (this._threadListView != null) {
       if (this._postButton != null) {
         this._postButton.visible = true;
       }
-      if (childByName3 != null) {
-        childByName3.text = this._controller.localizationManager.getLocalization("groupforum.view.start_thread");
+      if (postButtonLabel != null) {
+        postButtonLabel.text = this._controller.localizationManager.getLocalization("groupforum.view.start_thread");
       }
     } else {
       if (this._messageListView != null) {
         if (this._postButton != null) {
           this._postButton.visible = true;
         }
-        if (childByName3 != null) {
-          childByName3.text = this._controller.localizationManager.getLocalization("groupforum.view.reply");
+        if (postButtonLabel != null) {
+          postButtonLabel.text = this._controller.localizationManager.getLocalization("groupforum.view.reply");
         }
       } else {
         if (this._postButton != null) {
@@ -358,8 +358,8 @@ var GroupForumView = class GroupForumView {
     this._close = this._window.findChildByTag("close");
     this._close?.addEventListener(WindowMouseEvent.CLICK, this.onClickButton);
     this._listHeader = this._window.findChildByName("list_header");
-    let childByName = this._window.findChildByName("shortcuts");
-    this._myForumsShortcut = childByName?.getListItemByName("my");
+    let shortcuts = this._window.findChildByName("shortcuts");
+    this._myForumsShortcut = shortcuts?.getListItemByName("my");
   }
   static enable(windowModel, enabled) {
     if (windowModel != null) {
@@ -371,16 +371,16 @@ var GroupForumView = class GroupForumView {
     }
   }
   setStatusTextError(operation, permissionError) {
-    let childByName = this._window.findChildByName("status");
-    if (childByName == null) return;
+    let status = this._window.findChildByName("status");
+    if (status == null) return;
     if (permissionError == null || permissionError.length === 0) {
-      childByName.caption = "";
+      status.caption = "";
       return;
     }
     let localization = this._controller.localizationManager.getLocalization(
       `groupforum.view.error.operation_${operation}`,
     );
-    childByName.text = this._controller.localizationManager.getLocalizationWithParams(
+    status.text = this._controller.localizationManager.getLocalizationWithParams(
       `groupforum.view.error.${permissionError}`,
       "",
       "operation",

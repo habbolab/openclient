@@ -33,10 +33,10 @@ var PlaceholderView = class {
     }
   }
   createWindow() {
-    let assetByName =
+    let placeholderXml =
       this._assetSource?.getAssetByName("placeholder_xml") ?? this._assetSource?.getAssetByName("placeholder");
     if (
-      assetByName?.content == null ||
+      placeholderXml?.content == null ||
       this._windowManager == null ||
       ((this._window = this._windowManager.createWindow(
         "habbohelp_window",
@@ -50,13 +50,13 @@ var PlaceholderView = class {
       this._window == null)
     )
       return;
-    this._window.buildFromXML(assetByName.content);
+    this._window.buildFromXML(placeholderXml.content);
     this._window.tags.push("habbo_help_window");
     this._window.background = true;
     this._window.color = 33554431;
-    let childByTag = this._window.findChildByTag("close");
-    if (childByTag != null) {
-      childByTag.procedure = this.onWindowClose;
+    let close = this._window.findChildByTag("close");
+    if (close != null) {
+      close.procedure = this.onWindowClose;
     }
   }
   onWindowClose = __name((windowEvent, windowModel) => {

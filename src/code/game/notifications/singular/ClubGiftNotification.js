@@ -19,10 +19,10 @@ var ClubGiftNotification = class ClubGiftNotification {
     }
     this._catalog = catalog;
     this._toolbar = toolbar;
-    let assetByName = assetLibraryCollection.getAssetByName("club_gift_notification_xml");
+    let clubGiftNotificationXml = assetLibraryCollection.getAssetByName("club_gift_notification_xml");
     if (
-      assetByName == null ||
-      ((this._window = windowManagerComponent.buildFromXML(xmlFactory(String(assetByName.content ?? "")))),
+      clubGiftNotificationXml == null ||
+      ((this._window = windowManagerComponent.buildFromXML(xmlFactory(String(clubGiftNotificationXml.content ?? "")))),
       this._window == null)
     )
       return;
@@ -30,10 +30,10 @@ var ClubGiftNotification = class ClubGiftNotification {
     window.procedure = this.eventHandler;
     this._toolbar?.extensionView?.attachExtension(ClubGiftNotification.TOOLBAR_EXTENSION_ID, window);
     this._linkText = window.findChildByName("cancel_link");
-    let childByName = window.findChildByName("cancel_link_region");
-    if (childByName != null) {
-      childByName.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      childByName.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let cancelLinkRegion = window.findChildByName("cancel_link_region");
+    if (cancelLinkRegion != null) {
+      cancelLinkRegion.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      cancelLinkRegion.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     }
     this.setClubIcon(ClubGiftNotification.ICON_STYLE_CLUB);
   }
@@ -75,10 +75,10 @@ var ClubGiftNotification = class ClubGiftNotification {
     }
   }, "onMouseOut");
   setClubIcon(iconStyle) {
-    let childByName = this._window?.findChildByName("club_icon");
-    if (childByName != null) {
-      childByName.style = iconStyle;
-      childByName.invalidate();
+    let clubIcon = this._window?.findChildByName("club_icon");
+    if (clubIcon != null) {
+      clubIcon.style = iconStyle;
+      clubIcon.invalidate();
     }
   }
 };

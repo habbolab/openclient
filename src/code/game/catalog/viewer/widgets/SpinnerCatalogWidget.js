@@ -61,9 +61,9 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
     this.setValueText(String(this._value));
     if (this._promoInfo != null && this._catalog.bundleDiscountEnabled) {
       let discountItemsCount = this._catalog.utils.getDiscountItemsCount(this._value);
-      let childByName = this.window?.findChildByName("discountContainer");
-      if (childByName != null) {
-        childByName.visible = discountItemsCount > 0;
+      let discountContainer = this.window?.findChildByName("discountContainer");
+      if (discountContainer != null) {
+        discountContainer.visible = discountItemsCount > 0;
       }
       this._catalog.localization?.registerParameter("shop.bonus.items.count", "amount", String(discountItemsCount));
     }
@@ -79,9 +79,9 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
     this._value = previousValue;
   }
   setValueText(text) {
-    let childByName = this._window?.findChildByName("text_value");
-    if (childByName != null) {
-      childByName.caption = text;
+    let textValue = this._window?.findChildByName("text_value");
+    if (textValue != null) {
+      textValue.caption = text;
     }
   }
   onRequestResetEvent = __name((event) => {

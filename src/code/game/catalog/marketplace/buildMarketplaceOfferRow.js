@@ -19,12 +19,12 @@ function PooledChatBubble(roomEngine, offer, listener) {
 }
 __name(PooledChatBubble, "PooledChatBubble_");
 function drawMarketplaceItemImage(row, image) {
-  let childByName = row.findChildByName("item_image");
-  if (!(childByName instanceof BitmapWrapperController)) return;
-  let bitmapData = new BitmapData(childByName.width, childByName.height, true, 0);
-  let flashPoint = new FlashPoint((childByName.width - image.width) / 2, (childByName.height - image.height) / 2);
+  let itemImage = row.findChildByName("item_image");
+  if (!(itemImage instanceof BitmapWrapperController)) return;
+  let bitmapData = new BitmapData(itemImage.width, itemImage.height, true, 0);
+  let flashPoint = new FlashPoint((itemImage.width - image.width) / 2, (itemImage.height - image.height) / 2);
   bitmapData.copyPixels(image, image.rect, flashPoint);
-  childByName.disposesBitmap = true;
-  childByName.bitmap = bitmapData;
+  itemImage.disposesBitmap = true;
+  itemImage.bitmap = bitmapData;
 }
 __name(drawMarketplaceItemImage, "drawMarketplaceItemImage");

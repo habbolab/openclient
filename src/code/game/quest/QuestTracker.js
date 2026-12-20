@@ -92,13 +92,13 @@ var QuestTracker = class QuestTracker {
   }
   onRoomExit() {
     if (this._window == null || !this._window.visible) return;
-    let childByName = this._window.findChildByName("more_info_txt");
-    let childByName2 = this._window.findChildByName("more_info_region");
-    if (childByName != null) {
-      childByName.visible = false;
+    let moreInfoText = this._window.findChildByName("more_info_txt");
+    let moreInfoRegion = this._window.findChildByName("more_info_region");
+    if (moreInfoText != null) {
+      moreInfoText.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (moreInfoRegion != null) {
+      moreInfoRegion.visible = false;
     }
   }
   onQuest(trackedQuest) {
@@ -286,16 +286,16 @@ var QuestTracker = class QuestTracker {
       ((this._window = this._questEngine.getXmlWindow("QuestTracker")), this._window == null)
     )
       return;
-    let childByName = this._window.findChildByName("more_info_region");
-    if (childByName != null) {
-      childByName.procedure = (...args) => this.onMoreInfo(args[0], args[1]);
+    let moreInfoRegion = this._window.findChildByName("more_info_region");
+    if (moreInfoRegion != null) {
+      moreInfoRegion.procedure = (...args) => this.onMoreInfo(args[0], args[1]);
     }
     this.hideSuccessFrames();
-    let childByName2 = this._window.findChildByName("content_cont");
-    if (childByName2 != null) {
+    let contentContainer = this._window.findChildByName("content_cont");
+    if (contentContainer != null) {
       this._progressBar = new ProgressBar(
         this._questEngine,
-        childByName2,
+        contentContainer,
         QuestTracker.PROGRESS_BAR_WIDTH,
         "quests.tracker.progress",
         false,
@@ -329,23 +329,23 @@ var QuestTracker = class QuestTracker {
   }
   refreshTrackerDetails() {
     if (this._questEngine == null || this._window == null || this._trackedQuest == null) return;
-    let childByName = this._window.findChildByName("quest_header_txt");
-    let childByName2 = this._window.findChildByName("desc_txt");
-    let childByName3 = this._window.findChildByName("more_info_txt");
+    let questHeaderText = this._window.findChildByName("quest_header_txt");
+    let descriptionText = this._window.findChildByName("desc_txt");
+    let moreInfoText = this._window.findChildByName("more_info_txt");
     let moreInfoRegion = this._window.findChildByName("more_info_region");
-    if (childByName != null) {
-      childByName.caption = this._questEngine.localization.getLocalizationWithParams(
+    if (questHeaderText != null) {
+      questHeaderText.caption = this._questEngine.localization.getLocalizationWithParams(
         "quests.tracker.caption",
         "",
         "quest_name",
         this._questEngine.getQuestName(this._trackedQuest),
       );
     }
-    if (childByName2 != null) {
-      childByName2.caption = this._questEngine.getQuestDesc(this._trackedQuest);
+    if (descriptionText != null) {
+      descriptionText.caption = this._questEngine.getQuestDesc(this._trackedQuest);
     }
-    if (childByName3 != null) {
-      childByName3.visible = this._questEngine.currentlyInRoom;
+    if (moreInfoText != null) {
+      moreInfoText.visible = this._questEngine.currentlyInRoom;
     }
     if (moreInfoRegion != null) {
       moreInfoRegion.visible = this._questEngine.currentlyInRoom;
@@ -404,9 +404,9 @@ var QuestTracker = class QuestTracker {
     return false;
   }
   setQuestImageVisible(visible) {
-    let childByName = this._window?.findChildByName("quest_pic_bitmap");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let questPicBitmap = this._window?.findChildByName("quest_pic_bitmap");
+    if (questPicBitmap != null) {
+      questPicBitmap.visible = visible;
     }
   }
   clearPrompt() {

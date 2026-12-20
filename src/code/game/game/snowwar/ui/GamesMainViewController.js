@@ -76,26 +76,26 @@ var GamesMainViewController = class GamesMainViewController {
       this._mainWindow.findChildByName("games_left"),
       this._gameEngine.freeGamesLeft.toString(),
     );
-    let childByName = this._mainWindow.findChildByName("games_left_region");
-    let childByName2 = this._mainWindow.findChildByName("games_left_stroke");
-    let childByName3 = this._mainWindow.findChildByName("play.button");
-    childByName3?.enable();
-    if (childByName3 != null) {
-      childByName3.visible = true;
+    let gamesLeftRegion = this._mainWindow.findChildByName("games_left_region");
+    let gamesLeftStroke = this._mainWindow.findChildByName("games_left_stroke");
+    let playButton = this._mainWindow.findChildByName("play.button");
+    playButton?.enable();
+    if (playButton != null) {
+      playButton.visible = true;
     }
     this.updateGettingMoreGamesOption();
     if (
-      childByName != null &&
-      childByName2 != null &&
-      childByName3 != null &&
-      this.checkGameAmountStatus(childByName, childByName2, childByName3)
+      gamesLeftRegion != null &&
+      gamesLeftStroke != null &&
+      playButton != null &&
+      this.checkGameAmountStatus(gamesLeftRegion, gamesLeftStroke, playButton)
     ) {
-      this.checkBlockStatus(childByName3);
+      this.checkBlockStatus(playButton);
     }
     this.updateModeSelection();
     let playText = this._mainWindow.findChildByName("play_text");
-    if (playText != null && childByName3 != null) {
-      playText.y = Math.round((childByName3.height - playText.height) / 2);
+    if (playText != null && playButton != null) {
+      playText.y = Math.round((playButton.height - playText.height) / 2);
     }
   }
   changeBlockStatus(blockSecondsLeft) {
@@ -153,43 +153,43 @@ var GamesMainViewController = class GamesMainViewController {
       .findChildByName("games_vip_region")
       ?.addEventListener(WindowMouseEvent.CLICK, this.onOpenClubCenter);
     this._mainWindow.procedure = this.windowEventProc;
-    let childByName = this._mainWindow.findChildByName("leaderboard_link");
-    if (childByName != null) {
-      childByName.visible = this._gameEngine.config?.getBoolean("games.highscores.enabled") ?? false;
+    let leaderboardLink = this._mainWindow.findChildByName("leaderboard_link");
+    if (leaderboardLink != null) {
+      leaderboardLink.visible = this._gameEngine.config?.getBoolean("games.highscores.enabled") ?? false;
     }
-    let childByName2 = this._mainWindow.findChildByName("page_list");
-    if (childByName2 != null)
-      for (let i = 0; i < childByName2.numListItems; i++)
-        childByName2.getListItemAt(i)?.addEventListener(WindowMouseEvent.CLICK, this.onSelectPage);
+    let pageList = this._mainWindow.findChildByName("page_list");
+    if (pageList != null)
+      for (let i = 0; i < pageList.numListItems; i++)
+        pageList.getListItemAt(i)?.addEventListener(WindowMouseEvent.CLICK, this.onSelectPage);
     this._previewerDisposed = false;
     this.updateGameStartingStatus();
   }
   updateGettingMoreGamesOption() {
-    let childByName = this._mainWindow?.findChildByName("play.button");
-    if (childByName != null) {
-      childByName.visible = this._gameEngine.freeGamesLeft !== 0;
+    let playButton = this._mainWindow?.findChildByName("play.button");
+    if (playButton != null) {
+      playButton.visible = this._gameEngine.freeGamesLeft !== 0;
     }
   }
   showInstructions(show) {
-    let childByName = this._mainWindow?.findChildByName("teaser_container");
-    let childByName2 = this._mainWindow?.findChildByName("instructions_container");
+    let teaserContainer = this._mainWindow?.findChildByName("teaser_container");
+    let instructionsContainer = this._mainWindow?.findChildByName("instructions_container");
     if (
-      childByName == null ||
-      childByName2 == null ||
-      ((childByName.visible = !show),
-      (childByName2.visible = show),
+      teaserContainer == null ||
+      instructionsContainer == null ||
+      ((teaserContainer.visible = !show),
+      (instructionsContainer.visible = show),
       this._instructionsAnimation?.dispose(),
       (this._instructionsAnimation = null),
       !show || this._mainWindow == null)
     )
       return;
-    let childByName3 = this._mainWindow.findChildByName("instructions_image");
+    let instructionsImage = this._mainWindow.findChildByName("instructions_image");
     let assetPrefix = GamesMainViewController.INSTRUCTION_ASSETS[this._instructionsPage] ?? null;
     let frameCount = GamesMainViewController.INSTRUCTION_FRAME_COUNTS[this._instructionsPage] ?? 0;
-    if (childByName3 != null && assetPrefix != null && this._gameEngine.assets != null) {
+    if (instructionsImage != null && assetPrefix != null && this._gameEngine.assets != null) {
       this._instructionsAnimation = new SnowWarAnimatedWindowElement(
         this._gameEngine.assets,
-        childByName3,
+        instructionsImage,
         assetPrefix,
         frameCount,
         GamesMainViewController.INSTRUCTION_FRAME_LENGTH,
@@ -218,38 +218,38 @@ var GamesMainViewController = class GamesMainViewController {
       return true;
     }
     gamesLeftRegion.visible = true;
-    let childByName = this._mainWindow?.findChildByName("play_text") ?? null;
+    let playText = this._mainWindow?.findChildByName("play_text") ?? null;
     switch (((windowModel.color = 5622784), this._gameEngine.freeGamesLeft)) {
       case -1:
         gamesLeftRegion.visible = false;
-        SnowWarWindowUtils.setCaption(childByName, "${snowwar.play}");
+        SnowWarWindowUtils.setCaption(playText, "${snowwar.play}");
         return true;
       case 0:
         gamesLeftRegion.visible = true;
         textWindow.textColor = 16711680;
-        SnowWarWindowUtils.setCaption(childByName, "${catalog.vip.buy.title}");
+        SnowWarWindowUtils.setCaption(playText, "${catalog.vip.buy.title}");
         return false;
       default:
         gamesLeftRegion.visible = true;
         textWindow.textColor = 1079212;
-        SnowWarWindowUtils.setCaption(childByName, "${snowwar.play}");
+        SnowWarWindowUtils.setCaption(playText, "${snowwar.play}");
         return true;
     }
   }
   checkBlockStatus(windowModel) {
-    let childByName = this._mainWindow?.findChildByName("play_text") ?? null;
+    let playText = this._mainWindow?.findChildByName("play_text") ?? null;
     if (this._blockSecondsLeft > 0) {
       windowModel.disable();
       windowModel.color = 13421772;
       let minutes = Math.floor(this._blockSecondsLeft / 60);
       let seconds = this._blockSecondsLeft % 60;
-      if (childByName != null) {
-        childByName.caption = `${minutes}:${seconds < 10 ? `0${seconds}` : seconds}`;
+      if (playText != null) {
+        playText.caption = `${minutes}:${seconds < 10 ? `0${seconds}` : seconds}`;
       }
     } else {
       windowModel.enable();
       windowModel.color = 5622784;
-      SnowWarWindowUtils.setCaption(childByName, "${snowwar.play}");
+      SnowWarWindowUtils.setCaption(playText, "${snowwar.play}");
     }
   }
   disposeViews() {
@@ -321,17 +321,17 @@ var GamesMainViewController = class GamesMainViewController {
   updateModeSelection() {
     let isDeathMatch = this._gameMode === "deathmatch";
     let isCooperative = this._gameMode === "cooperative";
-    let childByName = this._mainWindow?.findChildByName("team_mode");
-    let childByName2 = this._mainWindow?.findChildByName("deathmatch_mode");
-    let childByName3 = this._mainWindow?.findChildByName("cooperative_mode");
-    if (childByName != null) {
-      childByName.color = this._gameMode === "team" ? 5622784 : 1079212;
+    let teamMode = this._mainWindow?.findChildByName("team_mode");
+    let deathmatchMode = this._mainWindow?.findChildByName("deathmatch_mode");
+    let cooperativeMode = this._mainWindow?.findChildByName("cooperative_mode");
+    if (teamMode != null) {
+      teamMode.color = this._gameMode === "team" ? 5622784 : 1079212;
     }
-    if (childByName2 != null) {
-      childByName2.color = isDeathMatch ? 5622784 : 1079212;
+    if (deathmatchMode != null) {
+      deathmatchMode.color = isDeathMatch ? 5622784 : 1079212;
     }
-    if (childByName3 != null) {
-      childByName3.color = isCooperative ? 5622784 : 1079212;
+    if (cooperativeMode != null) {
+      cooperativeMode.color = isCooperative ? 5622784 : 1079212;
     }
     let modeAvailable = isCooperative
       ? this._gameEngine.cooperativeEnabled

@@ -240,9 +240,9 @@ var BadgesModel = class BadgesModel {
     for (let badge of this._badges) badge.isSelected = false;
   }
   initBadgeWindowAsset() {
-    let assetByName = this._assets?.getAssetByName("inventory_thumb_xml");
-    if (Badge._badgeItemTemplate == null && assetByName?.content != null) {
-      Badge._badgeItemTemplate = this._windowManager?.buildFromXML(assetByName.content);
+    let inventoryThumbXml = this._assets?.getAssetByName("inventory_thumb_xml");
+    if (Badge._badgeItemTemplate == null && inventoryThumbXml?.content != null) {
+      Badge._badgeItemTemplate = this._windowManager?.buildFromXML(inventoryThumbXml.content);
     }
   }
   startWearingBadge(badge) {

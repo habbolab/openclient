@@ -81,9 +81,9 @@ var HabboCatalogUtils = class HabboCatalogUtils {
     )
       return null;
     productContainer.addChild(priceWindow);
-    let childByName = productContainer.findChildByName("price_box_new");
-    if (childByName != null) {
-      this.showPriceInContainer(childByName, unknownIHabboCatalog1, 1, useSeasonalCurrency, f);
+    let priceBoxNew = productContainer.findChildByName("price_box_new");
+    if (priceBoxNew != null) {
+      this.showPriceInContainer(priceBoxNew, unknownIHabboCatalog1, 1, useSeasonalCurrency, f);
       let anchorWindow = productContainer.findChildByName("room_canvas_container");
       if (anchorWindow == null) {
         anchorWindow = fallbackAnchor;
@@ -133,42 +133,42 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       if (badgeWindow == null) return;
       badgeWindow.name = HabboCatalogUtils.DYNAMIC_BADGE_NAME;
     }
-    let childByName = badgeWindow.findChildByName("asset_image");
-    let childByName2 = badgeWindow.findChildByName("badge_image");
-    let widget = childByName2?.widget;
-    let childByName3 = badgeWindow.findChildByName("chat_style");
+    let assetImage = badgeWindow.findChildByName("asset_image");
+    let badgeImage = badgeWindow.findChildByName("badge_image");
+    let widget = badgeImage?.widget;
+    let chatStyle = badgeWindow.findChildByName("chat_style");
     if (productCategory === ProductCategoryEnum.CHAT_STYLE) {
-      if (childByName != null) {
-        childByName.assetUri = "catalogue_chatstyle_background";
+      if (assetImage != null) {
+        assetImage.assetUri = "catalogue_chatstyle_background";
       }
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      if (badgeImage != null) {
+        badgeImage.visible = false;
       }
-      if (childByName3 != null) {
-        childByName3.visible = true;
+      if (chatStyle != null) {
+        chatStyle.visible = true;
         let chatStyleBitmap =
           this._catalog?.freeFlowChat?.chatStyleLibrary
             ?.getStyle(Number.parseInt(extraId, 10))
             ?.selectorPreview?.clone() ?? null;
-        childByName3.bitmap = chatStyleBitmap;
+        chatStyle.bitmap = chatStyleBitmap;
       }
     } else if (productCategory === ProductCategoryEnum.BADGE) {
-      if (childByName != null) {
-        childByName.assetUri = "catalogue_badge_background";
+      if (assetImage != null) {
+        assetImage.assetUri = "catalogue_badge_background";
       }
-      if (childByName2 != null) {
-        childByName2.visible = true;
+      if (badgeImage != null) {
+        badgeImage.visible = true;
       }
-      if (childByName3 != null) {
-        childByName3.visible = false;
+      if (chatStyle != null) {
+        chatStyle.visible = false;
       }
       if (widget != null) {
         widget.badgeId = extraId;
       }
     }
-    if (childByName != null) {
-      badgeWindow.width = childByName.width;
-      badgeWindow.height = childByName.height;
+    if (assetImage != null) {
+      badgeWindow.width = assetImage.width;
+      badgeWindow.height = assetImage.height;
     }
     if (!productWindow.windowIsChild(badgeWindow)) {
       productWindow.addChild(badgeWindow);
@@ -189,19 +189,19 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       if (badgeWindow == null) return;
       badgeWindow.name = HabboCatalogUtils.DYNAMIC_BADGE_NAME;
     }
-    let childByName = badgeWindow.findChildByName("chat_style");
-    let childByName2 = badgeWindow.findChildByName("badge_image");
-    if (childByName != null) {
-      childByName.visible = false;
+    let chatStyle = badgeWindow.findChildByName("chat_style");
+    let badgeImage = badgeWindow.findChildByName("badge_image");
+    if (chatStyle != null) {
+      chatStyle.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (badgeImage != null) {
+      badgeImage.visible = false;
     }
-    let childByName3 = badgeWindow.findChildByName("badge_image");
-    if (childByName3 != null) {
-      childByName3.assetUri = assetUri;
-      badgeWindow.width = childByName3.width;
-      badgeWindow.height = childByName3.height;
+    let badgeImage2 = badgeWindow.findChildByName("badge_image");
+    if (badgeImage2 != null) {
+      badgeImage2.assetUri = assetUri;
+      badgeWindow.width = badgeImage2.width;
+      badgeWindow.height = badgeImage2.height;
     }
     if (!productWindow.windowIsChild(badgeWindow)) {
       productWindow.addChild(badgeWindow);

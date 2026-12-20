@@ -44,8 +44,8 @@ var DailyQuestWidget = class DailyQuestWidget {
     this._container.findChildByName("cancel_quest_region").procedure = this.onCancelQuest;
     this._container.findChildByName("easy_region").procedure = this.onEasyRegion;
     this._container.findChildByName("hard_region").procedure = this.onHardRegion;
-    let childByName = this._container.findChildByName("hdr_line");
-    this._headerLineRightEdge = (childByName?.x ?? 0) + (childByName?.width ?? 0);
+    let hdrLine = this._container.findChildByName("hdr_line");
+    this._headerLineRightEdge = (hdrLine?.x ?? 0) + (hdrLine?.width ?? 0);
     GenericWidget.configureLayout(this._landingView, this._slot, this._configurationCode, this._container);
   }
   refresh() {
@@ -103,31 +103,31 @@ var DailyQuestWidget = class DailyQuestWidget {
         this.getQuestName(),
       );
     }
-    let childByName = this._container.findChildByName("difficulty_container");
-    if (childByName != null) {
-      let rightEdge = childByName.x + childByName.width;
-      childByName.visible =
+    let difficultyContainer = this._container.findChildByName("difficulty_container");
+    if (difficultyContainer != null) {
+      let rightEdge = difficultyContainer.x + difficultyContainer.width;
+      difficultyContainer.visible =
         this._data != null && !this._data.accepted && this._easyQuestCount > 0 && this._hardQuestCount > 0;
       this.setupDifficultyText("easy_region", this._data != null && !this._data.easy);
       this.setupDifficultyText("hard_region", this._data != null && this._data.easy);
-      DailyQuestWidget.moveChildrenToRow(childByName, 5);
-      childByName.width =
-        childByName.findChildByName("hard_region").x + childByName.findChildByName("hard_region").width;
-      childByName.x = rightEdge - childByName.width;
-      let childByName2 = this._container.findChildByName("hdr_line");
-      let headerLineRight = childByName.visible ? childByName.x - 5 : this._headerLineRightEdge;
-      if (childByName2 != null) {
-        childByName2.width = headerLineRight - childByName2.x;
+      DailyQuestWidget.moveChildrenToRow(difficultyContainer, 5);
+      difficultyContainer.width =
+        difficultyContainer.findChildByName("hard_region").x + difficultyContainer.findChildByName("hard_region").width;
+      difficultyContainer.x = rightEdge - difficultyContainer.width;
+      let hdrLine = this._container.findChildByName("hdr_line");
+      let headerLineRight = difficultyContainer.visible ? difficultyContainer.x - 5 : this._headerLineRightEdge;
+      if (hdrLine != null) {
+        hdrLine.width = headerLineRight - hdrLine.x;
       }
     }
   }
   setupDifficultyText(regionName, underlined) {
     let childByName = this._container?.findChildByName(regionName);
-    let childByName2 = childByName?.findChildByName("label_txt");
-    if (!(childByName == null || childByName2 == null)) {
-      childByName2.width = childByName2.textWidth;
-      childByName2.underline = underlined;
-      childByName.width = childByName2.width;
+    let labelText = childByName?.findChildByName("label_txt");
+    if (!(childByName == null || labelText == null)) {
+      labelText.width = labelText.textWidth;
+      labelText.underline = underlined;
+      childByName.width = labelText.width;
     }
   }
   getChainSpecificKey(suffix) {

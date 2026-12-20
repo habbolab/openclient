@@ -55,64 +55,64 @@ var InfoStandUserView = class InfoStandUserView {
       this._profileLink.procedure = this.onProfileLink;
       this._profileLink.visible = true;
     }
-    let childByName = this._profileLink.findChildByName("name_text");
-    if (childByName != null) {
-      childByName.text = userName;
-      childByName.visible = true;
+    let nameText = this._profileLink.findChildByName("name_text");
+    if (nameText != null) {
+      nameText.text = userName;
+      nameText.visible = true;
     }
   }
   set realName(realName) {
-    let listItemByName = this._infostandElementList?.getListItemByName("realname_text");
-    if (!(listItemByName == null || this._widget == null)) {
+    let realnameText = this._infostandElementList?.getListItemByName("realname_text");
+    if (!(realnameText == null || this._widget == null)) {
       if (realName.length === 0) {
-        listItemByName.text = "";
+        realnameText.text = "";
       } else {
         this._widget.localizations?.registerParameter("infostand.text.realname", "realname", realName);
-        listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.realname") ?? "";
+        realnameText.text = this._widget.localizations?.getLocalization("infostand.text.realname") ?? "";
       }
-      listItemByName.height = listItemByName.textHeight + this.ITEM_SPACER;
-      listItemByName.visible = realName.length > 0;
+      realnameText.height = realnameText.textHeight + this.ITEM_SPACER;
+      realnameText.visible = realName.length > 0;
     }
   }
   set achievementScore(score) {
     if (!this._widget?.isActivityDisplayEnabled) return;
-    let listItemByName = this._infostandElementList?.getListItemByName("score_value");
-    if (listItemByName != null) {
-      listItemByName.text = String(score);
+    let scoreValue = this._infostandElementList?.getListItemByName("score_value");
+    if (scoreValue != null) {
+      scoreValue.text = String(score);
     }
   }
   set carryItem(carryItemId) {
-    let listItemByName = this._infostandElementList?.getListItemByName("handitem_txt");
-    let listItemByName2 = this._infostandElementList?.getListItemByName("handitem_spacer");
-    if (listItemByName == null || listItemByName2 == null || this._widget == null) return;
+    let handitemText = this._infostandElementList?.getListItemByName("handitem_txt");
+    let handitemSpacer = this._infostandElementList?.getListItemByName("handitem_spacer");
+    if (handitemText == null || handitemSpacer == null || this._widget == null) return;
     if (carryItemId > 0 && carryItemId < 999999) {
       let localization =
         this._widget.localizations?.getLocalization(`handitem${carryItemId}`, `handitem${carryItemId}`) ??
         `handitem${carryItemId}`;
       this._widget.localizations?.registerParameter("infostand.text.handitem", "item", localization);
-      listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
+      handitemText.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
     }
-    listItemByName.height = listItemByName.textHeight + this.ITEM_SPACER;
-    let visible = listItemByName.visible;
+    handitemText.height = handitemText.textHeight + this.ITEM_SPACER;
+    let visible = handitemText.visible;
     let hasCarryItem = carryItemId > 0 && carryItemId < 999999;
-    listItemByName.visible = hasCarryItem;
-    listItemByName2.visible = hasCarryItem;
+    handitemText.visible = hasCarryItem;
+    handitemSpacer.visible = hasCarryItem;
     if (hasCarryItem !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
     this.updateWindow();
   }
   set xp(xp) {
-    let listItemByName = this._infostandElementList?.getListItemByName("xp_text");
-    let listItemByName2 = this._infostandElementList?.getListItemByName("xp_spacer");
-    if (listItemByName == null || listItemByName2 == null || this._widget == null) return;
+    let xpText = this._infostandElementList?.getListItemByName("xp_text");
+    let xpSpacer = this._infostandElementList?.getListItemByName("xp_spacer");
+    if (xpText == null || xpSpacer == null || this._widget == null) return;
     this._widget.localizations?.registerParameter("infostand.text.xp", "xp", xp.toString());
-    listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.xp") ?? "";
-    listItemByName.height = listItemByName.textHeight + this.ITEM_SPACER;
-    let visible = listItemByName.visible;
+    xpText.text = this._widget.localizations?.getLocalization("infostand.text.xp") ?? "";
+    xpText.height = xpText.textHeight + this.ITEM_SPACER;
+    let visible = xpText.visible;
     let hasXp = xp > 0;
-    listItemByName.visible = hasXp;
-    listItemByName2.visible = hasXp;
+    xpText.visible = hasXp;
+    xpSpacer.visible = hasXp;
     if (hasXp !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
@@ -125,49 +125,49 @@ var InfoStandUserView = class InfoStandUserView {
     }
   }
   setMotto(motto, editable) {
-    let listItemByName = this._infostandElementList?.getListItemByName("motto_container");
-    let childByName = listItemByName?.findChildByName("changemotto.image");
-    let childByName2 = listItemByName?.findChildByName("motto_text");
-    let listItemByName2 = this._infostandElementList?.getListItemByName("motto_spacer");
-    if (listItemByName == null || childByName2 == null || listItemByName2 == null || this._widget == null) return;
+    let mottoContainer = this._infostandElementList?.getListItemByName("motto_container");
+    let changemottoImage = mottoContainer?.findChildByName("changemotto.image");
+    let mottoText2 = mottoContainer?.findChildByName("motto_text");
+    let mottoSpacer = this._infostandElementList?.getListItemByName("motto_spacer");
+    if (mottoContainer == null || mottoText2 == null || mottoSpacer == null || this._widget == null) return;
     let mottoText = motto ?? "";
     if (editable) {
-      if (childByName != null) {
-        childByName.visible = true;
+      if (changemottoImage != null) {
+        changemottoImage.visible = true;
       }
       if (mottoText === "") {
-        childByName2.text = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
-        childByName2.textColor = this.MOTTO_EDITED_COLOR;
+        mottoText2.text = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
+        mottoText2.textColor = this.MOTTO_EDITED_COLOR;
       } else {
-        childByName2.text = mottoText;
-        childByName2.textColor = this.MOTTO_UNCHANGED_COLOR;
+        mottoText2.text = mottoText;
+        mottoText2.textColor = this.MOTTO_UNCHANGED_COLOR;
       }
-      childByName2.enable();
+      mottoText2.enable();
     } else {
-      if (childByName != null) {
-        childByName.visible = false;
+      if (changemottoImage != null) {
+        changemottoImage.visible = false;
       }
-      childByName2.text = mottoText;
-      childByName2.textColor = this.MOTTO_UNCHANGED_COLOR;
-      childByName2.disable();
+      mottoText2.text = mottoText;
+      mottoText2.textColor = this.MOTTO_UNCHANGED_COLOR;
+      mottoText2.disable();
     }
     if (!(this._widget.config?.getBoolean("infostand.motto.change.enabled") ?? false)) {
-      childByName2.disable();
+      mottoText2.disable();
     }
-    childByName2.height = Math.min(childByName2.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
-    childByName2.height = Math.max(childByName2.height, this.MIN_MOTTO_HEIGHT);
-    listItemByName.height = childByName2.height + this.MOTTO_TEXT_OFFSET;
-    childByName2.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
-    childByName2.removeEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
+    mottoText2.height = Math.min(mottoText2.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
+    mottoText2.height = Math.max(mottoText2.height, this.MIN_MOTTO_HEIGHT);
+    mottoContainer.height = mottoText2.height + this.MOTTO_TEXT_OFFSET;
+    mottoText2.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
+    mottoText2.removeEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
     if (editable) {
-      childByName2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
-      childByName2.addEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
+      mottoText2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
+      mottoText2.addEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
     }
-    let hasCrikey = childByName2.text.toLowerCase().indexOf("crikey") >= 0;
-    let childByName3 = this._border?.findChildByName("sticker_croco");
+    let hasCrikey = mottoText2.text.toLowerCase().indexOf("crikey") >= 0;
+    let stickerCroco = this._border?.findChildByName("sticker_croco");
     let avatarImage = this._border?.findChildByName("avatar_image");
-    if (childByName3 != null) {
-      childByName3.visible = hasCrikey;
+    if (stickerCroco != null) {
+      stickerCroco.visible = hasCrikey;
     }
     if (avatarImage != null) {
       avatarImage.visible = !hasCrikey;
@@ -259,8 +259,8 @@ var InfoStandUserView = class InfoStandUserView {
     }
   }
   createWindow(windowName) {
-    let assetByName = this._widget?.assets?.getAssetByName("user_view");
-    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
+    let userView = this._widget?.assets?.getAssetByName("user_view");
+    this._window = this._widget?.windowManager?.buildFromXML(userView?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     if (this._border != null) {
@@ -278,12 +278,12 @@ var InfoStandUserView = class InfoStandUserView {
       }
     }
     this._window.name = windowName;
-    let childByName = this._border?.findChildByName("home_icon");
-    if (childByName != null) {
+    let homeIcon = this._border?.findChildByName("home_icon");
+    if (homeIcon != null) {
       let content = this._widget?.assets?.getAssetByName("icon_home")?.content;
       if (content != null) {
-        childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-        childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+        homeIcon.bitmap = new BitmapData(homeIcon.width, homeIcon.height, true, 0);
+        homeIcon.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
       }
       this._border?.findChildByName("home_icon")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     }
@@ -294,58 +294,58 @@ var InfoStandUserView = class InfoStandUserView {
       childByName?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
       childByName?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
     }
-    let childByName2 = this._border?.findChildByName("badge_group");
-    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.selectGroupBadge);
-    childByName2?.addEventListener(WindowMouseEvent.OVER, this.showGroupBadgeInfo);
-    childByName2?.addEventListener(WindowMouseEvent.OUT, this.hideGroupBadgeInfo);
-    let childByName3 = this._border?.findChildByName("avatar_image_profile_link");
-    if (childByName3 != null) {
-      childByName3.procedure = this.onProfileLink;
+    let badgeGroup = this._border?.findChildByName("badge_group");
+    badgeGroup?.addEventListener(WindowMouseEvent.CLICK, this.selectGroupBadge);
+    badgeGroup?.addEventListener(WindowMouseEvent.OVER, this.showGroupBadgeInfo);
+    badgeGroup?.addEventListener(WindowMouseEvent.OUT, this.hideGroupBadgeInfo);
+    let avatarImageProfileLink = this._border?.findChildByName("avatar_image_profile_link");
+    if (avatarImageProfileLink != null) {
+      avatarImageProfileLink.procedure = this.onProfileLink;
     }
     let badgesRankRegion = this._border?.findChildByName("badges_rank_region");
     if (badgesRankRegion != null) {
       badgesRankRegion.procedure = this.onBadgesRankClicked;
     }
     if (this._widget?.isActivityDisplayEnabled) {
-      let childByName = this._border?.findChildByName("score_spacer");
-      let childByName2 = this._border?.findChildByName("score_value");
-      let childByName3 = this._border?.findChildByName("score_text");
-      if (childByName != null) {
-        childByName.visible = true;
+      let scoreSpacer = this._border?.findChildByName("score_spacer");
+      let scoreValue = this._border?.findChildByName("score_value");
+      let scoreText = this._border?.findChildByName("score_text");
+      if (scoreSpacer != null) {
+        scoreSpacer.visible = true;
       }
-      if (childByName2 != null) {
-        childByName2.visible = true;
+      if (scoreValue != null) {
+        scoreValue.visible = true;
       }
-      if (childByName3 != null) {
-        childByName3.visible = true;
+      if (scoreText != null) {
+        scoreText.visible = true;
       }
     }
   }
   createBadgeDetails() {
     if (this._badgeDetails != null) return;
-    let assetByName = this._widget?.assets?.getAssetByName("badge_details");
+    let badgeDetails = this._widget?.assets?.getAssetByName("badge_details");
     if (
-      assetByName != null &&
-      ((this._badgeDetails = this._widget?.windowManager?.buildFromXML(assetByName.content)),
+      badgeDetails != null &&
+      ((this._badgeDetails = this._widget?.windowManager?.buildFromXML(badgeDetails.content)),
       this._badgeDetails == null)
     )
       throw new Error("Failed to construct window from XML!");
   }
   populateBadgeDetails(badgeName, badgeDescription, selectedBadgeData) {
     this.createBadgeDetails();
-    let childByName = this._badgeDetails?.findChildByName("details_list");
-    let childByName2 = this._badgeDetails?.findChildByName("name");
-    let childByName3 = this._badgeDetails?.findChildByName("description");
+    let detailsList = this._badgeDetails?.findChildByName("details_list");
+    let name = this._badgeDetails?.findChildByName("name");
+    let description = this._badgeDetails?.findChildByName("description");
     let rarityTag = this._badgeDetails?.findChildByName("rarity_tag");
     let rarityBorder = this._badgeDetails?.findChildByName("rarity_border");
     let rarityLabel = this._badgeDetails?.findChildByName("rarity");
     let ownerCountLabel = this._badgeDetails?.findChildByName("owner_count");
-    if (childByName2 != null) {
-      childByName2.text = badgeName;
+    if (name != null) {
+      name.text = badgeName;
     }
-    if (childByName3 != null) {
-      childByName3.visible = badgeDescription !== "";
-      childByName3.text = badgeDescription;
+    if (description != null) {
+      description.visible = badgeDescription !== "";
+      description.text = badgeDescription;
     }
     let hasRarity = selectedBadgeData != null;
     if (rarityTag != null) {
@@ -393,9 +393,9 @@ var InfoStandUserView = class InfoStandUserView {
           ) ?? "";
       }
     }
-    if (childByName != null && this._badgeDetails != null) {
-      childByName.arrangeListItems();
-      this._badgeDetails.height = childByName.y + childByName.height + 6;
+    if (detailsList != null && this._badgeDetails != null) {
+      detailsList.arrangeListItems();
+      this._badgeDetails.height = detailsList.y + detailsList.height + 6;
     }
   }
   disposeBadgeDetails() {
@@ -459,16 +459,16 @@ var InfoStandUserView = class InfoStandUserView {
     this._wornCollectibles?.close();
   }
   set badgesRank(badgesRank) {
-    let listItemByName = this._infostandElementList?.getListItemByName("badges_rank_spacer");
-    let listItemByName2 = this._infostandElementList?.getListItemByName("badges_rank_region");
-    let childByName = listItemByName2?.getChildByName("badges_rank_text");
-    if (listItemByName == null || listItemByName2 == null || childByName == null) return;
+    let badgesRankSpacer = this._infostandElementList?.getListItemByName("badges_rank_spacer");
+    let badgesRankRegion = this._infostandElementList?.getListItemByName("badges_rank_region");
+    let badgesRankText = badgesRankRegion?.getChildByName("badges_rank_text");
+    if (badgesRankSpacer == null || badgesRankRegion == null || badgesRankText == null) return;
     let hasRank = badgesRank >= 0;
-    let visible = listItemByName2.visible;
-    listItemByName.visible = hasRank;
-    listItemByName2.visible = hasRank;
+    let visible = badgesRankRegion.visible;
+    badgesRankSpacer.visible = hasRank;
+    badgesRankRegion.visible = hasRank;
     if (hasRank) {
-      childByName.text =
+      badgesRankText.text =
         this._widget?.localizations?.getLocalizationWithParams(
           "infostand.text.badges_rank",
           "",
@@ -488,35 +488,32 @@ var InfoStandUserView = class InfoStandUserView {
     }
   }, "onTagSelected");
   onMottoKeyboard = __name((event) => {
-    let listItemByName = this._infostandElementList?.getListItemByName("motto_container");
-    let childByName = listItemByName?.findChildByName("motto_text");
-    if (!(listItemByName == null || childByName == null || this._widget == null)) {
+    let mottoContainer = this._infostandElementList?.getListItemByName("motto_container");
+    let mottoText = mottoContainer?.findChildByName("motto_text");
+    if (!(mottoContainer == null || mottoText == null || this._widget == null)) {
       if (event.keyCode === Keyboard.ENTER) {
         let timer = getTimer();
         let localization = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
-        if (
-          timer - this._lastMottoChangeTime > this.MOTTO_CHANGE_MIN_INTERVAL_MS &&
-          childByName.text !== localization
-        ) {
-          this._widget.messageListener?.processWidgetMessage(new RoomWidgetChangeMottoMessage(childByName.text));
+        if (timer - this._lastMottoChangeTime > this.MOTTO_CHANGE_MIN_INTERVAL_MS && mottoText.text !== localization) {
+          this._widget.messageListener?.processWidgetMessage(new RoomWidgetChangeMottoMessage(mottoText.text));
           this._lastMottoChangeTime = timer;
-          childByName.textColor = this.MOTTO_UNCHANGED_COLOR;
-          childByName.unfocus?.();
+          mottoText.textColor = this.MOTTO_UNCHANGED_COLOR;
+          mottoText.unfocus?.();
         }
-      } else childByName.textColor = this.MOTTO_EDITED_COLOR;
-      childByName.height = Math.min(childByName.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
-      childByName.height = Math.max(childByName.height, this.MIN_MOTTO_HEIGHT);
-      listItemByName.height = childByName.height + this.MOTTO_TEXT_OFFSET;
+      } else mottoText.textColor = this.MOTTO_EDITED_COLOR;
+      mottoText.height = Math.min(mottoText.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
+      mottoText.height = Math.max(mottoText.height, this.MIN_MOTTO_HEIGHT);
+      mottoContainer.height = mottoText.height + this.MOTTO_TEXT_OFFSET;
     }
   }, "onMottoKeyboard");
   onMottoClicked = __name((event) => {
-    let listItemByName = this._infostandElementList?.getListItemByName("motto_container");
-    let childByName = listItemByName?.findChildByName("motto_text");
-    if (!(listItemByName == null || childByName == null || this._widget == null)) {
-      if (childByName.text === (this._widget.localizations?.getLocalization("infostand.motto.change") ?? "")) {
-        childByName.text = "";
+    let mottoContainer = this._infostandElementList?.getListItemByName("motto_container");
+    let mottoText = mottoContainer?.findChildByName("motto_text");
+    if (!(mottoContainer == null || mottoText == null || this._widget == null)) {
+      if (mottoText.text === (this._widget.localizations?.getLocalization("infostand.motto.change") ?? "")) {
+        mottoText.text = "";
       }
-      childByName.textColor = this.MOTTO_EDITED_COLOR;
+      mottoText.textColor = this.MOTTO_EDITED_COLOR;
     }
   }, "onMottoClicked");
   onButtonClicked = __name((event) => {
@@ -542,13 +539,13 @@ var InfoStandUserView = class InfoStandUserView {
       );
     }
     if (target.name === "profile_link" && this._profileLink != null) {
-      let childByName = this._profileLink.findChildByName("name_text");
-      if (childByName == null) return;
+      let nameText = this._profileLink.findChildByName("name_text");
+      if (nameText == null) return;
       if (event.type === WindowMouseEvent.OVER) {
-        childByName.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_HOVER;
+        nameText.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_HOVER;
       } else {
         if (event.type === WindowMouseEvent.OUT) {
-          childByName.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_DEFAULT;
+          nameText.textColor = InfoStandUserView.LINK_COLOR_ACTIONS_DEFAULT;
         }
       }
     }

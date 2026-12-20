@@ -60,9 +60,9 @@ var QuestDetails = class QuestDetails {
     if (this._window == null) {
       this._window = this._questEngine.getXmlWindow("QuestDetails");
       if (this._window == null) return;
-      let childByTag = this._window.findChildByTag("close");
-      if (childByTag != null) {
-        childByTag.procedure = (...args) => this.onDetailsWindowClose(args[0], args[1]);
+      let close = this._window.findChildByTag("close");
+      if (close != null) {
+        close.procedure = (...args) => this.onDetailsWindowClose(args[0], args[1]);
       }
       this._window.center();
       let listEntry = this._questEngine.questController.questsList.createListEntry(
@@ -73,37 +73,37 @@ var QuestDetails = class QuestDetails {
       listEntry.x = QuestDetails.ENTRY_CONTAINER_LOCATION.x;
       listEntry.y = QuestDetails.ENTRY_CONTAINER_LOCATION.y;
       this._window.content?.addChild(listEntry);
-      let childByName = this._window.findChildByName("link_region");
-      if (childByName != null) {
-        childByName.procedure = (...args) => this.onLinkProc(args[0], args[1]);
+      let linkRegion = this._window.findChildByName("link_region");
+      if (linkRegion != null) {
+        linkRegion.procedure = (...args) => this.onLinkProc(args[0], args[1]);
       }
     }
-    let childByName = this._window.findChildByName("entry_container");
-    if (childByName == null) return;
-    this._questEngine.questController.questsList.refreshEntryDetails(childByName, quest);
+    let entryContainer = this._window.findChildByName("entry_container");
+    if (entryContainer == null) return;
+    this._questEngine.questController.questsList.refreshEntryDetails(entryContainer, quest);
     let waiting = this._quest.waitPeriodSeconds > 0;
-    let childByName2 = childByName.findChildByName("hint_txt");
-    let textHeight = this.getTextHeight(childByName2);
-    if (childByName2 != null) {
+    let hintText = entryContainer.findChildByName("hint_txt");
+    let textHeight = this.getTextHeight(hintText);
+    if (hintText != null) {
       if (!waiting) {
-        childByName2.caption = this._questEngine.getQuestHint(quest);
-        childByName2.height = childByName2.textHeight + QuestDetails.TEXT_HEIGHT_SPACING;
-        childByName2.initializeLinkStyle();
-        childByName2.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, (...args) => this.onClickHtmlLink(args[0]));
+        hintText.caption = this._questEngine.getQuestHint(quest);
+        hintText.height = hintText.textHeight + QuestDetails.TEXT_HEIGHT_SPACING;
+        hintText.initializeLinkStyle();
+        hintText.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, (...args) => this.onClickHtmlLink(args[0]));
       }
-      childByName2.visible = !waiting;
+      hintText.visible = !waiting;
     }
-    let hintHeightChange = this.getTextHeight(childByName2) - textHeight;
+    let hintHeightChange = this.getTextHeight(hintText) - textHeight;
     let linkHeightChange = this.setupLink(
       "link_region",
-      (childByName2?.y ?? 0) + (childByName2?.height ?? 0) + QuestDetails.SPACING,
+      (hintText?.y ?? 0) + (hintText?.height ?? 0) + QuestDetails.SPACING,
     );
-    let childByName3 = childByName.findChildByName("quest_container");
-    if (childByName3 != null) {
-      childByName3.height += hintHeightChange + linkHeightChange;
+    let questContainer = entryContainer.findChildByName("quest_container");
+    if (questContainer != null) {
+      questContainer.height += hintHeightChange + linkHeightChange;
     }
-    this._questEngine.questController.questsList.setEntryHeight(childByName);
-    this._window.height = childByName.height + QuestDetails.HEADER_SIZE;
+    this._questEngine.questController.questsList.setEntryHeight(entryContainer);
+    this._window.height = entryContainer.height + QuestDetails.HEADER_SIZE;
     this._window.visible = true;
     this._window.activate();
   }
@@ -152,14 +152,14 @@ var QuestDetails = class QuestDetails {
       heightChange = -QuestDetails.SPACING - childByName.height;
     }
     childByName.visible = hasAnyLink;
-    let childByName2 = childByName.findChildByName("link_catalog");
-    let childByName3 = childByName.findChildByName("link_navigator");
+    let linkCatalog = childByName.findChildByName("link_catalog");
+    let linkNavigator = childByName.findChildByName("link_navigator");
     let linkRoom = childByName.findChildByName("link_room");
-    if (childByName2 != null) {
-      childByName2.visible = hasCatalogLink;
+    if (linkCatalog != null) {
+      linkCatalog.visible = hasCatalogLink;
     }
-    if (childByName3 != null) {
-      childByName3.visible = hasNavigatorLink;
+    if (linkNavigator != null) {
+      linkNavigator.visible = hasNavigatorLink;
     }
     if (linkRoom != null) {
       linkRoom.visible = hasRoomLink;

@@ -69,21 +69,21 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
     if (this._buttons != null) {
       this._buttons.procedure = this.buttonEventProcBound;
     }
-    let childByName = this._window.findChildByName("signs_grid");
-    if (childByName != null)
-      for (let i = 0; i < childByName.numGridItems; i++) {
-        let childByName2 = childByName.getGridItemAt(i)?.findChildByName("button");
-        if (childByName2 != null) {
-          childByName2.procedure = this.gridEventProcBound;
+    let signsGrid = this._window.findChildByName("signs_grid");
+    if (signsGrid != null)
+      for (let i = 0; i < signsGrid.numGridItems; i++) {
+        let button = signsGrid.getGridItemAt(i)?.findChildByName("button");
+        if (button != null) {
+          button.procedure = this.gridEventProcBound;
         }
       }
-    let childByName2 = this._window.findChildByName("profile_link");
-    if (childByName2 != null) {
-      childByName2.procedure = this.buttonEventProcBound;
-      childByName2.toolTipCaption =
+    let profileLink = this._window.findChildByName("profile_link");
+    if (profileLink != null) {
+      profileLink.procedure = this.buttonEventProcBound;
+      profileLink.toolTipCaption =
         widget.localization?.getLocalization("infostand.profile.link.tooltip", "Click to view profile") ??
         "Click to view profile";
-      childByName2.toolTipDelay = 100;
+      profileLink.toolTipDelay = 100;
     }
     this._window.findChildByName("name").caption = this._userName;
     this._window.visible = false;

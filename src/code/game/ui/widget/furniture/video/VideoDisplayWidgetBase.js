@@ -46,20 +46,20 @@ var VideoDisplayWidgetBase = class extends RoomWidgetBase {
   }
   showPlaybackUnsupported(message) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("video_wrapper");
-    let childByName2 = this._window.findChildByName("no_videos_label");
-    let childByName3 = this._window.findChildByName("video_id_editor");
+    let videoWrapper = this._window.findChildByName("video_wrapper");
+    let noVideosLabel = this._window.findChildByName("no_videos_label");
+    let videoIdEditor = this._window.findChildByName("video_id_editor");
     let videoIdField = this._window.findChildByName("video_id");
     let playlists = this._window.findChildByName("playlists");
     let rightPane = this._window.findChildByName("right_pane");
     let previousButton = this._window.findChildByName("playlist_prev");
     let nextButton = this._window.findChildByName("playlist_next");
-    if (childByName != null) {
-      childByName.visible = false;
+    if (videoWrapper != null) {
+      videoWrapper.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = true;
-      childByName2.text =
+    if (noVideosLabel != null) {
+      noVideosLabel.visible = true;
+      noVideosLabel.text =
         message == null
           ? `${this.displayCaption} playback is not supported in this client yet.`
           : `${this.displayCaption} playback is not supported in this client yet.
@@ -70,13 +70,13 @@ ${message}`;
     nextButton?.disable();
     if (rightPane != null && this.assetName === "video_viewer_xml") {
       rightPane.visible = false;
-      let childByName = this._window.findChildByName("video_background");
-      if (childByName != null) {
-        childByName.width = this._window.width - 20;
+      let videoBackground = this._window.findChildByName("video_background");
+      if (videoBackground != null) {
+        videoBackground.width = this._window.width - 20;
       }
     }
-    if (childByName3 != null) {
-      childByName3.visible = message != null;
+    if (videoIdEditor != null) {
+      videoIdEditor.visible = message != null;
     }
     if (videoIdField != null) {
       videoIdField.caption = message ?? "";

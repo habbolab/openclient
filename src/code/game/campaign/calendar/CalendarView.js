@@ -76,14 +76,14 @@ var CalendarView = class CalendarView {
     if (stage == null || this._modal?.rootWindow == null) return;
     this._itemsOnScreen = Math.floor((stage.stageWidth - CalendarView.MARGIN * 2) / (this.itemWidth + this.itemGap));
     this._modal.rootWindow.width = this.calculateItemListWidth(this._itemsOnScreen);
-    let childByName = this.window.findChildByName("btn_back");
-    let childByName2 = this.window.findChildByName("btn_forward");
-    if (childByName != null && childByName2 != null) {
-      childByName2.x = this.scrollerWidth - childByName.x - childByName2.width;
+    let buttonBack = this.window.findChildByName("btn_back");
+    let buttonForward = this.window.findChildByName("btn_forward");
+    if (buttonBack != null && buttonForward != null) {
+      buttonForward.x = this.scrollerWidth - buttonBack.x - buttonForward.width;
     }
-    let childByName3 = this.window.findChildByName("calendar_scrollbar");
-    if (childByName3 != null) {
-      childByName3.width = this.scrollerWidth;
+    let calendarScrollbar = this.window.findChildByName("calendar_scrollbar");
+    if (calendarScrollbar != null) {
+      calendarScrollbar.width = this.scrollerWidth;
     }
     this.window.center();
     if (this._selectedIndex > -1) {
@@ -162,13 +162,13 @@ var CalendarView = class CalendarView {
     }
   }
   setInfoText(heading, body) {
-    let childByName = this.window.findChildByName("info_heading");
-    let childByName2 = this.window.findChildByName("info_body");
-    if (childByName != null) {
-      childByName.text = heading ?? "";
+    let infoHeading = this.window.findChildByName("info_heading");
+    let infoBody = this.window.findChildByName("info_body");
+    if (infoHeading != null) {
+      infoHeading.text = heading ?? "";
     }
-    if (childByName2 != null) {
-      childByName2.text = body ?? "";
+    if (infoBody != null) {
+      infoBody.text = body ?? "";
     }
   }
   scrollPositionForIndex(index) {

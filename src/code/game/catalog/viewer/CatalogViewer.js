@@ -131,13 +131,13 @@ var CatalogViewer = class {
   setLeftPaneVisibility(visible) {
     let mainContainer = this.mainContainer;
     if (mainContainer == null) return;
-    let childByName = mainContainer.findChildByName("navigationContainer");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let navigationContainer = mainContainer.findChildByName("navigationContainer");
+    if (navigationContainer != null) {
+      navigationContainer.visible = visible;
     }
-    let childByName2 = mainContainer.findChildByName("searchContainer");
-    if (childByName2 != null) {
-      childByName2.visible = visible;
+    let searchContainer = mainContainer.findChildByName("searchContainer");
+    if (searchContainer != null) {
+      searchContainer.visible = visible;
     }
   }
 };

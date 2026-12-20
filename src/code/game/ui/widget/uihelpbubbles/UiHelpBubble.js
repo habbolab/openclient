@@ -106,10 +106,10 @@ var UiHelpBubble = class {
       return;
     this._helpBubbleBtnOk = this._window.findChildByName("help_bubble_btn_ok");
     this._bubble = this._window.findChildByName("bubble");
-    let childByName = this._window.findChildByName("help_bubble_text");
-    if (childByName != null) {
-      childByName.text = this._bubbleText;
-      let textHeight = childByName.textHeight;
+    let helpBubbleText = this._window.findChildByName("help_bubble_text");
+    if (helpBubbleText != null) {
+      helpBubbleText.text = this._bubbleText;
+      let textHeight = helpBubbleText.textHeight;
       this._window.height = textHeight + 90;
       if (this._helpBubbleBtnOk != null) {
         this._helpBubbleBtnOk.y = textHeight + 30;

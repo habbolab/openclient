@@ -41,12 +41,12 @@ var RedeemItemCodeCatalogWidget = class extends CatalogWidget {
     }
   }, "windowKeyEventProcessor");
   redeem() {
-    let childByName = this.window?.findChildByName("voucher_code");
-    if (childByName == null) return;
-    let caption = childByName.caption;
+    let voucherCode = this.window?.findChildByName("voucher_code");
+    if (voucherCode == null) return;
+    let caption = voucherCode.caption;
     if (caption.length > 0) {
       this._catalog?.redeemVoucher(caption);
-      childByName.caption = "";
+      voucherCode.caption = "";
       return;
     }
     this._catalog?.windowManager.alert(

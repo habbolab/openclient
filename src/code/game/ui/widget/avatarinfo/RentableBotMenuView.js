@@ -21,14 +21,14 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
   }
   updateButtons() {
     if (this._window == null || this._data == null) return;
-    let childByName = this._window.findChildByName("buttons");
-    if (childByName == null) return;
-    let listItemByName = this._buttons?.getListItemByName("link_template");
-    let listItemByName2 = this._buttons?.getListItemByName("nux_proceed_1");
-    childByName.procedure = this.buttonEventProcBound;
-    childByName.autoArrangeItems = false;
-    for (let i = 0; i < childByName.numListItems; i++) {
-      let listItem = childByName.getListItemAt(i);
+    let buttons = this._window.findChildByName("buttons");
+    if (buttons == null) return;
+    let linkTemplate = this._buttons?.getListItemByName("link_template");
+    let nuxProceed1 = this._buttons?.getListItemByName("nux_proceed_1");
+    buttons.procedure = this.buttonEventProcBound;
+    buttons.autoArrangeItems = false;
+    for (let i = 0; i < buttons.numListItems; i++) {
+      let listItem = buttons.getListItemAt(i);
       if (listItem != null) {
         listItem.visible = false;
       }
@@ -55,9 +55,9 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
       this.widget?.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false,
     );
     for (let skill of this._data.botSkillsWithCommands)
-      this.addSkillWithCommandsButtons(childByName, listItemByName, listItemByName2, skill);
-    childByName.autoArrangeItems = true;
-    childByName.visible = true;
+      this.addSkillWithCommandsButtons(buttons, linkTemplate, nuxProceed1, skill);
+    buttons.autoArrangeItems = true;
+    buttons.visible = true;
   }
   updateWindow() {
     let widget = this.widget;
@@ -178,18 +178,18 @@ var RentableBotMenuView = class extends AvatarContextInfoButtonView {
         let step = Number.parseInt(parts[1] ?? "0", 10);
         if (step === 1) {
           this.showButton("nux_proceed_1", true);
-          let listItemByName = buttons.getListItemByName("nux_proceed_1");
-          if (listItemByName?.findChildByName("label")) {
-            listItemByName.findChildByName("label").caption = parts[0] ?? "";
+          let nuxProceed1 = buttons.getListItemByName("nux_proceed_1");
+          if (nuxProceed1?.findChildByName("label")) {
+            nuxProceed1.findChildByName("label").caption = parts[0] ?? "";
           }
         } else {
           listItem = nuxProceedTemplate.clone();
-          let listItemByName = buttons.getListItemByName("nux_proceed_1");
-          if (listItem != null && listItemByName != null) {
+          let nuxProceed1 = buttons.getListItemByName("nux_proceed_1");
+          if (listItem != null && nuxProceed1 != null) {
             listItem.visible = true;
             listItem.name = `nux_proceed_${step}`;
             listItem.findChildByName("label").caption = parts[0] ?? "";
-            buttons.addListItemAt(listItem, buttons.getListItemIndex(listItemByName) + step - 1);
+            buttons.addListItemAt(listItem, buttons.getListItemIndex(nuxProceed1) + step - 1);
           }
         }
       }

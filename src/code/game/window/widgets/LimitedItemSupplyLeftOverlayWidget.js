@@ -19,13 +19,13 @@ var LimitedItemSupplyLeftOverlayWidget = class {
   _animated = false;
   set supplyLeft(supplyLeft) {
     this._supplyLeft = supplyLeft;
-    let childByName = this._widgetRoot?.findChildByName("items_left_count");
-    if (childByName != null) {
-      childByName.text = String(supplyLeft);
+    let itemsLeftCount = this._widgetRoot?.findChildByName("items_left_count");
+    if (itemsLeftCount != null) {
+      itemsLeftCount.text = String(supplyLeft);
     }
-    let childByName2 = this._widgetRoot?.findChildByName("unique_item_sold_out_bitmap");
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    let itemSoldOutBitmap = this._widgetRoot?.findChildByName("unique_item_sold_out_bitmap");
+    if (itemSoldOutBitmap != null) {
+      itemSoldOutBitmap.visible = false;
     }
   }
   get supplyLeft() {
@@ -34,9 +34,9 @@ var LimitedItemSupplyLeftOverlayWidget = class {
   set serialNumber(serialNumber) {}
   set seriesSize(seriesSize) {
     this._seriesSize = seriesSize;
-    let childByName = this._widgetRoot?.findChildByName("items_total_count");
-    if (childByName != null) {
-      childByName.text = String(seriesSize);
+    let itemsTotalCount = this._widgetRoot?.findChildByName("items_total_count");
+    if (itemsTotalCount != null) {
+      itemsTotalCount.text = String(seriesSize);
     }
   }
   get serialNumber() {

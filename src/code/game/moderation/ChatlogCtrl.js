@@ -34,10 +34,10 @@ var ChatlogCtrl = class ChatlogCtrl {
     let xmlWindow = this._main.getXmlWindow("evidence_frame");
     if (xmlWindow == null) return;
     xmlWindow.visible = false;
-    let childByName = xmlWindow.findChildByName("evidence_list");
-    this._headerRowTemplate = childByName?.getListItemAt(0);
-    this._chatLineTemplate = childByName?.getListItemAt(1);
-    childByName?.removeListItems();
+    let evidenceList = xmlWindow.findChildByName("evidence_list");
+    this._headerRowTemplate = evidenceList?.getListItemAt(0);
+    this._chatLineTemplate = evidenceList?.getListItemAt(1);
+    evidenceList?.removeListItems();
     this._resizeTimer = new Timer(1e3, 1);
     this._resizeTimer.addEventListener(TimerEvent.TIMER, this.onResizeTimer);
     if (this._embedded) {
@@ -49,7 +49,7 @@ var ChatlogCtrl = class ChatlogCtrl {
       if (this._frame.findChildByTag("close")) {
         this._frame.findChildByTag("close").procedure = this.onClose;
       }
-      this._list = childByName;
+      this._list = evidenceList;
     }
     this._main.connection?.send(this._msg);
     this._main.messageHandler.addChatlogListener(this);
@@ -124,69 +124,80 @@ var ChatlogCtrl = class ChatlogCtrl {
   }
   populateEvidence(chatRecordData) {
     let headerLine = this.createHeaderLine();
-    let childByName = headerLine.findChildByName("text");
-    let childByName2 = headerLine.findChildByName("btnHeaderAction");
-    let childByName3 = headerLine.findChildByName("btnHeaderAction2");
-    switch ((childByName3 != null && (childByName3.visible = false), chatRecordData.recordType)) {
+    let text = headerLine.findChildByName("text");
+    let buttonHeaderAction = headerLine.findChildByName("btnHeaderAction");
+    let buttonHeaderAction2 = headerLine.findChildByName("btnHeaderAction2");
+    switch ((buttonHeaderAction2 != null && (buttonHeaderAction2.visible = false), chatRecordData.recordType)) {
       case ChatRecordData.TYPE_ROOM_CHAT:
         if (chatRecordData.roomId > 0) {
-          if (childByName2 != null) {
-            childByName2.caption = "Room tool";
+          if (buttonHeaderAction != null) {
+            buttonHeaderAction.caption = "Room tool";
           }
-          if (childByName != null) {
-            childByName.caption =
+          if (text != null) {
+            text.caption =
               chatRecordData.roomName == null ? `Room #${chatRecordData.roomId}` : `Room: ${chatRecordData.roomName}`;
           }
-          if (childByName3 != null) {
-            childByName3.visible = true;
-            childByName3.caption = "View room";
-            new OpenRoomInSpectatorMode(this._main, childByName3, chatRecordData.roomId);
+          if (buttonHeaderAction2 != null) {
+            buttonHeaderAction2.visible = true;
+            buttonHeaderAction2.caption = "View room";
+            new OpenRoomInSpectatorMode(this._main, buttonHeaderAction2, chatRecordData.roomId);
           }
-          if (childByName2 != null) {
-            new OpenRoomTool(this._embedded ? null : this._frame, this._main, childByName2, chatRecordData.roomId);
+          if (buttonHeaderAction != null) {
+            new OpenRoomTool(
+              this._embedded ? null : this._frame,
+              this._main,
+              buttonHeaderAction,
+              chatRecordData.roomId,
+            );
           }
         }
         break;
       case ChatRecordData.TYPE_IM_SESSION:
-        if (childByName) {
-          childByName.caption = "IM session";
+        if (text) {
+          text.caption = "IM session";
         }
         break;
       case ChatRecordData.TYPE_DISCUSSION_THREAD:
-        if (childByName) {
-          childByName.caption = "Forum thread";
+        if (text) {
+          text.caption = "Forum thread";
         }
-        if (childByName3 != null) {
-          childByName3.visible = true;
-          childByName3.caption = "Open thread";
-          new OpenDiscussionThread(this._main, childByName3, chatRecordData.groupId, chatRecordData.threadId);
+        if (buttonHeaderAction2 != null) {
+          buttonHeaderAction2.visible = true;
+          buttonHeaderAction2.caption = "Open thread";
+          new OpenDiscussionThread(this._main, buttonHeaderAction2, chatRecordData.groupId, chatRecordData.threadId);
         }
-        if (childByName2 != null) {
-          childByName2.caption = "Delete";
-          new HideDiscussionThread(this._main, this, childByName2, chatRecordData.groupId, chatRecordData.threadId);
+        if (buttonHeaderAction != null) {
+          buttonHeaderAction.caption = "Delete";
+          new HideDiscussionThread(
+            this._main,
+            this,
+            buttonHeaderAction,
+            chatRecordData.groupId,
+            chatRecordData.threadId,
+          );
         }
         break;
       case ChatRecordData.TYPE_DISCUSSION_MESSAGE:
-        if (childByName) {
-          childByName.caption = "Forum message";
+        if (text) {
+          text.caption = "Forum message";
         }
-        if (childByName3 != null) {
-          childByName3.visible = true;
-          childByName3.caption = "Open Message";
+        if (buttonHeaderAction2 != null) {
+          buttonHeaderAction2.visible = true;
+          buttonHeaderAction2.caption = "Open Message";
           new OpenDiscussionMessage(
             this._main,
-            childByName3,
+            buttonHeaderAction2,
             chatRecordData.groupId,
             chatRecordData.threadId,
             chatRecordData.messageIndex,
           );
         }
-        if (childByName2 != null) {
-          childByName2.caption = "Delete";
+        if (buttonHeaderAction != null) {
+          buttonHeaderAction.caption = "Delete";
           new HideDiscussionMessage(
             this._main,
             this,
-            childByName2,
+            buttonHeaderAction,
             chatRecordData.groupId,
             chatRecordData.threadId,
             chatRecordData.messageId,
@@ -194,38 +205,38 @@ var ChatlogCtrl = class ChatlogCtrl {
         }
         break;
       case ChatRecordData.TYPE_SELFIE:
-        if (childByName) {
-          childByName.caption = "Selfie report";
+        if (text) {
+          text.caption = "Selfie report";
         }
-        if (childByName3 != null) {
-          childByName3.visible = true;
-          childByName3.caption = "View selfie";
-          new OpenExternalLink(childByName3, chatRecordData.url);
+        if (buttonHeaderAction2 != null) {
+          buttonHeaderAction2.visible = true;
+          buttonHeaderAction2.caption = "View selfie";
+          new OpenExternalLink(buttonHeaderAction2, chatRecordData.url);
         }
-        if (childByName2 != null) {
-          childByName2.visible = true;
-          childByName2.caption = "Room tool";
-          new OpenRoomTool(this._embedded ? null : this._frame, this._main, childByName2, chatRecordData.roomId);
+        if (buttonHeaderAction != null) {
+          buttonHeaderAction.visible = true;
+          buttonHeaderAction.caption = "Room tool";
+          new OpenRoomTool(this._embedded ? null : this._frame, this._main, buttonHeaderAction, chatRecordData.roomId);
         }
         break;
       case ChatRecordData.TYPE_PHOTO_REPORT:
-        if (childByName) {
-          childByName.caption = "Photo report";
+        if (text) {
+          text.caption = "Photo report";
         }
-        if (childByName3 != null) {
-          childByName3.visible = true;
-          childByName3.caption = "Moderate photo";
+        if (buttonHeaderAction2 != null) {
+          buttonHeaderAction2.visible = true;
+          buttonHeaderAction2.caption = "Moderate photo";
           let c = this._main.getProperty("stories.admin.tool.base.url");
           if (StringUtil.isEmpty(c)) {
             c = "https://theallseeingeye.sulake.com/habbo-stories-admin/#/photos/";
           }
           c += chatRecordData.extraDataId;
-          new OpenExternalLink(childByName3, c);
+          new OpenExternalLink(buttonHeaderAction2, c);
         }
-        if (childByName2 != null) {
-          childByName2.visible = true;
-          childByName2.caption = "Room tool";
-          new OpenRoomTool(this._embedded ? null : this._frame, this._main, childByName2, chatRecordData.roomId);
+        if (buttonHeaderAction != null) {
+          buttonHeaderAction.visible = true;
+          buttonHeaderAction.caption = "Room tool";
+          new OpenRoomTool(this._embedded ? null : this._frame, this._main, buttonHeaderAction, chatRecordData.roomId);
         }
         break;
     }
@@ -277,11 +288,11 @@ var ChatlogCtrl = class ChatlogCtrl {
   }
   populateContentLine(chatlineData, alternate) {
     let contentLine = this.createContentLine();
-    let childByName = contentLine.findChildByName("time_txt");
-    let childByName2 = contentLine.findChildByName("chatter_txt");
-    let childByName3 = contentLine.findChildByName("msg_txt");
-    if (childByName != null) {
-      childByName.caption = chatlineData.timeStamp;
+    let timeText = contentLine.findChildByName("time_txt");
+    let chatterText = contentLine.findChildByName("chatter_txt");
+    let messageText = contentLine.findChildByName("msg_txt");
+    if (timeText != null) {
+      timeText.caption = chatlineData.timeStamp;
     }
     let hilite = this._hilitedUserIds.get(chatlineData.chatterId);
     contentLine.color =
@@ -293,47 +304,47 @@ var ChatlogCtrl = class ChatlogCtrl {
           ? 4291030266
           : 4294967295;
     if (chatlineData.chatterId > 0) {
-      if (childByName2 != null) {
-        childByName2.text = chatlineData.chatterName;
-        childByName2.underline = true;
-        childByName2.addEventListener(WindowMouseEvent.CLICK, this.onUserClick);
+      if (chatterText != null) {
+        chatterText.text = chatlineData.chatterName;
+        chatterText.underline = true;
+        chatterText.addEventListener(WindowMouseEvent.CLICK, this.onUserClick);
       }
       if (this._chatterIdsByName.getValue(chatlineData.chatterName) == null) {
         this._chatterIdsByName.add(chatlineData.chatterName, chatlineData.chatterId);
       }
     } else {
       if (chatlineData.chatterId === 0) {
-        if (childByName2 != null) {
-          childByName2.text = "Bot / pet";
-          childByName2.underline = false;
+        if (chatterText != null) {
+          chatterText.text = "Bot / pet";
+          chatterText.underline = false;
         }
       } else {
-        if (childByName2 != null) {
-          childByName2.text = "-";
-          childByName2.underline = false;
+        if (chatterText != null) {
+          chatterText.text = "-";
+          chatterText.underline = false;
         }
       }
     }
-    if (childByName2 != null) {
+    if (chatterText != null) {
       // patch 007-modtools-chatlog-text
-      childByName2.color = contentLine.color;
+      chatterText.color = contentLine.color;
       // end patch 007-modtools-chatlog-text
     }
-    if (childByName != null) {
-      childByName.color = contentLine.color;
+    if (timeText != null) {
+      timeText.color = contentLine.color;
     }
-    if (childByName3 != null) {
+    if (messageText != null) {
       // patch 007-modtools-chatlog-text
-      childByName3.color = contentLine.color;
+      messageText.color = contentLine.color;
       // end patch 007-modtools-chatlog-text
-      childByName3.text = chatlineData.msg;
-      let lineHeight = Math.max(childByName?.height ?? 0, childByName3.textHeight + 5);
-      childByName3.height = lineHeight;
-      if (childByName2 != null) {
-        childByName2.height = lineHeight;
+      messageText.text = chatlineData.msg;
+      let lineHeight = Math.max(timeText?.height ?? 0, messageText.textHeight + 5);
+      messageText.height = lineHeight;
+      if (chatterText != null) {
+        chatterText.height = lineHeight;
       }
-      if (childByName != null) {
-        childByName.height = lineHeight;
+      if (timeText != null) {
+        timeText.height = lineHeight;
       }
       contentLine.height = lineHeight;
     }
@@ -373,26 +384,26 @@ var ChatlogCtrl = class ChatlogCtrl {
       for (let i = 0; i < this._list.numListItems; i++) {
         let listItem = this._list.getListItemAt(i);
         if (listItem == null || listItem.name !== "chatline") continue;
-        let childByName = listItem.findChildByName("msg_txt");
-        if (childByName != null) {
-          childByName.width = listItem.width - childByName.x;
-          childByName.height = childByName.textHeight + 5;
-          listItem.height = childByName.height;
+        let messageText = listItem.findChildByName("msg_txt");
+        if (messageText != null) {
+          messageText.width = listItem.width - messageText.x;
+          messageText.height = messageText.textHeight + 5;
+          listItem.height = messageText.height;
         }
       }
       this._list.autoArrangeItems = true;
     }
   }
   refreshScrollBarVisibility() {
-    let childByName = this._list?.parent?.getChildByName("scroller") ?? null;
+    let scroller = this._list?.parent?.getChildByName("scroller") ?? null;
     let needsScrollBar = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
     let scrollBarWidth = 22;
-    return (childByName?.visible ?? false)
+    return (scroller?.visible ?? false)
       ? !needsScrollBar && this._list != null
-        ? ((childByName.visible = false), (this._list.width += scrollBarWidth), true)
+        ? ((scroller.visible = false), (this._list.width += scrollBarWidth), true)
         : false
-      : needsScrollBar && this._list != null && childByName != null
-        ? ((childByName.visible = true), (this._list.width -= scrollBarWidth), true)
+      : needsScrollBar && this._list != null && scroller != null
+        ? ((scroller.visible = true), (this._list.width -= scrollBarWidth), true)
         : false;
   }
 };

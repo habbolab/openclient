@@ -11,8 +11,8 @@ var SettingsExtension = class SettingsExtension {
   _connectedAccountsView = null;
   constructor(toolbar) {
     this._toolbar = toolbar;
-    let assetByName = toolbar.assets.getAssetByName("settings_xml");
-    this._window = toolbar.windowManager.buildFromXML(assetByName?.content);
+    let settingsXml = toolbar.assets.getAssetByName("settings_xml");
+    this._window = toolbar.windowManager.buildFromXML(settingsXml?.content);
     if (this._window == null) throw new Error("Failed to construct settings extension from XML.");
     this._window.procedure = this.windowProcedure;
     let [localizationKey, defaultText] =
@@ -66,13 +66,13 @@ var SettingsExtension = class SettingsExtension {
   }
   addButton(name, caption) {
     if (this._toolbar == null || this._window == null) return;
-    let assetByName = this._toolbar.assets.getAssetByName("setting_category_xml");
-    let button = this._toolbar.windowManager.buildFromXML(assetByName?.content);
+    let settingCategoryXml = this._toolbar.assets.getAssetByName("setting_category_xml");
+    let button = this._toolbar.windowManager.buildFromXML(settingCategoryXml?.content);
     if (button == null) throw new Error(`Failed to construct settings category "${name}".`);
     this._window.addChild(button);
-    let childByName = button.findChildByName("button_label");
-    if (childByName != null) {
-      childByName.caption = caption;
+    let buttonLabel = button.findChildByName("button_label");
+    if (buttonLabel != null) {
+      buttonLabel.caption = caption;
     }
     button.y =
       this._buttons.length > 0

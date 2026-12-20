@@ -16,8 +16,8 @@ var OutfitView = class {
   constructor(windowManager, assetSource, hasFigure) {
     this._assetSource = assetSource;
     this._windowManager = windowManager;
-    let assetByName = this._assetSource.getAssetByName("Outfit");
-    this._window = assetByName != null ? windowManager.buildFromXML(assetByName.content) : null;
+    let outfit = this._assetSource.getAssetByName("Outfit");
+    this._window = outfit != null ? windowManager.buildFromXML(outfit.content) : null;
     if (this._window != null) {
       this._bitmap_2 = this._window.findChildByName("bitmap");
       this._gradient = this._window.findChildByName("outfit_gradient");

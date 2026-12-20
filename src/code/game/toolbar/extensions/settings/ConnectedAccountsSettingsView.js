@@ -43,9 +43,10 @@ var ConnectedAccountsSettingsView = class {
       this._window.activate();
       return;
     }
-    let assetByName = this._toolbar.assets.getAssetByName("me_menu_account_connections_xml");
-    if (!(assetByName instanceof XmlAsset) || !(assetByName.content instanceof xmlFactory)) return;
-    let settingsWindow = this._toolbar.windowManager.buildFromXML(assetByName.content);
+    let menuAccountConnectionsXml = this._toolbar.assets.getAssetByName("me_menu_account_connections_xml");
+    if (!(menuAccountConnectionsXml instanceof XmlAsset) || !(menuAccountConnectionsXml.content instanceof xmlFactory))
+      return;
+    let settingsWindow = this._toolbar.windowManager.buildFromXML(menuAccountConnectionsXml.content);
     if (settingsWindow != null) {
       this._window = settingsWindow;
       this._accounts = settingsWindow.findChildByName("accounts");
@@ -100,36 +101,39 @@ var ConnectedAccountsSettingsView = class {
     this._identitiesByUnlinkButton.clear();
     for (let identity of this._identities) {
       let d = rowTemplate.clone();
-      let childByName = d.findChildByName("provider");
-      let childByName2 = d.findChildByName("email");
-      let childByName3 = d.findChildByName("unlink");
-      if (childByName != null) {
-        childByName.caption = this.getProviderName(identity.provider);
+      let provider = d.findChildByName("provider");
+      let email = d.findChildByName("email");
+      let unlink = d.findChildByName("unlink");
+      if (provider != null) {
+        provider.caption = this.getProviderName(identity.provider);
         if (identity.email === "") {
-          childByName.y = 19;
+          provider.y = 19;
         }
       }
-      if (childByName2 != null) {
-        childByName2.caption = identity.email;
+      if (email != null) {
+        email.caption = identity.email;
       }
       let googleIcon = d.findChildByName("google_icon");
       let facebookIcon = d.findChildByName("facebook_icon");
       if (identity.provider === LinkedAccountProvider.GOOGLE && googleIcon != null) {
-        let assetByName = this._toolbar.assets.getAssetByName("account_provider_google_png");
-        if (assetByName instanceof BitmapDataAsset && assetByName.content instanceof BitmapData) {
+        let accountProviderGooglePng = this._toolbar.assets.getAssetByName("account_provider_google_png");
+        if (
+          accountProviderGooglePng instanceof BitmapDataAsset &&
+          accountProviderGooglePng.content instanceof BitmapData
+        ) {
           googleIcon.disposesBitmap = false;
-          googleIcon.bitmap = assetByName.content;
+          googleIcon.bitmap = accountProviderGooglePng.content;
           googleIcon.visible = true;
         }
       } else if (facebookIcon != null) {
         facebookIcon.visible = true;
       }
-      if (childByName3 != null) {
-        childByName3.caption = this.localize("settings.identification.unlink_action", "Unlink");
+      if (unlink != null) {
+        unlink.caption = this.localize("settings.identification.unlink_action", "Unlink");
         if (!this._accountsLoaded || this._pendingRequest != null) {
-          childByName3.disable();
+          unlink.disable();
         }
-        this._identitiesByUnlinkButton.set(childByName3, identity);
+        this._identitiesByUnlinkButton.set(unlink, identity);
       }
       accounts.addListItem(d);
     }
@@ -142,9 +146,9 @@ var ConnectedAccountsSettingsView = class {
     }
     accounts.arrangeListItems();
     accounts.scrollV = scrollV;
-    let childByName = this._window?.findChildByName("account_empty");
-    if (childByName != null) {
-      childByName.visible = this._accountsLoaded && this._identities.length === 0 && this._pendingRequest == null;
+    let accountEmpty = this._window?.findChildByName("account_empty");
+    if (accountEmpty != null) {
+      accountEmpty.visible = this._accountsLoaded && this._identities.length === 0 && this._pendingRequest == null;
     }
   }
   getProviderName(provider) {

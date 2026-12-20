@@ -84,10 +84,10 @@ var PromoArticleWidget = class PromoArticleWidget {
     }
   }
   setNavigationDisks() {
-    let childByName = this._container?.findChildByName("navigation");
-    if (childByName != null)
+    let navigation = this._container?.findChildByName("navigation");
+    if (navigation != null)
       for (let i = 0; i < PromoArticleWidget.MAX_ARTICLES; i++) {
-        let navigationEntry = childByName.getChildAt(i);
+        let navigationEntry = navigation.getChildAt(i);
         if (navigationEntry != null)
           if (this._articles.length > i) {
             let disk = navigationEntry.getChildAt(0);

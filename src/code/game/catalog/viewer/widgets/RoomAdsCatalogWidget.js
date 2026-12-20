@@ -87,11 +87,11 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
     }
   }, "onRoomInitialized");
   setDefaultRoom(activeRoomId, populateMenu = false) {
-    let childByName = this.window?.findChildByName("room_drop_menu");
-    if (childByName == null) return;
+    let roomDropMenu = this.window?.findChildByName("room_drop_menu");
+    if (roomDropMenu == null) return;
     if (this._rooms == null) {
-      if (childByName.numMenuItems > 0) {
-        childByName.selection = 0;
+      if (roomDropMenu.numMenuItems > 0) {
+        roomDropMenu.selection = 0;
       }
       return;
     }
@@ -113,14 +113,14 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
             "roomad.no.available.room",
         );
       }
-      childByName.populate(roomNames);
+      roomDropMenu.populate(roomNames);
     }
     let selectedRoom = this._rooms[selectedIndex] ?? null;
     if (selectedRoom == null) {
-      childByName.selection = 0;
+      roomDropMenu.selection = 0;
       return;
     }
-    childByName.selection = selectedIndex;
+    roomDropMenu.selection = selectedIndex;
     let purchaseData = this._catalog?.roomAdPurchaseData ?? null;
     if (purchaseData == null) {
       purchaseData = new RoomAdPurchaseData();
@@ -133,13 +133,13 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
   setExtendData() {
     let roomAdPurchaseData = this._catalog?.roomAdPurchaseData ?? null;
     if (roomAdPurchaseData == null || !roomAdPurchaseData.extended) return;
-    let childByName = this.window?.findChildByName("name_input_text");
-    let childByName2 = this.window?.findChildByName("desc_input_text");
-    if (childByName != null) {
-      childByName.caption = roomAdPurchaseData.name ?? "";
+    let nameInputText = this.window?.findChildByName("name_input_text");
+    let descriptionInputText = this.window?.findChildByName("desc_input_text");
+    if (nameInputText != null) {
+      nameInputText.caption = roomAdPurchaseData.name ?? "";
     }
-    if (childByName2 != null) {
-      childByName2.caption = roomAdPurchaseData.description;
+    if (descriptionInputText != null) {
+      descriptionInputText.caption = roomAdPurchaseData.description;
     }
     let roomEntryData = new RoomEntryData(roomAdPurchaseData.flatId, roomAdPurchaseData.roomName ?? "", false);
     this._rooms?.push(roomEntryData);
@@ -169,20 +169,20 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
       }
     }
     purchaseData.offerId = offer.offerId;
-    let childByName = this.window.findChildByName("price_container");
-    if (childByName != null) {
-      this._catalog?.utils.showPriceInContainer(childByName, offer);
+    let priceContainer = this.window.findChildByName("price_container");
+    if (priceContainer != null) {
+      this._catalog?.utils.showPriceInContainer(priceContainer, offer);
     }
   }, "onPurchaseInfoEvent");
   onPurchaseConfirmationEvent = __name((event) => {
     this._catalog?.getRoomAdsPurchaseInfo();
-    let childByName = this.window?.findChildByName("name_input_text");
-    let childByName2 = this.window?.findChildByName("desc_input_text");
-    if (childByName != null) {
-      childByName.caption = "";
+    let nameInputText = this.window?.findChildByName("name_input_text");
+    let descriptionInputText = this.window?.findChildByName("desc_input_text");
+    if (nameInputText != null) {
+      nameInputText.caption = "";
     }
-    if (childByName2 != null) {
-      childByName2.caption = "";
+    if (descriptionInputText != null) {
+      descriptionInputText.caption = "";
     }
     this._catalog?.roomAdPurchaseData?.clear();
   }, "onPurchaseConfirmationEvent");
@@ -213,9 +213,9 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
       durationMinutes = this.getExtensionMinutes(roomAdPurchaseData, durationMinutes);
     }
     this._catalog?.localization?.registerParameter("roomad.catalog_text", "duration", String(durationMinutes));
-    let childByName = this.window?.findChildByName("ctlg_text_1");
-    if (childByName != null) {
-      childByName.caption =
+    let ctlgText1 = this.window?.findChildByName("ctlg_text_1");
+    if (ctlgText1 != null) {
+      ctlgText1.caption =
         this._catalog?.localization?.getLocalization("roomad.catalog_text") ?? "${roomad.catalog_text}";
     }
   }, "onRoomDropMenuEvent");

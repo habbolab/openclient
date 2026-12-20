@@ -164,12 +164,12 @@ var CallForHelpManager = class CallForHelpManager {
       }
     }
     this._window?.center();
-    let childByName = this._window?.findChildByName("topic_selector");
-    let selectableByName = childByName?.getSelectableByName(`${this._preselectedTopic}`);
+    let topicSelector = this._window?.findChildByName("topic_selector");
+    let selectableByName = topicSelector?.getSelectableByName(`${this._preselectedTopic}`);
     if (selectableByName) {
-      childByName?.setSelected(selectableByName);
+      topicSelector?.setSelected(selectableByName);
     }
-    let selectableByName2 = childByName?.getSelectableByName("123");
+    let selectableByName2 = topicSelector?.getSelectableByName("123");
     switch (
       (selectableByName2 != null && this._habboHelp?.guardiansEnabled && (selectableByName2.visible = false),
       reportType)
@@ -205,21 +205,21 @@ var CallForHelpManager = class CallForHelpManager {
   }
   showPanels(showUserPanel, showRoomPanel) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("room_panel");
-    let childByName2 = this._window.findChildByName("user_panel");
+    let roomPanel = this._window.findChildByName("room_panel");
+    let userPanel = this._window.findChildByName("user_panel");
     let showWideSubmitBox = showUserPanel || showRoomPanel;
     this._window.findChildByName("submit_box_wide").visible = showWideSubmitBox;
     this._window.findChildByName("submit_box_narrow").visible = !showWideSubmitBox;
     this._window.findChildByName("separator").visible = showWideSubmitBox;
-    if (childByName) {
-      childByName.visible = showRoomPanel;
+    if (roomPanel) {
+      roomPanel.visible = showRoomPanel;
     }
-    if (childByName2) {
-      childByName2.visible = showUserPanel;
+    if (userPanel) {
+      userPanel.visible = showUserPanel;
     }
-    if (showRoomPanel && childByName != null) {
-      childByName.getListItemByName("room_name").caption = this._reportedRoomName ?? "";
-      childByName.getListItemByName("room_description").caption = this._reportedRoomDescription ?? "";
+    if (showRoomPanel && roomPanel != null) {
+      roomPanel.getListItemByName("room_name").caption = this._reportedRoomName ?? "";
+      roomPanel.getListItemByName("room_description").caption = this._reportedRoomDescription ?? "";
     }
     if (showUserPanel) {
       this.populateUserList();
@@ -230,10 +230,10 @@ var CallForHelpManager = class CallForHelpManager {
   }
   populateUserList() {
     if (this._window == null || this._habboHelp == null) return;
-    let childByName = this._window.findChildByName("user_list");
-    let userItemTemplate = childByName?.getListItemAt(0);
-    if (childByName == null || userItemTemplate == null) return;
-    childByName.removeListItems();
+    let userList = this._window.findChildByName("user_list");
+    let userItemTemplate = userList?.getListItemAt(0);
+    if (userList == null || userItemTemplate == null) return;
+    userList.removeListItems();
     let insertIndex = 0;
     for (let userKey of this._habboHelp.userRegistry.getRegistry().getKeys()) {
       let value = this._habboHelp.userRegistry.getRegistry().getValue(userKey);
@@ -258,17 +258,17 @@ var CallForHelpManager = class CallForHelpManager {
             ) ?? "")
           : "";
       (userItem.findChildByName("user_avatar")?.widget).figure = value.figure;
-      childByName.addListItemAt(userItem, insertIndex);
+      userList.addListItemAt(userItem, insertIndex);
       if (isReportedUser) {
         insertIndex = 1;
       }
     }
   }
   refreshUserList() {
-    let childByName = this._window?.findChildByName("user_list");
-    if (childByName != null)
-      for (let i = 0; i < childByName.numListItems; i++) {
-        let userItem = childByName.getListItemAt(i);
+    let userList = this._window?.findChildByName("user_list");
+    if (userList != null)
+      for (let i = 0; i < userList.numListItems; i++) {
+        let userItem = userList.getListItemAt(i);
         if (userItem != null) {
           userItem.blend = Number(userItem.name) === this._reportedUserId ? 1 : 0;
         }

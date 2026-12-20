@@ -20,9 +20,9 @@ var RoomUserCountWidget = class {
   _disposed = false;
   _widgetRoot = null;
   set userCount(userCount) {
-    let childByName = this._widgetRoot?.findChildByName("room_usercount");
-    if (childByName != null) {
-      childByName.caption = `${Math.max(0, Math.trunc(userCount))}`;
+    let roomUsercount = this._widgetRoot?.findChildByName("room_usercount");
+    if (roomUsercount != null) {
+      roomUsercount.caption = `${Math.max(0, Math.trunc(userCount))}`;
     }
   }
   get properties() {

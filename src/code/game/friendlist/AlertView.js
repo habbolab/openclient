@@ -49,9 +49,9 @@ var AlertView = class AlertView {
   getAlert() {
     let xmlWindow = this._friendList?.getXmlWindow(this._xmlFileName);
     if (xmlWindow == null) throw new Error(`Missing alert xml window: ${this._xmlFileName}`);
-    let childByTag = xmlWindow.findChildByTag("close");
-    if (childByTag != null) {
-      childByTag.procedure = this.onClose.bind(this);
+    let close = xmlWindow.findChildByTag("close");
+    if (close != null) {
+      close.procedure = this.onClose.bind(this);
     }
     return xmlWindow;
   }

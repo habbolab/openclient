@@ -40,9 +40,9 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
     this._settingsMenuView = null;
     if (this.window.visible) {
       if (!this.toolbar.getBoolean("talent.track.enabled")) {
-        let childByName = this.window.findChildByName("talents");
-        if (childByName != null) {
-          childByName.visible = false;
+        let talents = this.window.findChildByName("talents");
+        if (talents != null) {
+          talents.visible = false;
         }
       }
       if (this.toolbar.getBoolean("guides.enabled")) {
@@ -103,22 +103,22 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
     }
   }, "onToolbarClick");
   setGuideToolVisibility(visible) {
-    let childByName = this.window.findChildByName("guide");
-    if (childByName == null) return;
-    childByName.visible = visible;
-    let childByName2 = this.window.findChildByName("profile");
-    this.window.height = visible ? childByName.bottom + 5 : (childByName2?.bottom ?? this.window.height) + 5;
+    let guide = this.window.findChildByName("guide");
+    if (guide == null) return;
+    guide.visible = visible;
+    let profile = this.window.findChildByName("profile");
+    this.window.height = visible ? guide.bottom + 5 : (profile?.bottom ?? this.window.height) + 5;
   }
   setCollectiblesVisibility(visible) {
-    let childByName = this.window.findChildByName("collectibles");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let collectibles = this.window.findChildByName("collectibles");
+    if (collectibles != null) {
+      collectibles.visible = visible;
     }
   }
   setMinimailVisibility(visible) {
-    let childByName = this.window.findChildByName("minimail");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let minimail = this.window.findChildByName("minimail");
+    if (minimail != null) {
+      minimail.visible = visible;
     }
   }
 };

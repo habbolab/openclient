@@ -51,8 +51,9 @@ var AvatarEditorNameSuggestionListRenderer = class AvatarEditorNameSuggestionLis
           true);
   }
   createItem(name) {
-    let assetByName = this._manager?.assets.getAssetByName("avatar_editor_name_change_item");
-    let itemWindow = assetByName != null ? this._manager?.windowManager.buildFromXML(assetByName.content) : null;
+    let editorNameChangeItem = this._manager?.assets.getAssetByName("avatar_editor_name_change_item");
+    let itemWindow =
+      editorNameChangeItem != null ? this._manager?.windowManager.buildFromXML(editorNameChangeItem.content) : null;
     return itemWindow == null
       ? null
       : ((itemWindow.text = name), (itemWindow.name = `name_suggestion_${this._suggestionCount++}`), itemWindow);

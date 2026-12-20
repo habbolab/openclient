@@ -85,25 +85,25 @@ var AvatarEditorGridView = class AvatarEditorGridView {
     }
   }
   showPalettes(colorLayerCount) {
-    let childByName = this._view?.findChildByName("palette0");
-    let childByName2 = this._view?.findChildByName("palette1");
-    if (childByName == null || childByName2 == null || this._partGrid == null) return;
+    let palette0 = this._view?.findChildByName("palette0");
+    let palette1 = this._view?.findChildByName("palette1");
+    if (palette0 == null || palette1 == null || this._partGrid == null) return;
     let width = this._partGrid.width;
     let paletteWidth = Math.trunc((this._partGrid.width - 10) / 2);
     if (colorLayerCount <= 0) {
-      childByName.visible = false;
-      childByName2.visible = false;
+      palette0.visible = false;
+      palette1.visible = false;
     } else {
       if (colorLayerCount === 1) {
-        childByName.width = width;
-        childByName.visible = true;
-        childByName2.visible = false;
+        palette0.width = width;
+        palette0.visible = true;
+        palette1.visible = false;
       } else {
-        childByName.width = paletteWidth;
-        childByName2.width = paletteWidth;
-        childByName2.x = childByName.right + 10;
-        childByName.visible = true;
-        childByName2.visible = true;
+        palette0.width = paletteWidth;
+        palette1.width = paletteWidth;
+        palette1.x = palette0.right + 10;
+        palette0.visible = true;
+        palette1.visible = true;
       }
     }
   }

@@ -12,9 +12,9 @@ var ActivityPointDisplayCatalogWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this.attachWidgetView(CatalogWidgetEnum.ACTIVITY_POINT_DISPLAY);
-    let childByName = this._window?.findChildByName("activity_points_txt");
-    if (childByName != null) {
-      childByName.caption = "";
+    let activityPointsText = this._window?.findChildByName("activity_points_txt");
+    if (activityPointsText != null) {
+      activityPointsText.caption = "";
     }
     this.page?.viewer.catalog?.events.addEventListener?.(PurseUpdateEvent.CATALOG_PURSE_UPDATE, this.onPurseUpdate);
     return this.updateAmount();
@@ -39,13 +39,13 @@ var ActivityPointDisplayCatalogWidget = class extends CatalogWidget {
       "currencyname",
       catalog.getActivityPointName(activityPointType),
     );
-    let childByName = this._window.findChildByName("activity_points_txt");
-    if (childByName != null) {
-      childByName.caption = catalog.localization.getLocalization(localizationKey);
+    let activityPointsText = this._window.findChildByName("activity_points_txt");
+    if (activityPointsText != null) {
+      activityPointsText.caption = catalog.localization.getLocalization(localizationKey);
     }
-    let childByName2 = this._window.findChildByName("activity_point_icon");
-    if (childByName2 != null) {
-      childByName2.style = ActivityPointTypeEnum.getIconStyleFor(activityPointType, catalog, true);
+    let activityPointIcon = this._window.findChildByName("activity_point_icon");
+    if (activityPointIcon != null) {
+      activityPointIcon.style = ActivityPointTypeEnum.getIconStyleFor(activityPointType, catalog, true);
     }
     this._window.visible = true;
     return true;

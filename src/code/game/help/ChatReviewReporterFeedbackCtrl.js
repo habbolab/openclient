@@ -26,10 +26,10 @@ var ChatReviewReporterFeedbackCtrl = class {
     this.setText("caption_txt", localizationCode, "caption");
     this.setText("body_txt", localizationCode, "body");
     this.setText("note_txt", localizationCode, "note");
-    let childByName = this._window?.findChildByName("caption_txt");
-    let childByName2 = this._window?.findChildByName("body_txt");
-    if (childByName != null && childByName2 != null) {
-      childByName2.y = childByName.y + childByName.textHeight + 5;
+    let captionText = this._window?.findChildByName("caption_txt");
+    let bodyText = this._window?.findChildByName("body_txt");
+    if (captionText != null && bodyText != null) {
+      bodyText.y = captionText.y + captionText.textHeight + 5;
     }
     if (this._window != null) {
       this._window.visible = true;

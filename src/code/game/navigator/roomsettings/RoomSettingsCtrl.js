@@ -302,9 +302,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     for (let c of [1, 2, 3, 4, 5]) this._window.findChildByName(`tab_${c}`).procedure = this.onTab;
     this._window.findChildByName("builders_faq_button").procedure = this.onBuildersClubFaqButtonClick;
     this.showDeleteButton();
-    let childByName = this._window.findChildByName("doormode_password");
-    childByName?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onDoorModePasswordSelect);
-    childByName?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECT, this.onDoorModePasswordUnselect);
+    let doormodePassword = this._window.findChildByName("doormode_password");
+    doormodePassword?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onDoorModePasswordSelect);
+    doormodePassword?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECT, this.onDoorModePasswordUnselect);
     this._window.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this.getRemoveAllFlatCtrlsButton()?.addEventListener(WindowMouseEvent.CLICK, this.onRemoveAllFlatCtrlsClick);
     this._window
@@ -396,11 +396,11 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       c?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRoomBehaviorSettingsChanged);
       c?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onRoomBehaviorSettingsChanged);
     }
-    let childByName2 = this._window.findChildByName("doormode_friends_label");
-    if (childByName2 != null) {
+    let doormodeFriendsLabel = this._window.findChildByName("doormode_friends_label");
+    if (doormodeFriendsLabel != null) {
       let c = "roomsettings.access_rights.friends";
       let text = this._navigator.getText(c);
-      childByName2.caption = text === c ? "Friends Only" : text;
+      doormodeFriendsLabel.caption = text === c ? "Friends Only" : text;
     }
     for (let c of ["doormode_open", "doormode_doorbell", "doormode_password", "doormode_invisible", "doormode_friends"])
       this._window.findChildByName(c)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
@@ -415,10 +415,10 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     ])
       this._window.findChildByName(c)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onUnfocus);
     this.changePasswordField(false);
-    let childByName3 = this._window.findChildByName("remove_link");
+    let removeLink = this._window.findChildByName("remove_link");
     let removeIcon = this._window.findChildByName("remove_icon");
-    if (childByName3 != null && removeIcon != null) {
-      removeIcon.x = childByName3.x - 15;
+    if (removeLink != null && removeIcon != null) {
+      removeIcon.x = removeLink.x - 15;
     }
     this._window.findChildByName("tradesettings_label").visible = true;
     this._window.findChildByName("tradesettings").visible = true;
@@ -461,7 +461,7 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     this._descInput?.setText(originalData.description);
     this._passwordInput?.setText("");
     this._passwordConfirmInput?.setText("");
-    let childByName = this._window.findChildByName("doormode");
+    let doormode = this._window.findChildByName("doormode");
     if (this._navigator?.data.enteredGuestRoom != null) {
       switch (
         ((this._window.findChildByName("doormode_override_info").visible =
@@ -469,19 +469,19 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
         originalData.doorMode)
       ) {
         case RoomSettingsData.DOORMODE_CLOSED:
-          childByName?.setSelected(this._window.findChildByName("doormode_doorbell"));
+          doormode?.setSelected(this._window.findChildByName("doormode_doorbell"));
           break;
         case RoomSettingsData.DOORMODE_PASSWORD:
-          childByName?.setSelected(this._window.findChildByName("doormode_password"));
+          doormode?.setSelected(this._window.findChildByName("doormode_password"));
           break;
         case RoomSettingsData.DOORMODE_INVISIBLE:
-          childByName?.setSelected(this._window.findChildByName("doormode_invisible"));
+          doormode?.setSelected(this._window.findChildByName("doormode_invisible"));
           break;
         case RoomSettingsData.DOORMODE_FRIENDS_ONLY:
-          childByName?.setSelected(this._window.findChildByName("doormode_friends"));
+          doormode?.setSelected(this._window.findChildByName("doormode_friends"));
           break;
         default:
-          childByName?.setSelected(this._window.findChildByName("doormode_open"));
+          doormode?.setSelected(this._window.findChildByName("doormode_open"));
       }
       this.changePasswordField(originalData.doorMode === RoomSettingsData.DOORMODE_PASSWORD);
     }
@@ -551,31 +551,31 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
           RoomModerationSettings.MODERATION_LEVEL_USER_WITH_RIGHTS,
           RoomModerationSettings.MODERATION_LEVEL_ALL,
         ];
-    let childByName = this._window?.findChildByName("moderation_mute_dropdown");
-    childByName?.populate(this.localizeItems(this.roomModerationMuteSettings));
-    if (childByName != null) {
-      childByName.selection = this.normalizeSelection(
+    let moderationMuteDropdown = this._window?.findChildByName("moderation_mute_dropdown");
+    moderationMuteDropdown?.populate(this.localizeItems(this.roomModerationMuteSettings));
+    if (moderationMuteDropdown != null) {
+      moderationMuteDropdown.selection = this.normalizeSelection(
         this.roomModerationMuteSettings,
         roomSettingsData.roomModerationSettings?.whoCanMute ?? 0,
       );
     }
-    let childByName2 = this._window?.findChildByName("moderation_ban_dropdown");
-    childByName2?.populate(this.localizeItems(this.roomModerationBanSettings));
-    if (childByName2 != null) {
-      childByName2.selection = this.normalizeSelection(
+    let moderationBanDropdown = this._window?.findChildByName("moderation_ban_dropdown");
+    moderationBanDropdown?.populate(this.localizeItems(this.roomModerationBanSettings));
+    if (moderationBanDropdown != null) {
+      moderationBanDropdown.selection = this.normalizeSelection(
         this.roomModerationBanSettings,
         roomSettingsData.roomModerationSettings?.whoCanBan ?? 0,
       );
     }
-    let childByName3 = this._window?.findChildByName("moderation_kick_dropdown");
-    childByName3?.populate(this.localizeItems(this.roomModerationKickSettings));
-    if (childByName3 != null) {
-      childByName3.selection = this.normalizeSelection(
+    let moderationKickDropdown = this._window?.findChildByName("moderation_kick_dropdown");
+    moderationKickDropdown?.populate(this.localizeItems(this.roomModerationKickSettings));
+    if (moderationKickDropdown != null) {
+      moderationKickDropdown.selection = this.normalizeSelection(
         this.roomModerationKickSettings,
         roomSettingsData.roomModerationSettings?.whoCanKick ?? 0,
       );
     }
-    for (let dropdown of [childByName, childByName2, childByName3]) {
+    for (let dropdown of [moderationMuteDropdown, moderationBanDropdown, moderationKickDropdown]) {
       dropdown?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
       dropdown?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onUnfocus);
     }
@@ -633,14 +633,14 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       options.push(`${visitorLimit}`);
       selectedIndex = optionIndex;
     }
-    let childByName = this._window?.findChildByName("maxvisitors");
-    childByName?.populate(options);
-    if (childByName != null) {
-      childByName.selection = selectedIndex > -1 ? selectedIndex : 0;
+    let maxvisitors = this._window?.findChildByName("maxvisitors");
+    maxvisitors?.populate(options);
+    if (maxvisitors != null) {
+      maxvisitors.selection = selectedIndex > -1 ? selectedIndex : 0;
     }
   }
   setCategorySelection(categoryId) {
-    let childByName = this._window?.findChildByName("categories");
+    let categories = this._window?.findChildByName("categories");
     let categoryNames = [];
     let selectedIndex = 0;
     let optionIndex = 0;
@@ -652,20 +652,20 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
         }
         optionIndex++;
       }
-    childByName?.populate(categoryNames);
-    if (childByName != null) {
-      childByName.selection = selectedIndex;
+    categories?.populate(categoryNames);
+    if (categories != null) {
+      categories.selection = selectedIndex;
     }
   }
   setTradeModeSelection(tradeMode) {
-    let childByName = this._window?.findChildByName("tradesettings");
-    childByName?.populate([
+    let tradesettings = this._window?.findChildByName("tradesettings");
+    tradesettings?.populate([
       "${navigator.roomsettings.trade_not_allowed}",
       "${navigator.roomsettings.trade_not_with_Controller}",
       "${navigator.roomsettings.trade_allowed}",
     ]);
-    if (childByName != null) {
-      childByName.selection = tradeMode;
+    if (tradesettings != null) {
+      tradesettings.selection = tradeMode;
     }
   }
   getFlatCategoryByIndex(categoryId, index) {
@@ -730,15 +730,15 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
         saveableRoomSettingsData.password = text;
       }
     }
-    let childByName = this._window.findChildByName("categories");
-    let flatCategoryByIndex = this.getFlatCategoryByIndex(this._originalData.categoryId, childByName?.selection ?? 0);
+    let categories = this._window.findChildByName("categories");
+    let flatCategoryByIndex = this.getFlatCategoryByIndex(this._originalData.categoryId, categories?.selection ?? 0);
     saveableRoomSettingsData.categoryId = flatCategoryByIndex?.nodeId ?? this._originalData.categoryId;
-    let childByName2 = this._window.findChildByName("tradesettings");
-    saveableRoomSettingsData.tradeMode = childByName2?.selection ?? this._originalData.tradeMode;
-    let childByName3 = this._window.findChildByName("maxvisitors");
-    let visitorOptions = childByName3?.enumerateSelection() ?? [];
+    let tradesettings = this._window.findChildByName("tradesettings");
+    saveableRoomSettingsData.tradeMode = tradesettings?.selection ?? this._originalData.tradeMode;
+    let maxvisitors = this._window.findChildByName("maxvisitors");
+    let visitorOptions = maxvisitors?.enumerateSelection() ?? [];
     saveableRoomSettingsData.maximumVisitors = Number(
-      visitorOptions[childByName3?.selection ?? 0] ?? this._originalData.maximumVisitors,
+      visitorOptions[maxvisitors?.selection ?? 0] ?? this._originalData.maximumVisitors,
     );
     saveableRoomSettingsData.allowPets = this._allowPetsCheckBox?.isSelected ?? false;
     saveableRoomSettingsData.allowFoodConsume = this._allowFoodConsumeCheckBox?.isSelected ?? false;
@@ -925,15 +925,18 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     tags.push(tag);
   }
   setModeratorSettings(saveableRoomSettingsData) {
-    let childByName = this._window?.findChildByName("moderation_mute_dropdown");
+    let moderationMuteDropdown = this._window?.findChildByName("moderation_mute_dropdown");
     saveableRoomSettingsData.whoCanMute =
-      this.roomModerationMuteSettings[childByName?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
-    let childByName2 = this._window?.findChildByName("moderation_ban_dropdown");
+      this.roomModerationMuteSettings[moderationMuteDropdown?.selection ?? 0] ??
+      RoomModerationSettings.MODERATION_LEVEL_NONE;
+    let moderationBanDropdown = this._window?.findChildByName("moderation_ban_dropdown");
     saveableRoomSettingsData.whoCanBan =
-      this.roomModerationBanSettings[childByName2?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
-    let childByName3 = this._window?.findChildByName("moderation_kick_dropdown");
+      this.roomModerationBanSettings[moderationBanDropdown?.selection ?? 0] ??
+      RoomModerationSettings.MODERATION_LEVEL_NONE;
+    let moderationKickDropdown = this._window?.findChildByName("moderation_kick_dropdown");
     saveableRoomSettingsData.whoCanKick =
-      this.roomModerationKickSettings[childByName3?.selection ?? 0] ?? RoomModerationSettings.MODERATION_LEVEL_NONE;
+      this.roomModerationKickSettings[moderationKickDropdown?.selection ?? 0] ??
+      RoomModerationSettings.MODERATION_LEVEL_NONE;
   }
   onDeleteButtonClick = __name((event, target) => {
     if (!(event.type !== WindowMouseEvent.CLICK || this._navigator == null)) {
@@ -1148,24 +1151,24 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
   }
   showDeleteButton() {
     if (this._window == null || this._navigator == null) return;
-    let childByName = this._window.findChildByName("remove_link_region");
-    let childByName2 = this._window.findChildByName("remove_link");
-    let childByName3 = this._window.findChildByName("remove_icon");
+    let removeLinkRegion = this._window.findChildByName("remove_link_region");
+    let removeLink = this._window.findChildByName("remove_link");
+    let removeIcon = this._window.findChildByName("remove_icon");
     if (this._navigator.sessionData.isAccountSafetyLocked()) {
-      childByName?.disable();
-      if (childByName2 != null) {
-        childByName2.blend = 0.5;
+      removeLinkRegion?.disable();
+      if (removeLink != null) {
+        removeLink.blend = 0.5;
       }
-      if (childByName3 != null) {
-        childByName3.blend = 0.5;
+      if (removeIcon != null) {
+        removeIcon.blend = 0.5;
       }
     } else {
-      childByName?.enable();
-      if (childByName2 != null) {
-        childByName2.blend = 1;
+      removeLinkRegion?.enable();
+      if (removeLink != null) {
+        removeLink.blend = 1;
       }
-      if (childByName3 != null) {
-        childByName3.blend = 1;
+      if (removeIcon != null) {
+        removeIcon.blend = 1;
       }
     }
   }

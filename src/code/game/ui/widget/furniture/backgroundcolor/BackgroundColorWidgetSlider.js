@@ -30,10 +30,10 @@ var BackgroundColorWidgetSlider = class BackgroundColorWidgetSlider {
   }
   setValue(value) {
     if (this._sliderContainer == null) return;
-    let childByName = this._sliderContainer.findChildByName("slider_button");
-    if (childByName != null) {
+    let sliderButton = this._sliderContainer.findChildByName("slider_button");
+    if (sliderButton != null) {
       this._settingValue = true;
-      childByName.x = this.getSliderPosition(value);
+      sliderButton.x = this.getSliderPosition(value);
       this._settingValue = false;
     }
   }
@@ -72,9 +72,9 @@ var BackgroundColorWidgetSlider = class BackgroundColorWidgetSlider {
         true,
       );
     }
-    let childByName = this._sliderContainer.findChildByName("slider_movement_area");
-    if (childByName != null) {
-      sliderItem = childByName.findChildByName("slider_button");
+    let sliderMovementArea = this._sliderContainer.findChildByName("slider_movement_area");
+    if (sliderMovementArea != null) {
+      sliderItem = sliderMovementArea.findChildByName("slider_button");
       if (sliderItem != null && this._sliderButtonBitmap != null) {
         sliderItem.bitmap?.dispose();
         sliderItem.bitmap = new BitmapData(
@@ -92,7 +92,7 @@ var BackgroundColorWidgetSlider = class BackgroundColorWidgetSlider {
           true,
         );
         sliderItem.procedure = this.buttonProcedure;
-        this._referenceWidth = childByName.width - sliderItem.width;
+        this._referenceWidth = sliderMovementArea.width - sliderItem.width;
       }
     }
   }

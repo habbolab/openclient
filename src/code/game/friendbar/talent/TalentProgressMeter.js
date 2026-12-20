@@ -62,17 +62,17 @@ var TalentProgressMeter = class TalentProgressMeter {
       0,
       this.width - this._progressNeedle.width,
     );
-    let childByName = this._meterWindow.findChildByName("avatar_glow");
-    if (childByName != null) {
-      childByName.x = this._progressNeedle.x - TalentProgressMeter.AVATAR_GLOW_MARGIN;
-      childByName.y = this._progressNeedle.y - TalentProgressMeter.AVATAR_GLOW_MARGIN;
-      childByName.width = this._progressNeedle.width + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
-      childByName.height = this._progressNeedle.height + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
+    let avatarGlow = this._meterWindow.findChildByName("avatar_glow");
+    if (avatarGlow != null) {
+      avatarGlow.x = this._progressNeedle.x - TalentProgressMeter.AVATAR_GLOW_MARGIN;
+      avatarGlow.y = this._progressNeedle.y - TalentProgressMeter.AVATAR_GLOW_MARGIN;
+      avatarGlow.width = this._progressNeedle.width + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
+      avatarGlow.height = this._progressNeedle.height + 2 * TalentProgressMeter.AVATAR_GLOW_MARGIN;
     }
-    let childByName2 = this._meterWindow.findChildByName("progress_balloon");
-    if (childByName2 != null) {
-      childByName2.x =
-        this._progressNeedle.x + Math.floor(this._progressNeedle.width / 2) - Math.floor(childByName2.width / 2) + 5;
+    let progressBalloon = this._meterWindow.findChildByName("progress_balloon");
+    if (progressBalloon != null) {
+      progressBalloon.x =
+        this._progressNeedle.x + Math.floor(this._progressNeedle.width / 2) - Math.floor(progressBalloon.width / 2) + 5;
     }
     for (let i = 1; i < this._talentTrack.levels.length; i++) {
       let childByName = this._meterWindow.findChildByName(TalentProgressMeter.DIVIDER_NAME_PREFIX + i);

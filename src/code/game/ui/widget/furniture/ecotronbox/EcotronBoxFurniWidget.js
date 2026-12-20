@@ -74,20 +74,25 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
   showIcon(bitmapData) {
     let icon = bitmapData ?? new BitmapData(1, 1, true, 4294967295);
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("ecotronbox_card_preview");
-    if (childByName == null) return;
-    let offsetX = (childByName.width - icon.width) / 2;
-    let offsetY = (childByName.height - icon.height) / 2;
-    if (childByName.bitmap == null) {
-      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
+    let ecotronboxCardPreview = this._window.findChildByName("ecotronbox_card_preview");
+    if (ecotronboxCardPreview == null) return;
+    let offsetX = (ecotronboxCardPreview.width - icon.width) / 2;
+    let offsetY = (ecotronboxCardPreview.height - icon.height) / 2;
+    if (ecotronboxCardPreview.bitmap == null) {
+      ecotronboxCardPreview.bitmap = new BitmapData(
+        ecotronboxCardPreview.width,
+        ecotronboxCardPreview.height,
+        true,
+        16777215,
+      );
     }
-    childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
-    childByName.bitmap.copyPixels(icon, icon.rect, new FlashPoint(offsetX, offsetY), null, null, false);
+    ecotronboxCardPreview.bitmap.fillRect(ecotronboxCardPreview.bitmap.rect, 16777215);
+    ecotronboxCardPreview.bitmap.copyPixels(icon, icon.rect, new FlashPoint(offsetX, offsetY), null, null, false);
   }
   showDescription(text) {
-    let childByName = this._window?.findChildByName("ecotronbox_card_msg");
-    if (childByName != null) {
-      childByName.caption = text;
+    let ecotronboxCardMessage = this._window?.findChildByName("ecotronbox_card_msg");
+    if (ecotronboxCardMessage != null) {
+      ecotronboxCardMessage.caption = text;
     }
   }
   showInterface() {
@@ -107,9 +112,9 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
       0,
     );
     this._window?.buildFromXML(assetByName.content);
-    let childByName = this._window?.findChildByName("ecotronbox_card_date");
-    if (childByName != null) {
-      childByName.caption = this._text;
+    let ecotronboxCardDate = this._window?.findChildByName("ecotronbox_card_date");
+    if (ecotronboxCardDate != null) {
+      ecotronboxCardDate.caption = this._text;
     }
     this._window
       ?.findChildByName("ecotronbox_card_btn_close")
@@ -117,13 +122,13 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
     this.setOpenButton(true);
   }
   setOpenButton(canOpen) {
-    let childByName = this._window?.findChildByName("ecotronbox_card_btn_open");
-    if (childByName != null) {
+    let ecotronboxCardButtonOpen = this._window?.findChildByName("ecotronbox_card_btn_open");
+    if (ecotronboxCardButtonOpen != null) {
       if (this._controller && canOpen) {
-        childByName.visible = true;
-        childByName.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
+        ecotronboxCardButtonOpen.visible = true;
+        ecotronboxCardButtonOpen.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
       } else {
-        childByName.visible = false;
+        ecotronboxCardButtonOpen.visible = false;
       }
     }
   }

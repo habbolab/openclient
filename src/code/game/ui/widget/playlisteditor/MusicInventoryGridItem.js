@@ -48,31 +48,31 @@ var MusicInventoryGridItem = class MusicInventoryGridItem {
     this._toPlayListButton = null;
   }
   select() {
-    let childByName = this._window?.getChildByName("background");
-    let childByName2 = this._window?.getChildByName("action_buttons");
-    let childByName3 = this._window?.getChildByName("selected");
-    if (childByName != null) {
-      childByName.color = MusicInventoryGridItem.BG_COLOR_SELECTED;
+    let background = this._window?.getChildByName("background");
+    let actionButtons = this._window?.getChildByName("action_buttons");
+    let selected = this._window?.getChildByName("selected");
+    if (background != null) {
+      background.color = MusicInventoryGridItem.BG_COLOR_SELECTED;
     }
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    if (actionButtons != null) {
+      actionButtons.visible = true;
     }
-    if (childByName3 != null) {
-      childByName3.visible = true;
+    if (selected != null) {
+      selected.visible = true;
     }
   }
   deselect() {
-    let childByName = this._window?.getChildByName("background");
-    let childByName2 = this._window?.getChildByName("action_buttons");
-    let childByName3 = this._window?.getChildByName("selected");
-    if (childByName != null) {
-      childByName.color = MusicInventoryGridItem.BG_COLOR_UNSELECTED;
+    let background = this._window?.getChildByName("background");
+    let actionButtons = this._window?.getChildByName("action_buttons");
+    let selected = this._window?.getChildByName("selected");
+    if (background != null) {
+      background.color = MusicInventoryGridItem.BG_COLOR_UNSELECTED;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (actionButtons != null) {
+      actionButtons.visible = false;
     }
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    if (selected != null) {
+      selected.visible = false;
     }
   }
   set diskColor(colorTransform) {
@@ -98,19 +98,19 @@ var MusicInventoryGridItem = class MusicInventoryGridItem {
     this._playButtonState = playButtonState;
   }
   set trackName(trackName) {
-    let childByName = this._window?.getChildByName("song_title_text");
-    if (childByName != null) {
-      childByName.text = trackName;
+    let songTitleText = this._window?.getChildByName("song_title_text");
+    if (songTitleText != null) {
+      songTitleText.text = trackName;
     }
   }
   createWindow() {
-    let assetByName = this._widget.assets?.getAssetByName("playlisteditor_music_inventory_item");
-    if (assetByName?.content == null) throw new Error("Failed to construct window from XML!");
-    this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
+    let playlisteditorMusicInventoryItem = this._widget.assets?.getAssetByName("playlisteditor_music_inventory_item");
+    if (playlisteditorMusicInventoryItem?.content == null) throw new Error("Failed to construct window from XML!");
+    this._window = this._widget.windowManager?.buildFromXML(playlisteditorMusicInventoryItem.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
-    let childByName = this._window.getChildByName("action_buttons");
-    if (childByName != null) {
-      this._toPlayListButton = childByName.getChildByName("button_to_playlist");
+    let actionButtons = this._window.getChildByName("action_buttons");
+    if (actionButtons != null) {
+      this._toPlayListButton = actionButtons.getChildByName("button_to_playlist");
     }
     this.assignAssetByNameToElement("title_fader", this._window.getChildByName("title_fader_bitmap"));
     let content = this._widget.assets?.getAssetByName("icon_arrow")?.content;
@@ -120,9 +120,9 @@ var MusicInventoryGridItem = class MusicInventoryGridItem {
     this.playButtonState = MusicInventoryGridItem.BUTTON_STATE_PLAY;
   }
   set diskIconBitmap(bitmapData) {
-    let childByName = this._window?.getChildByName("disk_image");
-    if (childByName != null) {
-      childByName.bitmap = bitmapData;
+    let diskImage = this._window?.getChildByName("disk_image");
+    if (diskImage != null) {
+      diskImage.bitmap = bitmapData;
     }
   }
   set buttonToPlaylistBitmap(bitmapData) {

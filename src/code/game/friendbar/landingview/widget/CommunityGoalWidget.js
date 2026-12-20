@@ -41,11 +41,11 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     );
     this._meterNeedle = this._goalContainer?.findChildByName("meter_needle");
     if (!this._votingMode) {
-      let childByName = this._goalContainer?.findChildByName("community_catalog_button");
+      let communityCatalogButton = this._goalContainer?.findChildByName("community_catalog_button");
       this._isInteractive = this._landingView?.getBoolean("landing.view.community.interactive") ?? true;
-      if (childByName != null) {
-        childByName.visible = this._isInteractive;
-        childByName.procedure = this.onCommunityCatalogButtonClick;
+      if (communityCatalogButton != null) {
+        communityCatalogButton.visible = this._isInteractive;
+        communityCatalogButton.procedure = this.onCommunityCatalogButtonClick;
       }
     }
     if (this._goalContainer != null) {
@@ -171,9 +171,9 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     } else {
       this._goalContainer.findChildByName("community_catalog_button").visible = this._isInteractive;
     }
-    let childByName = this._goalContainer.findChildByName("goal_info");
-    if (childByName != null) {
-      childByName.height = childByName.textHeight + 6;
+    let goalInfo = this._goalContainer.findChildByName("goal_info");
+    if (goalInfo != null) {
+      goalInfo.height = goalInfo.textHeight + 6;
     }
     this._goalContainer.visible = true;
     this._goalContainer.invalidate();

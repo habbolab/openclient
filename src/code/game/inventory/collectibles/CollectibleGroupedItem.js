@@ -113,9 +113,9 @@ var CollectibleGroupedItem = class CollectibleGroupedItem {
     this._bGCOLOR.color = this._isUnseen
       ? CollectibleGroupedItem.THUMB_COLOR_UNSEEN
       : CollectibleGroupedItem.THUMB_COLOR_NORMAL;
-    let childByName = this._window.findChildByName("outline");
-    if (childByName != null) {
-      childByName.visible = isSelected;
+    let outline = this._window.findChildByName("outline");
+    if (outline != null) {
+      outline.visible = isSelected;
     }
   }
   set isUnseen(isUnseen) {

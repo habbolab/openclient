@@ -550,15 +550,15 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
   }
   notifyMessenger(notify) {
     if (this._messengerIcon == null) return;
-    let childByName = this._messengerIcon.getChildByName("icon");
-    let childByName2 = this._messengerIcon.getChildByName("icon_1");
+    let icon = this._messengerIcon.getChildByName("icon");
+    let icon1 = this._messengerIcon.getChildByName("icon_1");
     if (notify) {
       if (this._timer == null) {
-        if (childByName != null) {
-          childByName.visible = false;
+        if (icon != null) {
+          icon.visible = false;
         }
-        if (childByName2 != null) {
-          childByName2.visible = true;
+        if (icon1 != null) {
+          icon1.visible = true;
         }
         this._timer = new Timer(500, 0);
         this._timer.addEventListener?.(TimerEvent.TIMER, this.onTimerEvent);
@@ -568,15 +568,15 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
       this._timer?.removeEventListener?.(TimerEvent.TIMER, this.onTimerEvent);
       this._timer?.stop();
       this._timer = null;
-      if (childByName != null) {
-        childByName.visible = true;
+      if (icon != null) {
+        icon.visible = true;
       }
-      if (childByName2 != null) {
-        childByName2.visible = false;
+      if (icon1 != null) {
+        icon1.visible = false;
       }
-      let childByName3 = this._messengerIcon.getChildByName("icon_2");
-      if (childByName3 != null) {
-        childByName3.visible = false;
+      let icon2 = this._messengerIcon.getChildByName("icon_2");
+      if (icon2 != null) {
+        icon2.visible = false;
       }
     }
   }
@@ -782,16 +782,16 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
   onTimerEvent = __name((event) => {
     if (this._messengerIcon == null) return;
     this._messengerIcon.visible = true;
-    let childByName = this._messengerIcon.getChildByName("icon_1");
-    let childByName2 = this._messengerIcon.getChildByName("icon_2");
-    if (childByName != null && childByName2 != null) {
-      if (childByName.visible) {
-        childByName.visible = false;
-        childByName2.visible = true;
+    let icon1 = this._messengerIcon.getChildByName("icon_1");
+    let icon2 = this._messengerIcon.getChildByName("icon_2");
+    if (icon1 != null && icon2 != null) {
+      if (icon1.visible) {
+        icon1.visible = false;
+        icon2.visible = true;
       } else {
-        if (childByName2.visible) {
-          childByName2.visible = false;
-          childByName.visible = true;
+        if (icon2.visible) {
+          icon2.visible = false;
+          icon1.visible = true;
         }
       }
     }
@@ -917,10 +917,10 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
   onRemoveDimmer = __name((event) => {
     this._removeDimmerTimer?.removeEventListener?.(TimerEvent.TIMER_COMPLETE, this.onRemoveDimmer);
     this._removeDimmerTimer = null;
-    let childByName = this._friendBarWindow?.findChildByName("bar_dimmer");
-    if (childByName != null && this._friendBarWindow != null && this._windowManager != null) {
-      this._friendBarWindow.removeChild(childByName);
-      this._windowManager.destroy(childByName);
+    let barDimmer = this._friendBarWindow?.findChildByName("bar_dimmer");
+    if (barDimmer != null && this._friendBarWindow != null && this._windowManager != null) {
+      this._friendBarWindow.removeChild(barDimmer);
+      this._windowManager.destroy(barDimmer);
     }
   }, "onRemoveDimmer");
   onDesktopResized = __name((event) => {

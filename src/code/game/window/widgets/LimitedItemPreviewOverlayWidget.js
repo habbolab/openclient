@@ -19,25 +19,25 @@ var LimitedItemPreviewOverlayWidget = class {
   _animated = false;
   set serialNumber(serialNumber) {
     this._serialNumber = serialNumber;
-    let childByName = this._widgetRoot?.findChildByName("unique_item_serial_number_bitmap");
-    if (childByName != null && this._windowManager != null) {
-      childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
+    let itemSerialNumberBitmap = this._widgetRoot?.findChildByName("unique_item_serial_number_bitmap");
+    if (itemSerialNumberBitmap != null && this._windowManager != null) {
+      itemSerialNumberBitmap.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
         this._windowManager.assets,
         this._serialNumber,
-        childByName.width,
-        childByName.height,
+        itemSerialNumberBitmap.width,
+        itemSerialNumberBitmap.height,
       );
     }
   }
   set seriesSize(seriesSize) {
     this._seriesSize = seriesSize;
-    let childByName = this._widgetRoot?.findChildByName("unique_item_edition_size_bitmap");
-    if (childByName != null && this._windowManager != null) {
-      childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
+    let itemEditionSizeBitmap = this._widgetRoot?.findChildByName("unique_item_edition_size_bitmap");
+    if (itemEditionSizeBitmap != null && this._windowManager != null) {
+      itemEditionSizeBitmap.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
         this._windowManager.assets,
         this._seriesSize,
-        childByName.width,
-        childByName.height,
+        itemEditionSizeBitmap.width,
+        itemEditionSizeBitmap.height,
       );
     }
   }

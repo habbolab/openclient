@@ -31,9 +31,9 @@ var DetailsWindowCtrl = class {
       this._groupId = groupDetailsData.groupId;
       let isNewWindow = this._window == null;
       this.prepareWindow();
-      let childByName = this._window?.findChildByName("group_cont");
-      if (childByName == null) return;
-      this._groupDetailsCtrl?.onGroupDetails(childByName, groupDetailsData);
+      let groupContainer = this._window?.findChildByName("group_cont");
+      if (groupContainer == null) return;
+      this._groupDetailsCtrl?.onGroupDetails(groupContainer, groupDetailsData);
       this._window?.resizeToFitContent();
       if (isNewWindow) {
         this._window?.center();

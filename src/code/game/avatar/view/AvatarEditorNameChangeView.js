@@ -14,8 +14,9 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
   constructor(mainView, x = 0, y = 0) {
     this._mainView = mainView;
     this._manager = this._mainView.editor.manager;
-    let assetByName = this._manager.assets.getAssetByName("avatar_editor_name_change");
-    this._window = assetByName != null ? this._manager.windowManager.buildFromXML(assetByName.content) : null;
+    let avatarEditorNameChange = this._manager.assets.getAssetByName("avatar_editor_name_change");
+    this._window =
+      avatarEditorNameChange != null ? this._manager.windowManager.buildFromXML(avatarEditorNameChange.content) : null;
     if (this._window == null) return;
     this._window.x = x;
     let width = this._manager.windowManager.getDesktop(1)?.width ?? this._window.desktop.width;
@@ -33,10 +34,9 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
       this._window.findChildByName("select_name_button")?.disable();
       this._window.findChildByName("check_name_button")?.disable();
       this._window.findChildByName("input")?.disable();
-      let childByName = this._window.findChildByName("info_text");
-      if (childByName != null) {
-        childByName.caption =
-          this._manager?.localization?.getLocalization("help.tutorial.name.wait_while_checking") ?? "";
+      let infoText = this._window.findChildByName("info_text");
+      if (infoText != null) {
+        infoText.caption = this._manager?.localization?.getLocalization("help.tutorial.name.wait_while_checking") ?? "";
       }
     }
     this._nameCheckPending = true;
@@ -53,16 +53,16 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
   setNameAvailableView() {
     if (this._window == null) return;
     this.nameCheckWaitEnd(true);
-    let childByName = this._window.findChildByName("info_text");
-    if (childByName == null) return;
+    let infoText = this._window.findChildByName("info_text");
+    if (infoText == null) return;
     this._manager?.localization?.registerParameter("help.tutorial.name.available", "name", this._checkedName);
-    childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.available") ?? "";
-    let childByName2 = this._window.findChildByName("input");
-    if (childByName2 == null) return;
-    childByName2.text = this._checkedName;
-    let childByName3 = this._window.findChildByName("suggestions");
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.available") ?? "";
+    let input = this._window.findChildByName("input");
+    if (input == null) return;
+    input.text = this._checkedName;
+    let suggestions = this._window.findChildByName("suggestions");
+    if (suggestions != null) {
+      suggestions.visible = false;
     }
   }
   setNameNotAvailableView(resultCode, name, suggestions) {
@@ -70,47 +70,47 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
     this._pendingName = null;
     this._checkedName = "";
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("info_text");
-    if (childByName == null) return;
+    let infoText = this._window.findChildByName("info_text");
+    if (infoText == null) return;
     switch (resultCode) {
       case ChangeUserNameResultMessageEvent.ERROR_NAME_IN_USE:
         this._manager?.localization?.registerParameter("help.tutorial.name.taken", "name", name);
-        childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.taken") ?? "";
+        infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.taken") ?? "";
         break;
       case ChangeUserNameResultMessageEvent.ERROR_NAME_NOT_VALID:
         this._manager?.localization?.registerParameter("help.tutorial.name.invalid", "name", name);
-        childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.invalid") ?? "";
+        infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.invalid") ?? "";
         break;
       case ChangeUserNameResultMessageEvent.ERROR_NAME_REQUIRED:
         break;
       case ChangeUserNameResultMessageEvent.ERROR_NAME_TOO_LONG:
-        childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.long") ?? "";
+        infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.long") ?? "";
         break;
       case ChangeUserNameResultMessageEvent.ERROR_NAME_TOO_SHORT:
-        childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.short") ?? "";
+        infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.short") ?? "";
         break;
       case ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED:
-        childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.change_not_allowed") ?? "";
+        infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.change_not_allowed") ?? "";
         break;
       case ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN:
-        childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.merge_hotel_down") ?? "";
+        infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.merge_hotel_down") ?? "";
         break;
     }
-    let childByName2 = this._window.findChildByName("suggestions");
-    if (childByName2 != null) {
+    let suggestions2 = this._window.findChildByName("suggestions");
+    if (suggestions2 != null) {
       if (
         resultCode === ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN ||
         resultCode === ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED
       ) {
-        childByName2.visible = false;
+        suggestions2.visible = false;
         return;
       }
-      childByName2.visible = true;
+      suggestions2.visible = true;
       this._nameSuggestionListRenderer?.dispose();
       this._nameSuggestionListRenderer = new AvatarEditorNameSuggestionListRenderer(this._manager);
-      this._nameSuggestionListRenderer.render(suggestions, childByName2);
-      for (let i = 0; i < childByName2.numChildren; i++) {
-        let suggestionWindow = childByName2.getChildAt(i);
+      this._nameSuggestionListRenderer.render(suggestions, suggestions2);
+      for (let i = 0; i < suggestions2.numChildren; i++) {
+        let suggestionWindow = suggestions2.getChildAt(i);
         if (suggestionWindow != null) {
           suggestionWindow.color = AvatarEditorNameChangeView.NAME_SUGGESTION_BG_COLOR;
           suggestionWindow.addEventListener(WindowMouseEvent.CLICK, this.nameSelected);
@@ -132,12 +132,12 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
   }
   setNormalView() {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("info_text");
-    if (childByName == null) return;
-    childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.info") ?? "";
-    let childByName2 = this._window.findChildByName("suggestions");
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    let infoText = this._window.findChildByName("info_text");
+    if (infoText == null) return;
+    infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.info") ?? "";
+    let suggestions = this._window.findChildByName("suggestions");
+    if (suggestions != null) {
+      suggestions.visible = false;
     }
   }
   initControls() {
@@ -148,13 +148,13 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
   }
   windowEventHandler = __name((event, target) => {
     if (!this._nameCheckPending && event.type === WindowEvent.WINDOW_EVENT_CHANGE && target.name === "input") {
-      let childByName = this._window?.findChildByName("select_name_button");
+      let selectNameButton = this._window?.findChildByName("select_name_button");
       let inputField = target;
-      if (childByName != null) {
+      if (selectNameButton != null) {
         if (inputField.text.length > 2) {
-          childByName.enable();
+          selectNameButton.enable();
         } else {
-          childByName.disable();
+          selectNameButton.disable();
         }
       }
     }
@@ -174,9 +174,9 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
     let target = event.target;
     if (target == null) return;
     this.setNormalView();
-    let childByName = this._window?.findChildByName("input");
-    if (childByName != null) {
-      childByName.text = target.text;
+    let input = this._window?.findChildByName("input");
+    if (input != null) {
+      input.text = target.text;
     }
   }, "nameSelected");
   nameOver = __name((event) => {

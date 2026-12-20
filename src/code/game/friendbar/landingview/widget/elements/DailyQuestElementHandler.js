@@ -82,26 +82,26 @@ var DailyQuestElementHandler = class DailyQuestElementHandler {
         this.getQuestName(),
       );
     }
-    let childByName = this._container.findChildByName("difficulty_container");
-    if (childByName != null) {
-      let rightEdge = childByName.x + childByName.width;
-      childByName.visible =
+    let difficultyContainer = this._container.findChildByName("difficulty_container");
+    if (difficultyContainer != null) {
+      let rightEdge = difficultyContainer.x + difficultyContainer.width;
+      difficultyContainer.visible =
         this._data != null && !this._data.accepted && this._easyQuestCount > 0 && this._hardQuestCount > 0;
       this.setupDifficultyText("easy_region", this._data != null && !this._data.easy);
       this.setupDifficultyText("hard_region", this._data != null && this._data.easy);
-      DailyQuestElementHandler.moveChildrenToRow(childByName, 5);
-      childByName.width =
-        childByName.findChildByName("hard_region").x + childByName.findChildByName("hard_region").width;
-      childByName.x = rightEdge - childByName.width;
+      DailyQuestElementHandler.moveChildrenToRow(difficultyContainer, 5);
+      difficultyContainer.width =
+        difficultyContainer.findChildByName("hard_region").x + difficultyContainer.findChildByName("hard_region").width;
+      difficultyContainer.x = rightEdge - difficultyContainer.width;
     }
   }
   setupDifficultyText(regionName, underline) {
     let childByName = this._container?.findChildByName(regionName);
-    let childByName2 = childByName?.findChildByName("label_txt");
-    if (!(childByName == null || childByName2 == null)) {
-      childByName2.width = childByName2.textWidth;
-      childByName2.underline = underline;
-      childByName.width = childByName2.width;
+    let labelText = childByName?.findChildByName("label_txt");
+    if (!(childByName == null || labelText == null)) {
+      labelText.width = labelText.textWidth;
+      labelText.underline = underline;
+      childByName.width = labelText.width;
     }
   }
   getChainSpecificKey(key) {

@@ -56,13 +56,13 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
     }
   }
   setVipRequiredSpecificLocalization(localizationPrefix) {
-    let childByName = this._window?.findChildByName("title");
-    let childByName2 = this._window?.findChildByName("bodytext");
-    if (childByName != null) {
-      childByName.caption = "${" + localizationPrefix + ".viprequired.title}";
+    let title = this._window?.findChildByName("title");
+    let bodytext = this._window?.findChildByName("bodytext");
+    if (title != null) {
+      title.caption = "${" + localizationPrefix + ".viprequired.title}";
     }
-    if (childByName2 != null) {
-      childByName2.caption = "${" + localizationPrefix + ".viprequired.bodytext}";
+    if (bodytext != null) {
+      bodytext.caption = "${" + localizationPrefix + ".viprequired.bodytext}";
     }
   }
   setText(reason) {
@@ -72,15 +72,16 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
     if (property != null) {
       text = text.replace("%users%", property);
     }
-    let childByName = this._window?.findChildByName("body_txt");
-    if (childByName != null) {
-      childByName.caption = text;
+    let bodyText = this._window?.findChildByName("body_txt");
+    if (bodyText != null) {
+      bodyText.caption = text;
     }
   }
   setBitmapUrl(reason) {
-    let childByName = this._window?.content?.getChildByName("respectFailedNotificationBitmap");
-    if (childByName != null) {
-      childByName.assetUri = "${image.library.url}notifications/habbo_talent_show_" + reason + ".png";
+    let respectFailedNotificationBitmap = this._window?.content?.getChildByName("respectFailedNotificationBitmap");
+    if (respectFailedNotificationBitmap != null) {
+      respectFailedNotificationBitmap.assetUri =
+        "${image.library.url}notifications/habbo_talent_show_" + reason + ".png";
     }
   }
   close() {

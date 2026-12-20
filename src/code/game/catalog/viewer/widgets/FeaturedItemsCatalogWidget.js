@@ -25,9 +25,9 @@ var FeaturedItemsCatalogWidget = class extends CatalogWidget {
     this._widgetItemList?.removeListItems();
     let frontPageItems = this._catalog?.frontPageItems ?? [];
     if (frontPageItems.length === 0) return true;
-    let childByName = this.window?.findChildByName("firstitem");
-    if (childByName != null) {
-      this.populateItem(frontPageItems[0], childByName, 0);
+    let firstitem = this.window?.findChildByName("firstitem");
+    if (firstitem != null) {
+      this.populateItem(frontPageItems[0], firstitem, 0);
     }
     for (let i = 1; i < Math.min(4, frontPageItems.length); i++) {
       let itemFromTemplate = this.createItemFromTemplate(frontPageItems[i], i);
@@ -41,20 +41,20 @@ var FeaturedItemsCatalogWidget = class extends CatalogWidget {
     return this._template != null ? this.populateItem(item, this._template.clone(), index) : null;
   }
   populateItem(item, itemView, index) {
-    let childByName = itemView.findChildByName("item_title");
-    if (childByName != null) {
-      childByName.caption = item.itemName;
+    let itemTitle = itemView.findChildByName("item_title");
+    if (itemTitle != null) {
+      itemTitle.caption = item.itemName;
     }
     if (item._itemPromoImage !== "") {
-      let childByName = itemView.findChildByName("item_image");
-      if (childByName != null) {
+      let itemImage = itemView.findChildByName("item_image");
+      if (itemImage != null) {
         let property = this._catalog?.getProperty("image.library.url") ?? "";
-        childByName.assetUri = `${property}${item._itemPromoImage}`;
+        itemImage.assetUri = `${property}${item._itemPromoImage}`;
       }
     }
-    let childByName2 = itemView.getChildByName("event_catcher_region") ?? itemView;
-    childByName2.id = index;
-    childByName2.procedure = this.eventProc;
+    let eventCatcherRegion = itemView.getChildByName("event_catcher_region") ?? itemView;
+    eventCatcherRegion.id = index;
+    eventCatcherRegion.procedure = this.eventProc;
     return itemView;
   }
   eventProc = __name((event, target) => {

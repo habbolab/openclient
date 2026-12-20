@@ -59,22 +59,22 @@ var TextFieldManager = class {
       this._navigator.refreshButton(this._errorPopup, "popup_arrow_down", true, null, 0);
       this._input.parent?.addChild(this._errorPopup);
     }
-    let childByName = this._errorPopup.findChildByName("error_text");
-    if (childByName == null) return;
-    childByName.text = message;
-    childByName.width = childByName.textWidth + 5;
-    let childByName2 = this._errorPopup.findChildByName("border");
-    if (childByName2 != null) {
-      childByName2.width = childByName.width + 15;
+    let errorText = this._errorPopup.findChildByName("error_text");
+    if (errorText == null) return;
+    errorText.text = message;
+    errorText.width = errorText.textWidth + 5;
+    let border = this._errorPopup.findChildByName("border");
+    if (border != null) {
+      border.width = errorText.width + 15;
     }
-    this._errorPopup.width = childByName.width + 15;
+    this._errorPopup.width = errorText.width + 15;
     let flashPoint = new FlashPoint();
     this._input.getLocalPosition(flashPoint);
     this._errorPopup.x = flashPoint.x;
     this._errorPopup.y = flashPoint.y - this._errorPopup.height + 3;
-    let childByName3 = this._errorPopup.findChildByName("popup_arrow_down");
-    if (childByName3 != null) {
-      childByName3.x = this._errorPopup.width / 2 - childByName3.width / 2;
+    let popupArrowDown = this._errorPopup.findChildByName("popup_arrow_down");
+    if (popupArrowDown != null) {
+      popupArrowDown.x = this._errorPopup.width / 2 - popupArrowDown.width / 2;
     }
     this._errorPopup.x += (this._input.width - this._errorPopup.width) / 2;
     this._errorPopup.visible = true;

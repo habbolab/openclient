@@ -6,8 +6,9 @@ var TradingView = class TradingView {
     this._roomEngine = roomEngine;
     this._localization = localization;
     this._soundManager = soundManager;
-    let assetByName = this._assetSource?.getAssetByName("item_popup_xml");
-    let itemPopupWindow = assetByName?.content != null ? this._windowManager?.buildFromXML(assetByName.content) : null;
+    let itemPopupXml = this._assetSource?.getAssetByName("item_popup_xml");
+    let itemPopupWindow =
+      itemPopupXml?.content != null ? this._windowManager?.buildFromXML(itemPopupXml.content) : null;
     if (itemPopupWindow != null) {
       itemPopupWindow.visible = false;
       this._itemPopupCtrl = new ItemPopupCtrl(
@@ -118,27 +119,27 @@ var TradingView = class TradingView {
   updateUserInterface() {
     if (this._windowFull == null || this._tradingModel == null) return;
     this.updateActionState();
-    let childByTag = this._windowFull.findChildByTag("OTHER_USER_NAME");
-    if (childByTag != null) {
-      childByTag.text = this._tradingModel.otherUserName;
+    let otherUserName = this._windowFull.findChildByTag("OTHER_USER_NAME");
+    if (otherUserName != null) {
+      otherUserName.text = this._tradingModel.otherUserName;
     }
-    let childByTag2 = this._windowFull.findChildByTag("OWN_USER_LOCK");
-    if (childByTag2 != null) {
-      childByTag2.assetUri = this._tradingModel.ownUserAccepts
+    let ownUserLock = this._windowFull.findChildByTag("OWN_USER_LOCK");
+    if (ownUserLock != null) {
+      ownUserLock.assetUri = this._tradingModel.ownUserAccepts
         ? "inventory_trading_trading_locked_icon"
         : "inventory_trading_trading_unlocked_icon";
     }
-    let childByTag3 = this._windowFull.findChildByTag("OTHER_USER_LOCK");
-    if (childByTag3 != null) {
-      childByTag3.assetUri = this._tradingModel.otherUserAccepts
+    let otherUserLock = this._windowFull.findChildByTag("OTHER_USER_LOCK");
+    if (otherUserLock != null) {
+      otherUserLock.assetUri = this._tradingModel.otherUserAccepts
         ? "inventory_trading_trading_locked_icon"
         : "inventory_trading_trading_unlocked_icon";
     }
   }
   updateActionState() {
     if (this._windowFull == null || this._tradingModel == null) return;
-    let childByName = this._windowFull.findChildByName("button_accept");
-    let childByName2 = this._windowFull.findChildByName("button_cancel");
+    let buttonAccept = this._windowFull.findChildByName("button_accept");
+    let buttonCancel = this._windowFull.findChildByName("button_cancel");
     switch (
       (this._tradingModel.getInventory().getBoolean("trading.warning.enabled") &&
         (this._tradingModel.isCreditFurniPresent()
@@ -160,49 +161,49 @@ var TradingView = class TradingView {
     ) {
       case TradingModel.TRADING_STATE_READY:
         this.setWindowEnabled(
-          childByName,
+          buttonAccept,
           (this._tradingModel.otherHasAnyOffer || this._tradingModel.ownHasAnyOffer) &&
             this._tradingModel.tradeFeeReached(),
         );
-        if (childByName != null) {
-          childByName.caption = "${inventory.trading.accept}";
+        if (buttonAccept != null) {
+          buttonAccept.caption = "${inventory.trading.accept}";
         }
         break;
       case TradingModel.TRADING_STATE_RUNNING:
         this.setWindowEnabled(
-          childByName,
+          buttonAccept,
           (this._tradingModel.otherHasAnyOffer || this._tradingModel.ownHasAnyOffer) &&
             this._tradingModel.tradeFeeReached(),
         );
-        if (childByName != null) {
-          childByName.caption = this._tradingModel.ownUserAccepts
+        if (buttonAccept != null) {
+          buttonAccept.caption = this._tradingModel.ownUserAccepts
             ? "${inventory.trading.modify}"
             : "${inventory.trading.accept}";
         }
         this.showInfoMessage("${inventory.trading.info.add}");
         break;
       case TradingModel.TRADING_STATE_COUNTDOWN:
-        this.setWindowEnabled(childByName, false);
-        if (childByName != null) {
-          childByName.caption = "${inventory.trading.countdown}";
+        this.setWindowEnabled(buttonAccept, false);
+        if (buttonAccept != null) {
+          buttonAccept.caption = "${inventory.trading.countdown}";
         }
         this.showInfoMessage("${inventory.trading.info.confirm}");
         break;
       case TradingModel.TRADING_STATE_CONFIRMING:
-        this.setWindowEnabled(childByName, true);
-        if (childByName != null) {
-          childByName.caption = "${inventory.trading.confirm}";
+        this.setWindowEnabled(buttonAccept, true);
+        if (buttonAccept != null) {
+          buttonAccept.caption = "${inventory.trading.confirm}";
         }
         this.showInfoMessage("${inventory.trading.info.confirm}");
         break;
       case TradingModel.TRADING_STATE_CONFIRMED:
-        this.setWindowEnabled(childByName, false);
+        this.setWindowEnabled(buttonAccept, false);
         this.showInfoMessage("${inventory.trading.info.waiting}");
         break;
       case TradingModel.TRADING_STATE_COMPLETED:
-        this.setWindowEnabled(childByName, false);
-        if (childByName != null) {
-          childByName.caption = "${inventory.trading.accept}";
+        this.setWindowEnabled(buttonAccept, false);
+        if (buttonAccept != null) {
+          buttonAccept.caption = "${inventory.trading.accept}";
         }
         this.showInfoMessage("${inventory.trading.info.confirm}");
         break;
@@ -211,55 +212,55 @@ var TradingView = class TradingView {
       default:
         throw new Error(`Unknown trading progress state: "${this._tradingModel.state}"`);
     }
-    InventoryUtil.disableButton(childByName2, this._tradingModel.isConfirmingWeb3Trade());
+    InventoryUtil.disableButton(buttonCancel, this._tradingModel.isConfirmingWeb3Trade());
   }
   showInfoMessage(message) {
-    let childByName = this._windowFull?.findChildByName("help_text");
-    if (childByName != null) {
-      childByName.text = message;
-      childByName.visible = true;
+    let helpText = this._windowFull?.findChildByName("help_text");
+    if (helpText != null) {
+      helpText.text = message;
+      helpText.visible = true;
     }
   }
   showOwnUserNotification(message) {
-    let childByName = this._windowFull?.findChildByName("info_text_0");
-    let childByName2 = this._windowFull?.findChildByName("item_grid_0");
-    if (childByName != null) {
-      childByName.text = message;
-      childByName.visible = true;
+    let infoText0 = this._windowFull?.findChildByName("info_text_0");
+    let itemGrid0 = this._windowFull?.findChildByName("item_grid_0");
+    if (infoText0 != null) {
+      infoText0.text = message;
+      infoText0.visible = true;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (itemGrid0 != null) {
+      itemGrid0.visible = false;
     }
   }
   hideOwnUserNotification() {
-    let childByName = this._windowFull?.findChildByName("info_text_0");
-    let childByName2 = this._windowFull?.findChildByName("item_grid_0");
-    if (childByName != null) {
-      childByName.visible = false;
+    let infoText0 = this._windowFull?.findChildByName("info_text_0");
+    let itemGrid0 = this._windowFull?.findChildByName("item_grid_0");
+    if (infoText0 != null) {
+      infoText0.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    if (itemGrid0 != null) {
+      itemGrid0.visible = true;
     }
   }
   showOtherUserNotification(message) {
-    let childByName = this._windowFull?.findChildByName("info_text_1");
-    let childByName2 = this._windowFull?.findChildByName("item_grid_1");
-    if (childByName != null) {
-      childByName.text = message;
-      childByName.visible = true;
+    let infoText1 = this._windowFull?.findChildByName("info_text_1");
+    let itemGrid1 = this._windowFull?.findChildByName("item_grid_1");
+    if (infoText1 != null) {
+      infoText1.text = message;
+      infoText1.visible = true;
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (itemGrid1 != null) {
+      itemGrid1.visible = false;
     }
   }
   hideOtherUserNotification() {
-    let childByName = this._windowFull?.findChildByName("info_text_1");
-    let childByName2 = this._windowFull?.findChildByName("item_grid_1");
-    if (childByName != null) {
-      childByName.visible = false;
+    let infoText1 = this._windowFull?.findChildByName("info_text_1");
+    let itemGrid1 = this._windowFull?.findChildByName("item_grid_1");
+    if (infoText1 != null) {
+      infoText1.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    if (itemGrid1 != null) {
+      itemGrid1.visible = true;
     }
   }
   alertTradeOpenFailed(tradeOpenFailedEvent) {
@@ -521,15 +522,15 @@ var TradingView = class TradingView {
   }, "onTradingAlert");
   showHighlightInfo(text) {
     if (this._windowFull == null) return;
-    let childByName = this._windowFull.findChildByName("info_border_highlighted");
-    let childByName2 = this._windowFull.findChildByName("info_text_highlighted");
-    if (childByName != null) {
-      childByName.visible = text != null;
+    let infoBorderHighlighted = this._windowFull.findChildByName("info_border_highlighted");
+    let infoTextHighlighted = this._windowFull.findChildByName("info_text_highlighted");
+    if (infoBorderHighlighted != null) {
+      infoBorderHighlighted.visible = text != null;
     }
-    if (childByName2 != null) {
-      childByName2.visible = text != null;
+    if (infoTextHighlighted != null) {
+      infoTextHighlighted.visible = text != null;
       if (text != null) {
-        childByName2.text = text;
+        infoTextHighlighted.text = text;
       }
     }
     this.resizeWindow();

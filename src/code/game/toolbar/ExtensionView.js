@@ -16,9 +16,9 @@ var ExtensionView = class ExtensionView {
   constructor(windowManager, toolbar) {
     this._toolbar = toolbar;
     this._windowManager = windowManager;
-    let assetByName = toolbar.assets.getAssetByName("extension_grid_xml");
-    if (assetByName != null) {
-      this._extensionListWindow = windowManager.buildFromXML(assetByName.content, 1);
+    let extensionGridXml = toolbar.assets.getAssetByName("extension_grid_xml");
+    if (extensionGridXml != null) {
+      this._extensionListWindow = windowManager.buildFromXML(extensionGridXml.content, 1);
     }
     if (this._extensionListWindow == null) {
       toolbar.context.error("Unable to initialize toolbar extension view window from XML.", false);

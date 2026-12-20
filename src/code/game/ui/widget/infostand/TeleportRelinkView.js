@@ -56,9 +56,9 @@ var TeleportRelinkView = class TeleportRelinkView {
     }
     this._window.caption = this.text("teleport.relink", "Relink teleport");
     this._window.center();
-    let childByName = this._window.findChildByName("teleport_relink_label");
-    if (childByName != null) {
-      childByName.caption =
+    let teleportRelinkLabel = this._window.findChildByName("teleport_relink_label");
+    if (teleportRelinkLabel != null) {
+      teleportRelinkLabel.caption =
         this._targets.length > 0
           ? this.text("teleport.relink.select", "Choose another teleport in this room.")
           : this.text("teleport.relink.none", "No other eligible teleports in this room.");

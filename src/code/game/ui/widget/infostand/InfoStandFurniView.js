@@ -112,16 +112,16 @@ var InfoStandFurniView = class InfoStandFurniView {
     }
   }
   set isNft(isNft) {
-    let listItemByName = this._infostandElementList?.getListItemByName("nft_indicator");
-    if (listItemByName != null) {
-      listItemByName.height = isNft ? 22 : 0;
-      listItemByName.visible = isNft;
+    let nftIndicator = this._infostandElementList?.getListItemByName("nft_indicator");
+    if (nftIndicator != null) {
+      nftIndicator.height = isNft ? 22 : 0;
+      nftIndicator.visible = isNft;
       if (isNft) {
-        let childByName = this._border?.findChildByName("nft_icon");
+        let nftIcon = this._border?.findChildByName("nft_icon");
         let content = this._widget?.assets?.getAssetByName("icon_nft")?.content;
-        if (childByName != null && content != null) {
-          childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-          childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+        if (nftIcon != null && content != null) {
+          nftIcon.bitmap = new BitmapData(nftIcon.width, nftIcon.height, true, 0);
+          nftIcon.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
         }
       }
       this.updateWindow();
@@ -131,28 +131,28 @@ var InfoStandFurniView = class InfoStandFurniView {
     this.setImage(bitmapData, "image");
   }
   set description(description) {
-    let listItemByName = this._infostandElementList?.getListItemByName("description_text");
-    if (listItemByName != null) {
-      listItemByName.text = description;
-      listItemByName.height = listItemByName.textHeight + 5;
+    let descriptionText = this._infostandElementList?.getListItemByName("description_text");
+    if (descriptionText != null) {
+      descriptionText.text = description;
+      descriptionText.height = descriptionText.textHeight + 5;
       this.updateWindow();
     }
   }
   set groupName(groupName) {
-    let childByName = this._border?.findChildByName("group_name");
-    if (childByName != null) {
-      childByName.caption = groupName;
-      childByName.visible = true;
+    let groupName2 = this._border?.findChildByName("group_name");
+    if (groupName2 != null) {
+      groupName2.caption = groupName;
+      groupName2.visible = true;
     }
   }
   set groupBadgeId(badgeId) {
-    let childByName = this._border?.findChildByName("group_badge_image");
-    let widget = childByName?.widget;
+    let groupBadgeImage = this._border?.findChildByName("group_badge_image");
+    let widget = groupBadgeImage?.widget;
     if (widget != null) {
       widget.badgeId = badgeId;
       widget.groupId = this._data?.groupId ?? 0;
-      if (childByName != null) {
-        childByName.visible = true;
+      if (groupBadgeImage != null) {
+        groupBadgeImage.visible = true;
       }
     }
   }
@@ -255,9 +255,9 @@ var InfoStandFurniView = class InfoStandFurniView {
       !playTestMode &&
       roomWidgetFurniInfoUpdateEvent.isOwner &&
       TeleportRelinkView.getRelinkableName(handlerContainer, roomObject) != null;
-    let listItemByName = this._buttons?.getListItemByName("relink");
-    if (listItemByName != null && canRelink) {
-      listItemByName.caption = this._widget?.localizations?.getLocalization("teleport.relink", "Relink") ?? "Relink";
+    let relink = this._buttons?.getListItemByName("relink");
+    if (relink != null && canRelink) {
+      relink.caption = this._widget?.localizations?.getLocalization("teleport.relink", "Relink") ?? "Relink";
     }
     this.showButton("relink", canRelink);
     this.showButton("move", canMove);
@@ -312,8 +312,8 @@ var InfoStandFurniView = class InfoStandFurniView {
     return this._widget?.handlerContainer?.habboTracking ?? null;
   }
   createWindow(windowName) {
-    let assetByName = this._widget?.assets?.getAssetByName("furni_view");
-    this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
+    let furniView = this._widget?.assets?.getAssetByName("furni_view");
+    this._window = this._widget?.windowManager?.buildFromXML(furniView?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._buttons = this._window.getListItemByName("button_list");
@@ -329,16 +329,16 @@ var InfoStandFurniView = class InfoStandFurniView {
     if (this._customVariables != null) {
       this._customVariables.visible = false;
       this._customVariables.procedure = this.customVarsWindowProcedure;
-      let childByName = this._customVariables.findChildByName("variable_list");
-      this._customVariableTemplate = childByName?.removeListItemAt(0) ?? null;
+      let variableList = this._customVariables.findChildByName("variable_list");
+      this._customVariableTemplate = variableList?.removeListItemAt(0) ?? null;
     }
     if (this._border != null) {
       this._infostandElementList = this._border.findChildByName("infostand_element_list");
     }
     this._window.name = windowName;
     this._widget?.mainContainer.addChild(this._window);
-    let childByTag = this._border?.findChildByTag("close");
-    childByTag?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
+    let close = this._border?.findChildByTag("close");
+    close?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     if (this._buttons != null)
       for (let i = 0; i < this._buttons.numListItems; i++)
         this._buttons.getListItemAt(i)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
@@ -352,11 +352,11 @@ var InfoStandFurniView = class InfoStandFurniView {
     this._extendButton?.addEventListener(WindowMouseEvent.CLICK, this.onExtendButtonClicked);
     this._buyoutButton = this._border?.findChildByName("buyout_button") ?? null;
     this._buyoutButton?.addEventListener(WindowMouseEvent.CLICK, this.onBuyoutButtonClicked);
-    let listItemByName = this._infostandElementList?.getListItemByName("owner_region");
-    if (listItemByName != null) {
-      listItemByName.addEventListener(WindowMouseEvent.CLICK, this.onOwnerRegion);
-      listItemByName.addEventListener(WindowMouseEvent.OVER, this.onOwnerRegion);
-      listItemByName.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
+    let ownerRegion = this._infostandElementList?.getListItemByName("owner_region");
+    if (ownerRegion != null) {
+      ownerRegion.addEventListener(WindowMouseEvent.CLICK, this.onOwnerRegion);
+      ownerRegion.addEventListener(WindowMouseEvent.OVER, this.onOwnerRegion);
+      ownerRegion.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
     }
     this._border
       ?.findChildByName("group_details_container")
@@ -369,13 +369,13 @@ var InfoStandFurniView = class InfoStandFurniView {
       switch (targetWindow.name) {
         case "set_values": {
           let habboMap = new HabboMap();
-          let childByName = this._customVariables.findChildByName("variable_list");
-          if (childByName == null) return;
-          for (let i = 0; i < childByName.numListItems; i++) {
-            let listItem = childByName.getListItemAt(i);
-            let childByName2 = listItem?.findChildByName("value");
-            if (listItem != null && childByName2 != null) {
-              habboMap.add(listItem.name, childByName2.caption);
+          let variableList = this._customVariables.findChildByName("variable_list");
+          if (variableList == null) return;
+          for (let i = 0; i < variableList.numListItems; i++) {
+            let listItem = variableList.getListItemAt(i);
+            let value = listItem?.findChildByName("value");
+            if (listItem != null && value != null) {
+              habboMap.add(listItem.name, value.caption);
             }
           }
           this._widget?.setObjectData(habboMap);
@@ -446,41 +446,41 @@ var InfoStandFurniView = class InfoStandFurniView {
       this.showWindow("owner_region", false);
       this.showWindow("owner_spacer", false);
     } else {
-      let listItemByName = this._infostandElementList?.getListItemByName("owner_region");
-      let childByName = listItemByName?.findChildByName("owner_name");
-      let childByName2 = listItemByName?.findChildByName("owner_link");
-      let childByName3 = listItemByName?.findChildByName("bcw_icon");
-      let tempIcon = listItemByName?.findChildByName("temp_icon");
-      if (listItemByName != null && childByName != null && childByName2 != null) {
+      let ownerRegion = this._infostandElementList?.getListItemByName("owner_region");
+      let ownerName2 = ownerRegion?.findChildByName("owner_name");
+      let ownerLink = ownerRegion?.findChildByName("owner_link");
+      let bcwIcon = ownerRegion?.findChildByName("bcw_icon");
+      let tempIcon = ownerRegion?.findChildByName("temp_icon");
+      if (ownerRegion != null && ownerName2 != null && ownerLink != null) {
         if (this._ownerId === InfoStandFurniView.OWNER_ID_BUILDER_CLUB) {
-          childByName.text = "${builder.catalog.title}";
-          listItemByName.toolTipCaption = "";
-          childByName2.visible = false;
-          if (childByName3 != null) {
-            childByName3.visible = true;
+          ownerName2.text = "${builder.catalog.title}";
+          ownerRegion.toolTipCaption = "";
+          ownerLink.visible = false;
+          if (bcwIcon != null) {
+            bcwIcon.visible = true;
           }
           if (tempIcon != null) {
             tempIcon.visible = false;
           }
         } else {
           if (this._ownerId === InfoStandFurniView.OWNER_ID_TEMP) {
-            childByName.text = "${temp.catalog.title}";
-            listItemByName.toolTipCaption = "";
-            childByName2.visible = false;
+            ownerName2.text = "${temp.catalog.title}";
+            ownerRegion.toolTipCaption = "";
+            ownerLink.visible = false;
             if (tempIcon != null) {
               tempIcon.visible = true;
             }
-            if (childByName3 != null) {
-              childByName3.visible = false;
+            if (bcwIcon != null) {
+              bcwIcon.visible = false;
             }
           } else {
-            childByName.text = ownerName;
-            listItemByName.toolTipCaption =
+            ownerName2.text = ownerName;
+            ownerRegion.toolTipCaption =
               this._widget?.localizations?.getLocalization("infostand.profile.link.tooltip", "") ?? "";
-            listItemByName.toolTipDelay = 100;
-            childByName2.visible = true;
-            if (childByName3 != null) {
-              childByName3.visible = false;
+            ownerRegion.toolTipDelay = 100;
+            ownerLink.visible = true;
+            if (bcwIcon != null) {
+              bcwIcon.visible = false;
             }
             if (tempIcon != null) {
               tempIcon.visible = false;
@@ -494,8 +494,8 @@ var InfoStandFurniView = class InfoStandFurniView {
     this.updateWindow();
   }
   set expiration(expiration) {
-    let listItemByName = this._infostandElementList?.getListItemByName("expiration_text");
-    if (listItemByName == null) return;
+    let expirationText = this._infostandElementList?.getListItemByName("expiration_text");
+    if (expirationText == null) return;
     let localization = this._widget?.handlerContainer?.localization ?? this._widget?.localizations ?? null;
     if (localization != null) {
       this._widget?.localizations?.registerParameter(
@@ -504,7 +504,7 @@ var InfoStandFurniView = class InfoStandFurniView {
         FriendlyTime.getFriendlyTime(localization, expiration),
       );
     }
-    listItemByName.visible =
+    expirationText.visible =
       expiration >= 0 && this._ownerId === (this._widget?.handlerContainer?.sessionDataManager?.userId ?? -1);
     this.updateWindow();
   }
@@ -579,7 +579,7 @@ var InfoStandFurniView = class InfoStandFurniView {
     this._widget?.requestItemToMover();
   }, "onBcPlaceMoreButtonClicked");
   onOwnerRegion = __name((event) => {
-    let childByName = event.target?.findChildByName("owner_link");
+    let ownerLink = event.target?.findChildByName("owner_link");
     let catalog = this.catalog;
     let data = this._data;
     if (event.type === WindowMouseEvent.CLICK) {
@@ -601,12 +601,12 @@ var InfoStandFurniView = class InfoStandFurniView {
         }
       }
     }
-    if (childByName != null) {
+    if (ownerLink != null) {
       if (event.type === WindowMouseEvent.OUT) {
-        childByName.style = 21;
+        ownerLink.style = 21;
       }
       if (event.type === WindowMouseEvent.OVER) {
-        childByName.style = 22;
+        ownerLink.style = 22;
       }
     }
   }, "onOwnerRegion");
@@ -652,9 +652,9 @@ var InfoStandFurniView = class InfoStandFurniView {
     this._customVariables.visible =
       this._widget?.canConfigureSelectedFurniture === true && stringArray != null && stringArray.length > 0;
     if (!this._customVariables.visible) return;
-    let childByName = this._customVariables.findChildByName("variable_list");
-    if (childByName == null) return;
-    childByName.destroyListItems();
+    let variableList = this._customVariables.findChildByName("variable_list");
+    if (variableList == null) return;
+    variableList.destroyListItems();
     let stringToStringMap = roomObject.getModel()?.getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA) ?? null;
     for (let variableName of stringArray ?? []) {
       let variableItem = this._customVariableTemplate?.clone();
@@ -662,7 +662,7 @@ var InfoStandFurniView = class InfoStandFurniView {
         variableItem.name = variableName;
         variableItem.findChildByName("name").caption = variableName;
         variableItem.findChildByName("value").caption = stringToStringMap?.getValue(variableName) ?? "";
-        childByName.addListItem(variableItem);
+        variableList.addListItem(variableItem);
       }
     }
   }
@@ -687,9 +687,9 @@ var InfoStandFurniView = class InfoStandFurniView {
     this.localizePickupButton(this._pickupMode);
   }
   localizePickupButton(pickupMode) {
-    let listItemByName = this._buttons?.getListItemByName("pickup");
-    if (listItemByName != null) {
-      listItemByName.caption =
+    let pickup = this._buttons?.getListItemByName("pickup");
+    if (pickup != null) {
+      pickup.caption =
         pickupMode === InfoStandFurniView.PICKUP_MODE_EJECT
           ? "${infostand.button.eject}"
           : "${infostand.button.pickup}";
@@ -697,20 +697,20 @@ var InfoStandFurniView = class InfoStandFurniView {
   }
   createAdElement(elementName, elementValue) {
     if (this._infostandElementList == null) return;
-    let assetByName = this._widget?.assets?.getAssetByName("furni_view_branding_element");
-    if (assetByName == null) return;
-    let element = this._widget?.windowManager?.buildFromXML(assetByName.content);
+    let furniViewBrandingElement = this._widget?.assets?.getAssetByName("furni_view_branding_element");
+    if (furniViewBrandingElement == null) return;
+    let element = this._widget?.windowManager?.buildFromXML(furniViewBrandingElement.content);
     if (element == null) return;
-    let childByName = element.findChildByName("element_name");
-    let childByName2 = element.findChildByName("element_value");
-    if (childByName != null) {
-      childByName.caption = elementName;
+    let elementName2 = element.findChildByName("element_name");
+    let elementValue2 = element.findChildByName("element_value");
+    if (elementName2 != null) {
+      elementName2.caption = elementName;
     }
-    if (childByName2 != null) {
-      childByName2.caption = elementValue;
-      childByName2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.adElementKeyEventProc);
+    if (elementValue2 != null) {
+      elementValue2.caption = elementValue;
+      elementValue2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.adElementKeyEventProc);
     }
-    if (childByName != null && childByName2 != null) {
+    if (elementName2 != null && elementValue2 != null) {
       this._infostandElementList.addListItem(element);
     }
   }
@@ -736,11 +736,11 @@ var InfoStandFurniView = class InfoStandFurniView {
     this._border?.groupChildrenWithTag("branding_element", elements, -1);
     for (let element of elements) {
       let elementWindow = element;
-      let childByName = elementWindow?.findChildByName("element_name");
-      let childByName2 = elementWindow?.findChildByName("element_value");
-      if (childByName != null && childByName2 != null) {
-        let paramName = this.trimAdFurnitureExtramParam(childByName.caption);
-        let paramValue = this.trimAdFurnitureExtramParam(childByName2.caption);
+      let elementName = elementWindow?.findChildByName("element_name");
+      let elementValue = elementWindow?.findChildByName("element_value");
+      if (elementName != null && elementValue != null) {
+        let paramName = this.trimAdFurnitureExtramParam(elementName.caption);
+        let paramValue = this.trimAdFurnitureExtramParam(elementValue.caption);
         extraParams += `${paramName}=${paramValue}	`;
       }
     }
@@ -751,9 +751,9 @@ var InfoStandFurniView = class InfoStandFurniView {
   }
   showAdFurnitureDetails(visible) {
     if (this._widget == null || this._border == null) return;
-    let childByName = this._border.findChildByName("furni_details_spacer");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let furniDetailsSpacer = this._border.findChildByName("furni_details_spacer");
+    if (furniDetailsSpacer != null) {
+      furniDetailsSpacer.visible = visible;
     }
     let brandingElements = [];
     this._border.groupChildrenWithTag("branding_element", brandingElements, -1);
@@ -762,10 +762,10 @@ var InfoStandFurniView = class InfoStandFurniView {
       brandingElement.dispose();
     }
     let hasBrandingOptions = false;
-    let childByName2 = this._border.findChildByName("furni_details_text");
-    if (childByName2 != null) {
-      childByName2.visible = visible;
-      childByName2.caption = `id: ${this._data?.id ?? 0}`;
+    let furniDetailsText = this._border.findChildByName("furni_details_text");
+    if (furniDetailsText != null) {
+      furniDetailsText.visible = visible;
+      furniDetailsText.caption = `id: ${this._data?.id ?? 0}`;
       let adFurnitureExtraParams = this.getAdFurnitureExtraParams();
       if (adFurnitureExtraParams.length > 0) {
         hasBrandingOptions = true;
@@ -844,25 +844,25 @@ var InfoStandFurniView = class InfoStandFurniView {
       this._buyoutButton.visible = showBuyout;
       anyVisible ||= showBuyout;
     }
-    let listItemByName = this._infostandElementList?.getListItemByName("purchase_buttons");
-    if (listItemByName != null) {
-      listItemByName.arrangeListItems();
-      listItemByName.visible = anyVisible;
+    let purchaseButtons = this._infostandElementList?.getListItemByName("purchase_buttons");
+    if (purchaseButtons != null) {
+      purchaseButtons.arrangeListItems();
+      purchaseButtons.visible = anyVisible;
     }
     this._infostandElementList?.arrangeListItems();
   }
   showLimitedItem(isLimited, stuffData) {
-    let childByName = this._border?.findChildByName("unique_item_background_container");
-    let childByName2 = this._border?.findChildByName("unique_item_overlay_container");
-    if (childByName == null || childByName2 == null) return;
+    let uniqueItemBackgroundContainer = this._border?.findChildByName("unique_item_background_container");
+    let uniqueItemOverlayContainer = this._border?.findChildByName("unique_item_overlay_container");
+    if (uniqueItemBackgroundContainer == null || uniqueItemOverlayContainer == null) return;
     if (!isLimited || stuffData == null) {
-      childByName.visible = false;
-      childByName2.visible = false;
+      uniqueItemBackgroundContainer.visible = false;
+      uniqueItemOverlayContainer.visible = false;
       return;
     }
-    childByName.visible = true;
-    childByName2.visible = true;
-    let widget = childByName2.findChildByName("unique_item_plaque_widget")?.widget;
+    uniqueItemBackgroundContainer.visible = true;
+    uniqueItemOverlayContainer.visible = true;
+    let widget = uniqueItemOverlayContainer.findChildByName("unique_item_plaque_widget")?.widget;
     if (widget != null) {
       widget.serialNumber = stuffData.uniqueSerialNumber;
       widget.seriesSize = stuffData.uniqueSeriesSize;
@@ -884,18 +884,18 @@ var InfoStandFurniView = class InfoStandFurniView {
     if (isWiredEnabled) {
       this._border.findChildByName("locked_icon").visible = mapStuffData.getValue("locked") === "1";
     }
-    let childByName = this._border.findChildByName("name_extra_text");
-    if (childByName != null) {
-      childByName.visible = chestData.chestName !== "";
+    let nameExtraText = this._border.findChildByName("name_extra_text");
+    if (nameExtraText != null) {
+      nameExtraText.visible = chestData.chestName !== "";
       if (chestData.chestName !== "") {
-        childByName.text = chestData.chestName;
+        nameExtraText.text = chestData.chestName;
       }
     }
-    let childByName2 = this._border.findChildByName("chest_item_count");
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    let chestItemCount = this._border.findChildByName("chest_item_count");
+    if (chestItemCount != null) {
+      chestItemCount.visible = true;
       let localizationKey = `infostand.chest_contents.${isFurniChest ? "furni" : "coin"}`;
-      childByName2.text =
+      chestItemCount.text =
         this._widget?.localizations?.getLocalizationWithParams(
           localizationKey,
           "",
@@ -905,14 +905,14 @@ var InfoStandFurniView = class InfoStandFurniView {
     }
   }
   showRarityItem(isRare, stuffData) {
-    let childByName = this._border?.findChildByName("rarity_item_overlay_container");
-    if (childByName == null) return;
+    let rarityItemOverlayContainer = this._border?.findChildByName("rarity_item_overlay_container");
+    if (rarityItemOverlayContainer == null) return;
     if (!isRare || stuffData == null) {
-      childByName.visible = false;
+      rarityItemOverlayContainer.visible = false;
       return;
     }
-    childByName.visible = true;
-    let widget = childByName.findChildByName("rarity_item_overlay_widget")?.widget;
+    rarityItemOverlayContainer.visible = true;
+    let widget = rarityItemOverlayContainer.findChildByName("rarity_item_overlay_widget")?.widget;
     if (widget != null) {
       widget.rarityLevel = stuffData.rarityLevel;
     }

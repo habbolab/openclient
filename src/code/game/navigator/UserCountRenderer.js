@@ -20,9 +20,9 @@ var UserCountRenderer = class UserCountRenderer {
       container.addChild(userCountWindow);
     }
     userCountWindow.toolTipCaption = toolTip;
-    let childByName = userCountWindow.findChildByName("txt");
-    if (childByName != null) {
-      childByName.text = `${userCount}`;
+    let text = userCountWindow.findChildByName("txt");
+    if (text != null) {
+      text.text = `${userCount}`;
     }
     this.refreshBg(userCountWindow, this.getBgColor(maxUsers, userCount));
     userCountWindow.visible = true;
@@ -45,13 +45,13 @@ var UserCountRenderer = class UserCountRenderer {
     return userCount >= limit;
   }
   refreshBg(userCountWindow, color) {
-    let childByName = userCountWindow.findChildByName("usercount_bg");
-    if (!(childByName == null || childByName.tags[0] === color)) {
-      childByName.tags.splice(0, childByName.tags.length);
-      childByName.tags.push(color);
-      childByName.bitmap = this._navigator?.getButtonImage(`usercount_fixed_${color}`) ?? null;
-      childByName.disposesBitmap = false;
-      childByName.invalidate();
+    let usercountBackground = userCountWindow.findChildByName("usercount_bg");
+    if (!(usercountBackground == null || usercountBackground.tags[0] === color)) {
+      usercountBackground.tags.splice(0, usercountBackground.tags.length);
+      usercountBackground.tags.push(color);
+      usercountBackground.bitmap = this._navigator?.getButtonImage(`usercount_fixed_${color}`) ?? null;
+      usercountBackground.disposesBitmap = false;
+      usercountBackground.invalidate();
     }
   }
 };

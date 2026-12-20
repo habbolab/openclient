@@ -1,9 +1,9 @@
 var ThirdPartyLicensesView = class {
-  constructor(e) {
-    this._toolbar = e;
-    let t = this._toolbar;
-    let r = t.assets.getAssetByName("third_party_licenses_xml");
-    this._window = t.windowManager.buildFromXML(r?.content, 2);
+  constructor(toolbar) {
+    this._toolbar = toolbar;
+    let toolbar2 = this._toolbar;
+    let thirdPartyLicensesXml = toolbar2.assets.getAssetByName("third_party_licenses_xml");
+    this._window = toolbar2.windowManager.buildFromXML(thirdPartyLicensesXml?.content, 2);
     if (this._window == null) throw new Error("Failed to construct third-party licenses window.");
     this._window.caption = this.localize("memenu.settings.other.licenses", "Third-party licenses");
     this._window.findChildByName("licenses_label").caption = this.localize(
@@ -40,10 +40,10 @@ var ThirdPartyLicensesView = class {
       let t = parseThirdPartyLicenses(await e.json());
       if (this._window == null) return;
       this._licenses = t;
-      let r = this._window.findChildByName("licenses_menu");
-      r?.populate(t.map(([a, s, o]) => `${a} ${s} - ${o}`));
-      if (r != null && t.length > 0) {
-        r.selection = 0;
+      let licensesMenu = this._window.findChildByName("licenses_menu");
+      licensesMenu?.populate(t.map(([a, s, o]) => `${a} ${s} - ${o}`));
+      if (licensesMenu != null && t.length > 0) {
+        licensesMenu.selection = 0;
       }
       this.showSelectedLicense();
     } catch {
@@ -56,20 +56,20 @@ var ThirdPartyLicensesView = class {
     }
   }
   showSelectedLicense() {
-    let e = this._window?.findChildByName("licenses_menu");
+    let licensesMenu = this._window?.findChildByName("licenses_menu");
     this.setLicenseText(
-      this._licenses[e?.selection ?? -1]?.[3] ??
+      this._licenses[licensesMenu?.selection ?? -1]?.[3] ??
         this.localize("memenu.settings.licenses.empty", "No licenses available."),
     );
   }
   setLicenseText(e) {
-    let t = this._window?.findChildByName("license_text");
-    let r = this._window?.findChildByName("license_scroll");
-    if (!(t == null || r == null)) {
-      t.text = e;
-      t.height = t.textHeight + 10;
-      r.arrangeListItems();
-      r.scrollV = 0;
+    let licenseText = this._window?.findChildByName("license_text");
+    let licenseScroll = this._window?.findChildByName("license_scroll");
+    if (!(licenseText == null || licenseScroll == null)) {
+      licenseText.text = e;
+      licenseText.height = licenseText.textHeight + 10;
+      licenseScroll.arrangeListItems();
+      licenseScroll.scrollV = 0;
     }
   }
   onSelectionChanged = __name(() => {

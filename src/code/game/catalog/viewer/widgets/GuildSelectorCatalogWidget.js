@@ -168,13 +168,13 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
       catalog?.assets.getAssetByName(GuildSelectorCatalogWidget.GUILD_SELECTOR_WIDGET_ITEM)?.content ?? null;
     let itemWindow = content != null ? catalog?.windowManager.buildFromXML(content) : null;
     if (itemWindow == null) throw new Error("Guild selector item template is missing.");
-    let childByName = itemWindow.findChildByName("guild_colors");
-    let childByName2 = itemWindow.findChildByName("guild_name");
-    if (childByName != null) {
-      childByName.bitmap = guildColorsBitmap;
+    let guildColors = itemWindow.findChildByName("guild_colors");
+    let guildName = itemWindow.findChildByName("guild_name");
+    if (guildColors != null) {
+      guildColors.bitmap = guildColorsBitmap;
     }
-    if (childByName2 != null) {
-      childByName2.caption = groupEntryData.groupName;
+    if (guildName != null) {
+      guildName.caption = groupEntryData.groupName;
     }
     return itemWindow;
   }

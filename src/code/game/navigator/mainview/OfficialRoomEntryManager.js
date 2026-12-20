@@ -21,16 +21,16 @@ var OfficialRoomEntryManager = class OfficialRoomEntryManager {
   }
   refreshAdFooter(container) {
     if (this._navigator?.data.adRoom == null) return;
-    let childByName = container.getChildByName("ad_footer");
-    let childByName2 = childByName?.getChildByName("ad_cont");
-    if (childByName == null || childByName2 == null) return;
-    if (childByName2.numChildren < 1) {
-      childByName2.addChild(this.createEntry(true));
+    let adFooter = container.getChildByName("ad_footer");
+    let adContainer = adFooter?.getChildByName("ad_cont");
+    if (adFooter == null || adContainer == null) return;
+    if (adContainer.numChildren < 1) {
+      adContainer.addChild(this.createEntry(true));
     }
-    let adEntry = childByName2.getChildAt(0);
+    let adEntry = adContainer.getChildAt(0);
     if (adEntry != null) {
       this.refreshEntry(adEntry, true, this._navigator.data.adRoom);
-      childByName.visible = true;
+      adFooter.visible = true;
       this._navigator.data.adIndex++;
     }
   }
@@ -38,24 +38,24 @@ var OfficialRoomEntryManager = class OfficialRoomEntryManager {
     let xmlWindow = this._navigator?.getXmlWindow("grs_official_room_row_phase_one");
     if (xmlWindow == null) throw new Error("Failed to build official room entry window");
     let buttonSuffix = alternate ? "" : "_b";
-    let childByName = xmlWindow.findChildByName("image_cont");
-    let childByName2 = xmlWindow.findChildByName("folder_cont");
-    if (childByName != null) {
-      this._navigator?.refreshButton(childByName, `rico_rnd_l${buttonSuffix}`, true, null, 0);
-      this._navigator?.refreshButton(childByName, `rico_rnd_r${buttonSuffix}`, true, null, 0);
-      let childByName2 = childByName.findChildByName("rico_rnd_m");
-      if (childByName2 != null) {
-        childByName2.bitmap = this._navigator?.getButtonImage("rico_rnd_m") ?? null;
-        childByName2.disposesBitmap = false;
+    let imageContainer = xmlWindow.findChildByName("image_cont");
+    let folderContainer = xmlWindow.findChildByName("folder_cont");
+    if (imageContainer != null) {
+      this._navigator?.refreshButton(imageContainer, `rico_rnd_l${buttonSuffix}`, true, null, 0);
+      this._navigator?.refreshButton(imageContainer, `rico_rnd_r${buttonSuffix}`, true, null, 0);
+      let ricoRndM = imageContainer.findChildByName("rico_rnd_m");
+      if (ricoRndM != null) {
+        ricoRndM.bitmap = this._navigator?.getButtonImage("rico_rnd_m") ?? null;
+        ricoRndM.disposesBitmap = false;
       }
     }
-    if (childByName2 != null) {
-      this._navigator?.refreshButton(childByName2, `rico_rnd_l${buttonSuffix}`, true, null, 0);
-      this._navigator?.refreshButton(childByName2, `rico_rnd_r${buttonSuffix}`, true, null, 0);
-      let childByName = childByName2.findChildByName("rico_rnd_m");
-      if (childByName != null) {
-        childByName.bitmap = this._navigator?.getButtonImage("rico_rnd_m") ?? null;
-        childByName.disposesBitmap = false;
+    if (folderContainer != null) {
+      this._navigator?.refreshButton(folderContainer, `rico_rnd_l${buttonSuffix}`, true, null, 0);
+      this._navigator?.refreshButton(folderContainer, `rico_rnd_r${buttonSuffix}`, true, null, 0);
+      let ricoRndM = folderContainer.findChildByName("rico_rnd_m");
+      if (ricoRndM != null) {
+        ricoRndM.bitmap = this._navigator?.getButtonImage("rico_rnd_m") ?? null;
+        ricoRndM.disposesBitmap = false;
       }
     }
     xmlWindow.addEventListener(WindowMouseEvent.OVER, this.onCellMouseOver);
@@ -102,30 +102,30 @@ var OfficialRoomEntryManager = class OfficialRoomEntryManager {
     entry.height = 68;
   }
   refreshFolderEntry(entry, officialRoomEntryData) {
-    let childByName = entry.findChildByName("folder_cont");
-    if (childByName == null) return;
-    childByName.visible = true;
-    let childByName2 = childByName.findChildByName("folder_name_text");
-    let childByName3 = childByName.findChildByName("arrow_label");
-    if (childByName2 != null) {
-      childByName2.text = officialRoomEntryData.popupCaption;
+    let folderContainer = entry.findChildByName("folder_cont");
+    if (folderContainer == null) return;
+    folderContainer.visible = true;
+    let folderNameText = folderContainer.findChildByName("folder_name_text");
+    let arrowLabel = folderContainer.findChildByName("arrow_label");
+    if (folderNameText != null) {
+      folderNameText.text = officialRoomEntryData.popupCaption;
     }
-    if (childByName3 != null) {
-      childByName3.text = officialRoomEntryData.open ? "${navigator.folder.hide}" : "${navigator.folder.show}";
+    if (arrowLabel != null) {
+      arrowLabel.text = officialRoomEntryData.open ? "${navigator.folder.hide}" : "${navigator.folder.show}";
     }
-    this._navigator?.refreshButton(childByName, "arrow_down_white", officialRoomEntryData.open, null, 0);
-    this._navigator?.refreshButton(childByName, "arrow_right_white", !officialRoomEntryData.open, null, 0);
-    this.refreshFolderImage(childByName, officialRoomEntryData);
+    this._navigator?.refreshButton(folderContainer, "arrow_down_white", officialRoomEntryData.open, null, 0);
+    this._navigator?.refreshButton(folderContainer, "arrow_right_white", !officialRoomEntryData.open, null, 0);
+    this.refreshFolderImage(folderContainer, officialRoomEntryData);
     entry.height = 68;
     let nameContainer = entry.findChildByName("folderNameContainer");
-    if (!(nameContainer == null || childByName2 == null)) {
-      if (childByName2.text === "") {
+    if (!(nameContainer == null || folderNameText == null)) {
+      if (folderNameText.text === "") {
         nameContainer.visible = false;
         return;
       }
       nameContainer.visible = true;
       if (!this._navigator.isPerkAllowed?.("NAVIGATOR_PHASE_ONE_2014")) {
-        nameContainer.width = childByName2.textWidth + 20;
+        nameContainer.width = folderNameText.textWidth + 20;
       }
     }
   }
@@ -142,51 +142,51 @@ var OfficialRoomEntryManager = class OfficialRoomEntryManager {
     }
   }
   refreshCell(entry, officialRoomEntryData) {
-    let childByName = entry.findChildByName("image_cont");
-    if (childByName != null) {
-      childByName.visible = true;
-      childByName.width = officialRoomEntryData.showDetails
+    let imageContainer = entry.findChildByName("image_cont");
+    if (imageContainer != null) {
+      imageContainer.visible = true;
+      imageContainer.width = officialRoomEntryData.showDetails
         ? OfficialRoomEntryManager.IMAGE_WIDTH_NARROW
         : OfficialRoomEntryManager.IMAGE_WIDTH_WIDE;
-      this.refreshPicText(childByName, officialRoomEntryData);
-      this.refreshRoomImage(childByName, officialRoomEntryData);
+      this.refreshPicText(imageContainer, officialRoomEntryData);
+      this.refreshRoomImage(imageContainer, officialRoomEntryData);
     }
   }
   refreshPicText(container, officialRoomEntryData) {
-    let childByName = container.findChildByName("picTextContainer");
-    if (childByName == null) return;
+    let picTextContainer = container.findChildByName("picTextContainer");
+    if (picTextContainer == null) return;
     if (officialRoomEntryData.picText === "" || officialRoomEntryData.showDetails) {
-      childByName.visible = false;
+      picTextContainer.visible = false;
       return;
     }
-    childByName.visible = true;
-    let childByName2 = childByName.findChildByName("picText");
-    if (childByName2 != null) {
-      childByName2.text = officialRoomEntryData.picText;
-      childByName2.height = childByName2.textHeight + 10;
-      childByName.height = childByName2.height + 4;
+    picTextContainer.visible = true;
+    let picText = picTextContainer.findChildByName("picText");
+    if (picText != null) {
+      picText.text = officialRoomEntryData.picText;
+      picText.height = picText.textHeight + 10;
+      picTextContainer.height = picText.height + 4;
     }
   }
   refreshFolderImage(container, officialRoomEntryData) {
-    let childByName = container.findChildByName("folder_image");
-    if (childByName != null) {
-      childByName.visible = false;
+    let folderImage = container.findChildByName("folder_image");
+    if (folderImage != null) {
+      folderImage.visible = false;
       if (officialRoomEntryData.picRef !== "") {
-        this.refreshCustomImage(officialRoomEntryData, childByName);
+        this.refreshCustomImage(officialRoomEntryData, folderImage);
       }
     }
   }
   refreshRoomImage(container, officialRoomEntryData) {
-    let childByName = container.findChildByName("room_image");
-    if (childByName != null) {
-      childByName.visible = false;
+    let roomImage = container.findChildByName("room_image");
+    if (roomImage != null) {
+      roomImage.visible = false;
       if (officialRoomEntryData.picRef !== "") {
-        this.refreshCustomImage(officialRoomEntryData, childByName);
+        this.refreshCustomImage(officialRoomEntryData, roomImage);
       } else {
         if (officialRoomEntryData.guestRoomData != null) {
-          this.refreshGuestRoomImage(officialRoomEntryData, childByName);
+          this.refreshGuestRoomImage(officialRoomEntryData, roomImage);
         } else {
-          this.refreshEmptyImage(childByName);
+          this.refreshEmptyImage(roomImage);
         }
       }
     }
@@ -240,19 +240,19 @@ var OfficialRoomEntryManager = class OfficialRoomEntryManager {
     this.handleClick(event.target);
   }, "onCellMouseClick");
   setEnterArrowVisibility(windowModel, visible) {
-    let childByName = windowModel?.findChildByName("enter_room");
-    if (childByName != null) {
+    let enterRoom = windowModel?.findChildByName("enter_room");
+    if (enterRoom != null) {
       if (visible) {
-        this._navigator?.refreshButton(childByName, "enter_room_l", true, null, 0);
-        this._navigator?.refreshButton(childByName, "enter_room_r", true, null, 0);
-        let childByName2 = childByName.findChildByName("enter_room_m");
-        if (childByName2 != null && childByName2.bitmap == null) {
-          childByName2.bitmap = this._navigator?.getButtonImage("enter_room_m") ?? null;
-          childByName2.disposesBitmap = false;
+        this._navigator?.refreshButton(enterRoom, "enter_room_l", true, null, 0);
+        this._navigator?.refreshButton(enterRoom, "enter_room_r", true, null, 0);
+        let enterRoomM = enterRoom.findChildByName("enter_room_m");
+        if (enterRoomM != null && enterRoomM.bitmap == null) {
+          enterRoomM.bitmap = this._navigator?.getButtonImage("enter_room_m") ?? null;
+          enterRoomM.disposesBitmap = false;
         }
-        this._navigator?.refreshButton(childByName, "enter_room_a", true, null, 0);
+        this._navigator?.refreshButton(enterRoom, "enter_room_a", true, null, 0);
       }
-      childByName.visible = visible;
+      enterRoom.visible = visible;
     }
   }
   handleClick(windowModel) {
@@ -297,30 +297,30 @@ var OfficialRoomEntryManager = class OfficialRoomEntryManager {
     return null;
   }
   refreshDetails(entry, officialRoomEntryData) {
-    let childByName = entry.findChildByName("details_container");
-    if (childByName != null) {
-      childByName.visible = officialRoomEntryData.showDetails;
+    let detailsContainer = entry.findChildByName("details_container");
+    if (detailsContainer != null) {
+      detailsContainer.visible = officialRoomEntryData.showDetails;
       if (officialRoomEntryData.showDetails) {
-        NavigatorUtil.hideChildren(childByName);
-        this.refreshEntryCaption(childByName, officialRoomEntryData);
-        this.refreshEntryDesc(childByName, officialRoomEntryData);
+        NavigatorUtil.hideChildren(detailsContainer);
+        this.refreshEntryCaption(detailsContainer, officialRoomEntryData);
+        this.refreshEntryDesc(detailsContainer, officialRoomEntryData);
       }
     }
   }
   refreshEntryCaption(container, officialRoomEntryData) {
-    let childByName = container.getChildByName("entry_caption");
-    if (childByName != null) {
-      childByName.visible = true;
-      childByName.text = this.getPopupCaption(officialRoomEntryData);
+    let entryCaption = container.getChildByName("entry_caption");
+    if (entryCaption != null) {
+      entryCaption.visible = true;
+      entryCaption.text = this.getPopupCaption(officialRoomEntryData);
     }
   }
   refreshEntryDesc(container, officialRoomEntryData) {
     let popupDesc = this.getPopupDesc(officialRoomEntryData);
     if (popupDesc === "") return;
-    let childByName = container.getChildByName("entry_desc");
-    if (childByName != null) {
-      childByName.text = popupDesc;
-      childByName.visible = true;
+    let entryDescription = container.getChildByName("entry_desc");
+    if (entryDescription != null) {
+      entryDescription.text = popupDesc;
+      entryDescription.visible = true;
     }
   }
 };

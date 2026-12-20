@@ -12,21 +12,21 @@ var MallOfferDialogView = class {
       return;
     let localization = this.getLocalization(this._offer.title);
     let window = this._window;
-    let childByName = this._window.findChildByName("txt_title");
-    let childByName2 = this._window.findChildByName("txt_description");
-    let childByName3 = this._window.findChildByName("bmp_illustration");
+    let textTitle = this._window.findChildByName("txt_title");
+    let textDescription = this._window.findChildByName("txt_description");
+    let bitmapIllustration = this._window.findChildByName("bmp_illustration");
     if (window?.title != null) {
       window.title.text = localization;
     }
-    if (childByName != null) {
-      childByName.text = localization;
+    if (textTitle != null) {
+      textTitle.text = localization;
     }
-    if (childByName2 != null) {
-      childByName2.text = this.getLocalization(this._offer.description, this._offer.description);
+    if (textDescription != null) {
+      textDescription.text = this.getLocalization(this._offer.description, this._offer.description);
     }
-    if (childByName3 != null && this._offer.imageUrl.length > 0) {
+    if (bitmapIllustration != null && this._offer.imageUrl.length > 0) {
       let property = this._controller.catalog.getProperty("image.library.url");
-      childByName3.assetUri = `${property}${this._offer.imageUrl}`;
+      bitmapIllustration.assetUri = `${property}${this._offer.imageUrl}`;
     }
     this._window.procedure = this.onInput;
     this._window.center();

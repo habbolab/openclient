@@ -87,14 +87,14 @@ var ProfilerOutput = class ProfilerOutput {
       }
     }
     if (window.name === "footer_enable_toggle" && this._window) {
-      let childByName = this._window.findChildByName("footer");
+      let footer = this._window.findChildByName("footer");
       if (event.type === WindowEvent.WINDOW_EVENT_SELECTED) {
         this._memoryTracking = true;
-        childByName.textColor = 4278190080;
+        footer.textColor = 4278190080;
       } else {
         if (event.type === WindowEvent.WINDOW_EVENT_UNSELECTED) {
           this._memoryTracking = false;
-          childByName.textColor = 4284900966;
+          footer.textColor = 4284900966;
         }
       }
     }
@@ -103,10 +103,10 @@ var ProfilerOutput = class ProfilerOutput {
     if (!this._window || !this._profilerComponent) return;
     this._windowToTaskMap.reset();
     let profilerAgentsInArray = this._profilerComponent.getProfilerAgentsInArray();
-    let childByName = this._window.findChildByName("list");
+    let list = this._window.findChildByName("list");
     let rowIndex = 0;
     for (; profilerAgentsInArray.length > 0;)
-      rowIndex = this.recursiveRedraw(profilerAgentsInArray.pop(), childByName, rowIndex, 0);
+      rowIndex = this.recursiveRedraw(profilerAgentsInArray.pop(), list, rowIndex, 0);
     if (this._memoryTracking) {
       this._window.findChildByName("footer").caption =
         `Assets - Libraries: ${this._profilerComponent.numAssetLibraryInstances} Bitmaps: ${this._profilerComponent.numBitmapAssetInstances} / ${this._profilerComponent.numAllocatedBitmapDataBytes} bytes 
@@ -124,8 +124,8 @@ Tracked bitmap data: ${this._profilerComponent.numTrackedBitmapDataInstances} / 
     if (depth > 0) {
       taskName = ProfilerOutput.padAlign(taskName, depth + taskName.length, "-", true);
     }
-    let childByName = listItem.findChildByName("text");
-    childByName.caption = `${ProfilerOutput.padAlign(taskName, 28)}|${ProfilerOutput.padAlign(String(profilerAgentTask.rounds), 8, " ", true)}|${ProfilerOutput.padAlign(String(profilerAgentTask.latest), 8, " ", true)}|${ProfilerOutput.padAlign(String(profilerAgentTask.total), 8, " ", true)}|\r`;
+    let text = listItem.findChildByName("text");
+    text.caption = `${ProfilerOutput.padAlign(taskName, 28)}|${ProfilerOutput.padAlign(String(profilerAgentTask.rounds), 8, " ", true)}|${ProfilerOutput.padAlign(String(profilerAgentTask.latest), 8, " ", true)}|${ProfilerOutput.padAlign(String(profilerAgentTask.total), 8, " ", true)}|\r`;
     listItem.findChildByName("caption").caption = profilerAgentTask.caption;
     listItem.findChildByName("check").setStateFlag(WindowState.WINDOW_STATE_SELECTED, !profilerAgentTask.paused);
     this._windowToTaskMap.add(listItem, profilerAgentTask);

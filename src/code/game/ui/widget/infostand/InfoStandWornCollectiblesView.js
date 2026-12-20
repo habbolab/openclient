@@ -141,35 +141,31 @@ var InfoStandWornCollectiblesView = class {
   }
   addCard(cardList, template, title, serialText, furniId) {
     let card = template.clone();
-    let childByName = card.findChildByName("item_name");
-    let childByName2 = card.findChildByName("serial");
-    childByName.text = title;
-    childByName.height = Math.ceil(childByName.textHeight) + 4;
-    childByName2.text = serialText;
-    childByName2.height = Math.ceil(childByName2.textHeight) + 4;
-    let textHeight = childByName.height + childByName2.height;
+    let itemName = card.findChildByName("item_name");
+    let serial = card.findChildByName("serial");
+    itemName.text = title;
+    itemName.height = Math.ceil(itemName.textHeight) + 4;
+    serial.text = serialText;
+    serial.height = Math.ceil(serial.textHeight) + 4;
+    let textHeight = itemName.height + serial.height;
     card.height = Math.max(card.height, textHeight + 10);
-    childByName.y = Math.floor((card.height - textHeight) / 2);
-    childByName2.y = childByName.bottom;
+    itemName.y = Math.floor((card.height - textHeight) / 2);
+    serial.y = itemName.bottom;
     cardList.addListItem(card);
-    let childByName3 = card.findChildByName("icon");
-    childByName3.y = Math.floor((card.height - childByName3.height) / 2);
+    let icon = card.findChildByName("icon");
+    icon.y = Math.floor((card.height - icon.height) / 2);
     if (furniId == null) {
-      this.setAsset(childByName3, "icon_nft");
+      this.setAsset(icon, "icon_nft");
       return;
     }
-    childByName3.disposesBitmap = true;
+    icon.disposesBitmap = true;
     let paintIcon = __name((u) => {
-      if (childByName3.disposed) {
+      if (icon.disposed) {
         u.dispose();
         return;
       }
-      childByName3.zoomX = childByName3.zoomY = Math.min(
-        1,
-        childByName3.width / u.width,
-        childByName3.height / u.height,
-      );
-      childByName3.bitmap = u;
+      icon.zoomX = icon.zoomY = Math.min(1, icon.width / u.width, icon.height / u.height);
+      icon.bitmap = u;
     }, "paint");
     let furnitureIcon = this._widget.handlerContainer?.roomEngine?.getFurnitureIcon(furniId, {
       imageReady: __name((u, image) => paintIcon(image), "imageReady"),

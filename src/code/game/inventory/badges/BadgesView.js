@@ -60,17 +60,19 @@ var BadgesView = class BadgesView {
   }
   updateActionView() {
     if (!this._isInitialized || this._view == null || this._view.disposed) return;
-    let childByName = this._view.findChildByName("wearBadge_button");
-    if (childByName == null) return;
+    let wearBadgeButton = this._view.findChildByName("wearBadge_button");
+    if (wearBadgeButton == null) return;
     let selectedBadge = this._model?.getSelectedBadge() ?? null;
     if (selectedBadge == null) {
-      childByName.caption = "${inventory.badges.wearbadge}";
-      childByName.disable();
+      wearBadgeButton.caption = "${inventory.badges.wearbadge}";
+      wearBadgeButton.disable();
       this.clearSelectedBadgeDetails();
       this.setBadgeImageVisible(false);
       return;
     }
-    childByName.caption = selectedBadge.isInUse ? "${inventory.badges.clearbadge}" : "${inventory.badges.wearbadge}";
+    wearBadgeButton.caption = selectedBadge.isInUse
+      ? "${inventory.badges.clearbadge}"
+      : "${inventory.badges.wearbadge}";
     this.updateSelectedBadgeDetails(selectedBadge);
     let widget = this._view.findChildByName("badge_image")?.widget;
     if (widget != null) {
@@ -81,9 +83,9 @@ var BadgesView = class BadgesView {
       (this._model?.getBadges(BadgesModel.BADGES_ACTIVE) ?? []).length >= (this._model?.getMaxActiveCount() ?? 0) &&
       !selectedBadge.isInUse
     ) {
-      childByName.disable();
+      wearBadgeButton.disable();
     } else {
-      childByName.enable();
+      wearBadgeButton.enable();
     }
   }
   init() {
@@ -91,12 +93,12 @@ var BadgesView = class BadgesView {
     if (this._view == null) return;
     this._view.procedure = (windowEvent, windowModel) => this.windowEventProc(windowEvent, windowModel);
     this._view.visible = false;
-    let childByName = this._view.findChildByName("wearBadge_button");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, (event) => this.onWearBadgeClick(event));
-    let childByName2 = this._view.findChildByName("inactive_items");
-    let childByName3 = this._view.findChildByName("item_grid_pages");
-    if (childByName2 != null) {
-      this._grid = new BadgeGridView(this, childByName2, childByName3);
+    let wearBadgeButton = this._view.findChildByName("wearBadge_button");
+    wearBadgeButton?.addEventListener(WindowMouseEvent.CLICK, (event) => this.onWearBadgeClick(event));
+    let inactiveItems = this._view.findChildByName("inactive_items");
+    let itemGridPages = this._view.findChildByName("item_grid_pages");
+    if (inactiveItems != null) {
+      this._grid = new BadgeGridView(this, inactiveItems, itemGridPages);
     }
     this._activeItems = this._view.findChildByName("active_items");
     let filterField = this._view.findChildByName("filter");
@@ -128,9 +130,9 @@ var BadgesView = class BadgesView {
   }
   setBadgeName(name) {
     if (this._view == null || this._view.disposed) return;
-    let childByName = this._view.findChildByName("badgeName");
-    if (childByName != null) {
-      childByName.text = name ?? "";
+    let badgeName = this._view.findChildByName("badgeName");
+    if (badgeName != null) {
+      badgeName.text = name ?? "";
     }
   }
   clearSelectedBadgeDetails() {
@@ -159,9 +161,9 @@ var BadgesView = class BadgesView {
     );
   }
   setBadgeImageVisible(visible) {
-    let childByName = this._view?.findChildByName("badge_image");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let badgeImage = this._view?.findChildByName("badge_image");
+    if (badgeImage != null) {
+      badgeImage.visible = visible;
     }
   }
   setTextDetail(childName, text, visible, textColor = -1) {
@@ -180,26 +182,26 @@ var BadgesView = class BadgesView {
   }
   setBadgeRarityDetail(badgeRarityId, visible) {
     if (this._view == null || this._view.disposed) return;
-    let childByName = this._view.findChildByName("badgeRarityTag");
-    let childByName2 = this._view.findChildByName("badgeRarityBorder");
-    let childByName3 = this._view.findChildByName("badgeRarity");
-    if (!(childByName == null || childByName2 == null || childByName3 == null)) {
-      childByName.visible = visible;
-      childByName2.visible = visible;
-      childByName2.text = "";
-      childByName3.visible = visible;
-      childByName3.text = "";
+    let badgeRarityTag = this._view.findChildByName("badgeRarityTag");
+    let badgeRarityBorder = this._view.findChildByName("badgeRarityBorder");
+    let badgeRarity = this._view.findChildByName("badgeRarity");
+    if (!(badgeRarityTag == null || badgeRarityBorder == null || badgeRarity == null)) {
+      badgeRarityTag.visible = visible;
+      badgeRarityBorder.visible = visible;
+      badgeRarityBorder.text = "";
+      badgeRarity.visible = visible;
+      badgeRarity.text = "";
       if (visible) {
-        childByName3.textColor = 16777215;
-        childByName3.text =
+        badgeRarity.textColor = 16777215;
+        badgeRarity.text =
           this._model?.controller.localization?.getLocalizationWithParams(
             "badge.rarity.badge",
             "",
             "rarity",
             this.getBadgeRarityText(badgeRarityId),
           ) ?? "";
-        childByName2.text = childByName3.text;
-        childByName.color = BadgeRarity.getWhiteBackgroundTagColor(
+        badgeRarityBorder.text = badgeRarity.text;
+        badgeRarityTag.color = BadgeRarity.getWhiteBackgroundTagColor(
           badgeRarityId,
           this._model?.isUncommonBadgeRarityEnabled() ?? false,
         );
@@ -217,8 +219,8 @@ var BadgesView = class BadgesView {
     );
   }
   updateFilterOptions() {
-    let childByName = this._view?.findChildByName("filter.options");
-    if (childByName == null) return;
+    let filterOptions = this._view?.findChildByName("filter.options");
+    if (filterOptions == null) return;
     let labels = [
       this.getBadgeFilterLabel(BadgesView.FILTER_ALL),
       this.getBadgeFilterLabel(BadgesView.FILTER_NORMAL_BADGES),
@@ -226,16 +228,16 @@ var BadgesView = class BadgesView {
     ];
     this._ignoreBadgeFilterEvents = true;
     try {
-      childByName.populate(labels);
-      childByName.selection = this._selectedBadgeTypeFilter;
+      filterOptions.populate(labels);
+      filterOptions.selection = this._selectedBadgeTypeFilter;
     } finally {
       this._ignoreBadgeFilterEvents = false;
     }
     this.updateRarityFilterOptions();
   }
   updateRarityFilterOptions() {
-    let childByName = this._view?.findChildByName("filter.rarity");
-    if (childByName == null) return;
+    let filterRarity = this._view?.findChildByName("filter.rarity");
+    if (filterRarity == null) return;
     this._badgeRarityFilterIds = this.getAvailableBadgeRarityFilterIds();
     if (!this._badgeRarityFilterIds.includes(this._selectedBadgeRarityFilter)) {
       this._selectedBadgeRarityFilter = BadgesView.RARITY_FILTER_ALL;
@@ -246,23 +248,23 @@ var BadgesView = class BadgesView {
     let labels = this._badgeRarityFilterIds.map((rarityFilterId) => this.getBadgeRarityFilterLabel(rarityFilterId));
     this._ignoreBadgeRarityFilterEvents = true;
     try {
-      childByName.populate(labels);
-      childByName.selection = Math.max(0, this._badgeRarityFilterIds.indexOf(this._selectedBadgeRarityFilter));
+      filterRarity.populate(labels);
+      filterRarity.selection = Math.max(0, this._badgeRarityFilterIds.indexOf(this._selectedBadgeRarityFilter));
     } finally {
       this._ignoreBadgeRarityFilterEvents = false;
     }
     if (this.isBadgeRarityFilterEnabled()) {
-      childByName.enable();
+      filterRarity.enable();
     } else {
-      childByName.disable();
+      filterRarity.disable();
     }
   }
   windowEventProc(windowEvent, windowModel) {
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "clear_filter_button" && this._view != null) {
-        let childByName = this._view.findChildByName("filter");
-        if (childByName != null) {
-          childByName.caption = "";
+        let filter = this._view.findChildByName("filter");
+        if (filter != null) {
+          filter.caption = "";
         }
         windowModel.visible = false;
         this.updateAll(null);
@@ -275,14 +277,14 @@ var BadgesView = class BadgesView {
       this._view != null
     ) {
       let keyEvent = windowEvent;
-      let childByName = this._view.findChildByName("clear_filter_button");
-      if (childByName != null) {
-        childByName.visible = windowModel.caption.length > 0;
+      let clearFilterButton = this._view.findChildByName("clear_filter_button");
+      if (clearFilterButton != null) {
+        clearFilterButton.visible = windowModel.caption.length > 0;
       }
       if (keyEvent.keyCode === 27) {
         windowModel.caption = "";
-        if (childByName != null) {
-          childByName.visible = false;
+        if (clearFilterButton != null) {
+          clearFilterButton.visible = false;
         }
         this.updateAll(null);
       } else {

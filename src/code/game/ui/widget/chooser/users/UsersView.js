@@ -27,9 +27,9 @@ var UsersView = class UsersView {
     this.populateWithFilters();
   }
   createWindow() {
-    let assetByName = this._widget.assets?.getAssetByName("new_user_chooser_view");
-    if (assetByName?.content != null) {
-      this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
+    let newUserChooserView = this._widget.assets?.getAssetByName("new_user_chooser_view");
+    if (newUserChooserView?.content != null) {
+      this._window = this._widget.windowManager?.buildFromXML(newUserChooserView.content);
       if (this._window != null) {
         this._window.caption = this._title;
         this.createTable();

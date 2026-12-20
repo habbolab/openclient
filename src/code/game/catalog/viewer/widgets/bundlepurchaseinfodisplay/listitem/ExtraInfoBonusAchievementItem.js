@@ -10,9 +10,9 @@ var ExtraInfoBonusAchievementItem = class extends ExtraInfoListItem {
   getRenderedWindow() {
     if (this._window == null) {
       this._window = this._catalog.utils.createWindow("discountPromoItem");
-      let childByName = this._window?.findChildByName("promo_text");
-      if (childByName != null) {
-        childByName.caption = this.data.achievementCode;
+      let promoText = this._window?.findChildByName("promo_text");
+      if (promoText != null) {
+        promoText.caption = this.data.achievementCode;
       }
     }
     return this._window;

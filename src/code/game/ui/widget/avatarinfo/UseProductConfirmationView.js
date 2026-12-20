@@ -390,22 +390,22 @@ var UseProductConfirmationView = class UseProductConfirmationView {
   }
   updatePreviewImage(bitmapData) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName("preview_image");
-    if (childByName == null) return;
-    if (childByName.bitmap == null) {
-      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
+    let previewImage = this._window.findChildByName("preview_image");
+    if (previewImage == null) return;
+    if (previewImage.bitmap == null) {
+      previewImage.bitmap = new BitmapData(previewImage.width, previewImage.height, true, 0);
     } else {
-      childByName.bitmap.fillRect(childByName.bitmap.rect, 0);
+      previewImage.bitmap.fillRect(previewImage.bitmap.rect, 0);
     }
     let content = this._widget.assets?.getAssetByName("use_product_preview_bg_png")?.content;
     if (content != null) {
-      childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+      previewImage.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
     let flashPoint = new FlashPoint(
-      (childByName.width - bitmapData.width) / 2,
-      (childByName.height - bitmapData.height) / 2,
+      (previewImage.width - bitmapData.width) / 2,
+      (previewImage.height - bitmapData.height) / 2,
     );
-    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+    previewImage.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   close() {
     if (this._window != null) {

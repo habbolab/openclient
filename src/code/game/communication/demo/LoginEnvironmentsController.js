@@ -77,9 +77,9 @@ var LoginEnvironmentsController = class LoginEnvironmentsController extends Even
     if (this._disposed || this._environmentDropMenu == null || this._environmentDropMenu.disposed) return;
     let availableEnvironments = this.getAvailableEnvironments();
     if (this._testedEnvironmentIndex > -1 && this._testedEnvironmentIndex < this._environmentDropMenu.numMenuItems) {
-      let childByName = this._environmentDropMenu.getMenuItemAt(this._testedEnvironmentIndex)?.findChildByName("icon");
-      if (childByName != null) {
-        childByName.assetUri = available ? "help_accept_icon" : "help_decline_icon";
+      let icon = this._environmentDropMenu.getMenuItemAt(this._testedEnvironmentIndex)?.findChildByName("icon");
+      if (icon != null) {
+        icon.assetUri = available ? "help_accept_icon" : "help_decline_icon";
       }
     }
     this._testedEnvironmentIndex++;

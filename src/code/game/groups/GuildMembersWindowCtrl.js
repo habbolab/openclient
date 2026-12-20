@@ -89,8 +89,8 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   _r09ea3d71a1ee68(e, disabled) {
     if (!this._window || this._data?.searchType !== 4) return;
     let index = this._data.entries.findIndex((entry) => entry._reaf86645649809 === e);
-    let childByName = this._window.findChildByName("members_cont");
-    let removeRegion = index >= 0 ? childByName.getChildAt(index)?.findChildByName("remove_region") : null;
+    let membersContainer = this._window.findChildByName("members_cont");
+    let removeRegion = index >= 0 ? membersContainer.getChildAt(index)?.findChildByName("remove_region") : null;
     if (removeRegion) {
       WindowUtils.disableSection(removeRegion, disabled);
     }
@@ -158,9 +158,9 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     return this._data;
   }
   setSearchingIcon(visible) {
-    let childByName = this._window?.findChildByName("searching_icon");
-    if (childByName != null) {
-      this._loadingIcon?.setVisible(childByName, visible);
+    let searchingIcon = this._window?.findChildByName("searching_icon");
+    if (searchingIcon != null) {
+      this._loadingIcon?.setVisible(searchingIcon, visible);
     }
   }
   refresh() {
@@ -185,9 +185,10 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   }
   _r6e0a5f3c6c56c1() {
     if (!this._window || !this._data) return;
-    let childByName = this._window.findChildByName("members_cont");
-    if (childByName != null)
-      for (let i = 0; i < this._data.pageSize; i++) this.refreshEntry(childByName, i, this._data.entries[i] ?? null);
+    let membersContainer = this._window.findChildByName("members_cont");
+    if (membersContainer != null)
+      for (let i = 0; i < this._data.pageSize; i++)
+        this.refreshEntry(membersContainer, i, this._data.entries[i] ?? null);
   }
   _r5423746e370a98() {
     if (!this._data || !this._manager || !this._window) return;
@@ -212,10 +213,10 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     this._window.findChildByTag("close").procedure = this.onClose;
     this._window.findChildByName("previous_page_button").procedure = this.onPreviousPage;
     this._window.findChildByName("next_page_button").procedure = this.onNextPage;
-    let childByName = this._window.findChildByName("filter_members_input");
-    if (childByName != null) {
+    let filterMembersInput = this._window.findChildByName("filter_members_input");
+    if (filterMembersInput != null) {
       this._searchInfoText = new InfoText(
-        childByName,
+        filterMembersInput,
         this._manager.localization.getLocalization("group.members.searchinfo"),
       );
     }
@@ -248,30 +249,30 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     entryWindow.findChildByName("icon_owner").visible = memberData.owner;
     this.setAdminState(memberData.member, memberData.admin, entryWindow);
     let isSelf = memberData.userId === this._manager.avatarId;
-    let childByName = entryWindow.findChildByName("admin_container");
-    if (childByName != null) {
-      childByName.visible = !memberData.invited && (memberData.admin || this._data.allowedToManage);
+    let adminContainer = entryWindow.findChildByName("admin_container");
+    if (adminContainer != null) {
+      adminContainer.visible = !memberData.invited && (memberData.admin || this._data.allowedToManage);
     }
-    let childByName2 = entryWindow.findChildByName("bg_region");
-    if (childByName2 != null) {
-      childByName2.id = memberData.userId;
+    let backgroundRegion = entryWindow.findChildByName("bg_region");
+    if (backgroundRegion != null) {
+      backgroundRegion.id = memberData.userId;
     }
     this.setRemoveState(false, entryWindow);
     this.setActionLinkState(false, entryWindow);
-    let childByName3 = entryWindow.findChildByName("remove_region");
-    if (childByName3 != null) {
-      childByName3.toolTipCaption = this._manager.localization.getLocalization(
+    let removeRegion = entryWindow.findChildByName("remove_region");
+    if (removeRegion != null) {
+      removeRegion.toolTipCaption = this._manager.localization.getLocalization(
         memberData.invited
           ? "groups.invitation.cancel"
           : memberData.member
             ? "group.members.kick"
             : "group.members.reject",
       );
-      childByName3.visible = !memberData.owner && !isSelf && this._data.allowedToManage && !memberData.blocked;
-      childByName3.id = memberData.userId;
-      this.setRemoveState(false, childByName3);
+      removeRegion.visible = !memberData.owner && !isSelf && this._data.allowedToManage && !memberData.blocked;
+      removeRegion.id = memberData.userId;
+      this.setRemoveState(false, removeRegion);
       WindowUtils.disableSection(
-        childByName3,
+        removeRegion,
         memberData.invited && (this._manager._rffaf8018ec8d7c?._r1e2c504e096f51(memberData._reaf86645649809) ?? false),
       );
     }
@@ -328,21 +329,21 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
   getListEntry() {
     let xmlWindow = this._manager?.getXmlWindow("member_entry");
     if (xmlWindow == null) return null;
-    let childByName = xmlWindow.findChildByName("bg_region");
-    if (childByName != null) {
-      childByName.procedure = this.onBg;
+    let backgroundRegion = xmlWindow.findChildByName("bg_region");
+    if (backgroundRegion != null) {
+      backgroundRegion.procedure = this.onBg;
     }
-    let childByName2 = xmlWindow.findChildByName("block_region");
-    if (childByName2 != null) {
-      childByName2.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
-      childByName2.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
-      childByName2.addEventListener(WindowMouseEvent.CLICK, this.onBlockMouseClick);
+    let blockRegion = xmlWindow.findChildByName("block_region");
+    if (blockRegion != null) {
+      blockRegion.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
+      blockRegion.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
+      blockRegion.addEventListener(WindowMouseEvent.CLICK, this.onBlockMouseClick);
     }
-    let childByName3 = xmlWindow.findChildByName("remove_region");
-    if (childByName3 != null) {
-      childByName3.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
-      childByName3.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
-      childByName3.addEventListener(WindowMouseEvent.CLICK, this.onRemoveMouseClick);
+    let removeRegion = xmlWindow.findChildByName("remove_region");
+    if (removeRegion != null) {
+      removeRegion.addEventListener(WindowMouseEvent.OVER, this.onRemoveMouseOver);
+      removeRegion.addEventListener(WindowMouseEvent.OUT, this.onRemoveMouseOut);
+      removeRegion.addEventListener(WindowMouseEvent.CLICK, this.onRemoveMouseClick);
     }
     let actionLinkRegion = xmlWindow.findChildByName("action_link_region");
     if (actionLinkRegion != null) {
@@ -353,10 +354,10 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     return xmlWindow;
   }
   setActionLink(entryWindow, textKey, underline) {
-    let childByName = entryWindow.findChildByName("action_link");
-    if (childByName != null) {
-      childByName.text = this._manager?.localization.getLocalization(textKey, textKey) ?? textKey;
-      childByName.underline = underline;
+    let actionLink = entryWindow.findChildByName("action_link");
+    if (actionLink != null) {
+      actionLink.text = this._manager?.localization.getLocalization(textKey, textKey) ?? textKey;
+      actionLink.underline = underline;
     }
   }
   setRemoveState(hovering, container) {
@@ -365,9 +366,9 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
     container.findChildByName("icon_close_down").visible = false;
   }
   setActionLinkState(hovering, container) {
-    let childByName = container.findChildByName("action_link");
-    if (childByName != null) {
-      childByName.textColor = hovering ? 4280984060 : 4285492837;
+    let actionLink = container.findChildByName("action_link");
+    if (actionLink != null) {
+      actionLink.textColor = hovering ? 4280984060 : 4285492837;
     }
   }
   setAdminState(member, admin, container) {

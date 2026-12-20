@@ -458,11 +458,11 @@ var HabboToolbar = class extends Component {
     }
   }
   removeDimmer(windowModel) {
-    let childByName = windowModel.findChildByName("toolbar_dimmer");
-    if (childByName != null) {
-      windowModel.removeChild(childByName);
+    let toolbarDimmer = windowModel.findChildByName("toolbar_dimmer");
+    if (toolbarDimmer != null) {
+      windowModel.removeChild(toolbarDimmer);
       windowModel.invalidate();
-      this.windowManager.destroy(childByName);
+      this.windowManager.destroy(toolbarDimmer);
     }
   }
   reboot() {

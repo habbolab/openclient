@@ -38,8 +38,8 @@ var ChatSettingsView = class {
   }
   createWindow() {
     if (this._toolbar == null) return;
-    let assetByName = this._toolbar.assets.getAssetByName("toolbar_chat_settings_xml");
-    this._window = this._toolbar.windowManager.buildFromXML(assetByName?.content);
+    let toolbarChatSettingsXml = this._toolbar.assets.getAssetByName("toolbar_chat_settings_xml");
+    this._window = this._toolbar.windowManager.buildFromXML(toolbarChatSettingsXml?.content);
     if (this._window == null) throw new Error("Failed to construct chat settings window from XML.");
     this._window.procedure = this.onWindowEvent;
     this._chatModeDropMenu = this._window.findChildByName("chat_mode");

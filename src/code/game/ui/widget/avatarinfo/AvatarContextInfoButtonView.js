@@ -58,13 +58,13 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
     }
     this._window.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
     this._window.findChildByName("border")?.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
-    let childByName = this._window.findChildByName("name");
-    if (childByName != null) {
+    let name = this._window.findChildByName("name");
+    if (name != null) {
       if (this._isBlocked) {
-        childByName.italic = true;
-        childByName.caption = "${infostand.blocked_user}";
+        name.italic = true;
+        name.caption = "${infostand.blocked_user}";
       } else {
-        childByName.italic = false;
+        name.italic = false;
         this._window.findChildByName("name").caption = this._userName;
       }
     }
@@ -73,11 +73,11 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
       this._window.findChildByName("change_name_container").visible = false;
       this._window.height = 39;
     } else {
-      let childByName = this._window.findChildByName("change_name_container");
-      if (childByName != null) {
-        childByName.visible = true;
-        this._window.height = 39 + childByName.height;
-        this.addMouseClickListener(childByName, this.clickHandler);
+      let changeNameContainer = this._window.findChildByName("change_name_container");
+      if (changeNameContainer != null) {
+        changeNameContainer.visible = true;
+        this._window.height = 39 + changeNameContainer.height;
+        this.addMouseClickListener(changeNameContainer, this.clickHandler);
       }
     }
     this.activeView = this._window;
@@ -97,9 +97,9 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
   }
   updateRelationshipStatus() {
     if (this.widget?.friendList != null && this._window != null) {
-      let childByName = this._window.findChildByName("relationship_status");
-      if (childByName != null) {
-        childByName.assetUri = `relationship_status_${RelationshipStatusEnum.statusAsString(this.widget.friendList.getRelationshipStatus(this.userId))}`;
+      let relationshipStatus = this._window.findChildByName("relationship_status");
+      if (relationshipStatus != null) {
+        relationshipStatus.assetUri = `relationship_status_${RelationshipStatusEnum.statusAsString(this.widget.friendList.getRelationshipStatus(this.userId))}`;
       }
     }
   }

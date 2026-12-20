@@ -9,9 +9,9 @@ var CameraViewFinder = class CameraViewFinder {
       this.clearCurrentSlot(true);
     this._activeSlotIndex = 0;
     if (this.getFromMemoryCache()) {
-      let childByName = this._window?.findChildByName("slot_container");
-      if (childByName != null) {
-        childByName.visible = true;
+      let slotContainer = this._window?.findChildByName("slot_container");
+      if (slotContainer != null) {
+        slotContainer.visible = true;
       }
     }
     this.setMode(false);
@@ -150,22 +150,22 @@ var CameraViewFinder = class CameraViewFinder {
   }
   windowProcedure = __name((event, target) => {
     if (target.name === "button_release") {
-      let childByName = this._window?.findChildByName("release_bitmap");
+      let releaseBitmap = this._window?.findChildByName("release_bitmap");
       switch (event.type) {
         case WindowMouseEvent.DOWN:
-          if (childByName) {
-            childByName.assetUri = "camera_camera_btn_down";
+          if (releaseBitmap) {
+            releaseBitmap.assetUri = "camera_camera_btn_down";
           }
           break;
         case WindowMouseEvent.UP:
         case WindowMouseEvent.OVER:
-          if (childByName) {
-            childByName.assetUri = "camera_cam_btn_hi";
+          if (releaseBitmap) {
+            releaseBitmap.assetUri = "camera_cam_btn_hi";
           }
           break;
         case WindowMouseEvent.OUT:
-          if (childByName) {
-            childByName.assetUri = "camera_camera_btn";
+          if (releaseBitmap) {
+            releaseBitmap.assetUri = "camera_camera_btn";
           }
           break;
       }
@@ -209,9 +209,9 @@ var CameraViewFinder = class CameraViewFinder {
                 "camera",
                 "stories.photo.taken",
               );
-              let childByName = this._window?.findChildByName("slot_container");
-              if (childByName != null) {
-                childByName.visible = true;
+              let slotContainer = this._window?.findChildByName("slot_container");
+              if (slotContainer != null) {
+                slotContainer.visible = true;
               }
             } else
               this._widget.windowManager?.alert("${generic.alert.title}", "${camera.alert.too_much_stuff}", 0, null);
@@ -252,41 +252,41 @@ var CameraViewFinder = class CameraViewFinder {
     if (childByName2) {
       childByName2.assetUri = "camera_arrow_green";
     }
-    let childByName3 = this._window?.findChildByName("photo_border");
+    let photoBorder = this._window?.findChildByName("photo_border");
     let cameraButton = this._window?.findChildByName(`cameraButton_${this._activeSlotIndex}`);
-    if (childByName3 != null && cameraButton != null) {
-      childByName3.x = cameraButton.x - 1 + (cameraButton.parent?.x ?? 0);
-      childByName3.y = cameraButton.y - 3 + (cameraButton.parent?.y ?? 0);
-      childByName3.visible = true;
-      let childByName = this._window?.findChildByName("delete_photo_button");
-      if (childByName != null) {
-        childByName.y = childByName3.y;
-        childByName.x = childByName3.right - childByName.width;
+    if (photoBorder != null && cameraButton != null) {
+      photoBorder.x = cameraButton.x - 1 + (cameraButton.parent?.x ?? 0);
+      photoBorder.y = cameraButton.y - 3 + (cameraButton.parent?.y ?? 0);
+      photoBorder.visible = true;
+      let deletePhotoButton = this._window?.findChildByName("delete_photo_button");
+      if (deletePhotoButton != null) {
+        deletePhotoButton.y = photoBorder.y;
+        deletePhotoButton.x = photoBorder.right - deletePhotoButton.width;
       }
     }
   }
   setMode(previewImageMode) {
     this._previewImageMode = previewImageMode;
-    let childByName = this._window?.findChildByName("button_editor");
-    let childByName2 = this._window?.findChildByName("camera_crosshair");
-    let childByName3 = this._window?.findChildByName("photo_date");
+    let buttonEditor = this._window?.findChildByName("button_editor");
+    let cameraCrosshair = this._window?.findChildByName("camera_crosshair");
+    let photoDate = this._window?.findChildByName("photo_date");
     let photoRoomName = this._window?.findChildByName("photo_roomname");
     let buyButtonBg = this._window?.findChildByName("buyButtonBg");
     let deletePhotoButton = this._window?.findChildByName("delete_photo_button");
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    if (photoDate != null) {
+      photoDate.visible = false;
     }
     if (photoRoomName != null) {
       photoRoomName.visible = false;
     }
-    if (childByName2) {
-      childByName2.visible = !previewImageMode;
+    if (cameraCrosshair) {
+      cameraCrosshair.visible = !previewImageMode;
     }
     if (deletePhotoButton) {
       deletePhotoButton.visible = previewImageMode;
     }
-    if (childByName) {
-      childByName.visible = previewImageMode;
+    if (buttonEditor) {
+      buttonEditor.visible = previewImageMode;
     }
     if (buyButtonBg) {
       buyButtonBg.visible = previewImageMode;

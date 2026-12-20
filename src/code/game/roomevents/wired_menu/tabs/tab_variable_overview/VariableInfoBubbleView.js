@@ -1,8 +1,8 @@
 var VariableInfoBubbleView = class VariableInfoBubbleView {
   constructor(roomEvents) {
     this._roomEvents = roomEvents;
-    let assetByName = this._roomEvents.assets.getAssetByName("variable_value_info_bubble_xml");
-    this._window = this._roomEvents.windowManager.buildFromXML(assetByName?.content, 0);
+    let valueInfoBubbleXml = this._roomEvents.assets.getAssetByName("variable_value_info_bubble_xml");
+    this._window = this._roomEvents.windowManager.buildFromXML(valueInfoBubbleXml?.content, 0);
     this._window.ignoreMouseEvents = true;
   }
   static {

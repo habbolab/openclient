@@ -16,17 +16,17 @@ var TargetedOfferPurchaseConfirmationView = class extends OfferView {
       this._window.findChildByName("disclaimer")?.dispose();
       this.setDisclaimerAccepted(true);
     }
-    let childByName = this._window.findChildByName("product_name");
-    let childByName2 = this._window.findChildByName("purchase_cost_box");
-    let childByName3 = this._window.findChildByName("quantity");
-    if (childByName != null) {
-      childByName.text = this.getLocalization(this._offer.title);
+    let productName = this._window.findChildByName("product_name");
+    let purchaseCostBox = this._window.findChildByName("purchase_cost_box");
+    let quantity2 = this._window.findChildByName("quantity");
+    if (productName != null) {
+      productName.text = this.getLocalization(this._offer.title);
     }
-    if (childByName2 != null) {
-      this._controller.catalog.utils.showPriceInContainer(childByName2, this._offer, this._quantity);
+    if (purchaseCostBox != null) {
+      this._controller.catalog.utils.showPriceInContainer(purchaseCostBox, this._offer, this._quantity);
     }
-    if (childByName3 != null && this._controller.catalog.multiplePurchaseEnabled && this._quantity > 1) {
-      childByName3.text = `X ${this._quantity}`;
+    if (quantity2 != null && this._controller.catalog.multiplePurchaseEnabled && this._quantity > 1) {
+      quantity2.text = `X ${this._quantity}`;
     }
     this._window.procedure = this.onInput;
     this._window.center();
@@ -35,12 +35,12 @@ var TargetedOfferPurchaseConfirmationView = class extends OfferView {
     __name(this, "TargetedOfferPurchaseConfirmationView");
   }
   setDisclaimerAccepted(accepted) {
-    let childByName = this._window?.findChildByName("select_button");
-    if (childByName != null) {
+    let selectButton = this._window?.findChildByName("select_button");
+    if (selectButton != null) {
       if (accepted) {
-        childByName.enable();
+        selectButton.enable();
       } else {
-        childByName.disable();
+        selectButton.disable();
       }
     }
   }
