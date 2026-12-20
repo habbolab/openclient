@@ -2,8 +2,8 @@ var BadgeRarityCountData = class {
   static {
     __name(this, "BadgeRarityCountData");
   }
-  constructor(e, t) {
-    this.rarityId = e;
-    this.count = t;
+  constructor(rarityId, count) {
+    this.rarityId = rarityId;
+    this.count = count;
   }
 };

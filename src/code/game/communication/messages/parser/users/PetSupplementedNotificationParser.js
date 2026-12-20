@@ -8,10 +8,10 @@ var PetSupplementedNotificationParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.petId = e.readInteger();
-    this.userId = e.readInteger();
-    this.supplementType = e.readInteger();
+  parse(wrapper) {
+    this.petId = wrapper.readInteger();
+    this.userId = wrapper.readInteger();
+    this.supplementType = wrapper.readInteger();
     return true;
   }
 };

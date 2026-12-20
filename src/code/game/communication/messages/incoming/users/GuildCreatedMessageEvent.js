@@ -2,8 +2,8 @@ var GuildCreatedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "GuildCreatedMessageEvent");
   }
-  constructor(e) {
-    super(e, GuildCreatedMessageParser);
+  constructor(callback) {
+    super(callback, GuildCreatedMessageParser);
   }
   get baseRoomId() {
     return this._parser.baseRoomId;

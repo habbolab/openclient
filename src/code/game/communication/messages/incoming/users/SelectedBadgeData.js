@@ -2,11 +2,11 @@ var SelectedBadgeData = class {
   static {
     __name(this, "SelectedBadgeData");
   }
-  constructor(e, t, r, a) {
-    this.badgeIndex = e;
-    this.badgeCode = t;
-    this.ownerCount = r;
-    this.badgeRarityId = a;
+  constructor(badgeIndex, badgeCode, ownerCount, badgeRarityId) {
+    this.badgeIndex = badgeIndex;
+    this.badgeCode = badgeCode;
+    this.ownerCount = ownerCount;
+    this.badgeRarityId = badgeRarityId;
   }
   get slotIndex() {
     return this.badgeIndex - 1;

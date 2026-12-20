@@ -2,8 +2,8 @@ var HabboGroupJoinFailedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "HabboGroupJoinFailedMessageEvent");
   }
-  constructor(e) {
-    super(e, HabboGroupJoinFailedMessageParser);
+  constructor(callback) {
+    super(callback, HabboGroupJoinFailedMessageParser);
   }
   get reason() {
     return this._parser.reason;

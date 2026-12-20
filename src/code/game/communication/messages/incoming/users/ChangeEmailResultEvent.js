@@ -2,8 +2,8 @@ var ChangeEmailResultEvent = class extends CoreMessageEvent {
   static {
     __name(this, "ChangeEmailResultEvent");
   }
-  constructor(e) {
-    super(e, ChangeEmailResultParser);
+  constructor(callback) {
+    super(callback, ChangeEmailResultParser);
   }
   getParser() {
     return this._parser;

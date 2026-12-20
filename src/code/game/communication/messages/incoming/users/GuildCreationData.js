@@ -5,13 +5,13 @@ var GuildCreationData = class {
   costInCredits;
   ownedRooms = [];
   badgeSettings = [];
-  constructor(e) {
-    this.costInCredits = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++)
-      this.ownedRooms.push(new RoomEntryData(e.readInteger(), e.readString(), e.readBoolean()));
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this.badgeSettings.push(new GuildBadgeSettings(e));
+  constructor(wrapper) {
+    this.costInCredits = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++)
+      this.ownedRooms.push(new RoomEntryData(wrapper.readInteger(), wrapper.readString(), wrapper.readBoolean()));
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.badgeSettings.push(new GuildBadgeSettings(wrapper));
   }
   get exists() {
     return false;

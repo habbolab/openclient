@@ -28,32 +28,33 @@ var ExtendedProfileData = class ExtendedProfileData {
   achievementLevel;
   _badgeRarityCounts = [];
   totalBadgesRank;
-  constructor(e) {
-    this.userId = e.readInteger();
-    this.userName = e.readString();
-    this.figure = e.readString();
-    this.motto = e.readString();
-    this.creationDate = e.readString();
-    this.achievementScore = e.readInteger();
-    this.friendCount = e.readInteger();
-    this.isFriend = e.readBoolean();
-    this.isFriendRequestSent = e.readBoolean();
-    this.onlineStatus = e.readByte();
-    let t = e.readInteger();
-    for (let a = 0; a < t; a++) this.guilds.push(new HabboGroupEntryData(e));
-    this.lastAccessSinceInSeconds = e.readInteger();
-    this.openProfileWindow = e.readBoolean();
-    this._isHidden = e.readBoolean();
-    this._accountLevel = e.readInteger();
-    this._secondaryLevel = e.readInteger();
-    this._starGemCount = e.readInteger();
-    this._profileIsAmbassador = e.readBoolean();
-    this.banned = e.readBoolean();
-    this._totalBadges = e.readInteger();
-    this.achievementLevel = e.readInteger();
-    let r = e.readInteger();
-    for (let a = 0; a < r; a++) this._badgeRarityCounts.push(new BadgeRarityCountData(e.readByte(), e.readInteger()));
-    this.totalBadgesRank = e.readInteger();
+  constructor(wrapper) {
+    this.userId = wrapper.readInteger();
+    this.userName = wrapper.readString();
+    this.figure = wrapper.readString();
+    this.motto = wrapper.readString();
+    this.creationDate = wrapper.readString();
+    this.achievementScore = wrapper.readInteger();
+    this.friendCount = wrapper.readInteger();
+    this.isFriend = wrapper.readBoolean();
+    this.isFriendRequestSent = wrapper.readBoolean();
+    this.onlineStatus = wrapper.readByte();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.guilds.push(new HabboGroupEntryData(wrapper));
+    this.lastAccessSinceInSeconds = wrapper.readInteger();
+    this.openProfileWindow = wrapper.readBoolean();
+    this._isHidden = wrapper.readBoolean();
+    this._accountLevel = wrapper.readInteger();
+    this._secondaryLevel = wrapper.readInteger();
+    this._starGemCount = wrapper.readInteger();
+    this._profileIsAmbassador = wrapper.readBoolean();
+    this.banned = wrapper.readBoolean();
+    this._totalBadges = wrapper.readInteger();
+    this.achievementLevel = wrapper.readInteger();
+    let count2 = wrapper.readInteger();
+    for (let i = 0; i < count2; i++)
+      this._badgeRarityCounts.push(new BadgeRarityCountData(wrapper.readByte(), wrapper.readInteger()));
+    this.totalBadgesRank = wrapper.readInteger();
   }
   get isOnline() {
     return this.onlineStatus === ExtendedProfileData.ONLINE_STATUS_ONLINE;

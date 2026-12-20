@@ -7,11 +7,11 @@ var BadgeLeaderboardEntryData = class {
   figureString;
   rank;
   score;
-  constructor(e) {
-    this.userId = e.readInteger();
-    this.userName = e.readString();
-    this.figureString = e.readString();
-    this.rank = e.readInteger();
-    this.score = e.readInteger();
+  constructor(wrapper) {
+    this.userId = wrapper.readInteger();
+    this.userName = wrapper.readString();
+    this.figureString = wrapper.readString();
+    this.rank = wrapper.readInteger();
+    this.score = wrapper.readInteger();
   }
 };

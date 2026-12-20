@@ -9,14 +9,14 @@ var HabboUserBadgesMessageParser = class {
     this.selectedBadges = [];
     return true;
   }
-  parse(e) {
-    this.userId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = e.readInteger();
-      let s = e.readString();
-      let o = e.readInteger();
-      let d = e.readInteger();
+  parse(wrapper) {
+    this.userId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let a = wrapper.readInteger();
+      let s = wrapper.readString();
+      let o = wrapper.readInteger();
+      let d = wrapper.readInteger();
       this.selectedBadges.push(new SelectedBadgeData(a, s, o, d));
     }
     return true;

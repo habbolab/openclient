@@ -11,10 +11,10 @@ var UserNameChangedMessageParser = class {
     this.newName = "";
     return true;
   }
-  parse(e) {
-    this.webId = e.readInteger();
-    this.id = e.readInteger();
-    this.newName = e.readString();
+  parse(wrapper) {
+    this.webId = wrapper.readInteger();
+    this.id = wrapper.readInteger();
+    this.newName = wrapper.readString();
     return true;
   }
 };

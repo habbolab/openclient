@@ -2,8 +2,8 @@ var BadgeLeaderboardResultMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "BadgeLeaderboardResultMessageEvent");
   }
-  constructor(e) {
-    super(e, BadgeLeaderboardResultMessageParser);
+  constructor(callback) {
+    super(callback, BadgeLeaderboardResultMessageParser);
   }
   getParser() {
     return this._parser;

@@ -8,14 +8,14 @@ var TitledNotificationMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.title = e.readString();
-    this.message = e.readString();
+  parse(wrapper) {
+    this.title = wrapper.readString();
+    this.message = wrapper.readString();
     this.parameters = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      this.parameters.push(e.readString());
-      this.parameters.push(e.readString());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      this.parameters.push(wrapper.readString());
+      this.parameters.push(wrapper.readString());
     }
     return true;
   }

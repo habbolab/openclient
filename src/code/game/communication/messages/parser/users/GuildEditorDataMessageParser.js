@@ -7,8 +7,8 @@ var GuildEditorDataMessageParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
-    this.data = new GuildEditorData(e);
+  parse(wrapper) {
+    this.data = new GuildEditorData(wrapper);
     return true;
   }
 };

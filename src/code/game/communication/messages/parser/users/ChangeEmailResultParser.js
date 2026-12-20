@@ -7,8 +7,8 @@ var ChangeEmailResultParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.result = e.readInteger();
+  parse(wrapper) {
+    this.result = wrapper.readInteger();
     return true;
   }
 };

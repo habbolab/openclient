@@ -3,8 +3,8 @@ var ChangeEmailComposer = class {
     __name(this, "ChangeEmailComposer");
   }
   _newEmail;
-  constructor(e) {
-    this._newEmail = e;
+  constructor(newEmail) {
+    this._newEmail = newEmail;
   }
   dispose() {}
   getMessageArray() {

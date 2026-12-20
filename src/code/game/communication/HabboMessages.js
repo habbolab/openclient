@@ -1,6 +1,6 @@
 var messageTableDefineProperty = Object.defineProperty;
 var messageTableSetFunctionName = __name(
-  (i, e) => messageTableDefineProperty(i, "name", { value: e, configurable: true }),
+  (i, value) => messageTableDefineProperty(i, "name", { value, configurable: true }),
   "__name",
 );
 var HabboMessages = class {
@@ -1303,12 +1303,12 @@ var HabboMessages = class {
     this.composers[3697] = ClientFocusLostMessageComposer;
     this.composers[3695] = ClientFocusGainedMessageComposer;
     // patch 065-protocol-file
-    let p = globalThis.__ocProtocol;
+    let ocProtocol = globalThis.__ocProtocol;
     for (let k of ["events", "composers"]) {
-      if (p?.[k] == null || typeof p[k] != "object") continue;
+      if (ocProtocol?.[k] == null || typeof ocProtocol[k] != "object") continue;
       let byName = new Map(Object.values(this[k]).map((c) => [c.name, c]));
       let table = {};
-      for (let [n, i] of Object.entries(p[k])) {
+      for (let [n, i] of Object.entries(ocProtocol[k])) {
         let c = byName.get(n);
         if (c != null && Number.isInteger(i)) table[i] = c;
       }

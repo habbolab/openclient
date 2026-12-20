@@ -3,8 +3,8 @@ var HabboCommunicationDemo = class extends Component {
   static {
     __name(this, "HabboCommunicationDemo");
   }
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
     this._loginView ??= null;
     this._logoutInProgress ??= false;
     this._externalVariablesUrl ??= "";
@@ -20,7 +20,7 @@ var HabboCommunicationDemo = class extends Component {
     this._disconnected ??= false;
     this._autoLogin ??= false;
     this._reconnecting ??= false;
-    this._errorPopupCtrl ??= new ErrorPopupCtrl(e, 0, r);
+    this._errorPopupCtrl ??= new ErrorPopupCtrl(e, 0, assetLibraryCollection);
     this._debugAutoHotelLoginStarted ??= false;
     this._debugAutoHotelAccountSelected ??= false;
     e.events.addEventListener?.("unload", this.getBoundCallback("unloading"));
@@ -31,11 +31,11 @@ var HabboCommunicationDemo = class extends Component {
   get windowManager() {
     return this._windowManager;
   }
-  set ssoTicket(e) {
-    this._ssoTicket = e;
+  set ssoTicket(ssoTicket) {
+    this._ssoTicket = ssoTicket;
   }
-  set flashClientUrl(e) {
-    this._flashClientUrl = e;
+  set flashClientUrl(flashClientUrl) {
+    this._flashClientUrl = flashClientUrl;
   }
   get localization() {
     return this._localization;
@@ -47,18 +47,18 @@ var HabboCommunicationDemo = class extends Component {
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboWindowManager(),
-        (e) => {
-          this._windowManager = e;
+        (windowManager) => {
+          this._windowManager = windowManager;
         },
         !this.isRoomViewerMode,
       ),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => {
-        this._communication = e;
+      new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
+        this._communication = communication;
       }),
       new ComponentDependency(
         new IIDHabboLocalizationManager(),
-        (e) => {
-          this._localization = e;
+        (localization) => {
+          this._localization = localization;
         },
         true,
         [
@@ -134,9 +134,9 @@ var HabboCommunicationDemo = class extends Component {
     }
     this._communication?.initConnection(HabboConnectionType.HABBO_MAIN);
   }
-  setSSOTicket(e) {
-    if (e !== "" && this._ssoTicket === "") {
-      this._ssoTicket = e;
+  setSSOTicket(ssoTicket) {
+    if (ssoTicket !== "" && this._ssoTicket === "") {
+      this._ssoTicket = ssoTicket;
       this.initGameSocket();
     }
   }
@@ -148,14 +148,14 @@ var HabboCommunicationDemo = class extends Component {
     }
     a?.send(new TryLoginMessageComposer(e, t, r));
   }
-  sendConnectionParameters(e) {
-    e.send(new VersionCheckMessageComposer(401, this._flashClientUrl, this._externalVariablesUrl));
+  sendConnectionParameters(connection) {
+    connection.send(new VersionCheckMessageComposer(401, this._flashClientUrl, this._externalVariablesUrl));
     let t = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_MACHINE_ID) ?? "";
     let r = CommunicationUtils.generateFingerprint();
     let a = Capabilities.version.split(" ");
-    e.send(new UniqueIDMessageComposer(t, r, a.join("/")));
+    connection.send(new UniqueIDMessageComposer(t, r, a.join("/")));
     if (this._ssoTicket.length > 0) {
-      e.send(new SSOTicketMessageComposer(this._ssoTicket));
+      connection.send(new SSOTicketMessageComposer(this._ssoTicket));
       return;
     }
   }
@@ -179,23 +179,23 @@ var HabboCommunicationDemo = class extends Component {
   dispatchLoginStepEvent(e) {
     this.context.events.dispatchEvent?.(new FlashEvent(e));
   }
-  onUserList(e) {
-    this._loginView?.populateCharacterList(e);
-    if (this.debugAutoHotelLoginEnabled && !this._debugAutoHotelAccountSelected && e.length > 0) {
+  onUserList(event) {
+    this._loginView?.populateCharacterList(event);
+    if (this.debugAutoHotelLoginEnabled && !this._debugAutoHotelAccountSelected && event.length > 0) {
       this._debugAutoHotelAccountSelected = true;
-      let t = new Timer(1e3, 1);
-      t.addEventListener(TimerEvent.TIMER_COMPLETE, () => {
+      let timer = new Timer(1e3, 1);
+      timer.addEventListener(TimerEvent.TIMER_COMPLETE, () => {
         this._loginView?.selectAccountByName(this.debugAutoHotelAccountName);
       });
-      t.start();
+      timer.start();
       return;
     }
     if (this._autoLogin) {
       let t = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_CHARACTER_UNIQUE_ID);
-      if (this.userExists(e, t)) {
-        let r = new Timer(500, 1);
-        r.addEventListener(TimerEvent.TIMER_COMPLETE, this.getBoundCallback("onAutoSendLogin"));
-        r.start();
+      if (this.userExists(event, t)) {
+        let timer = new Timer(500, 1);
+        timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.getBoundCallback("onAutoSendLogin"));
+        timer.start();
       }
     }
   }
@@ -266,9 +266,9 @@ var HabboCommunicationDemo = class extends Component {
       CommunicationUtils.forcedAutoLoginEnabled;
     CommunicationUtils.forcedAutoLoginEnabled = false;
     let t = (this.getProperty(HabboProperty.LIVE_ENVIRONMENTS) || "").split("/").filter((a) => a !== "");
-    let r = this.getProperty("dev.environment.list");
-    if (r !== "") {
-      t = t.concat(r.split("/").filter((a) => a !== ""));
+    let property = this.getProperty("dev.environment.list");
+    if (property !== "") {
+      t = t.concat(property.split("/").filter((a) => a !== ""));
     }
     if (e !== "" && !t.includes(e)) {
       e = "";
@@ -288,8 +288,8 @@ var HabboCommunicationDemo = class extends Component {
     this._loginView?.showLoadingScreen();
     this.initEnvironment(CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT) ?? "");
   }
-  initWithSSO(e) {
-    this._ssoTicket = e;
+  initWithSSO(ssoTicket) {
+    this._ssoTicket = ssoTicket;
     if (this._communication) {
       this._communication.mode = HabboConnectionType.NORMAL_MODE;
     }
@@ -309,25 +309,25 @@ var HabboCommunicationDemo = class extends Component {
   get debugAutoHotelAccountName() {
     return this.getProperty("debug.auto.hotel.account");
   }
-  onInitLogin(e) {
+  onInitLogin(event) {
     if (this._loginView?.useWebApi) {
       this._communication?.getHabboWebApiSession()?.login(this._loginView.name, this._loginView.password);
     } else {
       this.initGameSocket();
     }
   }
-  onAvatarSelected(e) {
+  onAvatarSelected(event) {
     if (this._loginView?.useWebApi) {
-      let t = this._communication?.getHabboWebApiSession();
-      let r = this._loginView.selectedAccount;
-      if (r != null) {
-        t?.selectAvatar(r.uniqueId);
+      let habboWebApiSession = this._communication?.getHabboWebApiSession();
+      let selectedAccount = this._loginView.selectedAccount;
+      if (selectedAccount != null) {
+        habboWebApiSession?.selectAvatar(selectedAccount.uniqueId);
       }
     } else if (this._loginView != null) {
       this.sendTryLoginDevelopmentOnly(this._loginView.name, this._loginView.password, this._loginView.avatarId);
     }
   }
-  onEnvironmentSelected(e) {
+  onEnvironmentSelected(event) {
     this.initEnvironment(this._loginView?.selectedEnvironment ?? "");
   }
   initEnvironment(e) {
@@ -345,12 +345,12 @@ var HabboCommunicationDemo = class extends Component {
       }
     }
   }
-  onLocalizationsComplete(e) {}
-  onLocalizationFailed(e) {}
-  unloading(e) {
+  onLocalizationsComplete(event) {}
+  onLocalizationFailed(event) {}
+  unloading(event) {
     this._logoutInProgress = true;
   }
-  onAutoSendLogin(e) {
+  onAutoSendLogin(timerEvent) {
     let t = CommunicationUtils.readSOLInteger(CommunicationUtils.SOL_PROPERTY_CHARACTER_ID);
     this.sendTryLoginDevelopmentOnly(this._loginName, this._password, Number.isNaN(t) ? 0 : t);
   }
@@ -377,8 +377,8 @@ var HabboCommunicationDemo = class extends Component {
       this.initComponent();
     }
   }
-  onCoreError(e) {
-    switch (e.category) {
+  onCoreError(errorEvent) {
+    switch (errorEvent.category) {
       case Core.ERROR_CATEGORY_CONNECT_TO_PROXY:
       case Core.ERROR_CATEGORY_COMMMUNICATION_INIT:
       case Core.ERROR_CATEGORY_DOWNLOAD_CONFIGURATION:
@@ -387,7 +387,7 @@ var HabboCommunicationDemo = class extends Component {
       case Core.ERROR_CATEGORY_DOWNLOAD_LOCALIZATION:
       case Core.ERROR_CATEGORY_FURNIDATA_DOWNLOAD:
       case Core.ERROR_CATEGORY_PRODUCT_DATA:
-        if (e.critical && !this.isExcludeFromCrashing(e.category)) {
+        if (errorEvent.critical && !this.isExcludeFromCrashing(errorEvent.category)) {
           this.disconnected(
             DisconnectReasonEvent.MAINTENANCE_BREAK,
             this._localization?.getLocalization("disconnected.reason.maintenance") ?? "",
@@ -395,24 +395,24 @@ var HabboCommunicationDemo = class extends Component {
         }
         break;
       default:
-        this.handleNonMaintenanceCoreError(e);
+        this.handleNonMaintenanceCoreError(errorEvent);
         break;
     }
   }
-  handleNonMaintenanceCoreError(e) {
+  handleNonMaintenanceCoreError(errorEvent) {
     // patch 060-quiet-asset-failures
-    if (!e.critical) return;
+    if (!errorEvent.critical) return;
     // end patch 060-quiet-asset-failures
     if (
       !(
-        this.isExcludeFromWarnings(e.category) ||
-        (!e.critical && !this.getBoolean(HabboProperty.SHOW_ERROR_WARNING_INCLUDE_NONCRITICAL))
+        this.isExcludeFromWarnings(errorEvent.category) ||
+        (!errorEvent.critical && !this.getBoolean(HabboProperty.SHOW_ERROR_WARNING_INCLUDE_NONCRITICAL))
       ) &&
       this.getBoolean(HabboProperty.SHOW_ERROR_WARNING)
     ) {
-      this._errorPopupCtrl?.onError(e, this.getBoolean(HabboProperty.SHOW_ERROR_STACKTRACE));
+      this._errorPopupCtrl?.onError(errorEvent, this.getBoolean(HabboProperty.SHOW_ERROR_STACKTRACE));
     }
-    if (e.critical && !this.isExcludeFromCrashing(e.category) && this.getBoolean(HabboProperty.CRASH_ON_CRIT_ERROR)) {
+    if (errorEvent.critical && !this.isExcludeFromCrashing(errorEvent.category) && this.getBoolean(HabboProperty.CRASH_ON_CRIT_ERROR)) {
       this.disconnected(
         DisconnectReasonEvent.UNKNOWN_REASON,
         DisconnectReasonEvent.resolveDisconnectedReasonLocalizationKey(DisconnectReasonEvent.UNKNOWN_REASON),
@@ -426,8 +426,8 @@ var HabboCommunicationDemo = class extends Component {
     return this.isExcludedFromListProperty(e, HabboProperty.EXCLUDE_CRASHING_FOR_CATEGORIES);
   }
   isExcludedFromListProperty(e, t) {
-    let r = this.getProperty(t);
-    return r !== "" && r.split(",").includes(e.toString());
+    let property = this.getProperty(t);
+    return property !== "" && property.split(",").includes(e.toString());
   }
   updateEnvironmentVariables(e) {
     if (!true) return;
@@ -446,22 +446,22 @@ var HabboCommunicationDemo = class extends Component {
       HabboProperty.WEB_TERMS_OF_SERVICE_LINK,
     ];
     for (let r of t) {
-      let a = this.getProperty(r);
+      let property = this.getProperty(r);
       let s = `${r}.${e}`;
       if (this.propertyExists(s)) {
         this.setProperty(r, this.getProperty(s));
       } else {
-        this.setProperty(r, a);
+        this.setProperty(r, property);
       }
     }
   }
-  onHotelViewError(e) {
+  onHotelViewError(event) {
     this.disconnected(
       DisconnectReasonEvent.MAINTENANCE_BREAK,
       this._localization?.getLocalization("disconnected.reason.maintenance") ?? "",
     );
   }
-  onCoreRunning(e) {
+  onCoreRunning(event) {
     Core.instance?.events?.removeEventListener?.(
       Component.COMPONENT_EVENT_RUNNING,
       this.getBoundCallback("onCoreRunning"),

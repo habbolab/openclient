@@ -3,8 +3,8 @@ var DeactivateGuildMessageComposer = class {
     __name(this, "DeactivateGuildMessageComposer");
   }
   _guildId;
-  constructor(e) {
-    this._guildId = e;
+  constructor(guildId) {
+    this._guildId = guildId;
   }
   getMessageArray() {
     return [this._guildId];

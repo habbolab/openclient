@@ -20,19 +20,19 @@ var ScrSendUserInfoMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.productName = e.readString();
-    this.daysToPeriodEnd = e.readInteger();
-    this.memberPeriods = e.readInteger();
-    this.periodsSubscribedAhead = e.readInteger();
-    this.responseType = e.readInteger();
-    this.hasEverBeenMember = e.readBoolean();
-    this.isVIP = e.readBoolean();
-    this.pastClubDays = e.readInteger();
-    this.pastVipDays = e.readInteger();
-    this.minutesUntilExpiration = e.readInteger();
-    if (e.bytesAvailable) {
-      this.minutesSinceLastModified = e.readInteger();
+  parse(wrapper) {
+    this.productName = wrapper.readString();
+    this.daysToPeriodEnd = wrapper.readInteger();
+    this.memberPeriods = wrapper.readInteger();
+    this.periodsSubscribedAhead = wrapper.readInteger();
+    this.responseType = wrapper.readInteger();
+    this.hasEverBeenMember = wrapper.readBoolean();
+    this.isVIP = wrapper.readBoolean();
+    this.pastClubDays = wrapper.readInteger();
+    this.pastVipDays = wrapper.readInteger();
+    this.minutesUntilExpiration = wrapper.readInteger();
+    if (wrapper.bytesAvailable) {
+      this.minutesSinceLastModified = wrapper.readInteger();
     }
     return true;
   }

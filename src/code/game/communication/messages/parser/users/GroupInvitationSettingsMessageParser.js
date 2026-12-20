@@ -9,9 +9,9 @@ var GroupInvitationSettingsMessageParser = class {
     this.mode = 0;
     return true;
   }
-  parse(e) {
-    this.resultCode = e.readInteger();
-    this.mode = e.readInteger();
+  parse(wrapper) {
+    this.resultCode = wrapper.readInteger();
+    this.mode = wrapper.readInteger();
     return true;
   }
 };

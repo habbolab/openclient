@@ -7,9 +7,9 @@ var GuildMemberMgmtFailedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.guildId = e.readInteger();
-    this.reason = e.readInteger();
+  parse(wrapper) {
+    this.guildId = wrapper.readInteger();
+    this.reason = wrapper.readInteger();
     return true;
   }
 };

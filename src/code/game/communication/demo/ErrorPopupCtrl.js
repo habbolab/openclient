@@ -6,19 +6,19 @@ var ErrorPopupCtrl = class extends Component {
   _window = null;
   _doNotShowAgain = false;
   _previewerDisposed = false;
-  constructor(e, t = 0, r = null) {
-    super(e, t, r);
+  constructor(e, t = 0, assetLibraryCollection = null) {
+    super(e, t, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this._windowManager = e;
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this._windowManager = windowManager;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        this._localizationManager = e;
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        this._localizationManager = localizationManager;
       }),
-      new ComponentDependency(new IIDSessionDataManager(), (e) => {
-        this._sessionData = e;
+      new ComponentDependency(new IIDSessionDataManager(), (sessionData) => {
+        this._sessionData = sessionData;
       }),
     ]);
   }
@@ -39,10 +39,10 @@ var ErrorPopupCtrl = class extends Component {
       super.dispose();
     }
   }
-  onError(e, t) {
+  onError(errorEvent, t) {
     false;
     if (this._doNotShowAgain || (this.createWindow(), this._window == null)) return;
-    let r = t && e.error != null;
+    let r = t && errorEvent.error != null;
     if (this.errorInfoBorder) {
       this.errorInfoBorder.visible = r;
     }
@@ -50,25 +50,25 @@ var ErrorPopupCtrl = class extends Component {
       this.closeButton.visible = r;
     }
     if (this.messageText) {
-      this.messageText.text = e.error == null ? e.message : e.error.message;
+      this.messageText.text = errorEvent.error == null ? errorEvent.message : errorEvent.error.message;
     }
-    this._window.caption = `Error #${e.category}`;
+    this._window.caption = `Error #${errorEvent.category}`;
     if (r && this.errorInfoContents) {
-      this.errorInfoContents.text = encodeUtf8Base64(this.createErrorText(e));
+      this.errorInfoContents.text = encodeUtf8Base64(this.createErrorText(errorEvent));
     }
     this._window.height = this.contentList.height + 56;
   }
-  createErrorText(e) {
+  createErrorText(errorEvent) {
     return (
-      `Error ID: ${e.error?.name ?? ""}
-Critical: ${e.critical}
-Message: ${e.message}
+      `Error ID: ${errorEvent.error?.name ?? ""}
+Critical: ${errorEvent.critical}
+Message: ${errorEvent.message}
 User name: ${this._sessionData?.userName ?? ""}
 User id:${this._sessionData?.userId ?? 0}
 Hotel: ${this.getProperty(HabboProperty.ENVIRONMENT_ID)}
 ---------------------
 
-` + (e.error?.stack ?? "")
+` + (errorEvent.error?.stack ?? "")
     );
   }
   get contentList() {
@@ -97,9 +97,9 @@ Hotel: ${this.getProperty(HabboProperty.ENVIRONMENT_ID)}
   }
   createWindow() {
     if (this._modalDialog == null) {
-      let t = findPopupXmlAsset(this.assets, "error_popup")?.content;
-      if (t == null) return;
-      this._modalDialog = this._windowManager?.buildModalDialogFromXML(t) ?? null;
+      let content = findPopupXmlAsset(this.assets, "error_popup")?.content;
+      if (content == null) return;
+      this._modalDialog = this._windowManager?.buildModalDialogFromXML(content) ?? null;
       this._window = this._modalDialog?.rootWindow;
       this.closeButton?.addEventListener(WindowMouseEvent.CLICK, this.onWindowCloseClicked);
       this.okButton?.addEventListener(WindowMouseEvent.CLICK, this.onWindowCloseClicked);
@@ -109,9 +109,9 @@ Hotel: ${this.getProperty(HabboProperty.ENVIRONMENT_ID)}
     this._window?.center();
   }
   onCopyClicked = __name(async (e) => {
-    let t = this.errorInfoContents?.text ?? "";
+    let text = this.errorInfoContents?.text ?? "";
     if (typeof navigator < "u" && navigator.clipboard?.writeText != null) {
-      await navigator.clipboard.writeText(t);
+      await navigator.clipboard.writeText(text);
     }
   }, "onCopyClicked");
   onWindowCloseClicked = __name((e) => {

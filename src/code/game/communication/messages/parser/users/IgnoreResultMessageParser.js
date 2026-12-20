@@ -7,9 +7,9 @@ var IgnoreResultMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.result = e.readInteger();
-    this.ignoredUserId = e.readInteger();
+  parse(wrapper) {
+    this.result = wrapper.readInteger();
+    this.ignoredUserId = wrapper.readInteger();
     return true;
   }
 };

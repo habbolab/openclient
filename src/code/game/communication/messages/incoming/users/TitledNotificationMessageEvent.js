@@ -2,8 +2,8 @@ var TitledNotificationMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TitledNotificationMessageEvent");
   }
-  constructor(e) {
-    super(e, TitledNotificationMessageParser);
+  constructor(callback) {
+    super(callback, TitledNotificationMessageParser);
   }
   get title() {
     return this._parser.title;

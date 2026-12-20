@@ -9,9 +9,9 @@ var HandItemReceivedMessageParser = class {
     this.handItemType = 0;
     return true;
   }
-  parse(e) {
-    this.giverUserId = e.readInteger();
-    this.handItemType = e.readInteger();
+  parse(wrapper) {
+    this.giverUserId = wrapper.readInteger();
+    this.handItemType = wrapper.readInteger();
     return true;
   }
 };

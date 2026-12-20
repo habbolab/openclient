@@ -5,11 +5,11 @@ var DemoCaptchaView = class {
   dispose() {}
 };
 var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWrapper {
-  constructor(t, r, a) {
+  constructor(configurationComponent, assetProvider, loginWindowManager) {
     super();
-    this._configurationComponent = t;
-    this._assetProvider = r;
-    this._loginWindowManager = a;
+    this._configurationComponent = configurationComponent;
+    this._assetProvider = assetProvider;
+    this._loginWindowManager = loginWindowManager;
     this._modalDialog = HabboLoginDemoScreen.getModalXmlWindow(
       "login_window",
       this._assetProvider,
@@ -83,46 +83,46 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
   }
   get useExistingSession() {
     if (true) return false;
-    let t = this._window?.findChildByName("useExistingSession");
-    return this._tryExistingSession ? true : (t?.isSelected ?? false);
+    let childByName = this._window?.findChildByName("useExistingSession");
+    return this._tryExistingSession ? true : (childByName?.isSelected ?? false);
   }
   setUseWebApiSelected(t) {
-    let r = this._window?.findChildByName("useTicket");
-    if (r != null) {
+    let childByName = this._window?.findChildByName("useTicket");
+    if (childByName != null) {
       if (t) {
-        r.select();
+        childByName.select();
         return;
       }
-      r.unselect();
+      childByName.unselect();
     }
   }
-  populateUserList(t) {
-    let r = this._window?.findChildByName("list");
-    if (r == null || this._userListItemTemplate == null) return;
-    let a = this._window?.findChildByName("users_info");
-    if (a != null) {
-      a.visible = false;
+  populateUserList(userListEntries) {
+    let childByName = this._window?.findChildByName("list");
+    if (childByName == null || this._userListItemTemplate == null) return;
+    let childByName2 = this._window?.findChildByName("users_info");
+    if (childByName2 != null) {
+      childByName2.visible = false;
     }
-    r.removeListItems();
-    this._userListEntries = t;
-    for (let s of t) {
+    childByName.removeListItems();
+    this._userListEntries = userListEntries;
+    for (let s of userListEntries) {
       let o = this._userListItemTemplate.clone();
       o.id = s.id;
       o.caption = s.name;
       o.procedure = this.listEventHandler;
-      r.addListItem(o);
+      childByName.addListItem(o);
     }
   }
   displayResults(t) {
-    let r = this._window?.findChildByName("text002");
-    if (r != null) {
-      r.text = t;
+    let childByName = this._window?.findChildByName("text002");
+    if (childByName != null) {
+      childByName.text = t;
     }
   }
   showError(t, r, a) {
-    let s = this._window?.findChildByName("users_info");
-    if (s != null) {
-      s.caption = `Received error: ${t} regarding message: ${r}`;
+    let childByName = this._window?.findChildByName("users_info");
+    if (childByName != null) {
+      childByName.caption = `Received error: ${t} regarding message: ${r}`;
     }
   }
   showLoginScreen() {}
@@ -167,12 +167,12 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
   submitLogin() {
     this.windowEventProcessor(WindowEvent.allocate(WindowEvent.WINDOW_EVENT_OK, this._window, null, false));
   }
-  populateCharacterList(t) {
-    this._accounts = t;
+  populateCharacterList(accounts) {
+    this._accounts = accounts;
     let r = CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_CHARACTER_UNIQUE_ID);
     let a = [];
     let s = 0;
-    for (let o of t) {
+    for (let o of accounts) {
       if (o.uniqueId === r) {
         this._selectedAccount = o;
       }
@@ -205,17 +205,17 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     return new DemoCaptchaView();
   }
   captchaReady() {}
-  static getModalXmlWindow(t, r, a, s = "_xml") {
+  static getModalXmlWindow(t, assetLibraryCollection, windowManagerComponent, s = "_xml") {
     let o = null;
     try {
-      o = r?.getAssetByName(t + s) ?? r?.getAssetByName(t) ?? null;
-      let c = o?.content;
-      if (c == null) throw new Error(`Missing xml asset "${t}${s}"`);
-      return a?.buildModalDialogFromXML(c) ?? null;
-    } catch (d) {
+      o = assetLibraryCollection?.getAssetByName(t + s) ?? assetLibraryCollection?.getAssetByName(t) ?? null;
+      let content = o?.content;
+      if (content == null) throw new Error(`Missing xml asset "${t}${s}"`);
+      return windowManagerComponent?.buildModalDialogFromXML(content) ?? null;
+    } catch (error) {
       throw (
         ErrorReportStorage.addDebugData("Communication", `Failed to build modal window ${t}${s}, ${String(o)}!`),
-        d
+        error
       );
     }
   }
@@ -224,10 +224,10 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     this._window.center();
     if (true) {
       this._window.caption = `${this._window.caption} (air)`;
-      let o = this._window.findChildByName("useExistingSession");
-      o?.disable();
-      if (o != null) {
-        o.blend = 0.5;
+      let childByName = this._window.findChildByName("useExistingSession");
+      childByName?.disable();
+      if (childByName != null) {
+        childByName.blend = 0.5;
       }
     }
     this._loginBtn = this._window.findChildByName("login_btn");
@@ -253,17 +253,17 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
       this._passField.text = CommunicationUtils.restorePassword() ?? "";
       this._passField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.windowEventProcessor);
     }
-    let r = this._window.findChildByName("useTicket");
-    r?.addEventListener(WindowMouseEvent.CLICK, this.windowEventProcessorCheckbox);
-    r?.select();
+    let childByName = this._window.findChildByName("useTicket");
+    childByName?.addEventListener(WindowMouseEvent.CLICK, this.windowEventProcessorCheckbox);
+    childByName?.select();
     this._window.findChildByName("useExistingSession")?.unselect();
     if (this._configurationComponent?.getBoolean("try.existing.session")) {
       this._tryExistingSession = true;
       this._window.visible = false;
       this.windowEventProcessor(WindowEvent.allocate(WindowEvent.WINDOW_EVENT_OK, this._window, null, false));
     }
-    let s = this._window.findChildByName("list");
-    this._userListItemTemplate = s?.removeListItemAt(0) ?? null;
+    let childByName2 = this._window.findChildByName("list");
+    this._userListItemTemplate = childByName2?.removeListItemAt(0) ?? null;
     this._environmentsController = new LoginEnvironmentsController(
       this._window.findChildByName("environment_list"),
       this._configurationComponent,
@@ -287,27 +287,27 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
       );
     }
   }, "onEnvironmentSelected");
-  handleKeyUp(t) {
-    if (!t.ctrlKey || this._window == null) return;
-    let r = t.keyCode - 49;
+  handleKeyUp(windowKeyboardEvent) {
+    if (!windowKeyboardEvent.ctrlKey || this._window == null) return;
+    let r = windowKeyboardEvent.keyCode - 49;
     if (r < 0 || r >= 10) return;
-    let a = this._configurationComponent?.getProperty(`login.user.${r}.name`) ?? "";
-    let s = this._configurationComponent?.getProperty(`login.user.${r}.pass`) ?? "";
-    let o = this._window.findChildByName("name_field");
-    let d = this._window.findChildByName("pwd_field");
-    if (a !== "" && o != null) {
-      o.caption = a;
+    let property = this._configurationComponent?.getProperty(`login.user.${r}.name`) ?? "";
+    let property2 = this._configurationComponent?.getProperty(`login.user.${r}.pass`) ?? "";
+    let childByName = this._window.findChildByName("name_field");
+    let childByName2 = this._window.findChildByName("pwd_field");
+    if (property !== "" && childByName != null) {
+      childByName.caption = property;
     }
-    if (s !== "" && d != null) {
-      d.caption = s;
+    if (property2 !== "" && childByName2 != null) {
+      childByName2.caption = property2;
     }
-    o?.setSelection(o.text.length, o.text.length);
-    if (t.cancelable) {
-      t.preventDefault();
-      t.preventWindowOperation();
+    childByName?.setSelection(childByName.text.length, childByName.text.length);
+    if (windowKeyboardEvent.cancelable) {
+      windowKeyboardEvent.preventDefault();
+      windowKeyboardEvent.preventWindowOperation();
     }
-    t.stopImmediatePropagation();
-    t.stopPropagation();
+    windowKeyboardEvent.stopImmediatePropagation();
+    windowKeyboardEvent.stopPropagation();
   }
   windowEventProcessor = __name((t = null, r = null) => {
     if (!(t?.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP && (this.handleKeyUp(t), t.keyCode !== 13))) {
@@ -335,17 +335,17 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     }
   }, "listEventHandler");
   showErrorMessage(t) {
-    let r = this._window?.findChildByName("users_info");
-    if (r != null) {
-      r.caption = `Error:
+    let childByName = this._window?.findChildByName("users_info");
+    if (childByName != null) {
+      childByName.caption = `Error:
 
 ${t}`;
     }
   }
   showInfoMessage(t) {
-    let r = this._window?.findChildByName("users_info");
-    if (r != null) {
-      r.caption = t;
+    let childByName = this._window?.findChildByName("users_info");
+    if (childByName != null) {
+      childByName.caption = t;
     }
   }
 };

@@ -19,17 +19,17 @@ var BadgeLeaderboardResultMessageParser = class {
     this._ownEntry = null;
     return true;
   }
-  parse(e) {
-    this._type = e.readInteger();
-    this._rarity = e.readInteger();
-    this._page = e.readInteger();
-    this._size = e.readInteger();
-    this._totalEntries = e.readInteger();
+  parse(wrapper) {
+    this._type = wrapper.readInteger();
+    this._rarity = wrapper.readInteger();
+    this._page = wrapper.readInteger();
+    this._size = wrapper.readInteger();
+    this._totalEntries = wrapper.readInteger();
     this._entries = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._entries.push(new BadgeLeaderboardEntryData(e));
-    if (e.readBoolean()) {
-      this._ownEntry = new BadgeLeaderboardEntryData(e);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._entries.push(new BadgeLeaderboardEntryData(wrapper));
+    if (wrapper.readBoolean()) {
+      this._ownEntry = new BadgeLeaderboardEntryData(wrapper);
     }
     return true;
   }

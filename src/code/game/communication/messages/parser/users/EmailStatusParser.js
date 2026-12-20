@@ -8,10 +8,10 @@ var EmailStatusParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.email = e.readString();
-    this.isVerified = e.readBoolean();
-    this.allowChange = e.readBoolean();
+  parse(wrapper) {
+    this.email = wrapper.readString();
+    this.isVerified = wrapper.readBoolean();
+    this.allowChange = wrapper.readBoolean();
     return true;
   }
 };

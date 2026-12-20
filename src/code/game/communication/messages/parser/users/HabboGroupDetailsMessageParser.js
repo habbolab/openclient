@@ -7,8 +7,8 @@ var HabboGroupDetailsMessageParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
-    this.data = new HabboGroupDetailsData(e);
+  parse(wrapper) {
+    this.data = new HabboGroupDetailsData(wrapper);
     return true;
   }
 };

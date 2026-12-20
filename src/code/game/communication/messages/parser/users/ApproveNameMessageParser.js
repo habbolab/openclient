@@ -9,9 +9,9 @@ var ApproveNameMessageParser = class {
     this.nameValidationInfo = null;
     return true;
   }
-  parse(e) {
-    this.result = e.readInteger();
-    this.nameValidationInfo = e.readString();
+  parse(wrapper) {
+    this.result = wrapper.readInteger();
+    this.nameValidationInfo = wrapper.readString();
     return true;
   }
 };

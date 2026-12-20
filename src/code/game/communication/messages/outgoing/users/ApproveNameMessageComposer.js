@@ -4,9 +4,9 @@ var ApproveNameMessageComposer = class {
   }
   _name;
   _type;
-  constructor(e, t) {
-    this._name = e;
-    this._type = t;
+  constructor(name, type) {
+    this._name = name;
+    this._type = type;
   }
   getMessageArray() {
     return [this._name, this._type];

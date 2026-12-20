@@ -29,26 +29,26 @@ var HabboGroupDetailsData = class HabboGroupDetailsData {
   membersCanDecorate;
   pendingMemberCount;
   hasBoard;
-  constructor(e) {
-    this.groupId = e.readInteger();
-    this.isGuild = e.readBoolean();
-    this.type = e.readInteger();
-    this.groupName = e.readString();
-    this.description = e.readString();
-    this.badgeCode = e.readString();
-    this.roomId = e.readInteger();
-    this.roomName = e.readString();
-    this.status = e.readInteger();
-    this.totalMembers = e.readInteger();
-    this.favourite = e.readBoolean();
-    this.creationDate = e.readString();
-    this.isOwner = e.readBoolean();
-    this.isAdmin = e.readBoolean();
-    this.ownerName = e.readString();
-    this.openDetails = e.readBoolean();
-    this.membersCanDecorate = e.readBoolean();
-    this.pendingMemberCount = e.readInteger();
-    this.hasBoard = e.readBoolean();
+  constructor(wrapper) {
+    this.groupId = wrapper.readInteger();
+    this.isGuild = wrapper.readBoolean();
+    this.type = wrapper.readInteger();
+    this.groupName = wrapper.readString();
+    this.description = wrapper.readString();
+    this.badgeCode = wrapper.readString();
+    this.roomId = wrapper.readInteger();
+    this.roomName = wrapper.readString();
+    this.status = wrapper.readInteger();
+    this.totalMembers = wrapper.readInteger();
+    this.favourite = wrapper.readBoolean();
+    this.creationDate = wrapper.readString();
+    this.isOwner = wrapper.readBoolean();
+    this.isAdmin = wrapper.readBoolean();
+    this.ownerName = wrapper.readString();
+    this.openDetails = wrapper.readBoolean();
+    this.membersCanDecorate = wrapper.readBoolean();
+    this.pendingMemberCount = wrapper.readInteger();
+    this.hasBoard = wrapper.readBoolean();
   }
   get joiningAllowed() {
     return (

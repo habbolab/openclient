@@ -7,8 +7,8 @@ var ExtendedProfileMessageParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
-    this.data = new ExtendedProfileData(e);
+  parse(wrapper) {
+    this.data = new ExtendedProfileData(wrapper);
     return true;
   }
 };

@@ -31,17 +31,17 @@ var HabboGroupBrowserEntryData = class HabboGroupBrowserEntryData extends HabboG
       }
   }
   static _rd98e549eaadd1c(e, t, r = 0, a = "") {
-    let s = new HabboGroupBrowserEntryData();
-    s.groupId = e.groupId;
-    s.name = e.name;
-    s.description = e.description;
-    s.badgeCode = e.badgeCode;
-    s._r752b05f5bffb75 = e._r752b05f5bffb75;
-    s._re057951240c6b4 = e._re057951240c6b4;
-    s.homeRoomId = e.homeRoomId;
-    s._reaf86645649809 = t;
-    s._rb2032b854dff7d = r;
-    s._r1a3bb10bc46251 = a;
-    return s;
+    let habboGroupBrowserEntryData = new HabboGroupBrowserEntryData();
+    habboGroupBrowserEntryData.groupId = e.groupId;
+    habboGroupBrowserEntryData.name = e.name;
+    habboGroupBrowserEntryData.description = e.description;
+    habboGroupBrowserEntryData.badgeCode = e.badgeCode;
+    habboGroupBrowserEntryData._r752b05f5bffb75 = e._r752b05f5bffb75;
+    habboGroupBrowserEntryData._re057951240c6b4 = e._re057951240c6b4;
+    habboGroupBrowserEntryData.homeRoomId = e.homeRoomId;
+    habboGroupBrowserEntryData._reaf86645649809 = t;
+    habboGroupBrowserEntryData._rb2032b854dff7d = r;
+    habboGroupBrowserEntryData._r1a3bb10bc46251 = a;
+    return habboGroupBrowserEntryData;
   }
 };

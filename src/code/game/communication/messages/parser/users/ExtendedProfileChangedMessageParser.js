@@ -6,8 +6,8 @@ var ExtendedProfileChangedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.userId = e.readInteger();
+  parse(wrapper) {
+    this.userId = wrapper.readInteger();
     return true;
   }
 };

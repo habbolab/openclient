@@ -8,8 +8,8 @@ var AccountSafetyLockStatusChangeMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.status = e.readInteger();
+  parse(wrapper) {
+    this.status = wrapper.readInteger();
     return true;
   }
 };

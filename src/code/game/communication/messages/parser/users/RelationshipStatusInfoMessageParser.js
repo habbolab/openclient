@@ -11,13 +11,13 @@ var RelationshipStatusInfoMessageParser = class {
     }
     return true;
   }
-  parse(e) {
-    this.userId = e.readInteger();
+  parse(wrapper) {
+    this.userId = wrapper.readInteger();
     this.relationshipStatusMap = new HabboMap();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new RelationshipStatusInfo(e);
-      this.relationshipStatusMap.add(a.relationshipStatusType, a);
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let relationshipStatusInfo = new RelationshipStatusInfo(wrapper);
+      this.relationshipStatusMap.add(relationshipStatusInfo.relationshipStatusType, relationshipStatusInfo);
     }
     return true;
   }

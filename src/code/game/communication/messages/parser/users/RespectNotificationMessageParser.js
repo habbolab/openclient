@@ -7,9 +7,9 @@ var RespectNotificationMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.userId = e.readInteger();
-    this.respectTotal = e.readInteger();
+  parse(wrapper) {
+    this.userId = wrapper.readInteger();
+    this.respectTotal = wrapper.readInteger();
     return true;
   }
 };

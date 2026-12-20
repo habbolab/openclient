@@ -10,14 +10,14 @@ var HabboGroupEntryData = class {
   favourite;
   ownerId;
   hasForum;
-  constructor(e) {
-    this.groupId = e.readInteger();
-    this.groupName = e.readString();
-    this.badgeCode = e.readString();
-    this.primaryColor = e.readString();
-    this.secondaryColor = e.readString();
-    this.favourite = e.readBoolean();
-    this.ownerId = e.readInteger();
-    this.hasForum = e.readBoolean();
+  constructor(wrapper) {
+    this.groupId = wrapper.readInteger();
+    this.groupName = wrapper.readString();
+    this.badgeCode = wrapper.readString();
+    this.primaryColor = wrapper.readString();
+    this.secondaryColor = wrapper.readString();
+    this.favourite = wrapper.readBoolean();
+    this.ownerId = wrapper.readInteger();
+    this.hasForum = wrapper.readBoolean();
   }
 };

@@ -4,8 +4,8 @@ var BlockUserUpdateMessageEvent = class extends CoreMessageEvent {
   }
   static BLOCKED = 1;
   static UNBLOCKED = 0;
-  constructor(e) {
-    super(e, BlockUserUpdateMessageParser);
+  constructor(callback) {
+    super(callback, BlockUserUpdateMessageParser);
   }
   get result() {
     return this._parser.result;

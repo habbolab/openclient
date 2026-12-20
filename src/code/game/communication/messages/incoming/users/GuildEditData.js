@@ -17,25 +17,25 @@ var GuildEditData = class {
   badgeSettings = [];
   badgeCode;
   membershipCount;
-  constructor(e) {
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++)
-      this.ownedRooms.push(new RoomEntryData(e.readInteger(), e.readString(), e.readBoolean()));
-    this.isOwner = e.readBoolean();
-    this.groupId = e.readInteger();
-    this.groupName = e.readString();
-    this.groupDesc = e.readString();
-    this.baseRoomId = e.readInteger();
-    this.primaryColorId = e.readInteger();
-    this.secondaryColorId = e.readInteger();
-    this.guildType = e.readInteger();
-    this.guildRightsLevel = e.readInteger();
-    this.locked = e.readBoolean();
-    this.url = e.readString();
-    t = e.readInteger();
-    for (let r = 0; r < t; r++) this.badgeSettings.push(new GuildBadgeSettings(e));
-    this.badgeCode = e.readString();
-    this.membershipCount = e.readInteger();
+  constructor(wrapper) {
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++)
+      this.ownedRooms.push(new RoomEntryData(wrapper.readInteger(), wrapper.readString(), wrapper.readBoolean()));
+    this.isOwner = wrapper.readBoolean();
+    this.groupId = wrapper.readInteger();
+    this.groupName = wrapper.readString();
+    this.groupDesc = wrapper.readString();
+    this.baseRoomId = wrapper.readInteger();
+    this.primaryColorId = wrapper.readInteger();
+    this.secondaryColorId = wrapper.readInteger();
+    this.guildType = wrapper.readInteger();
+    this.guildRightsLevel = wrapper.readInteger();
+    this.locked = wrapper.readBoolean();
+    this.url = wrapper.readString();
+    count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this.badgeSettings.push(new GuildBadgeSettings(wrapper));
+    this.badgeCode = wrapper.readString();
+    this.membershipCount = wrapper.readInteger();
   }
   get exists() {
     return true;

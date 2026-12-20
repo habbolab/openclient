@@ -8,9 +8,9 @@ var GroupMembershipRequestedMessageParser = class {
     this.requester = null;
     return true;
   }
-  parse(e) {
-    this.groupId = e.readInteger();
-    this.requester = new MemberData(e);
+  parse(wrapper) {
+    this.groupId = wrapper.readInteger();
+    this.requester = new MemberData(wrapper);
     return true;
   }
 };

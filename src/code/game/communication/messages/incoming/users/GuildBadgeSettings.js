@@ -5,9 +5,9 @@ var GuildBadgeSettings = class {
   partId;
   colorId;
   position;
-  constructor(e) {
-    this.partId = e.readInteger();
-    this.colorId = e.readInteger();
-    this.position = e.readInteger();
+  constructor(wrapper) {
+    this.partId = wrapper.readInteger();
+    this.colorId = wrapper.readInteger();
+    this.position = wrapper.readInteger();
   }
 };

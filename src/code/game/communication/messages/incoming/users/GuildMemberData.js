@@ -14,23 +14,23 @@ var GuildMemberData = class GuildMemberData {
   searchType;
   userNameFilter;
   _entriesByUserId = new Map();
-  constructor(e) {
-    this.groupId = e.readInteger();
-    this.groupName = e.readString();
-    this.baseRoomId = e.readInteger();
-    this.badgeCode = e.readString();
-    this._totalEntries = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) {
-      let a = new MemberData(e);
-      this.entries.push(a);
-      this._entriesByUserId.set(a.userId, a);
+  constructor(wrapper) {
+    this.groupId = wrapper.readInteger();
+    this.groupName = wrapper.readString();
+    this.baseRoomId = wrapper.readInteger();
+    this.badgeCode = wrapper.readString();
+    this._totalEntries = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) {
+      let memberData = new MemberData(wrapper);
+      this.entries.push(memberData);
+      this._entriesByUserId.set(memberData.userId, memberData);
     }
-    this.allowedToManage = e.readBoolean();
-    this.pageSize = e.readInteger();
-    this.pageIndex = e.readInteger();
-    this.searchType = e.readInteger();
-    this.userNameFilter = e.readString();
+    this.allowedToManage = wrapper.readBoolean();
+    this.pageSize = wrapper.readInteger();
+    this.pageIndex = wrapper.readInteger();
+    this.searchType = wrapper.readInteger();
+    this.userNameFilter = wrapper.readString();
   }
   get totalEntries() {
     return this._totalEntries;
@@ -38,14 +38,14 @@ var GuildMemberData = class GuildMemberData {
   get totalPages() {
     return Math.max(1, Math.ceil(this.totalEntries / this.pageSize));
   }
-  update(e) {
-    this._entriesByUserId.set(e.userId, e);
-    for (let t = 0; t < this.entries.length; t++)
-      if (this.entries[t].userId === e.userId) {
-        this.entries[t] = e;
+  update(memberData) {
+    this._entriesByUserId.set(memberData.userId, memberData);
+    for (let i = 0; i < this.entries.length; i++)
+      if (this.entries[i].userId === memberData.userId) {
+        this.entries[i] = memberData;
         return;
       }
-    this.entries.push(e);
+    this.entries.push(memberData);
   }
   remove(e) {
     GuildMemberData.removeFromArray(e, this.entries);

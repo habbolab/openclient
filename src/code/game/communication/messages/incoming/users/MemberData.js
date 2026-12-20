@@ -14,13 +14,13 @@ var MemberData = class MemberData {
   userName;
   figure;
   memberSince;
-  constructor(e) {
-    this._type = e.readInteger();
-    this.userId = e.readInteger();
-    this.userName = e.readString();
-    this.figure = e.readString();
-    this.memberSince = e.readString();
-    this._reaf86645649809 = this.invited ? e.readInteger() : 0;
+  constructor(wrapper) {
+    this._type = wrapper.readInteger();
+    this.userId = wrapper.readInteger();
+    this.userName = wrapper.readString();
+    this.figure = wrapper.readString();
+    this.memberSince = wrapper.readString();
+    this._reaf86645649809 = this.invited ? wrapper.readInteger() : 0;
   }
   get admin() {
     return this._type === MemberData.TYPE_ADMIN;

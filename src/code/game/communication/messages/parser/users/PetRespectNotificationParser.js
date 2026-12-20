@@ -10,10 +10,10 @@ var PetRespectNotificationParser = class PetRespectNotificationParser {
     this.petData = null;
     return true;
   }
-  parse(e) {
-    this.respect = e.readInteger();
-    this.petOwnerId = e.readInteger();
-    this.petData = new PetData(e, { includesRoom: false });
+  parse(wrapper) {
+    this.respect = wrapper.readInteger();
+    this.petOwnerId = wrapper.readInteger();
+    this.petData = new PetData(wrapper, { includesRoom: false });
     return true;
   }
   isTreat() {

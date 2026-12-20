@@ -5,9 +5,9 @@ var BadgePartData = class {
   id;
   fileName;
   maskFileName;
-  constructor(e) {
-    this.id = e.readInteger();
-    this.fileName = e.readString();
-    this.maskFileName = e.readString();
+  constructor(wrapper) {
+    this.id = wrapper.readInteger();
+    this.fileName = wrapper.readString();
+    this.maskFileName = wrapper.readString();
   }
 };

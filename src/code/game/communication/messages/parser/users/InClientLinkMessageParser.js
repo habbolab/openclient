@@ -7,8 +7,8 @@ var InClientLinkMessageParser = class {
     this.link = null;
     return true;
   }
-  parse(e) {
-    this.link = e.readString();
+  parse(wrapper) {
+    this.link = wrapper.readString();
     return true;
   }
 };

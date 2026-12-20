@@ -1,7 +1,7 @@
 var WebApiRequest = class extends ApiRequest {
-  constructor(t, r, a = true) {
+  constructor(t, r, requiresSession = true) {
     super(r, t);
-    this._requiresSession = a;
+    this._requiresSession = requiresSession;
   }
   static {
     __name(this, "WebApiRequest");

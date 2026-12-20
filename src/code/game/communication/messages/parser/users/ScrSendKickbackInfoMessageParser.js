@@ -7,8 +7,8 @@ var ScrSendKickbackInfoMessageParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
-    this.data = new ScrKickbackData(e);
+  parse(wrapper) {
+    this.data = new ScrKickbackData(wrapper);
     return true;
   }
 };

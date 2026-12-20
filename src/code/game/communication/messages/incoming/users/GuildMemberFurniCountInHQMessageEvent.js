@@ -2,8 +2,8 @@ var GuildMemberFurniCountInHQMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "GuildMemberFurniCountInHQMessageEvent");
   }
-  constructor(e) {
-    super(e, GuildMemberFurniCountInHQMessageParser);
+  constructor(callback) {
+    super(callback, GuildMemberFurniCountInHQMessageParser);
   }
   userId() {
     return this._parser.userId;

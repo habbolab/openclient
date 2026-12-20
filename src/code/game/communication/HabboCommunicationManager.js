@@ -6,9 +6,9 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     __tv(this, "HabboCommunicationManager");
   }
   static MAX_CONNECTION_ATTEMPTS = 2;
-  constructor(e, t = 0, r = null) {
+  constructor(e, t = 0, assetLibraryCollection = null) {
     let a = __li;
-    super(e, t, r);
+    super(e, t, assetLibraryCollection);
     this._communication ??= null;
     this._messages ??= new HabboMessages();
     this._host ??= "";
@@ -38,21 +38,21 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
       }, "LxVCd"),
     };
     return super.dependencies.concat([
-      new ComponentDependency(new IIDCoreCommunicationManager(), (r) => {
+      new ComponentDependency(new IIDCoreCommunicationManager(), (communication) => {
         let a = __li;
-        this._communication = r;
+        this._communication = communication;
       }),
       new ComponentDependency(
         new IIDHabboConfigurationManager(),
-        (r) => {
+        (communicationConfiguration) => {
           let a = __li;
-          this._communicationConfiguration = r;
+          this._communicationConfiguration = communicationConfiguration;
         },
         false,
         [
           {
             type: FlashEvent.COMPLETE,
-            callback: t.LxVCd(__tv, (r) => this.handleConfigurationComplete(r), "callback"),
+            callback: t.LxVCd(__tv, (event) => this.handleConfigurationComplete(event), "callback"),
           },
         ],
       ),
@@ -64,9 +64,9 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   get mode() {
     return 0;
   }
-  set mode(e) {
+  set mode(mode) {
     let t = __li;
-    this._mode = e;
+    this._mode = mode;
   }
   get port() {
     let e = __li;
@@ -77,24 +77,24 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   get suggestedLoginActions() {
     return this._suggestedLoginActions;
   }
-  set suggestedLoginActions(e) {
+  set suggestedLoginActions(suggestedLoginActions) {
     let t = __li;
-    this._suggestedLoginActions = e;
+    this._suggestedLoginActions = suggestedLoginActions;
   }
-  set tcpNoDelay(e) {
+  set tcpNoDelay(tcpNoDelay) {
     let t = __li;
-    this._tcpNoDelay = e;
+    this._tcpNoDelay = tcpNoDelay;
   }
   initComponent() {
     let e = __li;
     this.ensureDefaults();
-    this.onAuthenticated ??= (t) => this.handleAuthenticated(t);
+    this.onAuthenticated ??= (event) => this.handleAuthenticated(event);
     this.context.events?.addEventListener?.(HabboCommunicationEvent.AUTHENTICATED, this.onAuthenticated);
     this._connection = this._communication?.createConnection(this) ?? null;
     this._connection?.registerMessageClasses(this._messages);
-    this._connection?.addListener(IOErrorEvent.IO_ERROR, (t) => this.onIOError(t));
-    this._connection?.addListener(SecurityErrorEvent.SECURITY_ERROR, (t) => this.onSecurityError(t));
-    this._connection?.addListener(FlashEvent.CONNECT, (t) => this.onConnect(t));
+    this._connection?.addListener(IOErrorEvent.IO_ERROR, (event) => this.onIOError(event));
+    this._connection?.addListener(SecurityErrorEvent.SECURITY_ERROR, (event) => this.onSecurityError(event));
+    this._connection?.addListener(FlashEvent.CONNECT, (event) => this.onConnect(event));
     this.updateHostParameters();
     if (this._communicationConfiguration != null && !this._communicationConfiguration.locked) {
       this._connection?.isConfigured?.();
@@ -144,8 +144,8 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
       d = this.getProperty(HabboCommunicationManager.getKeyValue([this._hostKeyPart, o, a, r], 0), null);
     } else {
       let f = [];
-      for (let l = 1; l < 5; l++)
-        switch (((c = c.substring(0, c.length - l)), l)) {
+      for (let i = 1; i < 5; i++)
+        switch (((c = c.substring(0, c.length - i)), i)) {
           case 3:
             f.push(a);
             break;
@@ -195,14 +195,14 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
         break;
     }
   }
-  addHabboConnectionMessageEvent(e) {
+  addHabboConnectionMessageEvent(messageEvent) {
     let t = __li;
-    this._connection?.addMessageEvent(e);
-    return e;
+    this._connection?.addMessageEvent(messageEvent);
+    return messageEvent;
   }
-  removeHabboConnectionMessageEvent(e) {
+  removeHabboConnectionMessageEvent(messageEvent) {
     let t = __li;
-    this._connection?.removeMessageEvent(e);
+    this._connection?.removeMessageEvent(messageEvent);
   }
   connectionInit(e, t) {
     let r = __li;
@@ -224,9 +224,9 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_SENT_MESSAGE_TIME, String(Date.now()));
     this.appendMessageQueueLog("S:" + e);
   }
-  messageParseError(e) {
+  messageParseError(wrapper) {
     let t = __li;
-    ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_SENT_MESSAGE_DATA, String(e));
+    ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_SENT_MESSAGE_DATA, String(wrapper));
     ErrorReportStorage.addDebugData("MESSAGE_QUEUE", this._messageQueueLog);
   }
   setMessageQueueErrorDebugData() {
@@ -242,11 +242,11 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   createHabboWebApiSession(e, t) {
     let r = __li;
     this.resetHabboWebApiSession();
-    let a = new HabboWebApiSession(t);
-    a.addListener(e);
-    this._habboWebApiSession = a;
+    let habboWebApiSession = new HabboWebApiSession(t);
+    habboWebApiSession.addListener(e);
+    this._habboWebApiSession = habboWebApiSession;
     this.events.dispatchEvent?.(new FlashEvent(HabboCommunicationEvent.POCKET_SESSION_CREATED));
-    return a;
+    return habboWebApiSession;
   }
   getHabboWebApiSession() {
     return this._habboWebApiSession;
@@ -352,7 +352,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     );
     this.scheduleNextPortAttempt();
   }, "onSecurityError");
-  handleAuthenticated(e) {
+  handleAuthenticated(event) {
     let t = __li;
     this._connection?.isAuthenticated?.();
   }
@@ -363,10 +363,10 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
         return s(o);
       }, "jGGcY"),
     };
-    let a = e.getParser().blockedMessageId;
-    ErrorReportStorage.addDebugData("AntiSpamBlockedMessage", r.jGGcY(String, a));
+    let blockedMessageId = e.getParser().blockedMessageId;
+    ErrorReportStorage.addDebugData("AntiSpamBlockedMessage", r.jGGcY(String, blockedMessageId));
   }, "onAntiSpamTriggered");
-  handleConfigurationComplete(e) {
+  handleConfigurationComplete(event) {
     let t = __li;
     this._connection?.isConfigured?.();
   }

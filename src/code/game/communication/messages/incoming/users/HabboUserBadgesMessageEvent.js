@@ -2,8 +2,8 @@ var HabboUserBadgesMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "HabboUserBadgesMessageEvent");
   }
-  constructor(e) {
-    super(e, HabboUserBadgesMessageParser);
+  constructor(callback) {
+    super(callback, HabboUserBadgesMessageParser);
   }
   get badges() {
     return this._parser.badges;

@@ -18,16 +18,16 @@ var GroupInvitationUpdateMessageParser = class {
     this._r1a3bb10bc46251 = "";
     return true;
   }
-  parse(e) {
-    this.changeType = e.readInteger();
-    this._reaf86645649809 = e.readInteger();
-    this.groupId = e.readInteger();
-    this._r95e301e53ba056 = e.readInteger();
+  parse(wrapper) {
+    this.changeType = wrapper.readInteger();
+    this._reaf86645649809 = wrapper.readInteger();
+    this.groupId = wrapper.readInteger();
+    this._r95e301e53ba056 = wrapper.readInteger();
     if (this.changeType === 0) {
-      this._rdeb9381208b880 = e.readInteger();
-      this.group = new HabboGroupSummaryData(e);
-      this._rb2032b854dff7d = e.readInteger();
-      this._r1a3bb10bc46251 = e.readString();
+      this._rdeb9381208b880 = wrapper.readInteger();
+      this.group = new HabboGroupSummaryData(wrapper);
+      this._rb2032b854dff7d = wrapper.readInteger();
+      this._r1a3bb10bc46251 = wrapper.readString();
     }
     return true;
   }

@@ -2,8 +2,8 @@ var HandItemReceivedMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "HandItemReceivedMessageEvent");
   }
-  constructor(e) {
-    super(e, HandItemReceivedMessageParser);
+  constructor(callback) {
+    super(callback, HandItemReceivedMessageParser);
   }
   get giverUserId() {
     return this._parser.giverUserId;

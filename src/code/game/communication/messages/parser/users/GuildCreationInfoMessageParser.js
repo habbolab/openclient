@@ -7,8 +7,8 @@ var GuildCreationInfoMessageParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
-    this.data = new GuildCreationData(e);
+  parse(wrapper) {
+    this.data = new GuildCreationData(wrapper);
     return true;
   }
 };

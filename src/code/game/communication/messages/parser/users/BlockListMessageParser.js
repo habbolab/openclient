@@ -6,10 +6,10 @@ var BlockListMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._blockedUserIds = [];
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._blockedUserIds.push(e.readInteger());
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._blockedUserIds.push(wrapper.readInteger());
     return true;
   }
   get blockedUsers() {

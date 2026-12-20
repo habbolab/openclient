@@ -64,8 +64,8 @@ var webApiRequests = {
   setDeviceToken: new WebApiRequest(HabboWebApiMethod.SET_DEVICE_TOKEN, URLRequestMethod.POST, true),
 };
 var HabboWebApiSession = class {
-  constructor(e) {
-    this._apiBaseUrl = e;
+  constructor(apiBaseUrl) {
+    this._apiBaseUrl = apiBaseUrl;
     let t =
       CommunicationUtils.readSOLString(
         CommunicationUtils.SOL_PROPERTY_MACHINE_ID,
@@ -87,24 +87,24 @@ var HabboWebApiSession = class {
   _lastVariables = null;
   _lastReplacementProperties = null;
   _captchaRequiredUri = null;
-  setCaptchaToken(e) {
-    this._captchaToken = e;
+  setCaptchaToken(captchaToken) {
+    this._captchaToken = captchaToken;
     if (this._lastRequest != null && this._captchaRequiredUri === this._lastRequest.uri) {
-      let t = this.getMethodForRequest(this._lastRequest);
-      if (t != null) {
-        this.executeRequest(t, this._lastVariables, this._lastReplacementProperties);
+      let methodForRequest = this.getMethodForRequest(this._lastRequest);
+      if (methodForRequest != null) {
+        this.executeRequest(methodForRequest, this._lastVariables, this._lastReplacementProperties);
         return true;
       }
     }
     return false;
   }
-  addListener(e) {
-    return this._listeners.includes(e) ? false : (this._listeners.push(e), true);
+  addListener(listener) {
+    return this._listeners.includes(listener) ? false : (this._listeners.push(listener), true);
   }
-  removeListener(e) {
-    let t = this._listeners.indexOf(e);
-    if (t >= 0) {
-      this._listeners.splice(t, 1);
+  removeListener(listener) {
+    let index = this._listeners.indexOf(listener);
+    if (index >= 0) {
+      this._listeners.splice(index, 1);
     }
   }
   dispatchApiResponse(e, t) {
@@ -119,7 +119,7 @@ var HabboWebApiSession = class {
         r.webApiRawResponse(e, t);
       }
   }
-  apiError(e, t, r, a, s = false) {
+  apiError(captchaRequiredUri, t, r, a, s = false) {
     let o = null;
     let d = a;
     this._captchaRequiredUri = null;
@@ -141,13 +141,13 @@ var HabboWebApiSession = class {
       case HabboWebApiError.REGISTRATION_CAPTCHA_EMPTY:
       case HabboWebApiError.REGISTRATION_CAPTCHA_INVALID:
         if (o == null || o.length === 1) {
-          this._captchaRequiredUri = e;
+          this._captchaRequiredUri = captchaRequiredUri;
         }
         break;
     }
     for (let f of this._listeners)
       if (!f.disposed) {
-        f.habboWebApiError(e, t, r, d, s);
+        f.habboWebApiError(captchaRequiredUri, t, r, d, s);
       }
   }
   dispose() {
@@ -162,11 +162,11 @@ var HabboWebApiSession = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  emailChange(e) {
-    this.executeRequestWithParams("emailChange", { newEmail: e });
+  emailChange(newEmail) {
+    this.executeRequestWithParams("emailChange", { newEmail });
   }
-  passwordChange(e) {
-    this.executeRequestWithParams("passwordChange", { newPassword: e });
+  passwordChange(newPassword) {
+    this.executeRequestWithParams("passwordChange", { newPassword });
   }
   tosAccept() {
     this.executeRequest("tosAccept");
@@ -183,17 +183,17 @@ var HabboWebApiSession = class {
   time() {
     this.executeRequest("time");
   }
-  activate(e) {
-    this.executeRequestWithParams("activate", { token: e });
+  activate(token) {
+    this.executeRequestWithParams("activate", { token });
   }
-  login(e, t) {
-    this.executeRequestWithParams("login", { email: e, password: t });
+  login(email, password) {
+    this.executeRequestWithParams("login", { email, password });
   }
-  facebook(e) {
-    this.executeRequestWithParams("facebook", { accessToken: e });
+  facebook(accessToken) {
+    this.executeRequestWithParams("facebook", { accessToken });
   }
-  rpx(e) {
-    this.executeRequestWithParams("rpx", { token: e });
+  rpx(token) {
+    this.executeRequestWithParams("rpx", { token });
   }
   logout() {
     this.executeRequest("logout");
@@ -201,11 +201,11 @@ var HabboWebApiSession = class {
   authenticateUser() {
     this.executeRequest("authenticateUser");
   }
-  forgotPassword(e) {
-    this.executeRequestWithParams("forgotPassword", { email: e });
+  forgotPassword(email) {
+    this.executeRequestWithParams("forgotPassword", { email });
   }
-  changePassword(e, t, r, a) {
-    this.executeRequestWithParams("changePassword", { token: e, password: t, answer1: r, answer2: a });
+  changePassword(token, password, answer1, answer2) {
+    this.executeRequestWithParams("changePassword", { token, password, answer1, answer2 });
   }
   groups(e) {
     this.executeRequest("groups", null, ["id", e]);
@@ -216,14 +216,14 @@ var HabboWebApiSession = class {
   hello() {
     this.executeRequest("hello");
   }
-  register(e, t, r, a, s, o, d) {
-    this._captchaToken = d;
+  register(email, t, day, month, year, termsOfServiceAccepted, captchaToken) {
+    this._captchaToken = captchaToken;
     this.executeRequestWithParams("register", {
-      email: e,
+      email,
       password: t,
       passwordRepeated: t,
-      birthdate: { day: r, month: a, year: s },
-      termsOfServiceAccepted: o,
+      birthdate: { day, month, year },
+      termsOfServiceAccepted,
     });
   }
   popularRooms() {
@@ -235,26 +235,26 @@ var HabboWebApiSession = class {
   hotlooks() {
     this.executeRequest("hotlooks");
   }
-  logCrash(e) {
-    this.executeRequestWithParams("logCrash", { message: e });
+  logCrash(message) {
+    this.executeRequestWithParams("logCrash", { message });
   }
-  logError(e) {
-    this.executeRequestWithParams("logError", { message: e });
+  logError(message) {
+    this.executeRequestWithParams("logError", { message });
   }
-  logLoginStep(e, t) {
-    this.executeRequestWithParams("logLoginStep", { step: e, data: t });
+  logLoginStep(step, data) {
+    this.executeRequestWithParams("logLoginStep", { step, data });
   }
   clientUrl() {
     this.executeRequest("clientUrl");
   }
-  nameCheck(e) {
-    this.executeRequestWithParams("nameCheck", { name: e });
+  nameCheck(name) {
+    this.executeRequestWithParams("nameCheck", { name });
   }
-  selectUser(e) {
-    this.executeRequestWithParams("selectUser", { name: e });
+  selectUser(name) {
+    this.executeRequestWithParams("selectUser", { name });
   }
-  selectRoom(e) {
-    this.executeRequestWithParams("selectRoom", { roomIndex: e });
+  selectRoom(roomIndex) {
+    this.executeRequestWithParams("selectRoom", { roomIndex });
   }
   safetyLockStatus() {
     this.executeRequest("safetyLockStatus");
@@ -265,20 +265,14 @@ var HabboWebApiSession = class {
   resetTrustedLogins() {
     this.executeRequest("resetTrustedLogins");
   }
-  safetyLockSave(e, t, r, a, s) {
-    this.executeRequestWithParams("safetyLockSave", {
-      password: e,
-      questionId1: t,
-      answer1: r,
-      questionId2: a,
-      answer2: s,
-    });
+  safetyLockSave(password, questionId1, answer1, questionId2, answer2) {
+    this.executeRequestWithParams("safetyLockSave", { password, questionId1, answer1, questionId2, answer2 });
   }
   safetyLockQuestions() {
     this.executeRequest("safetyLockQuestions");
   }
-  safetyLockUnlock(e, t, r) {
-    this.executeRequestWithParams("safetyLockUnlock", { answer1: e, answer2: t, trustDevice: r });
+  safetyLockUnlock(answer1, answer2, trustDevice) {
+    this.executeRequestWithParams("safetyLockUnlock", { answer1, answer2, trustDevice });
   }
   commonFriends(e) {
     this.executeRequest("commonFriends", null, ["id", e]);
@@ -295,8 +289,8 @@ var HabboWebApiSession = class {
   saveUser() {
     this.executeRequest("saveUser");
   }
-  saveVisibility(e) {
-    this.executeRequestWithParams("saveVisibility", { visibility: e });
+  saveVisibility(visibility) {
+    this.executeRequestWithParams("saveVisibility", { visibility });
   }
   campaignMessages() {
     this.executeRequest("campaignMessages");
@@ -319,20 +313,20 @@ var HabboWebApiSession = class {
   friendRequestsReceived() {
     this.executeRequest("friendRequestsReceived");
   }
-  saveLooks(e, t) {
-    this.executeRequestWithParams("saveLooks", { figure: e, gender: t });
+  saveLooks(figure, gender) {
+    this.executeRequestWithParams("saveLooks", { figure, gender });
   }
   avatars() {
     this.executeRequest("avatars");
   }
-  selectAvatar(e) {
-    this.executeRequestWithParams("selectAvatar", { uniqueId: e });
+  selectAvatar(uniqueId) {
+    this.executeRequestWithParams("selectAvatar", { uniqueId });
   }
-  changeEmail(e, t) {
-    this.executeRequestWithParams("changeEmail", { newEmail: e, currentPassword: t });
+  changeEmail(newEmail, currentPassword) {
+    this.executeRequestWithParams("changeEmail", { newEmail, currentPassword });
   }
-  createAvatar(e) {
-    this.executeRequestWithParams("createAvatar", { name: e });
+  createAvatar(name) {
+    this.executeRequestWithParams("createAvatar", { name });
   }
   profile() {
     this.executeRequest("profile");
@@ -340,38 +334,38 @@ var HabboWebApiSession = class {
   ssoToken() {
     this.executeRequest("ssoToken");
   }
-  validateItunesIAP(e, t, r, a) {
-    this.executeRequestWithParams("validateItunesIAP", { transactionId: e, receipt: t, centPrice: r, priceLocale: a });
+  validateItunesIAP(transactionId, receipt, centPrice, priceLocale) {
+    this.executeRequestWithParams("validateItunesIAP", { transactionId, receipt, centPrice, priceLocale });
   }
-  validatePlaystoreIAP(e, t, r, a, s) {
+  validatePlaystoreIAP(transactionId, receipt, centPrice, priceLocale, signature) {
     this.executeRequestWithParams("validatePlaystoreIAP", {
-      transactionId: e,
-      receipt: t,
-      centPrice: r,
-      priceLocale: a,
-      signature: s,
+      transactionId,
+      receipt,
+      centPrice,
+      priceLocale,
+      signature,
     });
   }
-  setDeviceToken(e) {
-    this._deviceToken = e;
-    this.executeRequestWithParams("setDeviceToken", { device_token: e });
+  setDeviceToken(deviceToken) {
+    this._deviceToken = deviceToken;
+    this.executeRequestWithParams("setDeviceToken", { device_token: deviceToken });
   }
   getDeviceToken() {
     return this._deviceToken;
   }
   executeRequestWithParams(e, t) {
-    let r = new URLVariables();
-    Object.assign(r, t);
-    this.executeRequest(e, r);
+    let urlVariables = new URLVariables();
+    Object.assign(urlVariables, t);
+    this.executeRequest(e, urlVariables);
   }
   createDeviceId(e) {
-    let t = new SHA1();
+    let sha1 = new SHA1();
     let r = Hex.fromString(`${deviceIdSalt}${e}`);
-    let a = t.hash(ByteArray.fromBytesCopy(Hex.toArray(r).toUint8Array()));
+    let a = sha1.hash(ByteArray.fromBytesCopy(Hex.toArray(r).toUint8Array()));
     return `${e}:${Hex.fromArray(a)}`;
   }
-  getMethodForRequest(e) {
-    for (let [t, r] of Object.entries(this._requests)) if (r.uri === e.uri) return t;
+  getMethodForRequest(webApiRequest) {
+    for (let [t, r] of Object.entries(this._requests)) if (r.uri === webApiRequest.uri) return t;
     return null;
   }
   buildRequestUrl(e, t) {
@@ -383,33 +377,34 @@ var HabboWebApiSession = class {
     }
     return `${this._apiBaseUrl}${r}`;
   }
-  executeRequest(e, t = null, r = null) {
+  executeRequest(e, lastVariables = null, lastReplacementProperties = null) {
     let a = this._requests[e];
     this._lastRequest = a;
-    this._lastVariables = t;
-    this._lastReplacementProperties = r;
+    this._lastVariables = lastVariables;
+    this._lastReplacementProperties = lastReplacementProperties;
     if (a == null) return;
     if (this._captchaToken != null) {
-      t ??= new URLVariables();
-      t.captchaToken = this._captchaToken;
+      lastVariables ??= new URLVariables();
+      lastVariables.captchaToken = this._captchaToken;
       this._captchaToken = null;
     }
-    let s = new URLRequest(this.buildRequestUrl(a.uri, r));
-    s.manageCookies = true;
+    let urlRequest = new URLRequest(this.buildRequestUrl(a.uri, lastReplacementProperties));
+    urlRequest.manageCookies = true;
     if (a.requestMethod.toUpperCase() === URLRequestMethod.GET) {
-      if (t != null && t.toString().length > 0) {
-        s.data = t;
+      if (lastVariables != null && lastVariables.toString().length > 0) {
+        urlRequest.data = lastVariables;
       }
     } else {
-      s.data = t != null && t.toString().length > 0 ? JSON.stringify(t) : "{}";
-      s.requestHeaders.push(new URLRequestHeader("Content-type", "application/json"));
+      urlRequest.data =
+        lastVariables != null && lastVariables.toString().length > 0 ? JSON.stringify(lastVariables) : "{}";
+      urlRequest.requestHeaders.push(new URLRequestHeader("Content-type", "application/json"));
     }
-    this.addHeaders(s);
-    a.makeRequest(this, s);
+    this.addHeaders(urlRequest);
+    a.makeRequest(this, urlRequest);
   }
-  addHeaders(e) {
-    e.requestHeaders.push(new URLRequestHeader("X-Habbo-Device-ID", this._deviceId));
-    e.requestHeaders.push(new URLRequestHeader("x-habbo-api-deviceid", this._deviceId));
-    e.requestHeaders.push(new URLRequestHeader("X-Habbo-Device-Type", PlatformData.platformString()));
+  addHeaders(urlRequest) {
+    urlRequest.requestHeaders.push(new URLRequestHeader("X-Habbo-Device-ID", this._deviceId));
+    urlRequest.requestHeaders.push(new URLRequestHeader("x-habbo-api-deviceid", this._deviceId));
+    urlRequest.requestHeaders.push(new URLRequestHeader("X-Habbo-Device-Type", PlatformData.platformString()));
   }
 };

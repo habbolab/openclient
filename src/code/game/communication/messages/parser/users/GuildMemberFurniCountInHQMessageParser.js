@@ -7,9 +7,9 @@ var GuildMemberFurniCountInHQMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.userId = e.readInteger();
-    this.furniCount = e.readInteger();
+  parse(wrapper) {
+    this.userId = wrapper.readInteger();
+    this.furniCount = wrapper.readInteger();
     return true;
   }
 };

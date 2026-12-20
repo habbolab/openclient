@@ -13,9 +13,9 @@ var UserRealNameMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this._realNameUserId = e.readInteger();
-    this._realName = e.readString();
+  parse(wrapper) {
+    this._realNameUserId = wrapper.readInteger();
+    this._realName = wrapper.readString();
     return true;
   }
 };

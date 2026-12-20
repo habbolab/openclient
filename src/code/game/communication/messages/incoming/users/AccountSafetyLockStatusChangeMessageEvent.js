@@ -2,8 +2,8 @@ var AccountSafetyLockStatusChangeMessageEvent = class extends CoreMessageEvent {
   static {
     __name(this, "AccountSafetyLockStatusChangeMessageEvent");
   }
-  constructor(e) {
-    super(e, AccountSafetyLockStatusChangeMessageParser);
+  constructor(callback) {
+    super(callback, AccountSafetyLockStatusChangeMessageParser);
   }
   getParser() {
     return this._parser;

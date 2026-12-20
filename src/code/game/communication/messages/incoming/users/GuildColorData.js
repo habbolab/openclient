@@ -4,9 +4,9 @@ var GuildColorData = class {
   }
   id;
   color;
-  constructor(e) {
-    this.id = e.readInteger();
-    this.color = Number.parseInt(e.readString(), 16) >>> 0;
+  constructor(wrapper) {
+    this.id = wrapper.readInteger();
+    this.color = Number.parseInt(wrapper.readString(), 16) >>> 0;
   }
   get red() {
     return (this.color >> 16) & 255;

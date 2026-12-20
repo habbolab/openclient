@@ -7,11 +7,11 @@ var RelationshipStatusInfo = class {
   randomFriendId;
   randomFriendName;
   randomFriendFigure;
-  constructor(e) {
-    this.relationshipStatusType = e.readInteger();
-    this.friendCount = e.readInteger();
-    this.randomFriendId = e.readInteger();
-    this.randomFriendName = e.readString();
-    this.randomFriendFigure = e.readString();
+  constructor(wrapper) {
+    this.relationshipStatusType = wrapper.readInteger();
+    this.friendCount = wrapper.readInteger();
+    this.randomFriendId = wrapper.readInteger();
+    this.randomFriendName = wrapper.readString();
+    this.randomFriendFigure = wrapper.readString();
   }
 };

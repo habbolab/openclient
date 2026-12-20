@@ -11,15 +11,15 @@ var ScrKickbackData = class {
   creditRewardForStreakBonus;
   creditRewardForMonthlySpent;
   timeUntilPayday;
-  constructor(e) {
-    this.currentHcStreak = e.readInteger();
-    this.firstSubscriptionDate = e.readString();
-    this.kickbackPercentage = e.readDouble();
-    this.totalCreditsMissed = e.readInteger();
-    this.totalCreditsRewarded = e.readInteger();
-    this.totalCreditsSpent = e.readInteger();
-    this.creditRewardForStreakBonus = e.readInteger();
-    this.creditRewardForMonthlySpent = e.readInteger();
-    this.timeUntilPayday = e.readInteger();
+  constructor(wrapper) {
+    this.currentHcStreak = wrapper.readInteger();
+    this.firstSubscriptionDate = wrapper.readString();
+    this.kickbackPercentage = wrapper.readDouble();
+    this.totalCreditsMissed = wrapper.readInteger();
+    this.totalCreditsRewarded = wrapper.readInteger();
+    this.totalCreditsSpent = wrapper.readInteger();
+    this.creditRewardForStreakBonus = wrapper.readInteger();
+    this.creditRewardForMonthlySpent = wrapper.readInteger();
+    this.timeUntilPayday = wrapper.readInteger();
   }
 };

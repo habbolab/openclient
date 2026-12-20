@@ -11,10 +11,10 @@ var GroupInviteFriendResultMessageParser = class {
     this.resultCode = 0;
     return true;
   }
-  parse(e) {
-    this.groupId = e.readInteger();
-    this.userId = e.readInteger();
-    this.resultCode = e.readInteger();
+  parse(wrapper) {
+    this.groupId = wrapper.readInteger();
+    this.userId = wrapper.readInteger();
+    this.resultCode = wrapper.readInteger();
     return true;
   }
 };

@@ -6,8 +6,8 @@ var HabboGroupDeactivatedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.groupId = e.readInteger();
+  parse(wrapper) {
+    this.groupId = wrapper.readInteger();
     return true;
   }
 };

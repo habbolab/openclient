@@ -7,8 +7,8 @@ var GroupInvitationCountMessageParser = class {
     this._r95e301e53ba056 = 0;
     return true;
   }
-  parse(e) {
-    this._r95e301e53ba056 = e.readInteger();
+  parse(wrapper) {
+    this._r95e301e53ba056 = wrapper.readInteger();
     return true;
   }
 };

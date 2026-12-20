@@ -7,8 +7,8 @@ var HabboGroupJoinFailedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.reason = e.readInteger();
+  parse(wrapper) {
+    this.reason = wrapper.readInteger();
     return true;
   }
 };

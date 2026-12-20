@@ -10,7 +10,7 @@ var CreateGuildMessageComposer = class {
     this._data.push(a);
     this._data.push(s);
     this._data.push(o.length);
-    for (let d = 0; d < o.length; d++) this._data.push(o[d] | 0);
+    for (let i = 0; i < o.length; i++) this._data.push(o[i] | 0);
   }
   getMessageArray() {
     return this._data ?? [];

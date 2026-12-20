@@ -15,17 +15,17 @@ var GroupSearchResultMessageParser = class {
     this.normalizedQuery = null;
     return true;
   }
-  parse(e) {
-    this.requestId = e.readInteger();
-    this.resultCode = e.readInteger();
-    this._r29479b22697430 = e.readInteger();
-    this.pageIndex = e.readInteger();
-    this.pageSize = e.readInteger();
-    this.normalizedQuery = e.readString();
-    this._r64bc5e13ca9876 = e.readInteger();
-    let t = e.readInteger();
+  parse(wrapper) {
+    this.requestId = wrapper.readInteger();
+    this.resultCode = wrapper.readInteger();
+    this._r29479b22697430 = wrapper.readInteger();
+    this.pageIndex = wrapper.readInteger();
+    this.pageSize = wrapper.readInteger();
+    this.normalizedQuery = wrapper.readString();
+    this._r64bc5e13ca9876 = wrapper.readInteger();
+    let count = wrapper.readInteger();
     this.entries = [];
-    for (let r = 0; r < t; r++) this.entries.push(new HabboGroupBrowserEntryData(e, this._r29479b22697430));
+    for (let i = 0; i < count; i++) this.entries.push(new HabboGroupBrowserEntryData(wrapper, this._r29479b22697430));
     return true;
   }
 };

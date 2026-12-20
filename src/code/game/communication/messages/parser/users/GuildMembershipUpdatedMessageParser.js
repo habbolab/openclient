@@ -8,9 +8,9 @@ var GuildMembershipUpdatedMessageParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
-    this.guildId = e.readInteger();
-    this.data = new MemberData(e);
+  parse(wrapper) {
+    this.guildId = wrapper.readInteger();
+    this.data = new MemberData(wrapper);
     return true;
   }
 };

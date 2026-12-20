@@ -7,9 +7,9 @@ var GuildCreatedMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
-    this.baseRoomId = e.readInteger();
-    this.groupId = e.readInteger();
+  parse(wrapper) {
+    this.baseRoomId = wrapper.readInteger();
+    this.groupId = wrapper.readInteger();
     return true;
   }
 };

@@ -1,7 +1,7 @@
 var ApiRequest = class ApiRequest {
-  constructor(e, r) {
-    this._requestMethod = e;
-    this._uri = r;
+  constructor(requestMethod, uri) {
+    this._requestMethod = requestMethod;
+    this._uri = uri;
   }
   static {
     __name(this, "ApiRequest");
@@ -25,35 +25,35 @@ var ApiRequest = class ApiRequest {
     this._uri = "";
     this._currentStatus = 0;
   }
-  makeRequest(e, r) {
-    r.method = this._requestMethod;
-    this._urlRequest = r;
-    this._messageListener = e;
-    let t = new URLLoader();
-    t.dataFormat = URLLoaderDataFormat.TEXT;
-    this.configureListeners(t);
-    t.load(r);
+  makeRequest(messageListener, urlRequest) {
+    urlRequest.method = this._requestMethod;
+    this._urlRequest = urlRequest;
+    this._messageListener = messageListener;
+    let urlLoader = new URLLoader();
+    urlLoader.dataFormat = URLLoaderDataFormat.TEXT;
+    this.configureListeners(urlLoader);
+    urlLoader.load(urlRequest);
   }
-  configureListeners(e) {
-    e.addEventListener(FlashEvent.COMPLETE, this.completeHandler);
-    e.addEventListener(FlashEvent.OPEN, this.openHandler);
-    e.addEventListener(FlashProgressEvent.PROGRESS, this.progressHandler);
-    e.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.securityErrorHandler);
-    e.addEventListener(HTTPStatusEvent.HTTP_STATUS, this.httpStatusHandler);
-    e.addEventListener(IOErrorEvent.IO_ERROR, this.apiIoErrorHandler);
+  configureListeners(eventDispatcher) {
+    eventDispatcher.addEventListener(FlashEvent.COMPLETE, this.completeHandler);
+    eventDispatcher.addEventListener(FlashEvent.OPEN, this.openHandler);
+    eventDispatcher.addEventListener(FlashProgressEvent.PROGRESS, this.progressHandler);
+    eventDispatcher.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.securityErrorHandler);
+    eventDispatcher.addEventListener(HTTPStatusEvent.HTTP_STATUS, this.httpStatusHandler);
+    eventDispatcher.addEventListener(IOErrorEvent.IO_ERROR, this.apiIoErrorHandler);
   }
-  removeListeners(e) {
-    e.removeEventListener(FlashEvent.COMPLETE, this.completeHandler);
-    e.removeEventListener(FlashEvent.OPEN, this.openHandler);
-    e.removeEventListener(FlashProgressEvent.PROGRESS, this.progressHandler);
-    e.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, this.securityErrorHandler);
-    e.removeEventListener(HTTPStatusEvent.HTTP_STATUS, this.httpStatusHandler);
-    e.removeEventListener(IOErrorEvent.IO_ERROR, this.apiIoErrorHandler);
+  removeListeners(eventDispatcher) {
+    eventDispatcher.removeEventListener(FlashEvent.COMPLETE, this.completeHandler);
+    eventDispatcher.removeEventListener(FlashEvent.OPEN, this.openHandler);
+    eventDispatcher.removeEventListener(FlashProgressEvent.PROGRESS, this.progressHandler);
+    eventDispatcher.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, this.securityErrorHandler);
+    eventDispatcher.removeEventListener(HTTPStatusEvent.HTTP_STATUS, this.httpStatusHandler);
+    eventDispatcher.removeEventListener(IOErrorEvent.IO_ERROR, this.apiIoErrorHandler);
   }
   completeHandler = __name((e) => {
-    let r = e.target;
-    if (r == null || (this.removeListeners(r), this._messageListener == null)) return;
-    let t = typeof r.data == "string" ? r.data : String(r.data ?? "");
+    let target = e.target;
+    if (target == null || (this.removeListeners(target), this._messageListener == null)) return;
+    let t = typeof target.data == "string" ? target.data : String(target.data ?? "");
     let i = t.startsWith("{") || t.startsWith("[");
     let s = t.startsWith("<");
     try {
@@ -72,15 +72,15 @@ var ApiRequest = class ApiRequest {
         this._messageListener.apiError(this._uri, this._currentStatus, i ? String(d.error ?? "") : "", o, c);
       } else this._messageListener.dispatchApiResponse(this._uri, o);
     } catch {
-      this._messageListener.dispatchApiRawResponse(this._uri, r.data);
+      this._messageListener.dispatchApiRawResponse(this._uri, target.data);
     }
   }, "completeHandler");
   openHandler = __name((e) => {}, "openHandler");
   progressHandler = __name((e) => {}, "progressHandler");
   securityErrorHandler = __name((e) => {
-    let r = e.target;
-    if (r != null) {
-      this.removeListeners(r);
+    let target = e.target;
+    if (target != null) {
+      this.removeListeners(target);
     }
     this._messageListener?.apiError(this._uri, -1, SecurityErrorEvent.SECURITY_ERROR, null);
   }, "securityErrorHandler");
@@ -89,19 +89,19 @@ var ApiRequest = class ApiRequest {
     this._urlRequest;
   }, "httpStatusHandler");
   apiIoErrorHandler = __name((e) => {
-    let r = e.target;
-    if (r != null) {
-      this.removeListeners(r);
+    let target = e.target;
+    if (target != null) {
+      this.removeListeners(target);
     }
-    let t = { message: r?.data ?? e.text };
+    let t = { message: target?.data ?? e.text };
     let i = false;
-    if (typeof r?.data == "string" && r.data.length > 0)
+    if (typeof target?.data == "string" && target.data.length > 0)
       try {
-        let s = JSON.parse(r.data);
+        let s = JSON.parse(target.data);
         t = s;
         i = s.captcha === true;
       } catch {
-        t = r.data;
+        t = target.data;
       }
     this._messageListener?.apiError(this._uri, -2, IOErrorEvent.IO_ERROR, t, i);
   }, "apiIoErrorHandler");

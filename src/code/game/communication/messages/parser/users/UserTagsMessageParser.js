@@ -7,11 +7,11 @@ var UserTagsMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this._tags = [];
-    this._userId = e.readInteger();
-    let t = e.readInteger();
-    for (let r = 0; r < t; r++) this._tags.push(e.readString());
+    this._userId = wrapper.readInteger();
+    let count = wrapper.readInteger();
+    for (let i = 0; i < count; i++) this._tags.push(wrapper.readString());
     return true;
   }
   get tags() {
