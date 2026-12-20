@@ -90,14 +90,14 @@ var PromotedRoomsListCtrl = class PromotedRoomsListCtrl {
     return list.getChildByID(index);
   }
   getLocationAfter(window, childName, spacing = 3) {
-    let childByName = window.findChildByName(childName);
-    return (childByName?.x ?? 0) + (childByName?.width ?? 0) + spacing;
+    let child = window.findChildByName(childName);
+    return (child?.x ?? 0) + (child?.width ?? 0) + spacing;
   }
   setProcedureAndId(window, id, childName, callback) {
-    let childByName = window.findChildByName(childName);
-    if (childByName != null) {
-      childByName.procedure = callback;
-      childByName.id = id;
+    let child = window.findChildByName(childName);
+    if (child != null) {
+      child.procedure = callback;
+      child.id = id;
     }
   }
   onEnterRoomButton = __name((event, window) => {

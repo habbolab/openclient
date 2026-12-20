@@ -35,8 +35,8 @@ var PerformAction = class PerformAction extends DefaultTriggerConf {
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     this._actionDropdown = presetManager.createDropdown(
-      new DropdownParam(this.loc("wiredfurni.tooltip.action"), this.buildActionOptions(), (...d) => {
-        this.onActionSelected(d[0]);
+      new DropdownParam(this.loc("wiredfurni.tooltip.action"), this.buildActionOptions(), (...args) => {
+        this.onActionSelected(args[0]);
       }),
     );
     let section = presetManager.createSection(this.l("action_selection"), this._actionDropdown);
@@ -50,9 +50,9 @@ var PerformAction = class PerformAction extends DefaultTriggerConf {
     this._danceDropdown = presetManager.createDropdown(
       new DropdownParam(this.loc("wiredfurni.tooltip.dance"), this.buildDanceOptions()),
     );
-    let checkboxOptionParam2 = new CheckboxOptionParam(this.l("dance_filter"), 0);
-    checkboxOptionParam2.extra2 = this._danceDropdown;
-    this._danceFilterCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam2]);
+    let danceFilterOption = new CheckboxOptionParam(this.l("dance_filter"), 0);
+    danceFilterOption.extra2 = this._danceDropdown;
+    this._danceFilterCheckbox = presetManager.createCheckboxGroup([danceFilterOption]);
     this._danceSection = presetManager.createSection(this.l("dance_selection"), this._danceFilterCheckbox);
     this._signSection.visible = false;
     this._danceSection.visible = false;

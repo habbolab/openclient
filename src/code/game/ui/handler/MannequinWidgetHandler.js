@@ -45,11 +45,11 @@ var MannequinWidgetHandler = class {
           mannequinEvent.category,
         );
         let model = roomObject?.getModel();
-        let string = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE) ?? null;
-        let string2 = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER) ?? null;
-        let string3 = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_NAME) ?? "";
-        if (string != null && string2 != null) {
-          this._widget?.open(roomObject?.getId() ?? mannequinEvent.objectId, string, string2, string3);
+        let figure = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE) ?? null;
+        let gender = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER) ?? null;
+        let name = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_NAME) ?? "";
+        if (figure != null && gender != null) {
+          this._widget?.open(roomObject?.getId() ?? mannequinEvent.objectId, figure, gender, name);
         }
         break;
       }

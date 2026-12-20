@@ -43,10 +43,10 @@ var GuestRoomPasswordInput = class {
     let passwordInputXml = this._navigator?.assets.getAssetByName("password_input_xml");
     this._window = this._navigator?.windowManager.buildFromXML(passwordInputXml?.content, 2);
     if (this._window == null) return;
-    let childByName = this._window.findChildByName("try");
+    let tryButton = this._window.findChildByName("try");
     let cancelRegion = this._window.findChildByName("cancel_region");
     let close = this._window.findChildByTag("close");
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onTry);
+    tryButton?.addEventListener(WindowMouseEvent.CLICK, this.onTry);
     cancelRegion?.addEventListener(WindowMouseEvent.CLICK, this.close);
     close?.addEventListener(WindowMouseEvent.CLICK, this.close);
   }

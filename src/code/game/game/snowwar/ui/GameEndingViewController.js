@@ -15,7 +15,7 @@ var GameEndingViewController = class GameEndingViewController {
       this._backgroundViewController.background.visible = true;
     }
     this.createMainView();
-    for (let c of this._teams) this.addTeamScores(c);
+    for (let team of this._teams) this.addTeamScores(team);
     if ((this._gameResult.isDeathMatch || this._gameEngine.gameMode === 2) && this._window != null) {
       SnowWarWindowUtils.hideElement(this._window, "team1Score");
       SnowWarWindowUtils.hideElement(this._window, "team2Score");
@@ -24,9 +24,9 @@ var GameEndingViewController = class GameEndingViewController {
     if (element?.parent != null)
       if (this._gameEngine.gameMode === 2) {
         element.fontSize = 20;
-        let element2 = this.getElement(this._window, "endingInformation_stroke");
-        if (element2 != null) {
-          element2.fontSize = 20;
+        let strokeElement = this.getElement(this._window, "endingInformation_stroke");
+        if (strokeElement != null) {
+          strokeElement.fontSize = 20;
         }
         let snowmanWon = this._gameEngine.snowmanOutcome === 1;
         SnowWarWindowUtils.colorStrokes(element.parent, snowmanWon ? this.getTeamColor(1) : this.getNeutralTeamColor());
@@ -35,7 +35,7 @@ var GameEndingViewController = class GameEndingViewController {
         SnowWarWindowUtils.colorStrokes(element.parent, this.getNeutralTeamColor());
         SnowWarWindowUtils.setCaption(element, "${snowwar.result.tie}");
       } else if (this._gameResult.isDeathMatch) {
-        let c = this._players.get(this._gameResult.winnerId);
+        let winner = this._players.get(this._gameResult.winnerId);
         SnowWarWindowUtils.colorStrokes(element.parent, this.getNeutralTeamColor());
         SnowWarWindowUtils.setCaption(
           element,
@@ -43,7 +43,7 @@ var GameEndingViewController = class GameEndingViewController {
             "snowwar.player_wins",
             "",
             "name",
-            c?.userName ?? "",
+            winner?.userName ?? "",
           ) ?? "",
         );
       } else {
@@ -108,13 +108,13 @@ var GameEndingViewController = class GameEndingViewController {
   get disposed() {
     return this._disposed;
   }
-  avatarImageReady(e) {}
+  avatarImageReady(figure) {}
   playerRematches(userId) {
-    let childByName = this._window?.findChildByName(`player${userId}`);
+    let playerItem = this._window?.findChildByName(`player${userId}`);
     let player = this._players.get(userId) ?? null;
-    if (childByName == null || player == null) return;
+    if (playerItem == null || player == null) return;
     player.willRejoin = true;
-    let playerScoreContainer = childByName.getListItemByName("playerScoreContainer");
+    let playerScoreContainer = playerItem.getListItemByName("playerScoreContainer");
     let element = this.getElement(playerScoreContainer, "playerScoreGlow");
     if (element != null && !this._rematchAnimations.hasKey(element) && this._gameEngine.assets != null) {
       this._rematchAnimations.add(
@@ -123,34 +123,34 @@ var GameEndingViewController = class GameEndingViewController {
       );
     }
   }
-  changeToWaitState(e) {
-    if (!e) {
+  changeToWaitState(isWaiting) {
+    if (!isWaiting) {
       this.changeToAfterSkiState();
       return;
     }
     this._state = GameEndingViewController.STATE_WAITING;
     this.stopLobbyCountDown();
     let removedUserIds = [];
-    for (let r of this._players.values()) {
-      let playerList = this.getPlayerList(r.userId);
-      let childByName = this._window?.findChildByName(`player${r.userId}`);
-      if (playerList == null || childByName == null) return;
-      if (!r.willRejoin) {
-        playerList.removeListItem(childByName);
-        removedUserIds.push(r.userId);
+    for (let player of this._players.values()) {
+      let playerList = this.getPlayerList(player.userId);
+      let playerItem = this._window?.findChildByName(`player${player.userId}`);
+      if (playerList == null || playerItem == null) return;
+      if (!player.willRejoin) {
+        playerList.removeListItem(playerItem);
+        removedUserIds.push(player.userId);
       } else {
-        let playerDataContainer = childByName.getListItemByName("playerDataContainer");
-        let playerScoreContainer = childByName.getListItemByName("playerScoreContainer");
+        let playerDataContainer = playerItem.getListItemByName("playerDataContainer");
+        let playerScoreContainer = playerItem.getListItemByName("playerScoreContainer");
         if (playerDataContainer?.findChildByName("playerStats")) {
           playerDataContainer.findChildByName("playerStats").visible = false;
         }
-        SnowWarWindowUtils.setCaption(this.getElement(playerDataContainer, "playerName"), r.userName);
+        SnowWarWindowUtils.setCaption(this.getElement(playerDataContainer, "playerName"), player.userName);
         if (playerScoreContainer != null) {
           SnowWarWindowUtils.hideElement(playerScoreContainer, "playerScore");
         }
       }
     }
-    for (let r of removedUserIds) this._players.delete(r);
+    for (let userId of removedUserIds) this._players.delete(userId);
     if (this._window != null) {
       SnowWarWindowUtils.hideElement(this._window, "buttonsContainer");
     }
@@ -184,14 +184,14 @@ var GameEndingViewController = class GameEndingViewController {
     this._state = GameEndingViewController.STATE_LOBBY;
     this._lobbyPlayers.reset();
     let removedUserIds = [];
-    for (let s of this._players.values()) {
-      let playerList = this.getPlayerList(s.userId);
-      let childByName = this._window?.findChildByName(`player${s.userId}`);
-      if (playerList == null || childByName == null) return;
-      playerList.removeListItem(childByName);
-      removedUserIds.push(s.userId);
+    for (let player of this._players.values()) {
+      let playerList = this.getPlayerList(player.userId);
+      let playerItem = this._window?.findChildByName(`player${player.userId}`);
+      if (playerList == null || playerItem == null) return;
+      playerList.removeListItem(playerItem);
+      removedUserIds.push(player.userId);
     }
-    for (let s of removedUserIds) this._players.delete(s);
+    for (let userId of removedUserIds) this._players.delete(userId);
     let loadingContainer = this._window?.findChildByName("loadingContainer");
     if (loadingContainer != null) {
       loadingContainer.visible = true;
@@ -412,16 +412,16 @@ var GameEndingViewController = class GameEndingViewController {
   }
   getPlayerList(userId) {
     for (let i = 1; i <= GameEndingViewController.NUMBER_OF_TEAMS; i++) {
-      let childByName = this._window?.findChildByName(`team${i}PlayersList`);
-      if (childByName?.getListItemByName(`player${userId}`) != null) return childByName;
+      let playerList = this._window?.findChildByName(`team${i}PlayersList`);
+      if (playerList?.getListItemByName(`player${userId}`) != null) return playerList;
     }
     return null;
   }
   addPlayerScore(game2TeamPlayerData, teamId) {
     this._players.set(game2TeamPlayerData.userId, game2TeamPlayerData);
-    let childByName = this._window?.findChildByName(`team${teamId}PlayersList`);
+    let playerList = this._window?.findChildByName(`team${teamId}PlayersList`);
     let window = SnowWarWindowUtils.createWindow(`snowwar_results_player_team_${game2TeamPlayerData.teamId}`);
-    if (childByName == null || window == null) return;
+    if (playerList == null || window == null) return;
     let playerImageContainer = window.getListItemByName("playerImageContainer");
     let playerDataContainer = window.getListItemByName("playerDataContainer");
     let playerScoreContainer = window.getListItemByName("playerScoreContainer");
@@ -463,7 +463,7 @@ var GameEndingViewController = class GameEndingViewController {
       addFriend.addEventListener(WindowMouseEvent.OUT, this.onAddFriendOut);
       addFriend.visible = true;
     }
-    childByName.addListItem(window);
+    playerList.addListItem(window);
     window.name = `player${game2TeamPlayerData.userId}`;
   }
   onAddFriendClick = __name((mouseEvent) => {
@@ -678,9 +678,9 @@ var GameEndingViewController = class GameEndingViewController {
         : (this._lobbyPlayers.getKeys().indexOf(gameLobbyPlayerData.userId) %
             GameEndingViewController.NUMBER_OF_TEAMS) +
           1;
-    let childByName = this._window?.findChildByName(`team${teamId}PlayersList`);
+    let playerList = this._window?.findChildByName(`team${teamId}PlayersList`);
     let window = SnowWarWindowUtils.createWindow(`snowwar_lobby_player_team_${teamId}`);
-    if (childByName == null || window == null) return;
+    if (playerList == null || window == null) return;
     let playerImageContainer = window.getListItemByName("playerImageContainer");
     let playerDataContainer = window.getListItemByName("playerDataContainer");
     let playerScoreContainer = window.getListItemByName("playerScoreContainer");
@@ -703,13 +703,13 @@ var GameEndingViewController = class GameEndingViewController {
       scoreTooltip.toolTipCaption = `${gameLobbyPlayerData.totalScore}/${gameLobbyPlayerData.scoreToNextLevel}`;
       scoreTooltip.visible = true;
     }
-    childByName.addListItem(window);
+    playerList.addListItem(window);
   }
   getSkillLevelImage(skillLevel, teamId) {
     skillLevel = Math.min(skillLevel, 30);
     let bitmap = this.getBitmap("star_empty") ?? new BitmapData(1, 1, true, 0);
-    let bitmap2 = this.getBitmap("star_filled_bronze") ?? bitmap;
-    let bitmap3 = this.getBitmap("star_filled_silver") ?? bitmap;
+    let bronzeBitmap = this.getBitmap("star_filled_bronze") ?? bitmap;
+    let silverBitmap = this.getBitmap("star_filled_silver") ?? bitmap;
     let goldBitmap = this.getBitmap("star_filled_gold") ?? bitmap;
     let filledStars = skillLevel > 0 ? ((skillLevel - 1) % 10) + 1 : 0;
     let bitmapData = new BitmapData(150, 13, true, 0);
@@ -722,10 +722,10 @@ var GameEndingViewController = class GameEndingViewController {
             : bitmap
           : skillLevel > 10
             ? filledStars-- > 0
-              ? bitmap3
+              ? silverBitmap
               : bitmap
             : filledStars-- > 0
-              ? bitmap2
+              ? bronzeBitmap
               : bitmap;
       bitmapData.copyPixels(starBitmap, starBitmap.rect, position);
     }

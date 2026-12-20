@@ -40,8 +40,8 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
     switch (roomWidgetMessage.type) {
       case RoomWidgetChatTypingMessage.TYPING_STATUS: {
         if (!(roomWidgetMessage instanceof RoomWidgetChatTypingMessage)) return null;
-        let r = roomWidgetMessage;
-        container.roomSession?.sendChatTypingMessage(r.isTyping);
+        let typingMessage = roomWidgetMessage;
+        container.roomSession?.sendChatTypingMessage(typingMessage.isTyping);
         return null;
       }
       case RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT:
@@ -50,11 +50,12 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           : null;
       case RoomWidgetChatSelectAvatarMessage.WIDGET_MESSAGE_SELECT_AVATAR: {
         if (!(roomWidgetMessage instanceof RoomWidgetChatSelectAvatarMessage)) return null;
-        let r = roomWidgetMessage;
-        container.roomEngine?.selectAvatar(r.roomId, r.objectId);
-        let userDataByIndex = container.roomSession?.userDataManager.getUserDataByIndex(r.objectId) ?? null;
+        let selectAvatarMessage = roomWidgetMessage;
+        container.roomEngine?.selectAvatar(selectAvatarMessage.roomId, selectAvatarMessage.objectId);
+        let userDataByIndex =
+          container.roomSession?.userDataManager.getUserDataByIndex(selectAvatarMessage.objectId) ?? null;
         if (userDataByIndex != null) {
-          container.moderation?.userSelected(userDataByIndex.webID, r.userName);
+          container.moderation?.userSelected(userDataByIndex.webID, selectAvatarMessage.userName);
         }
         return null;
       }
@@ -218,14 +219,14 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           return null;
         case ":rollback": {
           if (container.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_OWNER) {
-            let c = container.windowManager?.confirm(
+            let confirmWindow = container.windowManager?.confirm(
               "${wiredmenu.settings.room_state.roll_back}",
               "${wiredmenu.settings.room_state.roll_back.warning}",
               0,
               this.onRollbackConfirmed,
             );
-            if (c != null) {
-              c.titleBarColor = 13909337;
+            if (confirmWindow != null) {
+              confirmWindow.titleBarColor = 13909337;
             }
           }
           return null;
@@ -278,16 +279,16 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         }
         case ":li": {
           if (!false) break;
-          let c =
+          let loremWords =
             "Lorem ipsum dolor sit amet, consectetur adipiscing elit. In nec quam est. Morbi fringilla suscipit auctor. Phasellus et sem non nulla fermentum lacinia. In malesuada adipiscing nibh at facilisis. In egestas eros in felis ultricies ac faucibus risus fermentum. Vivamus at erat justo. Proin congue, nisl ac tempor pulvinar, ante.".split(
               " ",
             );
-          let f = Math.min(Number(argument), c.length);
-          if (f === 0) {
-            f = 10;
+          let wordCount = Math.min(Number(argument), loremWords.length);
+          if (wordCount === 0) {
+            wordCount = 10;
           }
-          let l = Math.floor(Math.random() * (c.length - f));
-          container.roomSession.sendChatMessage(c.slice(l, l + f).join(" "));
+          let startIndex = Math.floor(Math.random() * (loremWords.length - wordCount));
+          container.roomSession.sendChatMessage(loremWords.slice(startIndex, startIndex + wordCount).join(" "));
           return null;
         }
         case ":kick":
@@ -308,16 +309,18 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           }
           return null;
         case ":ignore": {
-          let c = argument.length > 0 ? container.roomSession.userDataManager.getUserDataByName(argument) : null;
-          if (c != null) {
-            container.sessionDataManager?.ignoreUser?.(c.webID);
+          let ignoredUserData =
+            argument.length > 0 ? container.roomSession.userDataManager.getUserDataByName(argument) : null;
+          if (ignoredUserData != null) {
+            container.sessionDataManager?.ignoreUser?.(ignoredUserData.webID);
           }
           return null;
         }
         case ":unignore": {
-          let c = argument.length > 0 ? container.roomSession.userDataManager.getUserDataByName(argument) : null;
-          if (c != null) {
-            container.sessionDataManager?.unignoreUser?.(c.webID);
+          let unignoredUserData =
+            argument.length > 0 ? container.roomSession.userDataManager.getUserDataByName(argument) : null;
+          if (unignoredUserData != null) {
+            container.sessionDataManager?.unignoreUser?.(unignoredUserData.webID);
           }
           return null;
         }
@@ -343,9 +346,9 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           container.roomSession.sendVisitUserMessage(argument);
           return null;
         case ":roomid": {
-          let c = Number.parseInt(argument);
-          if (c !== container.roomSession.roomId) {
-            container.roomSession.sendVisitFlatMessage(c);
+          let targetRoomId = Number.parseInt(argument);
+          if (targetRoomId !== container.roomSession.roomId) {
+            container.roomSession.sendVisitFlatMessage(targetRoomId);
           }
           return null;
         }
@@ -369,16 +372,16 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
         case ":ss":
         case ":screenshot": {
           let roomName = container.navigator?.enteredGuestRoomData?.roomName ?? null;
-          let f = words.slice(1).map((option) => option.toLowerCase());
-          let l = f.includes("bg") || f.includes("background");
+          let options = words.slice(1).map((option) => option.toLowerCase());
+          let includeBackground = options.includes("bg") || options.includes("background");
           container.roomEngine?._rd39ae8a7ddd4b3(container.roomSession.roomId, container.getFirstCanvasId(), roomName, {
-            bgColor: l ? (4278190080 | container.roomBackgroundColor) >>> 0 : 0,
-            _r67c1baeb6e659e: f.includes("view"),
-            layer: f.find((option) => option === "me" || option === "avatars" || option === "noavatars"),
+            bgColor: includeBackground ? (4278190080 | container.roomBackgroundColor) >>> 0 : 0,
+            _r67c1baeb6e659e: options.includes("view"),
+            layer: options.find((option) => option === "me" || option === "avatars" || option === "noavatars"),
             _r812267fa081f2b: container.roomSession.ownUserRoomId,
-            _ra9d7cfc7cbd0cb: f.includes("nome"),
-            _rd2188930f6c6bb: f.includes("noshadows"),
-            crop: f.includes("crop"),
+            _ra9d7cfc7cbd0cb: options.includes("nome"),
+            _rd2188930f6c6bb: options.includes("noshadows"),
+            crop: options.includes("crop"),
           });
           return null;
         }

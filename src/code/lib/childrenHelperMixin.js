@@ -6,27 +6,27 @@ var initChildrenHelperMixin = __esm(() => {
   initDeprecation();
   childrenHelperMixin = {
     allowChildren: true,
-    removeChildren(i = 0, endIndex) {
+    removeChildren(beginIndex = 0, endIndex) {
       let end = endIndex ?? this.children.length;
-      let range = end - i;
+      let range = end - beginIndex;
       let removed = [];
       if (range > 0 && range <= end) {
-        for (let index = end - 1; index >= i; index--) {
-          let d = this.children[index];
-          if (d) {
-            removed.push(d);
-            d.parent = null;
+        for (let index = end - 1; index >= beginIndex; index--) {
+          let child = this.children[index];
+          if (child) {
+            removed.push(child);
+            child.parent = null;
           }
         }
-        removeItems(this.children, i, end);
+        removeItems(this.children, beginIndex, end);
         let renderGroup = this.renderGroup || this.parentRenderGroup;
         if (renderGroup) {
           renderGroup.removeChildren(removed);
         }
         for (let i = 0; i < removed.length; ++i) {
-          let d = removed[i];
-          d.parentRenderLayer?.detach(d);
-          this.emit("childRemoved", d, this, i);
+          let removedChild = removed[i];
+          removedChild.parentRenderLayer?.detach(removedChild);
+          this.emit("childRemoved", removedChild, this, i);
           removed[i].emit("removed", this);
         }
         if (removed.length > 0) {
@@ -89,12 +89,12 @@ var initChildrenHelperMixin = __esm(() => {
           child.emit("added", this),
           child);
     },
-    swapChildren(child, child2) {
-      if (child === child2) return;
+    swapChildren(child, otherChild) {
+      if (child === otherChild) return;
       let childIndex = this.getChildIndex(child);
-      let childIndex2 = this.getChildIndex(child2);
-      this.children[childIndex] = child2;
-      this.children[childIndex2] = child;
+      let otherChildIndex = this.getChildIndex(otherChild);
+      this.children[childIndex] = otherChild;
+      this.children[otherChildIndex] = child;
       let renderGroup = this.renderGroup || this.parentRenderGroup;
       if (renderGroup) {
         renderGroup.structureDidChange = true;
@@ -107,7 +107,7 @@ var initChildrenHelperMixin = __esm(() => {
     reparentChild(...children) {
       return children.length === 1
         ? this.reparentChildAt(children[0], this.children.length)
-        : (children.forEach((e) => this.reparentChildAt(e, this.children.length)), children[0]);
+        : (children.forEach((child) => this.reparentChildAt(child, this.children.length)), children[0]);
     },
     reparentChildAt(child, index) {
       if (child.parent === this) {

@@ -37,10 +37,10 @@ var ForumsListData = class {
     return null;
   }
   updateUnreadMessages(forumData, lastReadMessageId) {
-    let forumData2 = this.getForumData(forumData.groupId);
-    if (forumData2 != null) {
-      forumData2.updateFrom(forumData);
-      forumData2.lastReadMessageId = lastReadMessageId;
+    let existingForumData = this.getForumData(forumData.groupId);
+    if (existingForumData != null) {
+      existingForumData.updateFrom(forumData);
+      existingForumData.lastReadMessageId = lastReadMessageId;
     }
   }
 };

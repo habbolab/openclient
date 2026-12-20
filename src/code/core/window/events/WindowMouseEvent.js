@@ -36,7 +36,7 @@ var WindowMouseEvent = class WindowMouseEvent extends WindowEvent {
     type,
     window,
     related,
-    a = 0,
+    localXOrCancelable = 0,
     localY = 0,
     stageX = 0,
     stageY = 0,
@@ -51,10 +51,10 @@ var WindowMouseEvent = class WindowMouseEvent extends WindowEvent {
     windowEvent._window = window;
     windowEvent._related = related;
     windowEvent._recycled = false;
-    windowEvent._cancelable = typeof a == "boolean" ? a : true;
+    windowEvent._cancelable = typeof localXOrCancelable == "boolean" ? localXOrCancelable : true;
     windowEvent._isDefaultPrevented = false;
     windowEvent._pool = WindowMouseEvent.MOUSE_EVENT_POOL;
-    windowEvent.localX = typeof a == "number" ? a : 0;
+    windowEvent.localX = typeof localXOrCancelable == "number" ? localXOrCancelable : 0;
     windowEvent.localY = localY;
     windowEvent.stageX = stageX;
     windowEvent.stageY = stageY;

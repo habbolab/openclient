@@ -62,9 +62,9 @@ var IssueListView = class {
     }
   }
   setCaption(listItem, childName, caption) {
-    let childByName = listItem.findChildByName(childName);
-    if (childByName) {
-      childByName.caption = caption;
+    let captionElement = listItem.findChildByName(childName);
+    if (captionElement) {
+      captionElement.caption = caption;
     }
   }
   setTargetIcon(listItem, issue) {
@@ -79,11 +79,11 @@ var IssueListView = class {
     }
   }
   bindButton(listItem, buttonName, bundleId, listener) {
-    let childByName = listItem.findChildByName(buttonName);
-    if (childByName != null) {
-      childByName.id = bundleId;
-      childByName.removeEventListener(WindowMouseEvent.CLICK, listener);
-      childByName.addEventListener(WindowMouseEvent.CLICK, listener);
+    let button = listItem.findChildByName(buttonName);
+    if (button != null) {
+      button.id = bundleId;
+      button.removeEventListener(WindowMouseEvent.CLICK, listener);
+      button.addEventListener(WindowMouseEvent.CLICK, listener);
     }
   }
   onPick = __name((event) => {

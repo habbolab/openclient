@@ -33,8 +33,8 @@ var RewardTrackData = class {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this._tasks.push(new RewardTrackTaskData(wrapper));
     this._prizes = [];
-    let count2 = wrapper.readInteger();
-    for (let i = 0; i < count2; i++) this._prizes.push(new RewardTrackPrizeData(wrapper));
+    let prizeCount = wrapper.readInteger();
+    for (let i = 0; i < prizeCount; i++) this._prizes.push(new RewardTrackPrizeData(wrapper));
   }
   get id() {
     return this._id;

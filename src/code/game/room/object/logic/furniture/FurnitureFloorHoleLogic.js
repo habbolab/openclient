@@ -43,8 +43,8 @@ var FurnitureFloorHoleLogic = class FurnitureFloorHoleLogic extends FurnitureMul
       }
     }
   }
-  update(e) {
-    super.update(e);
+  update(time) {
+    super.update(time);
     this.handleAutomaticStateUpdate();
   }
   handleStateUpdate(currentState) {

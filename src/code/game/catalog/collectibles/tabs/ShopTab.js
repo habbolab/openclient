@@ -66,15 +66,15 @@ var ShopTab = class ShopTab {
   update(deltaTime) {
     if (!this._disposed) {
       if (this._isReady) {
-        let t = ShopTab.BG_STAR_ROTATE_SPEED * (deltaTime / 1e3);
+        let rotationDelta = ShopTab.BG_STAR_ROTATE_SPEED * (deltaTime / 1e3);
         if (this._rotatingStar != null) {
-          this._rotatingStar.rotation += t;
+          this._rotatingStar.rotation += rotationDelta;
           this._rotatingStar.rotation %= 360;
           this._rotatingStar.invalidate();
         }
       } else if (this._loadingIcon != null) {
-        let t = ShopTab.LOADING_ICON_ROTATION_SPEED * (deltaTime / 1e3);
-        this._loadingIcon.rotation += t;
+        let rotationDelta = ShopTab.LOADING_ICON_ROTATION_SPEED * (deltaTime / 1e3);
+        this._loadingIcon.rotation += rotationDelta;
         this._loadingIcon.rotation %= 360;
         this._loadingIcon.invalidate();
       }

@@ -333,28 +333,29 @@ var PngDecoder = class extends IOBuffer {
   }
   addFrameDataToCanvas(canvasFrame, frame) {
     let maxAlpha = 1 << this._png.depth;
-    let a = __name((row, column) => {
-      let d = ((row + frame.yOffset) * this._png.width + frame.xOffset + column) * this._png.channels;
-      let c = (row * frame.width + column) * this._png.channels;
-      return { index: d, frameIndex: c };
+    let calculatePixelIndices = __name((row, column) => {
+      let canvasIndex = ((row + frame.yOffset) * this._png.width + frame.xOffset + column) * this._png.channels;
+      let frameDataIndex = (row * frame.width + column) * this._png.channels;
+      return { index: canvasIndex, frameIndex: frameDataIndex };
     }, "calculatePixelIndices");
     switch (frame.blendOp) {
       case BlendOpType.SOURCE:
         for (let i = 0; i < frame.height; i++)
           for (let j = 0; j < frame.width; j++) {
-            let { index: d, frameIndex: c } = a(i, j);
-            for (let k = 0; k < this._png.channels; k++) canvasFrame.data[d + k] = frame.data[c + k];
+            let { index: canvasIndex, frameIndex: frameDataIndex } = calculatePixelIndices(i, j);
+            for (let k = 0; k < this._png.channels; k++)
+              canvasFrame.data[canvasIndex + k] = frame.data[frameDataIndex + k];
           }
         break;
       case BlendOpType.OVER:
         for (let i = 0; i < frame.height; i++)
           for (let j = 0; j < frame.width; j++) {
-            let { index: d, frameIndex: c } = a(i, j);
+            let { index: canvasIndex, frameIndex: frameDataIndex } = calculatePixelIndices(i, j);
             for (let k = 0; k < this._png.channels; k++) {
-              let alpha = frame.data[c + this._png.channels - 1] / maxAlpha;
-              let sourceChannel = k % (this._png.channels - 1) === 0 ? 1 : frame.data[c + k];
-              let blended = Math.floor(alpha * sourceChannel + (1 - alpha) * canvasFrame.data[d + k]);
-              canvasFrame.data[d + k] += blended;
+              let alpha = frame.data[frameDataIndex + this._png.channels - 1] / maxAlpha;
+              let sourceChannel = k % (this._png.channels - 1) === 0 ? 1 : frame.data[frameDataIndex + k];
+              let blended = Math.floor(alpha * sourceChannel + (1 - alpha) * canvasFrame.data[canvasIndex + k]);
+              canvasFrame.data[canvasIndex + k] += blended;
             }
           }
         break;

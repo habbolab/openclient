@@ -28,8 +28,12 @@ var FurnitureStickieWidgetHandler = class {
     switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_STICKIE_WIDGET: {
         if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = roomWidgetMessage;
-        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
+        let furniMessage = roomWidgetMessage;
+        let roomObject = this._container?.roomEngine?.getRoomObject(
+          furniMessage.roomId,
+          furniMessage.id,
+          furniMessage.category,
+        );
         let model = roomObject?.getModel();
         if (model == null || roomObject == null) return null;
         let string = model.getString(RoomObjectVariableEnum.FURNITURE_ITEMDATA);
@@ -47,7 +51,7 @@ var FurnitureStickieWidgetHandler = class {
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetStickieDataUpdateEvent(
             RoomWidgetStickieDataUpdateEvent.UPDATE_STICKIE_DATA,
-            t.id,
+            furniMessage.id,
             roomObject.getType(),
             text,
             colorHex,
@@ -58,19 +62,22 @@ var FurnitureStickieWidgetHandler = class {
       }
       case RoomWidgetStickieSendUpdateMessage.STICKIE_SEND_UPDATE: {
         if (!(roomWidgetMessage instanceof RoomWidgetStickieSendUpdateMessage)) break;
-        let t = roomWidgetMessage;
+        let updateMessage = roomWidgetMessage;
         this._container?.roomEngine?.modifyRoomObjectData(
-          t.objectId,
+          updateMessage.objectId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
-          t.colorHex,
-          t.text,
+          updateMessage.colorHex,
+          updateMessage.text,
         );
         break;
       }
       case RoomWidgetStickieSendUpdateMessage.STICKIE_SEND_DELETE: {
         if (!(roomWidgetMessage instanceof RoomWidgetStickieSendUpdateMessage)) break;
-        let t = roomWidgetMessage;
-        this._container?.roomEngine?.deleteRoomObject(t.objectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
+        let deleteMessage = roomWidgetMessage;
+        this._container?.roomEngine?.deleteRoomObject(
+          deleteMessage.objectId,
+          RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
+        );
         break;
       }
     }

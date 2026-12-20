@@ -54,7 +54,7 @@ var UserListWidget = class {
   get users() {
     return null;
   }
-  refreshPopup(hallOfFameEntryData, t) {}
+  refreshPopup(hallOfFameEntryData, popup) {}
   getPopupXml() {
     return "";
   }

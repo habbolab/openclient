@@ -257,17 +257,17 @@ var HabbiconSelector = class HabbiconSelector {
       for (let collection of this._controller.shopCollections) {
         if (collection == null) continue;
         let entries = [];
-        for (let r of collection.habbicons ?? []) {
-          if (r == null) continue;
-          let ownedEntry = this._ownedEntriesById.get(r.habbiconId);
+        for (let habbicon of collection.habbicons ?? []) {
+          if (habbicon == null) continue;
+          let ownedEntry = this._ownedEntriesById.get(habbicon.habbiconId);
           if (ownedEntry != null) {
             entries.push(ownedEntry);
           }
         }
         if (collection.rewardHabbiconId > 0) {
-          let r = this._ownedEntriesById.get(collection.rewardHabbiconId);
-          if (r != null) {
-            entries.push(r);
+          let rewardEntry = this._ownedEntriesById.get(collection.rewardHabbiconId);
+          if (rewardEntry != null) {
+            entries.push(rewardEntry);
           }
         }
         if (entries.length > 0) {
@@ -361,13 +361,9 @@ var HabbiconSelector = class HabbiconSelector {
       ? this.localize(`habbicon_${habbiconNameKey}_name`, habbiconNameKey)
       : "Habbicon";
   }
-  resolveCollectionTitle(unknownHabboCommunicationMessagesParserHabbicons3) {
-    return unknownHabboCommunicationMessagesParserHabbicons3?.name != null &&
-      unknownHabboCommunicationMessagesParserHabbicons3.name.length > 0
-      ? this.localize(
-          `habbicon_collection_${unknownHabboCommunicationMessagesParserHabbicons3.name}_name`,
-          unknownHabboCommunicationMessagesParserHabbicons3.name,
-        )
+  resolveCollectionTitle(collection) {
+    return collection?.name != null && collection.name.length > 0
+      ? this.localize(`habbicon_collection_${collection.name}_name`, collection.name)
       : "Habbicons";
   }
   localize(key, defaultText) {
@@ -477,9 +473,9 @@ var HabbiconSelector = class HabbiconSelector {
       if (entry != null && this.isUnseen(entry.habbiconId)) {
         let unseenItemCounter = this._chatInputView.widget.windowManager.createUnseenItemCounter();
         if (unseenItemCounter != null) {
-          let childByName = unseenItemCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
-          if (childByName != null) {
-            childByName.caption = "1";
+          let valueElement = unseenItemCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
+          if (valueElement != null) {
+            valueElement.caption = "1";
           }
           unseenItemCounter.x = itemWindow.width - unseenItemCounter.width - 1;
           unseenItemCounter.y = 1;

@@ -27,16 +27,12 @@ var AvatarActionManager = class {
       let content = this._assets.getAssetByName(`action_offset_${state}`)?.content;
       if (content != null)
         for (let offsetXml of getXmlChildren(content, "offset")) {
-          let xmlAttribute = getXmlAttribute(offsetXml, "size");
-          let xmlIntAttribute = getXmlIntAttribute(offsetXml, "direction");
-          let xmlIntAttribute2 = getXmlIntAttribute(offsetXml, "x");
-          let xmlIntAttribute3 = getXmlIntAttribute(offsetXml, "y");
+          let size = getXmlAttribute(offsetXml, "size");
+          let direction = getXmlIntAttribute(offsetXml, "direction");
+          let offsetX = getXmlIntAttribute(offsetXml, "x");
+          let offsetY = getXmlIntAttribute(offsetXml, "y");
           let z = Number.parseFloat(getXmlAttribute(offsetXml, "z", "0"));
-          definition.setOffsets(xmlAttribute, xmlIntAttribute, [
-            xmlIntAttribute2,
-            xmlIntAttribute3,
-            Number.isNaN(z) ? 0 : z,
-          ]);
+          definition.setOffsets(size, direction, [offsetX, offsetY, Number.isNaN(z) ? 0 : z]);
         }
     }
   }
@@ -87,29 +83,29 @@ var AvatarActionManager = class {
         sorted.push(action);
       }
     }
-    sorted.sort((a, s) => {
-      let precedence = a.definition?.precedence ?? 0;
-      let precedence2 = s.definition?.precedence ?? 0;
-      return precedence < precedence2 ? 1 : precedence > precedence2 ? -1 : 0;
+    sorted.sort((firstAction, secondAction) => {
+      let precedence = firstAction.definition?.precedence ?? 0;
+      let secondPrecedence = secondAction.definition?.precedence ?? 0;
+      return precedence < secondPrecedence ? 1 : precedence > secondPrecedence ? -1 : 0;
     });
     return sorted;
   }
   filterActions(actions) {
     let allowed = [];
     let prevented = [];
-    for (let a of actions) {
-      let s = this._actions.get(a.actionType);
-      if (s != null) {
-        prevented = prevented.concat(s.getPrevents(a.actionParameter));
+    for (let action of actions) {
+      let actionDefinition = this._actions.get(action.actionType);
+      if (actionDefinition != null) {
+        prevented = prevented.concat(actionDefinition.getPrevents(action.actionParameter));
       }
     }
-    for (let a of actions) {
-      let s = a.actionType;
-      if (a.actionType === "fx") {
-        s += `.${a.actionParameter}`;
+    for (let action of actions) {
+      let actionKey = action.actionType;
+      if (action.actionType === "fx") {
+        actionKey += `.${action.actionParameter}`;
       }
-      if (!prevented.includes(s)) {
-        allowed.push(a);
+      if (!prevented.includes(actionKey)) {
+        allowed.push(action);
       }
     }
     return allowed;

@@ -1,18 +1,18 @@
 var FurnitureOffer = class FurnitureOffer {
-  constructor(furniData, catalog, explicitOfferId = -1, explicitRentOffer = false, s = null) {
+  constructor(furniData, catalog, explicitOfferId = -1, explicitRentOffer = false, productCode = null) {
     this._furniData = furniData;
     this._catalog = catalog;
     if (this._furniData == null) throw new Error("FurnitureOffer requires furniture data.");
     this._explicitOfferId = explicitOfferId;
     this._explicitRentOffer = explicitRentOffer;
-    let o = s != null && s.length > 0 ? s : this._furniData.className;
+    let productDataKey = productCode != null && productCode.length > 0 ? productCode : this._furniData.className;
     this._productContainer = new FurniProductContainer(this, [], catalog, this._furniData);
     this._product = new Product(
       this._furniData.type,
       this._furniData.id,
       this._furniData.customParams,
       1,
-      catalog.getProductData(o),
+      catalog.getProductData(productDataKey),
       this._furniData,
       catalog,
     );

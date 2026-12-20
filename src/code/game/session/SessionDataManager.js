@@ -341,11 +341,11 @@ var SessionDataManager = class SessionDataManager extends Component {
   getGroupBadgeSmallAssetName(badgeCode) {
     return this._badgeImageManager?.getSmallScaleBadgeAssetName(badgeCode, BadgeImageManager.TYPE_GROUP) ?? null;
   }
-  getFurniIconImage(isWallItem, typeId, r) {
-    return this._furniIconImageManager?.getFurniIconImage(isWallItem, typeId, r) ?? null;
+  getFurniIconImage(isWallItem, typeId, extra) {
+    return this._furniIconImageManager?.getFurniIconImage(isWallItem, typeId, extra) ?? null;
   }
-  getFurniIconImageAssetName(isWallItem, typeId, r) {
-    return this._furniIconImageManager?.getFurniIconImageAssetName(isWallItem, typeId, r) ?? null;
+  getFurniIconImageAssetName(isWallItem, typeId, extra) {
+    return this._furniIconImageManager?.getFurniIconImageAssetName(isWallItem, typeId, extra) ?? null;
   }
   isAccountSafetyLocked() {
     return this._accountSafetyLocked;
@@ -397,8 +397,8 @@ var SessionDataManager = class SessionDataManager extends Component {
   withdrawCreditVault() {
     this.send(new WithdrawCreditVaultMessageComposer());
   }
-  claimReward(e) {
-    this.send(new IncomeRewardClaimMessageComposer(e));
+  claimReward(rewardCategory) {
+    this.send(new IncomeRewardClaimMessageComposer(rewardCategory));
   }
   getProductData(productCode) {
     if (!this._productsReady) {
@@ -501,8 +501,8 @@ var SessionDataManager = class SessionDataManager extends Component {
   }
   getXmlWindow(assetName) {
     try {
-      let assetByName = this.assets.getAssetByName(assetName);
-      return this._windowManager?.buildFromXML(xmlFactory(String(assetByName?.content ?? ""))) ?? null;
+      let asset = this.assets.getAssetByName(assetName);
+      return this._windowManager?.buildFromXML(xmlFactory(String(asset?.content ?? ""))) ?? null;
     } catch {
       return null;
     }
@@ -651,58 +651,61 @@ var SessionDataManager = class SessionDataManager extends Component {
     }
   }
   _r39afaf846fce13() {
-    let e = this._localization?._r199f2e8da05a52();
+    let resources = this._localization?._r199f2e8da05a52();
     let languageCode = this._localization?.getActiveLocalizationDefinition()?.languageCode;
-    let r = e == null ? null : `${languageCode}/${e.getExternalTextsUrl()}/${e.getExternalTextsHash()}`;
-    let a = r !== this._r08df004ff3dba8;
-    this._r08df004ff3dba8 = r;
-    let s = this._rdc644d135e5082();
-    if (a && !s) {
+    let externalTextsKey =
+      resources == null
+        ? null
+        : `${languageCode}/${resources.getExternalTextsUrl()}/${resources.getExternalTextsHash()}`;
+    let changed = externalTextsKey !== this._r08df004ff3dba8;
+    this._r08df004ff3dba8 = externalTextsKey;
+    let furniNamesUpdated = this._rdc644d135e5082();
+    if (changed && !furniNamesUpdated) {
       this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent._rff375bf51cf176));
     }
   }
   _rdc644d135e5082() {
     let localization = this._localization;
-    let t = localization?._r199f2e8da05a52();
-    let furniDataUrl = t?.getFurniDataUrl() ?? "";
-    let furniDataHash = t?.getFurniDataHash() ?? "";
+    let resources = localization?._r199f2e8da05a52();
+    let furniDataUrl = resources?.getFurniDataUrl() ?? "";
+    let furniDataHash = resources?.getFurniDataHash() ?? "";
     let newFurniDataHash = this._newFurniDataHash ?? localization?.getGameDataResources()?.getFurniDataHash();
-    let o =
+    let furniNamesKey =
       furniDataUrl && furniDataHash && furniDataHash !== newFurniDataHash ? `${furniDataUrl}/${furniDataHash}` : null;
-    if (o === this._ra9a9dd6772375b?.url) return false;
+    if (furniNamesKey === this._ra9a9dd6772375b?.url) return false;
     this._ra9a9dd6772375b?.controller.abort();
     this._ra9a9dd6772375b = null;
-    if (o == null) {
-      let f =
+    if (furniNamesKey == null) {
+      let languageCode =
         furniDataHash && furniDataHash === newFurniDataHash
           ? localization?.getActiveLocalizationDefinition()?.languageCode
           : void 0;
-      return this._r08e88f0800219d(null, f);
+      return this._r08e88f0800219d(null, languageCode);
     }
-    let d = this._r7a7c367183ecf9.get(o);
-    if (d != null) {
-      this._r7a7c367183ecf9.delete(o);
-      this._r7a7c367183ecf9.set(o, d);
-      return this._r08e88f0800219d(d);
+    let cachedTranslations = this._r7a7c367183ecf9.get(furniNamesKey);
+    if (cachedTranslations != null) {
+      this._r7a7c367183ecf9.delete(furniNamesKey);
+      this._r7a7c367183ecf9.set(furniNamesKey, cachedTranslations);
+      return this._r08e88f0800219d(cachedTranslations);
     }
-    let c = { url: o, controller: new AbortController() };
-    this._ra9a9dd6772375b = c;
-    loadFurnitureNameTranslations(o, c.controller.signal).then(
-      (f) => {
-        if (this._ra9a9dd6772375b === c) {
+    let pendingLoad = { url: furniNamesKey, controller: new AbortController() };
+    this._ra9a9dd6772375b = pendingLoad;
+    loadFurnitureNameTranslations(furniNamesKey, pendingLoad.controller.signal).then(
+      (translations) => {
+        if (this._ra9a9dd6772375b === pendingLoad) {
           this._ra9a9dd6772375b = null;
-          this._r7a7c367183ecf9.set(o, f);
+          this._r7a7c367183ecf9.set(furniNamesKey, translations);
           if (this._r7a7c367183ecf9.size > SessionDataManager._rc978e7f4efc8c2) {
-            let e = this._r7a7c367183ecf9.keys().next();
-            if (!e.done) {
-              this._r7a7c367183ecf9.delete(e.value);
+            let oldestEntry = this._r7a7c367183ecf9.keys().next();
+            if (!oldestEntry.done) {
+              this._r7a7c367183ecf9.delete(oldestEntry.value);
             }
           }
-          this._r08e88f0800219d(f);
+          this._r08e88f0800219d(translations);
         }
       },
       () => {
-        if (this._ra9a9dd6772375b === c) {
+        if (this._ra9a9dd6772375b === pendingLoad) {
           this._ra9a9dd6772375b = null;
           this._r08e88f0800219d(null);
         }
@@ -710,36 +713,39 @@ var SessionDataManager = class SessionDataManager extends Component {
     );
     return false;
   }
-  _r08e88f0800219d(e, t = e == null ? void 0 : this._localization?.getActiveLocalizationDefinition()?.languageCode) {
+  _r08e88f0800219d(
+    translations,
+    languageCode = translations == null ? void 0 : this._localization?.getActiveLocalizationDefinition()?.languageCode,
+  ) {
     let re3ec09798c2359 = this._re3ec09798c2359;
     let current = re3ec09798c2359.current;
-    let s = (re3ec09798c2359.language === "tr") != (t === "tr");
-    re3ec09798c2359.current = e;
-    re3ec09798c2359.language = t;
-    let o = s;
-    if (current !== e) {
-      let d = this._ra75ee4030e2cfc(this._floorItems, "roomItem", current?.floor);
-      let c = this._ra75ee4030e2cfc(this._wallItems, "wallItem", current?.wall);
-      o ||= d || c;
+    let turkishChanged = (re3ec09798c2359.language === "tr") != (languageCode === "tr");
+    re3ec09798c2359.current = translations;
+    re3ec09798c2359.language = languageCode;
+    let changed = turkishChanged;
+    if (current !== translations) {
+      let floorChanged = this._ra75ee4030e2cfc(this._floorItems, "roomItem", current?.floor);
+      let wallChanged = this._ra75ee4030e2cfc(this._wallItems, "wallItem", current?.wall);
+      changed ||= floorChanged || wallChanged;
     }
-    if (o) {
+    if (changed) {
       this.events.dispatchEvent?.(new SessionDataEvent(SessionDataEvent._rdafd2ce947d42d));
     }
-    return o;
+    return changed;
   }
-  _ra75ee4030e2cfc(e, t, r) {
-    let a = false;
-    for (let s of e.getValues()) {
-      let o = r?.get(s.fullName);
-      let d = o ?? s._r7a595823f57f08;
-      let localizedName = s.localizedName;
-      if (localizedName !== d) {
-        this._localization?.updateLocalization(`${t}.name.${s.id}`, localizedName);
-        a = true;
+  _ra75ee4030e2cfc(items, keyPrefix, translations) {
+    let changed = false;
+    for (let item of items.getValues()) {
+      let translatedName = translations?.get(item.fullName);
+      let expectedName = translatedName ?? item._r7a595823f57f08;
+      let localizedName = item.localizedName;
+      if (localizedName !== expectedName) {
+        this._localization?.updateLocalization(`${keyPrefix}.name.${item.id}`, localizedName);
+        changed = true;
       }
-      a ||= (o == null) != (s._r3852e66cb6df46 == null);
+      changed ||= (translatedName == null) != (item._r3852e66cb6df46 == null);
     }
-    return a;
+    return changed;
   }
   onUserRights(messageEvent) {
     let userRightsEvent = messageEvent;

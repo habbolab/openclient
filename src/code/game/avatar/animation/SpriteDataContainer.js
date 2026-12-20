@@ -25,14 +25,14 @@ var SpriteDataContainer = class {
       this._dz[xmlIntAttribute] = getXmlIntAttribute(directionXml, "dz");
     }
   }
-  getDirectionOffsetX(e) {
-    return this._dx[e] ?? 0;
+  getDirectionOffsetX(direction) {
+    return this._dx[direction] ?? 0;
   }
-  getDirectionOffsetY(e) {
-    return this._dy[e] ?? 0;
+  getDirectionOffsetY(direction) {
+    return this._dy[direction] ?? 0;
   }
-  getDirectionOffsetZ(e) {
-    return this._dz[e] ?? 0;
+  getDirectionOffsetZ(direction) {
+    return this._dz[direction] ?? 0;
   }
   get animation() {
     return this._animation;

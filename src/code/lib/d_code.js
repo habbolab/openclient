@@ -153,10 +153,10 @@ var tr_static_init = __name(() => {
   staticBlDesc = new StaticTreeDesc(new Array(0), extraBlbits, 0, TREES_BL_CODES, MAX_BL_BITS);
 }, "tr_static_init");
 var init_block = __name((state) => {
-  let e;
-  for (e = 0; e < TREES_L_CODES; e++) state.dyn_ltree[e * 2] = 0;
-  for (e = 0; e < TREES_D_CODES; e++) state.dyn_dtree[e * 2] = 0;
-  for (e = 0; e < TREES_BL_CODES; e++) state.bl_tree[e * 2] = 0;
+  let index;
+  for (index = 0; index < TREES_L_CODES; index++) state.dyn_ltree[index * 2] = 0;
+  for (index = 0; index < TREES_D_CODES; index++) state.dyn_dtree[index * 2] = 0;
+  for (index = 0; index < TREES_BL_CODES; index++) state.bl_tree[index * 2] = 0;
   state.dyn_ltree[END_BLOCK * 2] = 1;
   state.opt_len = state.static_len = 0;
   state.sym_next = state.matches = 0;
@@ -234,16 +234,16 @@ var build_tree = __name((state, treeDesc) => {
   let static_tree = treeDesc.stat_desc.static_tree;
   let has_stree = treeDesc.stat_desc.has_stree;
   let elems = treeDesc.stat_desc.elems;
-  let o;
-  let d;
+  let node;
+  let sibling;
   let maxCode = -1;
   let parentNode;
-  for (state.heap_len = 0, state.heap_max = TREES_HEAP_SIZE, o = 0; o < elems; o++)
-    if (dyn_tree[o * 2] !== 0) {
-      state.heap[++state.heap_len] = maxCode = o;
-      state.depth[o] = 0;
+  for (state.heap_len = 0, state.heap_max = TREES_HEAP_SIZE, node = 0; node < elems; node++)
+    if (dyn_tree[node * 2] !== 0) {
+      state.heap[++state.heap_len] = maxCode = node;
+      state.depth[node] = 0;
     } else {
-      dyn_tree[o * 2 + 1] = 0;
+      dyn_tree[node * 2 + 1] = 0;
     }
   for (; state.heap_len < 2;) {
     parentNode = state.heap[++state.heap_len] = maxCode < 2 ? ++maxCode : 0;
@@ -254,18 +254,19 @@ var build_tree = __name((state, treeDesc) => {
       state.static_len -= static_tree[parentNode * 2 + 1];
     }
   }
-  for (treeDesc.max_code = maxCode, o = state.heap_len >> 1; o >= 1; o--) pqdownheap(state, dyn_tree, o);
+  for (treeDesc.max_code = maxCode, node = state.heap_len >> 1; node >= 1; node--) pqdownheap(state, dyn_tree, node);
   parentNode = elems;
   do {
-    o = state.heap[1];
+    node = state.heap[1];
     state.heap[1] = state.heap[state.heap_len--];
     pqdownheap(state, dyn_tree, 1);
-    d = state.heap[1];
-    state.heap[--state.heap_max] = o;
-    state.heap[--state.heap_max] = d;
-    dyn_tree[parentNode * 2] = dyn_tree[o * 2] + dyn_tree[d * 2];
-    state.depth[parentNode] = (state.depth[o] >= state.depth[d] ? state.depth[o] : state.depth[d]) + 1;
-    dyn_tree[o * 2 + 1] = dyn_tree[d * 2 + 1] = parentNode;
+    sibling = state.heap[1];
+    state.heap[--state.heap_max] = node;
+    state.heap[--state.heap_max] = sibling;
+    dyn_tree[parentNode * 2] = dyn_tree[node * 2] + dyn_tree[sibling * 2];
+    state.depth[parentNode] =
+      (state.depth[node] >= state.depth[sibling] ? state.depth[node] : state.depth[sibling]) + 1;
+    dyn_tree[node * 2 + 1] = dyn_tree[sibling * 2 + 1] = parentNode;
     state.heap[1] = parentNode++;
     pqdownheap(state, dyn_tree, 1);
   } while (state.heap_len >= 2);
@@ -274,7 +275,7 @@ var build_tree = __name((state, treeDesc) => {
   gen_codes(dyn_tree, maxCode, state.bl_count);
 }, "build_tree");
 var scan_tree = __name((state, tree, maxCode) => {
-  let r;
+  let index;
   let prevLength = -1;
   let curLength;
   let nextLength = tree[1];
@@ -282,12 +283,12 @@ var scan_tree = __name((state, tree, maxCode) => {
   let maxCount = 7;
   let minCount = 4;
   for (
-    nextLength === 0 && ((maxCount = 138), (minCount = 3)), tree[(maxCode + 1) * 2 + 1] = 65535, r = 0;
-    r <= maxCode;
-    r++
+    nextLength === 0 && ((maxCount = 138), (minCount = 3)), tree[(maxCode + 1) * 2 + 1] = 65535, index = 0;
+    index <= maxCode;
+    index++
   ) {
     curLength = nextLength;
-    nextLength = tree[(r + 1) * 2 + 1];
+    nextLength = tree[(index + 1) * 2 + 1];
     !(++count < maxCount && curLength === nextLength) &&
       (count < minCount
         ? (state.bl_tree[curLength * 2] += count)
@@ -306,17 +307,17 @@ var scan_tree = __name((state, tree, maxCode) => {
   }
 }, "scan_tree");
 var send_tree = __name((state, tree, maxCode) => {
-  let r;
+  let index;
   let prevLength = -1;
   let curLength;
   let nextLength = tree[1];
   let count = 0;
   let maxCount = 7;
   let minCount = 4;
-  for (nextLength === 0 && ((maxCount = 138), (minCount = 3)), r = 0; r <= maxCode; r++)
+  for (nextLength === 0 && ((maxCount = 138), (minCount = 3)), index = 0; index <= maxCode; index++)
     if (
       ((curLength = nextLength),
-      (nextLength = tree[(r + 1) * 2 + 1]),
+      (nextLength = tree[(index + 1) * 2 + 1]),
       !(++count < maxCount && curLength === nextLength))
     ) {
       if (count < minCount)
@@ -368,25 +369,26 @@ var build_bl_tree = __name((state) => {
   return maxBlIndex;
 }, "build_bl_tree");
 var send_all_trees = __name((state, literalCodes, distanceCodes, blCodes) => {
-  let a;
+  let index;
   for (
     send_bits(state, literalCodes - 257, 5),
       send_bits(state, distanceCodes - 1, 5),
       send_bits(state, blCodes - 4, 4),
-      a = 0;
-    a < blCodes;
-    a++
+      index = 0;
+    index < blCodes;
+    index++
   )
-    send_bits(state, state.bl_tree[blOrder[a] * 2 + 1], 3);
+    send_bits(state, state.bl_tree[blOrder[index] * 2 + 1], 3);
   send_tree(state, state.dyn_ltree, literalCodes - 1);
   send_tree(state, state.dyn_dtree, distanceCodes - 1);
 }, "send_all_trees");
 var detect_data_type = __name((state) => {
   let blockMask = 4093624447;
-  let t;
-  for (t = 0; t <= 31; t++, blockMask >>>= 1) if (blockMask & 1 && state.dyn_ltree[t * 2] !== 0) return 0;
+  let index;
+  for (index = 0; index <= 31; index++, blockMask >>>= 1)
+    if (blockMask & 1 && state.dyn_ltree[index * 2] !== 0) return 0;
   if (state.dyn_ltree[18] !== 0 || state.dyn_ltree[20] !== 0 || state.dyn_ltree[26] !== 0) return 1;
-  for (t = 32; t < TREES_LITERALS; t++) if (state.dyn_ltree[t * 2] !== 0) return 1;
+  for (index = 32; index < TREES_LITERALS; index++) if (state.dyn_ltree[index * 2] !== 0) return 1;
   return 0;
 }, "detect_data_type");
 var static_init_done = false;
@@ -501,7 +503,7 @@ var makeTable = __name(() => {
   let table = [];
   for (var i = 0; i < 256; i++) {
     value = i;
-    for (var r = 0; r < 8; r++) value = value & 1 ? 3988292384 ^ (value >>> 1) : value >>> 1;
+    for (var bit = 0; bit < 8; bit++) value = value & 1 ? 3988292384 ^ (value >>> 1) : value >>> 1;
     table[i] = value;
   }
   return table;
@@ -610,8 +612,8 @@ var err = __name((strm, errorCode) => {
 }, "err");
 var rank = __name((flush) => flush * 2 - (flush > 4 ? 9 : 0), "rank");
 var zero = __name((buffer) => {
-  let e = buffer.length;
-  for (; --e >= 0;) buffer[e] = 0;
+  let index = buffer.length;
+  for (; --index >= 0;) buffer[index] = 0;
 }, "zero");
 var slide_hash = __name((state) => {
   let remaining;

@@ -19,7 +19,7 @@ var NodeData = class NodeData {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this.offerIds.push(wrapper.readInteger());
     this.children = [];
-    let count2 = wrapper.readInteger();
-    for (let i = 0; i < count2; i++) this.children.push(new NodeData(wrapper));
+    let childCount = wrapper.readInteger();
+    for (let i = 0; i < childCount; i++) this.children.push(new NodeData(wrapper));
   }
 };

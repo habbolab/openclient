@@ -54,28 +54,31 @@ var FriendCategories = class FriendCategories {
     let parser = ClassUtils.getParserAs(messageEvent, FriendListUpdateMessageParser);
     if (parser != null) {
       this.updateCategories(parser.cats);
-      for (let r of parser.removedFriendIds) this.removeFriend(r, true);
-      for (let r of parser.updatedFriends) {
-        this._deps.messenger.setFollowingAllowed(r.id, r.followingAllowed && r.online);
-        let a = this.isFriendOnline(r.id);
-        if (a && !r.online) {
-          this._deps.messenger.setOnlineStatus(r.id, r.online);
+      for (let removedFriendId of parser.removedFriendIds) this.removeFriend(removedFriendId, true);
+      for (let updatedFriend of parser.updatedFriends) {
+        this._deps.messenger.setFollowingAllowed(
+          updatedFriend.id,
+          updatedFriend.followingAllowed && updatedFriend.online,
+        );
+        let wasOnline = this.isFriendOnline(updatedFriend.id);
+        if (wasOnline && !updatedFriend.online) {
+          this._deps.messenger.setOnlineStatus(updatedFriend.id, updatedFriend.online);
         }
-        if (!a && r.online) {
-          this._deps.messenger.setOnlineStatus(r.id, r.online);
+        if (!wasOnline && updatedFriend.online) {
+          this._deps.messenger.setOnlineStatus(updatedFriend.id, updatedFriend.online);
           this._deps.view?.setNewMessageArrived();
         }
-        let s = this.removeFriend(r.id, true);
-        let friend = new Friend(r);
-        friend.selected = s == null ? false : s.selected;
+        let removedFriend = this.removeFriend(updatedFriend.id, true);
+        let friend = new Friend(updatedFriend);
+        friend.selected = removedFriend == null ? false : removedFriend.selected;
         this.addFriend(friend);
-        if (s != null && !s.online && friend.online) {
+        if (removedFriend != null && !removedFriend.online && friend.online) {
           this.notifyFriendOnline(friend);
         }
       }
-      for (let r of parser.addedFriends) {
-        let friend = new Friend(r);
-        this.removeFriend(r.id, true);
+      for (let addedFriend of parser.addedFriends) {
+        let friend = new Friend(addedFriend);
+        this.removeFriend(addedFriend.id, true);
         this.addFriend(friend);
       }
       this.sort(true);
@@ -129,26 +132,26 @@ var FriendCategories = class FriendCategories {
   updateCategories(receivedCategories) {
     this.flushReceivedStatus();
     let category = this.findCategory(FriendCategory.CATID_OFFLINE);
-    let category2 = this.findCategory(FriendCategory.CATID_ONLINE);
+    let onlineCategory = this.findCategory(FriendCategory.CATID_ONLINE);
     if (category != null) {
       category.received = true;
     }
-    if (category2 != null) {
-      category2.received = true;
+    if (onlineCategory != null) {
+      onlineCategory.received = true;
     }
-    for (let a of receivedCategories) {
-      let category = this.findCategory(a.id);
+    for (let receivedCategory of receivedCategories) {
+      let category = this.findCategory(receivedCategory.id);
       if (category != null) {
         category.received = true;
-        if (category.name !== a.name) {
-          category.name = a.name;
+        if (category.name !== receivedCategory.name) {
+          category.name = receivedCategory.name;
         }
       }
     }
-    for (let a of this.getCategoriesNotReceived())
-      if (!(a.friends.length > 0)) {
-        Util.remove(this._categories, a);
-        a.dispose();
+    for (let staleCategory of this.getCategoriesNotReceived())
+      if (!(staleCategory.friends.length > 0)) {
+        Util.remove(this._categories, staleCategory);
+        staleCategory.dispose();
       }
   }
   removeFriend(friendId, dispose) {

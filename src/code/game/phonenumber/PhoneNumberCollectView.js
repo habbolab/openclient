@@ -306,23 +306,24 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
     let value = new JSONDecoder(localization, false).getValue();
     let countryCodes = PhoneNumberCollectView.ALL_COUNTRY_CODES.concat();
     this._locales = [];
-    for (let b of countryCodes) {
-      let _ = value[b];
-      if (_ != null && _.length > 0) {
-        this._locales.push({ code: b, name: _ });
+    for (let countryCode of countryCodes) {
+      let countryName = value[countryCode];
+      if (countryName != null && countryName.length > 0) {
+        this._locales.push({ code: countryCode, name: countryName });
       }
     }
     this._locales.sort((first, second) => first.name.localeCompare(second.name));
     for (let i = preferredCountries.length - 1; i >= 0; i--) {
-      let _ = preferredCountries[i];
-      if (PhoneNumberCollectView.ALL_COUNTRY_CODES.includes(_)) {
-        let countryName = value[_];
-        this._locales.unshift({ code: _, name: countryName });
+      let preferredCode = preferredCountries[i];
+      if (PhoneNumberCollectView.ALL_COUNTRY_CODES.includes(preferredCode)) {
+        let countryName = value[preferredCode];
+        this._locales.unshift({ code: preferredCode, name: countryName });
       }
     }
     let countryList = this._window.findChildByName("country_list");
     if (countryList != null) {
-      for (let b of this._locales) countryList.addMenuItem(this.createCountrySelectorMenuItem(b.code, b.name));
+      for (let locale of this._locales)
+        countryList.addMenuItem(this.createCountrySelectorMenuItem(locale.code, locale.name));
       if (countryList.numMenuItems > 0) {
         countryList.selection = 0;
       }
@@ -337,9 +338,9 @@ var PhoneNumberCollectView = class PhoneNumberCollectView {
     );
     if (menuItem == null) throw new Error("Unable to build phone number country menu item.");
     menuItem.name = countryCode;
-    let countryCode2 = menuItem.findChildByName("country_code");
-    if (countryCode2 != null) {
-      countryCode2.caption = countryName;
+    let countryLabel = menuItem.findChildByName("country_code");
+    if (countryLabel != null) {
+      countryLabel.caption = countryName;
     }
     return menuItem;
   }

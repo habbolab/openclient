@@ -92,9 +92,9 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
       ? `\${mysterybox.tracker.box.${boxColor.toLowerCase()}}`
       : "";
     if (hasBox) {
-      let s = MysteryBoxToolbarExtension.KEY_COLORS.get(boxColor.toLowerCase()) ?? 0;
-      this._window.findChildByName("box_colour").color = s;
-      this._window.findChildByName("small_box").color = s;
+      let boxTint = MysteryBoxToolbarExtension.KEY_COLORS.get(boxColor.toLowerCase()) ?? 0;
+      this._window.findChildByName("box_colour").color = boxTint;
+      this._window.findChildByName("small_box").color = boxTint;
     }
     let hasKey = keyColor !== "";
     this._window.findChildByName("key_colour").visible = hasKey;
@@ -104,9 +104,9 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
       ? `\${mysterybox.tracker.key.${keyColor.toLowerCase()}}`
       : "";
     if (hasKey) {
-      let s = MysteryBoxToolbarExtension.KEY_COLORS.get(keyColor.toLowerCase()) ?? 0;
-      this._window.findChildByName("key_colour").color = s;
-      this._window.findChildByName("small_key").color = s;
+      let keyTint = MysteryBoxToolbarExtension.KEY_COLORS.get(keyColor.toLowerCase()) ?? 0;
+      this._window.findChildByName("key_colour").color = keyTint;
+      this._window.findChildByName("small_key").color = keyTint;
     }
   }
   onKeysUpdated = __name((event) => {

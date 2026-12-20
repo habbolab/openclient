@@ -106,11 +106,11 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
   get htmlText() {
     return this._field.htmlText;
   }
-  refreshTextImage(e = false) {
-    if (e && this.wordWrap) {
+  refreshTextImage(suppressResizeEvent = false) {
+    if (suppressResizeEvent && this.wordWrap) {
       this._field.width = this.width;
     }
-    super.refreshTextImage(e);
+    super.refreshTextImage(suppressResizeEvent);
   }
   set text(caption) {
     if (caption != null) {

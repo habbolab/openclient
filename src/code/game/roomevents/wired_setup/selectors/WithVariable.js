@@ -36,14 +36,14 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
     let referenceVariableId = triggerable.variableIds[1];
     let comparisonOperator = intParams[0];
     let valueMode = intParams[1];
-    let d = intParams[3];
-    let c = intParams[4];
+    let literalValue = intParams[3];
+    let variableTarget = intParams[4];
     let referenceOnTarget = intParams.length > 5 && intParams[5] !== 0;
     this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, this.variableSource);
     this._comparisonOperatorGroup.selected = comparisonOperator;
     if (valueMode === 0 || this._picker.selected == null || !this._picker.selected.hasValue) {
       referenceVariableId = WiredVariable.NO_VARIABLE_ID;
-      d = 0;
+      literalValue = 0;
       valueMode = 0;
       this._selectByValue.selected = false;
     } else {
@@ -51,16 +51,16 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
         referenceVariableId = WiredVariable.NO_VARIABLE_ID;
         this._selectByValue.selected = true;
       } else {
-        d = 0;
+        literalValue = 0;
         this._selectByValue.selected = true;
       }
     }
     this._section4.init(
       triggerable.wiredContext.roomVariablesList,
       referenceVariableId,
-      c,
+      variableTarget,
       valueMode - 1,
-      d,
+      literalValue,
       this.variableSource,
       referenceOnTarget,
     );
@@ -70,8 +70,8 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
   onEditInitialized() {
     this._section4.onEditInitialized();
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE && e === 0
+  isInputSourceDisabled(index, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && index === 0
       ? this._section2.disabled || !this._selectByValue.selected || this._section4.referenceVariableOnTarget
       : false;
   }
@@ -85,7 +85,7 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
     this._section4.disabled = !visible;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
   }
-  onSelectByValueChange = __name((e, selected) => {
+  onSelectByValueChange = __name((option, selected) => {
     this.setValueSelectionVisibility(selected);
   }, "onSelectByValueChange");
   static variableSelectionFilter(variable) {
@@ -126,22 +126,22 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
     );
     wiredUIBuilder.addElements(this._section1, this._section2, this._section3, this._section4);
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(index) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
-    this._section4.target = t;
+  setMergedType(index, type) {
+    this._section4.target = type;
   }
-  getMergedType(e) {
+  getMergedType(index) {
     return this._section4.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(index) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(index) {
     return true;
   }
   get forceHidePickFurniInstructions() {

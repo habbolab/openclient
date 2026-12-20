@@ -316,25 +316,25 @@ var RoomInfoPopup = class {
     this._window = null;
   }
   requireAssetContent(assetName) {
-    let assetByName = this._navigator.assets.getAssetByName(assetName);
-    if (assetByName == null) throw new Error(`Missing navigator asset: ${assetName}`);
-    return assetByName.content;
+    let asset = this._navigator.assets.getAssetByName(assetName);
+    if (asset == null) throw new Error(`Missing navigator asset: ${assetName}`);
+    return asset.content;
   }
   requireChildWindow(childName) {
     if (this._window == null) throw new Error("Room info popup window has not been created yet.");
-    let childByName = this._window.findChildByName(childName);
-    if (childByName == null) throw new Error(`Missing room info popup child: ${childName}`);
-    return childByName;
+    let child = this._window.findChildByName(childName);
+    if (child == null) throw new Error(`Missing room info popup child: ${childName}`);
+    return child;
   }
   requireChildOf(parent, childName) {
-    let childByName = parent.findChildByName(childName);
-    if (childByName == null) throw new Error(`Missing room info popup child: ${childName}`);
-    return childByName;
+    let child = parent.findChildByName(childName);
+    if (child == null) throw new Error(`Missing room info popup child: ${childName}`);
+    return child;
   }
   requireListItem(itemList, itemName) {
-    let listItemByName = itemList.getListItemByName(itemName);
-    if (listItemByName == null) throw new Error(`Missing room info popup list item: ${itemName}`);
-    return listItemByName;
+    let listItem = itemList.getListItemByName(itemName);
+    if (listItem == null) throw new Error(`Missing room info popup list item: ${itemName}`);
+    return listItem;
   }
   setAssetUri(window, assetUri) {
     window.assetUri = assetUri;

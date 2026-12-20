@@ -9,10 +9,10 @@ var TileCursorVisualization = class extends AnimatedFurnitureVisualization {
   set tileHeight(tileHeight) {
     this._tileHeight = tileHeight;
   }
-  getSpriteYOffset(e, t, r) {
-    return r === 1
+  getSpriteYOffset(scale, direction, layerId) {
+    return layerId === 1
       ? ((this.tileHeight = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.TILE_CURSOR_HEIGHT) ?? 0),
-        -(this.tileHeight * (e / 2)))
-      : super.getSpriteYOffset(e, t, r);
+        -(this.tileHeight * (scale / 2)))
+      : super.getSpriteYOffset(scale, direction, layerId);
   }
 };

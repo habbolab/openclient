@@ -23,8 +23,8 @@ var HabboCatalog = class HabboCatalog extends Component {
         "getProductName",
       ),
       getProductType: __name((productDisplayInfo) => productDisplayInfo.itemTypeId, "getProductType"),
-      itemAddedToInventory: __name((itemTypeId, s, isWallItem) => {}, "itemAddedToInventory"),
-      itemRemovedFromInventory: __name((itemTypeId, s, isWallItem) => {}, "itemRemovedFromInventory"),
+      itemAddedToInventory: __name((itemTypeId, itemId, isWallItem) => {}, "itemAddedToInventory"),
+      itemRemovedFromInventory: __name((itemTypeId, itemId, isWallItem) => {}, "itemRemovedFromInventory"),
     };
     this._earnings = new EarningsController(context, 0, assetLibraryCollection);
     this._clubCenter = new HabboClubCenter(context, 0, assetLibraryCollection);
@@ -582,8 +582,8 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.setCatalogBusy(catalogType, true);
     this.send(new GetCatalogPageComposer(pageId, offerId, catalogType));
   }
-  getProductData(e) {
-    return this._sessionDataManager?.getProductData(e) ?? null;
+  getProductData(productCode) {
+    return this._sessionDataManager?.getProductData(productCode) ?? null;
   }
   getFurnitureData(furniId, productType) {
     return this._sessionDataManager == null
@@ -612,7 +612,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       new BitmapData(1, 1, true, 16777215)
     );
   }
-  getSubscriptionProductIcon(e) {
+  getSubscriptionProductIcon(productClassId) {
     return this.assets.getAssetByName("icon_hc")?.content?.clone() ?? new BitmapData(1, 1, true, 16777215);
   }
   getMintTokenProductIcon() {
@@ -654,8 +654,8 @@ var HabboCatalog = class HabboCatalog extends Component {
   cancelAllMarketPlaceOffers() {
     this.send(new CancelAllMarketplaceOffersMessageComposer());
   }
-  clearOwnMarketPlaceHistory(e) {
-    this.send(new ClearMarketplaceOwnHistoryMessageComposer(e));
+  clearOwnMarketPlaceHistory(offerId) {
+    this.send(new ClearMarketplaceOwnHistoryMessageComposer(offerId));
   }
   getMarketplaceItemStats(category, furniId, extraData = null) {
     this.send(new GetMarketplaceItemStatsComposer(category, furniId, extraData));
@@ -691,11 +691,33 @@ var HabboCatalog = class HabboCatalog extends Component {
     }
     this.send(new PurchaseFromCatalogComposer(pageId, offerId, extraData, quantity));
   }
-  purchaseProductAsGift(pageId, offerId, extraData, receiverName, message, o, d, c, f = false) {
-    this.send(new PurchaseFromCatalogAsGiftComposer(pageId, offerId, extraData, receiverName, message, o, d, c, f));
+  purchaseProductAsGift(
+    pageId,
+    offerId,
+    extraData,
+    receiverName,
+    message,
+    stuffType,
+    boxType,
+    ribbonType,
+    showPurchaserName = false,
+  ) {
+    this.send(
+      new PurchaseFromCatalogAsGiftComposer(
+        pageId,
+        offerId,
+        extraData,
+        receiverName,
+        message,
+        stuffType,
+        boxType,
+        ribbonType,
+        showPurchaserName,
+      ),
+    );
   }
-  sendRecycleItems(e) {
-    this.send(new RecycleItemsMessageComposer(e));
+  sendRecycleItems(itemIds) {
+    this.send(new RecycleItemsMessageComposer(itemIds));
   }
   purchaseVipMembershipExtension(offerId) {
     this.send(new PurchaseVipMembershipExtensionComposer(offerId));
@@ -736,9 +758,9 @@ var HabboCatalog = class HabboCatalog extends Component {
   approveName(name, type) {
     this.send(new ApproveNameMessageComposer(name, type));
   }
-  getSellablePetPalettes(e) {
-    let value = this._sellablePetPalettes.getValue(e) ?? null;
-    return value != null ? value.slice() : (this.send(new GetSellablePetPalettesComposer(e)), null);
+  getSellablePetPalettes(productCode) {
+    let value = this._sellablePetPalettes.getValue(productCode) ?? null;
+    return value != null ? value.slice() : (this.send(new GetSellablePetPalettesComposer(productCode)), null);
   }
   rememberPageDuringVipPurchase(pageId) {
     let nodeById = this.currentCatalogNavigator?.getNodeById(pageId) ?? null;
@@ -862,7 +884,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       "currencyname",
       activityPointName,
     );
-    let localizationWithParams2 = this.localization.getLocalizationWithParams(
+    let descriptionText = this.localization.getLocalizationWithParams(
       "catalog.alert.notenough.activitypoints.description",
       "",
       "currencyname",
@@ -871,20 +893,20 @@ var HabboCatalog = class HabboCatalog extends Component {
     if (activityPointType === ActivityPointTypeEnum.DUCKET) {
       this._windowManager?.confirm(
         localizationWithParams,
-        localizationWithParams2,
+        descriptionText,
         0,
         this.noDucketsConfirmDialogEventProcessor,
       );
     } else {
-      this._windowManager?.alert(localizationWithParams, localizationWithParams2, 0, this.alertDialogEventProcessor);
+      this._windowManager?.alert(localizationWithParams, descriptionText, 0, this.alertDialogEventProcessor);
     }
   }
   setImageFromAsset(windowModel, assetName, callback) {
     if (assetName === "") return;
-    let assetByName = this.assets.getAssetByName(assetName);
-    if (assetByName?.content instanceof BitmapData) {
+    let asset = this.assets.getAssetByName(assetName);
+    if (asset?.content instanceof BitmapData) {
       if (windowModel != null) {
-        HabboCatalog.setElementImageCentered(windowModel, assetByName.content);
+        HabboCatalog.setElementImageCentered(windowModel, asset.content);
       }
       return;
     }
@@ -1012,8 +1034,8 @@ var HabboCatalog = class HabboCatalog extends Component {
   openInventoryCategory() {
     return this._inventory?.requestSelectedFurniToRecycler() ?? 0;
   }
-  returnInventoryFurniFromRecycler(e) {
-    return this._inventory?.returnInventoryFurniFromRecycler(e) ?? false;
+  returnInventoryFurniFromRecycler(furniId) {
+    return this._inventory?.returnInventoryFurniFromRecycler(furniId) ?? false;
   }
   syncPlacedOfferWithPurchase(unknownIHabboCatalog1) {
     if (
@@ -1023,7 +1045,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       this.resetPlacedOfferData();
     }
   }
-  reset(e = false) {
+  reset(skipProductDataLoad = false) {
     this._initialized = false;
     this._catalogViewer = null;
     this._mainContainer = null;
@@ -1037,12 +1059,12 @@ var HabboCatalog = class HabboCatalog extends Component {
       this._keyUpSearchTimer.removeEventListener(TimerEvent.TIMER, this.onKeyUpSearchTimer);
       this._keyUpSearchTimer = null;
     }
-    if (!(e || (this._sessionDataManager?.loadProductData(this) ?? false))) {
+    if (!(skipProductDataLoad || (this._sessionDataManager?.loadProductData(this) ?? false))) {
       this.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.CATALOG_NOT_READY));
     }
   }
-  resetPlacedOfferData(e = false) {
-    if (!e) {
+  resetPlacedOfferData(skipObjectMoverReset = false) {
+    if (!skipObjectMoverReset) {
       this.resetObjectMover();
     }
     let placedObjectPurchaseData = this._placedObjectPurchaseData;
@@ -1077,14 +1099,14 @@ var HabboCatalog = class HabboCatalog extends Component {
     if (roomEngine == null) return;
     let activeRoomId = roomEngine.activeRoomId;
     let roomStringValue = roomEngine.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_WALL_TYPE) || "101";
-    let roomStringValue2 = roomEngine.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_FLOOR_TYPE) || "101";
-    let roomStringValue3 =
+    let floorType = roomEngine.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_FLOOR_TYPE) || "101";
+    let landscapeType =
       roomEngine.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE) || "1.1";
     roomEngine.updateObjectRoom(
       activeRoomId,
-      propertyType === "floor" ? propertyValue : roomStringValue2,
+      propertyType === "floor" ? propertyValue : floorType,
       propertyType === "wallpaper" ? propertyValue : roomStringValue,
-      propertyType === "landscape" ? propertyValue : roomStringValue3,
+      propertyType === "landscape" ? propertyValue : landscapeType,
       true,
     );
   }
@@ -1128,7 +1150,7 @@ var HabboCatalog = class HabboCatalog extends Component {
       this.toggleCatalog(pendingToggleType, pendingToggleForceOpen, pendingToggleShowFrontPage);
     }
   }
-  update(e) {
+  update(elapsed) {
     this._roomPreviewer?.updatePreviewRoomView();
     if (getTimer() - this._builderMembershipDisplayUpdateTime > 500) {
       let builderSecondsLeft = this.builderSecondsLeft;
@@ -1190,11 +1212,11 @@ var HabboCatalog = class HabboCatalog extends Component {
   toggleBuilderCatalog() {
     this.toggleCatalog(CatalogType.BUILDER);
   }
-  openRentConfirmationWindow(furnitureData, t, r = -1, a = -1, s = false) {
+  openRentConfirmationWindow(furnitureData, isBuyout, rentRoomObjectId = -1, stripId = -1, fromCatalogue = false) {
     this._rentConfirmationWindow ??= new RentConfirmationWindow(this);
-    this._rentConfirmationWindow.show(furnitureData, t, r, a, s);
+    this._rentConfirmationWindow.show(furnitureData, isBuyout, rentRoomObjectId, stripId, fromCatalogue);
   }
-  itemAddedToInventory(productClassId, itemId, r) {
+  itemAddedToInventory(productClassId, itemId, isWallItem) {
     if (
       this._placedObjectPurchaseData == null ||
       this._placedObjectPurchaseData.productClassId !== productClassId ||
@@ -1390,9 +1412,9 @@ var HabboCatalog = class HabboCatalog extends Component {
   }
   createMainWindow(catalogType) {
     let catalogWindowAssetName = this.getCatalogWindowAssetName(catalogType);
-    let assetByName = this.assets.getAssetByName(catalogWindowAssetName);
-    if (assetByName?.content == null || this._windowManager == null) return null;
-    let mainWindow = this._windowManager.buildFromXML(assetByName.content, HabboCatalog.DESKTOP_WINDOW_LAYER);
+    let windowAsset = this.assets.getAssetByName(catalogWindowAssetName);
+    if (windowAsset?.content == null || this._windowManager == null) return null;
+    let mainWindow = this._windowManager.buildFromXML(windowAsset.content, HabboCatalog.DESKTOP_WINDOW_LAYER);
     if (mainWindow == null) return null;
     let tags = Array.isArray(mainWindow.tags) ? mainWindow.tags.slice() : [];
     if (!tags.includes("habbo_catalog")) {
@@ -1714,10 +1736,10 @@ var HabboCatalog = class HabboCatalog extends Component {
     this.setElementImageForContainer(this._mainContainer, elementName, bitmapData);
   }
   setElementImageForContainer(container, elementName, bitmapData) {
-    let childByName = container?.findChildByName(elementName);
-    let assetByName = this.assets.getAssetByName(bitmapData);
-    if (childByName != null && assetByName?.content instanceof BitmapData) {
-      HabboCatalog.setElementImageCentered(childByName, assetByName.content);
+    let element = container?.findChildByName(elementName);
+    let imageAsset = this.assets.getAssetByName(bitmapData);
+    if (element != null && imageAsset?.content instanceof BitmapData) {
+      HabboCatalog.setElementImageCentered(element, imageAsset.content);
     }
   }
   getGameTokensOffer(tokensOfferKey) {
@@ -1873,9 +1895,9 @@ var HabboCatalog = class HabboCatalog extends Component {
     }
     this._localization?.registerParameter("catalog.search.results", "count", searchResults.length.toString());
     this._localization?.registerParameter("catalog.search.results", "needle", searchText);
-    let childByName = catalogState.mainContainer.findChildByName(PageLocalization.HEADER_TITLE);
-    if (childByName != null) {
-      childByName.caption = "${catalog.search.header}";
+    let headerTitle = catalogState.mainContainer.findChildByName(PageLocalization.HEADER_TITLE);
+    if (headerTitle != null) {
+      headerTitle.caption = "${catalog.search.header}";
     }
     catalogState.catalogNavigator.deactivateCurrentNode();
     catalogState.catalogViewer.showSearchResults(searchResults, productCode);
@@ -1942,9 +1964,9 @@ var HabboCatalog = class HabboCatalog extends Component {
     let nodesByOfferId = this.currentCatalogNavigator?.getNodesByOfferId(offerId, true) ?? null;
     if (nodesByOfferId != null) for (let node of nodesByOfferId) pageIds.set(node.pageId, true);
   }
-  static matchesSearchEntry(searchEntry, normalizedText, r) {
-    if (searchEntry._rfec6300c003a9c.includes(r)) return true;
-    for (let r of searchEntry.searchTerms) if (r.indexOf(normalizedText) >= 0) return true;
+  static matchesSearchEntry(searchEntry, normalizedText, alphaNumericText) {
+    if (searchEntry._rfec6300c003a9c.includes(alphaNumericText)) return true;
+    for (let searchTerm of searchEntry.searchTerms) if (searchTerm.indexOf(normalizedText) >= 0) return true;
     return false;
   }
   static addSearchTerm(searchTerms, text) {

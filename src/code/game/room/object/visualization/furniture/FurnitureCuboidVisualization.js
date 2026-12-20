@@ -34,20 +34,20 @@ var FurnitureCuboidVisualization = class extends RoomObjectSpriteVisualization {
     if (this._planesInitialized) return;
     let object = this.object;
     if (object == null) return;
-    let number = object.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
-    let number2 = object.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
-    let number3 = object.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z);
+    let sizeX = object.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
+    let sizeY = object.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
+    let sizeZ = object.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z);
     if (
-      number == null ||
-      number2 == null ||
-      number3 == null ||
-      Number.isNaN(number) ||
-      Number.isNaN(number2) ||
-      Number.isNaN(number3)
+      sizeX == null ||
+      sizeY == null ||
+      sizeZ == null ||
+      Number.isNaN(sizeX) ||
+      Number.isNaN(sizeY) ||
+      Number.isNaN(sizeZ)
     )
       return;
-    let vector3d = new Vector3d(number, 0, 0);
-    let vector3d2 = new Vector3d(0, number2, 0);
+    let vector3d = new Vector3d(sizeX, 0, 0);
+    let vector3d2 = new Vector3d(0, sizeY, 0);
     let vector3d3 = new Vector3d(-0.5, -0.5, 0);
     let furniturePlane = new FurniturePlane(vector3d3, vector3d, vector3d2);
     furniturePlane.color = 16776960;

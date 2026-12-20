@@ -41,9 +41,9 @@ var FurniChooserWidgetHandler = class {
         break;
       case RoomWidgetRequestWidgetMessage.REQUEST_FURNI_CHOOSER_ADD: {
         if (!(roomWidgetMessage instanceof RoomWidgetRequestWidgetMessage)) break;
-        let t = roomWidgetMessage;
-        let roomObject = this.getRoomObject(t.id, t.category);
-        let chooserItem = this.createChooserItem(roomObject, t.category);
+        let addMessage = roomWidgetMessage;
+        let roomObject = this.getRoomObject(addMessage.id, addMessage.category);
+        let chooserItem = this.createChooserItem(roomObject, addMessage.category);
         if (chooserItem != null) {
           this._container.events?.dispatchEvent?.(
             new RoomWidgetChooserContentEvent(
@@ -57,12 +57,16 @@ var FurniChooserWidgetHandler = class {
       }
       case RoomWidgetRoomObjectMessage.SELECT_OBJECT: {
         if (!(roomWidgetMessage instanceof RoomWidgetRoomObjectMessage)) break;
-        let t = roomWidgetMessage;
+        let selectMessage = roomWidgetMessage;
         if (
-          t.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ||
-          t.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+          selectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ||
+          selectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
         ) {
-          this._container.roomEngine?.selectRoomObject(this._container.roomSession?.roomId ?? 0, t.id, t.category);
+          this._container.roomEngine?.selectRoomObject(
+            this._container.roomSession?.roomId ?? 0,
+            selectMessage.id,
+            selectMessage.category,
+          );
         }
         break;
       }

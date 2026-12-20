@@ -72,7 +72,7 @@ var NavigatorView = class NavigatorView {
   get visible() {
     return this._window?.visible ?? false;
   }
-  setInitialWindowDimensions(savedWindowX, savedWindowY, savedWindowHeight, lastLeftPaneHidden, s) {
+  setInitialWindowDimensions(savedWindowX, savedWindowY, savedWindowHeight, lastLeftPaneHidden, resultsMode) {
     if (this._window) {
       this.setLeftPaneVisibility(!lastLeftPaneHidden);
       this._window.x = savedWindowX;
@@ -88,7 +88,7 @@ var NavigatorView = class NavigatorView {
   onSavedSearches(event) {
     this._quickLinksView?.setQuickLinks(event);
   }
-  onSearchResults(searchResultContainer, t = "") {
+  onSearchResults(searchResultContainer, overrideText = "") {
     if (!(
       this._navigator.newResultsRendered ||
       !this._roomEntryElementFactory ||
@@ -118,7 +118,7 @@ var NavigatorView = class NavigatorView {
         this.requireChild("random_room_border").visible = true;
         this.requireChild("random_room").procedure = this.wrapProcedure(this.randomRoomProcedure.bind(this));
       }
-      this._searchView?.setTextAndSearchModeFromFilter(searchResultContainer.filteringData, t);
+      this._searchView?.setTextAndSearchModeFromFilter(searchResultContainer.filteringData, overrideText);
       this._navigator.newResultsRendered = true;
       this.isBusy = false;
       this._roomInfoPopup?.show(false);
@@ -130,13 +130,13 @@ var NavigatorView = class NavigatorView {
   refreshLiftedRooms() {
     this._liftedRoomsView?.refresh();
   }
-  showRoomInfoBubbleAt(guestRoomData, anchorX, anchorY, a = false) {
+  showRoomInfoBubbleAt(guestRoomData, anchorX, anchorY, forceShow = false) {
     this._roomInfoBubbleShown = true;
     if (this._window) {
       if (!this._roomInfoPopup) {
         this._roomInfoPopup = new RoomInfoPopup(this._navigator);
       }
-      if (this._roomInfoPopup.visible && !a) {
+      if (this._roomInfoPopup.visible && !forceShow) {
         this._roomInfoPopup.show(false);
       } else {
         this._roomInfoPopup.setData(guestRoomData);
@@ -392,25 +392,25 @@ var NavigatorView = class NavigatorView {
       : false;
   }
   requireAssetContent(assetName) {
-    let assetByName = this._navigator.assets.getAssetByName(assetName);
-    if (assetByName == null) throw new Error(`Missing navigator asset: ${assetName}`);
-    return assetByName.content;
+    let asset = this._navigator.assets.getAssetByName(assetName);
+    if (asset == null) throw new Error(`Missing navigator asset: ${assetName}`);
+    return asset.content;
   }
   requireChild(childName) {
     if (this._window == null) throw new Error("Navigator main window has not been created yet.");
-    let childByName = this._window.findChildByName(childName);
-    if (childByName == null) throw new Error(`Missing navigator child window: ${childName}`);
-    return childByName;
+    let child = this._window.findChildByName(childName);
+    if (child == null) throw new Error(`Missing navigator child window: ${childName}`);
+    return child;
   }
   requireChildOf(parent, childName) {
-    let childByName = parent.findChildByName(childName);
-    if (childByName == null) throw new Error(`Missing navigator child window: ${childName}`);
-    return childByName;
+    let child = parent.findChildByName(childName);
+    if (child == null) throw new Error(`Missing navigator child window: ${childName}`);
+    return child;
   }
   requireListItem(itemList, itemName) {
-    let listItemByName = itemList.getListItemByName(itemName);
-    if (listItemByName == null) throw new Error(`Missing navigator list item: ${itemName}`);
-    return listItemByName;
+    let listItem = itemList.getListItemByName(itemName);
+    if (listItem == null) throw new Error(`Missing navigator list item: ${itemName}`);
+    return listItem;
   }
   requireTabItemAt(tabContext, index) {
     let tabItem = tabContext.getTabItemAt(index);

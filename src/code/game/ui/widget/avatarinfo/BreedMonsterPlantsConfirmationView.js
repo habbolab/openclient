@@ -48,10 +48,10 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
       : BreedMonsterPlantsConfirmationView.STATE_NORMAL;
     let userDataByIndex =
       this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(requestRoomObjectId) ?? null;
-    let userDataByIndex2 =
+    let targetUserData =
       this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
-    if (!(userDataByIndex == null || userDataByIndex2 == null)) {
-      this.setWindowContent(userDataByIndex, userDataByIndex2);
+    if (!(userDataByIndex == null || targetUserData == null)) {
+      this.setWindowContent(userDataByIndex, targetUserData);
       if (this._window != null) {
         this._window.visible = true;
       }
@@ -155,18 +155,18 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
   }
   updatePreviewImage(bitmapData, elementName) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName(elementName);
-    if (childByName == null) return;
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height);
+    let previewElement = this._window.findChildByName(elementName);
+    if (previewElement == null) return;
+    previewElement.bitmap = new BitmapData(previewElement.width, previewElement.height);
     let content = this._widget.assets?.getAssetByName("breed_pets_preview_bg_png")?.content;
     if (content != null) {
-      childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+      previewElement.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
     let flashPoint = new FlashPoint(
-      (childByName.width - bitmapData.width) / 2,
-      (childByName.height - bitmapData.height) / 2,
+      (previewElement.width - bitmapData.width) / 2,
+      (previewElement.height - bitmapData.height) / 2,
     );
-    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+    previewElement.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   close() {
     if (this._window != null) {
@@ -177,9 +177,9 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
     this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
   enableElement(elementName, visible) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let element = this._window?.findChildByName(elementName);
+    if (element != null) {
+      element.visible = visible;
     }
   }
   onMouseClick = __name((event) => {

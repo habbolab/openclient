@@ -58,8 +58,8 @@ var ChatReportController = class ChatReportController {
     let habboHelp = this._habboHelp;
     if (habboHelp == null) return entries;
     if (reportType === 3) {
-      let s = userId > 0 ? userId : this._reportedUserId;
-      let itemsByUser = habboHelp.instantMessageRegistry.getItemsByUser(s) ?? [];
+      let targetUserId = userId > 0 ? userId : this._reportedUserId;
+      let itemsByUser = habboHelp.instantMessageRegistry.getItemsByUser(targetUserId) ?? [];
       for (let entry of itemsByUser)
         if (entry.selected) {
           if (entry.userId < 0) {
@@ -72,10 +72,10 @@ var ChatReportController = class ChatReportController {
         }
       return entries;
     }
-    for (let s of habboHelp.chatRegistry.getItems())
-      if (s.selected) {
-        entries.push(s.userId);
-        entries.push(s.text);
+    for (let chatEntry of habboHelp.chatRegistry.getItems())
+      if (chatEntry.selected) {
+        entries.push(chatEntry.userId);
+        entries.push(chatEntry.text);
       }
     return entries;
   }
@@ -175,10 +175,10 @@ var ChatReportController = class ChatReportController {
   deselectAllEntries() {
     let habboHelp = this._habboHelp;
     if (habboHelp != null) {
-      for (let t of habboHelp.instantMessageRegistry.getItems().getKeys())
-        for (let instantMessage of habboHelp.instantMessageRegistry.getItems().getValue(t) ?? [])
+      for (let userId of habboHelp.instantMessageRegistry.getItems().getKeys())
+        for (let instantMessage of habboHelp.instantMessageRegistry.getItems().getValue(userId) ?? [])
           instantMessage.selected = false;
-      for (let t of habboHelp.chatRegistry.getItems()) t.selected = false;
+      for (let chatEntry of habboHelp.chatRegistry.getItems()) chatEntry.selected = false;
     }
   }
   refreshChatEntries() {

@@ -90,8 +90,8 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     let badgeDescription =
       `\r
 ` + localization.getBadgeDesc(value);
-    let value2 = stuffData.getValue(2);
-    let value3 = stuffData.getValue(3);
+    let userName = stuffData.getValue(2);
+    let date = stuffData.getValue(3);
     let localizationKey = isBadgeDisplay ? "badge.display.engraving.text" : "resolution.engraving.text";
     let message = localization.getLocalizationWithParams(
       localizationKey,
@@ -106,8 +106,8 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     }
     if (!isBadgeDisplay) {
       this.dispatchTrophyDataUpdate(
-        value2,
-        value3,
+        userName,
+        date,
         message,
         localization.getLocalization("widget.furni.trophy.title", "Trophy"),
         TrophyTheme.getHeaderColor(TrophyTheme.GOLD),
@@ -117,8 +117,8 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
       return;
     }
     this._pendingBadgeCode = value;
-    this._pendingUserName = value2;
-    this._pendingDate = value3;
+    this._pendingUserName = userName;
+    this._pendingDate = date;
     this._pendingMessage = message;
     this._pendingFrameTitle = localization.getLocalization("widget.furni.badge_display.title", "Badge Display");
     if (this._container?.connection != null) {
@@ -126,8 +126,8 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
       return;
     }
     this.dispatchTrophyDataUpdate(
-      value2,
-      value3,
+      userName,
+      date,
       message,
       this._pendingFrameTitle,
       this.getBadgeDisplayHeaderColor(BadgeRarity.COMMON),

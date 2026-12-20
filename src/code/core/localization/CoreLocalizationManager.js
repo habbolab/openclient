@@ -221,9 +221,9 @@ var CoreLocalizationManager = class CoreLocalizationManager extends Component {
     let assetFromFile = this.assets.loadAssetFromFile(assetName, new URLRequest(url), "text/plain");
     assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, () => {
       if (this.disposed) return;
-      let assetByName = this.assets.getAssetByName(assetName);
-      if (assetByName != null) {
-        this.assets.removeAsset(assetByName)?.dispose();
+      let asset = this.assets.getAssetByName(assetName);
+      if (asset != null) {
+        this.assets.removeAsset(asset)?.dispose();
       }
       if (!isCurrent()) return;
       let content = assetFromFile.assetLoader.content;

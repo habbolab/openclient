@@ -141,9 +141,9 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     this.startAnimation();
   }
   setActivityPointIconStyle(elementName) {
-    let childByName = this._view?.findChildByName(elementName);
-    if (childByName != null && this._offer != null) {
-      childByName.style = ActivityPointTypeEnum.getIconStyleFor(
+    let iconElement = this._view?.findChildByName(elementName);
+    if (iconElement != null && this._offer != null) {
+      iconElement.style = ActivityPointTypeEnum.getIconStyleFor(
         this._offer._originalActivityPointType,
         this._controller?.config ?? null,
         true,
@@ -229,18 +229,18 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     return this._controller?.assets?.getAssetByName(assetName)?.content ?? null;
   }
   setElementBitmapData(elementName, bitmapData) {
-    let childByName = this._view?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.bitmap?.dispose();
+    let element = this._view?.findChildByName(elementName);
+    if (element != null) {
+      element.bitmap?.dispose();
       if (bitmapData != null) {
-        if (childByName.width !== bitmapData.width) {
-          childByName.width = bitmapData.width;
+        if (element.width !== bitmapData.width) {
+          element.width = bitmapData.width;
         }
-        if (childByName.height !== bitmapData.height) {
-          childByName.height = bitmapData.height;
+        if (element.height !== bitmapData.height) {
+          element.height = bitmapData.height;
         }
-        childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-        childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
+        element.bitmap = new BitmapData(element.width, element.height, true, 0);
+        element.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
       }
     }
   }
@@ -290,9 +290,9 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       : this._controller.windowManager.buildFromXML(content);
   }
   setCaption(elementName, caption) {
-    let childByName = this._view?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.caption = caption;
+    let element = this._view?.findChildByName(elementName);
+    if (element != null) {
+      element.caption = caption;
     }
   }
 };

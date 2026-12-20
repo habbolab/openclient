@@ -36,8 +36,8 @@ var HotLooksView = class {
   getWindowContainer() {
     return this._window;
   }
-  switchCategory(e) {}
-  showPalettes(e, t) {}
+  switchCategory(categoryId) {}
+  showPalettes(categoryId, paletteIndex) {}
   reset() {}
   hotLooksEventProc = __name((event, target = null) => {
     target ??= event.target;

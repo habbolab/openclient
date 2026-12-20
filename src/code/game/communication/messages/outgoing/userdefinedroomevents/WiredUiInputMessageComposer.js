@@ -3,8 +3,8 @@ var WiredUiInputMessageComposer = class {
     __name(this, "WiredUiInputMessageComposer");
   }
   _array;
-  constructor(e, t, r, a) {
-    this._array = [e | 0, t | 0, r, a];
+  constructor(furniId, requestId, input, value) {
+    this._array = [furniId | 0, requestId | 0, input, value];
   }
   getMessageArray() {
     return this._array;

@@ -3,9 +3,9 @@ var GetMemberGuildItemCountMessageComposer = class {
     __name(this, "GetMemberGuildItemCountMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(guildId, userId) {
+    this._data.push(guildId);
+    this._data.push(userId);
   }
   getMessageArray() {
     return this._data ?? [];

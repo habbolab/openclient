@@ -39,14 +39,18 @@ var FurnitureAreaHideWidgetHandler = class {
     switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_AREA_HIDE: {
         if (!this.validateRights()) return;
-        let t = event;
-        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+        let requestEvent = event;
+        let roomObject = this._container?.roomEngine?.getRoomObject(
+          requestEvent.roomId,
+          requestEvent.objectId,
+          requestEvent.category,
+        );
         let model = roomObject?.getModel();
         if (roomObject == null || model == null) return;
         let isOn = roomObject.getState(0) !== 0;
-        let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_X);
-        let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_Y);
-        let number3 = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WIDTH);
+        let rootX = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_X);
+        let rootY = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_Y);
+        let areaWidth = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WIDTH);
         let areaLength = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_LENGTH);
         let invisibility = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVISIBILITY) === 1;
         let hideWallItems = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WALL_ITEMS) === 1;
@@ -54,9 +58,9 @@ var FurnitureAreaHideWidgetHandler = class {
         this._widget?.open(
           roomObject.getId(),
           isOn,
-          number,
-          number2,
-          number3,
+          rootX,
+          rootY,
+          areaWidth,
           areaLength,
           invisibility,
           hideWallItems,
@@ -65,8 +69,8 @@ var FurnitureAreaHideWidgetHandler = class {
         break;
       }
       case RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE: {
-        let t = event;
-        this._widget?.updateStatus(t.objectId, t.isOn);
+        let stateEvent = event;
+        this._widget?.updateStatus(stateEvent.objectId, stateEvent.isOn);
         break;
       }
     }

@@ -16,7 +16,7 @@ var MeMenuSettingsMenuView = class {
   get window() {
     return this._window;
   }
-  updateUnseenItemCount(e, t) {}
+  updateUnseenItemCount(elementType, count) {}
   createWindow(windowName) {
     let memenuSettingsMenu = this._widget?.assets?.getAssetByName("memenu_settings_menu");
     if (memenuSettingsMenu != null) {

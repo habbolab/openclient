@@ -1,9 +1,10 @@
 var ___ar = Object.freeze([0.125, 0.375, 0.625, 0.875]);
-function rasterizeAir32NormalImp1(i, { sampleMasks, width, height, originX, baselineY, size, emSquare }) {
-  validateRasterArguments(i, { sampleMasks, width, height, originX, baselineY, size, emSquare });
-  if (i.pathType !== 0) throw new RangeError("exact AIR32 NORMAL rasterization currently supports filled IMP1 paths");
-  let scale = (20 * (size / emSquare)) / i.normalizationFactor;
-  let lines = transformLineCommands(i, originX, baselineY, scale);
+function rasterizeAir32NormalImp1(glyph, { sampleMasks, width, height, originX, baselineY, size, emSquare }) {
+  validateRasterArguments(glyph, { sampleMasks, width, height, originX, baselineY, size, emSquare });
+  if (glyph.pathType !== 0)
+    throw new RangeError("exact AIR32 NORMAL rasterization currently supports filled IMP1 paths");
+  let scale = (20 * (size / emSquare)) / glyph.normalizationFactor;
+  let lines = transformLineCommands(glyph, originX, baselineY, scale);
   if (lines.length === 0) return sampleMasks;
   let { firstX, lastX, firstY, lastY } = rasterBounds(lines, width, height);
   for (let i = firstY; i < lastY; i++)
@@ -24,11 +25,11 @@ function rasterizeAir32NormalImp1(i, { sampleMasks, width, height, originX, base
   return sampleMasks;
 }
 __name(rasterizeAir32NormalImp1, "rasterizeAir32NormalImp1");
-function rasterizeAirLowNormalImp1(i, { coverage, width, height, originX, baselineY, size, emSquare }) {
-  validateLowRasterArguments(i, { coverage, width, height, originX, baselineY, size, emSquare });
-  validateLineOnlyImp1(i);
-  let scale = (20 * (size / emSquare)) / i.normalizationFactor;
-  let lines = transformLineCommands(i, originX, baselineY, scale);
+function rasterizeAirLowNormalImp1(glyph, { coverage, width, height, originX, baselineY, size, emSquare }) {
+  validateLowRasterArguments(glyph, { coverage, width, height, originX, baselineY, size, emSquare });
+  validateLineOnlyImp1(glyph);
+  let scale = (20 * (size / emSquare)) / glyph.normalizationFactor;
+  let lines = transformLineCommands(glyph, originX, baselineY, scale);
   if (lines.length === 0) return coverage;
   let { firstX, lastX, firstY, lastY } = rasterBounds(lines, width, height);
   for (let i = firstY; i < lastY; i++) {

@@ -151,7 +151,7 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       ? ((this._updateID1 = updateID1), (this._updateID2 = updateID2), true)
       : this._bitmapData?.disposed === true;
   }
-  hitTestPoint(x, y, r = false) {
+  hitTestPoint(x, y, pixelPerfect = false) {
     return this.hitTest(x, y, true);
   }
   hitTestWithTolerance(x, y, tolerance) {
@@ -166,9 +166,10 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
     for (let i = minY; i <= maxY; i++) for (let j = minX; j <= maxX; j++) if (this.hitTest(j, i, true)) return true;
     return false;
   }
-  hitTest(x, y, r = true) {
-    if (this._nativeTexture != null) return this.hitTestNativeTexture(x, y, r);
-    if (this._spriteAlphaTolerance > 255 || this.bitmapData == null) return this.hitTestNativeTexture(x, y, r);
+  hitTest(x, y, pixelPerfect = true) {
+    if (this._nativeTexture != null) return this.hitTestNativeTexture(x, y, pixelPerfect);
+    if (this._spriteAlphaTolerance > 255 || this.bitmapData == null)
+      return this.hitTestNativeTexture(x, y, pixelPerfect);
     x = Math.trunc(x / Math.abs(this.scaleX));
     y = Math.trunc(y / Math.abs(this.scaleY));
     if (x < 0 || y < 0 || x >= this._width || y >= this._height) return false;
@@ -178,12 +179,12 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       return false;
     }
   }
-  hitTestNativeTexture(x, y, r) {
+  hitTestNativeTexture(x, y, pixelPerfect) {
     let nativeTexture = this._nativeTexture;
     if (nativeTexture == null || this._spriteAlphaTolerance > 255) return false;
     let pixiContainer = this.getPixiContainer();
     let source = nativeTexture.source;
-    let d = nativeTexture;
+    let texture = nativeTexture;
     if (source == null) return false;
     x = Math.trunc(x / Math.abs(pixiContainer.scale.x));
     y = Math.trunc(y / Math.abs(pixiContainer.scale.y));
@@ -204,8 +205,8 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
             pixelX < nativeTexture.trim.x + nativeTexture.frame.width &&
             pixelY < nativeTexture.trim.y + nativeTexture.frame.height
         : true;
-    if (!r && d.hitMask == null && source.hitMask == null) return true;
-    if (d.hitMask == null && source.hitMask == null && !ExtendedSprite.resolveTextureHitMask(nativeTexture))
+    if (!pixelPerfect && texture.hitMask == null && source.hitMask == null) return true;
+    if (texture.hitMask == null && source.hitMask == null && !ExtendedSprite.resolveTextureHitMask(nativeTexture))
       return false;
     let hitMask = source.hitMask;
     if (hitMask != null) {
@@ -230,8 +231,8 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       let wordIndex = (bitIndex / 32) | 0;
       return (hitMask[wordIndex] & (1 << bitOffset)) !== 0;
     }
-    let hitMask2 = d.hitMask;
-    if (hitMask2 == null) return false;
+    let textureHitMask = texture.hitMask;
+    if (textureHitMask == null) return false;
     let trimmedX = pixelX;
     let trimmedY = pixelY;
     if (nativeTexture.trim != null) {
@@ -254,11 +255,11 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
     let pixelBitIndex = pixelMaskX + pixelMaskY * maskWidth;
     let pixelBitOffset = pixelBitIndex % 32;
     let pixelWordIndex = (pixelBitIndex / 32) | 0;
-    return (hitMask2[pixelWordIndex] & (1 << pixelBitOffset)) !== 0;
+    return (textureHitMask[pixelWordIndex] & (1 << pixelBitOffset)) !== 0;
   }
   static resolveTextureHitMask(nativeTexture) {
     let source = nativeTexture.source;
-    let r = nativeTexture;
+    let texture = nativeTexture;
     if (source == null) return false;
     let alphaHitMaskProvider = source._alphaHitMaskProvider ?? null;
     if (alphaHitMaskProvider != null) {
@@ -269,15 +270,15 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       }
       if (source.hitMask != null) return true;
     }
-    let alphaHitMaskProvider2 = r._alphaHitMaskProvider ?? null;
-    if (alphaHitMaskProvider2 != null) {
+    let textureAlphaHitMaskProvider = texture._alphaHitMaskProvider ?? null;
+    if (textureAlphaHitMaskProvider != null) {
       try {
-        let hitMask = alphaHitMaskProvider2() ?? void 0;
-        r.hitMask = hitMask;
+        let hitMask = textureAlphaHitMaskProvider() ?? void 0;
+        texture.hitMask = hitMask;
       } catch {
-        r.hitMask = void 0;
+        texture.hitMask = void 0;
       }
-      if (r.hitMask != null) return true;
+      if (texture.hitMask != null) return true;
     }
     return false;
   }

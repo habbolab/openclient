@@ -25,7 +25,7 @@ var WindowTouchEvent = class WindowTouchEvent extends WindowEvent {
     type,
     window,
     related,
-    a = 0,
+    localXOrCancelable = 0,
     localY = 0,
     sizeX = 0,
     sizeY = 0,
@@ -41,12 +41,12 @@ var WindowTouchEvent = class WindowTouchEvent extends WindowEvent {
     windowEvent._window = window;
     windowEvent._related = related;
     windowEvent._recycled = false;
-    windowEvent._cancelable = typeof a == "boolean" ? a : false;
+    windowEvent._cancelable = typeof localXOrCancelable == "boolean" ? localXOrCancelable : false;
     windowEvent._isDefaultPrevented = false;
     windowEvent._pool = WindowTouchEvent.TOUCH_EVENT_POOL;
     windowEvent.sizeX = sizeX;
     windowEvent.sizeY = sizeY;
-    windowEvent.localX = typeof a == "number" ? a : 0;
+    windowEvent.localX = typeof localXOrCancelable == "number" ? localXOrCancelable : 0;
     windowEvent.localY = localY;
     windowEvent.stageX = stageX;
     windowEvent.stageY = stageY;

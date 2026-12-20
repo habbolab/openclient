@@ -258,17 +258,17 @@ var AvatarImageWidget = class AvatarImageWidget {
           this._avatarListenerAdded = true;
         }
       } else {
-        let a = this._scale === AvatarScaleType.LARGE ? 1 : 0.5;
+        let scaleFactor = this._scale === AvatarScaleType.LARGE ? 1 : 0.5;
         let avatarImage = avatarRenderer.createAvatarImage(this._figure, AvatarScaleType.LARGE, null, this);
         if (avatarImage != null) {
-          this.updateBitmapFromAvatarImage(avatarImage, a);
+          this.updateBitmapFromAvatarImage(avatarImage, scaleFactor);
           avatarImage.dispose();
         }
       }
     let bitmap = this._bitmap_.bitmap;
     if (bitmap == null || bitmap.width < 2) {
-      let a = `placeholder_avatar${this._scale === AvatarScaleType.SMALL ? "_small" : ""}${this._onlyHead ? "_head" : ""}${this._cropped ? "_cropped" : ""}_png`;
-      this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(a)?.content;
+      let placeholderName = `placeholder_avatar${this._scale === AvatarScaleType.SMALL ? "_small" : ""}${this._onlyHead ? "_head" : ""}${this._cropped ? "_cropped" : ""}_png`;
+      this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(placeholderName)?.content;
       this._bitmap_.disposesBitmap = false;
       this.applyGreyscaleFilter();
     }
@@ -277,10 +277,10 @@ var AvatarImageWidget = class AvatarImageWidget {
       this._bitmap_.disposesBitmap = true;
     }
     this._bitmap_.invalidate();
-    let bitmap2 = this._bitmap_.bitmap;
-    if (bitmap2 != null && this._widgetWindow != null) {
-      this._widgetWindow.width = bitmap2.width;
-      this._widgetWindow.height = bitmap2.height;
+    let finalBitmap = this._bitmap_.bitmap;
+    if (finalBitmap != null && this._widgetWindow != null) {
+      this._widgetWindow.width = finalBitmap.width;
+      this._widgetWindow.height = finalBitmap.height;
     }
   }
   updateBitmapFromAvatarImage(avatarImage, scaleFactor) {
@@ -296,7 +296,7 @@ var AvatarImageWidget = class AvatarImageWidget {
     }
   }
   zoomBitmapData(bitmapData, zoomX, zoomY) {
-    let bitmapData2 = new BitmapData(
+    let zoomedBitmap = new BitmapData(
       Math.trunc(bitmapData.width * zoomX),
       Math.trunc(bitmapData.height * zoomY),
       true,
@@ -304,8 +304,8 @@ var AvatarImageWidget = class AvatarImageWidget {
     );
     let flashMatrix = new FlashMatrix();
     flashMatrix.scale(zoomX, zoomY);
-    bitmapData2.draw(bitmapData, flashMatrix);
-    return bitmapData2;
+    zoomedBitmap.draw(bitmapData, flashMatrix);
+    return zoomedBitmap;
   }
   applyGreyscaleFilter() {
     let bitmap = this._bitmap_?.bitmap ?? null;

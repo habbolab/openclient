@@ -13,8 +13,8 @@ var PickedIssuesView = class {
   get view() {
     return this._window;
   }
-  set visible(e) {
-    this._window.visible = e;
+  set visible(visible) {
+    this._window.visible = visible;
   }
   update() {
     this._issueListView.update(this._issueManager.getBundles("issue_bundle_picked"));

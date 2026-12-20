@@ -16,8 +16,8 @@ var RoomWidgetFactory = class {
     let windowManager = host?.windowManager ?? null;
     let assets = host?.assets ?? null;
     let localization = host?.localization ?? null;
-    let d = assets;
-    let c = localization;
+    let assetLibrary = assets;
+    let localizationManager = localization;
     if (host == null || windowManager == null) return null;
     switch (widgetType) {
       case RoomWidgetEnum.CHAT_INPUT_WIDGET:
@@ -59,9 +59,9 @@ var RoomWidgetFactory = class {
       case RoomWidgetEnum.FURNI_PLACEHOLDER_WIDGET:
         return new PlaceholderWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.FURNI_CREDIT_WIDGET:
-        return new CreditFurniWidget(roomWidgetHandler, windowManager, d, c);
+        return new CreditFurniWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.FURNI_STICKIE_WIDGET:
-        return new StickieFurniWidget(roomWidgetHandler, windowManager, d);
+        return new StickieFurniWidget(roomWidgetHandler, windowManager, assetLibrary);
       case RoomWidgetEnum.FURNI_PRESENT_WIDGET:
         return new PresentFurniWidget(
           roomWidgetHandler,
@@ -74,17 +74,23 @@ var RoomWidgetFactory = class {
           host.roomEngine,
         );
       case RoomWidgetEnum.FURNI_TROPHY_WIDGET:
-        return new TrophyFurniWidget(roomWidgetHandler, windowManager, d, c, host);
+        return new TrophyFurniWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager, host);
       case RoomWidgetEnum.FURNI_ACHIEVEMENT_RESOLUTION_ENGRAVING:
-        return new AchievementResolutionTrophyFurniWidget(roomWidgetHandler, windowManager, d, c, host);
+        return new AchievementResolutionTrophyFurniWidget(
+          roomWidgetHandler,
+          windowManager,
+          assetLibrary,
+          localizationManager,
+          host,
+        );
       case RoomWidgetEnum.FURNITURE_LABEL:
-        return new FurnitureLabelWidget(roomWidgetHandler, windowManager, d, c);
+        return new FurnitureLabelWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.FURNI_ECOTRONBOX_WIDGET:
-        return new EcotronBoxFurniWidget(roomWidgetHandler, windowManager, d);
+        return new EcotronBoxFurniWidget(roomWidgetHandler, windowManager, assetLibrary);
       case RoomWidgetEnum.FURNI_PET_PACKAGE_WIDGET:
-        return new PetPackageFurniWidget(roomWidgetHandler, windowManager, d, c);
+        return new PetPackageFurniWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.DOORBELL:
-        return new DoorbellWidget(roomWidgetHandler, windowManager, d, c);
+        return new DoorbellWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.LOADINGBAR:
         return new LoadingBarWidget(roomWidgetHandler, windowManager, assets, localization, host);
       case RoomWidgetEnum.ROOM_QUEUE:
@@ -98,7 +104,7 @@ var RoomWidgetFactory = class {
       case RoomWidgetEnum.DIMMER:
         return new DimmerFurniWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.FRIEND_REQUEST:
-        return new FriendRequestWidget(roomWidgetHandler, windowManager, d, c, host);
+        return new FriendRequestWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager, host);
       case RoomWidgetEnum.CLOTHING_CHANGE:
         return new ClothingChangeFurnitureWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.CONVERSION_TRACKING:
@@ -137,7 +143,13 @@ var RoomWidgetFactory = class {
       case RoomWidgetEnum.ROOM_BACKGROUND_COLOR:
         return new BackgroundColorFurniWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.AREA_HIDE:
-        return new AreaHideFurniWidget(roomWidgetHandler, windowManager, d, c, host.roomEngine);
+        return new AreaHideFurniWidget(
+          roomWidgetHandler,
+          windowManager,
+          assetLibrary,
+          localizationManager,
+          host.roomEngine,
+        );
       case RoomWidgetEnum.CUSTOM_USER_NOTIFICATION:
         return new CustomUserNotificationWidget(roomWidgetHandler, windowManager, assets);
       case RoomWidgetEnum.FRIEND_FURNI_CONFIRM:
@@ -149,11 +161,11 @@ var RoomWidgetFactory = class {
       case RoomWidgetEnum.CUSTOM_STACK_HEIGHT:
         return new CustomStackHeightWidget(roomWidgetHandler, windowManager, assets, localization);
       case RoomWidgetEnum.RENTABLESPACE:
-        return new RentableSpaceDisplayWidget(roomWidgetHandler, windowManager, d, c);
+        return new RentableSpaceDisplayWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.YOUTUBE:
-        return new YoutubeDisplayWidget(roomWidgetHandler, windowManager, d, c);
+        return new YoutubeDisplayWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.VIMEO:
-        return new VimeoDisplayWidget(roomWidgetHandler, windowManager, d, c);
+        return new VimeoDisplayWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.ROOM_TOOLS:
         return new RoomToolsWidget(roomWidgetHandler, windowManager, assets, host.desktop, host.freeFlowChat);
       case RoomWidgetEnum.EXTERNAL_IMAGE:
@@ -168,7 +180,7 @@ var RoomWidgetFactory = class {
           host,
         );
       case RoomWidgetEnum.WORD_QUIZZ:
-        return new WordQuizWidget(roomWidgetHandler, windowManager, d, c);
+        return new WordQuizWidget(roomWidgetHandler, windowManager, assetLibrary, localizationManager);
       case RoomWidgetEnum.UI_HELP_BUBBLE:
         return new UiHelpBubblesWidget(
           roomWidgetHandler,

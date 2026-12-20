@@ -265,7 +265,7 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
       this._previewBlock.refreshZoomLabel();
     }
   }
-  onDropdownChange = __name((e) => {
+  onDropdownChange = __name((event) => {
     this.stateChanged();
   }, "onDropdownChange");
   onRandomizePreview = __name(() => {
@@ -285,9 +285,10 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
   }
   alignSelectorNames() {
     let nameWidth = this._iconDropdown.visible ? this._iconLabel.width : 0;
-    for (let t of this._namedSelectors)
-      nameWidth = VariableFxVisualizationSettingsPreset.maxVisibleNameWidth(t, nameWidth);
-    for (let t of this._namedSelectors) VariableFxVisualizationSettingsPreset.applyVisibleNameWidth(t, nameWidth);
+    for (let selector of this._namedSelectors)
+      nameWidth = VariableFxVisualizationSettingsPreset.maxVisibleNameWidth(selector, nameWidth);
+    for (let selector of this._namedSelectors)
+      VariableFxVisualizationSettingsPreset.applyVisibleNameWidth(selector, nameWidth);
     if (this._iconDropdown.visible) {
       this._iconLabel.width = nameWidth;
       this._iconDropdown.resize();

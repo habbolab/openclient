@@ -8,8 +8,8 @@ var NamedTextInputPreset = class extends WiredUIPreset {
   constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
     super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(textInputParam, text, r = false) {
-    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, r));
+  setupPreset(textInputParam, text, bold = false) {
+    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, bold));
     this._textInputPreset = this._presetManager.createTextInput(textInputParam);
     this._rowListView = this._presetManager.createSimpleListView(
       false,

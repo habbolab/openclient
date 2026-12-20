@@ -163,12 +163,12 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
     let libsToDownload = this.getLibsToDownload(avatarFigureContainer);
     if (libsToDownload.length > 0) {
       if (unknownIHabboAvatar1 != null && !unknownIHabboAvatar1.disposed) {
-        let s = this._listeners.get(figureString) ?? [];
-        s.push(unknownIHabboAvatar1);
-        this._listeners.set(figureString, s);
+        let figureListeners = this._listeners.get(figureString) ?? [];
+        figureListeners.push(unknownIHabboAvatar1);
+        this._listeners.set(figureString, figureListeners);
       }
       this._incompleteFigures.set(figureString, libsToDownload);
-      for (let s of libsToDownload) this.addToQueue(s);
+      for (let library of libsToDownload) this.addToQueue(library);
       this._downloadShiftTimer.start();
     } else if (unknownIHabboAvatar1 != null && !unknownIHabboAvatar1.disposed) {
       unknownIHabboAvatar1.avatarImageReady(figureString);
@@ -179,16 +179,16 @@ var AvatarAssetDownloadManager = class AvatarAssetDownloadManager extends EventD
     let target = event.target;
     if (target == null) return;
     let completedFigures = [];
-    for (let [s, libraries] of this._incompleteFigures.entries())
+    for (let [figureString, libraries] of this._incompleteFigures.entries())
       if (libraries.every((library) => library.isReady)) {
-        completedFigures.push(s);
-        for (let listener of this._listeners.get(s) ?? [])
+        completedFigures.push(figureString);
+        for (let listener of this._listeners.get(figureString) ?? [])
           if (listener != null && !listener.disposed) {
-            listener.avatarImageReady(s);
+            listener.avatarImageReady(figureString);
           }
-        this._listeners.delete(s);
+        this._listeners.delete(figureString);
       }
-    for (let s of completedFigures) this._incompleteFigures.delete(s);
+    for (let figureString of completedFigures) this._incompleteFigures.delete(figureString);
     let index = this._missingMandatoryLibs.indexOf(target.libraryName);
     if (index !== -1) {
       this._missingMandatoryLibs.splice(index, 1);

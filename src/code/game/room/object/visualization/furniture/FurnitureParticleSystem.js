@@ -66,7 +66,7 @@ var FurnitureParticleSystem = class {
   }
   updateAnimation() {
     if (this._currentEmitter == null || this._roomSprite == null) return;
-    let e = 10;
+    let particleScale = 10;
     !this._hasIgnited && this._currentEmitter.hasIgnited && (this._hasIgnited = !0);
     let offsetY = this._offsetY * this._scaleMultiplier;
     if ((this._currentEmitter.update(), !!this._hasIgnited)) {
@@ -89,11 +89,11 @@ var FurnitureParticleSystem = class {
               ));
         for (let particle of this._currentEmitter.particles) {
           let particleY = particle.y,
-            screenX = this._centerX + (((particle.x - particle.z) * e) / 10) * this._scaleMultiplier,
+            screenX = this._centerX + (((particle.x - particle.z) * particleScale) / 10) * this._scaleMultiplier,
             screenY =
               this._centerY -
               offsetY +
-              (((particleY + (particle.x + particle.z) / 2) * e) / 10) * this._scaleMultiplier,
+              (((particleY + (particle.x + particle.z) / 2) * particleScale) / 10) * this._scaleMultiplier,
             asset = particle.getAsset();
           if (asset != null) {
             let content = asset.asset?.content;

@@ -122,18 +122,19 @@ var TableRowView = class TableRowView {
     if (parent == null || child == null) return false;
     if (parent === child) return true;
     if (parent.children != null) {
-      for (let r of parent.children) if (TableRowView.windowIsChild(r, child)) return true;
+      for (let childWindow of parent.children) if (TableRowView.windowIsChild(childWindow, child)) return true;
     } else if (parent.numChildren != null) {
-      let r = parent;
-      for (let i = 0; i < r.numChildren; i += 1) if (TableRowView.windowIsChild(r.getChildAt(i), child)) return true;
+      let container = parent;
+      for (let i = 0; i < container.numChildren; i += 1)
+        if (TableRowView.windowIsChild(container.getChildAt(i), child)) return true;
     } else if (parent.numListItems != null) {
-      let r = parent;
-      for (let i = 0; i < r.numListItems; i += 1)
-        if (TableRowView.windowIsChild(r.getListItemAt(i), child)) return true;
+      let itemList = parent;
+      for (let i = 0; i < itemList.numListItems; i += 1)
+        if (TableRowView.windowIsChild(itemList.getListItemAt(i), child)) return true;
     } else if (parent.numSelectables != null) {
-      let r = parent;
-      for (let i = 0; i < r.numSelectables; i += 1)
-        if (TableRowView.windowIsChild(r.getSelectableAt(i), child)) return true;
+      let selectableGroup = parent;
+      for (let i = 0; i < selectableGroup.numSelectables; i += 1)
+        if (TableRowView.windowIsChild(selectableGroup.getSelectableAt(i), child)) return true;
     }
     return false;
   }

@@ -121,27 +121,27 @@ var deflate = __name((strm, flush) => {
     state.status = BUSY_STATE;
   }
   if (state.status === INIT_STATE) {
-    let a = (qce + ((state.w_bits - 8) << 4)) << 8;
-    let s = -1;
+    let header = (qce + ((state.w_bits - 8) << 4)) << 8;
+    let levelFlags = -1;
     if (state.strategy >= Gce || state.level < 2) {
-      s = 0;
+      levelFlags = 0;
     } else {
       if (state.level < 6) {
-        s = 1;
+        levelFlags = 1;
       } else {
         if (state.level === 6) {
-          s = 2;
+          levelFlags = 2;
         } else {
-          s = 3;
+          levelFlags = 3;
         }
       }
     }
-    a |= s << 6;
+    header |= levelFlags << 6;
     if (state.strstart !== 0) {
-      a |= PRESET_DICT;
+      header |= PRESET_DICT;
     }
-    a += 31 - (a % 31);
-    putShortMSB(state, a);
+    header += 31 - (header % 31);
+    putShortMSB(state, header);
     if (state.strstart !== 0) {
       putShortMSB(state, strm.adler >>> 16);
       putShortMSB(state, strm.adler & 65535);
@@ -201,29 +201,29 @@ var deflate = __name((strm, flush) => {
   }
   if (state.status === EXTRA_STATE) {
     if (state.gzhead.extra) {
-      let a = state.pending;
-      let s = (state.gzhead.extra.length & 65535) - state.gzindex;
-      for (; state.pending + s > state.pending_buf_size;) {
-        let d = state.pending_buf_size - state.pending;
-        state.pending_buf.set(state.gzhead.extra.subarray(state.gzindex, state.gzindex + d), state.pending);
+      let pendingStart = state.pending;
+      let remaining = (state.gzhead.extra.length & 65535) - state.gzindex;
+      for (; state.pending + remaining > state.pending_buf_size;) {
+        let chunkSize = state.pending_buf_size - state.pending;
+        state.pending_buf.set(state.gzhead.extra.subarray(state.gzindex, state.gzindex + chunkSize), state.pending);
         state.pending = state.pending_buf_size;
-        if (state.gzhead.hcrc && state.pending > a) {
-          strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - a, a);
+        if (state.gzhead.hcrc && state.pending > pendingStart) {
+          strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - pendingStart, pendingStart);
         }
-        state.gzindex += d;
+        state.gzindex += chunkSize;
         flushPending(strm);
         if (state.pending !== 0) {
           state.last_flush = -1;
           return bf;
         }
-        a = 0;
-        s -= d;
+        pendingStart = 0;
+        remaining -= chunkSize;
       }
       let uint8Array = new Uint8Array(state.gzhead.extra);
-      state.pending_buf.set(uint8Array.subarray(state.gzindex, state.gzindex + s), state.pending);
-      state.pending += s;
-      if (state.gzhead.hcrc && state.pending > a) {
-        strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - a, a);
+      state.pending_buf.set(uint8Array.subarray(state.gzindex, state.gzindex + remaining), state.pending);
+      state.pending += remaining;
+      if (state.gzhead.hcrc && state.pending > pendingStart) {
+        strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - pendingStart, pendingStart);
       }
       state.gzindex = 0;
     }
@@ -231,29 +231,29 @@ var deflate = __name((strm, flush) => {
   }
   if (state.status === NAME_STATE) {
     if (state.gzhead.name) {
-      let a = state.pending;
-      let s;
+      let pendingStart = state.pending;
+      let byte;
       do {
         if (state.pending === state.pending_buf_size) {
-          if (state.gzhead.hcrc && state.pending > a) {
-            strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - a, a);
+          if (state.gzhead.hcrc && state.pending > pendingStart) {
+            strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - pendingStart, pendingStart);
           }
           flushPending(strm);
           if (state.pending !== 0) {
             state.last_flush = -1;
             return bf;
           }
-          a = 0;
+          pendingStart = 0;
         }
         if (state.gzindex < state.gzhead.name.length) {
-          s = state.gzhead.name.charCodeAt(state.gzindex++) & 255;
+          byte = state.gzhead.name.charCodeAt(state.gzindex++) & 255;
         } else {
-          s = 0;
+          byte = 0;
         }
-        put_byte(state, s);
-      } while (s !== 0);
-      if (state.gzhead.hcrc && state.pending > a) {
-        strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - a, a);
+        put_byte(state, byte);
+      } while (byte !== 0);
+      if (state.gzhead.hcrc && state.pending > pendingStart) {
+        strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - pendingStart, pendingStart);
       }
       state.gzindex = 0;
     }
@@ -261,29 +261,29 @@ var deflate = __name((strm, flush) => {
   }
   if (state.status === COMMENT_STATE) {
     if (state.gzhead.comment) {
-      let a = state.pending;
-      let s;
+      let pendingStart = state.pending;
+      let byte;
       do {
         if (state.pending === state.pending_buf_size) {
-          if (state.gzhead.hcrc && state.pending > a) {
-            strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - a, a);
+          if (state.gzhead.hcrc && state.pending > pendingStart) {
+            strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - pendingStart, pendingStart);
           }
           flushPending(strm);
           if (state.pending !== 0) {
             state.last_flush = -1;
             return bf;
           }
-          a = 0;
+          pendingStart = 0;
         }
         if (state.gzindex < state.gzhead.comment.length) {
-          s = state.gzhead.comment.charCodeAt(state.gzindex++) & 255;
+          byte = state.gzhead.comment.charCodeAt(state.gzindex++) & 255;
         } else {
-          s = 0;
+          byte = 0;
         }
-        put_byte(state, s);
-      } while (s !== 0);
-      if (state.gzhead.hcrc && state.pending > a) {
-        strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - a, a);
+        put_byte(state, byte);
+      } while (byte !== 0);
+      if (state.gzhead.hcrc && state.pending > pendingStart) {
+        strm.adler = crc32_1(strm.adler, state.pending_buf, state.pending - pendingStart, pendingStart);
       }
     }
     state.status = HCRC_STATE;
@@ -306,7 +306,7 @@ var deflate = __name((strm, flush) => {
     }
   }
   if (strm.avail_in !== 0 || state.lookahead !== 0 || (flush !== m7 && state.status !== FINISH_STATE)) {
-    let a =
+    let blockState =
       state.level === 0
         ? deflate_stored(state, flush)
         : state.strategy === Gce
@@ -314,17 +314,17 @@ var deflate = __name((strm, flush) => {
           : state.strategy === pmt
             ? deflate_rle(state, flush)
             : configuration_table[state.level].func(state, flush);
-    if (a === BS_FINISH_STARTED || a === BS_FINISH_DONE) {
+    if (blockState === BS_FINISH_STARTED || blockState === BS_FINISH_DONE) {
       state.status = FINISH_STATE;
     }
-    if (a === BS_NEED_MORE || a === BS_FINISH_STARTED) {
+    if (blockState === BS_NEED_MORE || blockState === BS_FINISH_STARTED) {
       if (strm.avail_out === 0) {
         state.last_flush = -1;
       }
       return bf;
     }
     if (
-      a === BS_BLOCK_DONE &&
+      blockState === BS_BLOCK_DONE &&
       (flush === lmt
         ? fmt(state)
         : flush !== Act &&

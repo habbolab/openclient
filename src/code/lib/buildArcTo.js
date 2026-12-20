@@ -1,13 +1,13 @@
-function buildArcTo(points, x1, y1, x2, y2, radius) {
+function buildArcTo(points, cornerX, cornerY, endX, endY, radius) {
   let lastX = points[points.length - 2];
-  let dy0 = points[points.length - 1] - y1;
-  let dx0 = lastX - x1;
-  let dy1 = y2 - y1;
-  let dx1 = x2 - x1;
+  let dy0 = points[points.length - 1] - cornerY;
+  let dx0 = lastX - cornerX;
+  let dy1 = endY - cornerY;
+  let dx1 = endX - cornerX;
   let crossMagnitude = Math.abs(dy0 * dx1 - dx0 * dy1);
   if (crossMagnitude < 1e-8 || radius === 0) {
-    if (points[points.length - 2] !== x1 || points[points.length - 1] !== y1) {
-      points.push(x1, y1);
+    if (points[points.length - 2] !== cornerX || points[points.length - 1] !== cornerY) {
+      points.push(cornerX, cornerY);
     }
     return;
   }
@@ -26,7 +26,15 @@ function buildArcTo(points, x1, y1, x2, y2, radius) {
   let tangentY1 = dy1 * (scale0 + projection1);
   let startAngle = Math.atan2(tangentY0 - centerOffsetY, tangentX0 - centerOffsetX);
   let endAngle = Math.atan2(tangentY1 - centerOffsetY, tangentX1 - centerOffsetX);
-  buildArc(points, centerOffsetX + x1, centerOffsetY + y1, radius, startAngle, endAngle, dx0 * dy1 > dx1 * dy0);
+  buildArc(
+    points,
+    centerOffsetX + cornerX,
+    centerOffsetY + cornerY,
+    radius,
+    startAngle,
+    endAngle,
+    dx0 * dy1 > dx1 * dy0,
+  );
 }
 var initBuildArcTo = __esm(() => {
   "use strict";

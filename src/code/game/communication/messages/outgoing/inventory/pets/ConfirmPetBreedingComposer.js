@@ -3,11 +3,11 @@ var ConfirmPetBreedingComposer = class {
     __name(this, "ConfirmPetBreedingComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(stuffId, petName, requestPetWebId, targetPetWebId) {
+    this._data.push(stuffId);
+    this._data.push(petName);
+    this._data.push(requestPetWebId);
+    this._data.push(targetPetWebId);
   }
   getMessageArray() {
     return this._data ?? [];

@@ -145,11 +145,11 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
       return;
     }
     let flashPoint = new FlashPoint();
-    let flashPoint2 = new FlashPoint();
+    let contentPoint = new FlashPoint();
     this._toolbar.colorButtonWindow.getGlobalPosition(flashPoint);
-    this.frameContent.getGlobalPosition(flashPoint2);
-    this._palette.window.x = flashPoint.x - flashPoint2.x;
-    this._palette.window.y = flashPoint.y - flashPoint2.y + this._toolbar.colorButtonWindow.height;
+    this.frameContent.getGlobalPosition(contentPoint);
+    this._palette.window.x = flashPoint.x - contentPoint.x;
+    this._palette.window.y = flashPoint.y - contentPoint.y + this._toolbar.colorButtonWindow.height;
     this._palette.toggle();
   }
   onColorSelected(tagName, rgb) {

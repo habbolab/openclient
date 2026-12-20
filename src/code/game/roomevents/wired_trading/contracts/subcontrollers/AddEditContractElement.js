@@ -25,8 +25,8 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
     this._amountInputPreset = presetManager.createNumberInput(
       new NumberInputParam(1, 1, AddEditContractElement.MAX_COINS, 80),
     );
-    let section2 = presetManager.createSection("${wiredcontracts.element.amount}", this._amountInputPreset);
-    let horizontalSectionListPreset = presetManager.createHorizontalSectionListPreset([section, section2]);
+    let amountSection = presetManager.createSection("${wiredcontracts.element.amount}", this._amountInputPreset);
+    let horizontalSectionListPreset = presetManager.createHorizontalSectionListPreset([section, amountSection]);
     this._itemSelectionSection = presetManager.createItemTypeSelectionSection();
     this.framePreset = presetManager.createFramePreset(
       [horizontalSectionListPreset, this._itemSelectionSection, this.footerPreset],

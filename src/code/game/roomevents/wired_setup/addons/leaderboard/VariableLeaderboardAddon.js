@@ -40,11 +40,14 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     textParam.textColor = wiredStyle.redTextColor;
     this._configWarningText = presetManager.createText("", textParam);
     this._configWarningText.visible = false;
-    let textParam2 = new TextParam(TextParam.MODE_STRETCH);
-    let text = presetManager.createText("${wiredfurni.params.variable_leaderboard.title}", textParam2);
-    let text2 = presetManager.createText("${wiredfurni.params.variable_leaderboard.description}", textParam2);
-    let labelWidth = Math.max(text.width, text2.width) | 0;
-    text.width = text2.width = labelWidth;
+    let stretchTextParam = new TextParam(TextParam.MODE_STRETCH);
+    let text = presetManager.createText("${wiredfurni.params.variable_leaderboard.title}", stretchTextParam);
+    let descriptionLabel = presetManager.createText(
+      "${wiredfurni.params.variable_leaderboard.description}",
+      stretchTextParam,
+    );
+    let labelWidth = Math.max(text.width, descriptionLabel.width) | 0;
+    text.width = descriptionLabel.width = labelWidth;
     this._titleInput = presetManager.createTextInput(
       new TextInputParam("", VariableLeaderboardConfigCodec.MAX_TITLE_LENGTH),
     );
@@ -53,11 +56,14 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     );
     this._titleInput.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInformationChanged);
     this._descriptionInput.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInformationChanged);
-    let textParam3 = new TextParam(TextParam.MODE_OVERFLOW);
-    let text3 = presetManager.createText("${wiredfurni.params.variable_leaderboard.section.sorting}", textParam3);
+    let overflowTextParam = new TextParam(TextParam.MODE_OVERFLOW);
+    let sortingLabel = presetManager.createText(
+      "${wiredfurni.params.variable_leaderboard.section.sorting}",
+      overflowTextParam,
+    );
     let entriesPerPageText = presetManager.createText(
       "${wiredfurni.params.variable_leaderboard.entries_per_page}",
-      textParam2,
+      stretchTextParam,
     );
     entriesPerPageText.width = Math.max(80, entriesPerPageText.width);
     this._sortSelector = presetManager.createDropdown(new DropdownParam("", [], (event) => this.onSortChanged(event)));
@@ -68,14 +74,14 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       new DropdownParam("", pageSizeOptions, (event) => this.onPageSizeChanged(event), "", entriesPerPageText.width),
     );
     let simpleListView = presetManager.createSimpleListView(true, [
-      presetManager.createSimpleListView(false, [text3, entriesPerPageText]),
+      presetManager.createSimpleListView(false, [sortingLabel, entriesPerPageText]),
       presetManager.createSimpleListView(false, [this._sortSelector, this._pageSizeDropdown], true),
     ]);
     simpleListView.spacing = 2;
-    let simpleListView2 = presetManager.createSimpleListView(true, [
+    let generalList = presetManager.createSimpleListView(true, [
       this._configWarningText,
       presetManager.createSimpleListView(false, [text, this._titleInput], true),
-      presetManager.createSimpleListView(false, [text2, this._descriptionInput], true),
+      presetManager.createSimpleListView(false, [descriptionLabel, this._descriptionInput], true),
       simpleListView,
     ]);
     this._columnsPreset = presetManager.createVariableLeaderboardColumnsPreset((event) => this.onColumnsChanged(event));
@@ -85,7 +91,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     );
     this._locationPreset = presetManager.createVariableLeaderboardLocationPreset();
     wiredUIBuilder.addElements(
-      presetManager.createSection("${wiredfurni.params.variable_leaderboard.section.general}", simpleListView2),
+      presetManager.createSection("${wiredfurni.params.variable_leaderboard.section.general}", generalList),
       presetManager.createSection("${wiredfurni.params.variable_leaderboard.section.columns}", this._columnsPreset),
       presetManager.createSection(
         "${wiredfurni.params.variable_leaderboard.section.multi_variable}",
@@ -313,7 +319,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       this._context != null &&
       this._context.totalCandidateCount > VariableLeaderboardConfigCodec.MAX_SELECTABLE_CHOICES;
   }
-  onInformationChanged = __name((...e) => {
+  onInformationChanged = __name((...args) => {
     if (!this._refreshing && this._config != null) {
       this._config.setInformation(this._titleInput.text, this._descriptionInput.text);
       this.configChanged();
@@ -427,8 +433,9 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     let selected = this._filterEnabledCheckbox.get(0).selected;
     this._filterEnabledCheckbox.get(0).disabled = !selected && !this.hasEligibleFilterVariable();
     this._filterEnabledCheckbox.get(0).updateDisabledState();
-    let selected2 = this._comparisonEnabledCheckbox.get(0).selected;
-    this._comparisonEnabledCheckbox.get(0).disabled = !selected || (!selected2 && !this.selectedFilterHasValue());
+    let comparisonSelected = this._comparisonEnabledCheckbox.get(0).selected;
+    this._comparisonEnabledCheckbox.get(0).disabled =
+      !selected || (!comparisonSelected && !this.selectedFilterHasValue());
     this._comparisonEnabledCheckbox.get(0).updateDisabledState();
   }
   onPageSizeChanged(expandableDropdownOption) {
@@ -586,22 +593,22 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
   localizedError(key, fallback) {
     return this.roomEvents.localization.getLocalization(key, fallback);
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
+  setMergedType(selectionIndex, mergedType) {
     this._filterOperandSection.target = VariableExtraSourceTypes.GLOBAL_SOURCE;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return VariableExtraSourceTypes.GLOBAL_SOURCE;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   get forceHidePickFurniInstructions() {

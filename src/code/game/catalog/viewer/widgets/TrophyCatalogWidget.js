@@ -198,12 +198,12 @@ var TrophyCatalogWidget = class TrophyCatalogWidget extends CatalogWidget {
     }
   }
   setPreviewFromAsset(assetName) {
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(assetName);
-    if (assetByName == null) {
+    let asset = this.page?.viewer.catalog?.assets.getAssetByName(assetName);
+    if (asset == null) {
       this.retrievePreviewAsset(assetName);
       return;
     }
-    this.setPreviewImage(assetByName.content, false);
+    this.setPreviewImage(asset.content, false);
   }
   retrievePreviewAsset(assetName) {
     let catalog = this.page?.viewer.catalog;

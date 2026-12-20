@@ -10,9 +10,9 @@ var TabButtonController = class TabButtonController extends SelectableController
   }
   set caption(caption) {
     super.caption = caption;
-    let childByTag = this.findChildByTag(TabButtonController.LABEL_TAG);
-    if (childByTag !== null) {
-      childByTag.caption = caption;
+    let label = this.findChildByTag(TabButtonController.LABEL_TAG);
+    if (label !== null) {
+      label.caption = caption;
     }
   }
   constructWindow(

@@ -1,5 +1,5 @@
-async function loadEnvironmentExtensions(i) {
-  if (!i)
+async function loadEnvironmentExtensions(skipImports) {
+  if (!skipImports)
     for (let i = 0; i < environments.length; i++) {
       let environment = environments[i];
       if (environment.value.test()) {

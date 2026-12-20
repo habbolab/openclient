@@ -34,12 +34,12 @@ var LinkDataframeReceiveRowPreset = class LinkDataframeReceiveRowPreset extends 
     this._variable = presetManager.createVariablePicker(LinkDataframeReceiveRowPreset.variableFilter);
     this._variable.window.height = this._placeholder.window.height;
     let label = this.createLabel("${wiredfurni.params.link.key}");
-    let label2 = this.createLabel("${wiredfurni.params.link.placeholder}");
-    let label3 = this.createLabel("${wiredfurni.params.link.capture_variable}");
-    let labelWidth = Math.max(label.width, label2.width, label3.width) | 0;
-    label.width = label2.width = label3.width = labelWidth;
-    this._placeholderRow = presetManager.createSimpleListView(false, [label2, this._placeholder]);
-    this._variableRow = presetManager.createSimpleListView(false, [label3, this._variable]);
+    let placeholderLabel = this.createLabel("${wiredfurni.params.link.placeholder}");
+    let captureVariableLabel = this.createLabel("${wiredfurni.params.link.capture_variable}");
+    let labelWidth = Math.max(label.width, placeholderLabel.width, captureVariableLabel.width) | 0;
+    label.width = placeholderLabel.width = captureVariableLabel.width = labelWidth;
+    this._placeholderRow = presetManager.createSimpleListView(false, [placeholderLabel, this._placeholder]);
+    this._variableRow = presetManager.createSimpleListView(false, [captureVariableLabel, this._variable]);
     this._content = presetManager.createSimpleListView(true, [
       presetManager.createSimpleListView(false, [label, this._key, this._kind]),
       this._placeholderRow,

@@ -1,18 +1,18 @@
-function parseSVGStyle(i, context) {
-  let attribute = i.getAttribute("style");
+function parseSVGStyle(element, context) {
+  let attribute = element.getAttribute("style");
   let strokeStyle = {};
   let fillStyle = {};
   let styleState = { strokeStyle, fillStyle, useFill: false, useStroke: false };
-  for (let o in styleAttributes) {
-    let attribute = i.getAttribute(o);
+  for (let attributeName in styleAttributes) {
+    let attribute = element.getAttribute(attributeName);
     if (attribute) {
-      parseAttribute(context, styleState, o, attribute.trim());
+      parseAttribute(context, styleState, attributeName, attribute.trim());
     }
   }
   if (attribute) {
-    let o = attribute.split(";");
-    for (let i = 0; i < o.length; i++) {
-      let declaration = o[i].trim();
+    let declarations = attribute.split(";");
+    for (let i = 0; i < declarations.length; i++) {
+      let declaration = declarations[i].trim();
       let [property, value] = declaration.split(":");
       if (styleAttributes[property]) {
         parseAttribute(context, styleState, property, value.trim());
@@ -31,8 +31,8 @@ function parseAttribute(context, styleState, attributeName, value) {
     case "stroke":
       if (value !== "none") {
         if (value.startsWith("url(")) {
-          let a = extractSvgUrlId(value);
-          styleState.strokeStyle.fill = context.defs[a];
+          let gradientId = extractSvgUrlId(value);
+          styleState.strokeStyle.fill = context.defs[gradientId];
         } else styleState.strokeStyle.color = ___a.shared.setValue(value).toNumber();
         styleState.useStroke = true;
       }
@@ -43,8 +43,8 @@ function parseAttribute(context, styleState, attributeName, value) {
     case "fill":
       if (value !== "none") {
         if (value.startsWith("url(")) {
-          let a = extractSvgUrlId(value);
-          styleState.fillStyle.fill = context.defs[a];
+          let gradientId = extractSvgUrlId(value);
+          styleState.fillStyle.fill = context.defs[gradientId];
         } else styleState.fillStyle.color = ___a.shared.setValue(value).toNumber();
         styleState.useFill = true;
       }

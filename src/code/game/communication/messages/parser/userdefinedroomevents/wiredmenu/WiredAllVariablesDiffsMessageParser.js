@@ -19,12 +19,12 @@ var WiredAllVariablesDiffsMessageParser = class {
     let count = wrapper.readInteger();
     this._removedVariables = [];
     for (let i = 0; i < count; i++) this._removedVariables.push(wrapper.readString());
-    let count2 = wrapper.readInteger();
+    let addedCount = wrapper.readInteger();
     this._addedOrUpdated = new Map();
-    for (let i = 0; i < count2; i++) {
-      let s = wrapper.readInteger();
+    for (let i = 0; i < addedCount; i++) {
+      let value = wrapper.readInteger();
       let wiredVariable = new WiredVariable(wrapper);
-      this._addedOrUpdated.set(wiredVariable, s);
+      this._addedOrUpdated.set(wiredVariable, value);
     }
     return true;
   }

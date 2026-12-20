@@ -171,8 +171,8 @@ var ItemGridController = class extends ItemListController {
   }
   getGridItemByName(name) {
     for (let i = 0; i < this.numColumns; i++) {
-      let listItemByName = this.getListItemAt(i)?.getListItemByName(name);
-      if (listItemByName != null) return listItemByName;
+      let gridItem = this.getListItemAt(i)?.getListItemByName(name);
+      if (gridItem != null) return gridItem;
     }
     return null;
   }
@@ -255,26 +255,26 @@ var ItemGridController = class extends ItemListController {
     let autoArrangeItems = this.autoArrangeItems;
     for (this.autoArrangeItems = false; remaining > 0;)
       for (let j = 0; j < numColumns; j++) {
-        let d = this.getListItemAt(j)?.removeListItemAt(0) ?? null;
-        if (d != null) {
-          items.push(d);
+        let item = this.getListItemAt(j)?.removeListItemAt(0) ?? null;
+        if (item != null) {
+          items.push(item);
         }
         if (--remaining < 1) break;
       }
     this.destroyListItems();
     this.autoArrangeItems = autoArrangeItems;
-    for (let s of items) this.addGridItem(s);
+    for (let item of items) this.addGridItem(item);
     if (this._containerResizeToColumns) {
-      let s = 0;
+      let maxHeight = 0;
       for (let i = 0; i < this.numColumns; i++) {
-        let d = this.getListItemAt(i);
-        if (d != null) {
-          d.autoArrangeItems = true;
-          d.height = d.scrollableRegion.height;
-          s = Math.max(s, d.height);
+        let column = this.getListItemAt(i);
+        if (column != null) {
+          column.autoArrangeItems = true;
+          column.height = column.scrollableRegion.height;
+          maxHeight = Math.max(maxHeight, column.height);
         }
       }
-      this._container.height = s;
+      this._container.height = maxHeight;
     }
     this._isGridRebuilding = false;
   }
@@ -418,26 +418,26 @@ var ItemGridController = class extends ItemListController {
     let itemIndex = numGridItems - 1;
     let numColumns = this.numColumns;
     for (let i = 0; i < numColumns; i++) {
-      let c = this.getListItemAt(i);
-      if (c != null) {
-        c.autoArrangeItems = false;
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.autoArrangeItems = false;
       }
     }
     if (numGridItems <= index) this.resolveColumnForNextItem(windowModel);
     else {
       if (this.numRows === 1) {
-        let d = this.getGridItemAt(itemIndex);
-        if (d != null) {
-          this.resolveColumnForNextItem(d);
+        let lastItem = this.getGridItemAt(itemIndex);
+        if (lastItem != null) {
+          this.resolveColumnForNextItem(lastItem);
         }
         itemIndex -= 1;
       }
       for (; itemIndex >= index;) {
-        let d = this.getGridItemAt(itemIndex);
+        let item = this.getGridItemAt(itemIndex);
         let rowNumberByItemIndex = this.getRowNumberByItemIndex(itemIndex + 1);
         let targetColumn = this.resolveColumnByIndex(itemIndex + 1);
-        if (d != null && targetColumn != null) {
-          targetColumn.addListItemAt(d, rowNumberByItemIndex);
+        if (item != null && targetColumn != null) {
+          targetColumn.addListItemAt(item, rowNumberByItemIndex);
         }
         itemIndex -= 1;
       }
@@ -445,11 +445,11 @@ var ItemGridController = class extends ItemListController {
     }
     let maxHeight = 0;
     for (let i = 0; i < this.numColumns; i++) {
-      let c = this.getListItemAt(i);
-      if (c != null) {
-        c.autoArrangeItems = true;
-        c.height = c.scrollableRegion.height;
-        maxHeight = Math.max(maxHeight, c.height);
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.autoArrangeItems = true;
+        column.height = column.scrollableRegion.height;
+        maxHeight = Math.max(maxHeight, column.height);
       }
     }
     this._container.height = maxHeight;
@@ -462,27 +462,27 @@ var ItemGridController = class extends ItemListController {
     let index = itemIndex;
     if (removedItem == null) return null;
     for (let i = 0; i < this.numColumns; i++) {
-      let f = this.getListItemAt(i);
-      if (f != null) {
-        f.autoArrangeItems = false;
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.autoArrangeItems = false;
       }
     }
     for (; index < numGridItems;) {
       rowNumber = this.getRowNumberByItemIndex(index);
       let nextItem = this.getGridItemAt(index + 1);
-      let f = this.resolveColumnByIndex(index);
-      if (nextItem != null && f != null) {
-        f.addListItemAt(nextItem, rowNumber);
+      let targetColumn = this.resolveColumnByIndex(index);
+      if (nextItem != null && targetColumn != null) {
+        targetColumn.addListItemAt(nextItem, rowNumber);
       }
       index += 1;
     }
     let maxHeight = 0;
     for (let i = 0; i < this.numColumns; i++) {
-      let f = this.getListItemAt(i);
-      if (f != null) {
-        f.autoArrangeItems = true;
-        f.height = f.scrollableRegion.height;
-        maxHeight = Math.max(maxHeight, f.height);
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.autoArrangeItems = true;
+        column.height = column.scrollableRegion.height;
+        maxHeight = Math.max(maxHeight, column.height);
       }
     }
     this._container.height = maxHeight;

@@ -34,7 +34,7 @@ var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
     // patch 065-protocol-file
     let hello = globalThis.__ocProtocol?.hello ?? {};
     let capabilities = Array.isArray(hello.capabilities)
-      ? hello.capabilities.filter((c) => typeof c == "string" && c.length > 0)
+      ? hello.capabilities.filter((capability) => typeof capability == "string" && capability.length > 0)
       : defaultClientCapabilities;
     return [
       typeof hello.release == "string" ? hello.release : defaultRelease,

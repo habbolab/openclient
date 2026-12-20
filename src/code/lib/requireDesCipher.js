@@ -67,33 +67,33 @@ var requireDesCipher = __commonJS((fVi, vbt) => {
     return buffer.slice(0, buffer.length - padLength);
   }, "_unpad");
   DES.prototype._encrypt = __name(function (state, left, right, output, outputOffset) {
-    for (var o = left, d = right, i = 0; i < state.keys.length; i += 2) {
+    for (var leftHalf = left, rightHalf = right, i = 0; i < state.keys.length; i += 2) {
       var keyA = state.keys[i];
       var keyB = state.keys[i + 1];
-      desUtils.expand(d, state.tmp, 0);
+      desUtils.expand(rightHalf, state.tmp, 0);
       keyA ^= state.tmp[0];
       keyB ^= state.tmp[1];
       var substituted = desUtils.substitute(keyA, keyB);
       var permuted = desUtils.permute(substituted);
-      var previousHalf = d;
-      d = (o ^ permuted) >>> 0;
-      o = previousHalf;
+      var previousHalf = rightHalf;
+      rightHalf = (leftHalf ^ permuted) >>> 0;
+      leftHalf = previousHalf;
     }
-    desUtils.rip(d, o, output, outputOffset);
+    desUtils.rip(rightHalf, leftHalf, output, outputOffset);
   }, "_encrypt");
   DES.prototype._decrypt = __name(function (state, left, right, output, outputOffset) {
-    for (var o = right, d = left, i = state.keys.length - 2; i >= 0; i -= 2) {
+    for (var rightHalf = right, leftHalf = left, i = state.keys.length - 2; i >= 0; i -= 2) {
       var keyA = state.keys[i];
       var keyB = state.keys[i + 1];
-      desUtils.expand(o, state.tmp, 0);
+      desUtils.expand(rightHalf, state.tmp, 0);
       keyA ^= state.tmp[0];
       keyB ^= state.tmp[1];
       var substituted = desUtils.substitute(keyA, keyB);
       var permuted = desUtils.permute(substituted);
-      var previousHalf = o;
-      o = (d ^ permuted) >>> 0;
-      d = previousHalf;
+      var previousHalf = rightHalf;
+      rightHalf = (leftHalf ^ permuted) >>> 0;
+      leftHalf = previousHalf;
     }
-    desUtils.rip(o, d, output, outputOffset);
+    desUtils.rip(rightHalf, leftHalf, output, outputOffset);
   }, "_decrypt");
 });

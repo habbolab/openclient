@@ -45,11 +45,11 @@ var BufferedRoomObjectModelDataManager = class BufferedRoomObjectModelDataManage
         let withIndex = value.getWithIndex(i);
         for (let j = withIndex.length - 1; j >= 0; j--) {
           let key = withIndex.getKey(j);
-          let withIndex2 = withIndex.getWithIndex(j);
-          withIndex2.remove(dataType);
-          if (withIndex2.length === 0) {
+          let dataByType = withIndex.getWithIndex(j);
+          dataByType.remove(dataType);
+          if (dataByType.length === 0) {
             withIndex.remove(key);
-            withIndex2.dispose();
+            dataByType.dispose();
           }
         }
         if (withIndex.length === 0) {
@@ -146,12 +146,12 @@ var BufferedRoomObjectModelDataManager = class BufferedRoomObjectModelDataManage
     objectId |= 0;
     category |= 0;
     let value = this._rooms.getValue(roomId);
-    let value2 = value.getValue(category);
-    value2.remove(objectId);
+    let categoryObjects = value.getValue(category);
+    categoryObjects.remove(objectId);
     map.dispose();
-    if (value2.length === 0) {
+    if (categoryObjects.length === 0) {
       value.remove(category);
-      value2.dispose();
+      categoryObjects.dispose();
     }
     if (value.length === 0) {
       this._rooms.remove(roomId);

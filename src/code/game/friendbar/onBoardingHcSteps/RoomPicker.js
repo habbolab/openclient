@@ -179,7 +179,7 @@ var RoomPicker = class {
 Two-line description`,
     );
   }
-  onButtonSelect = __name((e) => {
+  onButtonSelect = __name((event) => {
     let roomType = this._roomTypes?.[this._selectedRoomIndex - 1];
     if (roomType != null) {
       this._newUserFlow.communicationManager?.connection.send(new SelectInitialRoomComposer(roomType));

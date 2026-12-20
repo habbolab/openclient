@@ -52,29 +52,29 @@ var initBindGroupSystem = __esm(() => {
           );
         let gpuResource;
         if (resource._resourceType === "uniformGroup") {
-          let p = resource;
-          renderer.ubo.updateUniformGroup(p);
-          let buffer = p.buffer;
+          let uniformGroup = resource;
+          renderer.ubo.updateUniformGroup(uniformGroup);
+          let buffer = uniformGroup.buffer;
           gpuResource = { buffer: renderer.buffer.getGPUBuffer(buffer), offset: 0, size: buffer.descriptor.size };
         } else if (resource._resourceType === "buffer") {
-          let p = resource;
-          gpuResource = { buffer: renderer.buffer.getGPUBuffer(p), offset: 0, size: p.descriptor.size };
+          let buffer = resource;
+          gpuResource = { buffer: renderer.buffer.getGPUBuffer(buffer), offset: 0, size: buffer.descriptor.size };
         } else if (resource._resourceType === "bufferResource") {
-          let p = resource;
+          let bufferResource = resource;
           gpuResource = {
-            buffer: renderer.buffer.getGPUBuffer(p.buffer),
-            offset: p.offset,
-            size: p.size ?? p.buffer.descriptor.size,
+            buffer: renderer.buffer.getGPUBuffer(bufferResource.buffer),
+            offset: bufferResource.offset,
+            size: bufferResource.size ?? bufferResource.buffer.descriptor.size,
           };
         } else if (resource._resourceType === "textureSampler") {
-          let p = resource;
-          gpuResource = renderer.texture.getGpuSampler(p);
+          let sampler = resource;
+          gpuResource = renderer.texture.getGpuSampler(sampler);
         } else if (resource._resourceType === "textureSource") {
-          let p = resource;
-          gpuResource = renderer.texture.getTextureView(p);
+          let textureSource = resource;
+          gpuResource = renderer.texture.getTextureView(textureSource);
         } else if (resource._resourceType === "textureView") {
-          let p = resource;
-          gpuResource = renderer.texture.getTextureView(p.source, p.viewDescriptor);
+          let textureView = resource;
+          gpuResource = renderer.texture.getTextureView(textureView.source, textureView.viewDescriptor);
         }
         entries.push({ binding: layout[name], resource: gpuResource });
       }

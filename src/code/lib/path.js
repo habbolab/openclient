@@ -328,7 +328,7 @@ var initPath = __esm(() => {
       let charCode = pathString.charCodeAt(0);
       let absolute = this.isAbsolute(pathString);
       let start;
-      let s = "";
+      let prefix = "";
       result.root = this.rootname(pathString);
       if (absolute || this.hasProtocol(pathString)) {
         start = 1;
@@ -392,8 +392,8 @@ var initPath = __esm(() => {
         result.ext = pathString.slice(startDot, end);
       }
       result.dir = this.dirname(pathString);
-      if (s) {
-        result.dir = s + result.dir;
+      if (prefix) {
+        result.dir = prefix + result.dir;
       }
       return result;
     },

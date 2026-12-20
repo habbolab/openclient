@@ -53,15 +53,15 @@ var ActorIsPerformingAction = class ActorIsPerformingAction extends DefaultCondi
     this._danceDropdown = presetManager.createDropdown(
       new DropdownParam(this.loc("wiredfurni.tooltip.dance"), this.buildDanceOptions()),
     );
-    let checkboxOptionParam2 = new CheckboxOptionParam(this.l("dance_filter"), 0);
-    checkboxOptionParam2.extra2 = this._danceDropdown;
-    this._danceFilterCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam2]);
+    let danceCheckboxOptionParam = new CheckboxOptionParam(this.l("dance_filter"), 0);
+    danceCheckboxOptionParam.extra2 = this._danceDropdown;
+    this._danceFilterCheckbox = presetManager.createCheckboxGroup([danceCheckboxOptionParam]);
     this._danceSection = presetManager.createSection(this.l("dance_selection"), this._danceFilterCheckbox);
     this._signSection.visible = false;
     this._danceSection.visible = false;
     wiredUIBuilder.addElements(section, this._signSection, this._danceSection);
   }
-  onActionSelected = __name((e) => {
+  onActionSelected = __name((actionId) => {
     this.updateExtraSections();
   }, "onActionSelected");
   updateExtraSections(extraString = "") {

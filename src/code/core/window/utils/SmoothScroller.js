@@ -283,19 +283,19 @@ var SmoothScroller = class SmoothScroller {
   static solveCurveTForX(x, x1, x2) {
     let curveT = x;
     for (let i = 0; i < SmoothScroller.NEWTON_ITERATIONS; i++) {
-      let c = SmoothScroller.sampleCurve(curveT, x1, x2) - x;
-      if (Math.abs(c) < SmoothScroller.EPSILON) return curveT;
+      let xError = SmoothScroller.sampleCurve(curveT, x1, x2) - x;
+      if (Math.abs(xError) < SmoothScroller.EPSILON) return curveT;
       let derivative = SmoothScroller.sampleCurveDerivative(curveT, x1, x2);
       if (Math.abs(derivative) < SmoothScroller.EPSILON) break;
-      curveT -= c / derivative;
+      curveT -= xError / derivative;
     }
     let lowerT = 0;
     let upperT = 1;
     curveT = x;
     for (let i = 0; i < SmoothScroller.BINARY_SEARCH_ITERATIONS; i++) {
-      let c = SmoothScroller.sampleCurve(curveT, x1, x2);
-      if (Math.abs(c - x) < SmoothScroller.EPSILON) return curveT;
-      if (c > x) {
+      let sampledX = SmoothScroller.sampleCurve(curveT, x1, x2);
+      if (Math.abs(sampledX - x) < SmoothScroller.EPSILON) return curveT;
+      if (sampledX > x) {
         upperT = curveT;
       } else {
         lowerT = curveT;
@@ -304,28 +304,30 @@ var SmoothScroller = class SmoothScroller {
     }
     return curveT;
   }
-  static sampleCurve(curveT, p1, p2) {
+  static sampleCurve(curveT, controlPoint1, controlPoint2) {
     return (
-      ((SmoothScroller.getCurveA(p1, p2) * curveT + SmoothScroller.getCurveB(p1, p2)) * curveT +
-        SmoothScroller.getCurveC(p1)) *
+      ((SmoothScroller.getCurveA(controlPoint1, controlPoint2) * curveT +
+        SmoothScroller.getCurveB(controlPoint1, controlPoint2)) *
+        curveT +
+        SmoothScroller.getCurveC(controlPoint1)) *
       curveT
     );
   }
-  static sampleCurveDerivative(curveT, p1, p2) {
+  static sampleCurveDerivative(curveT, controlPoint1, controlPoint2) {
     return (
-      3 * SmoothScroller.getCurveA(p1, p2) * curveT * curveT +
-      2 * SmoothScroller.getCurveB(p1, p2) * curveT +
-      SmoothScroller.getCurveC(p1)
+      3 * SmoothScroller.getCurveA(controlPoint1, controlPoint2) * curveT * curveT +
+      2 * SmoothScroller.getCurveB(controlPoint1, controlPoint2) * curveT +
+      SmoothScroller.getCurveC(controlPoint1)
     );
   }
-  static getCurveA(p1, p2) {
-    return 1 - 3 * p2 + 3 * p1;
+  static getCurveA(controlPoint1, controlPoint2) {
+    return 1 - 3 * controlPoint2 + 3 * controlPoint1;
   }
-  static getCurveB(p1, p2) {
-    return 3 * p2 - 6 * p1;
+  static getCurveB(controlPoint1, controlPoint2) {
+    return 3 * controlPoint2 - 6 * controlPoint1;
   }
-  static getCurveC(p1) {
-    return 3 * p1;
+  static getCurveC(controlPoint1) {
+    return 3 * controlPoint1;
   }
   static clamp(value, min, max) {
     return value < min ? min : value > max ? max : value;

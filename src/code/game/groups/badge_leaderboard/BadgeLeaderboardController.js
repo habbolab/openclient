@@ -21,8 +21,8 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   _currentRarity = -1;
   _currentPage = 0;
   _currentPageData = null;
-  constructor(groupsManager, t, r = 0, assetLibraryCollection = null) {
-    super(t, r);
+  constructor(groupsManager, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags);
     this._groupsManager = groupsManager;
     this._messageEvents ??= [];
     this._dataServer = new BadgeLeaderboardDataServer(this.sendMessage);

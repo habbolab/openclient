@@ -15,39 +15,39 @@ function buildEffectAnimationXml(effect) {
     attributes.push('resetOnToggle="true"');
   }
   let lines = [];
-  for (let c of animation.directions ?? [])
-    if (c.offset != null) {
-      lines.push(`   <direction offset="${Math.trunc(c.offset)}" />`);
+  for (let direction of animation.directions ?? [])
+    if (direction.offset != null) {
+      lines.push(`   <direction offset="${Math.trunc(direction.offset)}" />`);
     }
-  for (let c of animation.shadows ?? [])
-    if (!(c.id == null || c.id === "")) {
-      lines.push(`   <shadow id="${escapeXmlAttribute(c.id)}" />`);
+  for (let shadow of animation.shadows ?? [])
+    if (!(shadow.id == null || shadow.id === "")) {
+      lines.push(`   <shadow id="${escapeXmlAttribute(shadow.id)}" />`);
     }
-  for (let c of animation.adds ?? []) {
-    let f = joinXmlAttributes([
-      ["id", c.id],
-      ["align", c.align],
-      ["blend", c.blend],
-      ["ink", c.ink],
-      ["base", c.base],
+  for (let add of animation.adds ?? []) {
+    let addAttributes = joinXmlAttributes([
+      ["id", add.id],
+      ["align", add.align],
+      ["blend", add.blend],
+      ["ink", add.ink],
+      ["base", add.base],
     ]);
-    if (f !== "") {
-      lines.push(`   <add ${f} />`);
+    if (addAttributes !== "") {
+      lines.push(`   <add ${addAttributes} />`);
     }
   }
-  for (let c of animation.removes ?? [])
-    if (!(c.id == null || c.id === "")) {
-      lines.push(`   <remove id="${escapeXmlAttribute(c.id)}" />`);
+  for (let remove of animation.removes ?? [])
+    if (!(remove.id == null || remove.id === "")) {
+      lines.push(`   <remove id="${escapeXmlAttribute(remove.id)}" />`);
     }
-  for (let c of animation.sprites ?? []) {
-    let f = joinXmlAttributes([
-      ["id", c.id],
-      ["member", c.member],
-      ["directions", c.directions],
-      ["staticY", c.staticY],
-      ["ink", c.ink],
+  for (let sprite of animation.sprites ?? []) {
+    let spriteAttributes = joinXmlAttributes([
+      ["id", sprite.id],
+      ["member", sprite.member],
+      ["directions", sprite.directions],
+      ["staticY", sprite.staticY],
+      ["ink", sprite.ink],
     ]);
-    let l = (c.directionList ?? [])
+    let directionLines = (sprite.directionList ?? [])
       .map((direction) => {
         let directionAttributes = joinXmlAttributes([
           ["id", direction.id],
@@ -58,40 +58,40 @@ function buildEffectAnimationXml(effect) {
         return directionAttributes !== "" ? `      <direction ${directionAttributes} />` : "";
       })
       .filter((line) => line !== "");
-    if (l.length === 0) {
-      if (f !== "") {
-        lines.push(`   <sprite ${f} />`);
+    if (directionLines.length === 0) {
+      if (spriteAttributes !== "") {
+        lines.push(`   <sprite ${spriteAttributes} />`);
       }
       continue;
     }
-    lines.push(`   <sprite ${f}>`);
-    lines.push(...l);
+    lines.push(`   <sprite ${spriteAttributes}>`);
+    lines.push(...directionLines);
     lines.push("   </sprite>");
   }
-  for (let c of animation.frames ?? []) lines.push(buildEffectFrameXml(c, "   "));
-  for (let c of animation.avatars ?? []) {
-    let f = joinXmlAttributes([
-      ["ink", c.ink],
-      ["foreground", c.foreground],
-      ["background", c.background],
+  for (let frame of animation.frames ?? []) lines.push(buildEffectFrameXml(frame, "   "));
+  for (let avatar of animation.avatars ?? []) {
+    let avatarAttributes = joinXmlAttributes([
+      ["ink", avatar.ink],
+      ["foreground", avatar.foreground],
+      ["background", avatar.background],
     ]);
-    if (f !== "") {
-      lines.push(`   <avatar ${f} />`);
+    if (avatarAttributes !== "") {
+      lines.push(`   <avatar ${avatarAttributes} />`);
     }
   }
-  for (let c of animation.overrides ?? []) {
-    let f = joinXmlAttributes([
-      ["name", c.name],
-      ["override", c.override],
+  for (let override of animation.overrides ?? []) {
+    let overrideAttributes = joinXmlAttributes([
+      ["name", override.name],
+      ["override", override.override],
     ]);
-    let l = (c.frames ?? []).map((frame) => buildEffectFrameXml(frame, "      "));
-    if (f !== "") {
-      if (l.length === 0) {
-        lines.push(`   <override ${f} />`);
+    let frameLines = (override.frames ?? []).map((frame) => buildEffectFrameXml(frame, "      "));
+    if (overrideAttributes !== "") {
+      if (frameLines.length === 0) {
+        lines.push(`   <override ${overrideAttributes} />`);
         continue;
       }
-      lines.push(`   <override ${f}>`);
-      lines.push(...l);
+      lines.push(`   <override ${overrideAttributes}>`);
+      lines.push(...frameLines);
       lines.push("   </override>");
     }
   }

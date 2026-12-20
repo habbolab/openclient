@@ -54,16 +54,16 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
           "time",
         ) >= 0;
       let localization = this.handler.container?.localization ?? this.localizations;
-      let localization2 =
+      let clearTypeText =
         localization?.getLocalization(
           `high.score.display.cleartype.${HighScoreDisplayWidget.CLEARTYPE_LOCALIZATION_KEY_POSTFIX[highScoreStuffData.clearType]}`,
         ) ?? "";
-      let localization3 =
+      let scoreTypeText =
         localization?.getLocalization(
           `high.score.display.scoretype.${HighScoreDisplayWidget.SCORETYPE_LOCALIZATION_KEY_POSTFIX[highScoreStuffData.scoreType]}`,
         ) ?? "";
-      localization?.registerParameter("high.score.display.caption", "cleartype", localization2);
-      localization?.registerParameter("high.score.display.caption", "scoretype", localization3);
+      localization?.registerParameter("high.score.display.caption", "cleartype", clearTypeText);
+      localization?.registerParameter("high.score.display.caption", "scoretype", scoreTypeText);
     }
     this._roomId = roomId;
     this._roomObjId = roomObjId;

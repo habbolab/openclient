@@ -144,13 +144,13 @@ var OfferingRequirementsView = class OfferingRequirementsView {
         if ((this._rules?.length ?? 0) > 0 && this.rulesList != null) {
           this.rulesList.visible = true;
           this._activeElement = this.rulesList;
-          for (let e of this._ruleViews)
-            if (e.window != null) {
-              this.rulesList.addListItem(e.window);
+          for (let ruleView of this._ruleViews)
+            if (ruleView.window != null) {
+              this.rulesList.addListItem(ruleView.window);
             }
           this._canMinimalizeWidth = true;
-          for (let e of this._rules ?? [])
-            if ((e.nodes?.length ?? 0) !== 1) {
+          for (let rule of this._rules ?? [])
+            if ((rule.nodes?.length ?? 0) !== 1) {
               this._canMinimalizeWidth = false;
               break;
             }

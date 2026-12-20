@@ -41,7 +41,7 @@ var SendLinkDataframe = class extends DefaultActionType {
   furniSelectionTitle(index) {
     return index === 0 ? "wiredfurni.params.link.endpoints" : "wiredfurni.params.link.source_furni";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(index) {
     return "wiredfurni.params.link.source_users";
   }
   mergedSelections() {

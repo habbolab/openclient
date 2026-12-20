@@ -7,7 +7,7 @@ var AbstractTextSystem = class {
     this._renderer = renderer;
     this._retainCanvasContext = retainCanvasContext;
   }
-  getTexture(textOrOptions, resolution, style, a) {
+  getTexture(textOrOptions, resolution, style, textKey) {
     if (typeof textOrOptions == "string") {
       deprecation("8.0.0", "CanvasTextSystem.getTexture: Use object TextOptions instead of separate arguments");
       textOrOptions = { text: textOrOptions, style, resolution };
@@ -19,35 +19,35 @@ var AbstractTextSystem = class {
       textOrOptions.text = textOrOptions.text.toString();
     }
     let { text, style: textStyle, textureStyle, autoGenerateMipmaps } = textOrOptions;
-    let resolution2 = textOrOptions.resolution ?? this._renderer.resolution;
-    let { frame: canvasAndContext, canvasAndContext: canvasAndContext2 } = canvasTextGenerator.getCanvasAndContext({
+    let textResolution = textOrOptions.resolution ?? this._renderer.resolution;
+    let { frame: canvasAndContext, canvasAndContext: generatedCanvas } = canvasTextGenerator.getCanvasAndContext({
       text,
       style: textStyle,
-      resolution: resolution2,
+      resolution: textResolution,
     });
     let po2TextureFromSource = getPo2TextureFromSource(
-      canvasAndContext2.canvas,
+      generatedCanvas.canvas,
       canvasAndContext.width,
       canvasAndContext.height,
-      resolution2,
+      textResolution,
       autoGenerateMipmaps,
       textureStyle?.scaleMode,
     );
     if (textStyle.trim) {
       canvasAndContext.pad(textStyle.padding);
       po2TextureFromSource.frame.copyFrom(canvasAndContext);
-      po2TextureFromSource.frame.scale(1 / resolution2);
+      po2TextureFromSource.frame.scale(1 / textResolution);
       po2TextureFromSource.updateUvs();
     }
     if (textStyle.filters) {
       let filteredTexture = this._applyFilters(po2TextureFromSource, textStyle.filters);
       this.returnTexture(po2TextureFromSource);
-      canvasTextGenerator.returnCanvasAndContext(canvasAndContext2);
+      canvasTextGenerator.returnCanvasAndContext(generatedCanvas);
       return filteredTexture;
     }
     this._renderer.texture.initSource(po2TextureFromSource._source);
     if (!this._retainCanvasContext) {
-      canvasTextGenerator.returnCanvasAndContext(canvasAndContext2);
+      canvasTextGenerator.returnCanvasAndContext(generatedCanvas);
     }
     return po2TextureFromSource;
   }

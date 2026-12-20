@@ -26,9 +26,9 @@ var TableRowModel = class {
       this._object = object;
       return;
     }
-    let object2 = this._object;
+    let previousObject = this._object;
     this._object = object;
-    this._view?.objectUpdated(object2, object);
+    this._view?.objectUpdated(previousObject, object);
   }
   set hasFocus(hasFocus) {
     this._hasFocus = hasFocus;

@@ -21,9 +21,9 @@ function extractAttributesFromGpuProgram({ source, entryPoint }) {
   let strippedSource = stripComments(source);
   let index = strippedSource.indexOf(`fn ${entryPoint}(`);
   if (index === -1) return attributes;
-  let index2 = strippedSource.indexOf("->", index);
-  if (index2 === -1) return attributes;
-  let entryPointSignature = strippedSource.substring(index, index2);
+  let arrowIndex = strippedSource.indexOf("->", index);
+  if (arrowIndex === -1) return attributes;
+  let entryPointSignature = strippedSource.substring(index, arrowIndex);
   parseLocations(entryPointSignature, attributes);
   if (Object.keys(attributes).length === 0) {
     let paramMatch = entryPointSignature.match(/\(\s*\w+\s*:\s*(\w+)/);

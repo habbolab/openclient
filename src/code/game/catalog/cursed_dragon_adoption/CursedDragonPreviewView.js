@@ -161,10 +161,10 @@ var CursedDragonPreviewView = class CursedDragonPreviewView {
   }
   relativePosition(windowModel) {
     let flashPoint = new FlashPoint();
-    let flashPoint2 = new FlashPoint();
+    let previewPosition = new FlashPoint();
     windowModel.getGlobalPosition(flashPoint);
-    this.previewWidget.getGlobalPosition(flashPoint2);
-    return flashPoint.subtract(flashPoint2);
+    this.previewWidget.getGlobalPosition(previewPosition);
+    return flashPoint.subtract(previewPosition);
   }
   get disposed() {
     return this._disposed;

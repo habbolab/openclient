@@ -3,8 +3,8 @@ var GetMessengerHistoryComposer = class {
     __name(this, "GetMessengerHistoryComposer");
   }
   _array;
-  constructor(e, t) {
-    this._array = [e, t];
+  constructor(conversationId, oldestMessageId) {
+    this._array = [conversationId, oldestMessageId];
   }
   get disposed() {
     return false;

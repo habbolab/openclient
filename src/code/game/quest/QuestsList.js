@@ -74,24 +74,24 @@ var QuestsList = class QuestsList {
   createListEntry(onAccept, onCancel) {
     if (this._questEngine == null) throw new Error("Quest engine host is unavailable.");
     let xmlWindow = this._questEngine.getXmlWindow("QuestEntry");
-    let xmlWindow2 = this._questEngine.getXmlWindow("Campaign");
-    let xmlWindow3 = this._questEngine.getXmlWindow("Quest");
+    let campaignWindow = this._questEngine.getXmlWindow("Campaign");
+    let questWindow = this._questEngine.getXmlWindow("Quest");
     let entryArrowsWindow = this._questEngine.getXmlWindow("EntryArrows");
     let campaignCompletedWindow = this._questEngine.getXmlWindow("CampaignCompleted");
     if (
       xmlWindow == null ||
-      xmlWindow2 == null ||
-      xmlWindow3 == null ||
+      campaignWindow == null ||
+      questWindow == null ||
       entryArrowsWindow == null ||
       campaignCompletedWindow == null
     )
       throw new Error("Failed to build quest entry windows.");
-    xmlWindow.addChild(xmlWindow2);
-    xmlWindow.addChild(xmlWindow3);
+    xmlWindow.addChild(campaignWindow);
+    xmlWindow.addChild(questWindow);
     xmlWindow.addChild(campaignCompletedWindow);
     xmlWindow.addChild(entryArrowsWindow);
-    let acceptButton = xmlWindow3.findChildByName("accept_button");
-    let cancelRegion = xmlWindow3.findChildByName("cancel_region");
+    let acceptButton = questWindow.findChildByName("accept_button");
+    let cancelRegion = questWindow.findChildByName("cancel_region");
     if (acceptButton != null) {
       acceptButton.procedure = onAccept;
     }
@@ -109,11 +109,11 @@ var QuestsList = class QuestsList {
     let cancelText = xmlWindow.findChildByName("cancel_txt");
     if (cancelRegion != null && cancelText != null) {
       cancelRegion.width = cancelText.width;
-      cancelRegion.x = xmlWindow3.width - cancelRegion.width - QuestsList.CANCEL_LINK_OFFSET_FROM_RIGHT;
+      cancelRegion.x = questWindow.width - cancelRegion.width - QuestsList.CANCEL_LINK_OFFSET_FROM_RIGHT;
     }
-    xmlWindow3.x = xmlWindow2.x + xmlWindow2.width + QuestsList.COL_SPACING;
-    xmlWindow.width = xmlWindow3.x + xmlWindow3.width;
-    campaignCompletedWindow.x = xmlWindow3.x;
+    questWindow.x = campaignWindow.x + campaignWindow.width + QuestsList.COL_SPACING;
+    xmlWindow.width = questWindow.x + questWindow.width;
+    campaignCompletedWindow.x = questWindow.x;
     this.setEntryHeight(xmlWindow);
     return xmlWindow;
   }

@@ -18,17 +18,17 @@ var HMAC = class {
     for (; paddedKey.length < inputSize;) paddedKey.writeByte(0);
     let keyBytes = paddedKey.toUint8Array();
     let byteArray = new ByteArray();
-    let byteArray2 = new ByteArray();
+    let outerPad = new ByteArray();
     for (let keyByte of keyBytes) {
       byteArray.writeByte(keyByte ^ 54);
-      byteArray2.writeByte(keyByte ^ 92);
+      outerPad.writeByte(keyByte ^ 92);
     }
     byteArray.position = keyBytes.length;
     byteArray.writeBytes(message);
     let innerHash = this._macHash.hash(byteArray);
-    byteArray2.position = keyBytes.length;
-    byteArray2.writeBytes(innerHash);
-    let result = this._macHash.hash(byteArray2);
+    outerPad.position = keyBytes.length;
+    outerPad.writeBytes(innerHash);
+    let result = this._macHash.hash(outerPad);
     if (this._macBits > 0 && this._macBits < 8 * result.length) {
       result.length = this._macBits / 8;
     }

@@ -17,9 +17,9 @@ var FigurePart = class {
     if (xmlAttribute !== "") {
       this._paletteMapId = Number.parseInt(xmlAttribute, 10);
     }
-    let xmlAttribute2 = getXmlAttribute(xml, "breed");
-    if (xmlAttribute2 !== "") {
-      this._breed = Number.parseInt(xmlAttribute2, 10);
+    let breedAttribute = getXmlAttribute(xml, "breed");
+    if (breedAttribute !== "") {
+      this._breed = Number.parseInt(breedAttribute, 10);
     }
   }
   dispose() {}

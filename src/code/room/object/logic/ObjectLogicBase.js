@@ -42,8 +42,8 @@ var ObjectLogicBase = class {
     this._object = null;
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {}
-  initialize(e) {}
-  update(e) {}
+  initialize(xml) {}
+  update(time) {}
   processUpdateMessage(roomObjectUpdateMessage) {
     if (roomObjectUpdateMessage != null && this._object != null) {
       if (roomObjectUpdateMessage.loc != null) {

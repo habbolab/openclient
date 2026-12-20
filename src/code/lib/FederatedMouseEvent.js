@@ -58,7 +58,23 @@ var initFederatedMouseEvent = __esm(() => {
     getModifierState(key) {
       return "getModifierState" in this.nativeEvent && this.nativeEvent.getModifierState(key);
     }
-    initMouseEvent(e, t, r, a, s, o, d, c, f, l, b, _, u, p, m) {
+    initMouseEvent(
+      type,
+      bubbles,
+      cancelable,
+      view,
+      detail,
+      screenX,
+      screenY,
+      clientX,
+      clientY,
+      ctrlKey,
+      altKey,
+      shiftKey,
+      metaKey,
+      button,
+      relatedTarget,
+    ) {
       throw new Error("Method not implemented.");
     }
   };

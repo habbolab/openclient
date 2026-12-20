@@ -44,7 +44,7 @@ var Outfit = class Outfit {
     }
     avatarImage.dispose();
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     this.update();
   }
   get figure() {
@@ -57,8 +57,8 @@ var Outfit = class Outfit {
     if (this._view == null) throw new Error("Outfit view is not available.");
     return this._view;
   }
-  static normalizeGender(e) {
-    switch (e) {
+  static normalizeGender(gender) {
+    switch (gender) {
       case FigureData.MALE:
       case "m":
       case "M":
@@ -68,7 +68,7 @@ var Outfit = class Outfit {
       case "F":
         return FigureData.FEMALE;
       default:
-        return e;
+        return gender;
     }
   }
 };

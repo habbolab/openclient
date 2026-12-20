@@ -3,8 +3,8 @@ var RequestFriendMessageComposer = class {
     __name(this, "RequestFriendMessageComposer");
   }
   _array;
-  constructor(e) {
-    this._array = [e];
+  constructor(avatarName) {
+    this._array = [avatarName];
   }
   get disposed() {
     return false;

@@ -175,9 +175,9 @@ var NewPetsCatalogWidget = class NewPetsCatalogWidget extends CatalogWidget {
     let additionalInfoKey = `${messageKey}.additionalInfo`;
     localization.registerParameter(additionalInfoKey, "additional_info", additionalInfo ?? "");
     let message = localization.getLocalization(messageKey);
-    let localization2 = localization.getLocalization(additionalInfoKey);
-    if ((additionalInfo?.length ?? 0) > 0 && (localization2?.length ?? 0) > 0) {
-      message = localization2;
+    let additionalInfoMessage = localization.getLocalization(additionalInfoKey);
+    if ((additionalInfo?.length ?? 0) > 0 && (additionalInfoMessage?.length ?? 0) > 0) {
+      message = additionalInfoMessage;
     }
     return message;
   }
@@ -219,14 +219,14 @@ var NewPetsCatalogWidget = class NewPetsCatalogWidget extends CatalogWidget {
     let customParts = [];
     if (petTypeIndex === 15) {
       let petLayerIdForTag = roomEngine.getPetLayerIdForTag(petTypeIndex, "hair");
-      let petLayerIdForTag2 = roomEngine.getPetLayerIdForTag(petTypeIndex, "tail");
+      let tailLayerId = roomEngine.getPetLayerIdForTag(petTypeIndex, "tail");
       let petDefaultPalette = roomEngine.getPetDefaultPalette(petTypeIndex, "hair");
-      let petDefaultPalette2 = roomEngine.getPetDefaultPalette(petTypeIndex, "tail");
+      let tailDefaultPalette = roomEngine.getPetDefaultPalette(petTypeIndex, "tail");
       let hairPaletteId = petDefaultPalette != null ? parseInt(petDefaultPalette.id, 10) : -1;
-      let tailPaletteId = petDefaultPalette2 != null ? parseInt(petDefaultPalette2.id, 10) : -1;
+      let tailPaletteId = tailDefaultPalette != null ? parseInt(tailDefaultPalette.id, 10) : -1;
       customParts = [
         new PetCustomPart(petLayerIdForTag, -1, hairPaletteId),
-        new PetCustomPart(petLayerIdForTag2, -1, tailPaletteId),
+        new PetCustomPart(tailLayerId, -1, tailPaletteId),
       ];
     }
     let petImage = roomEngine.getPetImage(petTypeIndex, paletteId, color, direction, 64, this, true, 0, customParts);

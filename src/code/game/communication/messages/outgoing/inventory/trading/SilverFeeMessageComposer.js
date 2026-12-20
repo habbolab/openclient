@@ -3,8 +3,8 @@ var SilverFeeMessageComposer = class {
     __name(this, "SilverFeeMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(increase) {
+    this._data.push(increase);
   }
   getMessageArray() {
     return this._data ?? [];

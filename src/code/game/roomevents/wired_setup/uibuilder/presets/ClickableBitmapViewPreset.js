@@ -7,8 +7,8 @@ var ClickableBitmapViewPreset = class extends WiredUIPreset {
   _onClick = null;
   _width = 0;
   _height = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(onClick) {
     this._onClick = onClick;
@@ -34,8 +34,8 @@ var ClickableBitmapViewPreset = class extends WiredUIPreset {
     this._bitmapViewPreset.setBitmapSize(this._width, this._height);
     this.resizeToWidth(this._width);
   }
-  onWindowClick = __name((...e) => {
-    this._onClick?.(e[0]);
+  onWindowClick = __name((...args) => {
+    this._onClick?.(args[0]);
   }, "onWindowClick");
   get window() {
     return this._region;

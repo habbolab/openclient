@@ -169,10 +169,10 @@ var FurnitureImageWidget = class FurnitureImageWidget {
       this._bitmap_.disposesBitmap = false;
     }
     this._bitmap_.invalidate();
-    let bitmap2 = this._bitmap_.bitmap;
-    if (bitmap2 != null && this._widgetWindow != null) {
-      this._widgetWindow.width = bitmap2.width;
-      this._widgetWindow.height = bitmap2.height;
+    let currentBitmap = this._bitmap_.bitmap;
+    if (currentBitmap != null && this._widgetWindow != null) {
+      this._widgetWindow.width = currentBitmap.width;
+      this._widgetWindow.height = currentBitmap.height;
     }
   }
   applyImageResult(imageResult) {

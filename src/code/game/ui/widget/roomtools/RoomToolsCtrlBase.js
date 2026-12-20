@@ -31,9 +31,9 @@ var RoomToolsCtrlBase = class {
     this._widget = null;
   }
   setElementVisible(name, visible) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let element = this._window?.findChildByName(name);
+    if (element != null) {
+      element.visible = visible;
     }
   }
   setCollapsed(isCollapsed) {}

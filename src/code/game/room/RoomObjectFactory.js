@@ -26,12 +26,12 @@ var RoomObjectFactory = class extends Component {
   dispose() {
     if (!this.disposed) {
       if (this._avatarLogicRoomDatas != null) {
-        for (let e of this._avatarLogicRoomDatas.getValues()) e.dispose();
+        for (let logicRoomData of this._avatarLogicRoomDatas.getValues()) logicRoomData.dispose();
         this._avatarLogicRoomDatas.dispose();
         this._avatarLogicRoomDatas = null;
       }
       if (this._furnitureLogicRoomDatas != null) {
-        for (let e of this._furnitureLogicRoomDatas.getValues()) e.dispose();
+        for (let logicRoomData of this._furnitureLogicRoomDatas.getValues()) logicRoomData.dispose();
         this._furnitureLogicRoomDatas.dispose();
         this._furnitureLogicRoomDatas = null;
       }

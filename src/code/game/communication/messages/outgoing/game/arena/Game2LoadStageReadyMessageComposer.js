@@ -3,8 +3,8 @@ var Game2LoadStageReadyMessageComposer = class {
     __name(this, "Game2LoadStageReadyMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(progress) {
+    this._data.push(progress);
   }
   getMessageArray() {
     return this._data;

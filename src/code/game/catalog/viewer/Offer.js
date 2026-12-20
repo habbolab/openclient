@@ -149,19 +149,19 @@ var Offer = class Offer {
   clone() {
     let products = [];
     let productData = this._catalog.getProductData(this.localizationId);
-    for (let a of this._productContainer?.products ?? []) {
-      let furnitureData = this._catalog.getFurnitureData(a.productClassId, a.productType);
+    for (let sourceProduct of this._productContainer?.products ?? []) {
+      let furnitureData = this._catalog.getFurnitureData(sourceProduct.productClassId, sourceProduct.productType);
       let product = new Product(
-        a.productType,
-        a.productClassId,
-        a.extraParam,
-        a.productCount,
+        sourceProduct.productType,
+        sourceProduct.productClassId,
+        sourceProduct.extraParam,
+        sourceProduct.productCount,
         productData,
         furnitureData,
         this._catalog,
-        a.isUniqueLimitedItem,
-        a.uniqueLimitedItemSeriesSize,
-        a.uniqueLimitedItemsLeft,
+        sourceProduct.isUniqueLimitedItem,
+        sourceProduct.uniqueLimitedItemSeriesSize,
+        sourceProduct.uniqueLimitedItemsLeft,
       );
       products.push(product);
     }
@@ -189,8 +189,9 @@ var Offer = class Offer {
     return this._extraChatBubbleCode;
   }
   get localizationName() {
-    let e = this._pricingModel === Offer.PRICING_MODEL_SINGLE ? this.product?.furnitureData?._r3852e66cb6df46 : void 0;
-    return e ?? this._catalog.getProductData(this._localizationId)?.name ?? `\${${this._localizationId}}`;
+    let furnitureName =
+      this._pricingModel === Offer.PRICING_MODEL_SINGLE ? this.product?.furnitureData?._r3852e66cb6df46 : void 0;
+    return furnitureName ?? this._catalog.getProductData(this._localizationId)?.name ?? `\${${this._localizationId}}`;
   }
   get localizationDescription() {
     return this._catalog.getProductData(this._localizationId)?.description ?? `\${${this._localizationId}}`;

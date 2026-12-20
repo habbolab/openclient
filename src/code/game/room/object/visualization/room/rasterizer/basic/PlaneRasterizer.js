@@ -22,20 +22,20 @@ var PlaneRasterizer = class PlaneRasterizer {
     return false;
   }
   dispose() {
-    for (let e of this._planes.getValues()) e.dispose();
+    for (let plane of this._planes.getValues()) plane.dispose();
     this._planes.dispose();
     this.resetMaterials();
     this._materials.dispose();
     this.resetTextures();
     this._textures.dispose();
-    for (let e of this._geometries.getValues()) e.dispose();
+    for (let geometry of this._geometries.getValues()) geometry.dispose();
     this._geometries.dispose();
     this._data = null;
     this._assetCollection = null;
   }
   clearCache() {
-    for (let e of this._planes.getValues()) e.clearCache();
-    for (let e of this._materials.getValues()) e.clearCache();
+    for (let plane of this._planes.getValues()) plane.clearCache();
+    for (let material of this._materials.getValues()) material.clearCache();
   }
   initialize(data) {
     this._data = data;
@@ -137,12 +137,12 @@ var PlaneRasterizer = class PlaneRasterizer {
             let materialId = String(layerElement.attribute("materialId") ?? "");
             let material = materialId.length > 0 ? this.getMaterial(materialId) : null;
             let intAttribute = this.getIntAttribute(layerElement, "offset", PlaneVisualizationLayer.DEFAULT_OFFSET);
-            let intAttribute2 = this.getIntAttribute(layerElement, "color", FloorPlane.DEFAULT_COLOR);
+            let color = this.getIntAttribute(layerElement, "color", FloorPlane.DEFAULT_COLOR);
             let align =
               String(layerElement.attribute("align") ?? "") === "bottom"
                 ? PlaneVisualizationLayer.ALIGN_BOTTOM
                 : PlaneVisualizationLayer.ALIGN_TOP;
-            planeVisualization.setLayer(i, material, intAttribute2, align, intAttribute);
+            planeVisualization.setLayer(i, material, color, align, intAttribute);
           }
       }
   }
@@ -184,18 +184,18 @@ var PlaneRasterizer = class PlaneRasterizer {
           let assetName = String(bitmapElement.attribute("assetName") ?? "");
           let asset = graphicAssetCollection.getAsset(assetName);
           let nativeTexture = asset?.nativeTexture;
-          let asset2 = asset?.asset;
+          let sourceAsset = asset?.asset;
           let texture = nativeTexture ?? null;
           if (texture == null) {
-            let _ = asset2?.content instanceof BitmapData ? asset2.content : null;
-            if (_ != null) {
-              texture = _.texture;
+            let sourceBitmapData = sourceAsset?.content instanceof BitmapData ? sourceAsset.content : null;
+            if (sourceBitmapData != null) {
+              texture = sourceBitmapData.texture;
             }
           }
           if (texture != null) {
             if (asset?.flipH) {
-              let _ = asset2?.content instanceof BitmapData ? asset2.content : null;
-              texture = Rasterizer.getFlipHBitmapData(_)?.texture ?? texture;
+              let sourceBitmapData = sourceAsset?.content instanceof BitmapData ? sourceAsset.content : null;
+              texture = Rasterizer.getFlipHBitmapData(sourceBitmapData)?.texture ?? texture;
             }
             if (texture != null) {
               planeTexture.addBitmap(
@@ -261,10 +261,10 @@ var PlaneRasterizer = class PlaneRasterizer {
       let extraItemDataElement = cellElement.child("extraItemData").toArray()[0] ?? null;
       if (this.isXmlElement(extraItemDataElement)) {
         let extraItemTypesElement = extraItemDataElement.child("extraItemTypes").toArray()[0] ?? null;
-        let _ = extraItemDataElement.child("offsets").toArray()[0] ?? null;
-        if (this.isXmlElement(extraItemTypesElement) && this.isXmlElement(_)) {
+        let offsetsElement = extraItemDataElement.child("offsets").toArray()[0] ?? null;
+        if (this.isXmlElement(extraItemTypesElement) && this.isXmlElement(offsetsElement)) {
           extraItemTypes = this.parseExtraItemTypes(extraItemTypesElement);
-          extraItemOffsets = this.parseExtraItemOffsets(_);
+          extraItemOffsets = this.parseExtraItemOffsets(offsetsElement);
           limitMax = extraItemOffsets.length;
           if (String(extraItemDataElement.attribute("limitMax") ?? "").length > 0) {
             limitMax = this.getIntAttribute(extraItemDataElement, "limitMax", limitMax);
@@ -274,8 +274,8 @@ var PlaneRasterizer = class PlaneRasterizer {
       if (extraItemTypes != null) {
         extraItemAssets = [];
         for (let i = 0; i < extraItemTypes.length; i++) {
-          let _ = extraItemTypes[i] ?? "";
-          let asset = this.assetCollection?.getAsset(_) ?? null;
+          let extraItemType = extraItemTypes[i] ?? "";
+          let asset = this.assetCollection?.getAsset(extraItemType) ?? null;
           if (asset != null) {
             extraItemAssets.push(asset);
           }

@@ -212,26 +212,26 @@ var PetsView = class PetsView {
     if (this._view == null || this._grid == null) return;
     let keys = this._gridItems.getKeys();
     let pets = this._model?.pets ?? new HabboMap();
-    let keys2 = pets.getKeys();
+    let petIds = pets.getKeys();
     this._grid.lock?.();
-    for (let o of keys)
-      if (!keys2.includes(o)) {
-        this.removePet(o);
+    for (let petId of keys)
+      if (!petIds.includes(petId)) {
+        this.removePet(petId);
       }
-    for (let o of keys2) {
-      if (!keys.includes(o)) {
-        let value = pets.getValue(o);
+    for (let petId of petIds) {
+      if (!keys.includes(petId)) {
+        let value = pets.getValue(petId);
         if (value != null) {
           this.addPet(value);
         }
       }
-      this._gridItems.getValue(o)?.setUnseen(this._model?.isUnseen(o) ?? false);
+      this._gridItems.getValue(petId)?.setUnseen(this._model?.isUnseen(petId) ?? false);
     }
     this.updateFilterOptions();
-    let visiblePetIds = this.getVisiblePetIds(keys2);
+    let visiblePetIds = this.getVisiblePetIds(petIds);
     this._grid.removeGridItems();
-    for (let o of visiblePetIds) {
-      let value = this._gridItems.getValue(o);
+    for (let petId of visiblePetIds) {
+      let value = this._gridItems.getValue(petId);
       if (value?.window != null) {
         this._grid.addGridItem(value.window);
       }
@@ -362,10 +362,12 @@ var PetsView = class PetsView {
     let room = pet?.room;
     let previewInfo = this._view.findChildByName("preview_info");
     if (previewInfo != null) {
-      let W = this.text("inventory.pets.inroom", "In room");
+      let inRoomText = this.text("inventory.pets.inroom", "In room");
       previewInfo.visible = room != null;
       previewInfo.text =
-        room == null ? "" : room.name || (room.id === this._model?.roomSession?.roomId ? W : `${W} (#${room.id})`);
+        room == null
+          ? ""
+          : room.name || (room.id === this._model?.roomSession?.roomId ? inRoomText : `${inRoomText} (#${room.id})`);
     }
     let placeButton = this._view.findChildByName("place_button");
     if (placeButton != null) {
@@ -397,19 +399,19 @@ var PetsView = class PetsView {
       placeButton != null &&
       retireButton != null
     ) {
-      let W = previewContainer.height - 4;
-      retireButton.y = W - retireButton.height;
-      placeButton.y = (retireButton.visible ? retireButton.y - 4 : W) - placeButton.height;
-      let buttonsTop = placeButton.visible ? placeButton.y : W;
+      let containerHeight = previewContainer.height - 4;
+      retireButton.y = containerHeight - retireButton.height;
+      placeButton.y = (retireButton.visible ? retireButton.y - 4 : containerHeight) - placeButton.height;
+      let buttonsTop = placeButton.visible ? placeButton.y : containerHeight;
       previewInfo.y = buttonsTop - 5 - previewInfo.height;
-      let k = buttonsTop - 24 - (previewInfo.visible ? previewInfo.height : 0);
+      let descriptionMinY = buttonsTop - 24 - (previewInfo.visible ? previewInfo.height : 0);
       let descriptionMaxY = (previewInfo.visible ? previewInfo.y : buttonsTop) - previewDescription.height - 1;
       let maxImageHeight = 152;
       let imageHeight = Math.min(maxImageHeight, previewImage.height);
       let nameHeight = previewText.height + 2;
       previewText.y = Math.max(this._grid.y, Math.min(32, descriptionMaxY - imageHeight - nameHeight));
       previewImageWindow.y = previewText.y + nameHeight;
-      previewDescription.y = Math.max(k, Math.min(previewImageWindow.y + imageHeight, descriptionMaxY));
+      previewDescription.y = Math.max(descriptionMinY, Math.min(previewImageWindow.y + imageHeight, descriptionMaxY));
       previewImageWindow.height = Math.min(maxImageHeight, Math.max(1, previewDescription.y - previewImageWindow.y));
     }
     if (previewImageWindow != null) {
@@ -440,8 +442,8 @@ var PetsView = class PetsView {
     let rootWindow = dialog?.rootWindow;
     let message = rootWindow?.findChildByName("message");
     let holidayIcon = rootWindow?.findChildByName("holiday_icon");
-    let childByName3 = rootWindow?.findChildByName("ok");
-    if (dialog == null || rootWindow == null || message == null || holidayIcon == null || childByName3 == null) {
+    let okButton = rootWindow?.findChildByName("ok");
+    if (dialog == null || rootWindow == null || message == null || holidayIcon == null || okButton == null) {
       dialog?.dispose();
       return;
     }
@@ -461,11 +463,11 @@ ${raw.replace("%value%", String(holidayCreditValue))}`
     message.text = `${pet.name}
 
 ${description}${creditText}`;
-    let content2 = this._assetSource?.getAssetByName("notif_image_pet_holiday_100_png")?.content;
-    if (content2 instanceof BitmapData) {
-      holidayIcon.bitmap = content2;
+    let holidayIconBitmap = this._assetSource?.getAssetByName("notif_image_pet_holiday_100_png")?.content;
+    if (holidayIconBitmap instanceof BitmapData) {
+      holidayIcon.bitmap = holidayIconBitmap;
     }
-    rootWindow.height += Math.max(message.bottom, holidayIcon.bottom) + 12 - childByName3.y;
+    rootWindow.height += Math.max(message.bottom, holidayIcon.bottom) + 12 - okButton.y;
     rootWindow.center();
     let closeDialog = __name(() => {
       dialog.dispose();
@@ -473,7 +475,7 @@ ${description}${creditText}`;
     }, "close");
     rootWindow.findChildByName("cancel")?.addEventListener(WindowMouseEvent.CLICK, closeDialog);
     rootWindow.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, closeDialog);
-    childByName3.addEventListener(WindowMouseEvent.CLICK, () => {
+    okButton.addEventListener(WindowMouseEvent.CLICK, () => {
       closeDialog();
       this._model?.sendPetToHoliday(pet.id);
     });
@@ -536,20 +538,20 @@ ${description}${creditText}`;
         return;
       }
       if (windowEvent.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
-        let r = windowEvent;
+        let keyEvent = windowEvent;
         if (windowModel.name === "filter") {
           let clearFilterButton = this._view.findChildByName("clear_filter_button");
           if (clearFilterButton != null) {
             clearFilterButton.visible = windowModel.caption.length > 0;
           }
-          if (r.keyCode === 27) {
+          if (keyEvent.keyCode === 27) {
             windowModel.caption = "";
             if (clearFilterButton != null) {
               clearFilterButton.visible = false;
             }
             this.update();
           } else {
-            if (r.keyCode === 13) {
+            if (keyEvent.keyCode === 13) {
               this.update();
             }
           }
@@ -559,8 +561,8 @@ ${description}${creditText}`;
       if (windowEvent.type === WindowEvent.WINDOW_EVENT_SELECTED)
         switch (windowModel.name) {
           case "filter.location": {
-            let { selection: r } = windowModel;
-            this._locationFilter = r === 1 || r === 2 ? r : 0;
+            let { selection } = windowModel;
+            this._locationFilter = selection === 1 || selection === 2 ? selection : 0;
             this.update();
             break;
           }

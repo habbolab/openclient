@@ -8,7 +8,7 @@ var VolterHeaderPreset = class extends HeaderPreset {
   }
   setupPreset(
     name,
-    t,
+    holder,
     buttonMode,
     onApplySnapshot,
     onViewInMenu,
@@ -18,7 +18,7 @@ var VolterHeaderPreset = class extends HeaderPreset {
   ) {
     super.setupPreset(
       name,
-      t,
+      holder,
       buttonMode,
       onApplySnapshot,
       onViewInMenu,
@@ -27,12 +27,12 @@ var VolterHeaderPreset = class extends HeaderPreset {
       sourceTypeSelectorParam,
     );
   }
-  createTopHeaderElement_(title, t) {
+  createTopHeaderElement_(title, holder) {
     let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
     textParam.fontSize = this._presetWiredStyle.headerNameFontSize;
     this._titleText = this._presetManager.createText(title, textParam);
     return this._presetManager.createSimpleListView(false, [
-      this._presetManager.createBitmapWrapperPreset(`wired_type_icons_icon_${t.getKey()}`),
+      this._presetManager.createBitmapWrapperPreset(`wired_type_icons_icon_${holder.getKey()}`),
       this._titleText,
     ]);
   }

@@ -20,8 +20,8 @@ var AbstractAStarNode = class {
   get nodeDirection() {
     return this._nodeDirection8;
   }
-  set nodeDirection(nodeDirection8) {
-    this._nodeDirection8 = nodeDirection8;
+  set nodeDirection(direction) {
+    this._nodeDirection8 = direction;
   }
   get parentNode() {
     return this._parentNode;
@@ -52,13 +52,13 @@ var AbstractAStarNode = class {
   directionTo(iaStarNode) {
     return null;
   }
-  getNodeAt(direction8) {
+  getNodeAt(direction) {
     return null;
   }
-  directionIsBlocked(direction8, gameObject) {
+  directionIsBlocked(direction, gameObject) {
     return false;
   }
-  getPathCost(direction8, gameObject) {
+  getPathCost(direction, gameObject) {
     return 0;
   }
 };

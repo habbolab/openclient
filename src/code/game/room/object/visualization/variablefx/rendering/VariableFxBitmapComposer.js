@@ -70,8 +70,8 @@ var VariableFxBitmapComposer = class VariableFxBitmapComposer {
     let overlapHeight = overlapBounds.bottom - overlapBounds.top;
     if (overlapWidth <= 0 || overlapHeight <= 0) return;
     let bitmapData = new BitmapData(overlapWidth, overlapHeight, true, 0);
-    let bitmapData2 = new BitmapData(overlapWidth, overlapHeight, true, 0);
-    let bitmapData3 = new BitmapData(overlapWidth, overlapHeight, true, 0);
+    let maskAlphaBitmap = new BitmapData(overlapWidth, overlapHeight, true, 0);
+    let maskedBitmap = new BitmapData(overlapWidth, overlapHeight, true, 0);
     let flashRectangle = new FlashRectangle(0, 0, overlapWidth, overlapHeight);
     let flashPoint = new FlashPoint(0, 0);
     try {
@@ -83,19 +83,19 @@ var VariableFxBitmapComposer = class VariableFxBitmapComposer {
         flashRectangle,
         false,
       );
-      bitmapData2.copyChannel(
+      maskAlphaBitmap.copyChannel(
         maskBitmap,
         new FlashRectangle(overlapBounds.left - intMaskX, overlapBounds.top - intMaskY, overlapWidth, overlapHeight),
         flashPoint,
         BitmapDataChannel.RED,
         BitmapDataChannel.ALPHA,
       );
-      bitmapData3.copyPixels(bitmapData, flashRectangle, flashPoint, bitmapData2, flashPoint);
-      this.drawBitmap(bitmapData3, overlapBounds.left, overlapBounds.top, blendMode, opacity);
+      maskedBitmap.copyPixels(bitmapData, flashRectangle, flashPoint, maskAlphaBitmap, flashPoint);
+      this.drawBitmap(maskedBitmap, overlapBounds.left, overlapBounds.top, blendMode, opacity);
     } finally {
       bitmapData.dispose();
-      bitmapData2.dispose();
-      bitmapData3.dispose();
+      maskAlphaBitmap.dispose();
+      maskedBitmap.dispose();
     }
   }
   drawThreeSlice(

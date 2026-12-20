@@ -199,42 +199,42 @@ var HabbiconAssetManager = class HabbiconAssetManager {
     urlLoader.addEventListener(IOErrorEvent.IO_ERROR, this.onLoadError);
     urlLoader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.onSecurityError);
     urlLoader.load(new URLRequest(assetRoot + HabbiconAssetManager.HABBICONS_METADATA_FILE));
-    let urlLoader2 = new URLLoader();
-    urlLoader2.dataFormat = URLLoaderDataFormat.BINARY;
-    urlLoader2.addEventListener(FlashEvent.COMPLETE, this.contentLoaderInfo);
-    urlLoader2.addEventListener(IOErrorEvent.IO_ERROR, this.onLoadError);
-    urlLoader2.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.onSecurityError);
-    urlLoader2.load(new URLRequest(assetRoot + HabbiconAssetManager.HABBICONS_SPRITESHEET_FILE));
-    let urlLoader3 = new URLLoader();
-    urlLoader3.dataFormat = URLLoaderDataFormat.BINARY;
-    urlLoader3.addEventListener(FlashEvent.COMPLETE, this.onCollectionSheetLoaded);
-    urlLoader3.addEventListener(IOErrorEvent.IO_ERROR, this.onCollectionLoadError);
-    urlLoader3.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.onCollectionSecurityError);
-    urlLoader3.load(new URLRequest(assetRoot + HabbiconAssetManager.COLLECTION_ICONS_SPRITESHEET_FILE));
+    let spritesheetLoader = new URLLoader();
+    spritesheetLoader.dataFormat = URLLoaderDataFormat.BINARY;
+    spritesheetLoader.addEventListener(FlashEvent.COMPLETE, this.contentLoaderInfo);
+    spritesheetLoader.addEventListener(IOErrorEvent.IO_ERROR, this.onLoadError);
+    spritesheetLoader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.onSecurityError);
+    spritesheetLoader.load(new URLRequest(assetRoot + HabbiconAssetManager.HABBICONS_SPRITESHEET_FILE));
+    let collectionSheetLoader = new URLLoader();
+    collectionSheetLoader.dataFormat = URLLoaderDataFormat.BINARY;
+    collectionSheetLoader.addEventListener(FlashEvent.COMPLETE, this.onCollectionSheetLoaded);
+    collectionSheetLoader.addEventListener(IOErrorEvent.IO_ERROR, this.onCollectionLoadError);
+    collectionSheetLoader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.onCollectionSecurityError);
+    collectionSheetLoader.load(new URLRequest(assetRoot + HabbiconAssetManager.COLLECTION_ICONS_SPRITESHEET_FILE));
   }
   onMetadataLoaded = __name((event) => {
     let currentTarget = event.currentTarget;
     this.removeTextLoaderListeners(currentTarget);
     try {
       let metadata = JSON.parse(String(currentTarget.data));
-      for (let a of Array.isArray(metadata?.habbicons) ? metadata.habbicons : []) {
-        if (a == null || a.id == null) continue;
-        let habbiconId = Number(a.id) | 0;
-        let width = this.normalizeDimension(a.width);
-        let height = this.normalizeDimension(a.height);
-        this._previewFrames.set(habbiconId, { x: Number(a.x) | 0, y: Number(a.y) | 0, width, height });
-        if (a.name != null) {
-          this._nameLocalizationKeys.set(habbiconId, String(a.name));
+      for (let habbicon of Array.isArray(metadata?.habbicons) ? metadata.habbicons : []) {
+        if (habbicon == null || habbicon.id == null) continue;
+        let habbiconId = Number(habbicon.id) | 0;
+        let width = this.normalizeDimension(habbicon.width);
+        let height = this.normalizeDimension(habbicon.height);
+        this._previewFrames.set(habbiconId, { x: Number(habbicon.x) | 0, y: Number(habbicon.y) | 0, width, height });
+        if (habbicon.name != null) {
+          this._nameLocalizationKeys.set(habbiconId, String(habbicon.name));
         }
-        this._habbiconDefinitions.set(habbiconId, this.buildDefinition(a, width, height));
+        this._habbiconDefinitions.set(habbiconId, this.buildDefinition(habbicon, width, height));
       }
-      for (let a of Array.isArray(metadata?.collectionIcons) ? metadata.collectionIcons : [])
-        if (!(a == null || a.id == null)) {
-          this._collectionIconFrames.set(Number(a.id) | 0, {
-            x: Number(a.x) | 0,
-            y: Number(a.y) | 0,
-            width: this.normalizeDimension(a.width, HabbiconAssetManager.DEFAULT_COLLECTION_ICON_SIZE),
-            height: this.normalizeDimension(a.height, HabbiconAssetManager.DEFAULT_COLLECTION_ICON_SIZE),
+      for (let collectionIcon of Array.isArray(metadata?.collectionIcons) ? metadata.collectionIcons : [])
+        if (!(collectionIcon == null || collectionIcon.id == null)) {
+          this._collectionIconFrames.set(Number(collectionIcon.id) | 0, {
+            x: Number(collectionIcon.x) | 0,
+            y: Number(collectionIcon.y) | 0,
+            width: this.normalizeDimension(collectionIcon.width, HabbiconAssetManager.DEFAULT_COLLECTION_ICON_SIZE),
+            height: this.normalizeDimension(collectionIcon.height, HabbiconAssetManager.DEFAULT_COLLECTION_ICON_SIZE),
           });
         }
       this._jsonLoaded = true;
@@ -441,14 +441,14 @@ var HabbiconAssetManager = class HabbiconAssetManager {
       return null;
     let frames = [];
     let playbackDurationMs = 0;
-    for (let s of habbiconDefinition.frames) {
-      let bitmap = this.extractFrameBitmapFromSheet(bitmapData, s);
+    for (let frameDefinition of habbiconDefinition.frames) {
+      let bitmap = this.extractFrameBitmapFromSheet(bitmapData, frameDefinition);
       if (bitmap == null) continue;
       let smallBitmap = BitmapHelper.resampleBitmapData(bitmap, 0.5);
       frames.push({ bitmap, smallBitmap, width: bitmap.width, height: bitmap.height });
     }
     if (frames.length === 0) return null;
-    for (let s of habbiconDefinition.steps) playbackDurationMs += Math.max(1, s.durationMs | 0);
+    for (let step of habbiconDefinition.steps) playbackDurationMs += Math.max(1, step.durationMs | 0);
     return {
       animated: true,
       loop: !!habbiconDefinition.loop,
@@ -472,25 +472,30 @@ var HabbiconAssetManager = class HabbiconAssetManager {
       frame.height | 0,
     );
     if (validRectForSheet == null || bitmapData == null) return null;
-    let bitmapData2 = new BitmapData(validRectForSheet.width, validRectForSheet.height, true, 0);
-    bitmapData2.copyPixels(bitmapData, validRectForSheet, new FlashPoint(), null, null, true);
-    return bitmapData2;
+    let frameBitmap = new BitmapData(validRectForSheet.width, validRectForSheet.height, true, 0);
+    frameBitmap.copyPixels(bitmapData, validRectForSheet, new FlashPoint(), null, null, true);
+    return frameBitmap;
   }
   static createOutlinedBitmap(bitmapData, outlineSize, outlineColor) {
-    let bitmapData2 = new BitmapData(bitmapData.width + outlineSize * 2, bitmapData.height + outlineSize * 2, true, 0);
-    let bitmapData3 = new BitmapData(bitmapData.width, bitmapData.height, true, outlineColor);
+    let outlinedBitmap = new BitmapData(
+      bitmapData.width + outlineSize * 2,
+      bitmapData.height + outlineSize * 2,
+      true,
+      0,
+    );
+    let outlineStamp = new BitmapData(bitmapData.width, bitmapData.height, true, outlineColor);
     let flashPoint = new FlashPoint();
-    bitmapData3.copyChannel(bitmapData, bitmapData.rect, flashPoint, BitmapDataChannel.ALPHA, BitmapDataChannel.ALPHA);
+    outlineStamp.copyChannel(bitmapData, bitmapData.rect, flashPoint, BitmapDataChannel.ALPHA, BitmapDataChannel.ALPHA);
     for (let i = -outlineSize; i <= outlineSize; i++)
       for (let j = -outlineSize; j <= outlineSize; j++)
         if (!(i === 0 && j === 0)) {
           flashPoint.x = outlineSize + i;
           flashPoint.y = outlineSize + j;
-          bitmapData2.copyPixels(bitmapData3, bitmapData3.rect, flashPoint, null, null, true);
+          outlinedBitmap.copyPixels(outlineStamp, outlineStamp.rect, flashPoint, null, null, true);
         }
-    bitmapData2.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(outlineSize, outlineSize), null, null, true);
-    bitmapData3.dispose();
-    return bitmapData2;
+    outlinedBitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(outlineSize, outlineSize), null, null, true);
+    outlineStamp.dispose();
+    return outlinedBitmap;
   }
   createValidRectForSheet(bitmapData, x, y, width, height) {
     if (bitmapData == null) return null;

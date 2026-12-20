@@ -47,9 +47,9 @@ var UsersMessageParser = class {
         userMessageData.groupID = `${wrapper.readInteger()}`;
         userMessageData.groupStatus = wrapper.readInteger();
         userMessageData.groupName = wrapper.readString();
-        let m = wrapper.readString();
-        if (m !== "") {
-          figure = this.convertSwimFigure(m, figure, userMessageData.sex);
+        let swimFigure = wrapper.readString();
+        if (swimFigure !== "") {
+          figure = this.convertSwimFigure(swimFigure, figure, userMessageData.sex);
         }
         userMessageData.figure = figure;
         userMessageData.achievementScore = wrapper.readInteger();
@@ -86,11 +86,11 @@ var UsersMessageParser = class {
         userMessageData.figure = figure;
         userMessageData.ownerId = wrapper.readInteger();
         userMessageData.ownerName = wrapper.readString();
-        let m = wrapper.readInteger();
-        if (m > 0) {
-          let v = [];
-          for (let j = 0; j < m; j++) v.push(wrapper.readShort());
-          userMessageData.botSkills = v;
+        let skillCount = wrapper.readInteger();
+        if (skillCount > 0) {
+          let skills = [];
+          for (let j = 0; j < skillCount; j++) skills.push(wrapper.readShort());
+          userMessageData.botSkills = skills;
         }
       }
     }
@@ -106,9 +106,9 @@ var UsersMessageParser = class {
     let swimSetId = 1;
     let colorBase = 1e4;
     for (let part of figureParts) {
-      let u = part.split("-");
-      if (u.length > 2 && u[0] === "hd") {
-        skinColorId = Number.parseInt(u[2] ?? "1", 10);
+      let partFields = part.split("-");
+      if (partFields.length > 2 && partFields[0] === "hd") {
+        skinColorId = Number.parseInt(partFields[2] ?? "1", 10);
       }
     }
     let swimColors = [
@@ -147,9 +147,9 @@ var UsersMessageParser = class {
     ];
     let swimParts = swimFigure.split("=");
     if (swimParts.length > 1) {
-      let u = String(swimParts[1]).split("/")[1] ?? "";
+      let swimColor = String(swimParts[1]).split("/")[1] ?? "";
       swimSetId = sex === "F" ? 10010 : 10011;
-      let index = swimColors.indexOf(u);
+      let index = swimColors.indexOf(swimColor);
       swimColorId = colorBase + index + 1;
     }
     let swimSuffix = `.bds-10001-${skinColorId}.ss-${swimSetId}-${swimColorId}`;
@@ -216,11 +216,11 @@ var UsersMessageParser = class {
     ];
     let figureParts = oldFigure.split(" ");
     if (figureParts.length < 3) return "";
-    let a = Number.parseInt(figureParts[0] ?? "0", 10);
-    let s = Number.parseInt(figureParts[1] ?? "0", 10) + 1;
+    let petTypeIndex = Number.parseInt(figureParts[0] ?? "0", 10);
+    let shapeIndex = Number.parseInt(figureParts[1] ?? "0", 10) + 1;
     let colorHex = String(figureParts[2] ?? "");
     colorHex = colorHex.substring(colorHex.length - 6);
-    let partId = a <= 1 ? 25 * a + s : 64;
+    let partId = petTypeIndex <= 1 ? 25 * petTypeIndex + shapeIndex : 64;
     let colorId = petColors.indexOf(colorHex.toUpperCase()) + 1;
     return `phd-${partId}-${colorId}.pbd-${partId}-${colorId}.ptl-${partId}-${colorId}`;
   }

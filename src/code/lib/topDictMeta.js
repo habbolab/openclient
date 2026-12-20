@@ -93,7 +93,7 @@ function parseCFFCharset(data, start, nGlyphs, strings) {
     for (; charset.length <= nGlyphs;) {
       sid = parser.parseSID();
       nLeft = parser.parseCard8();
-      for (var l = 0; l <= nLeft; l += 1) {
+      for (var leftIndex = 0; leftIndex <= nLeft; leftIndex += 1) {
         charset.push(getCFFString(strings, sid));
         sid += 1;
       }
@@ -102,7 +102,7 @@ function parseCFFCharset(data, start, nGlyphs, strings) {
     for (; charset.length <= nGlyphs;) {
       sid = parser.parseSID();
       nLeft = parser.parseCard16();
-      for (var b = 0; b <= nLeft; b += 1) {
+      for (var rangeIndex = 0; rangeIndex <= nLeft; rangeIndex += 1) {
         charset.push(getCFFString(strings, sid));
         sid += 1;
       }
@@ -167,15 +167,15 @@ function parseCFFCharstring(font, glyph, charstring) {
     nominalWidthX = font.tables.cff.topDict._nominalWidthX;
   }
   var width = defaultWidthX;
-  function T(startX, startY) {
+  function newContour(startX, startY) {
     if (contourOpen) {
       path.closePath();
     }
     path.moveTo(startX, startY);
     contourOpen = true;
   }
-  __name(T, "newContour");
-  function k() {
+  __name(newContour, "newContour");
+  function parseStems() {
     var hasWidthArg;
     hasWidthArg = stack.length % 2 !== 0;
     if (hasWidthArg && !haveWidth) {
@@ -185,16 +185,16 @@ function parseCFFCharstring(font, glyph, charstring) {
     stack.length = 0;
     haveWidth = true;
   }
-  __name(k, "parseStems");
-  function S(code) {
+  __name(parseStems, "parseStems");
+  function parse(code) {
     for (var byte1, byte2, byte3, byte4, subrIndex, subr, c3x, c3y, c4x, c4y, c5x, c5y, pos = 0; pos < code.length;) {
       var op = code[pos];
       switch (((pos += 1), op)) {
         case 1:
-          k();
+          parseStems();
           break;
         case 3:
-          k();
+          parseStems();
           break;
         case 4:
           if (stack.length > 1 && !haveWidth) {
@@ -202,7 +202,7 @@ function parseCFFCharstring(font, glyph, charstring) {
             haveWidth = true;
           }
           y += stack.pop();
-          T(x, y);
+          newContour(x, y);
           break;
         case 5:
           for (; stack.length > 0;) {
@@ -238,7 +238,7 @@ function parseCFFCharstring(font, glyph, charstring) {
           subrIndex = stack.pop() + subrsBias;
           subr = subrs[subrIndex];
           if (subr) {
-            S(subr);
+            parse(subr);
           }
           break;
         case 11:
@@ -326,11 +326,11 @@ function parseCFFCharstring(font, glyph, charstring) {
           }
           break;
         case 18:
-          k();
+          parseStems();
           break;
         case 19:
         case 20:
-          k();
+          parseStems();
           pos += (nStems + 7) >> 3;
           break;
         case 21:
@@ -340,7 +340,7 @@ function parseCFFCharstring(font, glyph, charstring) {
           }
           y += stack.pop();
           x += stack.pop();
-          T(x, y);
+          newContour(x, y);
           break;
         case 22:
           if (stack.length > 1 && !haveWidth) {
@@ -348,10 +348,10 @@ function parseCFFCharstring(font, glyph, charstring) {
             haveWidth = true;
           }
           x += stack.pop();
-          T(x, y);
+          newContour(x, y);
           break;
         case 23:
-          k();
+          parseStems();
           break;
         case 24:
           for (; stack.length > 2;) {
@@ -413,7 +413,7 @@ function parseCFFCharstring(font, glyph, charstring) {
           subrIndex = stack.pop() + font.gsubrsBias;
           subr = font.gsubrs[subrIndex];
           if (subr) {
-            S(subr);
+            parse(subr);
           }
           break;
         case 30:
@@ -488,8 +488,8 @@ function parseCFFCharstring(font, glyph, charstring) {
       }
     }
   }
-  __name(S, "parse");
-  S(charstring);
+  __name(parse, "parse");
+  parse(charstring);
   glyph.advanceWidth = width;
   return path;
 }

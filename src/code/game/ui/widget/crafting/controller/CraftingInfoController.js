@@ -51,21 +51,21 @@ var CraftingInfoController = class CraftingInfoController {
         break;
       case CraftingInfoStateEnum.MIXER_HIT_PLUS_OTHERS: {
         this.clearIcon();
-        let l = stateArgs[0] ?? 0;
+        let otherCount = stateArgs[0] ?? 0;
         infoText =
           localization?.getLocalization("crafting.info.mixer.hit.plus.others", "crafting.info.mixer.hit.plus.others") ??
           "crafting.info.mixer.hit.plus.others";
-        infoText = infoText.replace("%number%", String(l));
+        infoText = infoText.replace("%number%", String(otherCount));
         this.enableButton();
         break;
       }
       case CraftingInfoStateEnum.MIXER_OTHERS: {
         this.clearIcon();
-        let l = stateArgs[0] ?? 0;
+        let otherCount = stateArgs[0] ?? 0;
         infoText =
           localization?.getLocalization("crafting.info.mixer.others", "crafting.info.mixer.others") ??
           "crafting.info.mixer.others";
-        infoText = infoText.replace("%number%", String(l));
+        infoText = infoText.replace("%number%", String(otherCount));
         this.disableButtonWith("${crafting.status.mixer.notavailable}");
         break;
       }
@@ -123,9 +123,9 @@ var CraftingInfoController = class CraftingInfoController {
     if (infoText1 != null) {
       infoText1.text = infoText;
     }
-    let infoText2 = this.mainWindow?.findChildByName("info_text2");
-    if (infoText2 != null) {
-      infoText2.text = itemName;
+    let itemNameText = this.mainWindow?.findChildByName("info_text2");
+    if (itemNameText != null) {
+      itemNameText.text = itemName;
     }
     false;
   }

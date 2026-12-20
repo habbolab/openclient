@@ -28,12 +28,12 @@ var GroupDetailsCtrl = class {
     this._selectedGroup = selectedGroup;
     this.prepareWindow(container);
     if (this.attachWindow && this._manager) {
-      let Ye =
+      let canDeleteGuild =
         selectedGroup.isGuild &&
         this._manager.groupDeletionEnabled &&
         (selectedGroup.isOwner ||
           (this._manager.sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR) ?? false));
-      this.attachWindow.update(selectedGroup, Ye);
+      this.attachWindow.update(selectedGroup, canDeleteGuild);
       return;
     }
     this._r5a24c3b71c4b7f(container);
@@ -156,12 +156,12 @@ var GroupDetailsCtrl = class {
     }
     let deleteGuildRegion = this._window.findChildByName("delete_guild_region");
     if (deleteGuildRegion != null) {
-      let Ye =
+      let canDeleteGuild =
         this._selectedGroup.isGuild &&
         this._manager.groupDeletionEnabled &&
         (this._selectedGroup.isOwner ||
           (this._manager.sessionDataManager?.hasSecurity(SecurityLevelEnum.MODERATOR) ?? false));
-      deleteGuildRegion.visible = Ye;
+      deleteGuildRegion.visible = canDeleteGuild;
       deleteGuildRegion.y = (manageGuildRegion?.visible ?? false) ? manageGuildRegion.y + 16 : pendingRegionY;
     }
     let youAreOwnerRegion = this._window.findChildByName("you_are_owner_region");
@@ -221,10 +221,10 @@ var GroupDetailsCtrl = class {
     return this._window?.findChildByName(`grouptype_region_${type}`) ?? null;
   }
   setProc(regionName, callback) {
-    let childByName = this._window?.findChildByName(regionName);
-    if (childByName != null) {
-      childByName.mouseThreshold = 0;
-      childByName.procedure = callback;
+    let region = this._window?.findChildByName(regionName);
+    if (region != null) {
+      region.mouseThreshold = 0;
+      region.procedure = callback;
     }
   }
   onLeave = __name((windowEvent, targetWindow) => {

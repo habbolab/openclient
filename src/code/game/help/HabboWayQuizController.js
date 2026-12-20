@@ -165,7 +165,7 @@ var HabboWayQuizController = class HabboWayQuizController {
         topIndicator.caption = "";
         break;
       case HabboWayQuizController.PAGE_FAILURE: {
-        let a = this._questionIds.length - this._questionIdsForWrongAnswers.length;
+        let correctCount = this._questionIds.length - this._questionIdsForWrongAnswers.length;
         this._window.caption = this.getFullLocalizationKey("failure.title");
         this._window.findChildByName("failure_advice").caption = this.getFullLocalizationKey("failure.advice");
         this._window.findChildByName("failure_results").caption =
@@ -173,7 +173,7 @@ var HabboWayQuizController = class HabboWayQuizController {
             this.getRawLocalizationKey("failure.results"),
             "",
             "correct_count",
-            a.toString(),
+            correctCount.toString(),
             "total_count",
             this.questionCount.toString(),
           ) ?? "";
@@ -187,14 +187,14 @@ var HabboWayQuizController = class HabboWayQuizController {
         indicatorImage.visible = true;
         topIndicator.visible = true;
         topIndicator.caption = this.getFullLocalizationKey("analysis.top");
-        for (let a of this._questionIdsForWrongAnswers) {
-          let index = this._questionIds.indexOf(a);
+        for (let questionId of this._questionIdsForWrongAnswers) {
+          let index = this._questionIds.indexOf(questionId);
           let selectedAnswer = this._selectedAnswers[index] ?? 0;
           let analysisItem = this._analysisItemTemplate?.clone();
           if (analysisItem == null) continue;
           let keyPrefix = `\${quiz.${this._quizCode}.`;
-          let keySuffix = `.${a}.${selectedAnswer}}`;
-          analysisItem.getListItemByName("question").caption = `${keyPrefix}question.${a}}`;
+          let keySuffix = `.${questionId}.${selectedAnswer}}`;
+          analysisItem.getListItemByName("question").caption = `${keyPrefix}question.${questionId}}`;
           let answerContainer = analysisItem.getListItemByName("answer_container");
           let explanationContainer = analysisItem.getListItemByName("explanation_container");
           let answer = answerContainer?.findChildByName("answer");
@@ -244,7 +244,7 @@ var HabboWayQuizController = class HabboWayQuizController {
       this._habboHelp?.sendMessage(
         new PostQuizAnswersComposer(
           this._quizCode,
-          this._selectedAnswers.map((s) => s ?? 0),
+          this._selectedAnswers.map((answer) => answer ?? 0),
         ),
       );
       return;
@@ -287,16 +287,16 @@ var HabboWayQuizController = class HabboWayQuizController {
           "",
         ) ?? "";
       if (localization.length <= 0) break;
-      let o = this._answerTemplate.clone();
-      o.caption = localization;
-      o.name = answerCount.toString();
-      answers.push(o);
+      let answer = this._answerTemplate.clone();
+      answer.caption = localization;
+      answer.name = answerCount.toString();
+      answers.push(answer);
     }
     if (this._answerOrders[this._currentQuestion].length === 0)
       for (let i = 0; i < answerCount; i += 1) {
-        let o = answers.splice(Math.trunc(Math.random() * answers.length), 1)[0];
-        this._answerList.addSelectable(o);
-        this._answerOrders[this._currentQuestion].push(Number(o.name));
+        let answer = answers.splice(Math.trunc(Math.random() * answers.length), 1)[0];
+        this._answerList.addSelectable(answer);
+        this._answerOrders[this._currentQuestion].push(Number(answer.name));
       }
     else
       for (let answerIndex of this._answerOrders[this._currentQuestion])

@@ -47,13 +47,13 @@ var initCanvasPool = __esm(() => {
       return { canvas, context };
     }
     getOptimalCanvasAndContext(width, height, resolution = 1) {
-      let { width: optimalSize, height: optimalSize2 } = this.getOptimalSize(width, height, resolution);
-      if (optimalSize > maxCanvasPoolKeySize || optimalSize2 > maxCanvasPoolKeySize) {
+      let { width: optimalWidth, height: optimalHeight } = this.getOptimalSize(width, height, resolution);
+      if (optimalWidth > maxCanvasPoolKeySize || optimalHeight > maxCanvasPoolKeySize) {
         warn(
-          `CanvasPool: ${optimalSize}x${optimalSize2} is larger than the ${maxCanvasPoolKeySize}px pool key limit, canvases of this size may be pooled together`,
+          `CanvasPool: ${optimalWidth}x${optimalHeight} is larger than the ${maxCanvasPoolKeySize}px pool key limit, canvases of this size may be pooled together`,
         );
       }
-      let bucketKey = canvasPoolBucketKey(optimalSize, optimalSize2);
+      let bucketKey = canvasPoolBucketKey(optimalWidth, optimalHeight);
       let bucket = this._buckets.get(bucketKey);
       if (!bucket) {
         bucket = [];
@@ -61,7 +61,7 @@ var initCanvasPool = __esm(() => {
       }
       let canvasAndContext = bucket.pop();
       if (!canvasAndContext) {
-        canvasAndContext = this._createCanvasAndContext(optimalSize, optimalSize2);
+        canvasAndContext = this._createCanvasAndContext(optimalWidth, optimalHeight);
       }
       return canvasAndContext;
     }

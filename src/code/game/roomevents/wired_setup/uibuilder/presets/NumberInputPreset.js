@@ -85,7 +85,7 @@ var NumberInputPreset = class NumberInputPreset extends WiredUIPreset {
     chars[indexB] = swapped;
     return chars.join("");
   }
-  onTextChange = __name((...e) => {
+  onTextChange = __name((...args) => {
     if (this._ignoreListeners) return;
     let parsedValue = this.parseDisplayValue(this._textField.text);
     if (Number.isNaN(parsedValue)) {
@@ -125,7 +125,11 @@ var NumberInputPreset = class NumberInputPreset extends WiredUIPreset {
         }
       }
     } else if (this._precision < 0)
-      for (let a = 0; a > this._precision && !(normalized === "0" || normalized === "-0" || normalized === ""); a -= 1)
+      for (
+        let digitIndex = 0;
+        digitIndex > this._precision && !(normalized === "0" || normalized === "-0" || normalized === "");
+        digitIndex -= 1
+      )
         if (normalized.endsWith("0")) normalized = normalized.substring(0, normalized.length - 1);
         else return NaN;
     return this._endsWithFive && !normalized.endsWith("0") && !normalized.endsWith("5")

@@ -61,14 +61,16 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   }
   loadDefaultEmbedLocalizations(localizationId, allowFallback = true) {
     let assetName = `default_localizations_${localizationId}`;
-    let assetByName = this.assets.getAssetByName(assetName);
-    if (assetByName == null && localizationId !== "en" && allowFallback)
+    let localizationAsset = this.assets.getAssetByName(assetName);
+    if (localizationAsset == null && localizationId !== "en" && allowFallback)
       return this.loadDefaultEmbedLocalizations("en", false);
     let defaultLocalizations = this.assets.getAssetByName("default_localizations");
     if (defaultLocalizations != null) {
       this.parseLocalizationData(String(defaultLocalizations.content ?? ""));
     }
-    return assetByName != null ? (this.parseLocalizationData(String(assetByName.content ?? "")), true) : false;
+    return localizationAsset != null
+      ? (this.parseLocalizationData(String(localizationAsset.content ?? "")), true)
+      : false;
   }
   getLocalizationWithParams(key, defaultValue = "", ...params) {
     if (params.length > 0) {
@@ -180,10 +182,10 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
     let index = 1;
     for (; this.propertyExists(`localization.${index}`);) {
       let property = this.getProperty(`localization.${index}`);
-      let property2 = this.getProperty(`localization.${index}.code`);
-      let property3 = this.getProperty(`localization.${index}.name`);
+      let code = this.getProperty(`localization.${index}.code`);
+      let name = this.getProperty(`localization.${index}.name`);
       let url = this.getProperty(`localization.${index}.url`);
-      this.registerLocalizationDefinition(property, property3, url, property2);
+      this.registerLocalizationDefinition(property, name, url, code);
       index += 1;
     }
   }
@@ -202,10 +204,10 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   }
   parseEmbeddedLocalizations() {
     for (let assetName of ["development_localizations", "default_localizations"]) {
-      let assetByName = this.assets.getAssetByName(assetName);
-      if (assetByName != null) {
-        this.parseLocalizationData(String(assetByName.content ?? ""));
-        assetByName.dispose();
+      let asset = this.assets.getAssetByName(assetName);
+      if (asset != null) {
+        this.parseLocalizationData(String(asset.content ?? ""));
+        asset.dispose();
       }
     }
     let developmentLocalizations = this.assets.getAssetByName("development_localizations");
@@ -229,10 +231,10 @@ var HabboLocalizationManager = class extends CoreLocalizationManager {
   getGameDataHashesUrl() {
     let property = this.getProperty("gamedata.hashes2.url");
     if (property.length > 0) return property;
-    let property2 = this.getProperty("gamedata.hashes.url");
-    return property2.includes("/gamedata/hashes") && !property2.includes("/gamedata/hashes2")
-      ? property2.replace("/gamedata/hashes", "/gamedata/hashes2")
-      : property2;
+    let legacyHashesUrl = this.getProperty("gamedata.hashes.url");
+    return legacyHashesUrl.includes("/gamedata/hashes") && !legacyHashesUrl.includes("/gamedata/hashes2")
+      ? legacyHashesUrl.replace("/gamedata/hashes", "/gamedata/hashes2")
+      : legacyHashesUrl;
   }
   localizationsReady() {
     this.events.dispatchEvent?.(new FlashEvent(FlashEvent.COMPLETE));

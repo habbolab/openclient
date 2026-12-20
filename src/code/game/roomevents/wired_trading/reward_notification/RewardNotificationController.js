@@ -9,8 +9,8 @@ var RewardNotificationController = class RewardNotificationController extends Co
   _openRewardViews = null;
   _presetManager = null;
   _previewerDisposed = false;
-  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
-    super(t, r, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._messageEvents = [];
     this._messageEvents.push(new WiredTransactionSuccessMessageEvent((event) => this.onTransactionSuccess(event)));
@@ -40,7 +40,12 @@ var RewardNotificationController = class RewardNotificationController extends Co
           this._roomEngine = roomEngine;
         },
         false,
-        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: __name((e) => this.roomEventHandler(e), "callback") }],
+        [
+          {
+            type: RoomEngineEvent.ROOM_DISPOSED,
+            callback: __name((event) => this.roomEventHandler(event), "callback"),
+          },
+        ],
       ),
     ]);
   }
@@ -109,7 +114,7 @@ var RewardNotificationController = class RewardNotificationController extends Co
     if (event.type === RoomEngineEvent.ROOM_DISPOSED) {
       let openRewardViews = this._openRewardViews;
       this._openRewardViews = [];
-      for (let r of openRewardViews) r.dispose();
+      for (let rewardView of openRewardViews) rewardView.dispose();
     }
   }, "roomEventHandler");
   addMessageEvent(messageEvent) {
@@ -121,9 +126,10 @@ var RewardNotificationController = class RewardNotificationController extends Co
   dispose() {
     if (!this._previewerDisposed) {
       this._previewerDisposed = true;
-      if (this._messageEvents != null) for (let e of this._messageEvents) this.removeMessageEvent(e);
+      if (this._messageEvents != null)
+        for (let messageEvent of this._messageEvents) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
-      if (this._openRewardViews != null) for (let e of this._openRewardViews) e.dispose();
+      if (this._openRewardViews != null) for (let rewardView of this._openRewardViews) rewardView.dispose();
       this._openRewardViews = null;
       this._rewardContentsById = null;
       this._communicationManager = null;

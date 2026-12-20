@@ -38,10 +38,10 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     minValue,
     maxValue,
     referenceOnTargetSupported = false,
-    d = -1,
+    inputWidth = -1,
     variableFilter = null,
   ) {
-    d |= 0;
+    inputWidth |= 0;
     referenceOnTargetSupported = !!referenceOnTargetSupported;
     this._claimedSourceId = claimedSourceId | 0;
     this._referenceOnTargetSupported = referenceOnTargetSupported;
@@ -50,7 +50,10 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     this._min = minValue | 0;
     this._max = maxValue | 0;
     this._variableFilter = variableFilter;
-    this._input = this._presetManager.createValueOrVariableInput(this.onVariableIconClicked, d === 0 ? -1 : d);
+    this._input = this._presetManager.createValueOrVariableInput(
+      this.onVariableIconClicked,
+      inputWidth === 0 ? -1 : inputWidth,
+    );
     this._popup = this._presetManager.createValueOrVariablePopup(
       this._input.anchorWindow,
       this.variableSelectionFilter,
@@ -61,7 +64,7 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this.onReferenceVariableOnTargetChanged,
     );
     this._input.addTextChangeListener(this.onInputTextChanged);
-    if (d < 0) {
+    if (inputWidth < 0) {
       this.initializeSection(title, this._input);
     }
   }
@@ -83,7 +86,7 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   }
   init(
     unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
-    t,
+    initialVariableId,
     variableTarget,
     option,
     literalValue,
@@ -112,7 +115,7 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this.reinitializeTargetOptions(variableTarget);
       this._popup.init(
         unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
-        t,
+        initialVariableId,
         variableTarget,
       );
       this._selectedVariable = this._popup.selected;
@@ -219,8 +222,8 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   get claimedSourceId() {
     return this._claimedSourceId;
   }
-  attachInputSourceControl(e, inputSourceControlPreset) {
-    this._popup.attachInputSource(e, inputSourceControlPreset);
+  attachInputSourceControl(title, inputSourceControlPreset) {
+    this._popup.attachInputSource(title, inputSourceControlPreset);
     this.refreshClaimedSourceVisibility();
   }
   syncClaimedSourceType(target) {
@@ -260,16 +263,16 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     this._ambiguous = false;
     if (sectionClass.isNumericText(text)) {
       this._option = sectionClass.OPTION_LITERAL;
-      let r = sectionClass.parseNumericText(text);
+      let numericValue = sectionClass.parseNumericText(text);
       this._valid =
-        !Number.isNaN(r) &&
-        r === Math.floor(r) &&
-        r >= -2147483648 &&
-        r <= 2147483647 &&
-        r >= this._min &&
-        r <= this._max;
+        !Number.isNaN(numericValue) &&
+        numericValue === Math.floor(numericValue) &&
+        numericValue >= -2147483648 &&
+        numericValue <= 2147483647 &&
+        numericValue >= this._min &&
+        numericValue <= this._max;
       if (this._valid) {
-        this._literalValue = r | 0;
+        this._literalValue = numericValue | 0;
       }
     } else if (text === "-" || text === "+") {
       this._option = sectionClass.OPTION_LITERAL;
@@ -277,11 +280,11 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     } else {
       this._option = sectionClass.OPTION_VARIABLE;
       this.updateReferenceVariableOnTargetState();
-      let r = this.variablesNamed(text);
-      this._ambiguous = r.length > 1;
-      this._valid = r.length === 1;
+      let matchingVariables = this.variablesNamed(text);
+      this._ambiguous = matchingVariables.length > 1;
+      this._valid = matchingVariables.length === 1;
       if (this._valid) {
-        this._selectedVariable = r[0];
+        this._selectedVariable = matchingVariables[0];
         this._popup.selectSilently(this._selectedVariable);
       } else {
         if (this._variableOnlyOrEmpty && text.length === 0) {

@@ -13,30 +13,37 @@ function stencilBuildRoundedRectPath(context, x, y, width, height, radius) {
 function stencilBuildShapePath(context, shape) {
   switch (shape.type) {
     case "rectangle": {
-      let t = shape;
-      context.rect(t.x, t.y, t.width, t.height);
+      let rectangle = shape;
+      context.rect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
       break;
     }
     case "roundedRectangle": {
-      let t = shape;
-      stencilBuildRoundedRectPath(context, t.x, t.y, t.width, t.height, t.radius);
+      let roundedRect = shape;
+      stencilBuildRoundedRectPath(
+        context,
+        roundedRect.x,
+        roundedRect.y,
+        roundedRect.width,
+        roundedRect.height,
+        roundedRect.radius,
+      );
       break;
     }
     case "circle": {
-      let t = shape;
-      context.moveTo(t.x + t.radius, t.y);
-      context.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
+      let circle = shape;
+      context.moveTo(circle.x + circle.radius, circle.y);
+      context.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
       break;
     }
     case "ellipse": {
-      let t = shape;
+      let ellipse = shape;
       if (context.ellipse) {
-        context.moveTo(t.x + t.halfWidth, t.y);
-        context.ellipse(t.x, t.y, t.halfWidth, t.halfHeight, 0, 0, Math.PI * 2);
+        context.moveTo(ellipse.x + ellipse.halfWidth, ellipse.y);
+        context.ellipse(ellipse.x, ellipse.y, ellipse.halfWidth, ellipse.halfHeight, 0, 0, Math.PI * 2);
       } else {
         context.save();
-        context.translate(t.x, t.y);
-        context.scale(t.halfWidth, t.halfHeight);
+        context.translate(ellipse.x, ellipse.y);
+        context.scale(ellipse.halfWidth, ellipse.halfHeight);
         context.moveTo(1, 0);
         context.arc(0, 0, 1, 0, Math.PI * 2);
         context.restore();
@@ -44,21 +51,21 @@ function stencilBuildShapePath(context, shape) {
       break;
     }
     case "triangle": {
-      let t = shape;
-      context.moveTo(t.x, t.y);
-      context.lineTo(t.x2, t.y2);
-      context.lineTo(t.x3, t.y3);
+      let triangle = shape;
+      context.moveTo(triangle.x, triangle.y);
+      context.lineTo(triangle.x2, triangle.y2);
+      context.lineTo(triangle.x3, triangle.y3);
       context.closePath();
       break;
     }
     case "polygon":
     default: {
-      let t = shape;
-      let points = t.points;
+      let polygon = shape;
+      let points = polygon.points;
       if (!points?.length) break;
       context.moveTo(points[0], points[1]);
       for (let i = 2; i < points.length; i += 2) context.lineTo(points[i], points[i + 1]);
-      if (t.closePath) {
+      if (polygon.closePath) {
         context.closePath();
       }
       break;

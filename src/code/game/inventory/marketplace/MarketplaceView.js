@@ -173,8 +173,8 @@ var MarketplaceView = class MarketplaceView {
       friendA.name.localeCompare(friendB.name),
     );
     let localization = this._localization.getLocalization("shop.marketplace.public.offer", "Public offer");
-    let localization2 = this._localization.getLocalization("sellinmarketplace.select_friend", "Select a friend");
-    let localization3 = this._localization.getLocalization("friendlist.search.nofriendsfound", "No friends found");
+    let selectFriendText = this._localization.getLocalization("sellinmarketplace.select_friend", "Select a friend");
+    let noFriendsFoundText = this._localization.getLocalization("friendlist.search.nofriendsfound", "No friends found");
     let updateRecipientOptions = __name((selectFirst) => {
       let previousRecipient = this._recipients[offerRecipient.selection];
       let searchText = recipientSearch.text.trim().toLowerCase();
@@ -184,7 +184,7 @@ var MarketplaceView = class MarketplaceView {
         exactMatch ? [exactMatch, ...matches.filter((friend) => friend.id !== exactMatch.id)] : matches
       ).slice(0, MarketplaceView.MAX_RECIPIENT_OPTIONS);
       this._recipients = searchText ? options : [null, ...options];
-      offerRecipient.caption = this._recipients.length ? localization2 : localization3;
+      offerRecipient.caption = this._recipients.length ? selectFriendText : noFriendsFoundText;
       offerRecipient.populate(this._recipients.map((friend) => friend?.name ?? localization));
       offerRecipient.selection = selectFirst ? 0 : this._recipients.findIndex((friend) => friend === previousRecipient);
     }, "updateRecipientOptions");
@@ -261,16 +261,16 @@ var MarketplaceView = class MarketplaceView {
     if (bitmapData == null || this._view == null) return;
     let furniImage = this._view.findChildByName("furni_image");
     if (furniImage == null) return;
-    let bitmapData2 = new BitmapData(furniImage.width, furniImage.height, true, 0);
-    let offsetX = (bitmapData2.width - bitmapData.width) * 0.5;
-    let offsetY = (bitmapData2.height - bitmapData.height) * 0.5;
-    bitmapData2.draw(bitmapData, new FlashMatrix(1, 0, 0, 1, offsetX, offsetY));
-    furniImage.bitmap = bitmapData2;
+    let centeredBitmapData = new BitmapData(furniImage.width, furniImage.height, true, 0);
+    let offsetX = (centeredBitmapData.width - bitmapData.width) * 0.5;
+    let offsetY = (centeredBitmapData.height - bitmapData.height) * 0.5;
+    centeredBitmapData.draw(bitmapData, new FlashMatrix(1, 0, 0, 1, offsetX, offsetY));
+    furniImage.bitmap = centeredBitmapData;
   }
   setText(windowName, text) {
-    let childByName = this._view?.findChildByName(windowName);
-    if (childByName != null) {
-      childByName.text = text;
+    let textWindow = this._view?.findChildByName(windowName);
+    if (textWindow != null) {
+      textWindow.text = text;
     }
   }
   showConfirmation(price, amount, recipient) {
@@ -324,12 +324,12 @@ var MarketplaceView = class MarketplaceView {
 
 ` + this.getOfferedToText(recipient.name);
     }
-    let localization2 = this._localization.getLocalization(
+    let confirmTitle = this._localization.getLocalization(
       "inventory.marketplace.confirm_offer.title",
       "inventory.marketplace.confirm_offer.title",
     );
     let recipientId = recipient?.id ?? null;
-    this._confirmWindow = this._windowManager.confirm(localization2, confirmText, 0, (dialog, windowEvent) => {
+    this._confirmWindow = this._windowManager.confirm(confirmTitle, confirmText, 0, (dialog, windowEvent) => {
       if (!(dialog == null || dialog !== this._confirmWindow || this._model == null)) {
         this._confirmWindow = null;
         dialog.dispose();
@@ -437,18 +437,18 @@ var MarketplaceView = class MarketplaceView {
     }
     let finalPrice = this.calculateFinalPrice(price);
     let makeOfferButton = this._view.findChildByName("make_offer_button");
-    let finalPrice2 = this._view.findChildByName("final_price");
-    if (makeOfferButton == null || finalPrice2 == null) return;
+    let finalPriceText = this._view.findChildByName("final_price");
+    if (makeOfferButton == null || finalPriceText == null) return;
     let invalidPriceKey = this._model.isNftOffer
       ? "shop.marketplace.invalid.price.emeralds"
       : "shop.marketplace.invalid.price";
     if (price < this._model.offerMinPrice) {
       this._localization?.registerParameter(invalidPriceKey, "minPrice", String(this._model.offerMinPrice));
       this._localization?.registerParameter(invalidPriceKey, "maxPrice", String(this._model.offerMaxPrice));
-      finalPrice2.text = "${" + invalidPriceKey + "}";
+      finalPriceText.text = "${" + invalidPriceKey + "}";
       makeOfferButton.disable();
     } else {
-      finalPrice2.text = `${this._localization?.getLocalization("sell.in.marketplace.revenue.label", "") ?? ""}: ${finalPrice}`;
+      finalPriceText.text = `${this._localization?.getLocalization("sell.in.marketplace.revenue.label", "") ?? ""}: ${finalPrice}`;
       let offerRecipient = this._view.findChildByName("offer_recipient");
       if (offerRecipient instanceof DropMenuController && offerRecipient.selection < 0) {
         makeOfferButton.disable();
@@ -479,25 +479,25 @@ var MarketplaceView = class MarketplaceView {
     this.setStatVisibility("suggested_price", false);
   }
   updatePriceStatLine(windowName, localizationKey, price, days = -1) {
-    let childByName = this._view?.findChildByName(windowName);
-    if (!(childByName == null || this._localization == null)) {
+    let statLine = this._view?.findChildByName(windowName);
+    if (!(statLine == null || this._localization == null)) {
       if (price <= 0) {
-        childByName.visible = false;
-        childByName.text = "";
+        statLine.visible = false;
+        statLine.text = "";
         return;
       }
       if (days >= 0) {
         this._localization.registerParameter(localizationKey, "days", String(days));
       }
       this._localization.registerParameter(localizationKey, "price", String(price));
-      childByName.text = this._localization.getLocalization(localizationKey, localizationKey);
-      childByName.visible = true;
+      statLine.text = this._localization.getLocalization(localizationKey, localizationKey);
+      statLine.visible = true;
     }
   }
   setStatVisibility(windowName, visible) {
-    let childByName = this._view?.findChildByName(windowName);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let statLine = this._view?.findChildByName(windowName);
+    if (statLine != null) {
+      statLine.visible = visible;
     }
   }
 };

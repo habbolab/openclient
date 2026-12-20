@@ -7,7 +7,7 @@ var RoomTileCursorLogic = class RoomTileCursorLogic extends ObjectLogicBase {
   static STATE_SHOW_TILE_HEIGHT = 6;
   _lastSourceEventId = null;
   _hiddenOnPurpose = false;
-  initialize(e) {
+  initialize(xml) {
     let modelController = this.object?.getModelController();
     if (this.object != null && modelController != null) {
       modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);

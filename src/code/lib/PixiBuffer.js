@@ -65,11 +65,11 @@ var initBuffer = __esm(() => {
         }
         return;
       }
-      let data2 = this._data;
+      let previousData = this._data;
       this._data = data;
       this._dataInt32 = null;
-      if (!data2 || data2.length !== data.length) {
-        if (!this.shrinkToFit && data2 && data.byteLength < data2.byteLength) {
+      if (!previousData || previousData.length !== data.length) {
+        if (!this.shrinkToFit && previousData && data.byteLength < previousData.byteLength) {
           if (emitUpdate) {
             this.emit("update", this);
           }

@@ -22,7 +22,7 @@ var SelectorController = class extends InteractiveController {
   setSelected(selected) {
     if (selected !== null && selected !== this._selected) {
       if (this._selected !== null && !this._selected.unselect()) return;
-      let selected2 = this._selected;
+      let previousSelected = this._selected;
       this._selected = selected;
       if (this._selected.select()) {
         let childIndex = this.getChildIndex(selected);
@@ -30,7 +30,7 @@ var SelectorController = class extends InteractiveController {
           this.setChildIndex(selected, this.numChildren - 1);
         }
       } else {
-        this._selected = selected2;
+        this._selected = previousSelected;
         if (this._selected !== null) {
           this._selected.select();
         }

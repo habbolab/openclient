@@ -211,10 +211,10 @@ var BitmapDataAsset = class BitmapDataAsset {
   }
   prepareLazyContent() {
     if (this._bitmap_ == null && this._lazyBitmapFactory != null) {
-      let e = this._lazyBitmapFactory();
+      let lazyBitmap = this._lazyBitmapFactory();
       this._lazyBitmapFactory = null;
-      if (e != null) {
-        this._bitmap_ = e;
+      if (lazyBitmap != null) {
+        this._bitmap_ = lazyBitmap;
         this._ownsBitmap = true;
         BitmapDataAsset._allocatedBitmapBytes += this._bitmap_.width * this._bitmap_.height * 4;
         return;
@@ -222,12 +222,12 @@ var BitmapDataAsset = class BitmapDataAsset {
     }
     if (this._unknown != null) {
       if (typeof this._unknown == "function") {
-        let e = new this._unknown();
+        let instance = new this._unknown();
         if (
-          e instanceof Bitmap &&
+          instance instanceof Bitmap &&
           (BitmapDataAsset._cloneClassBitmapData
-            ? ((this._bitmap_ = e.bitmapData?.clone() ?? null), e.bitmapData?.dispose())
-            : ((this._bitmap_ = e.bitmapData), (e.bitmapData = null)),
+            ? ((this._bitmap_ = instance.bitmapData?.clone() ?? null), instance.bitmapData?.dispose())
+            : ((this._bitmap_ = instance.bitmapData), (instance.bitmapData = null)),
           this._bitmap_ != null)
         ) {
           this._ownsBitmap = true;
@@ -235,8 +235,8 @@ var BitmapDataAsset = class BitmapDataAsset {
           this._unknown = null;
           return;
         }
-        if (e instanceof BitmapData) {
-          this._bitmap_ = e;
+        if (instance instanceof BitmapData) {
+          this._bitmap_ = instance;
           this._ownsBitmap = true;
           this._unknown = null;
           return;

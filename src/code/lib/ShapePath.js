@@ -105,24 +105,24 @@ var initShapePath = __esm(() => {
       let shapePrimitives = this.shapePrimitives;
       let length = shapePrimitives.length;
       for (let i = 0; i < path.instructions.length; i++) {
-        let o = path.instructions[i];
-        this[o.action](...o.data);
+        let instruction = path.instructions[i];
+        this[instruction.action](...instruction.data);
       }
       if (path.checkForHoles && shapePrimitives.length - length > 1) {
         let previousPolygon = null;
-        for (let o = length; o < shapePrimitives.length; o++) {
-          let primitive = shapePrimitives[o];
+        for (let primitiveIndex = length; primitiveIndex < shapePrimitives.length; primitiveIndex++) {
+          let primitive = shapePrimitives[primitiveIndex];
           if (primitive.shape.type === "polygon") {
             let shape = primitive.shape;
-            let shape2 = previousPolygon?.shape;
-            if (shape2 && shape2.containsPolygon(shape)) {
+            let previousShape = previousPolygon?.shape;
+            if (previousShape && previousShape.containsPolygon(shape)) {
               if (!previousPolygon.holes) {
                 previousPolygon.holes = [];
               }
               previousPolygon.holes.push(primitive);
-              shapePrimitives.copyWithin(o, o + 1);
+              shapePrimitives.copyWithin(primitiveIndex, primitiveIndex + 1);
               shapePrimitives.length--;
-              o--;
+              primitiveIndex--;
             } else {
               previousPolygon = primitive;
             }
@@ -265,10 +265,10 @@ var initShapePath = __esm(() => {
       this._currentPoly = polygon;
       return this;
     }
-    endPoly(e = false) {
+    endPoly(closed = false) {
       let currentPoly = this._currentPoly;
       if (currentPoly && currentPoly.points.length > 2) {
-        currentPoly.closePath = e;
+        currentPoly.closePath = closed;
         this.shapePrimitives.push({ shape: currentPoly });
       }
       this._currentPoly = null;
@@ -306,11 +306,11 @@ var initShapePath = __esm(() => {
       let shapePrimitives = this.shapePrimitives;
       for (let i = 0; i < shapePrimitives.length; i++) {
         let primitive = shapePrimitives[i];
-        let bounds2 = primitive.shape.getBounds(__j_r);
+        let primitiveBounds = primitive.shape.getBounds(__j_r);
         if (primitive.transform) {
-          bounds.addRect(bounds2, primitive.transform);
+          bounds.addRect(primitiveBounds, primitive.transform);
         } else {
-          bounds.addRect(bounds2);
+          bounds.addRect(primitiveBounds);
         }
       }
       return bounds;

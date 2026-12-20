@@ -35,13 +35,13 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     let maxWidth = width;
     let totalHeight = 0;
     for (let i = 0; i < length; i++) {
-      let u = stringArray[i];
-      if (u.length > DropMenuController.DROP_MENU_ITEM_MAX_LENGTH) {
-        u = `${u.substring(0, DropMenuController.DROP_MENU_ITEM_MAX_LENGTH)}...`;
+      let text = stringArray[i];
+      if (text.length > DropMenuController.DROP_MENU_ITEM_MAX_LENGTH) {
+        text = `${text.substring(0, DropMenuController.DROP_MENU_ITEM_MAX_LENGTH)}...`;
       }
       let listItem = this.context.create(
         `${this.name}::menuItem[${i}]`,
-        u,
+        text,
         WindowType.WINDOW_TYPE_DROPMENU_ITEM,
         this._style,
         WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_FIXED |
@@ -68,9 +68,9 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     if (maxWidth > width) {
       dropBaseController.width += maxWidth - itemList.width;
       for (let i = 0; i < length; i++) {
-        let u = itemList.getListItemAt(i);
-        if (u !== null) {
-          u.width = maxWidth;
+        let menuItem = itemList.getListItemAt(i);
+        if (menuItem !== null) {
+          menuItem.width = maxWidth;
         }
       }
     }

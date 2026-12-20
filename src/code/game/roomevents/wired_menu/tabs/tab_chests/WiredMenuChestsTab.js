@@ -33,7 +33,7 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
   permissionsUpdated() {
     this.updateButtonsUI();
   }
-  update(e) {
+  update(deltaTime) {
     if (!this.isViewing) return;
     let timer = getTimer();
     if (this._lastDataRequestTime < timer - WiredMenuChestsTab.POLL_PREVIEW_MS) {
@@ -132,15 +132,15 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
       ),
     );
   }
-  onLockChestsClick = __name((e) => {
+  onLockChestsClick = __name((event) => {
     this.controller.send(new LockAllChestsMessageComposer(true, false));
     this.startLockTimeout();
   }, "onLockChestsClick");
-  onUnlockChestsClick = __name((e) => {
+  onUnlockChestsClick = __name((event) => {
     this.controller.send(new LockAllChestsMessageComposer(false, false));
     this.startLockTimeout();
   }, "onUnlockChestsClick");
-  onLockAllChestsClick = __name((e) => {
+  onLockAllChestsClick = __name((event) => {
     this.controller.roomEvents.windowManager.confirm(
       "${wiredmenu.chests.chest_control.lock_all.warning.title}",
       "${wiredmenu.chests.chest_control.lock_all.warning.desc}",
@@ -162,7 +162,7 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
       this.updateButtonsUI();
     }
   }
-  onViewInDetailClick = __name((e) => {
+  onViewInDetailClick = __name((event) => {
     this.controller.send(new WiredTransactionGetRoomLogsMessageComposer(TransactionConfig.PAGE_SIZE, 1));
   }, "onViewInDetailClick");
   get lockYourChestsButton() {

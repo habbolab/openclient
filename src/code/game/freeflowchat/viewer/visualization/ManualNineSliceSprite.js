@@ -103,9 +103,9 @@ var ManualNineSliceSprite = class ManualNineSliceSprite extends FlashSprite {
   }
   extractPatch(bitmapData, x, y, width, height) {
     if (width <= 0 || height <= 0) return null;
-    let bitmapData2 = new BitmapData(width, height, true, 0);
-    bitmapData2.copyPixels(bitmapData, new FlashRectangle(x, y, width, height), ManualNineSliceSprite.ZERO_POINT);
-    return bitmapData2;
+    let patch = new BitmapData(width, height, true, 0);
+    patch.copyPixels(bitmapData, new FlashRectangle(x, y, width, height), ManualNineSliceSprite.ZERO_POINT);
+    return patch;
   }
   redraw() {
     let totalWidth = Math.max(this._leftWidth + this._rightWidth, this._widthValue);

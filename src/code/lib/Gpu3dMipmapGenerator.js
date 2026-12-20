@@ -22,9 +22,9 @@ var initGpu3dMipmapGenerator = __esm(() => {
       this._sampler = device.createSampler({ magFilter: "linear", minFilter: "linear" });
     }
     _getMipmapPipeline(format) {
-      var t;
-      (t = this._pipelines)[format] ??
-        (t[format] = this._device.createComputePipeline({
+      var pipelines;
+      (pipelines = this._pipelines)[format] ??
+        (pipelines[format] = this._device.createComputePipeline({
           layout: "auto",
           compute: {
             module: this._device.createShaderModule({

@@ -1,6 +1,6 @@
 var GuildBadgeViewCatalogWidget = class extends CatalogWidget {
-  constructor(t, guildMembershipsController) {
-    super(t);
+  constructor(window, guildMembershipsController) {
+    super(window);
     this._guildMembershipsController = guildMembershipsController;
   }
   static {

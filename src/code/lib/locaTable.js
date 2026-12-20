@@ -82,9 +82,9 @@ function parseBuffer(buffer, options) {
     numTables = opentypeParse.getUShort(dataView, 4);
     tableEntries = parseOpenTypeTableEntries(dataView, numTables);
   } else if (tag === "wOFF") {
-    var tag2 = opentypeParse.getTag(dataView, 4);
-    if (tag2 === "\0\0\0") font.outlinesFormat = "truetype";
-    else if (tag2 === "OTTO") font.outlinesFormat = "cff";
+    var flavor = opentypeParse.getTag(dataView, 4);
+    if (flavor === "\0\0\0") font.outlinesFormat = "truetype";
+    else if (flavor === "OTTO") font.outlinesFormat = "cff";
     else throw new Error("Unsupported OpenType flavor " + tag);
     numTables = opentypeParse.getUShort(dataView, 12);
     tableEntries = parseWOFFTableEntries(dataView, numTables);

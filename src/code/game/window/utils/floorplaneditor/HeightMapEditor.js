@@ -108,7 +108,7 @@ var HeightMapEditor = class HeightMapEditor {
       this._drawing && windowEvent.type === WindowMouseEvent.MOVE)
     ) {
       if (this._isRectSelect) {
-        let s = Math.min(this._selectionStartPoint.x, tileAddress.x);
+        let minX = Math.min(this._selectionStartPoint.x, tileAddress.x);
         let maxX = Math.max(this._selectionStartPoint.x, tileAddress.x);
         let minY = Math.min(this._selectionStartPoint.y, tileAddress.y);
         let maxY = Math.max(this._selectionStartPoint.y, tileAddress.y);
@@ -119,7 +119,7 @@ var HeightMapEditor = class HeightMapEditor {
           maxY -= 1;
           rowsExpanded = this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(maxY);
         }
-        for (; maxX >= s && !columnsExpanded;) {
+        for (; maxX >= minX && !columnsExpanded;) {
           maxX -= 1;
           columnsExpanded = this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(maxX);
         }
@@ -127,14 +127,14 @@ var HeightMapEditor = class HeightMapEditor {
         this._bcFloorPlanEditor.floorPlanCache.clearTemporaryCache();
         this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(maxY);
         this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(maxX);
-        for (let i = s; i <= maxX; i += 1) for (let j = minY; j <= maxY; j += 1) this.applyDraw(i, j);
+        for (let i = minX; i <= maxX; i += 1) for (let j = minY; j <= maxY; j += 1) this.applyDraw(i, j);
         this.updateView();
       } else {
         if (this._lastDrawAddress.x !== tileAddress.x || this._lastDrawAddress.y !== tileAddress.y) {
           this.applyDraw(tileAddress.x, tileAddress.y);
         }
-        let s = this.interpolateBetweenLastPointAndDrawPoint(tileAddress);
-        if (Math.abs(s.x) > 0 || Math.abs(s.y) > 0) {
+        let interpolatedPoint = this.interpolateBetweenLastPointAndDrawPoint(tileAddress);
+        if (Math.abs(interpolatedPoint.x) > 0 || Math.abs(interpolatedPoint.y) > 0) {
           this.updateView();
         }
       }

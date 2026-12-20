@@ -8,14 +8,14 @@ var CFBMode = class extends IVMode {
   encrypt(data) {
     let numbers = byteArrayToNumbers(data);
     let length = numbers.length;
-    let iv = byteArrayToNumbers(this.getIV4e());
+    let feedback = byteArrayToNumbers(this.getIV4e());
     for (let i = 0; i < numbers.length; i += this.blockSize) {
-      let block = toByteArray(iv);
+      let block = toByteArray(feedback);
       this.key?.encrypt(block);
       let keystream = byteArrayToNumbers(block);
       let chunkLength = i + this.blockSize < length ? this.blockSize : length - i;
       for (let j = 0; j < chunkLength; j++) numbers[i + j] = (numbers[i + j] ?? 0) ^ (keystream[j] ?? 0);
-      iv.splice(0, iv.length, ...numbers.slice(i, i + chunkLength));
+      feedback.splice(0, feedback.length, ...numbers.slice(i, i + chunkLength));
     }
     replaceBytes(data, numbers);
     data.position = 0;
@@ -23,15 +23,15 @@ var CFBMode = class extends IVMode {
   decrypt(data) {
     let numbers = byteArrayToNumbers(data);
     let length = numbers.length;
-    let iv = byteArrayToNumbers(this.getIV4d());
+    let feedback = byteArrayToNumbers(this.getIV4d());
     for (let i = 0; i < numbers.length; i += this.blockSize) {
-      let block = toByteArray(iv);
+      let block = toByteArray(feedback);
       this.key?.encrypt(block);
       let keystream = byteArrayToNumbers(block);
       let chunkLength = i + this.blockSize < length ? this.blockSize : length - i;
       let cipherChunk = numbers.slice(i, i + chunkLength);
       for (let j = 0; j < chunkLength; j++) numbers[i + j] = (numbers[i + j] ?? 0) ^ (keystream[j] ?? 0);
-      iv.splice(0, iv.length, ...cipherChunk);
+      feedback.splice(0, feedback.length, ...cipherChunk);
     }
     replaceBytes(data, numbers);
     data.position = 0;

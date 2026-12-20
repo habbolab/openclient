@@ -170,9 +170,9 @@ var HabbiconPopupController = class HabbiconPopupController {
     if (!habbiconTileView || !habbiconTileView.window || !this._popup || !this._habbiconPopupLayer) return;
     let flashRectangle = new FlashRectangle();
     habbiconTileView.window.getGlobalRectangle(flashRectangle);
-    let flashRectangle2 = new FlashRectangle();
-    this._habbiconPopupLayer.getGlobalRectangle(flashRectangle2);
-    let popupX = Math.trunc(flashRectangle.x - flashRectangle2.x + (flashRectangle.width - this._popup.width) * 0.5);
+    let layerRectangle = new FlashRectangle();
+    this._habbiconPopupLayer.getGlobalRectangle(layerRectangle);
+    let popupX = Math.trunc(flashRectangle.x - layerRectangle.x + (flashRectangle.width - this._popup.width) * 0.5);
     let maxX = Math.trunc(
       Math.max(
         HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN,
@@ -181,10 +181,7 @@ var HabbiconPopupController = class HabbiconPopupController {
     );
     popupX = Math.max(HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN, Math.min(maxX, popupX));
     let popupY = Math.trunc(
-      flashRectangle.y -
-        flashRectangle2.y -
-        this._popup.height +
-        HabbiconPopupController.HABBICON_POPUP_VERTICAL_OFFSET,
+      flashRectangle.y - layerRectangle.y - this._popup.height + HabbiconPopupController.HABBICON_POPUP_VERTICAL_OFFSET,
     );
     let maxY = Math.trunc(Math.max(0, this._habbiconPopupLayer.height - this._popup.height));
     popupY = Math.max(0, Math.min(maxY, popupY));

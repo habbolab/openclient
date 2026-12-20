@@ -14,10 +14,10 @@ var OFBMode = class extends IVMode {
   toString() {
     return `${this.key?.toString() ?? ""}-ofb`;
   }
-  core(bytes, iv) {
+  core(bytes, initialVector) {
     let data = byteArrayToNumbers(bytes);
     let length = data.length;
-    let feedback = iv.slice();
+    let feedback = initialVector.slice();
     for (let i = 0; i < data.length; i += this.blockSize) {
       let block = toByteArray(feedback);
       this.key?.encrypt(block);

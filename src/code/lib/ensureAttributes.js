@@ -18,22 +18,22 @@ function ensureAttributes(geometry, shaderAttributes) {
 }
 function ensureStartAndStride(geometry) {
   let { buffers, attributes } = geometry;
-  let r = {};
-  let a = {};
-  for (let s in buffers) {
-    let o = buffers[s];
-    r[o.uid] = 0;
-    a[o.uid] = 0;
+  let strideByBuffer = {};
+  let startByBuffer = {};
+  for (let bufferName in buffers) {
+    let buffer = buffers[bufferName];
+    strideByBuffer[buffer.uid] = 0;
+    startByBuffer[buffer.uid] = 0;
   }
-  for (let s in attributes) {
-    let o = attributes[s];
-    r[o.buffer.uid] += getAttributeInfoFromFormat(o.format).stride;
+  for (let attributeName in attributes) {
+    let attribute = attributes[attributeName];
+    strideByBuffer[attribute.buffer.uid] += getAttributeInfoFromFormat(attribute.format).stride;
   }
-  for (let s in attributes) {
-    let o = attributes[s];
-    o.stride ?? (o.stride = r[o.buffer.uid]);
-    o.start ?? (o.start = a[o.buffer.uid]);
-    a[o.buffer.uid] += getAttributeInfoFromFormat(o.format).stride;
+  for (let attributeName in attributes) {
+    let attribute = attributes[attributeName];
+    attribute.stride ?? (attribute.stride = strideByBuffer[attribute.buffer.uid]);
+    attribute.start ?? (attribute.start = startByBuffer[attribute.buffer.uid]);
+    startByBuffer[attribute.buffer.uid] += getAttributeInfoFromFormat(attribute.format).stride;
   }
 }
 var initEnsureAttributes = __esm(() => {

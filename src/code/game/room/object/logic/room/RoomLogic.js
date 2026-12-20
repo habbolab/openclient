@@ -99,8 +99,8 @@ var RoomLogic = class extends ObjectLogicBase {
     if (planeLocation == null || planeLeftSide == null || planeRightSide == null || planeNormalDirection == null)
       return;
     let length = planeLeftSide.length;
-    let length2 = planeRightSide.length;
-    if (length === 0 || length2 === 0) return;
+    let rightSideLength = planeRightSide.length;
+    if (length === 0 || rightSideLength === 0) return;
     let planePosition = roomGeometry.getPlanePosition(
       new FlashPoint(roomSpriteMouseEvent.screenX, roomSpriteMouseEvent.screenY),
       planeLocation,
@@ -112,14 +112,14 @@ var RoomLogic = class extends ObjectLogicBase {
       return;
     }
     let worldLocation = Vector3d.product(planeLeftSide, planePosition.x / length) ?? new Vector3d();
-    let rightSideOffset = Vector3d.product(planeRightSide, planePosition.y / length2);
+    let rightSideOffset = Vector3d.product(planeRightSide, planePosition.y / rightSideLength);
     if (rightSideOffset == null) {
       model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_PLANE, 0);
       return;
     }
     worldLocation.add(rightSideOffset);
     worldLocation.add(planeLocation);
-    if (planePosition.x >= 0 && planePosition.x < length && planePosition.y >= 0 && planePosition.y < length2) {
+    if (planePosition.x >= 0 && planePosition.x < length && planePosition.y >= 0 && planePosition.y < rightSideLength) {
       model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_X, worldLocation.x);
       model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_Y, worldLocation.y);
       model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_Z, worldLocation.z);
@@ -162,7 +162,7 @@ var RoomLogic = class extends ObjectLogicBase {
         wallDirection -= 360;
       }
       let wallX = (planeLeftSide.length * planePosition.x) / length;
-      let wallY = (planeRightSide.length * planePosition.y) / length2;
+      let wallY = (planeRightSide.length * planePosition.y) / rightSideLength;
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWallMouseEvent(
           mouseEventType,
@@ -208,7 +208,7 @@ var RoomLogic = class extends ObjectLogicBase {
     let maskChanged = false;
     switch (roomObjectRoomMaskUpdateMessage.type) {
       case RoomObjectRoomMaskUpdateMessage.ADD_MASK: {
-        let a =
+        let maskCategory =
           roomObjectRoomMaskUpdateMessage.maskCategory === RoomObjectRoomMaskUpdateMessage.MASK_CATEGORY_HOLE
             ? RoomPlaneBitmapMaskData.MASK_CATEGORY_HOLE
             : RoomPlaneBitmapMaskData.MASK_CATEGORY_WINDOW;
@@ -216,7 +216,7 @@ var RoomLogic = class extends ObjectLogicBase {
           roomObjectRoomMaskUpdateMessage.maskId,
           roomObjectRoomMaskUpdateMessage.maskType,
           roomObjectRoomMaskUpdateMessage.maskLocation,
-          a,
+          maskCategory,
         );
         break;
       }
@@ -225,8 +225,8 @@ var RoomLogic = class extends ObjectLogicBase {
         break;
     }
     if (maskChanged) {
-      let a = this._bitmapMaskParser.getXML().toXMLString();
-      roomObjectModelController.setString(RoomObjectVariableEnum.ROOM_PLANE_MASK_XML, a);
+      let maskXml = this._bitmapMaskParser.getXML().toXMLString();
+      roomObjectModelController.setString(RoomObjectVariableEnum.ROOM_PLANE_MASK_XML, maskXml);
     }
   }
   updatePlaneVisibilities(roomObjectRoomPlaneVisibilityUpdateMessage, roomObjectModelController) {

@@ -81,7 +81,7 @@ var RareTeaser = class {
     return values;
   }
   parseStrings(key) {
-    return (this._questEngine?.localization.getLocalization(key, "") ?? "").split(",").filter((a) => a !== "");
+    return (this._questEngine?.localization.getLocalization(key, "") ?? "").split(",").filter((part) => part !== "");
   }
   getFurniPic(index) {
     return this.getRare(index)?.findChildByName("furni_pic");

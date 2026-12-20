@@ -60,7 +60,7 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       this.onTargetAltitudeChange,
     );
     this._targetAltitudeGroup.selected = PlaceFurni.TARGET_ALTITUDE_ON_TOP;
-    let section2 = presetManager.createSection(
+    let altitudeSection = presetManager.createSection(
       "${wiredfurni.params.place_furni.target_altitude}",
       this._targetAltitudeGroup,
       SectionParam.EXPANDED,
@@ -77,7 +77,7 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       new CheckboxOptionParam("${wiredfurni.params.place_furni.offsets.y}", 1, this._offsetYInput),
       new CheckboxOptionParam("${wiredfurni.params.place_furni.offsets.altitude}", 2, this._offsetAltitudeInput),
     ]);
-    let section3 = presetManager.createSection(
+    let offsetsSection = presetManager.createSection(
       "${wiredfurni.params.place_furni.offsets}",
       this._offsetCheckboxes,
       SectionParam.COLLAPSED,
@@ -108,7 +108,13 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       this._spawnWithVariable,
       SectionParam.COLLAPSED,
     );
-    wiredUIBuilder.addElements(usageInfoSection, section, section2, section3, this._spawnWithVariableSection);
+    wiredUIBuilder.addElements(
+      usageInfoSection,
+      section,
+      altitudeSection,
+      offsetsSection,
+      this._spawnWithVariableSection,
+    );
     this.updateCustomReferenceSourceState();
     this.updateSpawnValueState();
   }
@@ -214,7 +220,7 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
   get widthModifier() {
     return 1.2;
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.place_furni";
   }
   mergedSelectionTitle(mergedIndex) {
@@ -225,18 +231,18 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
   get forceHidePickFurniInstructions() {
     return true;
   }
-  onTargetLocationChange = __name((e) => {
+  onTargetLocationChange = __name((selected) => {
     this.updateCustomReferenceSourceState();
   }, "onTargetLocationChange");
-  onTargetAltitudeChange = __name((e) => {
+  onTargetAltitudeChange = __name((selected) => {
     this.updateCustomReferenceSourceState();
   }, "onTargetAltitudeChange");
-  onSpawnWithVariableChanged = __name((optionIndex, t) => {
+  onSpawnWithVariableChanged = __name((optionIndex, selected) => {
     if (optionIndex === 0) {
       this.updateSpawnValueState();
     }
   }, "onSpawnWithVariableChanged");
-  onSpawnVariableSelected = __name((e) => {
+  onSpawnVariableSelected = __name((variable) => {
     this.updateSpawnValueState();
   }, "onSpawnVariableSelected");
   updateCustomReferenceSourceState() {
@@ -245,8 +251,8 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
   updateSpawnValueState() {
     let selected = this._spawnVariableSection.selected;
     let hasValue = selected != null && selected.hasValue;
-    let selected2 = this._spawnWithVariable.get(0).selected;
-    this._spawnValueSection.disabled = !selected2 || !hasValue;
+    let spawnWithVariableSelected = this._spawnWithVariable.get(0).selected;
+    this._spawnValueSection.disabled = !spawnWithVariableSelected || !hasValue;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }
   requiresCustomReferenceSource() {

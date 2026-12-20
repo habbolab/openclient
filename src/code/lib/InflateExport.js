@@ -27,8 +27,8 @@ for (let i = 0; i < 256; i++) {
   pngCrcTable[i] = e;
 }
 var crcMask = 4294967295;
-function updateCrc(i, data, length) {
-  let crcValue = i;
+function updateCrc(initialCrc, data, length) {
+  let crcValue = initialCrc;
   for (let i = 0; i < length; i++) crcValue = pngCrcTable[(crcValue ^ data[i]) & 255] ^ (crcValue >>> 8);
   return crcValue;
 }

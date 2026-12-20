@@ -69,7 +69,7 @@ var FurnitureLabelWidgetHandler = class {
   update() {
     this._widget?.updatePositions();
   }
-  onPermissionsChanged = __name((e) => {
+  onPermissionsChanged = __name((event) => {
     this._widget?.permissionsChanged(this.canRead, this.canModify);
   }, "onPermissionsChanged");
   dispose() {

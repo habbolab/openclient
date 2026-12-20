@@ -22,19 +22,19 @@ var TagListRenderer = class {
   renderTags(tags, container, highlightedTags) {
     this._highlightedTags = highlightedTags;
     if (this._highlightedTags != null) {
-      let s = [];
+      let sortedTags = [];
       let remainingTags = tags.slice();
       for (; remainingTags.length > 0;) {
         let tagName = remainingTags.pop();
         if (tagName != null) {
           if (this._highlightedTags.indexOf(tagName) !== -1) {
-            s.unshift(tagName);
+            sortedTags.unshift(tagName);
           } else {
-            s.push(tagName);
+            sortedTags.push(tagName);
           }
         }
       }
-      tags = s;
+      tags = sortedTags;
     }
     for (; container.removeChildAt(0) != null;);
     this._suggestionCount = 0;
@@ -42,8 +42,8 @@ var TagListRenderer = class {
     this._offsetY = 0;
     this._rect = container.rectangle;
     this._rect.height = 150;
-    for (let s of tags) {
-      let tag = this.createTag(s);
+    for (let tagName of tags) {
+      let tag = this.createTag(tagName);
       if (tag != null) {
         if (this.fit(tag)) {
           container.addChild(tag);

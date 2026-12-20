@@ -110,7 +110,7 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     this.resizeHeader();
     this.refreshSourceVisibility();
   }
-  attachInputSource(e, inputSourceControl) {
+  attachInputSource(title, inputSourceControl) {
     if (this._variableSourceSection != null) return;
     this._inputSourceControl = inputSourceControl;
     let sectionParam = new SectionParam();
@@ -229,7 +229,7 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
       }
     }
   }, "onVariableChanged");
-  onReferenceVariableOnTargetChanged = __name((e, selected) => {
+  onReferenceVariableOnTargetChanged = __name((component, selected) => {
     if (!(this._suppressCallbacks || this._onReferenceOnTargetChange == null)) {
       this._onReferenceOnTargetChange(selected);
     }

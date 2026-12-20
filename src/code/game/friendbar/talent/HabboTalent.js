@@ -41,8 +41,8 @@ var HabboTalent = class extends AbstractView {
   get newIdentity() {
     return this.getInteger("new.identity", 0) > 0;
   }
-  constructor(e, t, assetLibraryCollection) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags, assetLibraryCollection) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -94,10 +94,10 @@ var HabboTalent = class extends AbstractView {
   send(messageComposer) {
     this._communicationManager?.connection.send(messageComposer);
   }
-  getXmlWindow(windowName, t = 1) {
+  getXmlWindow(windowName, layer = 1) {
     let content = this.assets.getAssetByName(`${windowName}_xml`)?.content;
     if (content == null) throw new Error(`Failed to build window ${windowName}_xml! Missing asset.`);
-    return this._windowManager?.buildFromXML(content, t) ?? null;
+    return this._windowManager?.buildFromXML(content, layer) ?? null;
   }
   getModalXmlWindow(windowName) {
     let content = this.assets.getAssetByName(`${windowName}_xml`)?.content;

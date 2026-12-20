@@ -15,10 +15,10 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     this._chestDesc = presetManager.createTextArea(new TextAreaParam(64, -1, 4, -1, 200, "", null, null, true, true));
     let section = presetManager.createSection("${wiredchests.settings.info.name}", this._chestName);
     section.splitterVisible = false;
-    let section2 = presetManager.createSection("${wiredchests.settings.info.desc}", this._chestDesc);
-    let simpleListView = presetManager.createSimpleListView(true, [section, section2]);
+    let descSection = presetManager.createSection("${wiredchests.settings.info.desc}", this._chestDesc);
+    let simpleListView = presetManager.createSimpleListView(true, [section, descSection]);
     simpleListView.spacing = wiredStyle.sectionSpacing;
-    let borderSection2 = presetManager.createBorderSection("${wiredchests.settings.info}", simpleListView);
+    let infoBorderSection = presetManager.createBorderSection("${wiredchests.settings.info}", simpleListView);
     let stateOptions = [0, 1, 2, 3].map(
       (stateId) => new ExpandableDropdownOption(stateId, `\${wiredchests.settings.appearance.state.${stateId}}`),
     );
@@ -30,8 +30,8 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     this._chestState = presetManager.createDropdown(
       new DropdownParam("${wiredchests.settings.appearance.state}", stateOptions),
     );
-    let section3 = presetManager.createSection("${wiredchests.settings.appearance.state}", this._chestState);
-    section3.splitterVisible = false;
+    let stateSection = presetManager.createSection("${wiredchests.settings.appearance.state}", this._chestState);
+    stateSection.splitterVisible = false;
     this._openStateDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredchests.settings.appearance.preview}", previewOptions, (event) =>
         this.onChangePreviewItems(event),
@@ -51,14 +51,17 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
       "${wiredchests.settings.appearance.preview_amount}",
       this._amountPreviewDropdown,
     );
-    let simpleListView2 = presetManager.createSimpleListView(true, [
-      section3,
+    let appearanceListView = presetManager.createSimpleListView(true, [
+      stateSection,
       this._previewSection,
       this._previewAmountSection,
     ]);
-    simpleListView2.spacing = wiredStyle.sectionSpacing;
-    let borderSection3 = presetManager.createBorderSection("${wiredchests.settings.appearance}", simpleListView2);
-    let simpleListView3 = presetManager.createSimpleListView(
+    appearanceListView.spacing = wiredStyle.sectionSpacing;
+    let appearanceBorderSection = presetManager.createBorderSection(
+      "${wiredchests.settings.appearance}",
+      appearanceListView,
+    );
+    let upgradeListView = presetManager.createSimpleListView(
       false,
       [
         presetManager.createBitmapWrapperPreset("${image.library.url}catalogue/icon_80.png"),
@@ -67,7 +70,7 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
       true,
     );
     this._upgradeButton = presetManager.createContainerButtonPreset(
-      simpleListView3.alignCenter(),
+      upgradeListView.alignCenter(),
       this.onClickUpgrade,
       false,
     );
@@ -78,7 +81,7 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     let maxHeight = Capabilities.screenResolutionY / 2.4;
     let listScrollParams = new ListScrollParams(false, minHeight, maxHeight, true);
     this.framePreset = presetManager.createFramePreset(
-      [borderSection, borderSection2, borderSection3, wiredBorderSection, this.footerPreset],
+      [borderSection, infoBorderSection, appearanceBorderSection, wiredBorderSection, this.footerPreset],
       this.onCloseClicked,
       null,
       -1,

@@ -5,8 +5,8 @@ var RoomTradingLevelEnum = class RoomTradingLevelEnum {
   static FREE_TRADING = 2;
   static NO_TRADING = 0;
   static ROOM_CONTROLLER_REQUIRED = 1;
-  static getLocalizationKey(e) {
-    switch (e) {
+  static getLocalizationKey(level) {
+    switch (level) {
       case RoomTradingLevelEnum.FREE_TRADING:
         return "${trading.mode.free}";
       case RoomTradingLevelEnum.ROOM_CONTROLLER_REQUIRED:

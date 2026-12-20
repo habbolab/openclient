@@ -233,8 +233,8 @@ var RewardTrackPrizeTrackView = class RewardTrackPrizeTrackView {
       this._disposed = true;
       this._previousButton.removeEventListener(WindowMouseEvent.CLICK, this.onPreviousClicked);
       this._helpBubbleBtnOk.removeEventListener(WindowMouseEvent.CLICK, this.onNextClicked);
-      for (let e of this._allPrizeViews) e.dispose();
-      for (let e of this._pointIndicatorSlots) e.dispose();
+      for (let prizeView of this._allPrizeViews) prizeView.dispose();
+      for (let indicatorSlot of this._pointIndicatorSlots) indicatorSlot.dispose();
       this._progressBar.dispose();
       this._freePrizeSlots = null;
       this._premiumPrizeSlots = null;

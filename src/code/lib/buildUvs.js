@@ -1,5 +1,5 @@
 function buildUvs(vertices, verticesStride, verticesOffset, uvs, uvsOffset, uvsStride, size, matrix = null) {
-  let c = 0;
+  let index = 0;
   verticesOffset *= verticesStride;
   uvsOffset *= uvsStride;
   let matrixA = matrix.a;
@@ -8,23 +8,23 @@ function buildUvs(vertices, verticesStride, verticesOffset, uvs, uvsOffset, uvsS
   let matrixD = matrix.d;
   let matrixTx = matrix.tx;
   let matrixTy = matrix.ty;
-  for (; c < size;) {
+  for (; index < size;) {
     let vertexX = vertices[verticesOffset];
     let vertexY = vertices[verticesOffset + 1];
     uvs[uvsOffset] = matrixA * vertexX + matrixC * vertexY + matrixTx;
     uvs[uvsOffset + 1] = matrixB * vertexX + matrixD * vertexY + matrixTy;
     uvsOffset += uvsStride;
     verticesOffset += verticesStride;
-    c++;
+    index++;
   }
 }
 function buildSimpleUvs(uvs, uvsOffset, uvsStride, size) {
-  let a = 0;
-  for (uvsOffset *= uvsStride; a < size;) {
+  let index = 0;
+  for (uvsOffset *= uvsStride; index < size;) {
     uvs[uvsOffset] = 0;
     uvs[uvsOffset + 1] = 0;
     uvsOffset += uvsStride;
-    a++;
+    index++;
   }
 }
 var initBuildUvs = __esm(() => {

@@ -65,10 +65,10 @@ var EvaWireFormat = class EvaWireFormat {
       }
       let byteArray = new ByteArray();
       if (connection != null) {
-        let byteArray2 = new ByteArray();
-        buffer.readBytes(byteArray2, 0, messageLength);
-        connection.decipher(byteArray2);
-        byteArray.writeBytes(byteArray2, 0, messageLength);
+        let cipheredBytes = new ByteArray();
+        buffer.readBytes(cipheredBytes, 0, messageLength);
+        connection.decipher(cipheredBytes);
+        byteArray.writeBytes(cipheredBytes, 0, messageLength);
       } else buffer.readBytes(byteArray, 0, messageLength);
       byteArray.position = 0;
       let messageId = byteArray.readShort();

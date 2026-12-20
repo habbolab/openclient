@@ -27,16 +27,16 @@ function installAppLifecycleBridge() {
     }
   }, "closeStaleLaunch");
   let sendSignal = __name((action) => {
-    let url2 = new URL(url);
-    url2.searchParams.set("action", action);
+    let signalUrl = new URL(url);
+    signalUrl.searchParams.set("action", action);
     if (launchToken !== "") {
-      url2.searchParams.set(launchTokenParam, launchToken);
+      signalUrl.searchParams.set(launchTokenParam, launchToken);
     }
     if (action === "close" && typeof navigator.sendBeacon == "function") {
-      navigator.sendBeacon(url2, "");
+      navigator.sendBeacon(signalUrl, "");
       return;
     }
-    fetch(url2, { method: "POST", cache: "no-store", keepalive: action === "close" })
+    fetch(signalUrl, { method: "POST", cache: "no-store", keepalive: action === "close" })
       .then(async (response) => {
         if (!response.ok && response.status !== 409) return;
         let body = null;

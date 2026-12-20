@@ -45,18 +45,21 @@ var RelativeFurniMove = class RelativeFurniMove extends DefaultActionType {
       4,
     );
     this._verticalDirectionGroup.selected = RelativeFurniMove.AXIS_POSITIVE;
-    let text2 = presetManager.createText(this.l("movement.vertical.distance"), new TextParam(TextParam.MODE_MULTILINE));
+    let distanceText = presetManager.createText(
+      this.l("movement.vertical.distance"),
+      new TextParam(TextParam.MODE_MULTILINE),
+    );
     this._verticalSlider = presetManager.createSliderPreset(0, 20, 1);
     this._verticalSlider.addEventListener(FlashEvent.CHANGE, this.onVerticalSliderChange);
-    let simpleListView2 = presetManager.createSimpleListView(true, [
+    let verticalListView = presetManager.createSimpleListView(true, [
       this._verticalDirectionGroup,
-      text2,
+      distanceText,
       this._verticalSlider,
     ]);
-    let section2 = presetManager.createSection(this.l("movement.vertical.selection"), simpleListView2);
+    let verticalSection = presetManager.createSection(this.l("movement.vertical.selection"), verticalListView);
     this.updateDistanceLocalization("horizontal", 0);
     this.updateDistanceLocalization("vertical", 0);
-    wiredUIBuilder.addElements(section, section2);
+    wiredUIBuilder.addElements(section, verticalSection);
   }
   onEditStart(triggerable) {
     this.setAxisValue(
@@ -88,10 +91,10 @@ var RelativeFurniMove = class RelativeFurniMove extends DefaultActionType {
     radioGroupPreset.selected = signedValue < 0 ? RelativeFurniMove.AXIS_NEGATIVE : RelativeFurniMove.AXIS_POSITIVE;
     this.updateDistanceLocalization(axisName, distance);
   }
-  onHorizontalSliderChange = __name((e) => {
+  onHorizontalSliderChange = __name((event) => {
     this.updateDistanceLocalization("horizontal", this._horizontalSlider.value);
   }, "onHorizontalSliderChange");
-  onVerticalSliderChange = __name((e) => {
+  onVerticalSliderChange = __name((event) => {
     this.updateDistanceLocalization("vertical", this._verticalSlider.value);
   }, "onVerticalSliderChange");
   updateDistanceLocalization(axisName, distance) {

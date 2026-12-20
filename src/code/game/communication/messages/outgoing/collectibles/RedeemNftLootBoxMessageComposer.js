@@ -3,8 +3,8 @@ var RedeemNftLootBoxMessageComposer = class {
     __name(this, "RedeemNftLootBoxMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(objectId) {
+    this._data.push(objectId);
   }
   getMessageArray() {
     return this._data;

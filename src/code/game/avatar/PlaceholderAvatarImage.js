@@ -4,8 +4,8 @@ var PlaceholderAvatarImage = class PlaceholderAvatarImage extends AvatarImage {
   }
   static _fullImageCache = new Map();
   static _fullImageTopCropYCache = new Map();
-  constructor(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager) {
-    super(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager, null);
+  constructor(avatarStructure, assetAliasCollection, avatarFigureContainer, scale, effectAssetDownloadManager) {
+    super(avatarStructure, assetAliasCollection, avatarFigureContainer, scale, effectAssetDownloadManager, null);
   }
   getFullImage(cacheKey) {
     return PlaceholderAvatarImage._fullImageCache.get(cacheKey) ?? null;

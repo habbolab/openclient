@@ -35,11 +35,11 @@ var CustomContract = class extends DefaultAddonType {
     let paymentVariableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
     let boolean = triggerable.getBoolean(0);
     let int = triggerable.getInt(1);
-    let int2 = triggerable.getInt(2);
+    let paymentOption = triggerable.getInt(2);
     let paymentNumberValue = triggerable.getInt(3);
-    let int3 = triggerable.getInt(4);
+    let paymentTarget = triggerable.getInt(4);
     if (boolean) {
-      if (int2 === 0) {
+      if (paymentOption === 0) {
         paymentVariableId = WiredVariable.NO_VARIABLE_ID;
       } else {
         paymentNumberValue = 1;
@@ -53,17 +53,17 @@ var CustomContract = class extends DefaultAddonType {
     this._paymentAmountSection.init(
       triggerable.wiredContext.roomVariablesList,
       paymentVariableId,
-      int3,
-      int2,
+      paymentTarget,
+      paymentOption,
       paymentNumberValue,
     );
     let rewardVariableId = triggerable.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
-    let boolean2 = triggerable.getBoolean(5);
+    let rewardEnabled = triggerable.getBoolean(5);
     let rewardType = triggerable.getInt(6);
     let rewardOption = triggerable.getInt(7);
     let rewardNumberValue = triggerable.getInt(8);
     let rewardTarget = triggerable.getInt(9);
-    if (boolean2) {
+    if (rewardEnabled) {
       if (rewardOption === 0) {
         rewardVariableId = WiredVariable.NO_VARIABLE_ID;
       } else {
@@ -73,7 +73,7 @@ var CustomContract = class extends DefaultAddonType {
       rewardVariableId = WiredVariable.NO_VARIABLE_ID;
       rewardNumberValue = 1;
     }
-    this._enableRewardCheckbox.get(0).selected = boolean2;
+    this._enableRewardCheckbox.get(0).selected = rewardEnabled;
     this._rewardType.selected = rewardType;
     this._rewardAmountSection.init(
       triggerable.wiredContext.roomVariablesList,
@@ -83,7 +83,7 @@ var CustomContract = class extends DefaultAddonType {
       rewardNumberValue,
     );
     this.onPaymentSelectedChanged(0, boolean);
-    this.onRewardSelectedChanged(0, boolean2);
+    this.onRewardSelectedChanged(0, rewardEnabled);
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let usageWarningSection = presetManager.createUsageWarningSection(
@@ -120,7 +120,7 @@ var CustomContract = class extends DefaultAddonType {
       [checkboxOptionParam],
       this.onPaymentSelectedChanged,
     );
-    let section2 = presetManager.createSection(
+    let paymentSection = presetManager.createSection(
       "${wiredfurni.params.custom_contract.payment}",
       this._enablePaymentCheckbox,
       SectionParam.COLLAPSED,
@@ -133,7 +133,7 @@ var CustomContract = class extends DefaultAddonType {
       this.onRewardTypeChanged,
       2,
     );
-    let section3 = presetManager.createSection(
+    let rewardTypeSection = presetManager.createSection(
       "${wiredfurni.params.custom_contract.element_type_selection}",
       this._rewardType,
     );
@@ -144,18 +144,15 @@ var CustomContract = class extends DefaultAddonType {
       1,
       1e5,
     );
-    let simpleListView2 = presetManager.createSimpleListView(true, [
-      section3,
+    let rewardListView = presetManager.createSimpleListView(true, [
+      rewardTypeSection,
       presetManager.createSpacer(wiredStyle.sectionSpacing),
       this._rewardAmountSection,
     ]);
-    simpleListView2.spacing = 0;
-    let checkboxOptionParam2 = new CheckboxOptionParam("${wiredfurni.params.custom_contract.enable_reward}");
-    checkboxOptionParam2.extra2 = simpleListView2;
-    this._enableRewardCheckbox = presetManager.createCheckboxGroup(
-      [checkboxOptionParam2],
-      this.onRewardSelectedChanged,
-    );
+    rewardListView.spacing = 0;
+    let rewardCheckbox = new CheckboxOptionParam("${wiredfurni.params.custom_contract.enable_reward}");
+    rewardCheckbox.extra2 = rewardListView;
+    this._enableRewardCheckbox = presetManager.createCheckboxGroup([rewardCheckbox], this.onRewardSelectedChanged);
     let rewardSection = presetManager.createSection(
       "${wiredfurni.params.custom_contract.reward}",
       this._enableRewardCheckbox,
@@ -163,7 +160,7 @@ var CustomContract = class extends DefaultAddonType {
     );
     wiredUIBuilder.addElements(
       usageWarningSection,
-      section2,
+      paymentSection,
       rewardSection,
       presetManager.createWrapperPreset(wiredStyle.createSplitterView(), false),
     );
@@ -175,26 +172,28 @@ var CustomContract = class extends DefaultAddonType {
     this._paymentAmountSection.onEditInitialized();
     this._rewardAmountSection.onEditInitialized();
   }
-  isInputSourceDisabled(e, sourceType) {
-    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && e === 0
+  isInputSourceDisabled(selectionIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && selectionIndex === 0
       ? !this._enablePaymentCheckbox.get(0).selected
-      : sourceType === WiredInputSourcePicker.MERGED_SOURCE && e === 1
+      : sourceType === WiredInputSourcePicker.MERGED_SOURCE && selectionIndex === 1
         ? !this._enableRewardCheckbox.get(0).selected
-        : sourceType === WiredInputSourcePicker.FURNI_SOURCE && e === 0
+        : sourceType === WiredInputSourcePicker.FURNI_SOURCE && selectionIndex === 0
           ? !this._enablePaymentCheckbox.get(0).selected ||
             this._paymentType.selected !== TradeRequirementNode.TYPE_FURNI
-          : sourceType === WiredInputSourcePicker.FURNI_SOURCE && e === 1
+          : sourceType === WiredInputSourcePicker.FURNI_SOURCE && selectionIndex === 1
             ? !this._enableRewardCheckbox.get(0).selected ||
               this._rewardType.selected !== TradeRequirementNode.TYPE_FURNI
             : false;
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.sources.merged.title.variables_reference_payment"
       : "wiredfurni.params.sources.merged.title.variables_reference_reward";
   }
-  furniSelectionTitle(e) {
-    return e === 0 ? "wiredfurni.params.sources.furni.title.payment" : "wiredfurni.params.sources.furni.title.reward";
+  furniSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
+      ? "wiredfurni.params.sources.furni.title.payment"
+      : "wiredfurni.params.sources.furni.title.reward";
   }
   mergedSelections() {
     return [
@@ -202,37 +201,37 @@ var CustomContract = class extends DefaultAddonType {
       [3, 1],
     ];
   }
-  setMergedType(e, target) {
-    if (e === 0) {
+  setMergedType(selectionIndex, target) {
+    if (selectionIndex === 0) {
       this._paymentAmountSection.target = target;
     } else {
       this._rewardAmountSection.target = target;
     }
   }
-  getMergedType(e) {
-    return e === 0 ? this._paymentAmountSection.target : this._rewardAmountSection.target;
+  getMergedType(selectionIndex) {
+    return selectionIndex === 0 ? this._paymentAmountSection.target : this._rewardAmountSection.target;
   }
   get forceHidePickFurniInstructions() {
     return true;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
-  onPaymentSelectedChanged = __name((e, t) => {
+  onPaymentSelectedChanged = __name((optionId, selected) => {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
   }, "onPaymentSelectedChanged");
-  onRewardSelectedChanged = __name((e, t) => {
+  onRewardSelectedChanged = __name((optionId, selected) => {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 1);
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }, "onRewardSelectedChanged");
-  onPaymentTypeChanged = __name((e) => {
+  onPaymentTypeChanged = __name((optionId) => {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
   }, "onPaymentTypeChanged");
-  onRewardTypeChanged = __name((e) => {
+  onRewardTypeChanged = __name((optionId) => {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 1);
   }, "onRewardTypeChanged");
   get allowScrolling() {

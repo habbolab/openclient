@@ -105,10 +105,10 @@ var TilingSprite = class TilingSprite extends ViewContainer {
     if (!texture) {
       texture = Texture.EMPTY;
     }
-    let texture2 = this._texture;
-    if (texture2 !== texture) {
-      if (texture2 && texture2.dynamic) {
-        texture2.off("update", this.onViewUpdate, this);
+    let previousTexture = this._texture;
+    if (previousTexture !== texture) {
+      if (previousTexture && previousTexture.dynamic) {
+        previousTexture.off("update", this.onViewUpdate, this);
       }
       if (texture.dynamic) {
         texture.on("update", this.onViewUpdate, this);

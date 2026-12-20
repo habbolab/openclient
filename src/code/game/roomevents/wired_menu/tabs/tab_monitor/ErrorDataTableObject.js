@@ -65,11 +65,11 @@ var ErrorDataTableObject = class ErrorDataTableObject {
     let date = new Date(timestamp);
     let fullYear = date.getFullYear();
     let month = date.getMonth() + 1;
-    let date2 = date.getDate();
+    let dayOfMonth = date.getDate();
     let hours = date.getHours();
     let minutes = date.getMinutes();
     let seconds = date.getSeconds();
-    return `${fullYear}-${ErrorDataTableObject.addLeadingZero(month)}-${ErrorDataTableObject.addLeadingZero(date2)} ${ErrorDataTableObject.addLeadingZero(hours)}:${ErrorDataTableObject.addLeadingZero(minutes)}:${ErrorDataTableObject.addLeadingZero(seconds)}`;
+    return `${fullYear}-${ErrorDataTableObject.addLeadingZero(month)}-${ErrorDataTableObject.addLeadingZero(dayOfMonth)} ${ErrorDataTableObject.addLeadingZero(hours)}:${ErrorDataTableObject.addLeadingZero(minutes)}:${ErrorDataTableObject.addLeadingZero(seconds)}`;
   }
   static addLeadingZero(value) {
     return value < 10 ? `0${value}` : String(value);

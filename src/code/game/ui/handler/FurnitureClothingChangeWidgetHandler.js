@@ -34,8 +34,13 @@ var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHa
     switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_CLOTHING_CHANGE_WIDGET: {
         if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = roomWidgetMessage;
-        if (this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel() == null) return null;
+        let furniMessage = roomWidgetMessage;
+        if (
+          this._container?.roomEngine
+            ?.getRoomObject(furniMessage.roomId, furniMessage.id, furniMessage.category)
+            ?.getModel() == null
+        )
+          return null;
         if (
           (this._container?.roomSession?.isRoomOwner ?? false) ||
           (this._container?.sessionDataManager?.isAnyRoomController ?? false) ||
@@ -45,9 +50,9 @@ var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHa
           this._container?.events?.dispatchEvent?.(
             new RoomWidgetClothingChangeUpdateEvent(
               RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION,
-              t.id,
-              t.category,
-              t.roomId,
+              furniMessage.id,
+              furniMessage.category,
+              furniMessage.roomId,
             ),
           );
         }
@@ -55,16 +60,18 @@ var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHa
       }
       case RoomWidgetClothingChangeMessage.REQUEST_EDITOR: {
         if (!(roomWidgetMessage instanceof RoomWidgetClothingChangeMessage)) break;
-        let t = roomWidgetMessage;
-        let model = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.objectCategory)?.getModel();
+        let clothingMessage = roomWidgetMessage;
+        let model = this._container?.roomEngine
+          ?.getRoomObject(clothingMessage.roomId, clothingMessage.objectId, clothingMessage.objectCategory)
+          ?.getModel();
         if (model == null || this._container?.avatarEditor == null) return null;
-        this._objectId = t.objectId;
+        this._objectId = clothingMessage.objectId;
         let gender = FurnitureClothingChangeWidgetHandler.MALE;
         let clothes = model.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY);
         if (clothes == null || clothes === "") {
           clothes = FurnitureClothingChangeWidgetHandler.DEFAULT_BOY_CLOTHES;
         }
-        if (t.gender === FurnitureClothingChangeWidgetHandler.FEMALE) {
+        if (clothingMessage.gender === FurnitureClothingChangeWidgetHandler.FEMALE) {
           gender = FurnitureClothingChangeWidgetHandler.FEMALE;
           clothes = model.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL);
           if (clothes == null || clothes === "") {
@@ -89,9 +96,9 @@ var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHa
           this._container.events?.dispatchEvent?.(
             new RoomWidgetClothingChangeUpdateEvent(
               RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION,
-              t.objectId,
-              t.objectCategory,
-              t.roomId,
+              clothingMessage.objectId,
+              clothingMessage.objectCategory,
+              clothingMessage.roomId,
             ),
           );
         }

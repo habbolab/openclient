@@ -1,5 +1,5 @@
 var __yGr = Object.defineProperty;
-var __cb = __name((i, value) => __yGr(i, "name", { value, configurable: true }), "__name");
+var __cb = __name((target, value) => __yGr(target, "name", { value, configurable: true }), "__name");
 var RoomEventsIncomingMessages = class {
   static {
     __name(this, "IncomingMessages");

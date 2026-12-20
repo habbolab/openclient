@@ -3,8 +3,8 @@ var UpdateForumReadMarkerMessageComposer = class {
     __name(this, "UpdateForumReadMarkerMessageComposer");
   }
   _array = [0];
-  add(e, t, r) {
-    this._array.push(e, t, r);
+  add(groupId, lastReadMessageId, r) {
+    this._array.push(groupId, lastReadMessageId, r);
     this._array[0] = this._array[0] + 1;
   }
   getMessageArray() {

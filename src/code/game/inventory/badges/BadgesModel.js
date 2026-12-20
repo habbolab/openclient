@@ -114,14 +114,14 @@ var BadgesModel = class BadgesModel {
     let isUnseen = this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BADGE, numericBadgeId) ?? false;
     let badgeName = this.controller.localization?.getBadgeName(badgeCode) ?? badgeCode;
     let badgeDesc = this.controller.localization?.getBadgeDesc(badgeCode) ?? "";
-    let badge2 = new Badge(this, badgeCode, badgeName, badgeDesc, isUnseen, ownerCount, badgeRarityId);
+    let newBadge = new Badge(this, badgeCode, badgeName, badgeDesc, isUnseen, ownerCount, badgeRarityId);
     if (isUnseen) {
-      this._badges.unshift(badge2);
+      this._badges.unshift(newBadge);
     } else {
-      this._badges.push(badge2);
+      this._badges.push(newBadge);
     }
     if (inUse) {
-      this.startWearingBadge(badge2);
+      this.startWearingBadge(newBadge);
     }
     this.refreshAvailableRareBadgeRarityIds();
   }
@@ -165,9 +165,9 @@ var BadgesModel = class BadgesModel {
       this.setBadgeSelected(selectedBadge.badgeId);
       return;
     }
-    let badges2 = this.getBadges(BadgesModel.BADGES_ACTIVE);
-    if (badges2.length > 0) {
-      selectedBadge = badges2[0];
+    let activeBadges = this.getBadges(BadgesModel.BADGES_ACTIVE);
+    if (activeBadges.length > 0) {
+      selectedBadge = activeBadges[0];
       this.setBadgeSelected(selectedBadge.badgeId);
     }
   }

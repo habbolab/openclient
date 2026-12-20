@@ -36,7 +36,7 @@ var MoveFurniTo = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [this._directionGroup.selected, this._slider.value];
   }
-  furniSelectionTitle(e) {
-    return `wiredfurni.params.sources.furni.title.mv.${e}`;
+  furniSelectionTitle(selectionIndex) {
+    return `wiredfurni.params.sources.furni.title.mv.${selectionIndex}`;
   }
 };

@@ -67,9 +67,9 @@ var ProgressBar = class ProgressBar {
     }
     let progressWidth = this.getProgressWidth(this._currentAmount);
     if (this._currentProgressWidth !== progressWidth) {
-      let _ = elapsedMsecs / 32;
+      let frameScale = elapsedMsecs / 32;
       let widthDelta = progressWidth - this._currentProgressWidth;
-      let step = Math.max(1, _ * Math.round(Math.sqrt(Math.abs(widthDelta))));
+      let step = Math.max(1, frameScale * Math.round(Math.sqrt(Math.abs(widthDelta))));
       if (this._currentProgressWidth < progressWidth) {
         this._currentProgressWidth = Math.min(progressWidth, this._currentProgressWidth + step);
       } else {
@@ -81,8 +81,8 @@ var ProgressBar = class ProgressBar {
     barAC.visible = barVisible;
     barAR.visible = barVisible;
     if (barVisible) {
-      let _ = progressWidth - this._startProgressWidth;
-      barAC.blend = _ === 0 ? 1 : 1 - (progressWidth - this._currentProgressWidth) / _;
+      let progressRange = progressWidth - this._startProgressWidth;
+      barAC.blend = progressRange === 0 ? 1 : 1 - (progressWidth - this._currentProgressWidth) / progressRange;
       barAC.width = this._currentProgressWidth;
       barAR.x = this._currentProgressWidth + barAC.x;
       barABkg.width = barAR.right - barAC.left;

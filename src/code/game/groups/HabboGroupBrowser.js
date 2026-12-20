@@ -210,18 +210,18 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     this._view._r50f00f6bf9b58c(false);
     this._view.showError(resultCode);
   }, "_r696c2d6f84bb37");
-  respond(t, accept) {
-    if (!(this._r6e6f09aee9f3c8 || this._rf7fa13e0afd543.has(t))) {
-      this._rf7fa13e0afd543.add(t);
-      this.updateActionState(t, true);
-      this.send(new RespondToGroupInvitationMessageComposer(t, accept ? 0 : 1));
+  respond(groupId, accept) {
+    if (!(this._r6e6f09aee9f3c8 || this._rf7fa13e0afd543.has(groupId))) {
+      this._rf7fa13e0afd543.add(groupId);
+      this.updateActionState(groupId, true);
+      this.send(new RespondToGroupInvitationMessageComposer(groupId, accept ? 0 : 1));
     }
   }
-  cancel(t, r) {
-    if (!this._rf7fa13e0afd543.has(r)) {
-      this._rf7fa13e0afd543.add(r);
-      this._manager.guildMembersWindowCtrl?._r09ea3d71a1ee68(r, true);
-      this.send(new CancelGroupInvitationMessageComposer(t, r));
+  cancel(groupId, userId) {
+    if (!this._rf7fa13e0afd543.has(userId)) {
+      this._rf7fa13e0afd543.add(userId);
+      this._manager.guildMembersWindowCtrl?._r09ea3d71a1ee68(userId, true);
+      this.send(new CancelGroupInvitationMessageComposer(groupId, userId));
     }
   }
   _re084a3559d3f95(event) {
@@ -273,9 +273,9 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       }
     }
   }
-  updateActionState(t, disabled) {
-    this._view?._rc89e32e6426729(t, disabled);
-    if (this._r25470a40b3fa5d?._reaf86645649809 === t) {
+  updateActionState(groupId, disabled) {
+    this._view?._rc89e32e6426729(groupId, disabled);
+    if (this._r25470a40b3fa5d?._reaf86645649809 === groupId) {
       this._popup?._rc89e32e6426729(disabled || this._r6e6f09aee9f3c8);
     }
   }
@@ -308,7 +308,7 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       this._r411e012d73f5fa();
     }
   }
-  _r9e46f6ed08fb4a(t, group, a, s) {
+  _r9e46f6ed08fb4a(groupId, group, a, s) {
     if (this._r3a04dac2dd688d !== HabboGroupBrowser._r5d98e69577a1e4) return;
     if (!this._view?.isShowing) {
       this._r0aa70290ff1bed.invalidate();
@@ -321,8 +321,8 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       return;
     }
     this._r0aa70290ff1bed.invalidate();
-    if (this._entries.some((entry) => entry._reaf86645649809 === t)) return;
-    let newEntry = HabboGroupBrowserEntryData._rd98e549eaadd1c(group, t, a, s);
+    if (this._entries.some((entry) => entry._reaf86645649809 === groupId)) return;
+    let newEntry = HabboGroupBrowserEntryData._rd98e549eaadd1c(group, groupId, a, s);
     this._entries.unshift(newEntry);
     this._r8455a8b05fce49++;
     this._view._r1a725ed4733423(newEntry);
@@ -331,14 +331,14 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     }
     this._view.updatePaging();
   }
-  _rde1a57a0731286(t) {
-    if (this._r97a9dfe44d8c20.has(t)) return;
-    this._r97a9dfe44d8c20.add(t);
+  _rde1a57a0731286(groupId) {
+    if (this._r97a9dfe44d8c20.has(groupId)) return;
+    this._r97a9dfe44d8c20.add(groupId);
     for (let i = this._rfb3edbc8895be2.length - 1; i >= 0; i--)
-      if (this._rfb3edbc8895be2[i]._reaf86645649809 === t) {
+      if (this._rfb3edbc8895be2[i]._reaf86645649809 === groupId) {
         this._rfb3edbc8895be2.splice(i, 1);
       }
-    if (this._r25470a40b3fa5d?._reaf86645649809 === t) {
+    if (this._r25470a40b3fa5d?._reaf86645649809 === groupId) {
       this._r25470a40b3fa5d = null;
       this._popup.hide();
       this._r411e012d73f5fa();
@@ -349,11 +349,11 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       return;
     }
     this._r0aa70290ff1bed.invalidate();
-    let index = this._entries.findIndex((entry) => entry._reaf86645649809 === t);
+    let index = this._entries.findIndex((entry) => entry._reaf86645649809 === groupId);
     if (index !== -1) {
       this._entries.splice(index, 1);
       this._r8455a8b05fce49 = Math.max(0, this._r8455a8b05fce49 - 1);
-      this._view?._rde1a57a0731286(t);
+      this._view?._rde1a57a0731286(groupId);
       this._view?.updatePaging();
       if (this._pageIndex >= this.pageCount) {
         this._pageIndex = this.pageCount - 1;
@@ -397,9 +397,9 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
       this.respond(this._r25470a40b3fa5d._reaf86645649809, accept);
     }
   }
-  _r59eb8abd379fc5(t) {
+  _r59eb8abd379fc5(selected) {
     if (this._r25470a40b3fa5d) {
-      if (t) {
+      if (selected) {
         this._r749397bc4be456.add(this._r25470a40b3fa5d._rdeb9381208b880);
       } else {
         this._r749397bc4be456.delete(this._r25470a40b3fa5d._rdeb9381208b880);
@@ -542,18 +542,20 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
     }
   }
   _rf80328f56bcf81(event) {
-    let { groupId: parser, userId: parser2, resultCode: parser3 } = event.getParser();
-    this._rc1220133c46958.delete(parser2);
-    let key = parser + ":" + parser2;
+    let { groupId, userId, resultCode } = event.getParser();
+    this._rc1220133c46958.delete(userId);
+    let key = groupId + ":" + userId;
     if (this._r46668adcc72637.get(key) === 1) {
-      if (parser3 === 0 || parser3 === 12) {
+      if (resultCode === 0 || resultCode === 12) {
         this._r46668adcc72637.set(key, 2);
       } else {
         this._r46668adcc72637.delete(key);
       }
-      this._rcc6ed80001c4ea?._r2f31fc399e038c(parser, parser2);
+      this._rcc6ed80001c4ea?._r2f31fc399e038c(groupId, userId);
     }
-    this.notify(parser3 === 0 ? "${groups.invite_friends.success}" : "${groups.invite_friends.result." + parser3 + "}");
+    this.notify(
+      resultCode === 0 ? "${groups.invite_friends.success}" : "${groups.invite_friends.result." + resultCode + "}",
+    );
   }
   notify(message, link = null) {
     this._notifications.addItem(message, NotificationType.INFO, null, link);
@@ -587,8 +589,8 @@ var HabboGroupBrowser = class HabboGroupBrowser extends Component {
   send(message) {
     this._communication.connection.send(message);
   }
-  _r1e2c504e096f51(t) {
-    return this._rf7fa13e0afd543.has(t);
+  _r1e2c504e096f51(groupId) {
+    return this._rf7fa13e0afd543.has(groupId);
   }
   get _r95e301e53ba056() {
     return this._rb3c5ea2c6f681a;

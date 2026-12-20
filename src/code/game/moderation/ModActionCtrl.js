@@ -84,8 +84,8 @@ var ModActionCtrl = class ModActionCtrl {
       this._main.issueManager.removeModActionView(this._targetUserId);
     }
   }
-  logEvent(e, t = "") {
-    this._userInfoCtrl?.logEvent(e, t);
+  logEvent(action, type = "") {
+    this._userInfoCtrl?.logEvent(action, type);
   }
   trackAction(action) {
     this._userInfoCtrl?.trackAction(`modAction_${action}`);

@@ -7,7 +7,7 @@ var ToolbarMeMenuSoundSettingsSlider = class {
   _referenceWidth = 0;
   _minValue;
   _maxValue;
-  constructor(soundSettingsItem, sliderContainer, r, minValue = 0, maxValue = 1) {
+  constructor(soundSettingsItem, sliderContainer, assets, minValue = 0, maxValue = 1) {
     this._soundSettingsItem = soundSettingsItem;
     this._sliderContainer = sliderContainer;
     this._minValue = minValue;

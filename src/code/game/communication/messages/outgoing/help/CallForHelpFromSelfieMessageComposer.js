@@ -3,8 +3,8 @@ var CallForHelpFromSelfieMessageComposer = class {
     __name(this, "CallForHelpFromSelfieMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s) {
-    this._data = [e, t, r, a, s];
+  constructor(extraDataId, t, r, message, s) {
+    this._data = [extraDataId, t, r, message, s];
   }
   get disposed() {
     return false;

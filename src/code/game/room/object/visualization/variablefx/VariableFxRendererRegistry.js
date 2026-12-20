@@ -14,49 +14,55 @@ var VariableFxRendererRegistry = class VariableFxRendererRegistry {
     );
     variableFxRendererRegistry.registerRendererFactory(
       "BakedColorNumberDisplayRenderer",
-      (s) => new BakedColorNumberDisplayRenderer(s),
+      (context) => new BakedColorNumberDisplayRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "BlockProgressBarRenderer",
-      (s) => new BlockProgressBarRenderer(s),
+      (context) => new BlockProgressBarRenderer(context),
     );
-    variableFxRendererRegistry.registerRendererFactory("BossHealthBarRenderer", (s) => new BossHealthBarRenderer(s));
+    variableFxRendererRegistry.registerRendererFactory(
+      "BossHealthBarRenderer",
+      (context) => new BossHealthBarRenderer(context),
+    );
     variableFxRendererRegistry.registerRendererFactory(
       "ClassicMiniProgressBarRenderer",
-      (s) => new ClassicMiniProgressBarRenderer(s),
+      (context) => new ClassicMiniProgressBarRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "ClassicProgressBarRenderer",
-      (s) => new ClassicProgressBarRenderer(s),
+      (context) => new ClassicProgressBarRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "HealthProgressBarRenderer",
-      (s) => new HealthProgressBarRenderer(s),
+      (context) => new HealthProgressBarRenderer(context),
     );
-    variableFxRendererRegistry.registerRendererFactory("LevelDetailsRenderer", (s) => new LevelDetailsRenderer(s));
+    variableFxRendererRegistry.registerRendererFactory(
+      "LevelDetailsRenderer",
+      (context) => new LevelDetailsRenderer(context),
+    );
     variableFxRendererRegistry.registerRendererFactory(
       "LevelWithProgressRenderer",
-      (s) => new LevelWithProgressRenderer(s),
+      (context) => new LevelWithProgressRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "MaskedHeartFillRenderer",
-      (s) => new MaskedHeartFillRenderer(s),
+      (context) => new MaskedHeartFillRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "RecolorableNumberDisplayRenderer",
-      (s) => new RecolorableNumberDisplayRenderer(s),
+      (context) => new RecolorableNumberDisplayRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "StackedHealthPointsRenderer",
-      (s) => new StackedHealthPointsRenderer(s),
+      (context) => new StackedHealthPointsRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "StripedProgressBarRenderer",
-      (s) => new StripedProgressBarRenderer(s),
+      (context) => new StripedProgressBarRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "ThermometerHealthPointsRenderer",
-      (s) => new ThermometerHealthPointsRenderer(s),
+      (context) => new ThermometerHealthPointsRenderer(context),
     );
     variableFxRendererRegistry.register(
       VariableFxIdResolver.CATEGORY_PROGRESS_BAR,
@@ -165,9 +171,11 @@ var VariableFxRendererRegistry = class VariableFxRendererRegistry {
   }
   resolve(category, style = null) {
     if (style != null) {
-      for (let r of this._rendererFactoryEntries) if (r.category === category && r.style === style) return r.create;
+      for (let entry of this._rendererFactoryEntries)
+        if (entry.category === category && entry.style === style) return entry.create;
     }
-    for (let r of this._rendererFactoryEntries) if (r.category === category && r.style == null) return r.create;
+    for (let entry of this._rendererFactoryEntries)
+      if (entry.category === category && entry.style == null) return entry.create;
     return null;
   }
   resolveByServerRenderer(rendererId) {

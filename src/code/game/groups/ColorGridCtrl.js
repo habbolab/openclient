@@ -108,8 +108,8 @@ var ColorGridCtrl = class {
       : null;
   }
   setGridItemBitmap(gridItem, childName, bitmapData, visible, guildColorData) {
-    let childByName = gridItem.findChildByName(childName);
-    if (childByName == null) return;
+    let bitmapChild = gridItem.findChildByName(childName);
+    if (bitmapChild == null) return;
     let bitmapClone = bitmapData.clone();
     if (guildColorData != null) {
       bitmapClone.colorTransform(
@@ -117,8 +117,8 @@ var ColorGridCtrl = class {
         new ColorTransform(guildColorData.red / 255, guildColorData.green / 255, guildColorData.blue / 255),
       );
     }
-    childByName.bitmap = bitmapClone;
-    childByName.visible = visible;
+    bitmapChild.bitmap = bitmapClone;
+    bitmapChild.visible = visible;
   }
   getBitmap(assetName) {
     let content = this._manager?.assets.getAssetByName(assetName)?.content;

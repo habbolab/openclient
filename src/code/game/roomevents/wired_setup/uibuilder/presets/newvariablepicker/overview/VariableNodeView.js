@@ -101,14 +101,14 @@ var VariableNodeView = class VariableNodeView {
   initSublist() {
     this._childListView = new VariableNodeListView(this._picker, this.variableNode.children, this._window.width);
     let window = this._childListView.window;
-    let window2 = this._picker.expandedView.window;
-    window2.addChild(window);
+    let expandedWindow = this._picker.expandedView.window;
+    expandedWindow.addChild(window);
     let flashPoint = new FlashPoint();
     this.window.getGlobalPosition(flashPoint);
-    let flashPoint2 = new FlashPoint();
-    window2.getGlobalPosition(flashPoint2);
-    window.x = flashPoint.x - flashPoint2.x + this._window.width + this._parent.scrollbarWidth;
-    window.y = flashPoint.y - flashPoint2.y;
+    let expandedPoint = new FlashPoint();
+    expandedWindow.getGlobalPosition(expandedPoint);
+    window.x = flashPoint.x - expandedPoint.x + this._window.width + this._parent.scrollbarWidth;
+    window.y = flashPoint.y - expandedPoint.y;
     let desktop = window.desktop;
     let flashRectangle = new FlashRectangle();
     window.getGlobalRectangle(flashRectangle);

@@ -133,13 +133,13 @@ var initTexturePool = __esm(() => {
       let autoGenerateMipmaps = options.autoGenerateMipmaps ?? false;
       let format = options.format ?? this.textureOptions.format ?? TextureSourceRef.defaultOptions.format;
       let scaleMode = options.scaleMode ?? this.textureOptions.scaleMode ?? PixiTextureStyle.defaultOptions.scaleMode;
-      let { width: optimalSize, height: optimalSize2 } = this.getOptimalSize(width, height, resolution);
-      if (optimalSize > maxTexturePoolKeySize || optimalSize2 > maxTexturePoolKeySize) {
+      let { width: optimalWidth, height: optimalHeight } = this.getOptimalSize(width, height, resolution);
+      if (optimalWidth > maxTexturePoolKeySize || optimalHeight > maxTexturePoolKeySize) {
         warn(
-          `TexturePool: ${optimalSize}x${optimalSize2} is larger than the ${maxTexturePoolKeySize}px pool key limit, textures of this size may be pooled together`,
+          `TexturePool: ${optimalWidth}x${optimalHeight} is larger than the ${maxTexturePoolKeySize}px pool key limit, textures of this size may be pooled together`,
         );
       }
-      let key = bucketKey(optimalSize, optimalSize2, antialias, autoGenerateMipmaps, format, scaleMode);
+      let key = bucketKey(optimalWidth, optimalHeight, antialias, autoGenerateMipmaps, format, scaleMode);
       let bucket = this._buckets.get(key);
       if (!bucket) {
         bucket = [];
@@ -148,8 +148,8 @@ var initTexturePool = __esm(() => {
       let texture = bucket.pop();
       if (!texture) {
         texture = this.createTexture({
-          width: optimalSize,
-          height: optimalSize2,
+          width: optimalWidth,
+          height: optimalHeight,
           antialias,
           autoGenerateMipmaps,
           format,
@@ -158,10 +158,10 @@ var initTexturePool = __esm(() => {
         this._poolStyle[texture.uid] = texture.source.style;
       }
       texture.source._resolution = resolution;
-      texture.source.width = optimalSize / resolution;
-      texture.source.height = optimalSize2 / resolution;
-      texture.source.pixelWidth = optimalSize;
-      texture.source.pixelHeight = optimalSize2;
+      texture.source.width = optimalWidth / resolution;
+      texture.source.height = optimalHeight / resolution;
+      texture.source.pixelWidth = optimalWidth;
+      texture.source.pixelHeight = optimalHeight;
       texture.frame.x = 0;
       texture.frame.y = 0;
       texture.frame.width = width;
@@ -211,13 +211,13 @@ var initTexturePool = __esm(() => {
       }
       bucket.push(texture);
     }
-    setScreenSize(e, t, r) {
-      if (this._screens.set(e, t, r)) {
+    setScreenSize(screenId, pixelWidth, pixelHeight) {
+      if (this._screens.set(screenId, pixelWidth, pixelHeight)) {
         this._pruneScreenTextures();
       }
     }
-    removeScreen(e) {
-      if (this._screens.remove(e)) {
+    removeScreen(screenId) {
+      if (this._screens.remove(screenId)) {
         this._pruneScreenTextures();
       }
     }

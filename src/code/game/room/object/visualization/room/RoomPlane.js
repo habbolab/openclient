@@ -228,14 +228,14 @@ var RoomPlane = class RoomPlane {
     this._isDisposed = true;
   }
   copyBitmapData(bitmapData) {
-    let bitmapData2 = this.bitmapData;
+    let planeBitmapData = this.bitmapData;
     return !this.visible ||
-      bitmapData2 == null ||
+      planeBitmapData == null ||
       bitmapData == null ||
-      bitmapData2.width !== bitmapData.width ||
-      bitmapData2.height !== bitmapData.height
+      planeBitmapData.width !== bitmapData.width ||
+      planeBitmapData.height !== bitmapData.height
       ? null
-      : (bitmapData.copyPixels(bitmapData2, bitmapData2.rect, RoomPlane.ZERO_POINT), bitmapData);
+      : (bitmapData.copyPixels(planeBitmapData, planeBitmapData.rect, RoomPlane.ZERO_POINT), bitmapData);
   }
   getDrawingDatas(roomGeometry) {
     let drawingDatas = [];
@@ -640,10 +640,10 @@ var RoomPlane = class RoomPlane {
   }
   screenWidth(roomGeometry) {
     let screenPoint = roomGeometry.getScreenPoint(new Vector3d(0, 0, 0));
-    let screenPoint2 = roomGeometry.getScreenPoint(new Vector3d(0, 1, 0));
-    return screenPoint == null || screenPoint2 == null
+    let unitYScreenPoint = roomGeometry.getScreenPoint(new Vector3d(0, 1, 0));
+    return screenPoint == null || unitYScreenPoint == null
       ? 0
-      : Math.round(this._leftSide.length * Math.abs(screenPoint.x - screenPoint2.x));
+      : Math.round(this._leftSide.length * Math.abs(screenPoint.x - unitYScreenPoint.x));
   }
   static blend(planeColor, layerColor) {
     return Canvas.colorize(layerColor, (planeColor | 4278190080) >>> 0) & 16777215;
@@ -790,30 +790,50 @@ var RoomPlane = class RoomPlane {
       clearRenderTexture(this._maskTexture);
       this.resetTextureCache(bitmapData);
       let coordinatePosition = roomGeometry.getCoordinatePosition(this._normal);
-      for (let d of this._bitmapMasks) {
-        let c = Math.trunc(this._maskTexture.width - (this._maskTexture.width * d.leftSideLoc) / this._leftSide.length);
-        let f = Math.trunc(
-          this._maskTexture.height - (this._maskTexture.height * d.rightSideLoc) / this._rightSide.length,
+      for (let bitmapMask of this._bitmapMasks) {
+        let maskX = Math.trunc(
+          this._maskTexture.width - (this._maskTexture.width * bitmapMask.leftSideLoc) / this._leftSide.length,
         );
-        this._maskManager?.updateMask(this._maskTexture, d.type, roomGeometry.scale, coordinatePosition, c, f);
-        this._bitmapMasksOld.push(new RoomPlaneBitmapMask(d.type, d.leftSideLoc, d.rightSideLoc));
+        let maskY = Math.trunc(
+          this._maskTexture.height - (this._maskTexture.height * bitmapMask.rightSideLoc) / this._rightSide.length,
+        );
+        this._maskManager?.updateMask(
+          this._maskTexture,
+          bitmapMask.type,
+          roomGeometry.scale,
+          coordinatePosition,
+          maskX,
+          maskY,
+        );
+        this._bitmapMasksOld.push(
+          new RoomPlaneBitmapMask(bitmapMask.type, bitmapMask.leftSideLoc, bitmapMask.rightSideLoc),
+        );
       }
-      for (let d of this._rectangleMasks) {
-        let c = Math.trunc(this._maskTexture.width - (this._maskTexture.width * d.leftSideLoc) / this._leftSide.length);
-        let f = Math.trunc(
-          this._maskTexture.height - (this._maskTexture.height * d.rightSideLoc) / this._rightSide.length,
+      for (let rectangleMask of this._rectangleMasks) {
+        let maskX = Math.trunc(
+          this._maskTexture.width - (this._maskTexture.width * rectangleMask.leftSideLoc) / this._leftSide.length,
         );
-        let l = Math.trunc((this._maskTexture.width * d.leftSideLength) / this._leftSide.length);
-        let b = Math.trunc((this._maskTexture.height * d.rightSideLength) / this._rightSide.length);
+        let maskY = Math.trunc(
+          this._maskTexture.height - (this._maskTexture.height * rectangleMask.rightSideLoc) / this._rightSide.length,
+        );
+        let maskWidth = Math.trunc((this._maskTexture.width * rectangleMask.leftSideLength) / this._leftSide.length);
+        let maskHeight = Math.trunc(
+          (this._maskTexture.height * rectangleMask.rightSideLength) / this._rightSide.length,
+        );
         let sprite = new Sprite(Texture.WHITE);
         sprite.tint = 0;
-        sprite.width = l;
-        sprite.height = b;
-        sprite.position.set(c - l, f - b);
+        sprite.width = maskWidth;
+        sprite.height = maskHeight;
+        sprite.position.set(maskX - maskWidth, maskY - maskHeight);
         renderContainerToTexture(this._maskTexture, sprite, false);
         sprite.destroy();
         this._rectangleMasksOld.push(
-          new RoomPlaneRectangleMask(d.leftSideLength, d.rightSideLoc, d.leftSideLength, d.rightSideLength),
+          new RoomPlaneRectangleMask(
+            rectangleMask.leftSideLength,
+            rectangleMask.rightSideLoc,
+            rectangleMask.leftSideLength,
+            rectangleMask.rightSideLength,
+          ),
         );
       }
       this._maskChanged = false;

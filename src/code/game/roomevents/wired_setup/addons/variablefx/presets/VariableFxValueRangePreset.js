@@ -17,15 +17,15 @@ var VariableFxValueRangePreset = class extends WiredUIPreset {
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
     textParam.textColor = this._presetWiredStyle.softTextColor;
     let text = this._presetManager.createText("${wiredfurni.params.variablefx.value_range.info}", textParam);
-    let text2 = this._presetManager.createText("Min:", new TextParam(TextParam.MODE_STRETCH, false));
-    text2.window.width = 26;
-    let text3 = this._presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH, false));
-    text3.window.width = 8;
+    let minLabel = this._presetManager.createText("Min:", new TextParam(TextParam.MODE_STRETCH, false));
+    minLabel.window.width = 26;
+    let separatorLabel = this._presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH, false));
+    separatorLabel.window.width = 8;
     let maxLabel = this._presetManager.createText("Max:", new TextParam(TextParam.MODE_STRETCH, false));
     maxLabel.window.width = 30;
     let simpleListView = this._presetManager.createSimpleListView(
       false,
-      [text2, this._minValueInput, text3, maxLabel, this._maxValueInput],
+      [minLabel, this._minValueInput, separatorLabel, maxLabel, this._maxValueInput],
       true,
     );
     this._section = this._presetManager.createSection(
@@ -50,7 +50,7 @@ var VariableFxValueRangePreset = class extends WiredUIPreset {
     this._maxValueInput.value = variableFxEditorState.defaultMaxValue;
     this._refreshing = false;
   }
-  onRangeValueChange = __name((e) => {
+  onRangeValueChange = __name((event) => {
     if (!this._refreshing) {
       this.applyToState(this._state);
       this._state.sanitize();

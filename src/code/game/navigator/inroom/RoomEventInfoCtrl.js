@@ -109,8 +109,8 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
     if (!this._navigator?.getBoolean("roomad.limit_total_time")) return true;
     let now = Date.now();
     let integer = this._navigator.getInteger("room_ad.duration.minutes", 120);
-    let integer2 = this._navigator.getInteger("room_ad.maximum_total_time.minutes", 10080);
-    return roomEventData.expirationDate.getTime() + integer * 60 * 1e3 < now + integer2 * 60 * 1e3;
+    let maximumTotalMinutes = this._navigator.getInteger("room_ad.maximum_total_time.minutes", 10080);
+    return roomEventData.expirationDate.getTime() + integer * 60 * 1e3 < now + maximumTotalMinutes * 60 * 1e3;
   }
   onGetEventClick = __name((event) => {
     if (this._navigator != null) {
@@ -133,12 +133,12 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
       this._window.findChildByName("bg_region").addEventListener(WindowMouseEvent.CLICK, this.onGetEventClick);
     }
   }
-  onModify = __name((event, t) => {
+  onModify = __name((event, target) => {
     if (event.type === WindowMouseEvent.CLICK) {
       this._navigator?.roomEventViewCtrl?.show();
     }
   }, "onModify");
-  onExtend = __name((event, t) => {
+  onExtend = __name((event, target) => {
     if (event.type !== WindowMouseEvent.CLICK || this._navigator?.data.roomEventData == null) return;
     let roomEventData = this._navigator.data.roomEventData;
     this._navigator.openCatalogRoomAdsExtendPage(

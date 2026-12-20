@@ -95,44 +95,44 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
   }
   verlet() {
     if (this.isAlive || this._emittedParticles < this._maxNumberOfParticles) {
-      let r = this.x;
-      let a = this.y;
-      let s = this.z;
+      let previousX = this.x;
+      let previousY = this.y;
+      let previousZ = this.z;
       this.x = (2 - this._airFriction) * this.x - (1 - this._airFriction) * this.lastX;
       this.y =
         (2 - this._airFriction) * this.y -
         (1 - this._airFriction) * this.lastY +
         this._gravity * this._timeStep * this._timeStep;
       this.z = (2 - this._airFriction) * this.z - (1 - this._airFriction) * this.lastZ;
-      this.lastX = r;
-      this.lastY = a;
-      this.lastZ = s;
+      this.lastX = previousX;
+      this.lastY = previousY;
+      this.lastZ = previousZ;
     }
     let deadParticles = [];
-    for (let r of this._particles) {
-      r.update();
-      let a = r.x;
-      let s = r.y;
-      let o = r.z;
-      r.x = (2 - this._airFriction) * r.x - (1 - this._airFriction) * r.lastX;
-      r.y =
-        (2 - this._airFriction) * r.y -
-        (1 - this._airFriction) * r.lastY +
+    for (let particle of this._particles) {
+      particle.update();
+      let previousX = particle.x;
+      let previousY = particle.y;
+      let previousZ = particle.z;
+      particle.x = (2 - this._airFriction) * particle.x - (1 - this._airFriction) * particle.lastX;
+      particle.y =
+        (2 - this._airFriction) * particle.y -
+        (1 - this._airFriction) * particle.lastY +
         this._gravity * this._timeStep * this._timeStep;
-      r.z = (2 - this._airFriction) * r.z - (1 - this._airFriction) * r.lastZ;
-      r.lastX = a;
-      r.lastY = s;
-      r.lastZ = o;
-      if (r.y > 10 || !r.isAlive) {
-        deadParticles.push(r);
+      particle.z = (2 - this._airFriction) * particle.z - (1 - this._airFriction) * particle.lastZ;
+      particle.lastX = previousX;
+      particle.lastY = previousY;
+      particle.lastZ = previousZ;
+      if (particle.y > 10 || !particle.isAlive) {
+        deadParticles.push(particle);
       }
     }
-    for (let r of deadParticles) {
-      let index = this._particles.indexOf(r);
+    for (let particle of deadParticles) {
+      let index = this._particles.indexOf(particle);
       if (index >= 0) {
         this._particles.splice(index, 1);
       }
-      r.dispose();
+      particle.dispose();
     }
   }
   get particles() {
@@ -145,7 +145,7 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
     return this._roomObjectSpriteId;
   }
   releaseParticles(furnitureParticleSystemParticle, vector3D) {
-    let a = vector3D ?? new Vector3d();
+    let direction = vector3D ?? new Vector3d();
     let randomParticleConfiguration = this.getRandomParticleConfiguration();
     for (let i = 0; i < this._particlesPerFrame; i++) {
       let vector3d = new Vector3d();
@@ -168,27 +168,27 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
           break;
       }
       normalize(vector3d);
-      let furnitureParticleSystemParticle2 = new FurnitureParticleSystemParticle();
-      let f =
+      let particle = new FurnitureParticleSystemParticle();
+      let lifeTime =
         randomParticleConfiguration != null
           ? Math.floor(Math.random() * randomParticleConfiguration.lifeTime + 10)
           : Math.floor(Math.random() * 20 + 10);
       let isEmitter = randomParticleConfiguration?.isEmitter ?? false;
       let frames = randomParticleConfiguration?.frames ?? [];
       let fade = randomParticleConfiguration?.fade ?? false;
-      furnitureParticleSystemParticle2.init(
+      particle.init(
         furnitureParticleSystemParticle.x,
         furnitureParticleSystemParticle.y,
         furnitureParticleSystemParticle.z,
         vector3d,
         this._energy,
         this._timeStep,
-        f,
+        lifeTime,
         isEmitter,
         frames,
         fade,
       );
-      this._particles.push(furnitureParticleSystemParticle2);
+      this._particles.push(particle);
       this._emittedParticles++;
     }
   }

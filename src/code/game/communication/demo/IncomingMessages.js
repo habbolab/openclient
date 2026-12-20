@@ -78,14 +78,14 @@ var IncomingMessages = class {
     // end patch 001-optional-key-exchange
     this._rsa.verify(encryptedPrime, decryptedPrime, encryptedPrime.length);
     this._rsa.verify(encryptedGenerator, decryptedGenerator, encryptedGenerator.length);
-    let bigInteger = new BigInteger(decryptedPrime.toString(), 10);
-    let bigInteger2 = new BigInteger(decryptedGenerator.toString(), 10);
+    let prime = new BigInteger(decryptedPrime.toString(), 10);
+    let generator = new BigInteger(decryptedGenerator.toString(), 10);
     let two = BigInteger.nbv(2);
-    if (bigInteger.compareTo(two) <= 0 || bigInteger2.compareTo(bigInteger) >= 0 || bigInteger.equals(bigInteger2)) {
+    if (prime.compareTo(two) <= 0 || generator.compareTo(prime) >= 0 || prime.equals(generator)) {
       Core.crash("Invalid DH prime and generator", Core.ERROR_CATEGORY_COMMMUNICATION_INIT);
       return;
     }
-    this._keyExchange = this._communication?.initializeKeyExchange(bigInteger, bigInteger2) ?? null;
+    this._keyExchange = this._communication?.initializeKeyExchange(prime, generator) ?? null;
     let bestPublicKey = null;
     let attemptsLeft = 10;
     let privateKey = null;

@@ -36,31 +36,31 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
     flashSprite.graphics.drawRect(0, 0, width, height);
     this.addChild(flashSprite);
     // patch 069-loading-screen
-    let flashSprite2 = new FlashSprite();
-    flashSprite2.addChild(new Bitmap(getAirAssetBitmap("openclient_logo_png")));
+    let logoSprite = new FlashSprite();
+    logoSprite.addChild(new Bitmap(getAirAssetBitmap("openclient_logo_png")));
     // end patch 069-loading-screen
-    flashSprite2.name = HabboLoadingScreen.PHOTO_SPLASH_SCREEN;
-    this.addChild(flashSprite2);
-    let flashSprite3 = new FlashSprite();
-    flashSprite3.name = HabboLoadingScreen.FILE_LOADING_BAR;
-    flashSprite3.graphics.lineStyle(1, 16777215, 1);
-    flashSprite3.graphics.beginFill(2500143);
-    flashSprite3.graphics.drawRect(1, 0, HabboLoadingScreen.LOADING_BAR_WIDTH - 1, 0);
-    flashSprite3.graphics.drawRect(
+    logoSprite.name = HabboLoadingScreen.PHOTO_SPLASH_SCREEN;
+    this.addChild(logoSprite);
+    let fileLoadingBar = new FlashSprite();
+    fileLoadingBar.name = HabboLoadingScreen.FILE_LOADING_BAR;
+    fileLoadingBar.graphics.lineStyle(1, 16777215, 1);
+    fileLoadingBar.graphics.beginFill(2500143);
+    fileLoadingBar.graphics.drawRect(1, 0, HabboLoadingScreen.LOADING_BAR_WIDTH - 1, 0);
+    fileLoadingBar.graphics.drawRect(
       HabboLoadingScreen.LOADING_BAR_WIDTH,
       1,
       0,
       HabboLoadingScreen.LOADING_BAR_HEIGHT - 1,
     );
-    flashSprite3.graphics.drawRect(
+    fileLoadingBar.graphics.drawRect(
       1,
       HabboLoadingScreen.LOADING_BAR_HEIGHT,
       HabboLoadingScreen.LOADING_BAR_WIDTH - 1,
       0,
     );
-    flashSprite3.graphics.drawRect(0, 1, 0, HabboLoadingScreen.LOADING_BAR_HEIGHT - 1);
-    flashSprite3.graphics.endFill();
-    this.addChild(flashSprite3);
+    fileLoadingBar.graphics.drawRect(0, 1, 0, HabboLoadingScreen.LOADING_BAR_HEIGHT - 1);
+    fileLoadingBar.graphics.endFill();
+    this.addChild(fileLoadingBar);
     // patch 069-loading-screen
     let text = ocLoading.text;
     // end patch 069-loading-screen
@@ -83,13 +83,22 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
       this.positionLoadingScreenDisplayElements();
     });
     // end patch 069-loading-screen
-    let textField2 = LoaderUI.createTextField("0%", 14, 10066329, true, false, false, false, TextFormatAlign.CENTER);
-    textField2.name = HabboLoadingScreen.LOADING_NUMBER_TEXT_FIELD;
-    this.addChild(textField2);
+    let loadingNumberTextField = LoaderUI.createTextField(
+      "0%",
+      14,
+      10066329,
+      true,
+      false,
+      false,
+      false,
+      TextFormatAlign.CENTER,
+    );
+    loadingNumberTextField.name = HabboLoadingScreen.LOADING_NUMBER_TEXT_FIELD;
+    this.addChild(loadingNumberTextField);
     let fileBarSprite = new FlashSprite();
     fileBarSprite.name = HabboLoadingScreen.FILE_BAR_SPRITE;
-    flashSprite3.addChild(fileBarSprite);
-    flashSprite3.visible = true;
+    fileLoadingBar.addChild(fileBarSprite);
+    fileLoadingBar.visible = true;
     if (true) {
       let airApplicationVersion = getAirApplicationVersion();
       if (airApplicationVersion != null && airApplicationVersion !== "") {
@@ -157,28 +166,28 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
     let stageWidth = this.stage != null ? this.stage.stageWidth : this.width;
     let stageHeight = this.stage != null ? this.stage.stageHeight : this.height;
     let gap = 10;
-    let childByName = this.getChildByName(HabboLoadingScreen.BACKGROUND);
-    if (childByName != null) {
-      childByName.x = 0;
-      childByName.y = 0;
-      childByName.graphics.clear();
-      childByName.graphics.beginFill(922908);
-      childByName.graphics.drawRect(0, 0, stageWidth, stageHeight);
+    let background = this.getChildByName(HabboLoadingScreen.BACKGROUND);
+    if (background != null) {
+      background.x = 0;
+      background.y = 0;
+      background.graphics.clear();
+      background.graphics.beginFill(922908);
+      background.graphics.drawRect(0, 0, stageWidth, stageHeight);
     }
     let nextY = 0;
     let widestWidth = 0;
     let widestX = 0;
-    let childByName2 = this.getChildByName(HabboLoadingScreen.PHOTO_SPLASH_SCREEN);
-    if (childByName2 != null) {
-      childByName2.x = (stageWidth - childByName2.width) / 2;
-      nextY = childByName2.y + childByName2.height;
+    let logoSprite = this.getChildByName(HabboLoadingScreen.PHOTO_SPLASH_SCREEN);
+    if (logoSprite != null) {
+      logoSprite.x = (stageWidth - logoSprite.width) / 2;
+      nextY = logoSprite.y + logoSprite.height;
     }
-    let childByName3 = this.getChildByName(HabboLoadingScreen.TEXT_FIELD);
-    if (childByName3 != null) {
-      childByName3.x = (stageWidth - childByName3.width) / 2;
-      if (childByName3.width > widestWidth) {
-        widestWidth = childByName3.width;
-        widestX = childByName3.x;
+    let loadingTextField = this.getChildByName(HabboLoadingScreen.TEXT_FIELD);
+    if (loadingTextField != null) {
+      loadingTextField.x = (stageWidth - loadingTextField.width) / 2;
+      if (loadingTextField.width > widestWidth) {
+        widestWidth = loadingTextField.width;
+        widestX = loadingTextField.x;
       }
     }
     let versionTextField = this.getChildByName(HabboLoadingScreen.VERSION_TEXT_FIELD);
@@ -215,9 +224,9 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
     // patch 069-loading-screen
     nextY = Math.round(
       (stageHeight -
-        ((childByName2?.height ?? 0) +
+        ((logoSprite?.height ?? 0) +
           50 +
-          (childByName3?.height ?? 0) +
+          (loadingTextField?.height ?? 0) +
           gap +
           (fileLoadingBar?.height ?? 0) +
           gap / 2 +
@@ -225,13 +234,13 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
         2,
     );
     // end patch 069-loading-screen
-    if (childByName2 != null) {
-      childByName2.y = nextY;
-      nextY = childByName2.y + childByName2.height;
+    if (logoSprite != null) {
+      logoSprite.y = nextY;
+      nextY = logoSprite.y + logoSprite.height;
     }
-    if (childByName3 != null) {
-      childByName3.y = nextY + 50;
-      nextY = childByName3.y + childByName3.height + gap;
+    if (loadingTextField != null) {
+      loadingTextField.y = nextY + 50;
+      nextY = loadingTextField.y + loadingTextField.height + gap;
     }
     if (fileLoadingBar != null) {
       fileLoadingBar.y = nextY;
@@ -250,38 +259,38 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
     let LOADING_BAR_HEIGHT = HabboLoadingScreen.LOADING_BAR_HEIGHT;
     let LOADING_BAR_BORDER_WIDTH = HabboLoadingScreen.LOADING_BAR_BORDER_WIDTH;
     let LOADING_BAR_BORDER_SPACING = HabboLoadingScreen.LOADING_BAR_BORDER_SPACING;
-    let childByName = this.getChildByName(HabboLoadingScreen.FILE_LOADING_BAR);
-    if (childByName == null) return;
-    let childByName2 = childByName.getChildByName(HabboLoadingScreen.FILE_BAR_SPRITE);
-    if (childByName2 == null) return;
-    childByName2.x = LOADING_BAR_BORDER_WIDTH + LOADING_BAR_BORDER_SPACING;
-    childByName2.y = LOADING_BAR_BORDER_WIDTH + LOADING_BAR_BORDER_SPACING;
-    childByName2.graphics.clear();
+    let fileLoadingBar = this.getChildByName(HabboLoadingScreen.FILE_LOADING_BAR);
+    if (fileLoadingBar == null) return;
+    let fileBarSprite = fileLoadingBar.getChildByName(HabboLoadingScreen.FILE_BAR_SPRITE);
+    if (fileBarSprite == null) return;
+    fileBarSprite.x = LOADING_BAR_BORDER_WIDTH + LOADING_BAR_BORDER_SPACING;
+    fileBarSprite.y = LOADING_BAR_BORDER_WIDTH + LOADING_BAR_BORDER_SPACING;
+    fileBarSprite.graphics.clear();
     let barHeight = LOADING_BAR_HEIGHT - LOADING_BAR_BORDER_WIDTH * 2 - LOADING_BAR_BORDER_SPACING * 2;
     let barWidth = (LOADING_BAR_WIDTH - LOADING_BAR_BORDER_WIDTH * 2 - LOADING_BAR_BORDER_SPACING * 2) * progress;
-    childByName2.graphics.beginFill(0);
-    childByName2.graphics.drawRect(
+    fileBarSprite.graphics.beginFill(0);
+    fileBarSprite.graphics.drawRect(
       -1,
       -1,
       LOADING_BAR_WIDTH - LOADING_BAR_BORDER_WIDTH * 2,
       LOADING_BAR_HEIGHT - LOADING_BAR_BORDER_SPACING * 2,
     );
-    childByName2.graphics.endFill();
-    childByName2.graphics.beginFill(12241619);
-    childByName2.graphics.drawRect(0, 0, barWidth, barHeight / 2);
-    childByName2.graphics.endFill();
-    childByName2.graphics.beginFill(9216429);
-    childByName2.graphics.drawRect(0, barHeight / 2, barWidth, barHeight / 2 + 1);
-    childByName2.graphics.endFill();
+    fileBarSprite.graphics.endFill();
+    fileBarSprite.graphics.beginFill(12241619);
+    fileBarSprite.graphics.drawRect(0, 0, barWidth, barHeight / 2);
+    fileBarSprite.graphics.endFill();
+    fileBarSprite.graphics.beginFill(9216429);
+    fileBarSprite.graphics.drawRect(0, barHeight / 2, barWidth, barHeight / 2 + 1);
+    fileBarSprite.graphics.endFill();
   }
   updateLoadingBar(progress) {
     // patch 040-loader-progress
     this._progress = progress;
     this.updateLoadingBarProgression(progress);
     // end patch 040-loader-progress
-    let childByName = this.getChildByName(HabboLoadingScreen.LOADING_NUMBER_TEXT_FIELD);
-    if (childByName != null) {
-      childByName.text = `${Math.round(progress * 100)}%`;
+    let loadingNumberTextField = this.getChildByName(HabboLoadingScreen.LOADING_NUMBER_TEXT_FIELD);
+    if (loadingNumberTextField != null) {
+      loadingNumberTextField.text = `${Math.round(progress * 100)}%`;
     }
   }
   showError(message) {
@@ -290,22 +299,22 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
       this._barProgressTimer.removeEventListener(TimerEvent.TIMER, this.onBarProgressEvent);
       this._barProgressTimer = null;
     }
-    let childByName = this.getChildByName(HabboLoadingScreen.TEXT_FIELD);
-    if (childByName != null) {
-      childByName.htmlText = "${client.loading.failed}";
+    let loadingTextField = this.getChildByName(HabboLoadingScreen.TEXT_FIELD);
+    if (loadingTextField != null) {
+      loadingTextField.htmlText = "${client.loading.failed}";
       if (
-        childByName.text === "" ||
-        childByName.text === "client.loading.failed" ||
-        childByName.text === "${client.loading.failed}"
+        loadingTextField.text === "" ||
+        loadingTextField.text === "client.loading.failed" ||
+        loadingTextField.text === "${client.loading.failed}"
       ) {
-        childByName.text = "Loading failed";
+        loadingTextField.text = "Loading failed";
       }
-      childByName.width = childByName.textWidth + 6;
-      childByName.height = childByName.textHeight + 6;
+      loadingTextField.width = loadingTextField.textWidth + 6;
+      loadingTextField.height = loadingTextField.textHeight + 6;
     }
-    let childByName2 = this.getChildByName(HabboLoadingScreen.LOADING_NUMBER_TEXT_FIELD);
-    if (childByName2 != null) {
-      childByName2.text = "";
+    let loadingNumberTextField = this.getChildByName(HabboLoadingScreen.LOADING_NUMBER_TEXT_FIELD);
+    if (loadingNumberTextField != null) {
+      loadingNumberTextField.text = "";
     }
     let errorTextField = this.getChildByName(HabboLoadingScreen.ERROR_TEXT_FIELD);
     if (errorTextField == null) {
@@ -372,8 +381,8 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
     if (this._barProgressValue === 100) {
       if (this._revolvingTextPending) {
         let loadingTexts = this._revolvingLoadingText?.split("/") ?? [];
-        let childByName = this.getChildByName(HabboLoadingScreen.TEXT_FIELD);
-        if (childByName != null) {
+        let oldTextField = this.getChildByName(HabboLoadingScreen.TEXT_FIELD);
+        if (oldTextField != null) {
           this.removeElement_(HabboLoadingScreen.TEXT_FIELD);
           let textField = LoaderUI.createTextField(
             loadingTexts[this._revolvingTextIndex] ?? "",
@@ -386,7 +395,7 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
             TextFormatAlign.CENTER,
           );
           textField.x = (this.width - textField.width) / 2;
-          textField.y = childByName.y;
+          textField.y = oldTextField.y;
           textField.name = HabboLoadingScreen.TEXT_FIELD;
           this.addChild(textField);
         }
@@ -410,9 +419,9 @@ var HabboLoadingScreen = class HabboLoadingScreen extends FlashSprite {
     return Math.floor(Math.random() * (max - min + 1)) + min;
   }
   removeElement_(name) {
-    let childByName = this.getChildByName(name);
-    if (childByName != null) {
-      this.removeChild(childByName);
+    let child = this.getChildByName(name);
+    if (child != null) {
+      this.removeChild(child);
     }
   }
 };

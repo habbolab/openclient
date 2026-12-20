@@ -45,7 +45,7 @@ var MeMenuMainView = class MeMenuMainView {
   get window() {
     return this._window;
   }
-  setIconAssets(elementName, t, normalAssetName = null, hoverAssetName = null) {
+  setIconAssets(elementName, viewType, normalAssetName = null, hoverAssetName = null) {
     let assetNames = this._icons.get(elementName);
     if (assetNames != null) {
       if (normalAssetName != null) {
@@ -57,8 +57,8 @@ var MeMenuMainView = class MeMenuMainView {
       this.setElementImage(elementName, normalAssetName ?? assetNames[0]);
     }
   }
-  updateUnseenItemCount(e, t) {
-    switch (e) {
+  updateUnseenItemCount(elementType, count) {
+    switch (elementType) {
       case MeMenuMainView.VIEW_ELEMENT_TYPE_MINI_MAIL:
         this.updateUnseenCounter("minimail", this._widget?.unreadMiniMailMessageCount ?? 0);
         break;
@@ -72,9 +72,9 @@ var MeMenuMainView = class MeMenuMainView {
       assetName += "_simple";
       isSimple = true;
     }
-    let assetByName = this._widget.assets?.getAssetByName(assetName);
-    if (assetByName != null) {
-      this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
+    let asset = this._widget.assets?.getAssetByName(assetName);
+    if (asset != null) {
+      this._window = this._widget.windowManager?.buildFromXML(asset.content);
     }
     if (this._window == null) throw new Error("Failed to construct me menu main window from XML!");
     this._window.name = windowName;
@@ -91,8 +91,8 @@ var MeMenuMainView = class MeMenuMainView {
         this._widget.handler.container?.sessionDataManager?.isPerkAllowed(PerkEnum.USE_GUIDE_TOOL) ?? false,
       );
     }
-    for (let [iconName, o] of this._icons.entries()) {
-      let imageAssetName = o[0];
+    for (let [iconName, iconInfo] of this._icons.entries()) {
+      let imageAssetName = iconInfo[0];
       let blend = 1;
       switch (iconName) {
         case "dance_icon":
@@ -138,20 +138,20 @@ var MeMenuMainView = class MeMenuMainView {
       this.setElementImage(iconName, imageAssetName, blend);
     }
     for (let i = 0; i < this._window.numChildren; i++) {
-      let o = this._window.getChildAt(i);
-      o?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-      o?.addEventListener(WindowMouseEvent.OVER, this.onMouseOverOrOut);
-      o?.addEventListener(WindowMouseEvent.OUT, this.onMouseOverOrOut);
+      let child = this._window.getChildAt(i);
+      child?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+      child?.addEventListener(WindowMouseEvent.OVER, this.onMouseOverOrOut);
+      child?.addEventListener(WindowMouseEvent.OUT, this.onMouseOverOrOut);
     }
   }
   updateUnseenCounter(elementName, count) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName == null) return;
-    let counter = childByName.findChildByName("unseen_counter");
+    let element = this._window?.findChildByName(elementName);
+    if (element == null) return;
+    let counter = element.findChildByName("unseen_counter");
     if (count === 0) {
       if (counter != null) {
-        childByName.removeChild(counter);
-        childByName.invalidate();
+        element.removeChild(counter);
+        element.invalidate();
       }
       return;
     }
@@ -159,13 +159,13 @@ var MeMenuMainView = class MeMenuMainView {
       counter = this._widget?.windowManager?.createUnseenItemCounter() ?? null;
       if (counter == null) return;
       counter.name = "unseen_counter";
-      childByName.addChild(counter);
+      element.addChild(counter);
     }
-    let childByName2 = counter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
-    if (childByName2 != null) {
-      childByName2.text = count > 0 ? count.toString() : " ";
+    let valueElement = counter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
+    if (valueElement != null) {
+      valueElement.text = count > 0 ? count.toString() : " ";
     }
-    counter.x = childByName.width - counter.width - 5;
+    counter.x = element.width - counter.width - 5;
     counter.y = 5;
   }
   getClubAssetNameBase() {
@@ -180,19 +180,19 @@ var MeMenuMainView = class MeMenuMainView {
     }
   }
   setElementImage(elementName, assetName, blend = 1) {
-    let childByName = this._window?.findChildByName(elementName);
+    let element = this._window?.findChildByName(elementName);
     let image = this._widget?.assets?.getAssetByName(assetName)?.content?.clone() ?? null;
-    if (childByName == null || image == null) return;
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-    let x = Math.floor((childByName.width - image.width) / 2);
-    let y = Math.floor((childByName.height - image.height) / 2);
-    childByName.bitmap.copyPixels(image, image.rect, new FlashPoint(x, y));
-    childByName.blend = blend;
+    if (element == null || image == null) return;
+    element.bitmap = new BitmapData(element.width, element.height, true, 0);
+    let x = Math.floor((element.width - image.width) / 2);
+    let y = Math.floor((element.height - image.height) / 2);
+    element.bitmap.copyPixels(image, image.rect, new FlashPoint(x, y));
+    element.blend = blend;
   }
   setElementText(elementName, text) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.text = text;
+    let element = this._window?.findChildByName(elementName);
+    if (element != null) {
+      element.text = text;
     }
   }
   onButtonClicked = __name((event) => {

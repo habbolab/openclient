@@ -16,13 +16,13 @@ var GuildSettingsCtrl = class GuildSettingsCtrl {
   _rbTypePrivate = null;
   _cbMemberRights = null;
   prepare(window) {
-    let stepContainer5 = window.findChildByName("step_cont_5");
-    if (stepContainer5 != null) {
-      this._guildSelector = stepContainer5.findChildByName("group_type_selector");
-      this._rbTypeRegular = stepContainer5.findChildByName("rb_type_regular");
-      this._rbTypeExclusive = stepContainer5.findChildByName("rb_type_exclusive");
-      this._rbTypePrivate = stepContainer5.findChildByName("rb_type_private");
-      this._cbMemberRights = stepContainer5.findChildByName("cb_member_rights");
+    let settingsContainer = window.findChildByName("step_cont_5");
+    if (settingsContainer != null) {
+      this._guildSelector = settingsContainer.findChildByName("group_type_selector");
+      this._rbTypeRegular = settingsContainer.findChildByName("rb_type_regular");
+      this._rbTypeExclusive = settingsContainer.findChildByName("rb_type_exclusive");
+      this._rbTypePrivate = settingsContainer.findChildByName("rb_type_private");
+      this._cbMemberRights = settingsContainer.findChildByName("cb_member_rights");
       if (this._rbTypeRegular != null) {
         this._rbTypeRegular.procedure = this.onRegularGuildType;
       }

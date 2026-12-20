@@ -43,7 +43,7 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     this.hideDetails();
     this.updateList();
   }
-  removeOfferIds(e) {}
+  removeOfferIds(offerIds) {}
   updateStats() {
     if (this.marketPlace?.localization == null || this._window == null) return;
     let itemStats = this.marketPlace.itemStats;
@@ -76,20 +76,20 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     if (chartBitmap != null) {
       chartBitmap.bitmap = null;
       chartBitmap.bitmap = new BitmapData(chartBitmap.width, chartBitmap.height, true, 16777215);
-      let f = chart.draw(chartBitmap.width, chartBitmap.height);
-      chartBitmap.bitmap.draw(f);
-      f.dispose();
+      let chartImage = chart.draw(chartBitmap.width, chartBitmap.height);
+      chartBitmap.bitmap.draw(chartImage);
+      chartImage.dispose();
     }
     let chartTitle = detailsContainer.findChildByName("chart_title");
     if (chartTitle != null) {
-      let f;
+      let chartTitleKey;
       if (chart.available) {
-        f = `catalog.marketplace.offer_details.chart_title.${selected.name}`;
-        this.marketPlace.localization.registerParameter(f, "days", itemStats.historyLength.toString());
+        chartTitleKey = `catalog.marketplace.offer_details.chart_title.${selected.name}`;
+        this.marketPlace.localization.registerParameter(chartTitleKey, "days", itemStats.historyLength.toString());
       } else {
-        f = "catalog.marketplace.offer_details.chart_title.not_available";
+        chartTitleKey = "catalog.marketplace.offer_details.chart_title.not_available";
       }
-      chartTitle.caption = this.marketPlace.localization.getLocalization(f);
+      chartTitle.caption = this.marketPlace.localization.getLocalization(chartTitleKey);
     }
   }
   get marketPlace() {
@@ -166,8 +166,8 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
   }
   updateStatusDisplay(status, shownCount = -1, totalCount = -1) {
     if (this.marketPlace?.localization == null || this.window == null) return;
-    let statusText2 = this.window.findChildByName("status_text");
-    if (statusText2 == null) return;
+    let statusTextField = this.window.findChildByName("status_text");
+    if (statusTextField == null) return;
     let statusText = "";
     if (status === MarketPlaceCatalogWidget.STATUS_SEARCHING) {
       statusText = this.marketPlace.localization.getLocalization("catalog.marketplace.searching");
@@ -185,7 +185,7 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
         }
       }
     }
-    statusText2.caption = statusText;
+    statusTextField.caption = statusText;
   }
   updateList() {
     let latestOffers = this.marketPlace?.latestOffers();
@@ -238,35 +238,37 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     }
     let itemPrice = itemWindow.findChildByName("item_price");
     if (itemPrice != null) {
-      let d = this.marketPlace.localization.getLocalization("catalog.marketplace.offer.price_public_item.currency");
-      d = d.replace("%price%", `${marketPlaceOfferData.price}`);
-      d = d.replace(
+      let priceText = this.marketPlace.localization.getLocalization(
+        "catalog.marketplace.offer.price_public_item.currency",
+      );
+      priceText = priceText.replace("%price%", `${marketPlaceOfferData.price}`);
+      priceText = priceText.replace(
         "%average%",
         marketPlaceOfferData.averagePrice !== 0 ? `${marketPlaceOfferData.averagePrice}` : " - ",
       );
-      d = d.replace(
+      priceText = priceText.replace(
         "%currency%",
         this.marketPlace.localization.getLocalization(
           marketPlaceOfferData.isNft ? "catalog.marketplace.offer.emeralds" : "catalog.marketplace.offer.credits",
         ),
       );
-      itemPrice.caption = d;
+      itemPrice.caption = priceText;
     }
     let offerCountField = itemWindow.findChildByName("offer_count");
     if (offerCountField != null) {
-      let d = this.marketPlace.localization.getLocalization("catalog.marketplace.offer_count");
-      d = d.replace("%count%", `${marketPlaceOfferData.offerCount}`);
-      offerCountField.caption = d;
+      let offerCountText = this.marketPlace.localization.getLocalization("catalog.marketplace.offer_count");
+      offerCountText = offerCountText.replace("%count%", `${marketPlaceOfferData.offerCount}`);
+      offerCountField.caption = offerCountText;
     }
     updateItemUsageState(itemWindow, marketPlaceOfferData, this.marketPlace.localization);
     if (marketPlaceOfferData.image == null) {
-      let d = PooledChatBubble(this.page?.viewer.roomEngine ?? null, marketPlaceOfferData, this);
-      if (d != null) {
-        if (d.data != null) {
-          marketPlaceOfferData.image = d.data;
+      let pooledImage = PooledChatBubble(this.page?.viewer.roomEngine ?? null, marketPlaceOfferData, this);
+      if (pooledImage != null) {
+        if (pooledImage.data != null) {
+          marketPlaceOfferData.image = pooledImage.data;
         }
-        marketPlaceOfferData.imageCallback = d.id;
-        itemWindow.id = d.id;
+        marketPlaceOfferData.imageCallback = pooledImage.id;
+        itemWindow.id = pooledImage.id;
       }
     }
     if (marketPlaceOfferData.image != null) {
@@ -283,12 +285,12 @@ var MarketPlaceCatalogWidget = class MarketPlaceCatalogWidget extends CatalogWid
     if (this.disposed || this.marketPlace == null || this._itemList == null || this._offers == null) return;
     let listItems = [];
     if (this._itemList.groupListItemsWithID(callbackId, listItems) > 0)
-      for (let a of listItems) {
-        drawMarketplaceItemImage(a, bitmapData);
-        a.id = 0;
+      for (let listItem of listItems) {
+        drawMarketplaceItemImage(listItem, bitmapData);
+        listItem.id = 0;
       }
-    for (let a of this._offers.getKeys()) {
-      let value = this._offers.getValue(a);
+    for (let offerId of this._offers.getKeys()) {
+      let value = this._offers.getValue(offerId);
       if (value?.imageCallback === callbackId) {
         value.imageCallback = 0;
         value.image = bitmapData;

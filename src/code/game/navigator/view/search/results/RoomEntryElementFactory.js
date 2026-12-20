@@ -38,7 +38,7 @@ var RoomEntryElementFactory = class {
     this.requireChildWindow(element, "grouphome_icon").visible = guestRoomData.groupBadgeCode !== "";
     return element;
   }
-  getNewTileElement(guestRoomData, t) {
+  getNewTileElement(guestRoomData, backgroundColor) {
     if (!this._tileEntryTemplate) throw new Error("Tile entry template must be set before rendering.");
     let element = this._tileEntryTemplate.clone();
     this.updateCommonEntryElements(element, guestRoomData, true);
@@ -159,9 +159,9 @@ var RoomEntryElementFactory = class {
     }
   }
   requireChildWindow(parent, name) {
-    let childByName = parent.findChildByName(name);
-    if (childByName == null) throw new Error(`Missing room entry child window: ${name}`);
-    return childByName;
+    let child = parent.findChildByName(name);
+    if (child == null) throw new Error(`Missing room entry child window: ${name}`);
+    return child;
   }
   wrapCallback(callback) {
     return callback;

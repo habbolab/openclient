@@ -98,10 +98,10 @@ var CatalogViewer = class {
       product == null
         ? null
         : offers.find(
-            (d) =>
-              d.offerId === selectedOffer?.offerId &&
-              d.product?.productType === product.productType &&
-              d.product.productClassId === product.productClassId,
+            (offer) =>
+              offer.offerId === selectedOffer?.offerId &&
+              offer.product?.productType === product.productType &&
+              offer.product.productClassId === product.productClassId,
           );
     this.disposeCurrentPage();
     let catalogPage = new CatalogPage(

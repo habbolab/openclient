@@ -62,14 +62,14 @@ var AvatarEditorGridView = class AvatarEditorGridView {
       if (this._notification != null) {
         this._notification.visible = false;
       }
-      for (let a of this._paletteGrids) a?.removeGridItems();
-      for (let a of categoryData.parts) {
-        if (a.view != null) {
-          this._partGrid.addGridItem(a.view);
-          a.view.addEventListener?.(WindowMouseEvent.CLICK, this.onGridItemClicked);
+      for (let paletteGrid of this._paletteGrids) paletteGrid?.removeGridItems();
+      for (let part of categoryData.parts) {
+        if (part.view != null) {
+          this._partGrid.addGridItem(part.view);
+          part.view.addEventListener?.(WindowMouseEvent.CLICK, this.onGridItemClicked);
         }
-        if (a.isSelected) {
-          this.showPalettes(a.colorLayerCount);
+        if (part.isSelected) {
+          this.showPalettes(part.colorLayerCount);
         }
       }
       for (let i = 0; i < AvatarEditorGridView.MAX_COLOR_LAYERS; i++) {

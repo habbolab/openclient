@@ -9,7 +9,7 @@ var IlluminaHeaderPreset = class extends HeaderPreset {
   }
   setupPreset(
     name,
-    t,
+    holder,
     buttonMode,
     onApplySnapshot,
     onViewInMenu,
@@ -19,7 +19,7 @@ var IlluminaHeaderPreset = class extends HeaderPreset {
   ) {
     super.setupPreset(
       name,
-      t,
+      holder,
       buttonMode,
       onApplySnapshot,
       onViewInMenu,
@@ -28,7 +28,7 @@ var IlluminaHeaderPreset = class extends HeaderPreset {
       sourceTypeSelectorParam,
     );
   }
-  createTopHeaderElement_(name, t) {
+  createTopHeaderElement_(name, holder) {
     let nameParts = this.getNameParts(name);
     let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
     textParam.fontSize = 11;

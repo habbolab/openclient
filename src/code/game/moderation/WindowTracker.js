@@ -33,11 +33,11 @@ var WindowTracker = class {
       }
       trackedWindow.show();
       let frame = existing.getFrame();
-      let frame2 = trackedWindow.getFrame();
-      frame2.x = useBounds ? boundsX : frame.x;
-      frame2.y = useBounds ? boundsY : frame.y;
-      frame2.width = useBounds ? boundsWidth : frame.width;
-      frame2.height = useBounds ? boundsHeight : frame.height;
+      let trackedFrame = trackedWindow.getFrame();
+      trackedFrame.x = useBounds ? boundsX : frame.x;
+      trackedFrame.y = useBounds ? boundsY : frame.y;
+      trackedFrame.width = useBounds ? boundsWidth : frame.width;
+      trackedFrame.height = useBounds ? boundsHeight : frame.height;
       this.getWindowsForType(trackedWindow.getType()).set(trackedWindow.getId(), trackedWindow);
       existing.dispose();
       return;

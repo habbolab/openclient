@@ -44,13 +44,13 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
       (wiredVariable) => this.variableSelectionFilter(wiredVariable),
     );
     let label = this.createLabel("${wiredfurni.params.link.key}");
-    let label2 = this.createLabel("${wiredfurni.params.link.value}");
-    let label3 = this.createLabel("${wiredfurni.params.link.message}");
-    let labelWidth = Math.max(label.width, label2.width, label3.width) | 0;
-    label.width = label2.width = label3.width = labelWidth;
-    this._valueRow = presetManager.createSimpleListView(false, [label2, this._value]);
+    let valueLabel = this.createLabel("${wiredfurni.params.link.value}");
+    let messageLabel = this.createLabel("${wiredfurni.params.link.message}");
+    let labelWidth = Math.max(label.width, valueLabel.width, messageLabel.width) | 0;
+    label.width = valueLabel.width = messageLabel.width = labelWidth;
+    this._valueRow = presetManager.createSimpleListView(false, [valueLabel, this._value]);
     this._message = presetManager.createTextInput(new TextInputParam("", LinkDataframeCodec.MAX_MESSAGE_BYTES));
-    this._messageRow = presetManager.createSimpleListView(false, [label3, this._message]);
+    this._messageRow = presetManager.createSimpleListView(false, [messageLabel, this._message]);
     this._content = presetManager.createSimpleListView(true, [
       presetManager.createSimpleListView(false, [label, this._key, this._mode]),
       this._valueRow,

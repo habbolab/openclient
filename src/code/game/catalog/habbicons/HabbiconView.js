@@ -396,28 +396,25 @@ var HabbiconView = class HabbiconView {
     habbiconAlbumModel.favouriteGroups = this.createFavouriteTrayGroups(habbiconAlbumModel);
     return habbiconAlbumModel;
   }
-  createEntryFromData(unknownHabboCommunicationMessagesParserHabbicons2, habbiconSetModel) {
-    if (unknownHabboCommunicationMessagesParserHabbicons2 == null) return null;
+  createEntryFromData(shopHabbicon, habbiconSetModel) {
+    if (shopHabbicon == null) return null;
     let habbiconEntryModel = new HabbiconEntryModel();
-    habbiconEntryModel.id = String(unknownHabboCommunicationMessagesParserHabbicons2.habbiconId);
-    habbiconEntryModel.habbiconId = unknownHabboCommunicationMessagesParserHabbicons2.habbiconId;
-    habbiconEntryModel.collectionId = unknownHabboCommunicationMessagesParserHabbicons2.collectionId;
+    habbiconEntryModel.id = String(shopHabbicon.habbiconId);
+    habbiconEntryModel.habbiconId = shopHabbicon.habbiconId;
+    habbiconEntryModel.collectionId = shopHabbicon.collectionId;
     habbiconEntryModel.collectionName = habbiconSetModel.name;
     habbiconEntryModel.collectionTitle = habbiconSetModel.title;
-    habbiconEntryModel.name = this.resolveHabbiconDisplayName(
-      unknownHabboCommunicationMessagesParserHabbicons2.habbiconId,
-      unknownHabboCommunicationMessagesParserHabbicons2.name,
-    );
+    habbiconEntryModel.name = this.resolveHabbiconDisplayName(shopHabbicon.habbiconId, shopHabbicon.name);
     habbiconEntryModel.description = "Server-driven habbicon state and price.";
     habbiconEntryModel.collectionHabbiconCount = habbiconSetModel.habbicons.length;
-    habbiconEntryModel.state = unknownHabboCommunicationMessagesParserHabbicons2.state;
+    habbiconEntryModel.state = shopHabbicon.state;
     habbiconEntryModel.favorite = habbiconEntryModel.state === HabbiconState.FAVORITED;
     habbiconEntryModel.owned = habbiconEntryModel.favorite || habbiconEntryModel.state === HabbiconState.OWNED;
     habbiconEntryModel.claimable = habbiconEntryModel.state === HabbiconState.CLAIMABLE;
     habbiconEntryModel.isReward = false;
-    habbiconEntryModel.priceCredits = unknownHabboCommunicationMessagesParserHabbicons2.priceCredits;
-    habbiconEntryModel.priceActivityPoints = unknownHabboCommunicationMessagesParserHabbicons2.priceActivityPoints;
-    habbiconEntryModel.activityPointType = unknownHabboCommunicationMessagesParserHabbicons2.activityPointType;
+    habbiconEntryModel.priceCredits = shopHabbicon.priceCredits;
+    habbiconEntryModel.priceActivityPoints = shopHabbicon.priceActivityPoints;
+    habbiconEntryModel.activityPointType = shopHabbicon.activityPointType;
     habbiconEntryModel.purchasable =
       habbiconEntryModel.state === HabbiconState.NOT_OWNED && this.hasHabbiconPrice(habbiconEntryModel);
     habbiconEntryModel.color = this.seededColor(
@@ -425,18 +422,16 @@ var HabbiconView = class HabbiconView {
     );
     return habbiconEntryModel;
   }
-  createRewardEntry(unknownHabboCommunicationMessagesParserHabbicons3, habbiconSetModel) {
-    if (unknownHabboCommunicationMessagesParserHabbicons3.rewardHabbiconId <= 0) return null;
-    let rewardState = unknownHabboCommunicationMessagesParserHabbicons3.rewardState;
+  createRewardEntry(shopCollection, habbiconSetModel) {
+    if (shopCollection.rewardHabbiconId <= 0) return null;
+    let rewardState = shopCollection.rewardState;
     let habbiconEntryModel = new HabbiconEntryModel();
-    habbiconEntryModel.id = "reward_" + unknownHabboCommunicationMessagesParserHabbicons3.rewardHabbiconId;
-    habbiconEntryModel.habbiconId = unknownHabboCommunicationMessagesParserHabbicons3.rewardHabbiconId;
-    habbiconEntryModel.collectionId = unknownHabboCommunicationMessagesParserHabbicons3.collectionId;
+    habbiconEntryModel.id = "reward_" + shopCollection.rewardHabbiconId;
+    habbiconEntryModel.habbiconId = shopCollection.rewardHabbiconId;
+    habbiconEntryModel.collectionId = shopCollection.collectionId;
     habbiconEntryModel.collectionName = habbiconSetModel.name;
     habbiconEntryModel.collectionTitle = habbiconSetModel.title;
-    habbiconEntryModel.name = this.resolveHabbiconDisplayName(
-      unknownHabboCommunicationMessagesParserHabbicons3.rewardHabbiconId,
-    );
+    habbiconEntryModel.name = this.resolveHabbiconDisplayName(shopCollection.rewardHabbiconId);
     habbiconEntryModel.description = "Collection reward habbicon.";
     habbiconEntryModel.collectionHabbiconCount = habbiconSetModel.habbicons.length;
     habbiconEntryModel.state = rewardState;
@@ -447,7 +442,7 @@ var HabbiconView = class HabbiconView {
     habbiconEntryModel.isReward = true;
     habbiconEntryModel.priceCredits = 0;
     habbiconEntryModel.priceActivityPoints = 0;
-    habbiconEntryModel.activityPointType = unknownHabboCommunicationMessagesParserHabbicons3.activityPointType;
+    habbiconEntryModel.activityPointType = shopCollection.activityPointType;
     habbiconEntryModel.color = this.seededColor(
       (habbiconEntryModel.habbiconId * 37 + habbiconEntryModel.collectionId * 11) | 0,
     );
@@ -496,22 +491,22 @@ var HabbiconView = class HabbiconView {
     return trayGroups;
   }
   createTrayGroup(habbiconSetModel, habbicons) {
-    let habbiconSetModel2 = new HabbiconSetModel();
-    habbiconSetModel2.id = habbiconSetModel.id;
-    habbiconSetModel2.collectionId = habbiconSetModel.collectionId;
-    habbiconSetModel2.name = habbiconSetModel.name;
-    habbiconSetModel2.title = habbiconSetModel.title;
-    habbiconSetModel2.description = habbiconSetModel.description;
-    habbiconSetModel2.collectionImage = habbiconSetModel.collectionImage;
-    habbiconSetModel2.habbicons = habbicons;
-    habbiconSetModel2.rewardHabbicon = null;
-    habbiconSetModel2.completed = habbiconSetModel.completed;
-    habbiconSetModel2.total = habbiconSetModel.total;
-    habbiconSetModel2.priceCredits = habbiconSetModel.priceCredits;
-    habbiconSetModel2.priceActivityPoints = habbiconSetModel.priceActivityPoints;
-    habbiconSetModel2.activityPointType = habbiconSetModel.activityPointType;
-    habbiconSetModel2.canBuy = habbiconSetModel.canBuy;
-    return habbiconSetModel2;
+    let trayGroup = new HabbiconSetModel();
+    trayGroup.id = habbiconSetModel.id;
+    trayGroup.collectionId = habbiconSetModel.collectionId;
+    trayGroup.name = habbiconSetModel.name;
+    trayGroup.title = habbiconSetModel.title;
+    trayGroup.description = habbiconSetModel.description;
+    trayGroup.collectionImage = habbiconSetModel.collectionImage;
+    trayGroup.habbicons = habbicons;
+    trayGroup.rewardHabbicon = null;
+    trayGroup.completed = habbiconSetModel.completed;
+    trayGroup.total = habbiconSetModel.total;
+    trayGroup.priceCredits = habbiconSetModel.priceCredits;
+    trayGroup.priceActivityPoints = habbiconSetModel.priceActivityPoints;
+    trayGroup.activityPointType = habbiconSetModel.activityPointType;
+    trayGroup.canBuy = habbiconSetModel.canBuy;
+    return trayGroup;
   }
   updateSetProgress(habbiconSetModel) {
     habbiconSetModel.completed = 0;
@@ -545,26 +540,17 @@ var HabbiconView = class HabbiconView {
       }
     }
   }
-  resolveCollectionTitle(unknownHabboCommunicationMessagesParserHabbicons3) {
-    return unknownHabboCommunicationMessagesParserHabbicons3 == null ||
-      unknownHabboCommunicationMessagesParserHabbicons3.name == null ||
-      unknownHabboCommunicationMessagesParserHabbicons3.name.length === 0
+  resolveCollectionTitle(shopCollection) {
+    return shopCollection == null || shopCollection.name == null || shopCollection.name.length === 0
       ? "Habbicon Collection"
-      : this.localize(
-          "habbicon_collection_" + unknownHabboCommunicationMessagesParserHabbicons3.name.toLowerCase() + "_name",
-          unknownHabboCommunicationMessagesParserHabbicons3.name,
-        );
+      : this.localize("habbicon_collection_" + shopCollection.name.toLowerCase() + "_name", shopCollection.name);
   }
-  resolveCollectionDescription(unknownHabboCommunicationMessagesParserHabbicons3) {
-    return unknownHabboCommunicationMessagesParserHabbicons3 == null ||
-      unknownHabboCommunicationMessagesParserHabbicons3.name == null ||
-      unknownHabboCommunicationMessagesParserHabbicons3.name.length === 0
+  resolveCollectionDescription(shopCollection) {
+    return shopCollection == null || shopCollection.name == null || shopCollection.name.length === 0
       ? ""
       : this.localize(
-          "habbicon_collection_" +
-            unknownHabboCommunicationMessagesParserHabbicons3.name.toLowerCase() +
-            "_description",
-          unknownHabboCommunicationMessagesParserHabbicons3.name + " set description",
+          "habbicon_collection_" + shopCollection.name.toLowerCase() + "_description",
+          shopCollection.name + " set description",
         );
   }
   resolveHabbiconDisplayName(habbiconId, fallbackName = null) {
@@ -597,7 +583,7 @@ var HabbiconView = class HabbiconView {
       habbiconEntryModel != null && (habbiconEntryModel.priceCredits > 0 || habbiconEntryModel.priceActivityPoints > 0)
     );
   }
-  getPriceIconStyle(e, priceActivityPoints, activityPointType) {
+  getPriceIconStyle(priceCredits, priceActivityPoints, activityPointType) {
     return ActivityPointTypeEnum.getIconStyleFor(
       priceActivityPoints > 0 ? activityPointType : ActivityPointTypeEnum.CREDITS,
       this._controller.configuration,

@@ -64,12 +64,12 @@ Parser.prototype.parseLongDateTime = function () {
 };
 Parser.prototype.parseVersion = function (divisor) {
   var uShort = getUShort(this.data, this.offset + this.relativeOffset);
-  var uShort2 = getUShort(this.data, this.offset + this.relativeOffset + 2);
+  var minorUShort = getUShort(this.data, this.offset + this.relativeOffset + 2);
   this.relativeOffset += 4;
   if (divisor === void 0) {
     divisor = 4096;
   }
-  return uShort + uShort2 / divisor / 10;
+  return uShort + minorUShort / divisor / 10;
 };
 Parser.prototype.skip = function (type, count) {
   if (count === void 0) {

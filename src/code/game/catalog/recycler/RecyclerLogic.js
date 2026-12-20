@@ -106,7 +106,7 @@ var RecyclerLogic = class RecyclerLogic {
       this.updateRecyclerSlots(),
       this.updateRecyclerButton());
   }
-  setFinished(finishedStatus, t) {
+  setFinished(finishedStatus, prizeId) {
     if (this.statusActive && ((this._localStatus = RecyclerLogic.STATUS_READY), !!this.systemActive)) {
       switch (finishedStatus) {
         case RecyclerFinishedMessageEvent.FINISHED_OK:
@@ -125,7 +125,7 @@ var RecyclerLogic = class RecyclerLogic {
   getSlotContent(slotIndex) {
     return slotIndex < 0 || slotIndex >= this._furniSlotItems.length ? null : this._furniSlotItems[slotIndex];
   }
-  placeObjectAtSlot(slotIndex, t, category, typeId, xxxExtra, useFirstFreeSlot = false) {
+  placeObjectAtSlot(slotIndex, objectId, category, typeId, xxxExtra, useFirstFreeSlot = false) {
     if (!this.ready) return;
     let slotItem;
     if (!useFirstFreeSlot) {
@@ -237,7 +237,7 @@ var RecyclerLogic = class RecyclerLogic {
   isTradingActive() {
     return this._catalog?.tradingActive ?? false;
   }
-  onAlertClose = __name((alert, t) => {
+  onAlertClose = __name((alert, event) => {
     alert?.dispose();
   }, "onAlertClose");
 };

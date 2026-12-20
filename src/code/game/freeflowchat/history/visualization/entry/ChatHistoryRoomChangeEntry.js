@@ -16,16 +16,16 @@ var ChatHistoryRoomChangeEntry = class ChatHistoryRoomChangeEntry {
     textField.antiAliasType = "advanced";
     textField.embedFonts = true;
     textField.gridFitType = "pixel";
-    let textField2 = new TextField();
-    textField2.defaultTextFormat = ChatHistoryLayoutEnum.TEXT_FORMAT_TIMESTAMP;
-    textField2.text = formatCurrentTimeStamp();
-    textField2.width = textField2.textWidth + 5;
-    textField2.height = textField2.textHeight + 5;
-    textField2.thickness = -15;
-    textField2.sharpness = 80;
-    textField2.antiAliasType = "advanced";
-    textField2.embedFonts = true;
-    textField2.gridFitType = "pixel";
+    let timeStampField = new TextField();
+    timeStampField.defaultTextFormat = ChatHistoryLayoutEnum.TEXT_FORMAT_TIMESTAMP;
+    timeStampField.text = formatCurrentTimeStamp();
+    timeStampField.width = timeStampField.textWidth + 5;
+    timeStampField.height = timeStampField.textHeight + 5;
+    timeStampField.thickness = -15;
+    timeStampField.sharpness = 80;
+    timeStampField.antiAliasType = "advanced";
+    timeStampField.embedFonts = true;
+    timeStampField.gridFitType = "pixel";
     this._bitmap_ = new BitmapData(
       ChatHistoryLayoutEnum.MAX_ENTRY_WIDTH,
       textField.textHeight +
@@ -44,7 +44,7 @@ var ChatHistoryRoomChangeEntry = class ChatHistoryRoomChangeEntry {
           new FlashPoint(ChatHistoryLayoutEnum.TIMESTAMP_FIXED_WIDTH, 1 + ChatHistoryRoomChangeEntry.TOP_MARGIN_HEIGHT),
         );
       }
-      this._bitmap_.draw(textField2, new FlashMatrix(1, 0, 0, 1, 0, ChatHistoryRoomChangeEntry.TOP_MARGIN_HEIGHT));
+      this._bitmap_.draw(timeStampField, new FlashMatrix(1, 0, 0, 1, 0, ChatHistoryRoomChangeEntry.TOP_MARGIN_HEIGHT));
       this._bitmap_.draw(
         textField,
         new FlashMatrix(
@@ -60,7 +60,7 @@ var ChatHistoryRoomChangeEntry = class ChatHistoryRoomChangeEntry {
       throw (this._bitmap_.dispose(), error);
     } finally {
       textField.dispose();
-      textField2.dispose();
+      timeStampField.dispose();
     }
   }
   get bitmap() {

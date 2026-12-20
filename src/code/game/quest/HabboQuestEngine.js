@@ -31,8 +31,8 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   _rewardTrack;
   _achievementsResolutionController;
   _seasonalCalendarWindow;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._seasonalCalendarWindow = new MainWindow(this);
     this._questController = new QuestController(this, this._seasonalCalendarWindow);
     this._achievementController = new AchievementController(this);
@@ -51,11 +51,11 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
     this.queueInterface(new IIDRoomEngine(), this.onRoomEngineReady);
     this.queueInterface(new IIDHabboTracking(), this.onTrackingReady);
     this.queueInterface(new IIDHabboUserDefinedRoomEvents(), this.onWiredReady);
-    this._dailyTasksController = new DailyTasksController(this, e, 0, assetLibraryCollection);
-    e?.attachComponent(this._dailyTasksController, [new IIDDailyTasks()]);
-    this._rewardTrack = new RewardTrackController(this, e, 0, assetLibraryCollection);
-    e?.attachComponent(this._rewardTrack, [new IIDRewardTrackController()]);
-    e?.addLinkEventTracker?.(this);
+    this._dailyTasksController = new DailyTasksController(this, context, 0, assetLibraryCollection);
+    context?.attachComponent(this._dailyTasksController, [new IIDDailyTasks()]);
+    this._rewardTrack = new RewardTrackController(this, context, 0, assetLibraryCollection);
+    context?.attachComponent(this._rewardTrack, [new IIDRewardTrackController()]);
+    context?.addLinkEventTracker?.(this);
     this.registerUpdateReceiver(this, HabboQuestEngine.UPDATE_PRIORITY);
   }
   dispose() {
@@ -228,63 +228,63 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   get rewardTrack() {
     return this._rewardTrack;
   }
-  onCommunicationComponentInit = __name((e = null, communication = null) => {
+  onCommunicationComponentInit = __name((event = null, communication = null) => {
     this._communication = communication;
     this._incomingMessages = new QuestIncomingMessages(this);
   }, "onCommunicationComponentInit");
-  onWindowManagerReady = __name((e = null, windowManager = null) => {
+  onWindowManagerReady = __name((event = null, windowManager = null) => {
     this._windowManager = windowManager;
   }, "onWindowManagerReady");
-  onLocalizationManagerReady = __name((e = null, localization = null) => {
+  onLocalizationManagerReady = __name((event = null, localization = null) => {
     this._localization = localization;
   }, "onLocalizationManagerReady");
-  onConfigurationReady = __name((e = null, configuration = null) => {
+  onConfigurationReady = __name((event = null, configuration = null) => {
     if (configuration != null) {
       this._configuration = configuration;
     }
   }, "onConfigurationReady");
-  onCatalogReady = __name((e = null, catalog = null) => {
+  onCatalogReady = __name((event = null, catalog = null) => {
     if (!this.disposed) {
       this._catalog = catalog;
     }
   }, "onCatalogReady");
-  onNotificationsReady = __name((e = null, notifications = null) => {
+  onNotificationsReady = __name((event = null, notifications = null) => {
     if (!this.disposed) {
       this._notifications = notifications;
     }
   }, "onNotificationsReady");
-  onSessionDataManagerReady = __name((e = null, sessionDataManager = null) => {
+  onSessionDataManagerReady = __name((event = null, sessionDataManager = null) => {
     if (!this.disposed) {
       this._sessionDataManager = sessionDataManager;
       this._sessionDataManager?.events.addEventListener?.(BadgeImageReadyEvent.BADGE_READY, this.onBadgeImageReady);
     }
   }, "onSessionDataManagerReady");
-  onHabboHelpReady = __name((e = null, habboHelp = null) => {
+  onHabboHelpReady = __name((event = null, habboHelp = null) => {
     if (!this.disposed) {
       this._habboHelp = habboHelp;
     }
   }, "onHabboHelpReady");
-  onHabboNavigatorReady = __name((e = null, navigator = null) => {
+  onHabboNavigatorReady = __name((event = null, navigator = null) => {
     if (!this.disposed) {
       this._navigator = navigator;
     }
   }, "onHabboNavigatorReady");
-  onRoomEngineReady = __name((e = null, roomEngine = null) => {
+  onRoomEngineReady = __name((event = null, roomEngine = null) => {
     if (!this.disposed) {
       this._roomEngine = roomEngine;
     }
   }, "onRoomEngineReady");
-  onTrackingReady = __name((e = null, tracking = null) => {
+  onTrackingReady = __name((event = null, tracking = null) => {
     if (!this.disposed) {
       this._tracking = tracking;
     }
   }, "onTrackingReady");
-  onWiredReady = __name((e = null, wired = null) => {
+  onWiredReady = __name((event = null, wired = null) => {
     if (!this.disposed) {
       this._wired = wired;
     }
   }, "onWiredReady");
-  onToolbarReady = __name((e = null, toolbar = null) => {
+  onToolbarReady = __name((event = null, toolbar = null) => {
     this._toolbar = toolbar;
     this._toolbar?.events.addEventListener?.(HabboToolbarEvent.TOOLBAR_CLICK, this.onHabboToolbarEvent);
   }, "onToolbarReady");
@@ -328,10 +328,10 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
       questPicBitmap.assetUri = `\${image.library.questing.url}${imageName}.png`;
     }
   }
-  setupPromptFrameImage(container, questMessageData, r) {
-    let childByName = container.findChildByName(`prompt_pic_${r}`);
-    if (childByName != null) {
-      childByName.assetUri = `\${image.library.questing.url}${`${questMessageData.campaignCode}_${questMessageData.localizationCode}${questMessageData.imageVersion}_${r}`.toLowerCase()}.png`;
+  setupPromptFrameImage(container, questMessageData, promptIndex) {
+    let promptPicBitmap = container.findChildByName(`prompt_pic_${promptIndex}`);
+    if (promptPicBitmap != null) {
+      promptPicBitmap.assetUri = `\${image.library.questing.url}${`${questMessageData.campaignCode}_${questMessageData.localizationCode}${questMessageData.imageVersion}_${promptIndex}`.toLowerCase()}.png`;
     }
   }
   setupRewardImage(container, activityPointType) {
@@ -354,11 +354,11 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
     }
     campaignPicBitmap.assetUri = `\${image.library.questing.url}${imageCode}.png`;
   }
-  setupAchievementCategoryImage(container, achievementCategory, r) {
+  setupAchievementCategoryImage(container, achievementCategory, isListEntry) {
     let categoryPicBitmap = container.findChildByName("category_pic_bitmap");
     if (categoryPicBitmap != null) {
       categoryPicBitmap.assetUri = "";
-      categoryPicBitmap.assetUri = `\${image.library.questing.url}${r ? `ach_category_${achievementCategory.code}` : `achicon_${achievementCategory.code}`}.png`;
+      categoryPicBitmap.assetUri = `\${image.library.questing.url}${isListEntry ? `ach_category_${achievementCategory.code}` : `achicon_${achievementCategory.code}`}.png`;
     }
   }
   isQuestWithPrompts(questMessageData) {
@@ -390,10 +390,10 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
   }
   static moveChildrenToRow(container, names, nextX, spacing) {
     for (let name of names) {
-      let childByName = container.getChildByName(name);
-      if (childByName != null && childByName.visible) {
-        childByName.x = nextX;
-        nextX += childByName.width + spacing;
+      let child = container.getChildByName(name);
+      if (child != null && child.visible) {
+        child.x = nextX;
+        nextX += child.width + spacing;
       }
     }
   }
@@ -474,10 +474,10 @@ var HabboQuestEngine = class HabboQuestEngine extends Component {
           break;
       }
   }
-  getXmlWindow(assetName, t = 1) {
+  getXmlWindow(assetName, layer = 1) {
     try {
-      let assetByName = this.assets.getAssetByName(assetName);
-      return assetByName != null ? (this._windowManager?.buildFromXML(assetByName.content, t) ?? null) : null;
+      let asset = this.assets.getAssetByName(assetName);
+      return asset != null ? (this._windowManager?.buildFromXML(asset.content, layer) ?? null) : null;
     } catch {
       return null;
     }

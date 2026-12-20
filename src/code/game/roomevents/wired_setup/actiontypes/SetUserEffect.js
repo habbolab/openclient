@@ -57,7 +57,7 @@ var SetUserEffect = class SetUserEffect extends DefaultActionType {
       this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
     }
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(index) {
     return "wiredfurni.params.user_effect.fx_furniture";
   }
   isInputSourceDisabled(selectionIndex, sourceType) {

@@ -29,7 +29,7 @@ var WardrobeModel = class {
     }
     return this._view?.getWindowContainer() ?? null;
   }
-  updateSlots(e, outfits) {
+  updateSlots(state, outfits) {
     if (!(!this._isInitialized || this._slots == null))
       for (let outfit of outfits ?? []) {
         let value = this._slots.getValue(outfit.slotId) ?? null;

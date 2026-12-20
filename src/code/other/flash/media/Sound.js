@@ -37,7 +37,9 @@ var Sound = class Sound extends EventDispatcher {
     let channelCount = stereo ? 2 : 1;
     let frameCount = Math.max(0, sampleCount | 0);
     let buffer = audioContext.createBuffer(channelCount, frameCount, sampleRate);
-    let channels = Array.from({ length: channelCount }, (m, channelIndex) => buffer.getChannelData(channelIndex));
+    let channels = Array.from({ length: channelCount }, (unusedChannel, channelIndex) =>
+      buffer.getChannelData(channelIndex),
+    );
     let rawBytes = bytes.toUint8Array();
     let dataView = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
     let littleEndian = bytes.endian === "littleEndian";
@@ -45,32 +47,32 @@ var Sound = class Sound extends EventDispatcher {
     if (format === "float")
       for (let i = 0; i < frameCount; i++)
         for (let j = 0; j < channelCount; j++) {
-          let w = 0;
+          let sample = 0;
           if (byteOffset + 4 <= rawBytes.byteLength) {
-            w = dataView.getFloat32(byteOffset, littleEndian);
+            sample = dataView.getFloat32(byteOffset, littleEndian);
             byteOffset += 4;
           }
-          channels[j][i] = clampSample(w);
+          channels[j][i] = clampSample(sample);
         }
     else if (format === "short")
       for (let i = 0; i < frameCount; i++)
         for (let j = 0; j < channelCount; j++) {
-          let w = 0;
+          let sample = 0;
           if (byteOffset + 2 <= rawBytes.byteLength) {
-            w = dataView.getInt16(byteOffset, littleEndian) / 32768;
+            sample = dataView.getInt16(byteOffset, littleEndian) / 32768;
             byteOffset += 2;
           }
-          channels[j][i] = clampSample(w);
+          channels[j][i] = clampSample(sample);
         }
     else if (format === "byte")
       for (let i = 0; i < frameCount; i++)
         for (let j = 0; j < channelCount; j++) {
-          let w = 0;
+          let sample = 0;
           if (byteOffset < rawBytes.byteLength) {
-            w = (rawBytes[byteOffset] - 128) / 128;
+            sample = (rawBytes[byteOffset] - 128) / 128;
             byteOffset += 1;
           }
-          channels[j][i] = clampSample(w);
+          channels[j][i] = clampSample(sample);
         }
     else throw new Error(`Unsupported PCM format: ${format}`);
     this.setAudioBuffer(buffer);

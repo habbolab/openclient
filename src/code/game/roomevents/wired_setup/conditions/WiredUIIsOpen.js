@@ -12,7 +12,7 @@ var WiredUIIsOpen = class extends DefaultConditionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.wired_ui";
   }
   readIntParamsFromForm() {

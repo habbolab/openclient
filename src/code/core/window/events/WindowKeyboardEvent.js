@@ -6,21 +6,21 @@ var WindowKeyboardEvent = class WindowKeyboardEvent extends WindowEvent {
   static WINDOW_EVENT_KEY_UP = "WKE_KEY_UP";
   static KEYBOARD_EVENT_POOL = [];
   _event = null;
-  static allocate(type, event, r, a = null, s = false) {
+  static allocate(type, event, windowOrRelated, relatedOrCancelable = null, cancelableArg = false) {
     let flashEvent;
     let window;
     let related;
     let cancelable;
     if (event instanceof FlashEvent) {
       flashEvent = event;
-      window = r;
-      related = a;
-      cancelable = s;
+      window = windowOrRelated;
+      related = relatedOrCancelable;
+      cancelable = cancelableArg;
     } else {
       flashEvent = new FlashKeyboardEvent();
       window = event;
-      related = r;
-      cancelable = typeof a == "boolean" ? a : false;
+      related = windowOrRelated;
+      cancelable = typeof relatedOrCancelable == "boolean" ? relatedOrCancelable : false;
     }
     let windowEvent = WindowKeyboardEvent.KEYBOARD_EVENT_POOL.pop() ?? new WindowKeyboardEvent();
     windowEvent._type = type;

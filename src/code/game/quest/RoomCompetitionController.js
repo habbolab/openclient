@@ -247,15 +247,15 @@ var RoomCompetitionController = class RoomCompetitionController {
     let requiredFurniWindow = this.getRequiredFurniWindow(index + 1);
     let furniIcon = requiredFurniWindow?.findChildByName("furni_icon");
     if (requiredFurniWindow == null || furniIcon == null) return;
-    let bitmapData2 = new BitmapData(furniIcon.width, furniIcon.height, true, 0);
+    let iconBitmap = new BitmapData(furniIcon.width, furniIcon.height, true, 0);
     if (bitmapData != null) {
-      bitmapData2.copyPixels(
+      iconBitmap.copyPixels(
         bitmapData,
         bitmapData.rect,
-        new FlashPoint((bitmapData2.width - bitmapData.width) / 2, (bitmapData2.height - bitmapData.height) / 2),
+        new FlashPoint((iconBitmap.width - bitmapData.width) / 2, (iconBitmap.height - bitmapData.height) / 2),
       );
     }
-    furniIcon.bitmap = bitmapData2;
+    furniIcon.bitmap = iconBitmap;
   }
   getCompetitionName() {
     let key = `roomcompetition.${this._goalCode}.name`;

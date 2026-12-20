@@ -18,7 +18,7 @@ var initCanvasBatchAdaptor = __esm(() => {
       let repeatV = addressModeV && addressModeV !== "clamp-to-edge";
       return repeatU && repeatV ? "repeat" : repeatU ? "repeat-x" : repeatV ? "repeat-y" : "no-repeat";
     }
-    start(e, t, r) {}
+    start(batchPipe, geometry, shader) {}
     execute(pipe, batch) {
       let elements = batch.elements;
       if (!elements || !elements.length) return;
@@ -106,9 +106,9 @@ var initCanvasBatchAdaptor = __esm(() => {
         }
         if (usesPattern) {
           let patternSource = canvasSource;
-          let L9 = tint !== 16777215 && !rotate;
-          let e3 = frame.width <= texture.source.width && frame.height <= texture.source.height;
-          if (L9 && e3) {
+          let canUseTintedPattern = tint !== 16777215 && !rotate;
+          let frameFitsSource = frame.width <= texture.source.width && frame.height <= texture.source.height;
+          if (canUseTintedPattern && frameFitsSource) {
             patternSource = canvasUtils.getTintedCanvas({ texture }, tint);
           }
           let pattern = activeContext.createPattern(patternSource, patternRepeat);
@@ -138,14 +138,14 @@ var initCanvasBatchAdaptor = __esm(() => {
           activeContext.fillStyle = pattern;
           activeContext.fillRect(drawX, drawY, drawWidth, drawHeight);
         } else {
-          let L9 = tint !== 16777215 || rotate ? canvasUtils.getTintedCanvas({ texture }, tint) : canvasSource;
-          let e3 = L9 !== canvasSource;
+          let drawSource = tint !== 16777215 || rotate ? canvasUtils.getTintedCanvas({ texture }, tint) : canvasSource;
+          let isTinted = drawSource !== canvasSource;
           activeContext.drawImage(
-            L9,
-            e3 ? 0 : frameX,
-            e3 ? 0 : frameY,
-            e3 ? L9.width : frameWidth,
-            e3 ? L9.height : frameHeight,
+            drawSource,
+            isTinted ? 0 : frameX,
+            isTinted ? 0 : frameY,
+            isTinted ? drawSource.width : frameWidth,
+            isTinted ? drawSource.height : frameHeight,
             drawX,
             drawY,
             drawWidth,

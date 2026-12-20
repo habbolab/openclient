@@ -81,21 +81,21 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
     this.updateWindow();
   }
   setCarryItem(carryItemId) {
-    let listItemByName = this._infostandElementList?.getListItemByName(InfoStandRentableBotView.FIELD_HAND_ITEM);
-    let listItemByName2 = this._infostandElementList?.getListItemByName(InfoStandRentableBotView.ELEM_HANDITEM_SPACER);
-    if (listItemByName == null || listItemByName2 == null || this._widget == null) return;
+    let handItemField = this._infostandElementList?.getListItemByName(InfoStandRentableBotView.FIELD_HAND_ITEM);
+    let handItemSpacer = this._infostandElementList?.getListItemByName(InfoStandRentableBotView.ELEM_HANDITEM_SPACER);
+    if (handItemField == null || handItemSpacer == null || this._widget == null) return;
     if (carryItemId > 0 && carryItemId < 999999) {
       let localization =
         this._widget.localizations?.getLocalization(`handitem${carryItemId}`, `handitem${carryItemId}`) ??
         `handitem${carryItemId}`;
       this._widget.localizations?.registerParameter("infostand.text.handitem", "item", localization);
-      listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
+      handItemField.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
     }
-    listItemByName.height = listItemByName.textHeight + 5;
-    let visible = listItemByName.visible;
+    handItemField.height = handItemField.textHeight + 5;
+    let visible = handItemField.visible;
     let hasCarryItem = carryItemId > 0 && carryItemId < 999999;
-    listItemByName.visible = hasCarryItem;
-    listItemByName2.visible = hasCarryItem;
+    handItemField.visible = hasCarryItem;
+    handItemSpacer.visible = hasCarryItem;
     if (hasCarryItem !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
@@ -141,12 +141,13 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
     if (this._buttonsContainer == null) return;
     let commandButtons = [];
     this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON", commandButtons, -1);
-    for (let s of commandButtons) s.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    for (let s of commandButtons) {
-      if (s.parent != null) {
-        s.parent.width = s.width;
+    for (let commandButton of commandButtons)
+      commandButton.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    for (let commandButton of commandButtons) {
+      if (commandButton.parent != null) {
+        commandButton.parent.width = commandButton.width;
       }
-      s.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onButtonResized);
+      commandButton.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onButtonResized);
     }
   }
   setFieldText(fieldName, visible, text) {
@@ -172,9 +173,9 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
     }
   }
   showButton(name, visible) {
-    let childByName = this._buttonsContainer?.getChildByName(name);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let button = this._buttonsContainer?.getChildByName(name);
+    if (button != null) {
+      button.visible = visible;
       this.arrangeButtons();
     }
   }

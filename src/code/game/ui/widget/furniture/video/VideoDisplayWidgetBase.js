@@ -35,9 +35,9 @@ var VideoDisplayWidgetBase = class extends RoomWidgetBase {
   }
   createWindow() {
     if (this._window != null) return;
-    let assetByName = this.assets?.getAssetByName(this.assetName);
-    if (assetByName?.content != null) {
-      this._window = this.windowManager?.buildFromXML(assetByName.content);
+    let windowAsset = this.assets?.getAssetByName(this.assetName);
+    if (windowAsset?.content != null) {
+      this._window = this.windowManager?.buildFromXML(windowAsset.content);
       if (this._window != null) {
         this._window.procedure = this.windowProcedure;
         this._window.caption = this.displayCaption;

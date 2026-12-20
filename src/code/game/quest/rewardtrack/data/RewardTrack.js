@@ -28,9 +28,9 @@ var RewardTrack = class {
     this._complete = rewardTrackData.complete;
     this._premiumComplete = rewardTrackData.premiumComplete;
     this._tasks = [];
-    for (let t of rewardTrackData.tasks) this._tasks.push(new RewardTrackTask(this, t));
+    for (let taskData of rewardTrackData.tasks) this._tasks.push(new RewardTrackTask(this, taskData));
     this._prizes = [];
-    for (let t of rewardTrackData.prizes) this._prizes.push(new RewardTrackPrize(t));
+    for (let prizeData of rewardTrackData.prizes) this._prizes.push(new RewardTrackPrize(prizeData));
     this.refreshDerivedState();
   }
   updateProgress(taskId, progressCount, points) {
@@ -56,14 +56,14 @@ var RewardTrack = class {
     this.refreshDerivedState();
   }
   refreshDerivedState() {
-    for (let r of this._prizes) r.refreshAvailability(this);
+    for (let prize of this._prizes) prize.refreshAvailability(this);
     let freePrizesClaimed = true;
     let premiumPrizesClaimed = true;
-    for (let r of this._prizes) {
-      if (!r.premium && !r.claimed) {
+    for (let prize of this._prizes) {
+      if (!prize.premium && !prize.claimed) {
         freePrizesClaimed = false;
       }
-      if (r.premium && !r.claimed) {
+      if (prize.premium && !prize.claimed) {
         premiumPrizesClaimed = false;
       }
     }

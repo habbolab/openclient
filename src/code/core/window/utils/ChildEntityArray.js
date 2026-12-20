@@ -2,27 +2,27 @@ var ChildEntityArray = class extends ChildEntityArrayReader {
   static {
     __name(this, "ChildEntityArray");
   }
-  removeChild(unknownICoreWindowUtils3) {
-    let index = this._array.indexOf(unknownICoreWindowUtils3);
-    return index < 0 ? null : (this._array.splice(index, 1), unknownICoreWindowUtils3);
+  removeChild(child) {
+    let index = this._array.indexOf(child);
+    return index < 0 ? null : (this._array.splice(index, 1), child);
   }
-  addChild(unknownICoreWindowUtils3) {
-    this._array.push(unknownICoreWindowUtils3);
-    return unknownICoreWindowUtils3;
+  addChild(child) {
+    this._array.push(child);
+    return child;
   }
-  addChildAt(unknownICoreWindowUtils3, index) {
-    this._array.splice(index, 0, unknownICoreWindowUtils3);
-    return unknownICoreWindowUtils3;
+  addChildAt(child, index) {
+    this._array.splice(index, 0, child);
+    return child;
   }
   removeChildAt(index) {
     let child = this._array[index] ?? null;
     return child != null ? (this._array.splice(index, 1), child) : null;
   }
-  setChildIndex(unknownICoreWindowUtils3, newIndex) {
-    let index = this._array.indexOf(unknownICoreWindowUtils3);
+  setChildIndex(child, newIndex) {
+    let index = this._array.indexOf(child);
     if (index > -1 && newIndex !== index) {
       this._array.splice(index, 1);
-      this._array.splice(newIndex, 0, unknownICoreWindowUtils3);
+      this._array.splice(newIndex, 0, child);
     }
   }
   swapChildren(firstChild, secondChild) {

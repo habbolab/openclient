@@ -115,12 +115,12 @@ var ArrowProgressBarRenderer = class ArrowProgressBarRenderer extends BarVariabl
     );
     let overlays = this.resolveOverlays(assets, paintColor.isMetallic);
     let transparentBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
-    let transparentBitmap2 = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let foregroundBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
     let barPrebake = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color)
       ? null
       : this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
     this.prebakeBackground(transparentBitmap, assets, layout, iconLayout);
-    this.prebakeForeground(transparentBitmap2, assets, layout, iconLayout, icon);
+    this.prebakeForeground(foregroundBitmap, assets, layout, iconLayout, icon);
     if (barPrebake != null) {
       this.drawBarBitmap(barPrebake, (4278190080 | paintColor.rgb) >>> 0, assets, overlays, layout, iconLayout);
     }
@@ -129,14 +129,14 @@ var ArrowProgressBarRenderer = class ArrowProgressBarRenderer extends BarVariabl
         assets,
         backgroundPrebake: transparentBitmap,
         barPrebake,
-        foregroundPrebake: transparentBitmap2,
+        foregroundPrebake: foregroundBitmap,
         iconLayout,
         layout,
         overlays,
       },
       () => {
         transparentBitmap.dispose();
-        transparentBitmap2.dispose();
+        foregroundBitmap.dispose();
         barPrebake?.dispose();
       },
     );

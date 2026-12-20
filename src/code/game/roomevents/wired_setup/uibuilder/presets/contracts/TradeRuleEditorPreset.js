@@ -48,7 +48,7 @@ var TradeRuleEditorPreset = class TradeRuleEditorPreset extends WiredUIPreset {
     this.removaAllNodes();
     for (let node of tradeRequirementRule.nodes) this.addNode(node);
   }
-  onAddMoreClick = __name((...e) => {
+  onAddMoreClick = __name((...args) => {
     this._onAddNode?.(this);
   }, "onAddMoreClick");
   editNode(tradeRuleNodeView) {
@@ -142,22 +142,22 @@ var TradeRuleEditorPreset = class TradeRuleEditorPreset extends WiredUIPreset {
     }
     this.fireOnChange();
   }
-  onCloseClick = __name((...e) => {
+  onCloseClick = __name((...args) => {
     this._onRemoveRule?.(this);
   }, "onCloseClick");
-  onHoverEnd = __name((...e) => {
+  onHoverEnd = __name((...args) => {
     this._hovered = false;
     this.updateCloseButtonVisibility();
   }, "onHoverEnd");
-  onHover = __name((...e) => {
+  onHover = __name((...args) => {
     this._hovered = true;
     this.updateCloseButtonVisibility();
   }, "onHover");
-  onCloseHoverEnd = __name((...e) => {
+  onCloseHoverEnd = __name((...args) => {
     this._closeHovered = false;
     this.updateCloseButtonVisibility();
   }, "onCloseHoverEnd");
-  onCloseHover = __name((...e) => {
+  onCloseHover = __name((...args) => {
     this._closeHovered = true;
     this.updateCloseButtonVisibility();
   }, "onCloseHover");

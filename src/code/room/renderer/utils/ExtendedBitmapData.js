@@ -7,8 +7,8 @@ var ExtendedBitmapData = class ExtendedBitmapData extends BitmapData {
   _referenceCount = 0;
   _disposed = false;
   _releaseListeners = null;
-  constructor(width, height, transparent = true, fillColor = 4294967295, s = true) {
-    super(width, height, transparent, fillColor, s);
+  constructor(width, height, transparent = true, fillColor = 4294967295, createTexture = true) {
+    super(width, height, transparent, fillColor, createTexture);
     Object.defineProperty(this, extendedBitmapDataMarker, {
       value: true,
       enumerable: false,

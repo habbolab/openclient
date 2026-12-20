@@ -223,11 +223,11 @@ var LeaderboardViewController = class LeaderboardViewController {
   get visible() {
     return this._window?.visible === true;
   }
-  set visible(e) {
-    if (e && this._window == null) {
+  set visible(isVisible) {
+    if (isVisible && this._window == null) {
       this.createMainWindow();
     }
-    if (e) {
+    if (isVisible) {
       this._window.visible = true;
       this._window.activate();
     } else {
@@ -494,40 +494,40 @@ var LeaderboardViewController = class LeaderboardViewController {
     let window = SnowWarWindowUtils.createWindow("snowwar_leaderboard_entry");
     if (window == null) return;
     for (let i = 0; i < data.length; i++) {
-      let d = data[i];
-      let c = window.clone();
-      if (c == null) continue;
-      c.findChildByName("rank").caption = d.rank.toString();
-      c.findChildByName("score").caption = d.score.toString();
-      c.findChildByName("name").caption = d.name;
-      let isGroup = d.gender === "g";
+      let entry = data[i];
+      let item = window.clone();
+      if (item == null) continue;
+      item.findChildByName("rank").caption = entry.rank.toString();
+      item.findChildByName("score").caption = entry.score.toString();
+      item.findChildByName("name").caption = entry.name;
+      let isGroup = entry.gender === "g";
       if (isGroup) {
-        this.setGroupBadgeImage(c.findChildByName("avatarImage"), d.figure);
+        this.setGroupBadgeImage(item.findChildByName("avatarImage"), entry.figure);
       } else {
-        this.setAvatarImage(c.findChildByName("avatarImage"), d.figure, d.gender);
+        this.setAvatarImage(item.findChildByName("avatarImage"), entry.figure, entry.gender);
       }
-      let b =
+      let isOwnAllTimeEntry =
         (this._state === LeaderboardViewController.STATE_ALLTIME ||
           this._state === LeaderboardViewController.STATE_GROUP_ALLTIME) &&
-        ((!isGroup && d.userId === userId) || (isGroup && d.userId === favouriteGroupId));
+        ((!isGroup && entry.userId === userId) || (isGroup && entry.userId === favouriteGroupId));
       if (
-        (!isGroup && d.userId !== userId) ||
-        (isGroup && d.userId !== favouriteGroupId) ||
-        (b && i < data.length - 1)
+        (!isGroup && entry.userId !== userId) ||
+        (isGroup && entry.userId !== favouriteGroupId) ||
+        (isOwnAllTimeEntry && i < data.length - 1)
       ) {
-        c.findChildByName("highlight").visible = false;
-        c.findChildByName("divider").visible = false;
+        item.findChildByName("highlight").visible = false;
+        item.findChildByName("divider").visible = false;
         let previousItem = this._list.getListItemAt(this._list.numListItems - 1);
         if (previousItem != null) {
           previousItem.findChildByName("divider").visible = false;
         }
       }
-      let imageRegion = c.findChildByName("imageRegion");
+      let imageRegion = item.findChildByName("imageRegion");
       if (imageRegion != null) {
-        imageRegion.id = d.userId;
+        imageRegion.id = entry.userId;
         imageRegion.addEventListener(WindowMouseEvent.CLICK, isGroup ? this.onGroupImageRegion : this.onImageRegion);
       }
-      this._list.addListItem(c);
+      this._list.addListItem(item);
     }
     if (
       this._state === LeaderboardViewController.STATE_ALLTIME ||
@@ -536,10 +536,10 @@ var LeaderboardViewController = class LeaderboardViewController {
       this._state === LeaderboardViewController.STATE_GROUP_WEEKLY
     ) {
       let viewSize = this._friendsLeaderboardTable?.viewSize ?? 0;
-      let d = viewSize > 0 ? data.length % viewSize : 0;
-      if (viewSize > 0 && d !== 0) {
-        let c = this._list.getListItemAt(this._list.numListItems - 1);
-        for (let i = 0; i < d - 1; i++) {
+      let missingRows = viewSize > 0 ? data.length % viewSize : 0;
+      if (viewSize > 0 && missingRows !== 0) {
+        let lastItem = this._list.getListItemAt(this._list.numListItems - 1);
+        for (let i = 0; i < missingRows - 1; i++) {
           let emptyItem = window.clone();
           if (emptyItem == null) continue;
           emptyItem.findChildByName("rank").caption = "";
@@ -547,9 +547,9 @@ var LeaderboardViewController = class LeaderboardViewController {
           emptyItem.findChildByName("name").caption = "";
           emptyItem.findChildByName("highlight").visible = false;
           emptyItem.findChildByName("divider").visible = false;
-          let b = this._list.getListItemAt(this._list.numListItems - 1);
-          if (b != null) {
-            b.findChildByName("divider").visible = false;
+          let previousItem = this._list.getListItemAt(this._list.numListItems - 1);
+          if (previousItem != null) {
+            previousItem.findChildByName("divider").visible = false;
           }
           let imageRegion = emptyItem.findChildByName("imageRegion");
           if (imageRegion != null) {
@@ -557,8 +557,8 @@ var LeaderboardViewController = class LeaderboardViewController {
           }
           this._list.addListItem(emptyItem);
         }
-        if (c != null) {
-          this._list.addListItem(c);
+        if (lastItem != null) {
+          this._list.addListItem(lastItem);
         }
       }
     }

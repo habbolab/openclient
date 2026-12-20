@@ -129,20 +129,20 @@ var MeMenuWidgetHandler = class {
       }
       case RoomWidgetAvatarExpressionMessage.WIDGET_MESSAGE_AVATAR_EXPRESSION: {
         if (!(roomWidgetMessage instanceof RoomWidgetAvatarExpressionMessage)) break;
-        let t = roomWidgetMessage;
-        this._container?.roomSession?.sendAvatarExpressionMessage(t.animation.ordinal);
+        let expressionMessage = roomWidgetMessage;
+        this._container?.roomSession?.sendAvatarExpressionMessage(expressionMessage.animation.ordinal);
         break;
       }
       case RoomWidgetDanceMessage.WIDGET_MESSAGE_DANCE: {
         if (!(roomWidgetMessage instanceof RoomWidgetDanceMessage)) break;
-        let t = roomWidgetMessage;
-        this._container?.roomSession?.sendDanceMessage(t.style);
+        let danceMessage = roomWidgetMessage;
+        this._container?.roomSession?.sendDanceMessage(danceMessage.style);
         break;
       }
       case RoomWidgetChangePostureMessage.WIDGET_MESSAGE_CHANGE_POSTURE: {
         if (!(roomWidgetMessage instanceof RoomWidgetChangePostureMessage)) break;
-        let t = roomWidgetMessage;
-        this._container?.roomSession?.sendChangePostureMessage(t.posture);
+        let postureMessage = roomWidgetMessage;
+        this._container?.roomSession?.sendChangePostureMessage(postureMessage.posture);
         break;
       }
       case RoomWidgetGetEffectsMessage.WIDGET_MESSAGE_GET_EFFECTS: {
@@ -152,14 +152,14 @@ var MeMenuWidgetHandler = class {
       }
       case RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_SELECT_EFFECT: {
         if (!(roomWidgetMessage instanceof RoomWidgetSelectEffectMessage)) break;
-        let t = roomWidgetMessage;
-        this._inventory?.setEffectSelected(t.effectType);
+        let selectMessage = roomWidgetMessage;
+        this._inventory?.setEffectSelected(selectMessage.effectType);
         break;
       }
       case RoomWidgetSelectEffectMessage.WIDGET_MESSAGE_UNSELECT_EFFECT: {
         if (!(roomWidgetMessage instanceof RoomWidgetSelectEffectMessage)) break;
-        let t = roomWidgetMessage;
-        this._inventory?.setEffectDeselected(t.effectType);
+        let unselectMessage = roomWidgetMessage;
+        this._inventory?.setEffectDeselected(unselectMessage.effectType);
         break;
       }
       case RoomWidgetOpenCatalogMessage.WIDGET_MESSAGE_OPEN_CATALOG: {
@@ -246,12 +246,12 @@ var MeMenuWidgetHandler = class {
         break;
       case RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING: {
         if (!(roomWidgetMessage instanceof RoomWidgetStoreSettingsMessage)) break;
-        let t = roomWidgetMessage;
+        let settingsMessage = roomWidgetMessage;
         if (this._container?.soundManager != null) {
-          this._container.soundManager.traxVolume = t.traxVolume;
-          this._container.soundManager._r9d1c425126fae4 = t._r9d1c425126fae4;
-          this._container.soundManager.furniVolume = t.furniVolume;
-          this._container.soundManager.genericVolume = t.genericVolume;
+          this._container.soundManager.traxVolume = settingsMessage.traxVolume;
+          this._container.soundManager._r9d1c425126fae4 = settingsMessage._r9d1c425126fae4;
+          this._container.soundManager.furniVolume = settingsMessage.furniVolume;
+          this._container.soundManager.genericVolume = settingsMessage.genericVolume;
           this._container.events?.dispatchEvent?.(
             new RoomWidgetSettingsUpdateEvent(
               RoomWidgetSettingsUpdateEvent.SETTINGS,
@@ -266,8 +266,13 @@ var MeMenuWidgetHandler = class {
       }
       case RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING: {
         if (!(roomWidgetMessage instanceof RoomWidgetStoreSettingsMessage)) break;
-        let t = roomWidgetMessage;
-        this._container?.soundManager?.previewVolume(t.genericVolume, t.furniVolume, t.traxVolume, t._r9d1c425126fae4);
+        let settingsMessage = roomWidgetMessage;
+        this._container?.soundManager?.previewVolume(
+          settingsMessage.genericVolume,
+          settingsMessage.furniVolume,
+          settingsMessage.traxVolume,
+          settingsMessage._r9d1c425126fae4,
+        );
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetSettingsUpdateEvent(
             RoomWidgetSettingsUpdateEvent.SETTINGS,

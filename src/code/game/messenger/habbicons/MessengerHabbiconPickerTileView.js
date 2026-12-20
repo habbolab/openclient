@@ -94,9 +94,9 @@ var MessengerHabbiconPickerTileView = class MessengerHabbiconPickerTileView {
   addUnseenCounter(windowManagerComponent, callback) {
     if (windowManagerComponent == null || callback == null || !callback(this._entry.habbiconId)) return;
     this._unseenCounter = windowManagerComponent.createUnseenItemCounter();
-    let childByName = this._unseenCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
-    if (childByName != null) {
-      childByName.caption = "1";
+    let valueElement = this._unseenCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
+    if (valueElement != null) {
+      valueElement.caption = "1";
     }
     this._unseenCounter.x = this._window.width - this._unseenCounter.width - 1;
     this._unseenCounter.y = 1;

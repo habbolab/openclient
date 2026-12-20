@@ -228,16 +228,16 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
         if (visibleRatio > 1) {
           visibleRatio = 1;
         }
-        let a = visibleRatio * track.width;
-        lift.width = a;
-        lift.x = Math.round(this._scrollable.scrollH * (track.width - a));
+        let liftWidth = visibleRatio * track.width;
+        lift.width = liftWidth;
+        lift.x = Math.round(this._scrollable.scrollH * (track.width - liftWidth));
       } else {
         visibleRatio = this._scrollable.visibleRegion.height / this._scrollable.scrollableRegion.height;
         if (visibleRatio > 1) {
           visibleRatio = 1;
         }
-        let a = visibleRatio * track.height;
-        lift.height = a;
+        let liftHeight = visibleRatio * track.height;
+        lift.height = liftHeight;
         lift.y = Math.round(this._scrollable.scrollV * (track.height - lift.height));
       }
     if (visibleRatio === 1) {
@@ -276,27 +276,27 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
           localX = windowEvent.localX;
           localY = windowEvent.localY;
         }
-        let childByName = windowModel.getChildByName(ScrollBarController.SCROLL_SLIDER_BAR);
-        if (childByName !== null) {
+        let sliderBar = windowModel.getChildByName(ScrollBarController.SCROLL_SLIDER_BAR);
+        if (sliderBar !== null) {
           if (this._horizontal) {
-            if (localX < childByName.x) {
+            if (localX < sliderBar.x) {
               this.scrollH -=
                 (this._scrollable.visibleRegion.width - ScrollBarController.SCROLL_STEP_SIZE) /
                 this._scrollable.maxScrollH;
             } else {
-              if (localX > childByName.right) {
+              if (localX > sliderBar.right) {
                 this.scrollH +=
                   (this._scrollable.visibleRegion.width - ScrollBarController.SCROLL_STEP_SIZE) /
                   this._scrollable.maxScrollH;
               }
             }
           } else {
-            if (localY < childByName.y) {
+            if (localY < sliderBar.y) {
               this.scrollV -=
                 (this._scrollable.visibleRegion.height - ScrollBarController.SCROLL_STEP_SIZE) /
                 this._scrollable.maxScrollV;
             } else {
-              if (localY > childByName.bottom) {
+              if (localY > sliderBar.bottom) {
                 this.scrollV +=
                   (this._scrollable.visibleRegion.height - ScrollBarController.SCROLL_STEP_SIZE) /
                   this._scrollable.maxScrollV;
@@ -324,9 +324,9 @@ var ScrollBarController = class ScrollBarController extends InteractiveControlle
         return true;
       }
       if (isWindowContainer(this._parent) && !isDesktopWindow(this._parent)) {
-        let childByName = this._parent.findChildByName(this._targetName);
-        if (isScrollableWindow(childByName)) {
-          this.scrollable = childByName;
+        let childScrollable = this._parent.findChildByName(this._targetName);
+        if (isScrollableWindow(childScrollable)) {
+          this.scrollable = childScrollable;
           return true;
         }
       }

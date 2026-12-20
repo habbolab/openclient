@@ -26,14 +26,14 @@ var WidgetContainer = class {
       if (!this._initialized)
         if (((this._initialized = true), this._placeholderName != null)) {
           if (contentBackground == null) return;
-          let childByName2 = contentBackground.getChildByName(this._placeholderName);
-          if (childByName2 == null) return;
+          let placeholder = contentBackground.getChildByName(this._placeholderName);
+          if (placeholder == null) return;
           this._widget.initialize();
-          contentBackground.addChildAt(this._widget.container, contentBackground.getChildIndex(childByName2));
-          this._widget.container.x = childByName2.x;
-          this._widget.container.y = childByName2.y;
-          contentBackground.removeChild(childByName2);
-          childByName2.dispose();
+          contentBackground.addChildAt(this._widget.container, contentBackground.getChildIndex(placeholder));
+          this._widget.container.x = placeholder.x;
+          this._widget.container.y = placeholder.y;
+          contentBackground.removeChild(placeholder);
+          placeholder.dispose();
         } else if (this._slotContainer != null) {
           this._widget.initialize();
           this._slotContainer.addChild(this._widget.container);

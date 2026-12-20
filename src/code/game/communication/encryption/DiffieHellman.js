@@ -37,13 +37,14 @@ var DiffieHellman = class DiffieHellman {
   }
   isSharedKeyValid() {
     var e = __xc;
-    var t = {
-      PIwTr: __name(function (r, a) {
-        return r >= a;
+    var helpers = {
+      PIwTr: __name(function (left, right) {
+        return left >= right;
       }, "PIwTr"),
     };
     return (
-      this._serverPublicKey != null && t.PIwTr(this._serverPublicKey.compareTo(DiffieHellman.MIN_SERVER_PUBLIC_KEY), 0)
+      this._serverPublicKey != null &&
+      helpers.PIwTr(this._serverPublicKey.compareTo(DiffieHellman.MIN_SERVER_PUBLIC_KEY), 0)
     );
   }
   isComputedSharedKeyValid() {

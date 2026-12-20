@@ -300,8 +300,8 @@ var TextFieldController = class TextFieldController extends TextController {
       let globalPosition = this._field.localToGlobal(new FlashPoint(this._field.x, this._field.y));
       let flashPoint = new FlashPoint();
       this.getGlobalPosition(flashPoint);
-      let flashPoint2 = new FlashPoint(globalPosition.x - flashPoint.x, globalPosition.y - flashPoint.y);
-      this.setRectangle(this._x + flashPoint2.x, this._y + flashPoint2.y, this._field.width, this._field.height);
+      let offset = new FlashPoint(globalPosition.x - flashPoint.x, globalPosition.y - flashPoint.y);
+      this.setRectangle(this._x + offset.x, this._y + offset.y, this._field.width, this._field.height);
     }
   }
   allowsAutoSizeRefresh() {

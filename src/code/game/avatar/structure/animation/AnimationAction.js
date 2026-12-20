@@ -10,31 +10,31 @@ var AnimationAction = class AnimationAction {
   _frameIndexes = [];
   constructor(xml) {
     this._id = getXmlAttribute(xml, "id");
-    for (let r of getXmlChildren(xml, "part")) {
-      let animationActionPart = new AnimationActionPart(r);
-      this._actionParts.set(getXmlAttribute(r, "set-type"), animationActionPart);
+    for (let partXml of getXmlChildren(xml, "part")) {
+      let animationActionPart = new AnimationActionPart(partXml);
+      this._actionParts.set(getXmlAttribute(partXml, "set-type"), animationActionPart);
       this._frameCount = Math.max(this._frameCount, animationActionPart.frames.length);
     }
     let offsetsXml = getXmlChildren(xml, "offsets")[0];
-    for (let r of getXmlChildren(offsetsXml, "frame")) {
-      let xmlIntAttribute = getXmlIntAttribute(r, "id");
+    for (let frameXml of getXmlChildren(offsetsXml, "frame")) {
+      let xmlIntAttribute = getXmlIntAttribute(frameXml, "id");
       this._frameCount = Math.max(this._frameCount, xmlIntAttribute);
       let habboMap = new HabboMap();
       this._bodyPartOffsets.add(xmlIntAttribute, habboMap);
-      let directionsXml = getXmlChildren(r, "directions")[0];
+      let directionsXml = getXmlChildren(frameXml, "directions")[0];
       for (let directionXml of getXmlChildren(directionsXml, "direction")) {
         let xmlIntAttribute = getXmlIntAttribute(directionXml, "id");
-        let habboMap2 = new HabboMap();
-        habboMap.add(xmlIntAttribute, habboMap2);
+        let bodyPartOffsets = new HabboMap();
+        habboMap.add(xmlIntAttribute, bodyPartOffsets);
         for (let bodyPartXml of getXmlChildren(directionXml, "bodypart")) {
           let xmlAttribute = getXmlAttribute(bodyPartXml, "id");
           let offsetX = bodyPartXml.hasAttribute("dx") ? getXmlIntAttribute(bodyPartXml, "dx") : 0;
           let offsetY = bodyPartXml.hasAttribute("dy") ? getXmlIntAttribute(bodyPartXml, "dy") : 0;
-          habboMap2.add(xmlAttribute, new FlashPoint(offsetX, offsetY));
+          bodyPartOffsets.add(xmlAttribute, new FlashPoint(offsetX, offsetY));
         }
       }
       this._frameIndexes.push(xmlIntAttribute);
-      let repeats = getXmlIntAttribute(r, "repeats");
+      let repeats = getXmlIntAttribute(frameXml, "repeats");
       if (repeats > 1) for (; --repeats > 0;) this._frameIndexes.push(xmlIntAttribute);
     }
   }

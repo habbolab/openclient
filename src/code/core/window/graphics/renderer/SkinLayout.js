@@ -90,31 +90,31 @@ var SkinLayout = class extends ChildEntityArray {
     return height;
   }
   getDefaultRegion(name, rect) {
-    let childByName = this.getChildByName(name);
-    if (childByName == null || childByName.region == null) throw new Error(`Entity not found: ${name}!`);
-    rect.x = childByName.region.x;
-    rect.y = childByName.region.y;
-    rect.width = childByName.region.width;
-    rect.height = childByName.region.height;
+    let entity = this.getChildByName(name);
+    if (entity == null || entity.region == null) throw new Error(`Entity not found: ${name}!`);
+    rect.x = entity.region.x;
+    rect.y = entity.region.y;
+    rect.width = entity.region.width;
+    rect.height = entity.region.height;
   }
-  addChild(unknownICoreWindowUtils3) {
-    let entity = unknownICoreWindowUtils3;
+  addChild(child) {
+    let entity = child;
     if (entity.region != null) {
       this._width = entity.region.right > this._width ? entity.region.right : this._width;
       this._height = entity.region.bottom > this._height ? entity.region.bottom : this._height;
     }
-    return super.addChild(unknownICoreWindowUtils3);
+    return super.addChild(child);
   }
-  addChildAt(unknownICoreWindowUtils3, index) {
-    let entity = unknownICoreWindowUtils3;
+  addChildAt(child, index) {
+    let entity = child;
     if (entity.region != null) {
       this._width = entity.region.right > this._width ? entity.region.right : this._width;
       this._height = entity.region.bottom > this._height ? entity.region.bottom : this._height;
     }
-    return super.addChildAt(unknownICoreWindowUtils3, index);
+    return super.addChildAt(child, index);
   }
-  removeChild(unknownICoreWindowUtils3) {
-    let removed = super.removeChild(unknownICoreWindowUtils3);
+  removeChild(child) {
+    let removed = super.removeChild(child);
     this._width = this.calculateWidth();
     this._height = this.calculateHeight();
     return removed;

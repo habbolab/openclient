@@ -109,25 +109,25 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
       assets.background,
     );
     let transparentBitmap = this.createTransparentBitmap(layout.width, layout.height);
-    let transparentBitmap2 = this.createTransparentBitmap(layout.width, layout.height);
-    let transparentBitmap3 = this.createTransparentBitmap(layout.width, layout.height);
+    let barBitmap = this.createTransparentBitmap(layout.width, layout.height);
+    let darkeningBitmap = this.createTransparentBitmap(layout.width, layout.height);
     let splittersPrebake = this.createTransparentBitmap(layout.width, layout.height);
     this.prebakeBackground(transparentBitmap, assets, layout);
-    this.prebakeBar(transparentBitmap2, assets, layout);
-    this.prebakeDarkening(transparentBitmap3, assets, layout);
+    this.prebakeBar(barBitmap, assets, layout);
+    this.prebakeDarkening(darkeningBitmap, assets, layout);
     this.prebakeSplitters(splittersPrebake, assets, layout);
     return new VariableFxGenericRendererPrebake(
       {
         backgroundPrebake: transparentBitmap,
-        barPrebake: transparentBitmap2,
-        darkeningPrebake: transparentBitmap3,
+        barPrebake: barBitmap,
+        darkeningPrebake: darkeningBitmap,
         layout,
         splittersPrebake,
       },
       () => {
         transparentBitmap.dispose();
-        transparentBitmap2.dispose();
-        transparentBitmap3.dispose();
+        barBitmap.dispose();
+        darkeningBitmap.dispose();
         splittersPrebake.dispose();
       },
     );

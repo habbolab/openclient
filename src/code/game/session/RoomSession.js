@@ -356,8 +356,8 @@ var RoomSession = class RoomSession {
   requestPetCommands(petId) {
     this._connection?.send(new GetPetCommandsMessageComposer(petId));
   }
-  useProductForPet(e, t) {
-    this._connection?.send(new CustomizePetWithFurniComposer(e, t));
+  useProductForPet(roomObjectId, petId) {
+    this._connection?.send(new CustomizePetWithFurniComposer(roomObjectId, petId));
   }
   plantSeed(objectId) {
     this._connection?.send(new UseFurnitureMessageComposer(objectId));

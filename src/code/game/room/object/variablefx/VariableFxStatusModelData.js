@@ -10,9 +10,9 @@ var VariableFxStatusModelData = class VariableFxStatusModelData {
     let habboMap = new HabboMap();
     for (let configId of this.statusesByConfig.getKeys()) {
       let value = this.statusesByConfig.getValue(configId);
-      let habboMap2 = new HabboMap();
-      for (let variableId of value.getKeys()) habboMap2.add(variableId, value.getValue(variableId).clone());
-      habboMap.add(configId, habboMap2);
+      let clonedStatuses = new HabboMap();
+      for (let variableId of value.getKeys()) clonedStatuses.add(variableId, value.getValue(variableId).clone());
+      habboMap.add(configId, clonedStatuses);
     }
     return new VariableFxStatusModelData(this.updateId, habboMap);
   }

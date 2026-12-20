@@ -12,15 +12,15 @@ var PlaneMaterialCell = class PlaneMaterialCell {
   constructor(planeTexture, extraItemAssets = null, extraItemOffsets = null, extraItemCount = 0) {
     this._planeTexture = planeTexture;
     if (extraItemAssets != null && extraItemAssets.length > 0 && extraItemCount > 0) {
-      for (let s of extraItemAssets)
-        if (s != null) {
-          this._extraItemAssets.push(s);
+      for (let extraItemAsset of extraItemAssets)
+        if (extraItemAsset != null) {
+          this._extraItemAssets.push(extraItemAsset);
         }
       if (this._extraItemAssets.length > 0) {
         if (extraItemOffsets != null)
-          for (let s of extraItemOffsets)
-            if (s != null) {
-              this._extraItemOffsets.push(new FlashPoint(s.x, s.y));
+          for (let extraItemOffset of extraItemOffsets)
+            if (extraItemOffset != null) {
+              this._extraItemOffsets.push(new FlashPoint(extraItemOffset.x, extraItemOffset.y));
             }
         this._extraItemCount = extraItemCount;
       }
@@ -82,7 +82,7 @@ var PlaneMaterialCell = class PlaneMaterialCell {
   getAssetName(vector3d) {
     return this._planeTexture?.getAssetName(vector3d) ?? null;
   }
-  static resolveNativeTexture(e) {
-    return e == null ? null : (e.nativeTexture ?? e.asset?.content?.texture ?? null);
+  static resolveNativeTexture(graphicAsset) {
+    return graphicAsset == null ? null : (graphicAsset.nativeTexture ?? graphicAsset.asset?.content?.texture ?? null);
   }
 };

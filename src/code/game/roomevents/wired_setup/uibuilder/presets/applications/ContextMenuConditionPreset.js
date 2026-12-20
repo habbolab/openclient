@@ -210,7 +210,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   get claimedSourceId() {
     return this._claimedSourceId;
   }
-  attachInputSourceControl(e, inputSourceControl) {
+  attachInputSourceControl(title, inputSourceControl) {
     this._inputSourceControl = inputSourceControl;
     this._chooseVariableSection = this._presetManager.createSection(
       "${wiredfurni.predicate.variable}",

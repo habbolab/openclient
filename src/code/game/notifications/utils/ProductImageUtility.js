@@ -45,8 +45,8 @@ var ProductImageUtility = class {
     }
     return icon;
   }
-  imageReady(e, bitmapData) {}
-  imageFailed(e) {}
+  imageReady(imageId, bitmapData) {}
+  imageFailed(imageId) {}
   tempCategoryMapping(productType, productId) {
     return productType === "S"
       ? 1

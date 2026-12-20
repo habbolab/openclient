@@ -65,11 +65,11 @@ var FigureDataContainer = class FigureDataContainer {
     }
     return parts.join(".");
   }
-  savePartData(partType, partSetId, colourIds, a = false) {
-    this.savePartSetId(partType, partSetId, a);
-    this.savePartSetColourId(partType, colourIds, a);
+  savePartData(partType, partSetId, colourIds, notify = false) {
+    this.savePartSetId(partType, partSetId, notify);
+    this.savePartSetColourId(partType, colourIds, notify);
   }
-  savePartSetColourId(partType, colourIds, r = true) {
+  savePartSetColourId(partType, colourIds, notify = true) {
     if (knownFigurePartTypes.has(partType)) {
       this._colors.set(partType, colourIds);
       return;
@@ -111,7 +111,7 @@ var FigureDataContainer = class FigureDataContainer {
         this.savePartSetColourId(partType, colourIds, false);
       }
   }
-  savePartSetId(partType, partSetId, r = true) {
+  savePartSetId(partType, partSetId, notify = true) {
     if (knownFigurePartTypes.has(partType)) {
       if (partSetId >= 0) {
         this._data.set(partType, partSetId);

@@ -41,11 +41,11 @@ var NftAvatarsModel = class extends CategoryBaseModel {
   get nftAvatars() {
     return this._nftAvatars;
   }
-  switchCategory(e = "") {}
-  getCategoryData(e) {
+  switchCategory(categoryId = "") {}
+  getCategoryData(categoryId) {
     return null;
   }
-  selectPart(e, t) {}
+  selectPart(categoryId, partIndex) {}
   init() {
     if (this._view == null) {
       this._view = new NftAvatarsView(this);
@@ -63,10 +63,19 @@ var NftAvatarsModel = class extends CategoryBaseModel {
     }
   }
   onUserNftWardrobeMessage = __name((message) => {
-    for (let t of this._nftAvatars) t.dispose();
+    for (let nftAvatar of this._nftAvatars) nftAvatar.dispose();
     this._nftAvatars = [];
-    for (let t of message.getParser().nftAvatars)
-      this._nftAvatars.push(new NftOutfit(this.controller, t.id, t.figureString, t.gender, t.tokenId, t.contractKey));
+    for (let nftAvatarData of message.getParser().nftAvatars)
+      this._nftAvatars.push(
+        new NftOutfit(
+          this.controller,
+          nftAvatarData.id,
+          nftAvatarData.figureString,
+          nftAvatarData.gender,
+          nftAvatarData.tokenId,
+          nftAvatarData.contractKey,
+        ),
+      );
     this._view?.update();
   }, "onUserNftWardrobeMessage");
 };

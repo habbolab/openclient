@@ -58,7 +58,7 @@ var FakeContext = class {
   queueInterface(identifier, callback = null) {
     return null;
   }
-  release(e) {
+  release(identifier) {
     return 0;
   }
   dispose() {

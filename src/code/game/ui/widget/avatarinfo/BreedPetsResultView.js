@@ -238,23 +238,23 @@ var BreedPetsResultView = class BreedPetsResultView {
   }
   updatePreviewImage(bitmapData, elementName) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName(elementName);
-    if (childByName == null) return;
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height);
+    let previewElement = this._window.findChildByName(elementName);
+    if (previewElement == null) return;
+    previewElement.bitmap = new BitmapData(previewElement.width, previewElement.height);
     let content = this._widget.assets?.getAssetByName("breed_pets_preview_bg_png")?.content;
     if (content != null) {
-      childByName.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+      previewElement.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
     let flashPoint = new FlashPoint(
-      (childByName.width - bitmapData.width) / 2,
-      (childByName.height - bitmapData.height) / 2,
+      (previewElement.width - bitmapData.width) / 2,
+      (previewElement.height - bitmapData.height) / 2,
     );
-    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+    previewElement.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   enableElement(elementName, visible) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let element = this._window?.findChildByName(elementName);
+    if (element != null) {
+      element.visible = visible;
     }
   }
   addClickListener(elementName) {
@@ -369,18 +369,18 @@ var BreedPetsResultView = class BreedPetsResultView {
     if (!isInRoom) {
       isInInventory = this.findInventoryFloorItemById(breedPetsResultData.stuffId) != null;
     }
-    let childByName = this._window.findChildByName(placeButtonName);
-    let childByName2 = this._window.findChildByName(pickButtonName);
-    if (childByName != null) {
-      childByName.visible = false;
+    let placeButton = this._window.findChildByName(placeButtonName);
+    let pickButton = this._window.findChildByName(pickButtonName);
+    if (placeButton != null) {
+      placeButton.visible = false;
       if (isOwnItem && (isInInventory || (!isInInventory && !isInRoom))) {
-        childByName.visible = true;
+        placeButton.visible = true;
       }
     }
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    if (pickButton != null) {
+      pickButton.visible = false;
       if (isOwnItem && isInRoom) {
-        childByName2.visible = true;
+        pickButton.visible = true;
       }
     }
   }

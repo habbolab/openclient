@@ -16,11 +16,11 @@ ${source}`;
 function ensureSamplerPrecision(source, defaultPrecision) {
   let declaredSamplers = new Set();
   let precisionDeclarations = "";
-  for (let [, a] of source.matchAll(samplerPrecisionRx)) declaredSamplers.add(a);
-  for (let [, a] of source.matchAll(samplerUniformRx))
-    if (!declaredSamplers.has(a)) {
-      declaredSamplers.add(a);
-      precisionDeclarations += `precision ${defaultSamplerPrecisions[a] ?? defaultPrecision} ${a};
+  for (let [, samplerType] of source.matchAll(samplerPrecisionRx)) declaredSamplers.add(samplerType);
+  for (let [, samplerType] of source.matchAll(samplerUniformRx))
+    if (!declaredSamplers.has(samplerType)) {
+      declaredSamplers.add(samplerType);
+      precisionDeclarations += `precision ${defaultSamplerPrecisions[samplerType] ?? defaultPrecision} ${samplerType};
 `;
     }
   return precisionDeclarations + source;

@@ -61,7 +61,7 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
     let layer = this.getLayer(
       isMetallic ? MASKED_HEART_ASSET_NAMES.darkeningMetallic : MASKED_HEART_ASSET_NAMES.darkening,
     );
-    let layer2 = this.getLayer(
+    let lightingLayer = this.getLayer(
       isMetallic ? MASKED_HEART_ASSET_NAMES.lightingMetallic : MASKED_HEART_ASSET_NAMES.lighting,
     );
     return {
@@ -72,7 +72,7 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
       metallic: isMetallic ? this.getLayer(MASKED_HEART_ASSET_NAMES.metallic) : null,
       overlays: [
         { blendMode: BlendMode.MULTIPLY, layer },
-        { blendMode: BlendMode.ADD, layer: layer2 },
+        { blendMode: BlendMode.ADD, layer: lightingLayer },
       ],
     };
   }

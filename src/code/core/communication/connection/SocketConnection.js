@@ -1,6 +1,6 @@
 var socketConnectionDefineProperty = Object.defineProperty;
 var socketConnectionSetName = __name(
-  (i, value) => socketConnectionDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => socketConnectionDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
@@ -93,14 +93,14 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
   }
   isConfigured() {
     this.#pendingServerMessages = true;
-    for (let e of this.#queuedServerMessages ?? []) {
-      let r = e.getID();
-      let t = this.#parseReceivedMessage(e);
-      if (t != null) {
-        this.#handleReceivedMessage(r, t);
+    for (let queuedMessage of this.#queuedServerMessages ?? []) {
+      let messageId = queuedMessage.getID();
+      let parsedMessage = this.#parseReceivedMessage(queuedMessage);
+      if (parsedMessage != null) {
+        this.#handleReceivedMessage(messageId, parsedMessage);
       }
     }
-    for (let e of this.#pendingClientMessages ?? []) this.send(e);
+    for (let pendingMessage of this.#pendingClientMessages ?? []) this.send(pendingMessage);
     this.#pendingClientMessages = [];
     this.#queuedServerMessages = [];
   }

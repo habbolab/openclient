@@ -1,6 +1,6 @@
 var RoomSessionFriendRequestEvent = class RoomSessionFriendRequestEvent extends RoomSessionEvent {
-  constructor(roomSession, requestId, userId, userName, o = false, d = false) {
-    super(RoomSessionFriendRequestEvent.FRIEND_REQUEST, roomSession, o, d);
+  constructor(roomSession, requestId, userId, userName, openLandingPage = false, bubbles = false) {
+    super(RoomSessionFriendRequestEvent.FRIEND_REQUEST, roomSession, openLandingPage, bubbles);
     this._requestId = requestId;
     this._userId = userId;
     this._userName = userName;

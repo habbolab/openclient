@@ -8,9 +8,9 @@ function applySingleSubstitutionFormat2(feature, glyphs, index) {
 }
 __name(applySingleSubstitutionFormat2, "singleSubstitutionFormat2$1");
 function applyChainingSubstitutionFormat3(feature, glyphs, index) {
-  feature.substitution.forEach(function (r, a) {
-    var s = glyphs[index + a];
-    s.setState(feature.tag, r);
+  feature.substitution.forEach(function (substitution, offset) {
+    var glyph = glyphs[index + offset];
+    glyph.setState(feature.tag, substitution);
   });
 }
 __name(applyChainingSubstitutionFormat3, "chainingSubstitutionFormat3$1");

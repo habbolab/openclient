@@ -37,8 +37,7 @@ var initGpuGraphicsAdaptor = __esm(() => {
       let customShader = context.customShader || this.shader;
       let renderer = graphicsPipe.renderer;
       let graphicsContext = renderer.graphicsContext;
-      let { batcher: contextRenderData, instructions: contextRenderData2 } =
-        graphicsContext.getContextRenderData(context);
+      let { batcher: contextRenderData, instructions: instructionSet } = graphicsContext.getContextRenderData(context);
       let encoder = renderer.encoder;
       encoder.setGeometry(contextRenderData.geometry, customShader.gpuProgram);
       let bindGroup = renderer.globalUniforms.bindGroup;
@@ -48,9 +47,9 @@ var initGpuGraphicsAdaptor = __esm(() => {
         true,
       );
       encoder.setBindGroup(2, uniformBindGroup, customShader.gpuProgram);
-      let instructions = contextRenderData2.instructions;
+      let instructions = instructionSet.instructions;
       let activeTopology = null;
-      for (let i = 0; i < contextRenderData2.instructionSize; i++) {
+      for (let i = 0; i < instructionSet.instructionSize; i++) {
         let instruction = instructions[i];
         if (instruction.topology !== activeTopology) {
           activeTopology = instruction.topology;

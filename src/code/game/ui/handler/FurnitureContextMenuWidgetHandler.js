@@ -11,8 +11,8 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
     let parser = event.getParser();
     this._widget?._r53d831e96ee6d5(parser.id, parser.menu ?? []);
   });
-  _r02ed271505e6bb(e, t) {
-    this._connection?.send(new WiredContextMenuOptionSelectedMessageComposer(false, e, t));
+  _r02ed271505e6bb(targetId, optionId) {
+    this._connection?.send(new WiredContextMenuOptionSelectedMessageComposer(false, targetId, optionId));
   }
   _connection = null;
   _guildFurniContextMenuInfoEvent = null;

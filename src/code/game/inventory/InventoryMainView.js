@@ -125,7 +125,7 @@ var InventoryMainView = class InventoryMainView {
       );
     }
   }
-  toggleCategoryView(categoryId, toggle = true, r = false) {
+  toggleCategoryView(categoryId, toggle = true, forceCategorySwitch = false) {
     if (categoryId === InventoryCategory.FURNI_BY_ROOM && !this._controller?.furniByRoomEnabled) return false;
     let window = this.getWindow();
     if (window == null) return false;
@@ -139,7 +139,7 @@ var InventoryMainView = class InventoryMainView {
           }
       } else this.setViewToCategory(categoryId);
     } else {
-      if (r && this._categoryViewId != null && this._categoryViewId !== categoryId) {
+      if (forceCategorySwitch && this._categoryViewId != null && this._categoryViewId !== categoryId) {
         this.setViewToCategory(categoryId);
       }
       window.visible = true;
@@ -309,19 +309,19 @@ var InventoryMainView = class InventoryMainView {
         if (tabs != null) {
           let tabItems = [];
           for (; tabs.numTabItems > 0;) {
-            let d = tabs.getTabItemAt(0);
-            if (d == null) break;
-            tabItems.push(d);
-            tabs.removeTabItem(d);
+            let tabItem = tabs.getTabItemAt(0);
+            if (tabItem == null) break;
+            tabItems.push(tabItem);
+            tabs.removeTabItem(tabItem);
           }
-          for (let d of tabItems)
-            switch (d.name) {
+          for (let tabItem of tabItems)
+            switch (tabItem.name) {
               case InventoryCategory.COLLECTIBLES:
                 if (this._controller?.web3tradeEnabled) {
-                  this._collectiblesTabItem = d;
+                  this._collectiblesTabItem = tabItem;
                   this._collectiblesTabIndex = tabs.numTabItems;
                   if (this._collectiblesTabVisible) {
-                    tabs.addTabItem(d);
+                    tabs.addTabItem(tabItem);
                   }
                 }
                 break;
@@ -330,17 +330,17 @@ var InventoryMainView = class InventoryMainView {
                 let localization =
                   this._controller?.localization?.getLocalization("inventory.furnibyroom.title", "By Room") ??
                   "By Room";
-                d.caption = localization;
-                let byRoomTabCaption = d.findChildByName("furni_by_room_tab_caption");
+                tabItem.caption = localization;
+                let byRoomTabCaption = tabItem.findChildByName("furni_by_room_tab_caption");
                 if (byRoomTabCaption != null) {
                   byRoomTabCaption.caption = localization;
                 }
-                tabs.addTabItem(d);
+                tabs.addTabItem(tabItem);
                 break;
               }
               case InventoryCategory.BOTS:
                 if (this._controller?.getBoolean("inventory.bots.enabled")) {
-                  tabs.addTabItem(d);
+                  tabs.addTabItem(tabItem);
                 }
                 break;
               case InventoryCategory.RENTABLES:
@@ -348,11 +348,11 @@ var InventoryMainView = class InventoryMainView {
                   !(this._controller?.mergeRentFurni ?? false) &&
                   (this._controller?.getBoolean("duckets.enabled") ?? false)
                 ) {
-                  tabs.addTabItem(d);
+                  tabs.addTabItem(tabItem);
                 }
                 break;
               default:
-                tabs.addTabItem(d);
+                tabs.addTabItem(tabItem);
                 break;
             }
         }
@@ -397,9 +397,9 @@ var InventoryMainView = class InventoryMainView {
   }
   extractWindow(categoryId) {
     let mainContainer = this.mainContainer;
-    let childByName = mainContainer?.getChildByName(categoryId);
-    if (mainContainer != null && childByName != null) {
-      this._viewsByName.set(categoryId, mainContainer.removeChild(childByName));
+    let categoryView = mainContainer?.getChildByName(categoryId);
+    if (mainContainer != null && categoryView != null) {
+      this._viewsByName.set(categoryId, mainContainer.removeChild(categoryView));
     }
   }
   resetUnseenCounters(categoryId) {
@@ -515,19 +515,19 @@ var InventoryMainView = class InventoryMainView {
   }
   createCounter(categoryId) {
     let unseenItemCounter = this._windowManager?.createUnseenItemCounter() ?? null;
-    let childByName = this._mainWindow?.findChildByName(categoryId);
-    if (unseenItemCounter != null && childByName != null) {
-      childByName.addChild(unseenItemCounter);
-      unseenItemCounter.x = childByName.width - unseenItemCounter.width - InventoryMainView.COUNTER_MARGIN;
+    let categoryTab = this._mainWindow?.findChildByName(categoryId);
+    if (unseenItemCounter != null && categoryTab != null) {
+      categoryTab.addChild(unseenItemCounter);
+      unseenItemCounter.x = categoryTab.width - unseenItemCounter.width - InventoryMainView.COUNTER_MARGIN;
       unseenItemCounter.y = InventoryMainView.COUNTER_MARGIN;
     }
     return unseenItemCounter;
   }
   updateCounter(counter, count) {
     if (counter == null || this._mainWindow == null) return;
-    let count2 = counter.findChildByName("count");
-    if (count2 != null) {
-      count2.caption = String(count);
+    let countText = counter.findChildByName("count");
+    if (countText != null) {
+      countText.caption = String(count);
     }
     counter.visible = count > 0;
     let categoryId = "";
@@ -551,16 +551,16 @@ var InventoryMainView = class InventoryMainView {
         categoryId = InventoryCategory.RENTABLES;
         break;
     }
-    let childByName2 = this._mainWindow.findChildByName(categoryId);
-    let title = childByName2?.getChildByTag("TITLE");
-    if (childByName2 != null && title != null) {
+    let categoryTab = this._mainWindow.findChildByName(categoryId);
+    let title = categoryTab?.getChildByTag("TITLE");
+    if (categoryTab != null && title != null) {
       if (counter.visible) {
         title.margins.right = counter.width + 2 * InventoryMainView.COUNTER_MARGIN;
       } else {
         title.margins.right = title.margins.left;
       }
-      childByName2.width = title.width;
-      counter.x = childByName2.width - counter.width - InventoryMainView.COUNTER_MARGIN;
+      categoryTab.width = title.width;
+      counter.x = categoryTab.width - counter.width - InventoryMainView.COUNTER_MARGIN;
     }
   }
 };

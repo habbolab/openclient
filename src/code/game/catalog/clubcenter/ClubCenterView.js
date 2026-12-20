@@ -179,22 +179,22 @@ var ClubCenterView = class {
     return this._window;
   }
   setElementText(elementName, text) {
-    let childByName = this.container?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.text = text;
+    let element = this.container?.findChildByName(elementName);
+    if (element != null) {
+      element.text = text;
     }
   }
   setElementVisibility(elementName, visible) {
-    let childByName = this.container?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let element = this.container?.findChildByName(elementName);
+    if (element != null) {
+      element.visible = visible;
     }
   }
   removeElement_(elementName) {
-    let childByName = this.container?.findChildByName(elementName);
-    let parent = childByName?.parent;
-    if (childByName != null && parent != null) {
-      parent.removeChild(childByName);
+    let element = this.container?.findChildByName(elementName);
+    let parent = element?.parent;
+    if (element != null && parent != null) {
+      parent.removeChild(element);
     }
   }
   getLocalization(key) {

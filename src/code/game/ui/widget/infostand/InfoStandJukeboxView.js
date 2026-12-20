@@ -47,10 +47,10 @@ var InfoStandJukeboxView = class extends InfoStandFurniView {
     ownerRegion?.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
   }
   setIconBitmapAsset(elementName, assetName) {
-    let childByName = this._border?.findChildByName(elementName);
+    let iconImage = this._border?.findChildByName(elementName);
     let content = this._widget?.assets?.getAssetByName(assetName)?.content;
-    if (childByName != null && content != null) {
-      childByName.bitmap = content.clone();
+    if (iconImage != null && content != null) {
+      iconImage.bitmap = content.clone();
     }
   }
   set nowPlayingTrackName(trackName) {

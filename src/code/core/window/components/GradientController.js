@@ -127,33 +127,33 @@ var GradientController = class GradientController extends WindowController {
     for (let property of properties)
       switch (property.key) {
         case PropertyKeys.GRADIENT_COLOR1: {
-          let a = Number(property.value) >>> 0;
-          if (this._color1 !== a) {
-            this._color1 = a;
+          let color1 = Number(property.value) >>> 0;
+          if (this._color1 !== color1) {
+            this._color1 = color1;
             changed = true;
           }
           break;
         }
         case PropertyKeys.GRADIENT_COLOR2: {
-          let a = Number(property.value) >>> 0;
-          if (this._color2 !== a) {
-            this._color2 = a;
+          let color2 = Number(property.value) >>> 0;
+          if (this._color2 !== color2) {
+            this._color2 = color2;
             changed = true;
           }
           break;
         }
         case PropertyKeys.GRADIENT_MODE: {
-          let a = GradientController.normalizeMode(String(property.value));
-          if (this._mode !== a) {
-            this._mode = a;
+          let mode = GradientController.normalizeMode(String(property.value));
+          if (this._mode !== mode) {
+            this._mode = mode;
             changed = true;
           }
           break;
         }
         case PropertyKeys.DIRECTION: {
-          let a = GradientController.normalizeDirection(String(property.value));
-          if (this._direction !== a) {
-            this._direction = a;
+          let direction = GradientController.normalizeDirection(String(property.value));
+          if (this._direction !== direction) {
+            this._direction = direction;
             changed = true;
           }
           break;

@@ -147,8 +147,8 @@ var HabboMessenger = class extends Component {
     let content = this.assets.getAssetByName(`${name}_xml`)?.content ?? null;
     return content == null ? null : (this._windowManager?.buildFromXML(content) ?? null);
   }
-  trackGoogle(e, t, r = -1) {
-    this._tracking?.trackGoogle(e, t, r);
+  trackGoogle(category, action, value = -1) {
+    this._tracking?.trackGoogle(category, action, value);
   }
   getFriend(friendId, chatEntry = null) {
     let friend = this._friendList?.getFriend(friendId) ?? null;

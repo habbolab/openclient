@@ -361,8 +361,8 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
         }
         break;
       case FlashMouseEvent.MOUSE_MOVE: {
-        let r = mouseEvent.stageY - this._dragStartStageY;
-        this.topY = this._dragStartTopY - r;
+        let dragDeltaY = mouseEvent.stageY - this._dragStartStageY;
+        this.topY = this._dragStartTopY - dragDeltaY;
         event.stopImmediatePropagation();
         break;
       }
@@ -370,8 +370,8 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
         this._chatStage.removeEventListener(FlashMouseEvent.MOUSE_MOVE, this.mouseDragEventHandler);
         this._chatStage.removeEventListener(FlashMouseEvent.MOUSE_UP, this.mouseDragEventHandler);
         this._isDraggingHistory = false;
-        let r = mouseEvent.stageY - this._dragStartStageY;
-        if (r < 1 && r > -1) {
+        let dragDeltaY = mouseEvent.stageY - this._dragStartStageY;
+        if (dragDeltaY < 1 && dragDeltaY > -1) {
           if (this.hitIgnore(mouseEvent.stageX, mouseEvent.stageY)) {
             this.startSpringbackIfNeeded();
             break;
@@ -478,13 +478,8 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       this._ignoreTargetSprite.userName,
     );
     let localization = this._component.localizations?.getLocalization("chat.ignore_user.confirm.title") ?? "";
-    let localization2 = this._component.localizations?.getLocalization("chat.ignore_user.confirm.info") ?? "";
-    this._component.windowManager?.confirmWithModal(
-      localization,
-      localization2,
-      0,
-      this.ignoreConfirmDialogEventProcessor,
-    );
+    let info = this._component.localizations?.getLocalization("chat.ignore_user.confirm.info") ?? "";
+    this._component.windowManager?.confirmWithModal(localization, info, 0, this.ignoreConfirmDialogEventProcessor);
     return true;
   }
   ignoreConfirmDialogEventProcessor = __name((dialog, event) => {
@@ -545,12 +540,12 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     let minVisibleBottom = Math.min(ChatHistoryScrollView.SPRINGBACK_MIN_VISIBLE_BOTTOM, this.bufferHeight);
     if (minVisibleTop <= 0 && minVisibleBottom <= 0) return Number.NaN;
     if (minVisibleTop > 0) {
-      let r = minVisibleTop - this._viewPort.height;
-      if (this._topY < r) return r;
+      let targetTopY = minVisibleTop - this._viewPort.height;
+      if (this._topY < targetTopY) return targetTopY;
     }
     if (minVisibleBottom > 0) {
-      let r = this.bufferHeight - minVisibleBottom;
-      if (this._topY > r) return r;
+      let targetTopY = this.bufferHeight - minVisibleBottom;
+      if (this._topY > targetTopY) return targetTopY;
     }
     return Number.NaN;
   }

@@ -15,12 +15,12 @@ var FurnitureFurniChestLogic = class FurnitureFurniChestLogic extends FurnitureC
       roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
     let mapData = dataUpdateMessage?.data instanceof MapStuffData ? dataUpdateMessage.data : null;
     if (dataUpdateMessage != null && mapData != null && this.object != null) {
-      let s = mapData.getValue(FurnitureFurniChestLogic.VISUALS_KEY) ?? "";
+      let visualsValue = mapData.getValue(FurnitureFurniChestLogic.VISUALS_KEY) ?? "";
       if (dataUpdateMessage.state % 2 !== 1) {
-        s = "";
+        visualsValue = "";
       }
-      if (s !== this._visualsData) {
-        this._visualsData = s;
+      if (visualsValue !== this._visualsData) {
+        this._visualsData = visualsValue;
         this.onVisualsChange();
         this.object
           .getModelController()
@@ -35,16 +35,16 @@ var FurnitureFurniChestLogic = class FurnitureFurniChestLogic extends FurnitureC
       iconUpdateMessage.assetName !== FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER &&
       this.object != null
     ) {
-      let s = FurnitureFurniChestLogic.itemTypeToString(
+      let itemKey = FurnitureFurniChestLogic.itemTypeToString(
         iconUpdateMessage.wallItem,
         iconUpdateMessage.typeId,
         iconUpdateMessage.extra,
       );
       if (
-        this._assetNamesForVisuals.hasKey(s) &&
-        this._assetNamesForVisuals.getValue(s) === FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER
+        this._assetNamesForVisuals.hasKey(itemKey) &&
+        this._assetNamesForVisuals.getValue(itemKey) === FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER
       ) {
-        this._assetNamesForVisuals.replace(s, iconUpdateMessage.assetName);
+        this._assetNamesForVisuals.replace(itemKey, iconUpdateMessage.assetName);
         this.object
           .getModelController()
           .setString(RoomObjectVariableEnum.FURNITURE_FURNI_CHEST_SHOWN_ASSET_NAMES, this.shownAssetsString);

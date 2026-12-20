@@ -41,10 +41,10 @@ var PetPackageFurniWidgetHandler = class {
     if (this._container?.events != null)
       switch (event.type) {
         case RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_REQUESTED: {
-          let t = event;
-          this._objectId = t.objectId;
-          let petImage = this.getPetImage(t.figureData);
-          let petTypeId = t.figureData == null ? -1 : t.figureData.typeId;
+          let requestEvent = event;
+          this._objectId = requestEvent.objectId;
+          let petImage = this.getPetImage(requestEvent.figureData);
+          let petTypeId = requestEvent.figureData == null ? -1 : requestEvent.figureData.typeId;
           this._container.events.dispatchEvent?.(
             new RoomWidgetPetPackageUpdateEvent(
               RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_REQUESTED,
@@ -58,15 +58,15 @@ var PetPackageFurniWidgetHandler = class {
           break;
         }
         case RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT: {
-          let t = event;
-          this._objectId = t.objectId;
+          let resultEvent = event;
+          this._objectId = resultEvent.objectId;
           this._container.events.dispatchEvent?.(
             new RoomWidgetPetPackageUpdateEvent(
               RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_RESULT,
               this._objectId,
               null,
-              t.nameValidationStatus,
-              t.nameValidationInfo,
+              resultEvent.nameValidationStatus,
+              resultEvent.nameValidationInfo,
               -1,
             ),
           );
@@ -80,7 +80,7 @@ var PetPackageFurniWidgetHandler = class {
     this._container = null;
     this._objectId = -1;
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     this._container?.events?.dispatchEvent?.(
       new RoomWidgetPetPackageUpdateEvent(
         RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_UPDATE_PET_IMAGE,
@@ -92,7 +92,7 @@ var PetPackageFurniWidgetHandler = class {
       ),
     );
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   getPetImage(petFigureData) {
     if (petFigureData == null) return null;
     let petColor = Number.parseInt(petFigureData.color, 16);

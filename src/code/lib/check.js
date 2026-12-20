@@ -110,10 +110,10 @@ opentypeEncode.REAL = function (value) {
     var scale = parseFloat("1e" + ((match[2] ? +match[2] : 0) + match[1].length));
     text = (Math.round(value * scale) / scale).toString();
   }
-  for (var encoded = "", s = 0, length = text.length; s < length; s += 1) {
-    var character = text[s];
+  for (var encoded = "", index = 0, length = text.length; index < length; index += 1) {
+    var character = text[index];
     if (character === "e") {
-      encoded += text[++s] === "-" ? "c" : "b";
+      encoded += text[++index] === "-" ? "c" : "b";
     } else {
       if (character === ".") {
         encoded += "a";
@@ -127,7 +127,7 @@ opentypeEncode.REAL = function (value) {
     }
   }
   encoded += encoded.length & 1 ? "f" : "ff";
-  for (var bytes = [30], i = 0, length2 = encoded.length; i < length2; i += 2)
+  for (var bytes = [30], i = 0, encodedLength = encoded.length; i < encodedLength; i += 2)
     bytes.push(parseInt(encoded.substr(i, 2), 16));
   return bytes;
 };
@@ -139,13 +139,13 @@ opentypeSizeOf.NAME = opentypeSizeOf.CHARARRAY;
 opentypeEncode.STRING = opentypeEncode.CHARARRAY;
 opentypeSizeOf.STRING = opentypeSizeOf.CHARARRAY;
 opentypeDecode.UTF8 = function (dataView, offset, byteLength) {
-  for (var codes = [], charCount = byteLength, s = 0; s < charCount; s++, offset += 1)
-    codes[s] = dataView.getUint8(offset);
+  for (var codes = [], charCount = byteLength, index = 0; index < charCount; index++, offset += 1)
+    codes[index] = dataView.getUint8(offset);
   return String.fromCharCode.apply(null, codes);
 };
 opentypeDecode.UTF16 = function (dataView, offset, byteLength) {
-  for (var codes = [], charCount = byteLength / 2, s = 0; s < charCount; s++, offset += 2)
-    codes[s] = dataView.getUint16(offset);
+  for (var codes = [], charCount = byteLength / 2, index = 0; index < charCount; index++, offset += 2)
+    codes[index] = dataView.getUint16(offset);
   return String.fromCharCode.apply(null, codes);
 };
 opentypeEncode.UTF16 = function (text) {

@@ -1,6 +1,6 @@
 var ClubGiftWidget = class ClubGiftWidget extends CatalogWidget {
-  constructor(t, controller, catalog) {
-    super(t);
+  constructor(window, controller, catalog) {
+    super(window);
     this._controller = controller;
     this._catalog = catalog;
   }
@@ -59,36 +59,44 @@ var ClubGiftWidget = class ClubGiftWidget extends CatalogWidget {
     let pastClubDays = this._window?.findChildByName("past_club_days");
     if (pastClubDays != null) {
       let pastDays = (purse.pastClubDays ?? 0) + (purse.pastVipDays ?? 0);
-      let f =
+      let pastClubKey =
         pastDays >= ClubGiftWidget.DAYS_IN_MONTH ? "catalog.club_gift.past_club.long" : "catalog.club_gift.past_club";
-      localization?.registerParameter(f, "days", String(pastDays % ClubGiftWidget.DAYS_IN_MONTH));
-      localization?.registerParameter(f, "months", String(Math.floor(pastDays / ClubGiftWidget.DAYS_IN_MONTH)));
-      pastClubDays.caption = localization?.getLocalization(f) ?? "";
+      localization?.registerParameter(pastClubKey, "days", String(pastDays % ClubGiftWidget.DAYS_IN_MONTH));
+      localization?.registerParameter(
+        pastClubKey,
+        "months",
+        String(Math.floor(pastDays / ClubGiftWidget.DAYS_IN_MONTH)),
+      );
+      pastClubDays.caption = localization?.getLocalization(pastClubKey) ?? "";
     }
-    let pastVipDays2 = this._window?.findChildByName("past_vip_days");
-    if (pastVipDays2 != null) {
+    let pastVipDaysText = this._window?.findChildByName("past_vip_days");
+    if (pastVipDaysText != null) {
       let pastVipDays = purse.pastVipDays ?? 0;
-      let f =
+      let pastVipKey =
         pastVipDays >= ClubGiftWidget.DAYS_IN_MONTH ? "catalog.club_gift.past_vip.long" : "catalog.club_gift.past_vip";
-      localization?.registerParameter(f, "days", String(pastVipDays % ClubGiftWidget.DAYS_IN_MONTH));
-      localization?.registerParameter(f, "months", String(Math.floor(pastVipDays / ClubGiftWidget.DAYS_IN_MONTH)));
-      pastVipDays2.caption = localization?.getLocalization(f) ?? "";
+      localization?.registerParameter(pastVipKey, "days", String(pastVipDays % ClubGiftWidget.DAYS_IN_MONTH));
+      localization?.registerParameter(
+        pastVipKey,
+        "months",
+        String(Math.floor(pastVipDays / ClubGiftWidget.DAYS_IN_MONTH)),
+      );
+      pastVipDaysText.caption = localization?.getLocalization(pastVipKey) ?? "";
     }
   }
   updateList() {
     let offers = this._controller.getOffers();
     let giftData = this._controller.getGiftData();
     let giftList = this._window?.findChildByName("gift_list");
-    for (let s of this._offers.getValues()) s.dispose();
+    for (let offer of this._offers.getValues()) offer.dispose();
     this._offers.reset();
     giftList?.destroyListItems();
     if (!(giftData == null || giftList == null))
-      for (let s of offers) {
-        let value = giftData.getValue(s.offerId) ?? null;
-        let listItem = value != null ? this.createListItem(s, value) : null;
+      for (let offer of offers) {
+        let value = giftData.getValue(offer.offerId) ?? null;
+        let listItem = value != null ? this.createListItem(offer, value) : null;
         if (listItem != null) {
           giftList.addListItem(listItem);
-          this._offers.add(s.offerId, s);
+          this._offers.add(offer.offerId, offer);
         }
       }
   }

@@ -74,6 +74,6 @@ var ObjectIdentifier = class {
         accumulator = 0;
       }
     }
-    this._oidParts = parts.map((s) => String(s));
+    this._oidParts = parts.map((part) => String(part));
   }
 };

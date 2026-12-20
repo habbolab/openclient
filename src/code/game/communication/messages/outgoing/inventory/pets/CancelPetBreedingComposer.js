@@ -3,8 +3,8 @@ var CancelPetBreedingComposer = class {
     __name(this, "CancelPetBreedingComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(stuffId) {
+    this._data.push(stuffId);
   }
   getMessageArray() {
     return this._data ?? [];

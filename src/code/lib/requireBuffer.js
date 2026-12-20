@@ -496,18 +496,18 @@ var requireBuffer = __commonJS((bufferExports) => {
     __name(read, "read");
     let index;
     if (dir) {
-      let l = -1;
+      let matchStart = -1;
       for (index = byteOffset; index < arrLength; index++)
-        if (read(array, index) === read(val, l === -1 ? 0 : index - l)) {
-          if (l === -1) {
-            l = index;
+        if (read(array, index) === read(val, matchStart === -1 ? 0 : index - matchStart)) {
+          if (matchStart === -1) {
+            matchStart = index;
           }
-          if (index - l + 1 === valLength) return l * indexSize;
+          if (index - matchStart + 1 === valLength) return matchStart * indexSize;
         } else {
-          if (l !== -1) {
-            index -= index - l;
+          if (matchStart !== -1) {
+            index -= index - matchStart;
           }
-          l = -1;
+          matchStart = -1;
         }
     } else
       for (
@@ -515,13 +515,13 @@ var requireBuffer = __commonJS((bufferExports) => {
         index >= 0;
         index--
       ) {
-        let l = true;
+        let matches = true;
         for (let j = 0; j < valLength; j++)
           if (read(array, index + j) !== read(val, j)) {
-            l = false;
+            matches = false;
             break;
           }
-        if (l) return index;
+        if (matches) return index;
       }
     return -1;
   }
@@ -741,8 +741,8 @@ var requireBuffer = __commonJS((bufferExports) => {
     return out;
   }
   __name(hwt, "hexSlice");
-  function pwt(i, start, end) {
-    let bytes = i.slice(start, end);
+  function pwt(buf, start, end) {
+    let bytes = buf.slice(start, end);
     let result = "";
     for (let i = 0; i < bytes.length - 1; i += 2) result += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
     return result;
@@ -851,9 +851,9 @@ var requireBuffer = __commonJS((bufferExports) => {
       if (first === void 0 || last === void 0) {
         Are(offset, this.length - 8);
       }
-      let lo = first + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 24;
-      let hi = this[++offset] + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + last * 2 ** 24;
-      return BigInt(lo) + (BigInt(hi) << BigInt(32));
+      let low = first + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 24;
+      let high = this[++offset] + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + last * 2 ** 24;
+      return BigInt(low) + (BigInt(high) << BigInt(32));
     }, "readBigUInt64LE"),
   );
   Buffer.prototype.readBigUInt64BE = defineBigIntMethod(
@@ -865,9 +865,9 @@ var requireBuffer = __commonJS((bufferExports) => {
       if (first === void 0 || last === void 0) {
         Are(offset, this.length - 8);
       }
-      let hi = first * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + this[++offset];
-      let lo = this[++offset] * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + last;
-      return (BigInt(hi) << BigInt(32)) + BigInt(lo);
+      let high = first * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + this[++offset];
+      let low = this[++offset] * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + last;
+      return (BigInt(high) << BigInt(32)) + BigInt(low);
     }, "readBigUInt64BE"),
   );
   Buffer.prototype.readIntLE = __name(function (offset, byteLength, noAssert) {
@@ -1086,43 +1086,43 @@ var requireBuffer = __commonJS((bufferExports) => {
   }, "writeUInt32BE");
   function glt(buf, value, offset, min, max) {
     xlt(value, min, max, buf, offset, 7);
-    let lo = Number(value & BigInt(4294967295));
-    buf[offset++] = lo;
-    lo = lo >> 8;
-    buf[offset++] = lo;
-    lo = lo >> 8;
-    buf[offset++] = lo;
-    lo = lo >> 8;
-    buf[offset++] = lo;
-    let hi = Number((value >> BigInt(32)) & BigInt(4294967295));
-    buf[offset++] = hi;
-    hi = hi >> 8;
-    buf[offset++] = hi;
-    hi = hi >> 8;
-    buf[offset++] = hi;
-    hi = hi >> 8;
-    buf[offset++] = hi;
+    let low = Number(value & BigInt(4294967295));
+    buf[offset++] = low;
+    low = low >> 8;
+    buf[offset++] = low;
+    low = low >> 8;
+    buf[offset++] = low;
+    low = low >> 8;
+    buf[offset++] = low;
+    let high = Number((value >> BigInt(32)) & BigInt(4294967295));
+    buf[offset++] = high;
+    high = high >> 8;
+    buf[offset++] = high;
+    high = high >> 8;
+    buf[offset++] = high;
+    high = high >> 8;
+    buf[offset++] = high;
     return offset;
   }
   __name(glt, "wrtBigUInt64LE");
   function vlt(buf, value, offset, min, max) {
     xlt(value, min, max, buf, offset, 7);
-    let lo = Number(value & BigInt(4294967295));
-    buf[offset + 7] = lo;
-    lo = lo >> 8;
-    buf[offset + 6] = lo;
-    lo = lo >> 8;
-    buf[offset + 5] = lo;
-    lo = lo >> 8;
-    buf[offset + 4] = lo;
-    let hi = Number((value >> BigInt(32)) & BigInt(4294967295));
-    buf[offset + 3] = hi;
-    hi = hi >> 8;
-    buf[offset + 2] = hi;
-    hi = hi >> 8;
-    buf[offset + 1] = hi;
-    hi = hi >> 8;
-    buf[offset] = hi;
+    let low = Number(value & BigInt(4294967295));
+    buf[offset + 7] = low;
+    low = low >> 8;
+    buf[offset + 6] = low;
+    low = low >> 8;
+    buf[offset + 5] = low;
+    low = low >> 8;
+    buf[offset + 4] = low;
+    let high = Number((value >> BigInt(32)) & BigInt(4294967295));
+    buf[offset + 3] = high;
+    high = high >> 8;
+    buf[offset + 2] = high;
+    high = high >> 8;
+    buf[offset + 1] = high;
+    high = high >> 8;
+    buf[offset] = high;
     return offset + 8;
   }
   __name(vlt, "wrtBigUInt64BE");
@@ -1329,9 +1329,9 @@ var requireBuffer = __commonJS((bufferExports) => {
       if (typeof encoding == "string" && !Buffer.isEncoding(encoding))
         throw new TypeError("Unknown encoding: " + encoding);
       if (value.length === 1) {
-        let o = value.charCodeAt(0);
-        if ((encoding === "utf8" && o < 128) || encoding === "latin1") {
-          value = o;
+        let charCode = value.charCodeAt(0);
+        if ((encoding === "utf8" && charCode < 128) || encoding === "latin1") {
+          value = charCode;
         }
       }
     } else if (typeof value == "number") {
@@ -1351,10 +1351,10 @@ var requireBuffer = __commonJS((bufferExports) => {
     let index;
     if (typeof value == "number") for (index = start; index < end; ++index) this[index] = value;
     else {
-      let o = Buffer.isBuffer(value) ? value : Buffer.from(value, encoding);
-      let length = o.length;
+      let fillBuffer = Buffer.isBuffer(value) ? value : Buffer.from(value, encoding);
+      let length = fillBuffer.length;
       if (length === 0) throw new TypeError('The value "' + value + '" is invalid for argument "value"');
-      for (index = 0; index < end - start; ++index) this[index + start] = o[index % length];
+      for (index = 0; index < end - start; ++index) this[index + start] = fillBuffer[index % length];
     }
     return this;
   }, "fill");
@@ -1540,15 +1540,15 @@ var requireBuffer = __commonJS((bufferExports) => {
   __name(wwt, "asciiToBytes");
   function ywt(str, units) {
     let codePoint;
-    let hi;
-    let lo;
+    let high;
+    let low;
     let byteArray = [];
     for (let index = 0; index < str.length && !((units -= 2) < 0); ++index) {
       codePoint = str.charCodeAt(index);
-      hi = codePoint >> 8;
-      lo = codePoint % 256;
-      byteArray.push(lo);
-      byteArray.push(hi);
+      high = codePoint >> 8;
+      low = codePoint % 256;
+      byteArray.push(low);
+      byteArray.push(high);
     }
     return byteArray;
   }
@@ -1584,8 +1584,8 @@ var requireBuffer = __commonJS((bufferExports) => {
     }
     return table;
   })();
-  function defineBigIntMethod(fn) {
-    return typeof BigInt > "u" ? xwt : fn;
+  function defineBigIntMethod(method) {
+    return typeof BigInt > "u" ? xwt : method;
   }
   __name(defineBigIntMethod, "defineBigIntMethod");
   function xwt() {

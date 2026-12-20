@@ -41,7 +41,7 @@ var Tab = class Tab {
     this.conceal();
     this._selected = true;
   }
-  deselect(e) {
+  deselect(animate) {
     this._selected = false;
   }
   recycle() {
@@ -61,7 +61,7 @@ var Tab = class Tab {
   conceal() {
     this._exposed = false;
   }
-  onMouseClick = __name((e) => {
+  onMouseClick = __name((event) => {
     if (!(this.disposed || this.recycled)) {
       if (this.selected) {
         Tab.VIEW.deSelect(true);
@@ -70,7 +70,7 @@ var Tab = class Tab {
       }
     }
   }, "onMouseClick");
-  onMouseOver = __name((e) => {
+  onMouseOver = __name((event) => {
     if (!(this.disposed || this.recycled || this.selected)) {
       this.expose();
     }

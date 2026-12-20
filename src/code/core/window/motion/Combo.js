@@ -25,17 +25,17 @@ var Combo = class extends Motion {
       }
       completedMotion = this._completedMotions.pop();
     }
-    for (let r of this._runningMotions) {
-      if (r.running) {
-        r.tick(now);
+    for (let motion of this._runningMotions) {
+      if (motion.running) {
+        motion.tick(now);
       }
-      if (r.complete) {
-        this._completedMotions.push(r);
+      if (motion.complete) {
+        this._completedMotions.push(motion);
       }
     }
     if (this._runningMotions.length > 0) {
-      for (let r of this._runningMotions)
-        if (((this._target = r.target), this._target && !this._target.disposed)) break;
+      for (let motion of this._runningMotions)
+        if (((this._target = motion.target), this._target && !this._target.disposed)) break;
       this._complete = false;
       return;
     }

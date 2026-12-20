@@ -239,12 +239,12 @@ function splitEarcut(start, triangles, dim, minX, minY, invSize) {
     node = node.next;
   } while (node !== start);
 }
-function eliminateHoles(i, holeIndices, outerNode, dim) {
+function eliminateHoles(data, holeIndices, outerNode, dim) {
   let queue = [];
   for (let holeIndex = 0, length = holeIndices.length; holeIndex < length; holeIndex++) {
     let start = holeIndices[holeIndex] * dim;
-    let end = holeIndex < length - 1 ? holeIndices[holeIndex + 1] * dim : i.length;
-    let list = linkedList(i, start, end, dim, false);
+    let end = holeIndex < length - 1 ? holeIndices[holeIndex + 1] * dim : data.length;
+    let list = linkedList(data, start, end, dim, false);
     if (list === list.next) {
       list.steiner = true;
     }
@@ -272,40 +272,54 @@ function eliminateHole(hole, outerNode) {
 }
 function findHoleBridge(hole, outerNode) {
   let node = outerNode;
-  let hx = hole.x;
-  let hy = hole.y;
-  let qx = -1 / 0;
+  let holeX = hole.x;
+  let holeY = hole.y;
+  let intersectionX = -1 / 0;
   let bridge;
   if (equals(hole, node)) return node;
   do {
     if (equals(hole, node.next)) return node.next;
-    if (hy <= node.y && hy >= node.next.y && node.next.y !== node.y) {
-      let b = node.x + ((hy - node.y) * (node.next.x - node.x)) / (node.next.y - node.y);
-      if (b <= hx && b > qx && ((qx = b), (bridge = node.x < node.next.x ? node : node.next), b === hx)) return bridge;
+    if (holeY <= node.y && holeY >= node.next.y && node.next.y !== node.y) {
+      let edgeX = node.x + ((holeY - node.y) * (node.next.x - node.x)) / (node.next.y - node.y);
+      if (
+        edgeX <= holeX &&
+        edgeX > intersectionX &&
+        ((intersectionX = edgeX), (bridge = node.x < node.next.x ? node : node.next), edgeX === holeX)
+      )
+        return bridge;
     }
     node = node.next;
   } while (node !== outerNode);
   if (!bridge) return null;
   let stop = bridge;
-  let mx = bridge.x;
-  let my = bridge.y;
+  let bridgeX = bridge.x;
+  let bridgeY = bridge.y;
   let tanMin = 1 / 0;
   node = bridge;
   do {
     if (
-      hx >= node.x &&
-      node.x >= mx &&
-      hx !== node.x &&
-      pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, node.x, node.y)
+      holeX >= node.x &&
+      node.x >= bridgeX &&
+      holeX !== node.x &&
+      pointInTriangle(
+        holeY < bridgeY ? holeX : intersectionX,
+        holeY,
+        bridgeX,
+        bridgeY,
+        holeY < bridgeY ? intersectionX : holeX,
+        holeY,
+        node.x,
+        node.y,
+      )
     ) {
-      let b = Math.abs(hy - node.y) / (hx - node.x);
+      let tangent = Math.abs(holeY - node.y) / (holeX - node.x);
       if (
         locallyInside(node, hole) &&
-        (b < tanMin ||
-          (b === tanMin && (node.x > bridge.x || (node.x === bridge.x && sectorContainsSector(bridge, node)))))
+        (tangent < tanMin ||
+          (tangent === tanMin && (node.x > bridge.x || (node.x === bridge.x && sectorContainsSector(bridge, node)))))
       ) {
         bridge = node;
-        tanMin = b;
+        tanMin = tangent;
       }
     }
     node = node.next;
@@ -483,18 +497,18 @@ function middleInside(first, second) {
 }
 function splitPolygon(first, second) {
   let node = createNode(first.i, first.x, first.y);
-  let node2 = createNode(second.i, second.x, second.y);
+  let secondCopy = createNode(second.i, second.x, second.y);
   let next = first.next;
   let prev = second.prev;
   first.next = second;
   second.prev = first;
   node.next = next;
   next.prev = node;
-  node2.next = node;
-  node.prev = node2;
-  prev.next = node2;
-  node2.prev = prev;
-  return node2;
+  secondCopy.next = node;
+  node.prev = secondCopy;
+  prev.next = secondCopy;
+  secondCopy.prev = prev;
+  return secondCopy;
 }
 function insertNode(index, x, y, last) {
   let node = createNode(index, x, y);

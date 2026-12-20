@@ -1,14 +1,14 @@
-var LinkedAccountProvider = ((i) => {
-  i[(i.GOOGLE = 1)] = "GOOGLE";
-  i[(i.FACEBOOK = 2)] = "FACEBOOK";
-  return i;
+var LinkedAccountProvider = ((enumObject) => {
+  enumObject[(enumObject.GOOGLE = 1)] = "GOOGLE";
+  enumObject[(enumObject.FACEBOOK = 2)] = "FACEBOOK";
+  return enumObject;
 })(LinkedAccountProvider || {});
-var LinkedAccountStatus = ((i) => {
-  i[(i.SUCCESS = 0)] = "SUCCESS";
-  i[(i.LINKING_NOT_ENABLED = 1)] = "LINKING_NOT_ENABLED";
-  i[(i.SAFETY_LOCKED = 2)] = "SAFETY_LOCKED";
-  i[(i.LAST_AUTHENTICATION_METHOD = 3)] = "LAST_AUTHENTICATION_METHOD";
-  return i;
+var LinkedAccountStatus = ((enumObject) => {
+  enumObject[(enumObject.SUCCESS = 0)] = "SUCCESS";
+  enumObject[(enumObject.LINKING_NOT_ENABLED = 1)] = "LINKING_NOT_ENABLED";
+  enumObject[(enumObject.SAFETY_LOCKED = 2)] = "SAFETY_LOCKED";
+  enumObject[(enumObject.LAST_AUTHENTICATION_METHOD = 3)] = "LAST_AUTHENTICATION_METHOD";
+  return enumObject;
 })(LinkedAccountStatus || {});
 var LinkedAccountsMessageParser = class {
   static {

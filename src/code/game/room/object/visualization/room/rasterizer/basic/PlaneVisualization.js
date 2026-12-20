@@ -32,11 +32,11 @@ var PlaneVisualization = class {
         (this._layers[layerIndex] = new PlaneVisualizationLayer(planeMaterial, color, align, offset)),
         true);
   }
-  setAnimationLayer(layerIndex, t, graphicAssetCollection) {
+  setAnimationLayer(layerIndex, layerNode, graphicAssetCollection) {
     return layerIndex < 0 || layerIndex > this._layers.length
       ? false
       : (this._layers[layerIndex]?.dispose(),
-        (this._layers[layerIndex] = new PlaneVisualizationAnimationLayer(t, graphicAssetCollection)),
+        (this._layers[layerIndex] = new PlaneVisualizationAnimationLayer(layerNode, graphicAssetCollection)),
         (this._hasAnimationLayers = true),
         true);
   }
@@ -46,11 +46,11 @@ var PlaneVisualization = class {
   isStaticForNormal(normal, hasTexture) {
     return (
       !this._hasAnimationLayers &&
-      this._layers.every((r) =>
-        r == null
+      this._layers.every((layer) =>
+        layer == null
           ? true
-          : r instanceof PlaneVisualizationLayer
-            ? !hasTexture || (r.getMaterial()?.getMaterialCellMatrix(normal)?.isStatic ?? true)
+          : layer instanceof PlaneVisualizationLayer
+            ? !hasTexture || (layer.getMaterial()?.getMaterialCellMatrix(normal)?.isStatic ?? true)
             : false,
       )
     );
@@ -65,9 +65,9 @@ var PlaneVisualization = class {
     offsetY = 0,
     maxX = 0,
     maxY = 0,
-    l = 0,
-    b = 0,
-    _ = 0,
+    unscaledMaxX = 0,
+    unscaledMaxY = 0,
+    time = 0,
   ) {
     width = Math.max(1, width);
     height = Math.max(1, height);
@@ -84,7 +84,19 @@ var PlaneVisualization = class {
         layer.render(`${i}`, bitmapData, width, height, vector3d, useTexture, offsetX, offsetY);
       } else {
         if (layer instanceof PlaneVisualizationAnimationLayer) {
-          layer.render(bitmapData, width, height, vector3d, offsetX, offsetY, maxX, maxY, l, b, _);
+          layer.render(
+            bitmapData,
+            width,
+            height,
+            vector3d,
+            offsetX,
+            offsetY,
+            maxX,
+            maxY,
+            unscaledMaxX,
+            unscaledMaxY,
+            time,
+          );
         }
       }
     }

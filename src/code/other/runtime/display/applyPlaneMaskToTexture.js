@@ -12,9 +12,9 @@ var applyPlaneMaskToTexture = class {
     if ("canvasContext" in applicationRenderer) {
       let renderTarget = applicationRenderer.renderTarget;
       let gpuRenderTarget = renderTarget.getGpuRenderTarget(renderTarget.getRenderTarget(texture));
-      let gpuRenderTarget2 = renderTarget.getGpuRenderTarget(renderTarget.getRenderTarget(maskTexture));
+      let maskGpuRenderTarget = renderTarget.getGpuRenderTarget(renderTarget.getRenderTarget(maskTexture));
       let imageData = gpuRenderTarget.context.getImageData(0, 0, gpuRenderTarget.width, gpuRenderTarget.height);
-      let data = gpuRenderTarget2.context.getImageData(0, 0, gpuRenderTarget.width, gpuRenderTarget.height).data;
+      let data = maskGpuRenderTarget.context.getImageData(0, 0, gpuRenderTarget.width, gpuRenderTarget.height).data;
       for (let i = 0; i < imageData.data.length; i += 4) {
         let alpha = imageData.data[i + 3];
         let maskAlpha = data[i + 3] / 255;

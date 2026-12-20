@@ -63,8 +63,8 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
     this.requestData(retryUrl);
     return true;
   }
-  static appendRetryParam(url, r) {
-    return url.indexOf("?") > 0 ? `${url}&retry=${r}` : `${url}?retry=${r}`;
+  static appendRetryParam(url, retriesLeft) {
+    return url.indexOf("?") > 0 ? `${url}&retry=${retriesLeft}` : `${url}?retry=${retriesLeft}`;
   }
   onMalformedData(event) {
     if (!this.retryLoadIfPossible()) {
@@ -122,15 +122,15 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
       return false;
     }
     if (data == null) return false;
-    for (let a of FurnitureDataParser.asArray(data.roomitemtypes?.furnitype)) {
-      let s = this.parseJsonFloorItem(a);
-      this.storeItem(s);
-      this.registerFurnitureLocalization(s);
+    for (let floorData of FurnitureDataParser.asArray(data.roomitemtypes?.furnitype)) {
+      let floorItem = this.parseJsonFloorItem(floorData);
+      this.storeItem(floorItem);
+      this.registerFurnitureLocalization(floorItem);
     }
-    for (let a of FurnitureDataParser.asArray(data.wallitemtypes?.furnitype)) {
-      let s = this.parseJsonWallItem(a);
-      this.storeItem(s);
-      this.registerFurnitureLocalization(s);
+    for (let wallData of FurnitureDataParser.asArray(data.wallitemtypes?.furnitype)) {
+      let wallItem = this.parseJsonWallItem(wallData);
+      this.storeItem(wallItem);
+      this.registerFurnitureLocalization(wallItem);
     }
     this.dispatchEvent(new FlashEvent(FurnitureDataParser.READY));
     return true;
@@ -143,15 +143,15 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
       return false;
     }
     if (root == null) return false;
-    for (let a of FurnitureDataParser.getNestedChildren(root, "roomitemtypes", "furnitype")) {
-      let s = this.parseXmlFloorItem(a);
-      this.storeItem(s);
-      this.registerFurnitureLocalization(s);
+    for (let floorNode of FurnitureDataParser.getNestedChildren(root, "roomitemtypes", "furnitype")) {
+      let floorItem = this.parseXmlFloorItem(floorNode);
+      this.storeItem(floorItem);
+      this.registerFurnitureLocalization(floorItem);
     }
-    for (let a of FurnitureDataParser.getNestedChildren(root, "wallitemtypes", "furnitype")) {
-      let s = this.parseXmlWallItem(a);
-      this.storeItem(s);
-      this.registerFurnitureLocalization(s);
+    for (let wallNode of FurnitureDataParser.getNestedChildren(root, "wallitemtypes", "furnitype")) {
+      let wallItem = this.parseXmlWallItem(wallNode);
+      this.storeItem(wallItem);
+      this.registerFurnitureLocalization(wallItem);
     }
     this.dispatchEvent(new FlashEvent(FurnitureDataParser.READY));
     return true;
@@ -462,10 +462,10 @@ var FurnitureDataParser = class FurnitureDataParser extends EventDispatcherWrapp
     }
   }
   static removePatternFrom(list, pattern) {
-    for (let a = 0; a < list.length; a++)
-      if (list[a] === pattern) {
-        list.splice(a, 1);
-        a -= 1;
+    for (let index = 0; index < list.length; index++)
+      if (list[index] === pattern) {
+        list.splice(index, 1);
+        index -= 1;
       }
   }
   static getAttribute(node, name) {

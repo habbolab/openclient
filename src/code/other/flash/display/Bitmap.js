@@ -2,8 +2,8 @@ var Bitmap = class Bitmap extends DisplayObject {
   static {
     __name(this, "Bitmap");
   }
-  static _textureListenerRegistry = new FinalizationRegistry(({ texture: e, listener: t }) =>
-    e.deref()?.off("destroy", t),
+  static _textureListenerRegistry = new FinalizationRegistry(({ texture: textureRef, listener }) =>
+    textureRef.deref()?.off("destroy", listener),
   );
   _pixiSprite;
   _bitmapDataValue = null;
@@ -16,13 +16,13 @@ var Bitmap = class Bitmap extends DisplayObject {
     super(sprite);
     this._pixiSprite = sprite;
     let weakRef = new WeakRef(sprite);
-    let weakRef2 = new WeakRef(this);
+    let weakBitmapRef = new WeakRef(this);
     this._onTextureDestroyed = (texture) => {
       let liveSprite = weakRef.deref();
       if (liveSprite?.texture === texture) {
         liveSprite.texture = Texture.EMPTY;
       }
-      let liveBitmap = weakRef2.deref();
+      let liveBitmap = weakBitmapRef.deref();
       if (liveBitmap?._boundTexture === texture) {
         liveBitmap._boundTexture = Texture.EMPTY;
         Bitmap._textureListenerRegistry.unregister(liveBitmap._onTextureDestroyed);

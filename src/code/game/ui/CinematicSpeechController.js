@@ -214,12 +214,12 @@ var CinematicSpeechController = class CinematicSpeechController {
       roomObjectScreenLocation.x,
       Math.max(viewport.top, roomObjectScreenLocation.y + bubbleOffsetY * screenScale),
     );
-    let k = this.place(flashPoint, objectRect, viewport, occupiedRects);
-    this._rc31a25a62faff1 = k;
+    let bubbleRect = this.place(flashPoint, objectRect, viewport, occupiedRects);
+    this._rc31a25a62faff1 = bubbleRect;
     this._rf73e2707490621 = flashPoint;
-    this._view.render(k, flashPoint, this._rdf0453decf6eb1);
+    this._view.render(bubbleRect, flashPoint, this._rdf0453decf6eb1);
     this._rdf9301320c65f0();
-    occupiedRects.push(k);
+    occupiedRects.push(bubbleRect);
   }
   _rdf9301320c65f0() {
     if (this._rdf0453decf6eb1 > 0) {

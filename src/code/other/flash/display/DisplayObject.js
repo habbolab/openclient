@@ -155,12 +155,12 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
     return this._displayFilters;
   }
   set filters(displayFilters) {
-    let displayFilters2 = this._displayFilters;
+    let previousDisplayFilters = this._displayFilters;
     let pixiFilters = this._pixiFilters;
     this._displayFilters = displayFilters;
     this._pixiFilters = convertDisplayFilters(displayFilters, this.pixiObject);
     this.updatePixiFilters();
-    destroyConvertedFilters([...displayFilters2, ...displayFilters], pixiFilters);
+    destroyConvertedFilters([...previousDisplayFilters, ...displayFilters], pixiFilters);
   }
   get mask() {
     return this._displayMask;

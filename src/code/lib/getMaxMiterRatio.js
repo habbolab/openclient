@@ -1,6 +1,6 @@
-function getMaxMiterRatio(i, miterLimit) {
+function getMaxMiterRatio(graphicsPath, miterLimit) {
   let maxRatio = 1;
-  let shapePrimitives = i.shapePath.shapePrimitives;
+  let shapePrimitives = graphicsPath.shapePath.shapePrimitives;
   for (let i = 0; i < shapePrimitives.length; i++) {
     let shape = shapePrimitives[i].shape;
     if (shape.type !== "polygon") continue;

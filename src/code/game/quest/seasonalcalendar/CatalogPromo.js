@@ -68,9 +68,9 @@ var CatalogPromo = class {
           child.visible = false;
         }
       }
-      let childByName3 = currencyIconContainer.findChildByName(`currency_icon_${this.getActivityPointType()}`);
-      if (childByName3 != null) {
-        childByName3.visible = true;
+      let activeCurrencyIcon = currencyIconContainer.findChildByName(`currency_icon_${this.getActivityPointType()}`);
+      if (activeCurrencyIcon != null) {
+        activeCurrencyIcon.visible = true;
       }
     }
     if (this._productData == null) return;
@@ -149,25 +149,25 @@ var CatalogPromo = class {
   setPromoFurniImage(bitmapData) {
     let furniPreview = this._window?.findChildByName("furni_preview");
     if (furniPreview == null) return;
-    let bitmapData2 = new BitmapData(furniPreview.width, furniPreview.height, true, 0);
+    let previewBitmap = new BitmapData(furniPreview.width, furniPreview.height, true, 0);
     let sourceRect = bitmapData.rect.clone();
-    if (sourceRect.width > bitmapData2.rect.width) {
-      sourceRect.x = (sourceRect.width - bitmapData2.rect.width) / 2;
-      sourceRect.width = bitmapData2.rect.width;
+    if (sourceRect.width > previewBitmap.rect.width) {
+      sourceRect.x = (sourceRect.width - previewBitmap.rect.width) / 2;
+      sourceRect.width = previewBitmap.rect.width;
     }
-    if (sourceRect.height > bitmapData2.rect.height) {
-      sourceRect.y = (sourceRect.height - bitmapData2.rect.height) / 2;
-      sourceRect.height = bitmapData2.rect.height;
+    if (sourceRect.height > previewBitmap.rect.height) {
+      sourceRect.y = (sourceRect.height - previewBitmap.rect.height) / 2;
+      sourceRect.height = previewBitmap.rect.height;
     }
     let flashPoint = new FlashPoint(0, 0);
-    if (bitmapData2.rect.width > sourceRect.width) {
-      flashPoint.x = (bitmapData2.rect.width - sourceRect.width) / 2;
+    if (previewBitmap.rect.width > sourceRect.width) {
+      flashPoint.x = (previewBitmap.rect.width - sourceRect.width) / 2;
     }
-    if (bitmapData2.rect.height > sourceRect.height) {
-      flashPoint.y = (bitmapData2.rect.height - sourceRect.height) / 2;
+    if (previewBitmap.rect.height > sourceRect.height) {
+      flashPoint.y = (previewBitmap.rect.height - sourceRect.height) / 2;
     }
-    bitmapData2.copyPixels(bitmapData, sourceRect, flashPoint);
-    furniPreview.bitmap = bitmapData2;
+    previewBitmap.copyPixels(bitmapData, sourceRect, flashPoint);
+    furniPreview.bitmap = previewBitmap;
   }
   onCatalogPublished = __name((event) => {
     this._connection?.send(new GetSeasonalCalendarDailyComposer());

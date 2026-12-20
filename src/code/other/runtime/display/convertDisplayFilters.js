@@ -1,8 +1,8 @@
-function convertDisplayFilters(filters, e) {
+function convertDisplayFilters(filters, alphaSource) {
   if (filters.length === 0) return filters;
   let convertedFilters = [];
   for (let filter of filters) {
-    let renderFilter = createRenderFilter(filter, e);
+    let renderFilter = createRenderFilter(filter, alphaSource);
     if (renderFilter != null) {
       convertedFilters.push(renderFilter);
       continue;

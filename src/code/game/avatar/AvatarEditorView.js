@@ -161,7 +161,7 @@ var AvatarEditorView = class AvatarEditorView {
     this.setSideContent(sideContentType);
     this.setViewToCategory(this._currentViewId);
   }
-  toggleCategoryView(viewId, t = false) {
+  toggleCategoryView(viewId, toggle = false) {
     this.setViewToCategory(viewId);
   }
   get effectsParamViewContainer() {
@@ -242,9 +242,9 @@ var AvatarEditorView = class AvatarEditorView {
     }
     let contentArea = this._contentWindow.findChildByName("contentArea");
     for (let categoryName of categoryNames) {
-      let childByName2 = contentArea?.findChildByName(`${categoryName}_content`) ?? null;
-      if (childByName2 != null && contentArea != null) {
-        this._categoryContainers.set(categoryName, contentArea.removeChild(childByName2));
+      let categoryContent = contentArea?.findChildByName(`${categoryName}_content`) ?? null;
+      if (categoryContent != null && contentArea != null) {
+        this._categoryContainers.set(categoryName, contentArea.removeChild(categoryContent));
       }
     }
     this._gridView = new AvatarEditorGridView(this._contentWindow.findChildByName("grid_container"));

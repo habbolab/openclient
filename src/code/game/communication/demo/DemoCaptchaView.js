@@ -297,15 +297,15 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     if (!windowKeyboardEvent.ctrlKey || this._window == null) return;
     let userIndex = windowKeyboardEvent.keyCode - 49;
     if (userIndex < 0 || userIndex >= 10) return;
-    let property = this._configurationComponent?.getProperty(`login.user.${userIndex}.name`) ?? "";
-    let property2 = this._configurationComponent?.getProperty(`login.user.${userIndex}.pass`) ?? "";
+    let userName = this._configurationComponent?.getProperty(`login.user.${userIndex}.name`) ?? "";
+    let userPassword = this._configurationComponent?.getProperty(`login.user.${userIndex}.pass`) ?? "";
     let nameField = this._window.findChildByName("name_field");
     let passField = this._window.findChildByName("pwd_field");
-    if (property !== "" && nameField != null) {
-      nameField.caption = property;
+    if (userName !== "" && nameField != null) {
+      nameField.caption = userName;
     }
-    if (property2 !== "" && passField != null) {
-      passField.caption = property2;
+    if (userPassword !== "" && passField != null) {
+      passField.caption = userPassword;
     }
     nameField?.setSelection(nameField.text.length, nameField.text.length);
     if (windowKeyboardEvent.cancelable) {
@@ -315,7 +315,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     windowKeyboardEvent.stopImmediatePropagation();
     windowKeyboardEvent.stopPropagation();
   }
-  windowEventProcessor = __name((event = null, r = null) => {
+  windowEventProcessor = __name((event = null, window = null) => {
     if (!(event?.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP && (this.handleKeyUp(event), event.keyCode !== 13))) {
       this.name = this._nameField?.text ?? "";
       this.password = this._passField?.text ?? "";
@@ -325,7 +325,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
       this._loginBtn?.disable();
     }
   }, "windowEventProcessor");
-  windowEventProcessorCheckbox = __name((event = null, r = null) => {
+  windowEventProcessorCheckbox = __name((event = null, window = null) => {
     this._loginBtn?.enable();
   }, "windowEventProcessorCheckbox");
   listEventHandler = __name((event, window) => {

@@ -29,49 +29,56 @@ function buildRoundedRectPath(context, x, y, width, height, radius) {
 function buildShapePath(context, shape) {
   switch (shape.type) {
     case "rectangle": {
-      let t = shape;
-      context.rect(t.x, t.y, t.width, t.height);
+      let rectangle = shape;
+      context.rect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
       break;
     }
     case "roundedRectangle": {
-      let t = shape;
-      buildRoundedRectPath(context, t.x, t.y, t.width, t.height, t.radius);
+      let roundedRect = shape;
+      buildRoundedRectPath(
+        context,
+        roundedRect.x,
+        roundedRect.y,
+        roundedRect.width,
+        roundedRect.height,
+        roundedRect.radius,
+      );
       break;
     }
     case "circle": {
-      let t = shape;
-      context.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
+      let circle = shape;
+      context.arc(circle.x, circle.y, circle.radius, 0, Math.PI * 2);
       break;
     }
     case "ellipse": {
-      let t = shape;
+      let ellipse = shape;
       if (context.ellipse) {
-        context.ellipse(t.x, t.y, t.halfWidth, t.halfHeight, 0, 0, Math.PI * 2);
+        context.ellipse(ellipse.x, ellipse.y, ellipse.halfWidth, ellipse.halfHeight, 0, 0, Math.PI * 2);
       } else {
         context.save();
-        context.translate(t.x, t.y);
-        context.scale(t.halfWidth, t.halfHeight);
+        context.translate(ellipse.x, ellipse.y);
+        context.scale(ellipse.halfWidth, ellipse.halfHeight);
         context.arc(0, 0, 1, 0, Math.PI * 2);
         context.restore();
       }
       break;
     }
     case "triangle": {
-      let t = shape;
-      context.moveTo(t.x, t.y);
-      context.lineTo(t.x2, t.y2);
-      context.lineTo(t.x3, t.y3);
+      let triangle = shape;
+      context.moveTo(triangle.x, triangle.y);
+      context.lineTo(triangle.x2, triangle.y2);
+      context.lineTo(triangle.x3, triangle.y3);
       context.closePath();
       break;
     }
     case "polygon":
     default: {
-      let t = shape;
-      let points = t.points;
+      let polygon = shape;
+      let points = polygon.points;
       if (!points?.length) break;
       context.moveTo(points[0], points[1]);
       for (let i = 2; i < points.length; i += 2) context.lineTo(points[i], points[i + 1]);
-      if (t.closePath) {
+      if (polygon.closePath) {
         context.closePath();
       }
       break;
@@ -184,7 +191,7 @@ var initCanvasGraphicsAdaptor = __esm(() => {
     constructor() {
       this.shader = null;
     }
-    contextChange(e) {}
+    contextChange(renderer) {}
     execute(pipe, graphics) {
       let renderer = pipe.renderer;
       let canvasContext = renderer.canvasContext;
@@ -212,30 +219,30 @@ var initCanvasGraphicsAdaptor = __esm(() => {
           let image = data.image;
           let canvasSource = image ? canvasUtils.getCanvasSource(image) : null;
           if (!canvasSource) continue;
-          let ce = data.alpha * alpha;
-          if (ce <= 0) continue;
-          let Ue = multiplyHexColors(data.style, tint);
-          activeContext.globalAlpha = ce;
-          let me = canvasSource;
-          if (Ue !== 16777215) {
-            me = canvasUtils.getTintedCanvas({ texture: image }, Ue);
+          let textureAlpha = data.alpha * alpha;
+          if (textureAlpha <= 0) continue;
+          let textureTint = multiplyHexColors(data.style, tint);
+          activeContext.globalAlpha = textureAlpha;
+          let drawSource = canvasSource;
+          if (textureTint !== 16777215) {
+            drawSource = canvasUtils.getTintedCanvas({ texture: image }, textureTint);
           }
           let frame = image.frame;
           let resolution = image.source._resolution ?? image.source.resolution ?? 1;
           let sourceX = frame.x * resolution;
-          let pe = frame.y * resolution;
+          let sourceY = frame.y * resolution;
           let sourceWidth = frame.width * resolution;
-          let Oe = frame.height * resolution;
-          if (me !== canvasSource) {
+          let sourceHeight = frame.height * resolution;
+          if (drawSource !== canvasSource) {
             sourceX = 0;
-            pe = 0;
+            sourceY = 0;
           }
           let transform = data.transform;
-          let wr = transform && !transform.isIdentity();
+          let hasTransform = transform && !transform.isIdentity();
           let rotate = image.rotate;
-          if (wr || rotate) {
+          if (hasTransform || rotate) {
             contextTransformMatrix.copyFrom(groupTransform);
-            if (wr) {
+            if (hasTransform) {
               contextTransformMatrix.append(transform);
             }
             if (rotate) {
@@ -246,17 +253,17 @@ var initCanvasGraphicsAdaptor = __esm(() => {
             canvasContext.setContextTransform(groupTransform, roundPixels === 1);
           }
           activeContext.drawImage(
-            me,
+            drawSource,
             sourceX,
-            pe,
-            me === canvasSource ? sourceWidth : me.width,
-            me === canvasSource ? Oe : me.height,
+            sourceY,
+            drawSource === canvasSource ? sourceWidth : drawSource.width,
+            drawSource === canvasSource ? sourceHeight : drawSource.height,
             rotate ? 0 : data.dx,
             rotate ? 0 : data.dy,
             data.dw,
             data.dh,
           );
-          if (wr || rotate) {
+          if (hasTransform || rotate) {
             canvasContext.setContextTransform(groupTransform, roundPixels === 1);
           }
           continue;
@@ -271,42 +278,44 @@ var initCanvasGraphicsAdaptor = __esm(() => {
         let isStroke = instruction.action === "stroke";
         activeContext.globalAlpha = styleAlpha;
         if (isStroke) {
-          let Y = style;
-          activeContext.lineWidth = Y.width;
-          activeContext.lineCap = Y.cap;
-          activeContext.lineJoin = Y.join;
-          activeContext.miterLimit = Y.miterLimit;
+          let strokeStyle = style;
+          activeContext.lineWidth = strokeStyle.width;
+          activeContext.lineCap = strokeStyle.cap;
+          activeContext.lineJoin = strokeStyle.join;
+          activeContext.miterLimit = strokeStyle.miterLimit;
         }
         let shapePrimitives = shapePath.shapePrimitives;
         if (!isStroke && data.hole?.shapePath?.shapePrimitives?.length) {
-          let Y = shapePrimitives[shapePrimitives.length - 1];
-          Y.holes = data.hole.shapePath.shapePrimitives;
+          let lastPrimitive = shapePrimitives[shapePrimitives.length - 1];
+          lastPrimitive.holes = data.hole.shapePath.shapePrimitives;
         }
         for (let j = 0; j < shapePrimitives.length; j++) {
           let primitive = shapePrimitives[j];
           if (!primitive?.shape) continue;
           let transform = primitive.transform;
-          let ce = transform && !transform.isIdentity();
-          let Ue = style.texture && style.texture !== Texture.WHITE;
-          let me = style.textureSpace === "global" ? transform : null;
-          let primitiveTextureMatrix = Ue ? generateTextureMatrix(__x_r, style, primitive.shape, me) : null;
-          let primitiveTransform = ce ? __C_r.copyFrom(groupTransform).append(transform) : groupTransform;
+          let hasTransform = transform && !transform.isIdentity();
+          let hasTexture = style.texture && style.texture !== Texture.WHITE;
+          let textureTransform = style.textureSpace === "global" ? transform : null;
+          let primitiveTextureMatrix = hasTexture
+            ? generateTextureMatrix(__x_r, style, primitive.shape, textureTransform)
+            : null;
+          let primitiveTransform = hasTransform ? __C_r.copyFrom(groupTransform).append(transform) : groupTransform;
           let canvasStyle = getCanvasStyle(style, tintedColor, primitiveTextureMatrix, primitiveTransform);
-          if (ce) {
+          if (hasTransform) {
             activeContext.save();
             activeContext.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
           }
           if (isStroke) {
-            let pe = style;
-            if (pe.alignment !== 0.5 && !pe.pixelLine) {
-              let Oe = [];
-              let Ae = [];
-              let wr = [];
-              if (shapeBuilders[primitive.shape.type]?.build(primitive.shape, Oe)) {
+            let strokeStyle = style;
+            if (strokeStyle.alignment !== 0.5 && !strokeStyle.pixelLine) {
+              let points = [];
+              let vertices = [];
+              let indices = [];
+              if (shapeBuilders[primitive.shape.type]?.build(primitive.shape, points)) {
                 let closePath = primitive.shape.closePath ?? true;
-                buildLine(Oe, pe, false, closePath, Ae, wr);
+                buildLine(points, strokeStyle, false, closePath, vertices, indices);
                 activeContext.fillStyle = canvasStyle;
-                fillTriangles(activeContext, Ae, wr);
+                fillTriangles(activeContext, vertices, indices);
               } else {
                 activeContext.strokeStyle = canvasStyle;
                 activeContext.beginPath();
@@ -329,7 +338,7 @@ var initCanvasGraphicsAdaptor = __esm(() => {
               activeContext.fill();
             }
           }
-          if (ce) {
+          if (hasTransform) {
             activeContext.restore();
           }
         }

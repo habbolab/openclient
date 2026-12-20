@@ -84,25 +84,25 @@ var GiveReward = class GiveReward extends DefaultActionType {
     ];
     this._rewardIntervalGroup = presetManager.createRadioGroup(intervalOptions, this.onRewardIntervalChange, 2);
     this._rewardIntervalInput = presetManager.createNamedTextInput(new TextInputParam("1", 4, null, 60, "0-9"), "n =");
-    let simpleListView2 = presetManager.createSimpleListView(true, [
+    let intervalListView = presetManager.createSimpleListView(true, [
       this._rewardIntervalGroup,
       this._rewardIntervalInput,
     ]);
-    let section2 = presetManager.createSection("How often can a user be rewarded", simpleListView2);
-    let checkboxOptionParam2 = new CheckboxOptionParam("Unique Rewards?", 0);
+    let intervalSection = presetManager.createSection("How often can a user be rewarded", intervalListView);
+    let uniqueRewardsOption = new CheckboxOptionParam("Unique Rewards?", 0);
     let text = presetManager.createText(
       "If checked each reward will be given once to each user. Probabilities are not in use.",
       new TextParam(TextParam.MODE_MULTILINE, false),
     );
-    checkboxOptionParam2.extra2 = text;
-    this._uniquePrizeCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam2], this.onUniquePrizeToggle);
-    let section3 = presetManager.createSection("Unique Rewards", this._uniquePrizeCheckbox);
+    uniqueRewardsOption.extra2 = text;
+    this._uniquePrizeCheckbox = presetManager.createCheckboxGroup([uniqueRewardsOption], this.onUniquePrizeToggle);
+    let uniqueRewardsSection = presetManager.createSection("Unique Rewards", this._uniquePrizeCheckbox);
     this._rewardList = presetManager.createRewardList(GiveReward.MAX_REWARDS, this._displayedRewards);
     this._addRewardButton = presetManager.createTextualButtonPreset("Add reward", this.onAddReward);
     let sectionParam = new SectionParam();
     sectionParam.addHeaderOption(this._addRewardButton);
     let rewardsSection = presetManager.createSection("Rewards", this._rewardList, sectionParam);
-    wiredUIBuilder.addElements(section, section2, section3, rewardsSection);
+    wiredUIBuilder.addElements(section, intervalSection, uniqueRewardsSection, rewardsSection);
     this.updatePrizeLimitState();
     this.onRewardIntervalChange(this._rewardIntervalGroup.selected);
   }

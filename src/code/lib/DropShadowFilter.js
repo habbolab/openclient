@@ -1,14 +1,14 @@
 var dropShadowDefineProperty = Object.defineProperty;
 var dropShadowDefNormalProp = __name(
-  (i, e, t) =>
-    e in i
-      ? dropShadowDefineProperty(i, e, { enumerable: true, configurable: true, writable: true, value: t })
-      : (i[e] = t),
+  (target, key, value) =>
+    key in target
+      ? dropShadowDefineProperty(target, key, { enumerable: true, configurable: true, writable: true, value })
+      : (target[key] = value),
   "__defNormalProp",
 );
-var dropShadowPublicField = __name((i, e, t) => {
-  dropShadowDefNormalProp(i, typeof e != "symbol" ? e + "" : e, t);
-  return t;
+var dropShadowPublicField = __name((target, key, value) => {
+  dropShadowDefNormalProp(target, typeof key != "symbol" ? key + "" : key, value);
+  return value;
 }, "__publicField");
 var DropShadowFilter = class DropShadowFilter extends FilterExport {
   static {

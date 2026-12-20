@@ -152,10 +152,12 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       this._bytesTotal = preloadedBundle.manifest.length;
       this._definitions.set(this._name, this._resource);
       this._definitions.set("manifest", this._manifest);
-      for (let [definitionName, o] of preloadedBundle.definitions) this._definitions.set(definitionName, o);
+      for (let [definitionName, definition] of preloadedBundle.definitions)
+        this._definitions.set(definitionName, definition);
       if (this._resource != null) {
         let resource = this._resource;
-        for (let o of Object.keys(resource)) this._definitions.set(o, resource[o]);
+        for (let definitionName of Object.keys(resource))
+          this._definitions.set(definitionName, resource[definitionName]);
       }
       this.debug(
         `Loaded asset library "${this._name}" from ${preloadedBundle.resolvedUrl} using ${preloadedBundle.sourceType}.`,
@@ -292,9 +294,9 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
     if (index >= 0) {
       LibraryLoader._queuedLoaders.splice(index, 1);
     }
-    let index2 = LibraryLoader._activeLoaders.indexOf(libraryLoader);
-    if (index2 >= 0) {
-      LibraryLoader._activeLoaders.splice(index2, 1);
+    let activeIndex = LibraryLoader._activeLoaders.indexOf(libraryLoader);
+    if (activeIndex >= 0) {
+      LibraryLoader._activeLoaders.splice(activeIndex, 1);
     }
   }
 };

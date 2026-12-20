@@ -6,7 +6,7 @@ var ChatHistoryTextEntry = class ChatHistoryTextEntry {
   static TEXT_FORMAT_TIMESTAMP = new FlashTextFormat("Ubuntu", 12, 4288716960, false, true);
   _bitmap_;
   _overlap = new FlashRectangle(0, 0, 0, 0);
-  constructor(chatEvent, t, r, userName, userColor) {
+  constructor(chatEvent, t, previousBitmap, userName, userColor) {
     let textField = new TextField();
     textField.defaultTextFormat = ChatHistoryTextEntry.TEXT_FORMAT;
     let isSpeak = chatEvent.chatType === RoomSessionChatEvent.CHAT_TYPE_SPEAK;
@@ -22,24 +22,29 @@ var ChatHistoryTextEntry = class ChatHistoryTextEntry {
     textField.embedFonts = true;
     textField.gridFitType = "pixel";
     textField.cacheAsBitmap = true;
-    let textField2 = new TextField();
-    textField2.defaultTextFormat = ChatHistoryTextEntry.TEXT_FORMAT_TIMESTAMP;
-    textField2.text = formatCurrentTimeStamp();
-    textField2.thickness = -15;
-    textField2.sharpness = 80;
-    textField2.antiAliasType = "advanced";
-    textField2.embedFonts = true;
-    textField2.gridFitType = "pixel";
+    let timestampField = new TextField();
+    timestampField.defaultTextFormat = ChatHistoryTextEntry.TEXT_FORMAT_TIMESTAMP;
+    timestampField.text = formatCurrentTimeStamp();
+    timestampField.thickness = -15;
+    timestampField.sharpness = 80;
+    timestampField.antiAliasType = "advanced";
+    timestampField.embedFonts = true;
+    timestampField.gridFitType = "pixel";
     let bitmapHeight = textField.textHeight + 7;
-    let textX = 20 + textField2.textWidth + 5;
+    let textX = 20 + timestampField.textWidth + 5;
     this._bitmap_ = new BitmapData(textField.textWidth + 20 + textX, bitmapHeight, true, 0);
-    if (r != null) {
-      let sourceX = Math.max(0, r.width - 18);
-      let sourceY = Math.max(0, r.height - bitmapHeight);
-      let flashRectangle = new FlashRectangle(sourceX, sourceY, r.width - sourceX, r.height - sourceY);
-      this._bitmap_.copyPixels(r, flashRectangle, new FlashPoint(0, 0));
+    if (previousBitmap != null) {
+      let sourceX = Math.max(0, previousBitmap.width - 18);
+      let sourceY = Math.max(0, previousBitmap.height - bitmapHeight);
+      let flashRectangle = new FlashRectangle(
+        sourceX,
+        sourceY,
+        previousBitmap.width - sourceX,
+        previousBitmap.height - sourceY,
+      );
+      this._bitmap_.copyPixels(previousBitmap, flashRectangle, new FlashPoint(0, 0));
     }
-    this._bitmap_.draw(textField2, new FlashMatrix(1, 0, 0, 1, 18, 2));
+    this._bitmap_.draw(timestampField, new FlashMatrix(1, 0, 0, 1, 18, 2));
     this._bitmap_.draw(textField, new FlashMatrix(1, 0, 0, 1, textX, 2));
   }
   get overlap() {

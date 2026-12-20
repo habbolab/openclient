@@ -3,9 +3,9 @@ var RoomNetworkOpenConnectionMessageComposer = class {
     __name(this, "RoomNetworkOpenConnectionMessageComposer");
   }
   _array = [];
-  constructor(e, t) {
-    this._array.push(e);
-    this._array.push(t);
+  constructor(roomId, homeRoomId) {
+    this._array.push(roomId);
+    this._array.push(homeRoomId);
   }
   getMessageArray() {
     return this._array ?? [];

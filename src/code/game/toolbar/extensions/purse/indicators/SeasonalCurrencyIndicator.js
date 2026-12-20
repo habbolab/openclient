@@ -59,7 +59,7 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
       this._balance = purseEvent.balance;
     }
   }, "onBalance");
-  setAmount(amount, t = -1) {
+  setAmount(amount, unused = -1) {
     let text = amount.toString();
     if (amount === 0) {
       text = this.amountZeroText ?? "Info";

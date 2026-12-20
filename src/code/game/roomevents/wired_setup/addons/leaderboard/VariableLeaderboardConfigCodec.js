@@ -46,17 +46,17 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     let strings = codec.decodeStrings(stringParam);
     let columns = [];
     for (let i = 0; i < columnCount; i++) {
-      let C = intParams[2 + i];
-      codec.validateColumnType(C);
-      if (C === VariableLeaderboardColumnType.UNUSED) throw codec.invalid("active column cannot be unused");
-      let W =
+      let columnType = intParams[2 + i];
+      codec.validateColumnType(columnType);
+      if (columnType === VariableLeaderboardColumnType.UNUSED) throw codec.invalid("active column cannot be unused");
+      let width =
         codec._r1c99d0e75cb82f + i < intParams.length
           ? intParams[codec._r1c99d0e75cb82f + i]
-          : VariableLeaderboardColumnData.defaultWidth(C);
-      if (!VariableLeaderboardColumnData.isValidWidth(W)) {
-        W = VariableLeaderboardColumnData.defaultWidth(C);
+          : VariableLeaderboardColumnData.defaultWidth(columnType);
+      if (!VariableLeaderboardColumnData.isValidWidth(width)) {
+        width = VariableLeaderboardColumnData.defaultWidth(columnType);
       }
-      columns.push(new VariableLeaderboardColumnData(C, strings[2 + i], W));
+      columns.push(new VariableLeaderboardColumnData(columnType, strings[2 + i], width));
     }
     let filterEnabled = codec.decodeBoolean(intParams[6], "filter enabled");
     let comparisonEnabled = filterEnabled && codec.decodeBoolean(intParams[7], "comparison enabled");
@@ -87,13 +87,13 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     }
     let displayOverrides = Object.create(null);
     for (let i = 0; i < overrideCount; i++) {
-      let C = variableIds[2 + i];
-      let W = strings[7 + i];
-      if (codec.isNullVariableId(C) || W.length === 0)
+      let variableId = variableIds[2 + i];
+      let displayName = strings[7 + i];
+      if (codec.isNullVariableId(variableId) || displayName.length === 0)
         throw codec.invalid("populated display override must have an ID and name");
-      if (Object.prototype.hasOwnProperty.call(displayOverrides, C))
+      if (Object.prototype.hasOwnProperty.call(displayOverrides, variableId))
         throw codec.invalid("duplicate display override ID");
-      displayOverrides[C] = W;
+      displayOverrides[variableId] = displayName;
     }
     let variableLeaderboardConfig = new VariableLeaderboardConfig(
       strings[0],
@@ -168,24 +168,24 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     if (columns[0] == null || columns[0].type !== VariableLeaderboardColumnType.USERNAME)
       throw codec.invalid("first column must be Username");
     let seenTypes = new Set();
-    for (let o of columns) {
-      if (o == null) throw codec.invalid("missing column");
-      codec.validateColumnType(o.type);
-      if (o.type === VariableLeaderboardColumnType.UNUSED) throw codec.invalid("active column cannot be unused");
-      if (seenTypes.has(o.type)) throw codec.invalid("duplicate column type");
-      seenTypes.add(o.type);
-      if (!codec.hasLength(o.label, codec.MIN_COLUMN_LABEL_LENGTH, codec.MAX_COLUMN_LABEL_LENGTH))
+    for (let column of columns) {
+      if (column == null) throw codec.invalid("missing column");
+      codec.validateColumnType(column.type);
+      if (column.type === VariableLeaderboardColumnType.UNUSED) throw codec.invalid("active column cannot be unused");
+      if (seenTypes.has(column.type)) throw codec.invalid("duplicate column type");
+      seenTypes.add(column.type);
+      if (!codec.hasLength(column.label, codec.MIN_COLUMN_LABEL_LENGTH, codec.MAX_COLUMN_LABEL_LENGTH))
         throw codec.invalid("invalid column label length");
-      if (!VariableLeaderboardColumnData.isValidWidth(o.width)) throw codec.invalid("invalid column width");
+      if (!VariableLeaderboardColumnData.isValidWidth(column.width)) throw codec.invalid("invalid column width");
     }
     codec.validateConditionalFields(variableLeaderboardConfig);
     let displayOverrideIds = variableLeaderboardConfig.displayOverrideIds;
     if (displayOverrideIds.length > codec.MAX_DISPLAY_OVERRIDES) throw codec.invalid("too many display overrides");
-    for (let o of displayOverrideIds) {
-      if (codec.isNullVariableId(o)) throw codec.invalid("display override requires a variable ID");
+    for (let variableId of displayOverrideIds) {
+      if (codec.isNullVariableId(variableId)) throw codec.invalid("display override requires a variable ID");
       if (
         !codec.hasLength(
-          variableLeaderboardConfig.displayOverrideFor(o),
+          variableLeaderboardConfig.displayOverrideFor(variableId),
           codec.MIN_OVERRIDE_LENGTH,
           codec.MAX_OVERRIDE_LENGTH,
         )
@@ -274,7 +274,9 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
   }
   static decodeStrings(stringParam) {
     let fields = stringParam.split("	");
-    return Array.from({ length: this.STRING_FIELD_COUNT }, (r, a) => (a < fields.length ? String(fields[a]) : ""));
+    return Array.from({ length: this.STRING_FIELD_COUNT }, (_field, index) =>
+      index < fields.length ? String(fields[index]) : "",
+    );
   }
   static encodeStrings(strings) {
     if (strings == null || strings.length !== this.STRING_FIELD_COUNT)

@@ -162,9 +162,9 @@ var FriendRequestsView = class {
     this.refresh();
   }
   setButtonBg(view, name) {
-    let childByName = view.findChildByName(name);
-    if (childByName != null) {
-      childByName.color = view.color;
+    let button = view.findChildByName(name);
+    if (button != null) {
+      button.color = view.color;
     }
   }
   getRequestEntry(friendRequest) {
@@ -213,12 +213,12 @@ var FriendRequestsView = class {
     this.setEnabled(this._acceptAllBut, hasOpenRequests);
     this.setEnabled(this._rejectAllBut, hasOpenRequests);
   }
-  setEnabled(unknownICoreWindowComponents5, enabled) {
-    if (unknownICoreWindowComponents5 != null) {
+  setEnabled(component, enabled) {
+    if (component != null) {
       if (enabled) {
-        unknownICoreWindowComponents5.enable();
+        component.enable();
       } else {
-        unknownICoreWindowComponents5.disable();
+        component.disable();
       }
     }
   }

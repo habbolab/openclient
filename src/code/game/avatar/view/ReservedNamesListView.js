@@ -25,10 +25,10 @@ var ReservedNamesListView = class {
     list.destroyListItems();
     this._buttons.length = 0;
     for (let reservation of reservations) {
-      let b = this._row.clone();
-      if (!WindowTypeGuards.isWindowContainer(b)) continue;
-      let previousName = b.findChildByName("previous_name");
-      let freeName = b.findChildByName("free_name");
+      let row = this._row.clone();
+      if (!WindowTypeGuards.isWindowContainer(row)) continue;
+      let previousName = row.findChildByName("previous_name");
+      let freeName = row.findChildByName("free_name");
       if (previousName) {
         previousName.caption = reservation.reservedName;
       }
@@ -37,7 +37,7 @@ var ReservedNamesListView = class {
         freeName.caption = this._freeButtonCaption;
         this._buttons.push(freeName);
       }
-      list.addListItem(b);
+      list.addListItem(row);
     }
     let reservedHelp = this._panel.findChildByName("reserved_help");
     let namesBackground = this._panel.findChildByName("names_background");
@@ -57,9 +57,9 @@ var ReservedNamesListView = class {
     this._panel.height = backButton.bottom + 5;
     let width = list.visibleRegion.width;
     for (let i = 0; i < list.numListItems; i++) {
-      let b = list.getListItemAt(i);
-      if (b) {
-        b.width = width;
+      let listItem = list.getListItemAt(i);
+      if (listItem) {
+        listItem.width = width;
       }
     }
     list.arrangeListItems();

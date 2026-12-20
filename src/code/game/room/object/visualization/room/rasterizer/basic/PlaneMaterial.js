@@ -49,13 +49,13 @@ var PlaneMaterial = class PlaneMaterial {
         return matrix;
     return null;
   }
-  render(bitmapData, width, height, vector3d, s, offsetX, offsetY, c) {
+  render(bitmapData, width, height, vector3d, useTexture, offsetX, offsetY, alignTop) {
     width = Math.max(1, width);
     height = Math.max(1, height);
     let materialCellMatrix = this.getMaterialCellMatrix(vector3d);
     return materialCellMatrix != null
       ? ((this._isCached = true),
-        materialCellMatrix.render(bitmapData, width, height, vector3d, s, offsetX, offsetY, c))
+        materialCellMatrix.render(bitmapData, width, height, vector3d, useTexture, offsetX, offsetY, alignTop))
       : null;
   }
 };

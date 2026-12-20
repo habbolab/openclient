@@ -89,10 +89,10 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
   }
   openEditor(
     instanceId,
-    unknownIHabboAvatar2,
+    figureSaver,
     allowedCategories = null,
     isSideContentEnabled = false,
-    s = null,
+    title = null,
     defaultCategory = HabboAvatarEditorManager.GENERIC,
   ) {
     let editor = this._editors.get(instanceId) ?? null;
@@ -101,17 +101,17 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
       this._editors.set(instanceId, editor);
     }
     return editor.openWindow(
-      unknownIHabboAvatar2,
+      figureSaver,
       allowedCategories,
       isSideContentEnabled,
-      s,
+      title,
       defaultCategory ?? HabboAvatarEditorManager.GENERIC,
     );
   }
   embedEditorToContext(
     instanceId,
-    t,
-    unknownIHabboAvatar2 = null,
+    container,
+    figureSaver = null,
     allowedCategories = null,
     isSideContentEnabled = false,
     supportsSellableFurni = false,
@@ -119,7 +119,7 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
     this._editors.get(instanceId)?.dispose();
     let habboAvatarEditor = new HabboAvatarEditor(instanceId, this, supportsSellableFurni);
     this._editors.set(instanceId, habboAvatarEditor);
-    habboAvatarEditor.embedToContext(t, unknownIHabboAvatar2, allowedCategories, isSideContentEnabled);
+    habboAvatarEditor.embedToContext(container, figureSaver, allowedCategories, isSideContentEnabled);
     return true;
   }
   loadAvatarInEditor(instanceId, figureString, gender, clubMemberLevel = 0) {

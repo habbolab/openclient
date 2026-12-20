@@ -179,9 +179,9 @@ var UseProductConfirmationView = class UseProductConfirmationView {
     let content = window.content;
     if (content == null) return;
     for (; content.numChildren > 0;) content.removeChildAt(0);
-    let window2 = this.createWindow(productPage);
-    if (window2 != null) {
-      content.addChild(window2);
+    let productWindow = this.createWindow(productPage);
+    if (productWindow != null) {
+      content.addChild(productWindow);
     }
     window.resizeToFitContent();
     this.addClickListener(UseProductConfirmationView.ELEM_PREVIEW_IMAGE_REGION);
@@ -230,23 +230,24 @@ var UseProductConfirmationView = class UseProductConfirmationView {
     switch (furnitureData.category) {
       case FurniCategory.PET_SHAMPOO: {
         if (customParams.length < 2) break;
-        let o = customParams[1] ?? "";
+        let petTag = customParams[1] ?? "";
         let petColorsByTag =
-          this._widget.handler?.roomEngine?.getPetColorsByTag(Number.parseInt(customParams[0] ?? "-1", 10), o) ?? [];
+          this._widget.handler?.roomEngine?.getPetColorsByTag(Number.parseInt(customParams[0] ?? "-1", 10), petTag) ??
+          [];
         let petColor = this._widget.handler?.roomEngine?.getPetColor(
           Number.parseInt(customParams[0] ?? "-1", 10),
           petFigureData.paletteId,
         );
-        let f = petFigureData.paletteId;
-        for (let l of petColorsByTag)
-          if (petColor != null && l.breed === petColor.breed) {
-            f = Number.parseInt(l.id, 10);
+        let petColorId = petFigureData.paletteId;
+        for (let tagColor of petColorsByTag)
+          if (petColor != null && tagColor.breed === petColor.breed) {
+            petColorId = Number.parseInt(tagColor.id, 10);
             break;
           }
         petImage =
           this._widget.handler?.roomEngine?.getPetImage(
             petFigureData.typeId,
-            f,
+            petColorId,
             petFigureData.color,
             new Vector3d(90),
             64,
@@ -259,18 +260,18 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       }
       case FurniCategory.PET_CUSTOM_PART: {
         if (customParams.length < 4) break;
-        let o = (customParams[1] ?? "").split(",");
-        let d = (customParams[2] ?? "").split(",");
-        let c = (customParams[3] ?? "").split(",");
-        let f = [];
-        for (let i = 0; i < o.length; i++) {
-          let layerId = Number.parseInt(o[i] ?? "-1", 10);
+        let layerIds = (customParams[1] ?? "").split(",");
+        let partIds = (customParams[2] ?? "").split(",");
+        let paletteIds = (customParams[3] ?? "").split(",");
+        let customParts = [];
+        for (let i = 0; i < layerIds.length; i++) {
+          let layerId = Number.parseInt(layerIds[i] ?? "-1", 10);
           let customPart = petFigureData.getCustomPart(layerId);
-          let paletteId = Number.parseInt(c[i] ?? "-1", 10);
+          let paletteId = Number.parseInt(paletteIds[i] ?? "-1", 10);
           if (customPart != null) {
             paletteId = customPart.paletteId;
           }
-          f.push(new PetCustomPart(layerId, Number.parseInt(d[i] ?? "-1", 10), paletteId));
+          customParts.push(new PetCustomPart(layerId, Number.parseInt(partIds[i] ?? "-1", 10), paletteId));
         }
         petImage =
           this._widget.handler?.roomEngine?.getPetImage(
@@ -282,19 +283,19 @@ var UseProductConfirmationView = class UseProductConfirmationView {
             this,
             true,
             0,
-            f,
+            customParts,
           ) ?? null;
         break;
       }
       case FurniCategory.PET_CUSTOM_PART_SHAMPOO: {
         if (customParams.length < 3) break;
-        let o = (customParams[1] ?? "").split(",");
-        let d = (customParams[2] ?? "").split(",");
-        let c = [];
-        for (let i = 0; i < o.length; i++) {
-          let l = Number.parseInt(o[i] ?? "-1", 10);
-          let partId = petFigureData.getCustomPart(l)?.partId ?? -1;
-          c.push(new PetCustomPart(l, partId, Number.parseInt(d[i] ?? "-1", 10)));
+        let layerIds = (customParams[1] ?? "").split(",");
+        let paletteIds = (customParams[2] ?? "").split(",");
+        let customParts = [];
+        for (let i = 0; i < layerIds.length; i++) {
+          let layerId = Number.parseInt(layerIds[i] ?? "-1", 10);
+          let partId = petFigureData.getCustomPart(layerId)?.partId ?? -1;
+          customParts.push(new PetCustomPart(layerId, partId, Number.parseInt(paletteIds[i] ?? "-1", 10)));
         }
         petImage =
           this._widget.handler?.roomEngine?.getPetImage(
@@ -306,27 +307,27 @@ var UseProductConfirmationView = class UseProductConfirmationView {
             this,
             true,
             0,
-            c,
+            customParts,
           ) ?? null;
         break;
       }
       case FurniCategory.PET_SADDLE: {
         if (customParams.length < 4) break;
-        let o = (customParams[1] ?? "").split(",");
-        let d = (customParams[2] ?? "").split(",");
-        let c = (customParams[3] ?? "").split(",");
-        let f = [];
-        for (let i = 0; i < o.length; i++)
-          f.push(
+        let layerIds = (customParams[1] ?? "").split(",");
+        let partIds = (customParams[2] ?? "").split(",");
+        let paletteIds = (customParams[3] ?? "").split(",");
+        let customParts = [];
+        for (let i = 0; i < layerIds.length; i++)
+          customParts.push(
             new PetCustomPart(
-              Number.parseInt(o[i] ?? "-1", 10),
-              Number.parseInt(d[i] ?? "-1", 10),
-              Number.parseInt(c[i] ?? "-1", 10),
+              Number.parseInt(layerIds[i] ?? "-1", 10),
+              Number.parseInt(partIds[i] ?? "-1", 10),
+              Number.parseInt(paletteIds[i] ?? "-1", 10),
             ),
           );
-        for (let l of petFigureData.customParts)
-          if (o.indexOf(String(l.layerId)) === -1) {
-            f.push(l);
+        for (let customPart of petFigureData.customParts)
+          if (layerIds.indexOf(String(customPart.layerId)) === -1) {
+            customParts.push(customPart);
           }
         petImage =
           this._widget.handler?.roomEngine?.getPetImage(
@@ -338,21 +339,22 @@ var UseProductConfirmationView = class UseProductConfirmationView {
             this,
             true,
             0,
-            f,
+            customParts,
           ) ?? null;
         break;
       }
       case FurniCategory.MONSTERPLANT_REBREED:
       case FurniCategory.MONSTERPLANT_REVIVAL:
       case FurniCategory.MONSTERPLANT_FERTILIZE: {
-        let o = "rip";
+        let posture = "rip";
         let roomUserObject = this.getRoomUserObject(this._petData.roomObjectId);
         if (
           roomUserObject != null &&
-          ((o = roomUserObject.getModel()?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? o), o === "rip")
+          ((posture = roomUserObject.getModel()?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? posture),
+          posture === "rip")
         ) {
           let petLevel = this._petData.petLevel;
-          o = petLevel < 7 ? `grw${petLevel}` : "std";
+          posture = petLevel < 7 ? `grw${petLevel}` : "std";
         }
         petImage =
           this._widget.handler?.roomEngine?.getPetImage(
@@ -365,7 +367,7 @@ var UseProductConfirmationView = class UseProductConfirmationView {
             true,
             0,
             petFigureData.customParts,
-            o,
+            posture,
           ) ?? null;
         break;
       }

@@ -4,8 +4,8 @@ function buildEffectFrameXml(frame, indent) {
   if (frame.directionOffset != null) {
     lines.push(`${indent}   <direction offset="${Math.trunc(frame.directionOffset)}" />`);
   }
-  for (let a of frame.fxs ?? []) lines.push(buildEffectFramePartXml("fx", a, `${indent}   `));
-  for (let a of frame.bodyparts ?? []) lines.push(buildEffectFramePartXml("bodypart", a, `${indent}   `));
+  for (let effect of frame.fxs ?? []) lines.push(buildEffectFramePartXml("fx", effect, `${indent}   `));
+  for (let bodypart of frame.bodyparts ?? []) lines.push(buildEffectFramePartXml("bodypart", bodypart, `${indent}   `));
   return lines.length === 0
     ? attributes !== ""
       ? `${indent}<frame ${attributes} />`

@@ -155,11 +155,11 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
     WindowUtils.disableSection(this.guardControls, !isSelected || !this.guardEnabledCheckbox.isSelected);
     WindowUtils.disableSection(this.saveButton, this._saveOutstanding);
   }
-  setChecked(unknownICoreWindowComponents2, checked) {
+  setChecked(checkBox, checked) {
     if (checked) {
-      unknownICoreWindowComponents2.select();
+      checkBox.select();
     } else {
-      unknownICoreWindowComponents2.unselect();
+      checkBox.unselect();
     }
   }
   dispose() {

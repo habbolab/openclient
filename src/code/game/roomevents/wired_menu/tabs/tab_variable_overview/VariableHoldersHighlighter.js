@@ -52,21 +52,21 @@ var VariableHoldersHighlighter = class {
   }
   removeRemovedHolders(furniIds, userIndexes) {
     let removedFurniIds = [];
-    for (let s of this._highlightedFurniValues.keys())
-      if (!furniIds.has(s)) {
-        let furniRoomObject = this.getFurniRoomObject(s);
+    for (let furniId of this._highlightedFurniValues.keys())
+      if (!furniIds.has(furniId)) {
+        let furniRoomObject = this.getFurniRoomObject(furniId);
         if (furniRoomObject != null) {
           this.removeFurniObjectHighlightAndValue(furniRoomObject);
           RoomObjectHighLighter.removeFiltersFromFurni(furniRoomObject, this._filter);
         }
-        removedFurniIds.push(s);
+        removedFurniIds.push(furniId);
       }
-    for (let s of removedFurniIds) this._highlightedFurniValues.delete(s);
+    for (let furniId of removedFurniIds) this._highlightedFurniValues.delete(furniId);
     let removedUserIndexes = [];
-    for (let s of this._highlightedUserValues.keys())
-      if (!userIndexes.has(s)) {
-        let userRoomObject = this.getUserRoomObject(s);
-        let userDataByIndex = this._roomEvents.roomSession.userDataManager.getUserDataByIndex(s);
+    for (let userIndex of this._highlightedUserValues.keys())
+      if (!userIndexes.has(userIndex)) {
+        let userRoomObject = this.getUserRoomObject(userIndex);
+        let userDataByIndex = this._roomEvents.roomSession.userDataManager.getUserDataByIndex(userIndex);
         if (userRoomObject != null && userDataByIndex != null) {
           if (userDataByIndex.type === RoomObjectTypeEnum.OBJECT_TYPE_PET) {
             this.removeFurniObjectHighlightAndValue(userRoomObject);
@@ -74,9 +74,9 @@ var VariableHoldersHighlighter = class {
             this.removeUserObjectHighlightAndValue(userRoomObject);
           }
         }
-        removedUserIndexes.push(s);
+        removedUserIndexes.push(userIndex);
       }
-    for (let s of removedUserIndexes) this._highlightedUserValues.delete(s);
+    for (let userIndex of removedUserIndexes) this._highlightedUserValues.delete(userIndex);
   }
   clear() {
     this.removeRemovedHolders(new Set(), new Set());
@@ -88,8 +88,8 @@ var VariableHoldersHighlighter = class {
     if (!this._disposed) {
       this.clear();
       this._roomEvents.roomEngine.events.removeEventListener?.(RoomEngineObjectEvent.REMOVED, this.onRoomObjectRemoved);
-      for (let e of this._recycledBubbles) e.dispose();
-      for (let e of this._assignedBubbles.getValues()) e.dispose();
+      for (let bubble of this._recycledBubbles) bubble.dispose();
+      for (let bubble of this._assignedBubbles.getValues()) bubble.dispose();
       this._recycledBubbles = [];
       this._assignedBubbles.dispose();
       this._roomEvents = null;
@@ -108,14 +108,14 @@ var VariableHoldersHighlighter = class {
     }
     this.updateBubbleForObject(roomObject, value, true);
   }
-  onRoomObjectRemoved = __name((e) => {
-    for (let t = 0; t < this._assignedBubbles.length; t += 1) {
-      let withIndex = this._assignedBubbles.getWithIndex(t);
-      if (withIndex != null && withIndex.objectId === e.objectId && withIndex.category === e.category) {
-        this._assignedBubbles.remove(this._assignedBubbles.getKey(t));
+  onRoomObjectRemoved = __name((event) => {
+    for (let index = 0; index < this._assignedBubbles.length; index += 1) {
+      let withIndex = this._assignedBubbles.getWithIndex(index);
+      if (withIndex != null && withIndex.objectId === event.objectId && withIndex.category === event.category) {
+        this._assignedBubbles.remove(this._assignedBubbles.getKey(index));
         withIndex.setInactive();
         this._recycledBubbles.push(withIndex);
-        t -= 1;
+        index -= 1;
       }
     }
   }, "onRoomObjectRemoved");

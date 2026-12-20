@@ -127,18 +127,18 @@ var CameraPhotoLab = class CameraPhotoLab {
   competitionStatus(competitionStatusMessageEvent) {
     CameraPhotoLab._purchaseConfirmationDialog?.competitionStatus(competitionStatusMessageEvent);
   }
-  setRenderedPhotoUrl(e) {
-    CameraPhotoLab._purchaseConfirmationDialog?.loadRenderedPhoto(e);
+  setRenderedPhotoUrl(url) {
+    CameraPhotoLab._purchaseConfirmationDialog?.loadRenderedPhoto(url);
   }
   getEffectDataJson() {
     let effectData = [];
-    for (let t of this._effectsByName.getValues())
-      if (t.isOn && t.type !== CameraEffect.TYPE_FRAME) {
-        effectData.push({ name: t.name, alpha: (t.getEffectStrength() * 255) | 0 });
+    for (let effect of this._effectsByName.getValues())
+      if (effect.isOn && effect.type !== CameraEffect.TYPE_FRAME) {
+        effectData.push({ name: effect.name, alpha: (effect.getEffectStrength() * 255) | 0 });
       }
-    for (let t of this._effectsByName.getValues())
-      if (t.isOn && t.type === CameraEffect.TYPE_FRAME) {
-        effectData.push({ name: t.name });
+    for (let effect of this._effectsByName.getValues())
+      if (effect.isOn && effect.type === CameraEffect.TYPE_FRAME) {
+        effectData.push({ name: effect.name });
       }
     return JSON.stringify(effectData);
   }
@@ -170,14 +170,14 @@ var CameraPhotoLab = class CameraPhotoLab {
     let gridLeft = (this._window.margins.left ?? 0) + this._itemGrid.x;
     let gap = 6;
     let buttonCount = 2;
-    let typeButton = this.createTypeButton(CameraEffect.TYPE_COLORMATRIX, "camera_icon_colorfilter");
-    typeButton.x = gridLeft + (this._itemGrid.width - (buttonCount * (typeButton.width + gap) - gap)) / 2;
-    typeButton.y = 50;
-    this._window.addChild(typeButton);
-    let typeButton2 = this.createTypeButton(CameraEffect.TYPE_COMPOSITE, "camera_icon_compositefilter");
-    typeButton2.x = typeButton.right + gap;
-    typeButton2.y = typeButton.y;
-    this._window.addChild(typeButton2);
+    let colorFilterButton = this.createTypeButton(CameraEffect.TYPE_COLORMATRIX, "camera_icon_colorfilter");
+    colorFilterButton.x = gridLeft + (this._itemGrid.width - (buttonCount * (colorFilterButton.width + gap) - gap)) / 2;
+    colorFilterButton.y = 50;
+    this._window.addChild(colorFilterButton);
+    let compositeFilterButton = this.createTypeButton(CameraEffect.TYPE_COMPOSITE, "camera_icon_compositefilter");
+    compositeFilterButton.x = colorFilterButton.right + gap;
+    compositeFilterButton.y = colorFilterButton.y;
+    this._window.addChild(compositeFilterButton);
   }
   buildFilterButtons() {
     if (this._widget == null || this._window == null || this._sourceImage == null) return;
@@ -216,9 +216,9 @@ var CameraPhotoLab = class CameraPhotoLab {
   createTypeButton(type, iconName) {
     let xmlWindow = this._widget?.getXmlWindow("camera_typebutton");
     let icon = xmlWindow?.findChildByName("icon");
-    let assetByName = this._widget?.windowManager?.assets.getAssetByName(iconName);
-    if (icon != null && assetByName?.content instanceof BitmapData) {
-      icon.bitmap = assetByName.content.clone();
+    let iconAsset = this._widget?.windowManager?.assets.getAssetByName(iconName);
+    if (icon != null && iconAsset?.content instanceof BitmapData) {
+      icon.bitmap = iconAsset.content.clone();
     }
     if (xmlWindow != null) {
       xmlWindow.name = `typebutton,${type}`;
@@ -451,21 +451,26 @@ var CameraPhotoLab = class CameraPhotoLab {
       bitmapData.draw(renderedImage, flashMatrix);
       renderedImage = bitmapData;
     }
-    for (let t of this._effectsByName.getValues())
-      if (t.isOn) {
-        if (t.type === CameraEffect.TYPE_COLORMATRIX)
-          renderedImage.applyFilter(renderedImage, renderedImage.rect, new FlashPoint(0, 0), t.getColorMatrixFilter());
-        else if (t.type === CameraEffect.TYPE_COMPOSITE) {
-          let image = CameraFxPreloader.getImage(t.name);
+    for (let effect of this._effectsByName.getValues())
+      if (effect.isOn) {
+        if (effect.type === CameraEffect.TYPE_COLORMATRIX)
+          renderedImage.applyFilter(
+            renderedImage,
+            renderedImage.rect,
+            new FlashPoint(0, 0),
+            effect.getColorMatrixFilter(),
+          );
+        else if (effect.type === CameraEffect.TYPE_COMPOSITE) {
+          let image = CameraFxPreloader.getImage(effect.name);
           if (image != null) {
-            let colorTransform = new ColorTransform(1, 1, 1, t.getEffectStrength());
-            renderedImage.draw(image, void 0, colorTransform, t.blendmode ?? BlendMode.NORMAL);
+            let colorTransform = new ColorTransform(1, 1, 1, effect.getEffectStrength());
+            renderedImage.draw(image, void 0, colorTransform, effect.blendmode ?? BlendMode.NORMAL);
           }
         }
       }
-    for (let t of this._effectsByName.getValues())
-      if (t.isOn && t.type === CameraEffect.TYPE_FRAME) {
-        let image = CameraFxPreloader.getImage(t.name);
+    for (let effect of this._effectsByName.getValues())
+      if (effect.isOn && effect.type === CameraEffect.TYPE_FRAME) {
+        let image = CameraFxPreloader.getImage(effect.name);
         if (image != null) {
           renderedImage.draw(image);
         }

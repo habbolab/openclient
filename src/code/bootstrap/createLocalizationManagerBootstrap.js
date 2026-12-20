@@ -7,11 +7,11 @@ __name(createLocalizationManagerBootstrap, "createLocalizationManagerBootstrap")
 function copyAssetLibrary(sourceLibrary, name) {
   let assetLibrary = new AssetLibrary(name, sourceLibrary.manifest);
   for (let assetName of sourceLibrary.nameArray) {
-    let assetByName = sourceLibrary.getAssetByName(assetName);
-    let declaration = assetByName?.declaration;
-    if (assetByName == null || declaration == null) continue;
+    let sourceAsset = sourceLibrary.getAssetByName(assetName);
+    let declaration = sourceAsset?.declaration;
+    if (sourceAsset == null || declaration == null) continue;
     let asset = assetLibrary.createAsset(assetName, declaration);
-    asset?.setUnknownContent(cloneAssetContent(assetByName.content));
+    asset?.setUnknownContent(cloneAssetContent(sourceAsset.content));
   }
   return assetLibrary;
 }

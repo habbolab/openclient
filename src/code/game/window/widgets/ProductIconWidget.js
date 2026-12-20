@@ -90,16 +90,17 @@ var ProductIconWidget = class {
         this.habbiconResult = parseInt(productDisplayInfo.itemTypeId, 10) | 0;
         break;
       case ProductCategoryEnum.CHAT_STYLE: {
-        let t = parseInt(productDisplayInfo.itemTypeId, 10);
+        let chatStyleId = parseInt(productDisplayInfo.itemTypeId, 10);
         let imageResult = new ImageResult();
-        imageResult.data = this._windowManager?.freeFlowChat?.chatStyleLibrary?.getStyle(t)?.selectorPreview ?? null;
+        imageResult.data =
+          this._windowManager?.freeFlowChat?.chatStyleLibrary?.getStyle(chatStyleId)?.selectorPreview ?? null;
         this.imageResult = imageResult;
         break;
       }
       case ProductCategoryEnum.CURRENCY: {
-        let t = parseInt(productDisplayInfo.itemTypeId, 10);
+        let activityPointType = parseInt(productDisplayInfo.itemTypeId, 10);
         let iconStyle = ActivityPointTypeEnum.getIconStyleFor(
-          t,
+          activityPointType,
           this._windowManager?.context.configuration ?? null,
           true,
         );

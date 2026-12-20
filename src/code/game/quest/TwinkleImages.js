@@ -11,10 +11,10 @@ var TwinkleImages = class TwinkleImages {
   static IMAGE_COUNT = 6;
   getImage(imageIndex) {
     if (this._questEngine != null) {
-      let assetByName = this._questEngine.windowManager.assets.getAssetByName(
+      let asset = this._questEngine.windowManager.assets.getAssetByName(
         this._questEngine.interpolate(TwinkleImages.getImageUri(imageIndex)),
       );
-      if (assetByName instanceof BitmapDataAsset) return assetByName.content;
+      if (asset instanceof BitmapDataAsset) return asset.content;
     }
     return null;
   }

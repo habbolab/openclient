@@ -52,25 +52,25 @@ var TabButtonConfigs = class TabButtonConfigs {
   }
   nodesFromVector(variables, useVariableNames = false) {
     let variableNode = new VariableNode(null, null);
-    for (let a of variables) {
-      let nameParts = RoomEventsUtil.splitName(a);
+    for (let variable of variables) {
+      let nameParts = RoomEventsUtil.splitName(variable);
       let parentNode = variableNode;
       for (let i = 0; i < nameParts.length; i += 1) {
         let part = nameParts[i];
         let isLast = i === nameParts.length - 1;
         let childNode = parentNode.getChildNodeByName(part);
         if (childNode == null) {
-          childNode = new VariableNode(isLast ? a : null, part);
+          childNode = new VariableNode(isLast ? variable : null, part);
           parentNode.addChildNode(childNode);
         } else {
           if (isLast && childNode.variable == null) {
-            childNode.variable = a;
+            childNode.variable = variable;
           }
         }
         parentNode = childNode;
       }
     }
-    if (useVariableNames) for (let a of variableNode.children) a.flatten(true);
+    if (useVariableNames) for (let node of variableNode.children) node.flatten(true);
     return variableNode;
   }
   allFilter() {

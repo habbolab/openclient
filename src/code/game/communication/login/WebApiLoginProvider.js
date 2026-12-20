@@ -53,19 +53,19 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
       this._roomSession.selectAvatar(selectedAvatarUniqueId);
     }
   }
-  habboWebApiError(e, status, errorType, data, captcha = false) {
+  habboWebApiError(method, status, errorType, data, captcha = false) {
     let plainData = this.asPlainObject(data);
     let errorCode = typeof plainData?.error == "string" ? plainData.error : "";
     WebApiLoginProvider.ERROR_CODE_MAINTENANCE;
-    let c = false;
+    let isIoError = false;
     if (errorType === WebApiLoginProvider.ERROR_TYPE_IO_ERROR) {
-      c = true;
+      isIoError = true;
     }
     let habboWebApiSession = this._communication?.getHabboWebApiSession() ?? null;
-    switch (e) {
+    switch (method) {
       case HabboWebApiMethod.SSO_TOKEN:
         if (this._autoLogin && habboWebApiSession != null) {
-          c = true;
+          isIoError = true;
           habboWebApiSession.login(this._name, this._password);
         }
       case HabboWebApiMethod.HELLO:
@@ -79,7 +79,7 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
         break;
       case HabboWebApiMethod.NAME_CHECK:
       case HabboWebApiMethod.SELECT_USER:
-        this._loginView?.nameCheckResponse(plainData, e === HabboWebApiMethod.NAME_CHECK);
+        this._loginView?.nameCheckResponse(plainData, method === HabboWebApiMethod.NAME_CHECK);
         break;
       case HabboWebApiMethod.LOGIN:
       case HabboWebApiMethod.FACEBOOK:
@@ -118,7 +118,7 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
       default:
         break;
     }
-    if (!c) {
+    if (!isIoError) {
       this._autoLogin = false;
     }
   }
@@ -130,10 +130,10 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
       }
     } else this._loginView?.populateCharacterList(event);
   }
-  habboWebApiResponse(e, t) {
+  habboWebApiResponse(method, response) {
     let habboWebApiSession = this._communication?.getHabboWebApiSession() ?? null;
     if (habboWebApiSession == null) return;
-    let plainResponse = this.asPlainObject(t);
+    let plainResponse = this.asPlainObject(response);
     let loginMethod = "";
     if (plainResponse?.force instanceof Array) {
       let force = plainResponse.force;
@@ -146,7 +146,7 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
         return;
       }
     }
-    switch (e) {
+    switch (method) {
       case HabboWebApiMethod.HELLO:
         this._pocketSessionMode;
         WebApiLoginProvider.POCKET_MODE_LOGIN_AND_REGISTER;
@@ -165,24 +165,27 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
       case HabboWebApiMethod.FACEBOOK:
       case HabboWebApiMethod.FORCE_TOS_ACCEPT:
         loginMethod =
-          e === HabboWebApiMethod.LOGIN
+          method === HabboWebApiMethod.LOGIN
             ? CommunicationUtils.LOGIN_METHOD_HABBO
             : CommunicationUtils.LOGIN_METHOD_FACEBOOK;
         CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_LOGIN_METHOD, loginMethod);
         this.fetchAvatars();
         break;
       case HabboWebApiMethod.AVATARS:
-        if (this._pocketSessionMode !== WebApiLoginProvider.POCKET_MODE_SSO_TOKEN_RECEIVED && t instanceof Array) {
-          let o = t.map((avatarJson) => new AvatarData(avatarJson));
-          if (o.length === 1) {
+        if (
+          this._pocketSessionMode !== WebApiLoginProvider.POCKET_MODE_SSO_TOKEN_RECEIVED &&
+          response instanceof Array
+        ) {
+          let avatars = response.map((avatarJson) => new AvatarData(avatarJson));
+          if (avatars.length === 1) {
             CommunicationUtils.writeSOLProperty(
               CommunicationUtils.SOL_PROPERTY_CHARACTER_UNIQUE_ID,
-              o[0]?.uniqueId ?? "",
+              avatars[0]?.uniqueId ?? "",
             );
-            habboWebApiSession.selectAvatar(o[0]?.uniqueId ?? "");
+            habboWebApiSession.selectAvatar(avatars[0]?.uniqueId ?? "");
           } else {
             if (!this._autoLogin) {
-              this._loginView?.populateCharacterList(o);
+              this._loginView?.populateCharacterList(avatars);
             }
           }
         }
@@ -194,17 +197,17 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
         break;
       case HabboWebApiMethod.REGISTER:
         if (plainResponse?.id != null) {
-          let o = Number.parseInt(String(plainResponse.id), 10);
-          CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_CHARACTER_ID, o.toString());
+          let characterId = Number.parseInt(String(plainResponse.id), 10);
+          CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_CHARACTER_ID, characterId.toString());
         }
         this._loginView?.showSelectAvatar(plainResponse);
         break;
       case HabboWebApiMethod.HOTLOOKS:
-        this._loginView?.showPromoAvatars(t);
+        this._loginView?.showPromoAvatars(response);
         break;
       case HabboWebApiMethod.SELECT_USER:
       case HabboWebApiMethod.NAME_CHECK:
-        this._loginView?.nameCheckResponse(plainResponse, e === HabboWebApiMethod.NAME_CHECK);
+        this._loginView?.nameCheckResponse(plainResponse, method === HabboWebApiMethod.NAME_CHECK);
         break;
       case HabboWebApiMethod.SAVE_LOOKS:
         this._loginView?.showSelectRoom();
@@ -218,7 +221,7 @@ var WebApiLoginProvider = class WebApiLoginProvider extends EventDispatcher {
         break;
     }
   }
-  webApiRawResponse(e, t) {}
+  webApiRawResponse(method, response) {}
   closeCaptcha() {
     this.removeCaptchaView();
   }

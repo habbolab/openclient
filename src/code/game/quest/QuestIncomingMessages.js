@@ -1,6 +1,6 @@
 var questIncomingMessagesDefineProperty = Object.defineProperty;
 var questIncomingMessagesSetName = __name(
-  (i, value) => questIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => questIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var QuestIncomingMessages = class {
@@ -199,8 +199,8 @@ var QuestIncomingMessages = class {
   }, "onSubscriptionUserInfoEvent");
   onActivityPoints = questIncomingMessagesSetName((event) => {
     let points = event.points;
-    for (let r of ActivityPointTypeEnum.values()) this._questEngine?.questController.onActivityPoints(r, 0);
-    for (let [r, amount] of points.entries()) this._questEngine?.questController.onActivityPoints(r, amount);
+    for (let type of ActivityPointTypeEnum.values()) this._questEngine?.questController.onActivityPoints(type, 0);
+    for (let [type, amount] of points.entries()) this._questEngine?.questController.onActivityPoints(type, amount);
   }, "onActivityPoints");
   onActivityPointsNotification = questIncomingMessagesSetName((event) => {
     this._questEngine?.questController.onActivityPoints(event.type, event.amount);

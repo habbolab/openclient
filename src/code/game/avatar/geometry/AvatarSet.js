@@ -11,19 +11,19 @@ var AvatarSet = class AvatarSet {
     this._id = getXmlAttribute(xml, "id");
     this._isMain = getXmlBooleanAttribute(xml, "main");
     this._bodyParts = [];
-    for (let r of getXmlChildren(xml, "avatarset")) {
-      let avatarSet = new AvatarSet(r);
-      this._avatarSets.set(getXmlAttribute(r, "id"), avatarSet);
+    for (let avatarSetXml of getXmlChildren(xml, "avatarset")) {
+      let avatarSet = new AvatarSet(avatarSetXml);
+      this._avatarSets.set(getXmlAttribute(avatarSetXml, "id"), avatarSet);
     }
-    for (let r of getXmlChildren(xml, "bodypart")) this._bodyParts.push(getXmlAttribute(r, "id"));
+    for (let bodyPartXml of getXmlChildren(xml, "bodypart")) this._bodyParts.push(getXmlAttribute(bodyPartXml, "id"));
     let allBodyParts = this._bodyParts.slice();
-    for (let r of this._avatarSets.values()) allBodyParts.push(...r.getBodyParts());
+    for (let childAvatarSet of this._avatarSets.values()) allBodyParts.push(...childAvatarSet.getBodyParts());
     this._allBodyParts = allBodyParts;
   }
-  findAvatarSet(e) {
-    if (e === this._id) return this;
+  findAvatarSet(avatarSetId) {
+    if (avatarSetId === this._id) return this;
     for (let childAvatarSet of this._avatarSets.values()) {
-      let avatarSet = childAvatarSet.findAvatarSet(e);
+      let avatarSet = childAvatarSet.findAvatarSet(avatarSetId);
       if (avatarSet != null) return avatarSet;
     }
     return null;

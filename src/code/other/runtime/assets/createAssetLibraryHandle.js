@@ -1,4 +1,4 @@
-function createAssetLibraryHandle(libraryName, libraryUrl, t = true) {
+function createAssetLibraryHandle(libraryName, libraryUrl, fetchContentsOnLoad = true) {
   let library = null;
   let pendingLoad = null;
   return {
@@ -10,7 +10,7 @@ function createAssetLibraryHandle(libraryName, libraryUrl, t = true) {
       if (library != null) return Promise.resolve(library);
       if (pendingLoad != null) return pendingLoad;
       let resolvedUrl = globalThis.__habboResolveAssetLibraryUrl?.(libraryUrl, libraryName) ?? libraryUrl;
-      pendingLoad = loadAssetLibraryFromUrl(resolvedUrl, libraryName, t)
+      pendingLoad = loadAssetLibraryFromUrl(resolvedUrl, libraryName, fetchContentsOnLoad)
         .then((loadedLibrary) => {
           library = loadedLibrary;
           return loadedLibrary;

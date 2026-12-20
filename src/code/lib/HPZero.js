@@ -160,7 +160,7 @@ execComponent = __name(function (glyph, state, xScale, yScale) {
     zone.push(new HPoint(0, 0), new HPoint(Math.round(glyph.advanceWidth * xScale), 0));
     exec(state);
     zone.length -= 2;
-    if (exports.DEBUG) for (var p = 0; p < length; p++);
+    if (exports.DEBUG) for (var pointNumber = 0; pointNumber < length; pointNumber++);
   }
 }, "execComponent");
 exec = __name(function (state) {
@@ -299,20 +299,20 @@ function ISECT(state) {
   var pointIndex = stack.pop();
   var zone0 = state.z0;
   var zone1 = state.z1;
-  var b1 = zone0[b1Index];
-  var b0 = zone0[b0Index];
-  var a1 = zone1[a1Index];
-  var a0 = zone1[a0Index];
+  var b1Point = zone0[b1Index];
+  var b0Point = zone0[b0Index];
+  var a1Point = zone1[a1Index];
+  var a0Point = zone1[a0Index];
   var point = state.z2[pointIndex];
   exports.DEBUG;
-  var b1x = b1.x;
-  var b1y = b1.y;
-  var b0x = b0.x;
-  var b0y = b0.y;
-  var a1x = a1.x;
-  var a1y = a1.y;
-  var a0x = a0.x;
-  var a0y = a0.y;
+  var b1x = b1Point.x;
+  var b1y = b1Point.y;
+  var b0x = b0Point.x;
+  var b0y = b0Point.y;
+  var a1x = a1Point.x;
+  var a1y = a1Point.y;
+  var a0x = a0Point.x;
+  var a0y = a0Point.y;
   var denominator = (b1x - b0x) * (a1y - a0y) - (b1y - b0y) * (a1x - a0x);
   var bCross = b1x * b0y - b1y * b0x;
   var aCross = a1x * a0y - a1y * a0x;
@@ -654,10 +654,10 @@ function IP_(state) {
   for (
     var stack = state.stack,
       rp1 = state.rp1,
-      rp2 = state.rp2,
+      refPoint2Index = state.rp2,
       loopCount = state.loop,
       refPoint1 = state.z0[rp1],
-      refPoint2 = state.z1[rp2],
+      refPoint2 = state.z1[refPoint2Index],
       freedomVector = state.fv,
       dpv = state.dpv,
       zone = state.z2;
@@ -1275,7 +1275,7 @@ function PUSHW(count, state) {
   state.ip = position;
 }
 __name(PUSHW, "PUSHW");
-function MDRP_MIRP(isMirp, setRp0, keepMinDistance, round, a, state) {
+function MDRP_MIRP(isMirp, setRp0, keepMinDistance, round, distanceType, state) {
   var stack = state.stack;
   var cvtIndex = isMirp && stack.pop();
   var pointIndex = stack.pop();
@@ -1979,8 +1979,8 @@ function chainingSubstitutionFormat3(sourceParams, subtable) {
   var backtrack = [].concat(sourceParams.backtrack);
   for (backtrack.reverse(); backtrack.length && isTashkeelArabicChar(backtrack[0].char);) backtrack.shift();
   if (backtrack.length < subtable.backtrackCoverage.length) return [];
-  var contextParams2 = new ContextParams(backtrack, 0);
-  var backtrackIndexes = lookupCoverageList(subtable.backtrackCoverage, contextParams2);
+  var backtrackParams = new ContextParams(backtrack, 0);
+  var backtrackIndexes = lookupCoverageList(subtable.backtrackCoverage, backtrackParams);
   var allMatched =
     inputIndexes.length === subtable.inputCoverage.length &&
     lookaheadIndexes.length === subtable.lookaheadCoverage.length &&

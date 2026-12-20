@@ -35,10 +35,10 @@ var FurnitureAnimationData = class FurnitureAnimationData {
   setImmediateChanges(immediateChanges) {
     this._immediateChanges = immediateChanges;
   }
-  isImmediateChange(e) {
-    return this._immediateChanges?.includes(e) ?? false;
+  isImmediateChange(currentAnimationId) {
+    return this._immediateChanges?.includes(currentAnimationId) ?? false;
   }
-  getStartFrame(e) {
+  getStartFrame(direction) {
     return this._randomStart ? Math.floor(Math.random() * this._frameCount) : 0;
   }
   initialize(xml) {
@@ -54,10 +54,10 @@ var FurnitureAnimationData = class FurnitureAnimationData {
         return false;
       let layerXml = layerItem;
       let layerId = Number.parseInt(String(layerXml.attribute("id") ?? "0"), 10);
-      let intAttribute = this.getIntAttribute(layerXml, "loopCount", 1);
-      let intAttribute2 = this.getIntAttribute(layerXml, "frameRepeat", 1);
+      let loopCount = this.getIntAttribute(layerXml, "loopCount", 1);
+      let frameRepeat = this.getIntAttribute(layerXml, "frameRepeat", 1);
       let isRandom = this.getIntAttribute(layerXml, "random", 0) !== 0;
-      if (!this.addLayer(layerId, intAttribute, intAttribute2, isRandom, layerXml)) return false;
+      if (!this.addLayer(layerId, loopCount, frameRepeat, isRandom, layerXml)) return false;
     }
     return true;
   }
@@ -83,9 +83,9 @@ var FurnitureAnimationData = class FurnitureAnimationData {
         return false;
       }
       let sequenceXml = sequenceItem;
-      let intAttribute = this.getIntAttribute(sequenceXml, "loopCount", 1);
+      let sequenceLoopCount = this.getIntAttribute(sequenceXml, "loopCount", 1);
       let sequenceRandom = this.getIntAttribute(sequenceXml, "random", 0) !== 0;
-      let frameSequence = furnitureAnimationLayerData.addFrameSequence(intAttribute, sequenceRandom);
+      let frameSequence = furnitureAnimationLayerData.addFrameSequence(sequenceLoopCount, sequenceRandom);
       for (let frameItem of sequenceXml.child("frame").toArray()) {
         if (
           !(frameItem instanceof Object) ||
@@ -96,13 +96,13 @@ var FurnitureAnimationData = class FurnitureAnimationData {
           return false;
         }
         let frameXml = frameItem;
-        let intAttribute = this.getIntAttribute(frameXml, "id");
-        let intAttribute2 = this.getIntAttribute(frameXml, "x");
-        let intAttribute3 = this.getIntAttribute(frameXml, "y");
+        let frameId = this.getIntAttribute(frameXml, "id");
+        let frameX = this.getIntAttribute(frameXml, "x");
+        let frameY = this.getIntAttribute(frameXml, "y");
         let randomX = this.getIntAttribute(frameXml, "randomX");
         let randomY = this.getIntAttribute(frameXml, "randomY");
         let directionalOffsets = this.readDirectionalOffsets(frameXml);
-        frameSequence.addFrame(intAttribute, intAttribute2, intAttribute3, randomX, randomY, directionalOffsets);
+        frameSequence.addFrame(frameId, frameX, frameY, randomX, randomY, directionalOffsets);
       }
       frameSequence.initialize();
     }
@@ -127,13 +127,13 @@ var FurnitureAnimationData = class FurnitureAnimationData {
       )
         continue;
       let offsetXml = offsetItem;
-      let intAttribute = this.getIntAttribute(offsetXml, "direction");
-      let intAttribute2 = this.getIntAttribute(offsetXml, "x");
-      let intAttribute3 = this.getIntAttribute(offsetXml, "y");
+      let direction = this.getIntAttribute(offsetXml, "direction");
+      let offsetX = this.getIntAttribute(offsetXml, "x");
+      let offsetY = this.getIntAttribute(offsetXml, "y");
       if (offsetData == null) {
         offsetData = new DirectionalOffsetData();
       }
-      offsetData.setOffset(intAttribute, intAttribute2, intAttribute3);
+      offsetData.setOffset(direction, offsetX, offsetY);
     }
     return offsetData;
   }

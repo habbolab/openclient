@@ -8,7 +8,7 @@ var ScaledWindow = class ScaledWindow {
     );
     content.position = new FlashPoint();
     content.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
-    this._window = new ScaledWindowRegion(content, this.onWindowEvent, (r) => this.acceptsInput(r));
+    this._window = new ScaledWindowRegion(content, this.onWindowEvent, (localPoint) => this.acceptsInput(localPoint));
     this._window.parent = null;
     this._window.clipping = false;
     this._window.mouseThreshold = 0;
@@ -220,12 +220,12 @@ var ScaledWindow = class ScaledWindow {
   }
   updateHover(hoverTarget, localPoint, windowMouseEvent) {
     if (this._hoverTarget !== hoverTarget) {
-      let hoverTarget2 = this._hoverTarget;
+      let previousHoverTarget = this._hoverTarget;
       this._hoverTarget = hoverTarget;
-      if (hoverTarget2 != null && !hoverTarget2.disposed) {
-        hoverTarget2.setStateFlag(WindowState.WINDOW_STATE_HOVERING, false);
-        ScaledWindow.setPressed(hoverTarget2, false);
-        this.forward(hoverTarget2, WindowMouseEvent.OUT, localPoint, windowMouseEvent);
+      if (previousHoverTarget != null && !previousHoverTarget.disposed) {
+        previousHoverTarget.setStateFlag(WindowState.WINDOW_STATE_HOVERING, false);
+        ScaledWindow.setPressed(previousHoverTarget, false);
+        this.forward(previousHoverTarget, WindowMouseEvent.OUT, localPoint, windowMouseEvent);
       }
       if (hoverTarget != null && !hoverTarget.disposed) {
         hoverTarget.setStateFlag(WindowState.WINDOW_STATE_HOVERING, true);

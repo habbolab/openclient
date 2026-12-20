@@ -85,9 +85,9 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
     if (element != null) {
       let stickieAsset = null;
       let assetName = this._objectType.replace("post_it", "stickie");
-      let assetByName = this.assets?.getAssetByName(assetName) ?? null;
-      if (assetByName instanceof BitmapDataAsset) {
-        stickieAsset = assetByName;
+      let namedStickie = this.assets?.getAssetByName(assetName) ?? null;
+      if (namedStickie instanceof BitmapDataAsset) {
+        stickieAsset = namedStickie;
       } else {
         stickieAsset = this.assets?.getAssetByName("stickie_blanco");
         element.color = Number.parseInt(`0xFF${this._colorHex}`, 16);
@@ -196,11 +196,11 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
   }
   setColorButtons(visible) {
     for (let buttonName of StickieFurniWidget.COLOR_BUTTON_NAMES) {
-      let childByName = this._window?.findChildByName(buttonName);
-      if (childByName != null) {
-        childByName.visible = visible;
+      let colorButton = this._window?.findChildByName(buttonName);
+      if (colorButton != null) {
+        colorButton.visible = visible;
         if (visible) {
-          childByName.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
+          colorButton.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
         }
       }
     }

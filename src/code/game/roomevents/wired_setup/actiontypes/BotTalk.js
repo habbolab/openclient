@@ -90,7 +90,7 @@ var BotTalk = class BotTalk extends DefaultBotActionType {
     super.onEditEnd();
     this._chatMessage.hideEditor();
   }
-  onPreviewSettingsChanged = __name((...e) => {
+  onPreviewSettingsChanged = __name((...args) => {
     this._chatMessage.refreshPreview();
   }, "onPreviewSettingsChanged");
 };

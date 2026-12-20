@@ -70,9 +70,9 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
     if (this._list == null || this._simpleItemBase == null) return;
     let item = this._simpleItemBase.clone();
     item.name = name;
-    let text2 = item.getChildByName("text");
-    if (text2 != null) {
-      text2.text = text;
+    let textElement = item.getChildByName("text");
+    if (textElement != null) {
+      textElement.text = text;
     }
     item.addEventListener(WindowMouseEvent.CLICK, callback);
     item.addEventListener(WindowMouseEvent.OVER, this.setItemBgHoverState);

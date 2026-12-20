@@ -65,8 +65,8 @@ var CinematicCameraView = class CinematicCameraView {
     this._r45f59f610de327.disposesBitmap = true;
     this._r45f59f610de327.bitmap = new BitmapData(this._r45f59f610de327.width, this._r45f59f610de327.height, true, 0);
     this._rbec09ab2e7d418 = this._window.getChildByName("cinematic_skip");
-    let parent2 = anchorWindow.parent;
-    parent2.addChildAt(this._rbec09ab2e7d418, parent2.getChildIndex(anchorWindow) + 1);
+    let anchorParent = anchorWindow.parent;
+    anchorParent.addChildAt(this._rbec09ab2e7d418, anchorParent.getChildIndex(anchorWindow) + 1);
     this._r5aab24f26f1b48.caption = "${wired.cinematic.skip}";
     this._rfc9cf1ae2fb9b6.disposesBitmap = false;
     this._rfc9cf1ae2fb9b6.bitmap = assets.getAssetByName("cinematic_camera_skip").content;
@@ -87,15 +87,15 @@ var CinematicCameraView = class CinematicCameraView {
     this._effects.graphics.clear();
     this._rf2adf96b97a40d.graphics.clear();
     let blurStrength = 0;
-    for (let o of effects) {
-      let intensity = o.opacity * o.strength;
-      switch (o.type) {
+    for (let effect of effects) {
+      let intensity = effect.opacity * effect.strength;
+      switch (effect.type) {
         case CinematicEffect._r8222b4fb2b1bee:
           this.vignette(13897744, intensity * 0.9);
           break;
         case CinematicEffect._r5037ab8b57ec61:
           this.fill(6858019, intensity * 0.15);
-          this.vignette(3190820, intensity * (0.45 + 0.2 * Math.sin(o.elapsed * 0.005)));
+          this.vignette(3190820, intensity * (0.45 + 0.2 * Math.sin(effect.elapsed * 0.005)));
           break;
         case CinematicEffect.FLASH:
           this.fill(16777215, intensity * 0.7);
@@ -105,13 +105,13 @@ var CinematicCameraView = class CinematicCameraView {
           this.vignette(11730899, intensity * 0.7);
           break;
         case CinematicEffect._rd822018db52fe0:
-          let pulse = 0.25 + 0.75 * Math.abs(Math.sin(o.elapsed * 0.065));
+          let pulse = 0.25 + 0.75 * Math.abs(Math.sin(effect.elapsed * 0.065));
           this.fill(13236735, intensity * pulse * 0.2);
           this.vignette(8317695, intensity * pulse);
-          this._r48d0704030d081(o.elapsed, intensity * pulse);
+          this._r48d0704030d081(effect.elapsed, intensity * pulse);
           break;
         case CinematicEffect._r81f2708c40da0c:
-          let phase = (o.elapsed * Math.PI * 2) / 1e3;
+          let phase = (effect.elapsed * Math.PI * 2) / 1e3;
           let beat = Math.pow(Math.max(0, Math.sin(phase)), 8);
           beat += 0.65 * Math.pow(Math.max(0, Math.sin(phase - 1.2)), 14);
           this.vignette(10158100, intensity * Math.min(1, 0.18 + beat));
@@ -124,10 +124,10 @@ var CinematicCameraView = class CinematicCameraView {
     this._r150398db4d68b6(blurStrength);
     this._r6640583633e77d(darkness);
     if (letterbox > 0) {
-      let o = Math.round(this.height * 0.12 * letterbox);
+      let barHeight = Math.round(this.height * 0.12 * letterbox);
       this._rf2adf96b97a40d.graphics.beginFill(0);
-      this._rf2adf96b97a40d.graphics.drawRect(0, 0, this.width, o);
-      this._rf2adf96b97a40d.graphics.drawRect(0, this.height - o, this.width, o);
+      this._rf2adf96b97a40d.graphics.drawRect(0, 0, this.width, barHeight);
+      this._rf2adf96b97a40d.graphics.drawRect(0, this.height - barHeight, this.width, barHeight);
       this._rf2adf96b97a40d.graphics.endFill();
     }
     this._rb641f2f34f4063(letterbox, deltaMs);

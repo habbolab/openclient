@@ -1,8 +1,8 @@
-function insertVersion(i, e) {
-  return e
+function insertVersion(source, isWebGL2) {
+  return isWebGL2
     ? `#version 300 es
-${i}`
-    : i;
+${source}`
+    : source;
 }
 var initInsertVersion = __esm(() => {
   "use strict";

@@ -160,8 +160,9 @@ var WiredUIController = class {
   dispose() {
     if (!this._disposed) {
       this.clear();
-      for (let e of this._messageEvents) this.roomEvents.communication.removeHabboConnectionMessageEvent(e);
-      for (let e of this._rc7e6e4cc1425f0.values()) e.dispose();
+      for (let messageEvent of this._messageEvents)
+        this.roomEvents.communication.removeHabboConnectionMessageEvent(messageEvent);
+      for (let configurationUi of this._rc7e6e4cc1425f0.values()) configurationUi.dispose();
       this._rc7e6e4cc1425f0.clear();
       this._r2d5e450fc81173 = null;
       this._messageEvents.length = 0;

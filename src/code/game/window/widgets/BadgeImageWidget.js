@@ -257,7 +257,7 @@ var BadgeImageWidget = class BadgeImageWidget {
     }
     this._bitmap_.invalidate();
   }
-  playGlow(color, glowDurationMs = 500, r = 1.04) {
+  playGlow(color, glowDurationMs = 500, glowScale = 1.04) {
     if (this._disposed || this._bitmap_ == null || this._widgetWindow == null) return;
     this._glowColor = color & 16777215;
     if (glowDurationMs <= 0) {

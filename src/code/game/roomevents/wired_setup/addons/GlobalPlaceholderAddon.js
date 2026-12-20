@@ -19,14 +19,14 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
     this._placeholderNameSection = presetManager.createPlaceholderNameSection(this.l("texts.placeholder_name"), "$");
     this._valueInput = presetManager.createTextInput(new TextInputParam("", 100));
     this._roomDropdown = presetManager.createNamedDropdown(
-      new DropdownParam(this.l("room_selection.tooltip"), [], (...s) => {
-        this.initPlaceholdersForRoom(s[0]);
+      new DropdownParam(this.l("room_selection.tooltip"), [], (...args) => {
+        this.initPlaceholdersForRoom(args[0]);
       }),
       this.l("room_selection"),
     );
     this._placeholderDropdown = presetManager.createNamedDropdown(
-      new DropdownParam(this.l("placeholder_selection.tooltip"), [], (...s) => {
-        this.onPlaceholderSelected(s[0]);
+      new DropdownParam(this.l("placeholder_selection.tooltip"), [], (...args) => {
+        this.onPlaceholderSelected(args[0]);
       }),
       this.l("placeholder_selection"),
     );
@@ -121,7 +121,7 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
           options.push(new ExpandableDropdownOption(sharedPlaceholder.roomId, sharedPlaceholder.roomName));
           roomIds.add(sharedPlaceholder.roomId);
         }
-    options.sort((r, a) => r.displayString.localeCompare(a.displayString));
+    options.sort((first, second) => first.displayString.localeCompare(second.displayString));
     return options;
   }
 };

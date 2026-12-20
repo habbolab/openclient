@@ -30,7 +30,7 @@ var SetSpeechVisibility = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [SpeechVisibilityColors.id(this._colors.color)];
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(index) {
     return "wiredfurni.params.speech_visibility.audience";
   }
   advancedAlwaysVisible() {

@@ -94,9 +94,9 @@ var ClubSpecialInfoBubbleView = class ClubSpecialInfoBubbleView {
     this._window.position = flashPoint;
   }
   setElementText(elementName, text) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.text = text;
+    let element = this._window?.findChildByName(elementName);
+    if (element != null) {
+      element.text = text;
     }
   }
   getLocalization(key) {

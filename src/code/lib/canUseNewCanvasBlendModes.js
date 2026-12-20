@@ -8,12 +8,12 @@ function createColoredCanvas(color) {
 function canUseNewCanvasBlendModes() {
   if (canUseNewCanvasBlendModesValue !== void 0) return canUseNewCanvasBlendModesValue;
   try {
-    let coloredCanvas = createColoredCanvas("#ff00ff");
-    let coloredCanvas2 = createColoredCanvas("#ffff00");
+    let magentaCanvas = createColoredCanvas("#ff00ff");
+    let yellowCanvas = createColoredCanvas("#ffff00");
     let context = DOMAdapter.get().createCanvas(6, 1).getContext("2d");
     context.globalCompositeOperation = "multiply";
-    context.drawImage(coloredCanvas, 0, 0);
-    context.drawImage(coloredCanvas2, 2, 0);
+    context.drawImage(magentaCanvas, 0, 0);
+    context.drawImage(yellowCanvas, 2, 0);
     let imageData = context.getImageData(2, 0, 1, 1);
     if (!imageData) canUseNewCanvasBlendModesValue = false;
     else {

@@ -720,8 +720,8 @@ var RoomObjectEventHandler = class RoomObjectEventHandler {
     }
     if (roomObjectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM) {
       let mouseEventId = this.getMouseEventId(RoomObjectCategoryEnum.OBJECT_CATEGORY_UNDEFINED, FlashMouseEvent.CLICK);
-      let mouseEventId2 = this.getMouseEventId(RoomObjectCategoryEnum.OBJECT_CATEGORY_USER, FlashMouseEvent.CLICK);
-      if (mouseEventId !== eventId && mouseEventId2 !== eventId && !selectionHandled) {
+      let userClickEventId = this.getMouseEventId(RoomObjectCategoryEnum.OBJECT_CATEGORY_USER, FlashMouseEvent.CLICK);
+      if (mouseEventId !== eventId && userClickEventId !== eventId && !selectionHandled) {
         this.deselectObject(roomId);
         events?.dispatchEvent?.(
           new RoomEngineObjectEvent(
@@ -811,10 +811,10 @@ var RoomObjectEventHandler = class RoomObjectEventHandler {
       (objectIntTile.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_IS_VARIABLE_HEIGHT) ?? 0) > 0
     ) {
       let tileHeight = furniStackingHeightMap.getTileHeight(tileXAsInt, tileYAsInt);
-      let tileHeight2 = this._roomEngine.getLegacyGeometry(roomId)?.getTileHeight(tileXAsInt, tileYAsInt) ?? 0;
+      let legacyTileHeight = this._roomEngine.getLegacyGeometry(roomId)?.getTileHeight(tileXAsInt, tileYAsInt) ?? 0;
       return new RoomObjectTileCursorUpdateMessage(
         new Vector3d(tileXAsInt, tileYAsInt, tileZAsInt),
-        tileHeight - tileHeight2,
+        tileHeight - legacyTileHeight,
         true,
         roomObjectTileMouseEvent.eventId,
       );
@@ -2056,13 +2056,13 @@ var RoomObjectEventHandler = class RoomObjectEventHandler {
     )
       return null;
     let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X) ?? 0;
-    let number2 = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z) ?? 0;
-    let number3 = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z) ?? 0;
+    let furnitureSizeZ = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z) ?? 0;
+    let furnitureCenterZ = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z) ?? 0;
     if (
       x < number / 2 ||
       x > wallWidth.length - number / 2 ||
-      y < number3 ||
-      y > wallHeight.length - (number2 - number3)
+      y < furnitureCenterZ ||
+      y > wallHeight.length - (furnitureSizeZ - furnitureCenterZ)
     ) {
       if (x < number / 2 && x <= wallWidth.length - number / 2) {
         x = number / 2;
@@ -2071,19 +2071,19 @@ var RoomObjectEventHandler = class RoomObjectEventHandler {
           x = wallWidth.length - number / 2;
         }
       }
-      if (y < number3 && y <= wallHeight.length - (number2 - number3)) {
-        y = number3;
+      if (y < furnitureCenterZ && y <= wallHeight.length - (furnitureSizeZ - furnitureCenterZ)) {
+        y = furnitureCenterZ;
       } else {
-        if (y >= number3 && y > wallHeight.length - (number2 - number3)) {
-          y = wallHeight.length - (number2 - number3);
+        if (y >= furnitureCenterZ && y > wallHeight.length - (furnitureSizeZ - furnitureCenterZ)) {
+          y = wallHeight.length - (furnitureSizeZ - furnitureCenterZ);
         }
       }
     }
     if (
       x < number / 2 ||
       x > wallWidth.length - number / 2 ||
-      y < number3 ||
-      y > wallHeight.length - (number2 - number3)
+      y < furnitureCenterZ ||
+      y > wallHeight.length - (furnitureSizeZ - furnitureCenterZ)
     )
       return null;
     let location = Vector3d.sum(
@@ -2165,7 +2165,7 @@ var RoomObjectEventHandler = class RoomObjectEventHandler {
       let index = allowedDirections.indexOf(direction);
       if (index < 0) {
         index = 0;
-        for (let d = 0; d < allowedDirections.length && !(direction <= allowedDirections[d]); d++) index++;
+        for (let i = 0; i < allowedDirections.length && !(direction <= allowedDirections[i]); i++) index++;
         index %= allowedDirections.length;
       }
       if (forward) {

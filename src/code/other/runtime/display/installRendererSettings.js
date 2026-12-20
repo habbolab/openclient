@@ -14,9 +14,9 @@ function installRendererSettings(app, preference, reloadPage = () => location.re
     get renderFps() {
       return app.ticker.started ? app.ticker.FPS : 0;
     },
-    saveRendererPreference(o) {
+    saveRendererPreference(newPreference) {
       try {
-        localStorage.setItem(rendererPreferenceKey, o);
+        localStorage.setItem(rendererPreferenceKey, newPreference);
       } catch {
         return false;
       }

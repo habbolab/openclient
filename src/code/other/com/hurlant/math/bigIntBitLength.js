@@ -1,6 +1,6 @@
 var bigIntDefineProperty = Object.defineProperty;
 var bigIntSetFunctionName = __name(
-  (i, value) => bigIntDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => bigIntDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var radixDigits = "0123456789abcdefghijklmnopqrstuvwxyz";

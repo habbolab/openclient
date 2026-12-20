@@ -139,10 +139,10 @@ var InfoStandFurniView = class InfoStandFurniView {
     }
   }
   set groupName(groupName) {
-    let groupName2 = this._border?.findChildByName("group_name");
-    if (groupName2 != null) {
-      groupName2.caption = groupName;
-      groupName2.visible = true;
+    let groupNameText = this._border?.findChildByName("group_name");
+    if (groupNameText != null) {
+      groupNameText.caption = groupName;
+      groupNameText.visible = true;
     }
   }
   set groupBadgeId(badgeId) {
@@ -429,15 +429,15 @@ var InfoStandFurniView = class InfoStandFurniView {
     this._widget?.close();
   }, "onClose");
   setImage(bitmapData, imageName) {
-    let childByName = this._border?.findChildByName(imageName);
-    if (childByName == null) return;
+    let imageElement = this._border?.findChildByName(imageName);
+    if (imageElement == null) return;
     let bitmap = bitmapData;
     if (bitmap == null) {
-      bitmap = new BitmapData(childByName.width, 40, true);
+      bitmap = new BitmapData(imageElement.width, 40, true);
     }
-    childByName.height = Math.min(bitmap.height, 200);
-    childByName.bitmap = bitmap.clone();
-    childByName.visible = true;
+    imageElement.height = Math.min(bitmap.height, 200);
+    imageElement.bitmap = bitmap.clone();
+    imageElement.visible = true;
     this.updateWindow();
   }
   setOwnerInfo(ownerId, ownerName) {
@@ -447,13 +447,13 @@ var InfoStandFurniView = class InfoStandFurniView {
       this.showWindow("owner_spacer", false);
     } else {
       let ownerRegion = this._infostandElementList?.getListItemByName("owner_region");
-      let ownerName2 = ownerRegion?.findChildByName("owner_name");
+      let ownerNameText = ownerRegion?.findChildByName("owner_name");
       let ownerLink = ownerRegion?.findChildByName("owner_link");
       let bcwIcon = ownerRegion?.findChildByName("bcw_icon");
       let tempIcon = ownerRegion?.findChildByName("temp_icon");
-      if (ownerRegion != null && ownerName2 != null && ownerLink != null) {
+      if (ownerRegion != null && ownerNameText != null && ownerLink != null) {
         if (this._ownerId === InfoStandFurniView.OWNER_ID_BUILDER_CLUB) {
-          ownerName2.text = "${builder.catalog.title}";
+          ownerNameText.text = "${builder.catalog.title}";
           ownerRegion.toolTipCaption = "";
           ownerLink.visible = false;
           if (bcwIcon != null) {
@@ -464,7 +464,7 @@ var InfoStandFurniView = class InfoStandFurniView {
           }
         } else {
           if (this._ownerId === InfoStandFurniView.OWNER_ID_TEMP) {
-            ownerName2.text = "${temp.catalog.title}";
+            ownerNameText.text = "${temp.catalog.title}";
             ownerRegion.toolTipCaption = "";
             ownerLink.visible = false;
             if (tempIcon != null) {
@@ -474,7 +474,7 @@ var InfoStandFurniView = class InfoStandFurniView {
               bcwIcon.visible = false;
             }
           } else {
-            ownerName2.text = ownerName;
+            ownerNameText.text = ownerName;
             ownerRegion.toolTipCaption =
               this._widget?.localizations?.getLocalization("infostand.profile.link.tooltip", "") ?? "";
             ownerRegion.toolTipDelay = 100;
@@ -638,9 +638,9 @@ var InfoStandFurniView = class InfoStandFurniView {
   }
   set spacerColor(color) {
     for (let spacerName of ["images_spacer", "owner_spacer", "group_details_spacer", "furni_details_spacer"]) {
-      let childByName = this._border?.findChildByName(spacerName);
-      if (childByName != null) {
-        childByName.color = color;
+      let spacer = this._border?.findChildByName(spacerName);
+      if (spacer != null) {
+        spacer.color = color;
       }
     }
   }
@@ -701,16 +701,16 @@ var InfoStandFurniView = class InfoStandFurniView {
     if (furniViewBrandingElement == null) return;
     let element = this._widget?.windowManager?.buildFromXML(furniViewBrandingElement.content);
     if (element == null) return;
-    let elementName2 = element.findChildByName("element_name");
-    let elementValue2 = element.findChildByName("element_value");
-    if (elementName2 != null) {
-      elementName2.caption = elementName;
+    let nameElement = element.findChildByName("element_name");
+    let valueElement = element.findChildByName("element_value");
+    if (nameElement != null) {
+      nameElement.caption = elementName;
     }
-    if (elementValue2 != null) {
-      elementValue2.caption = elementValue;
-      elementValue2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.adElementKeyEventProc);
+    if (valueElement != null) {
+      valueElement.caption = elementValue;
+      valueElement.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.adElementKeyEventProc);
     }
-    if (elementName2 != null && elementValue2 != null) {
+    if (nameElement != null && valueElement != null) {
       this._infostandElementList.addListItem(element);
     }
   }
@@ -782,9 +782,9 @@ var InfoStandFurniView = class InfoStandFurniView {
     this.showWindow("group_name", false);
   }
   showWindow(name, visible) {
-    let childByName = this._border?.findChildByName(name);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let windowElement = this._border?.findChildByName(name);
+    if (windowElement != null) {
+      windowElement.visible = visible;
     }
   }
   adElementKeyEventProc = __name((event) => {
@@ -801,9 +801,9 @@ var InfoStandFurniView = class InfoStandFurniView {
     }
   }, "adElementKeyEventProc");
   showButton(name, visible) {
-    let listItemByName = this._buttons?.getListItemByName(name);
-    if (listItemByName != null) {
-      listItemByName.visible = visible;
+    let buttonItem = this._buttons?.getListItemByName(name);
+    if (buttonItem != null) {
+      buttonItem.visible = visible;
       this._buttons?.arrangeListItems();
     }
   }

@@ -3,8 +3,8 @@ var RemoveJukeboxDiskComposer = class {
     __name(this, "RemoveJukeboxDiskComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(slotNumber) {
+    this._array.push(slotNumber);
   }
   getMessageArray() {
     return this._array ?? [];

@@ -75,7 +75,9 @@ var PetPackageFurniWidget = class extends RoomWidgetBase {
             break;
         }
         let message = this.constructErrorMessage(errorKey, nameValidationInfo);
-        this.windowManager?.alert("${widgets.petpackage.alert.petname.title}", message, 0, (o, d) => o.dispose());
+        this.windowManager?.alert("${widgets.petpackage.alert.petname.title}", message, 0, (alertDialog, dialogEvent) =>
+          alertDialog.dispose(),
+        );
         break;
       }
       case RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_UPDATE_PET_IMAGE:
@@ -106,10 +108,10 @@ var PetPackageFurniWidget = class extends RoomWidgetBase {
   showInterface() {
     if (this._objectId < 0) return;
     let assetName = this._petPackageImage != null ? "petpackage" : "petpackage_new";
-    let assetByName = this.assets?.getAssetByName(assetName);
-    if (assetByName?.content == null) return;
+    let packageAsset = this.assets?.getAssetByName(assetName);
+    if (packageAsset?.content == null) return;
     this._window?.dispose();
-    this._window = this.windowManager?.buildFromXML(assetByName.content);
+    this._window = this.windowManager?.buildFromXML(packageAsset.content);
     this._window?.center();
     this._window?.header?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
     this._window?.findChildByName("pick_name")?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
@@ -152,7 +154,7 @@ var PetPackageFurniWidget = class extends RoomWidgetBase {
         "${widgets.petpackage.alert.petname.title}",
         "${catalog.alert.petname.short}",
         0,
-        (t, r) => t.dispose(),
+        (alertDialog, dialogEvent) => alertDialog.dispose(),
       );
       return;
     }

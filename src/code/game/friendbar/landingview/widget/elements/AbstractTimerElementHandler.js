@@ -33,7 +33,7 @@ var AbstractTimerElementHandler = class {
     }
   }
   refresh() {}
-  isFloating(e) {
+  isFloating(isWideSlot) {
     return this._isFloating;
   }
   setTimer(seconds) {

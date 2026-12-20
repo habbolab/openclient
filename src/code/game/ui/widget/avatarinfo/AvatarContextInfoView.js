@@ -72,7 +72,7 @@ var AvatarContextInfoView = class extends ContextInfoView {
     this._window.height = 39;
     this.activeView = this._window;
   }
-  getOffset(e) {
+  getOffset(targetRectangle) {
     let offset = -(this._activeView?.height ?? 0);
     if (
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_USER ||

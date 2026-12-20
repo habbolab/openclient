@@ -27,11 +27,11 @@ var SkinRenderer = class {
   get disposed() {
     return this._disposed;
   }
-  parse(soundAsset, t, assetLibraryCollection) {}
+  parse(soundAsset, statesXml, assetLibraryCollection) {}
   dispose() {
     if (!this._disposed) {
-      for (let e of this._layoutsByName.values()) e.dispose();
-      for (let e of this._templatesByName.values()) e.dispose();
+      for (let layout of this._layoutsByName.values()) layout.dispose();
+      for (let template of this._templatesByName.values()) template.dispose();
       this._layoutsByName.clear();
       this._layoutsByState.clear();
       this._templatesByName.clear();
@@ -39,7 +39,7 @@ var SkinRenderer = class {
       this._disposed = true;
     }
   }
-  draw(windowModel, bitmapData, rect, a, s) {}
+  draw(windowModel, bitmapData, rect, state, unused) {}
   isStateDrawable(state) {
     return false;
   }

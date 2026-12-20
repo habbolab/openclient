@@ -3,8 +3,8 @@ var RecolorFurnitureMessageComposer = class {
     __name(this, "RecolorFurnitureMessageComposer");
   }
   _data;
-  constructor(furniId, t, color) {
-    this._data = [furniId | 0, t | 0, ((color >>> 0) >> 16) & 255, ((color >>> 0) >> 8) & 255, (color >>> 0) & 255];
+  constructor(furniId, scope, color) {
+    this._data = [furniId | 0, scope | 0, ((color >>> 0) >> 16) & 255, ((color >>> 0) >> 8) & 255, (color >>> 0) & 255];
   }
   getMessageArray() {
     return this._data;

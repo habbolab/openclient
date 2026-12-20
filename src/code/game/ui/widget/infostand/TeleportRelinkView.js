@@ -136,10 +136,10 @@ var TeleportRelinkView = class TeleportRelinkView {
     let roomEngine = this._container.roomEngine;
     let OBJECT_CATEGORY_FURNITURE = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
     let roomObject = roomEngine?.getRoomObject(this._roomId, this._claimedSourceId, OBJECT_CATEGORY_FURNITURE) ?? null;
-    let roomObject2 = roomEngine?.getRoomObject(this._roomId, target.id, OBJECT_CATEGORY_FURNITURE) ?? null;
+    let targetRoomObject = roomEngine?.getRoomObject(this._roomId, target.id, OBJECT_CATEGORY_FURNITURE) ?? null;
     if (
       TeleportRelinkView.getRelinkableName(this._container, roomObject) == null ||
-      TeleportRelinkView.getRelinkableName(this._container, roomObject2) == null
+      TeleportRelinkView.getRelinkableName(this._container, targetRoomObject) == null
     ) {
       this.dispose();
       this.showResult(false);

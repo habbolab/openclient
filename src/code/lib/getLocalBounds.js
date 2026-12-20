@@ -9,35 +9,36 @@ function getLocalBounds(container, bounds, relativeMatrix) {
   }
   return bounds;
 }
-function collectLocalBounds(i, bounds, parentTransform, rootContainer, isRoot) {
+function collectLocalBounds(container, bounds, parentTransform, rootContainer, isRoot) {
   let relativeTransform;
   if (isRoot) {
     relativeTransform = matrixPool.get();
     relativeTransform = parentTransform.copyTo(relativeTransform);
   } else {
-    if (!i.visible || !i.measurable) return;
-    i.updateLocalTransform();
-    let localTransform = i.localTransform;
+    if (!container.visible || !container.measurable) return;
+    container.updateLocalTransform();
+    let localTransform = container.localTransform;
     relativeTransform = matrixPool.get();
     relativeTransform.appendFrom(localTransform, parentTransform);
   }
   let parentBounds = bounds;
-  let hasEffects = !!i.effects.length;
+  let hasEffects = !!container.effects.length;
   if (hasEffects) {
     bounds = boundsPool.get().clear();
   }
-  if (i.boundsArea) bounds.addRect(i.boundsArea, relativeTransform);
+  if (container.boundsArea) bounds.addRect(container.boundsArea, relativeTransform);
   else {
-    if (i.renderPipeId) {
+    if (container.renderPipeId) {
       bounds.matrix = relativeTransform;
-      bounds.addBounds(i.bounds);
+      bounds.addBounds(container.bounds);
     }
-    let children = i.children;
+    let children = container.children;
     for (let i = 0; i < children.length; i++)
       collectLocalBounds(children[i], bounds, relativeTransform, rootContainer, false);
   }
   if (hasEffects) {
-    for (let c = 0; c < i.effects.length; c++) i.effects[c].addLocalBounds?.(bounds, rootContainer);
+    for (let effectIndex = 0; effectIndex < container.effects.length; effectIndex++)
+      container.effects[effectIndex].addLocalBounds?.(bounds, rootContainer);
     parentBounds.addBounds(bounds, Matrix.IDENTITY);
     boundsPool.return(bounds);
   }

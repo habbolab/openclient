@@ -362,68 +362,71 @@ var HabboFriendBarData = class HabboFriendBarData extends Component {
     let removedFriendIds = parser.removedFriendIds;
     let updatedFriends = parser.updatedFriends;
     let addedFriends = parser.addedFriends;
-    for (let o of removedFriendIds) {
-      let value = this._friendsById.getValue(o) ?? null;
+    for (let removedFriendId of removedFriendIds) {
+      let value = this._friendsById.getValue(removedFriendId) ?? null;
       if (value != null) {
-        this._friendsById.remove(o);
+        this._friendsById.remove(removedFriendId);
         this._friendEntries.splice(this._friendEntries.indexOf(value), 1);
-        this._habboMessengerComponent?.closeConversation(o);
+        this._habboMessengerComponent?.closeConversation(removedFriendId);
       }
     }
-    for (let o of updatedFriends) {
-      let existingFriend = this._friendsById.getValue(o.id) ?? null;
+    for (let updatedFriend of updatedFriends) {
+      let existingFriend = this._friendsById.getValue(updatedFriend.id) ?? null;
       if (existingFriend != null) {
-        if (o.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) {
-          existingFriend.name = o.name;
-          existingFriend.realName = o.realName;
-          existingFriend.motto = o.motto;
-          existingFriend.gender = o.gender;
-          existingFriend.online = o.online;
-          existingFriend.allowFollow = o.followingAllowed;
-          existingFriend.figure = o.figure;
-          existingFriend.categoryId = o.categoryId;
-          existingFriend.lastAccess = o.lastAccess;
+        if (updatedFriend.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) {
+          existingFriend.name = updatedFriend.name;
+          existingFriend.realName = updatedFriend.realName;
+          existingFriend.motto = updatedFriend.motto;
+          existingFriend.gender = updatedFriend.gender;
+          existingFriend.online = updatedFriend.online;
+          existingFriend.allowFollow = updatedFriend.followingAllowed;
+          existingFriend.figure = updatedFriend.figure;
+          existingFriend.categoryId = updatedFriend.categoryId;
+          existingFriend.lastAccess = updatedFriend.lastAccess;
         } else {
-          this._friendsById.remove(o.id);
+          this._friendsById.remove(updatedFriend.id);
           this._friendEntries.splice(this._friendEntries.indexOf(existingFriend), 1);
         }
       } else {
-        if (o.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) {
+        if (updatedFriend.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) {
           existingFriend = new FriendEntity(
-            o.id,
-            o.name,
-            o.realName,
-            o.motto,
-            o.gender,
-            o.online,
-            o.followingAllowed,
-            o.figure,
-            o.categoryId,
-            o.lastAccess,
+            updatedFriend.id,
+            updatedFriend.name,
+            updatedFriend.realName,
+            updatedFriend.motto,
+            updatedFriend.gender,
+            updatedFriend.online,
+            updatedFriend.followingAllowed,
+            updatedFriend.figure,
+            updatedFriend.categoryId,
+            updatedFriend.lastAccess,
           );
           this._friendEntries.splice(0, 0, existingFriend);
           this._friendsById.add(existingFriend.id, existingFriend);
         }
       }
     }
-    for (let o of addedFriends) {
-      if ((o.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) && this._friendsById.getValue(o.id) == null) {
+    for (let addedFriend of addedFriends) {
+      if (
+        (addedFriend.online || HabboFriendBarData.SHOW_OFFLINE_FRIENDS) &&
+        this._friendsById.getValue(addedFriend.id) == null
+      ) {
         let friendEntity = new FriendEntity(
-          o.id,
-          o.name,
-          o.realName,
-          o.motto,
-          o.gender,
-          o.online,
-          o.followingAllowed,
-          o.figure,
-          o.categoryId,
-          o.lastAccess,
+          addedFriend.id,
+          addedFriend.name,
+          addedFriend.realName,
+          addedFriend.motto,
+          addedFriend.gender,
+          addedFriend.online,
+          addedFriend.followingAllowed,
+          addedFriend.figure,
+          addedFriend.categoryId,
+          addedFriend.lastAccess,
         );
         this._friendEntries.push(friendEntity);
         this._friendsById.add(friendEntity.id, friendEntity);
       }
-      this.removeFriendRequest(o.id);
+      this.removeFriendRequest(addedFriend.id);
     }
     if (addedFriends.length > 0 || updatedFriends.length > 0) {
       this._friendEntries = HabboFriendBarData.SHOW_OFFLINE_FRIENDS

@@ -85,11 +85,11 @@ var ChatMessageParser = class {
     if (wrapper.bytesAvailable >= 8) {
       let locationX = wrapper.readInteger();
       let locationY = wrapper.readInteger();
-      let s = wrapper.bytesAvailable >= 4;
-      if (s) {
+      let hasExtraValue = wrapper.bytesAvailable >= 4;
+      if (hasExtraValue) {
         this._r0552acefbd38e5 = wrapper.readInteger();
       }
-      if (!s || locationX !== -1 || locationY !== -1) {
+      if (!hasExtraValue || locationX !== -1 || locationY !== -1) {
         this._location = new FlashPoint(locationX, locationY);
       }
     }

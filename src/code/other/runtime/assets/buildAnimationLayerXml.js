@@ -12,7 +12,9 @@ function buildAnimationLayerXml(id, layer) {
   if (layer.randomStart != null) {
     attributes.push(`randomStart="${layer.randomStart}"`);
   }
-  let frameSequences = sortedEntries(layer.frameSequences ?? {}).map(([, a]) => buildFrameSequenceXml(a)).join(`
+  let frameSequences = sortedEntries(layer.frameSequences ?? {}).map(([, frameSequence]) =>
+    buildFrameSequenceXml(frameSequence),
+  ).join(`
 `);
   return `            <animationLayer ${attributes.join(" ")}>
 ${frameSequences}

@@ -10,13 +10,13 @@ var ActionType = class {
   constructor(xml) {
     this._id = getXmlIntAttribute(xml, "value");
     this._value = getXmlIntAttribute(xml, "value");
-    let xmlAttribute = getXmlAttribute(xml, "prevents");
-    if (xmlAttribute !== "") {
-      this._prevents = xmlAttribute.split(",");
+    let prevents = getXmlAttribute(xml, "prevents");
+    if (prevents !== "") {
+      this._prevents = prevents.split(",");
     }
     this._preventHeadTurn = getXmlBooleanAttribute(xml, "preventheadturn", true);
-    let xmlAttribute2 = getXmlAttribute(xml, "animated");
-    this._isAnimated = xmlAttribute2 === "" ? true : xmlAttribute2 === "true";
+    let animatedValue = getXmlAttribute(xml, "animated");
+    this._isAnimated = animatedValue === "" ? true : animatedValue === "true";
   }
   get id() {
     return this._id;

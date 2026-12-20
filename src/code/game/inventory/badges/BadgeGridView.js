@@ -111,23 +111,23 @@ var BadgeGridView = class BadgeGridView {
     this._currentPage = Math.max(0, Math.min(this._currentPage, pageCount - 1));
     if (pageCount !== this._pages.numListItems) {
       for (let i = 0; i < this._pages.numListItems; i++) {
-        let r = this._pages.getListItemAt(i);
-        if (r != null) {
-          r.removeEventListener(WindowMouseEvent.CLICK, this._pageEventProcListener);
-          r.removeEventListener(WindowMouseEvent.OVER, this._pageEventProcListener);
-          r.removeEventListener(WindowMouseEvent.OUT, this._pageEventProcListener);
+        let pageItem = this._pages.getListItemAt(i);
+        if (pageItem != null) {
+          pageItem.removeEventListener(WindowMouseEvent.CLICK, this._pageEventProcListener);
+          pageItem.removeEventListener(WindowMouseEvent.OVER, this._pageEventProcListener);
+          pageItem.removeEventListener(WindowMouseEvent.OUT, this._pageEventProcListener);
         }
       }
       this._pages.destroyListItems();
       for (let i = 0; i < pageCount; i++) {
-        let r = this._pageTemplate?.clone();
-        if (r != null) {
-          r.addEventListener(WindowMouseEvent.CLICK, this._pageEventProcListener);
-          r.addEventListener(WindowMouseEvent.OVER, this._pageEventProcListener);
-          r.addEventListener(WindowMouseEvent.OUT, this._pageEventProcListener);
-          r.id = i;
-          r.name = `page_${i}`;
-          this._pages.addListItem(r);
+        let pageItem = this._pageTemplate?.clone();
+        if (pageItem != null) {
+          pageItem.addEventListener(WindowMouseEvent.CLICK, this._pageEventProcListener);
+          pageItem.addEventListener(WindowMouseEvent.OVER, this._pageEventProcListener);
+          pageItem.addEventListener(WindowMouseEvent.OUT, this._pageEventProcListener);
+          pageItem.id = i;
+          pageItem.name = `page_${i}`;
+          this._pages.addListItem(pageItem);
         }
       }
     }

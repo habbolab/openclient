@@ -133,15 +133,15 @@ var FurnitureLabelView = class FurnitureLabelView {
   }
   updatePresentation() {
     let isOpen = this._isOpen || this._alwaysOpen;
-    let isOpen2 = this._isOpen || (this._alwaysOpen && (this._canModify || this.scrollbar.visible));
+    let isInteractive = this._isOpen || (this._alwaysOpen && (this._canModify || this.scrollbar.visible));
     this._scaledWindow.window.visible = this._hasPosition && (isOpen || this._isHoveredOver);
     this._window.blend = isOpen ? 1 : FurnitureLabelView.PREVIEW_BLEND;
-    this._window.ignoreMouseEvents = !isOpen2;
-    this.input.ignoreMouseEvents = !isOpen2;
-    this._scaledWindow.window.ignoreMouseEvents = !isOpen2;
-    this._scaledWindow.nativeMouseInput = isOpen2;
-    this.input.editable = isOpen2 && this._canModify;
-    this.input.selectable = isOpen2;
+    this._window.ignoreMouseEvents = !isInteractive;
+    this.input.ignoreMouseEvents = !isInteractive;
+    this._scaledWindow.window.ignoreMouseEvents = !isInteractive;
+    this._scaledWindow.nativeMouseInput = isInteractive;
+    this.input.editable = isInteractive && this._canModify;
+    this.input.selectable = isInteractive;
     this.updatePlaceholder();
   }
   updatePlaceholder() {

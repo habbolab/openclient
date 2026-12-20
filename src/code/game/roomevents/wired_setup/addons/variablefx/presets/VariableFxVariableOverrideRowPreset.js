@@ -77,10 +77,10 @@ var VariableFxVariableOverrideRowPreset = class VariableFxVariableOverrideRowPre
       ? this._overrideVariablePicker.finalizeSelection
       : (this._overrideVariablePicker.selected?.variableId ?? "");
   }
-  onVariablePicked = __name((e) => {
+  onVariablePicked = __name((event) => {
     this.notifyChanged();
   }, "onVariablePicked");
-  onCheckboxGroupChange = __name((e, t) => {
+  onCheckboxGroupChange = __name((checkboxId, selected) => {
     this.notifyChanged();
   }, "onCheckboxGroupChange");
   notifyChanged() {

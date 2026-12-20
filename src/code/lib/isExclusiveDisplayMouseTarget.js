@@ -9,7 +9,7 @@ function isExclusiveDisplayMouseTarget(target) {
   return false;
 }
 __name(isExclusiveDisplayMouseTarget, "isExclusiveDisplayMouseTarget");
-function isDisplayObjectVisible(i) {
-  return i?.visible !== false;
+function isDisplayObjectVisible(displayObject) {
+  return displayObject?.visible !== false;
 }
 __name(isDisplayObjectVisible, "isDisplayObjectVisible");

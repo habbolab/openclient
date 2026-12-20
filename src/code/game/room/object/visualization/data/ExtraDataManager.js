@@ -29,16 +29,16 @@ var ExtraDataManager = class ExtraDataManager {
     if (index !== -1) {
       this.inputVisualizationQueue.splice(index, 1);
     }
-    let index2 = this.outputVisualizationQueue.indexOf(furnitureExternalImageVisualization);
-    if (index2 !== -1) {
-      this.outputVisualizationQueue.splice(index2, 1);
+    let outputIndex = this.outputVisualizationQueue.indexOf(furnitureExternalImageVisualization);
+    if (outputIndex !== -1) {
+      this.outputVisualizationQueue.splice(outputIndex, 1);
     }
   }
   async handleBatch() {
     if (this.inputVisualizationQueue.length === 0) return;
     let extraDataUrl = "";
     let externalImageUUIDs = [];
-    for (let r = 0; r < ExtraDataManager.BATCH_MAX_QUERY_AMOUNT && this.inputVisualizationQueue.length > 0; r++) {
+    for (let i = 0; i < ExtraDataManager.BATCH_MAX_QUERY_AMOUNT && this.inputVisualizationQueue.length > 0; i++) {
       let visualization = this.inputVisualizationQueue.shift();
       if (visualization == null) continue;
       let externalImageUUID = visualization.getExternalImageUUID();
@@ -50,13 +50,13 @@ var ExtraDataManager = class ExtraDataManager {
     }
     if (!(externalImageUUIDs.length === 0 || extraDataUrl.length === 0))
       try {
-        let r = await fetch(extraDataUrl, {
+        let response = await fetch(extraDataUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(externalImageUUIDs),
         });
-        if (!r.ok) throw new Error(`Failed with HTTP ${r.status}`);
-        this.processExtraDataResponse(await r.text());
+        if (!response.ok) throw new Error(`Failed with HTTP ${response.status}`);
+        this.processExtraDataResponse(await response.text());
       } catch {}
   }
   processExtraDataResponse(responseText) {

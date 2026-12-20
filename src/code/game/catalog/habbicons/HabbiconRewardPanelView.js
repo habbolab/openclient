@@ -79,24 +79,24 @@ var HabbiconRewardPanelView = class {
     ].filter(({ group }) => group.visible);
     let iconGap = 2;
     let rowGap = 6;
-    for (let { icon: f } of priceRows) f.fitToSize();
+    for (let { icon: priceIcon } of priceRows) priceIcon.fitToSize();
     let fontSize = this._r2bcc50037732f9;
     let totalWidth;
     do {
       totalWidth = rowGap * (priceRows.length - 1);
-      for (let { amount: f, icon: l } of priceRows) {
-        f.fontSize = fontSize;
-        totalWidth += f.width + iconGap + l.width;
+      for (let { amount: amountField, icon: priceIcon } of priceRows) {
+        amountField.fontSize = fontSize;
+        totalWidth += amountField.width + iconGap + priceIcon.width;
       }
     } while (totalWidth > rabfc77f35770f3.width && --fontSize > 0);
     let offsetX = Math.round((rabfc77f35770f3.width - totalWidth) / 2);
-    for (let { group: f, amount: l, icon: b } of priceRows) {
-      l.y = Math.round((rabfc77f35770f3.height - l.height) / 2);
-      b.x = l.width + iconGap;
-      b.y = Math.round((rabfc77f35770f3.height - b.height) / 2);
-      f.x = offsetX;
-      f.width = b.x + b.width;
-      offsetX += f.width + rowGap;
+    for (let { group: rowGroup, amount: amountField, icon } of priceRows) {
+      amountField.y = Math.round((rabfc77f35770f3.height - amountField.height) / 2);
+      icon.x = amountField.width + iconGap;
+      icon.y = Math.round((rabfc77f35770f3.height - icon.height) / 2);
+      rowGroup.x = offsetX;
+      rowGroup.width = icon.x + icon.width;
+      offsetX += rowGroup.width + rowGap;
     }
   }
   dispose() {

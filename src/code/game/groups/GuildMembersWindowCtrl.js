@@ -57,14 +57,14 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
       this._r115f6ac955067f();
     }
   }
-  _rd7154aa8614d1f(groupId, t) {
+  _rd7154aa8614d1f(groupId, userId) {
     let data = this._data;
     if (!(
       !this._window?.visible ||
       !data ||
       data.groupId !== groupId ||
       data.searchType !== 4 ||
-      (data._rde1a57a0731286(t) &&
+      (data._rde1a57a0731286(userId) &&
         (this._r6e0a5f3c6c56c1(),
         this._r5423746e370a98(),
         data.pageIndex < data.totalPages && (data.pageIndex + 1) * data.pageSize > data.totalEntries))
@@ -86,9 +86,9 @@ var GuildMembersWindowCtrl = class GuildMembersWindowCtrl {
       this._searchTimer?.start();
     }
   }
-  _r09ea3d71a1ee68(e, disabled) {
+  _r09ea3d71a1ee68(userId, disabled) {
     if (!this._window || this._data?.searchType !== 4) return;
-    let index = this._data.entries.findIndex((entry) => entry._reaf86645649809 === e);
+    let index = this._data.entries.findIndex((entry) => entry._reaf86645649809 === userId);
     let membersContainer = this._window.findChildByName("members_cont");
     let removeRegion = index >= 0 ? membersContainer.getChildAt(index)?.findChildByName("remove_region") : null;
     if (removeRegion) {

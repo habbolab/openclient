@@ -9,9 +9,9 @@ var NamedDropdownPreset = class extends WiredUIPreset {
   constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
     super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(dropdownParam, text, r = false) {
+  setupPreset(dropdownParam, text, bold = false) {
     this._container = this._presetManager.createLayout("growing_container_view");
-    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, r));
+    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, bold));
     this._dropdownPreset = this._presetManager.createDropdown(dropdownParam);
     this._textPreset.window.y = this._presetWiredStyle.namedDropdownOffset;
     this._rowListView = this._presetManager.createSimpleListView(false, [this._textPreset, this._dropdownPreset], true);
@@ -26,8 +26,8 @@ var NamedDropdownPreset = class extends WiredUIPreset {
   get selected() {
     return this._dropdownPreset.selected;
   }
-  reinit(e, t) {
-    this._dropdownPreset.reinit(e, t);
+  reinit(options, selectedId) {
+    this._dropdownPreset.reinit(options, selectedId);
   }
   reset() {
     this._dropdownPreset.reset();

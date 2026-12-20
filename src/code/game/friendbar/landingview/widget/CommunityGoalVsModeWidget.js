@@ -4,8 +4,8 @@ var CommunityGoalVsModeWidget = class CommunityGoalVsModeWidget extends Communit
   }
   static NEEDLE_LEVELS = [-3, -2, -1, 0, 1, 2, 3];
   static NEEDLE_FRAMES = [0, 0, 4.75, 11.5, 16.25, 23, 23];
-  constructor(landingView, t = false) {
-    super(landingView, t);
+  constructor(landingView, votingMode = false) {
+    super(landingView, votingMode);
   }
   initialize() {
     super.initialize();
@@ -14,7 +14,7 @@ var CommunityGoalVsModeWidget = class CommunityGoalVsModeWidget extends Communit
       communityTotalStatus.visible = false;
     }
   }
-  update(e) {
+  update(elapsedMs) {
     this.updateMeter(Math.floor(this.getCurrentNeedleFrame()), false);
   }
   getCurrentNeedleFrame() {
@@ -30,9 +30,9 @@ var CommunityGoalVsModeWidget = class CommunityGoalVsModeWidget extends Communit
     let direction = communityProgress.scoreRemainingUntilNextLevel < 0 ? -1 : 1;
     let communityHighestAchievedLevel = communityProgress.communityHighestAchievedLevel;
     let index = NEEDLE_LEVELS.indexOf(communityHighestAchievedLevel);
-    let index2 = NEEDLE_LEVELS.indexOf(communityHighestAchievedLevel + direction);
+    let nextIndex = NEEDLE_LEVELS.indexOf(communityHighestAchievedLevel + direction);
     let baseFrame = NEEDLE_FRAMES[index] ?? 0;
-    let frameSpan = Math.abs((NEEDLE_FRAMES[index2] ?? baseFrame) - baseFrame);
+    let frameSpan = Math.abs((NEEDLE_FRAMES[nextIndex] ?? baseFrame) - baseFrame);
     return Math.round(baseFrame + (communityProgress.percentCompletionTowardsNextLevel / 100) * frameSpan * direction);
   }
 };

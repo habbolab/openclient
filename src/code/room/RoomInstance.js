@@ -77,10 +77,10 @@ var RoomInstance = class {
   createRoomObject(objectId, type, category) {
     return this._container?.createRoomObject(this.id, objectId, type, category) ?? null;
   }
-  createObjectInternal(objectId, t, type, category) {
+  createObjectInternal(objectId, stateCount, type, category) {
     let objectManager = this.createObjectManager(category);
     if (objectManager == null) return null;
-    let object = objectManager.createObject(objectId, t, type);
+    let object = objectManager.createObject(objectId, stateCount, type);
     if (object != null) {
       this._renderer?.feedRoomObject(object);
     }
@@ -147,8 +147,8 @@ var RoomInstance = class {
   getObjectManagerIds() {
     return this._managers
       .getKeys()
-      .map((e) => Number.parseInt(e, 10))
-      .filter((e) => !Number.isNaN(e));
+      .map((key) => Number.parseInt(key, 10))
+      .filter((id) => !Number.isNaN(id));
   }
   hasUninitializedObjects() {
     for (let objectManager of this._managers.getValues()) {

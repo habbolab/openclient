@@ -51,13 +51,13 @@ var Token = class Token {
   }
   prepare(title, message, assetName, iconAssetUri) {
     this._window = Token._WINDOW_MANAGER.buildFromXML(Token._ASSETS.getAssetByName(assetName)?.content);
-    let childByName = this._window?.findChildByName(Token.TITLE);
-    let childByName2 = this._window?.findChildByName(Token.MESSAGE);
-    if (childByName != null) {
-      childByName.caption = title;
+    let titleText = this._window?.findChildByName(Token.TITLE);
+    let messageText = this._window?.findChildByName(Token.MESSAGE);
+    if (titleText != null) {
+      titleText.caption = title;
     }
-    if (childByName2 != null) {
-      childByName2.caption = message ?? "";
+    if (messageText != null) {
+      messageText.caption = message ?? "";
     }
     this._icon = Token._WINDOW_MANAGER.createWindow(
       `ICON_${this.typeCode}`,

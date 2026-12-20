@@ -63,7 +63,7 @@ var MemoryGraphOutput = class MemoryGraphOutput {
       this._disposed = true;
     }
   }
-  update(e) {
+  update(elapsed) {
     if (!(!this._canvas || !this._total || !this._free))
       try {
         let freeMegaBytes = System.freeMemory / 1024 / 1024;

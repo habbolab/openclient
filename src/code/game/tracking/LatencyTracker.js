@@ -59,11 +59,11 @@ var LatencyTracker = class {
       let latencySum = 0;
       let filteredSum = 0;
       let filteredCount = 0;
-      for (let l of this._latencyValues) latencySum += l;
+      for (let latency of this._latencyValues) latencySum += latency;
       let averageLatency = Math.trunc(latencySum / this._latencyValues.length);
-      for (let l of this._latencyValues)
-        if (l < averageLatency * 2) {
-          filteredSum += l;
+      for (let latency of this._latencyValues)
+        if (latency < averageLatency * 2) {
+          filteredSum += latency;
           filteredCount++;
         }
       if (filteredCount === 0) {

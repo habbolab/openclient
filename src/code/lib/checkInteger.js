@@ -36,7 +36,7 @@ function writeDataBytes(data, writer, count, offset) {
   return offset;
 }
 __name(writeDataBytes, "writeDataBytes");
-function writeDataInterlaced(i, data, writer, offset) {
+function writeDataInterlaced(image, data, writer, offset) {
   let passes = [
     { x: 0, y: 0, xStep: 8, yStep: 8 },
     { x: 4, y: 0, xStep: 8, yStep: 8 },
@@ -46,7 +46,7 @@ function writeDataInterlaced(i, data, writer, offset) {
     { x: 1, y: 0, xStep: 2, yStep: 2 },
     { x: 0, y: 1, xStep: 1, yStep: 2 },
   ];
-  let { width, height, channels, depth } = i;
+  let { width, height, channels, depth } = image;
   let bytesPerPixel;
   if (depth === 16) {
     bytesPerPixel = (channels * depth) / 8 / 2;
@@ -87,12 +87,12 @@ function writeDataUint16(data, writer, count, offset) {
   return offset;
 }
 __name(writeDataUint16, "writeDataUint16");
-function convertIndexedToRgb(i) {
-  let palette = i.palette;
-  let depth = i.depth;
+function convertIndexedToRgb(image) {
+  let palette = image.palette;
+  let depth = image.depth;
   if (!palette) throw new Error("Color palette is undefined.");
-  checkDataSize(i);
-  let pixelCount = i.width * i.height;
+  checkDataSize(image);
+  let pixelCount = image.width * image.height;
   let rgbLength = pixelCount * palette[0].length;
   let uint8Array = new Uint8Array(rgbLength);
   let pixelIndex = 0;
@@ -115,20 +115,24 @@ function convertIndexedToRgb(i) {
     default:
       throw new Error("Incorrect depth value");
   }
-  for (let l of i.data) {
-    let b = mask;
-    let _ = 8;
+  for (let byte of image.data) {
+    let bitMask = mask;
+    let bitShift = 8;
     for (
       ;
-      b && ((_ -= depth), (uint8Array2[pixelIndex++] = (l & b) >> _), (b = b >> depth), pixelIndex % i.width !== 0);
+      bitMask &&
+      ((bitShift -= depth),
+      (uint8Array2[pixelIndex++] = (byte & bitMask) >> bitShift),
+      (bitMask = bitMask >> depth),
+      pixelIndex % image.width !== 0);
     );
   }
-  if (i.palette)
-    for (let l of uint8Array2) {
-      let b = i.palette.at(l);
-      if (!b) throw new Error("Incorrect index of palette color");
-      uint8Array.set(b, outOffset);
-      outOffset += b.length;
+  if (image.palette)
+    for (let paletteIndex of uint8Array2) {
+      let color = image.palette.at(paletteIndex);
+      if (!color) throw new Error("Incorrect index of palette color");
+      uint8Array.set(color, outOffset);
+      outOffset += color.length;
     }
   return uint8Array;
 }

@@ -81,7 +81,7 @@ var RoomManager = class RoomManager extends Component {
     this._state = RoomManager.ROOM_MANAGER_INITIALIZING;
     return true;
   }
-  update(e) {
+  update(delta) {
     this.processLoadedContentTypes();
     for (let i = this._rooms.length - 1; i >= 0; i--) this._rooms.getWithIndex(i)?.update();
   }
@@ -103,7 +103,7 @@ var RoomManager = class RoomManager extends Component {
         this._rooms.getWithIndex(i)?.removeObjectUpdateCategory(category);
     }
   }
-  createRoom(roomId, t) {
+  createRoom(roomId, xml) {
     if (this._state < RoomManager.ROOM_MANAGER_INITIALIZED) throw new RoomManagerException();
     if (this._rooms.getValue(roomId) != null) return null;
     let roomInstance = new RoomInstance(roomId, this);
@@ -119,13 +119,13 @@ var RoomManager = class RoomManager extends Component {
     this._visualizationFactory.disposeRoomVisualizationData(roomId);
     return room != null;
   }
-  updateVariableFxConfigs(e, t) {
-    this._objectFactory.updateVariableFxConfigs(e, t);
-    this._visualizationFactory.updateVariableFxConfigs(e, t);
+  updateVariableFxConfigs(roomId, configs) {
+    this._objectFactory.updateVariableFxConfigs(roomId, configs);
+    this._visualizationFactory.updateVariableFxConfigs(roomId, configs);
   }
-  removeVariableFxConfigs(e, t) {
-    this._objectFactory.removeVariableFxConfigs(e, t);
-    this._visualizationFactory.removeVariableFxConfigs(e, t);
+  removeVariableFxConfigs(roomId, configIds) {
+    this._objectFactory.removeVariableFxConfigs(roomId, configIds);
+    this._visualizationFactory.removeVariableFxConfigs(roomId, configIds);
   }
   getRoom(roomId) {
     return this._rooms.getValue(roomId) ?? null;
@@ -337,9 +337,9 @@ var RoomManager = class RoomManager extends Component {
       }
     }
   }
-  onContentLoaded = __name((e) => {
+  onContentLoaded = __name((event) => {
     if (this._contentLoader == null) return;
-    let contentType = e.contentType ?? null;
+    let contentType = event.contentType ?? null;
     if (contentType == null) {
       this._messageListener?.contentLoaded(null, false);
       return;

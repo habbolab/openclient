@@ -84,7 +84,7 @@ var ___Qe = __esm(() => {
         return path.extname(asset.src).toLowerCase() === ".json" && !!json.frames;
       },
       async parse(json, asset, loader) {
-        let { texture: data, imageFilename: data2, textureOptions: data3, cachePrefix } = asset?.data ?? {};
+        let { texture: data, imageFilename, textureOptions, cachePrefix } = asset?.data ?? {};
         let baseDir = path.dirname(asset.src);
         if (baseDir && baseDir.lastIndexOf("/") !== baseDir.length - 1) {
           baseDir += "/";
@@ -92,23 +92,23 @@ var ___Qe = __esm(() => {
         let texture;
         if (data instanceof Texture) texture = data;
         else {
-          let b = copySearchParams(baseDir + (data2 ?? json.meta.image), asset.src);
-          texture = (await loader.load([{ src: b, data: data3 }]))[b];
+          let imagePath = copySearchParams(baseDir + (imageFilename ?? json.meta.image), asset.src);
+          texture = (await loader.load([{ src: imagePath, data: textureOptions }]))[imagePath];
         }
         let spritesheetExport = new SpritesheetExport({ texture: texture.source, data: json, cachePrefix });
         await spritesheetExport.parse();
         let related_multi_packs = json?.meta?.related_multi_packs;
         if (Array.isArray(related_multi_packs)) {
-          let b = [];
+          let packLoads = [];
           for (let packName of related_multi_packs) {
             if (typeof packName != "string") continue;
             let packUrl = baseDir + packName;
             if (!asset.data?.ignoreMultiPack) {
               packUrl = copySearchParams(packUrl, asset.src);
-              b.push(loader.load({ src: packUrl, data: { textureOptions: data3, ignoreMultiPack: true } }));
+              packLoads.push(loader.load({ src: packUrl, data: { textureOptions, ignoreMultiPack: true } }));
             }
           }
-          let linkedSheets = await Promise.all(b);
+          let linkedSheets = await Promise.all(packLoads);
           spritesheetExport.linkedSheets = linkedSheets;
           linkedSheets.forEach((linkedSheet) => {
             linkedSheet.linkedSheets = [spritesheetExport].concat(

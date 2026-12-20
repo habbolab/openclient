@@ -12,10 +12,10 @@ var InputSourceControlPreset = class extends WiredUIPreset {
   _layoutRefreshCallback = null;
   _furniPicking1Button = null;
   _furniPicking2Button = null;
-  setupPreset(e, t, enableFurniPicking = false) {
+  setupPreset(sourceType, id, enableFurniPicking = false) {
     let presetManager = this._presetManager;
     let presetWiredStyle = this._presetWiredStyle;
-    this._picker = new WiredInputSourcePicker(this._roomEvents, e | 0, t | 0);
+    this._picker = new WiredInputSourcePicker(this._roomEvents, sourceType | 0, id | 0);
     this._leftButton = presetManager.createIconButtonPreset("left", () => {
       this._picker.onChangeInputSource(false);
       this.updateUI();

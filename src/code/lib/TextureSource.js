@@ -273,7 +273,7 @@ var initTextureSource = __esm(() => {
     _refreshPOT() {
       this.isPowerOfTwo = isPow2(this.pixelWidth) && isPow2(this.pixelHeight);
     }
-    static test(e) {
+    static test(source) {
       throw new Error("Unimplemented");
     }
   };

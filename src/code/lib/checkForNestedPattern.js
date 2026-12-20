@@ -1,6 +1,6 @@
-function checkForNestedPattern(i) {
-  if (i.length <= 2) return true;
-  let areas = i.map((d) => d.area).sort((d, c) => c - d);
+function checkForNestedPattern(patterns) {
+  if (patterns.length <= 2) return true;
+  let areas = patterns.map((pattern) => pattern.area).sort((areaA, areaB) => areaB - areaA);
   let [largestArea, secondLargestArea] = areas;
   let smallestArea = areas[areas.length - 1];
   let topRatio = largestArea / secondLargestArea;

@@ -4,8 +4,8 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
   }
   _controller = null;
   _offers = [];
-  constructor(e) {
-    super(e);
+  constructor(window) {
+    super(window);
   }
   get isGift() {
     return false;
@@ -84,9 +84,9 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
       return;
     }
     let listName = clubBuyOfferData.vip ? "item_list_vip" : "item_list_hc";
-    let childByName = this._window?.findChildByName(listName);
-    if (childByName != null && clubBuyItem.window != null) {
-      childByName.addListItem(clubBuyItem.window);
+    let offerList = this._window?.findChildByName(listName);
+    if (offerList != null && clubBuyItem.window != null) {
+      offerList.addListItem(clubBuyItem.window);
     }
     this._offers.push(clubBuyItem);
   }

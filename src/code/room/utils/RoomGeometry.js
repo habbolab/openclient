@@ -114,28 +114,28 @@ var RoomGeometry = class RoomGeometry {
     let rotationZ = (vector3d.z / 180) * Math.PI;
     let cosX = Math.cos(rotationX);
     let sinX = Math.sin(rotationX);
-    let u = Vector3d.sum(Vector3d.product(vector3d2, cosX), Vector3d.product(xAxis, -sinX));
-    let p = new Vector3d(vector3d3.x, vector3d3.y, vector3d3.z);
-    let m = Vector3d.sum(Vector3d.product(vector3d2, sinX), Vector3d.product(xAxis, cosX));
+    let tiltedX = Vector3d.sum(Vector3d.product(vector3d2, cosX), Vector3d.product(xAxis, -sinX));
+    let baseZ = new Vector3d(vector3d3.x, vector3d3.y, vector3d3.z);
+    let tiltedY = Vector3d.sum(Vector3d.product(vector3d2, sinX), Vector3d.product(xAxis, cosX));
     let cosY = Math.cos(rotationY);
     let sinY = Math.sin(rotationY);
-    let I = new Vector3d(u.x, u.y, u.z);
-    let C = Vector3d.sum(Vector3d.product(p, cosY), Vector3d.product(m, sinY));
-    let W = Vector3d.sum(Vector3d.product(p, -sinY), Vector3d.product(m, cosY));
+    let rolledX = new Vector3d(tiltedX.x, tiltedX.y, tiltedX.z);
+    let rolledY = Vector3d.sum(Vector3d.product(baseZ, cosY), Vector3d.product(tiltedY, sinY));
+    let rolledZ = Vector3d.sum(Vector3d.product(baseZ, -sinY), Vector3d.product(tiltedY, cosY));
     if (rotationZ !== 0) {
       let cosZ = Math.cos(rotationZ);
       let sinZ = Math.sin(rotationZ);
-      let S = Vector3d.sum(Vector3d.product(I, cosZ), Vector3d.product(C, sinZ));
-      let V = Vector3d.sum(Vector3d.product(I, -sinZ), Vector3d.product(C, cosZ));
-      let vector3d = new Vector3d(W.x, W.y, W.z);
-      this._x.assign(S);
-      this._y.assign(V);
+      let finalX = Vector3d.sum(Vector3d.product(rolledX, cosZ), Vector3d.product(rolledY, sinZ));
+      let finalY = Vector3d.sum(Vector3d.product(rolledX, -sinZ), Vector3d.product(rolledY, cosZ));
+      let vector3d = new Vector3d(rolledZ.x, rolledZ.y, rolledZ.z);
+      this._x.assign(finalX);
+      this._y.assign(finalY);
       this._z.assign(vector3d);
       this._directionAxis.assign(this._z);
     } else {
-      this._x.assign(I);
-      this._y.assign(C);
-      this._z.assign(W);
+      this._x.assign(rolledX);
+      this._y.assign(rolledY);
+      this._z.assign(rolledZ);
       this._directionAxis.assign(this._z);
     }
   }
@@ -195,22 +195,22 @@ var RoomGeometry = class RoomGeometry {
     let rotationZ = (vector3d.z / 180) * Math.PI;
     let cosX = Math.cos(rotationX);
     let sinX = Math.sin(rotationX);
-    let l = Vector3d.sum(Vector3d.product(vector3d2, cosX), Vector3d.product(xAxis, -sinX));
-    let b = new Vector3d(vector3d3.x, vector3d3.y, vector3d3.z);
-    let _ = Vector3d.sum(Vector3d.product(vector3d2, sinX), Vector3d.product(xAxis, cosX));
+    let tiltedX = Vector3d.sum(Vector3d.product(vector3d2, cosX), Vector3d.product(xAxis, -sinX));
+    let baseZ = new Vector3d(vector3d3.x, vector3d3.y, vector3d3.z);
+    let tiltedY = Vector3d.sum(Vector3d.product(vector3d2, sinX), Vector3d.product(xAxis, cosX));
     let cosY = Math.cos(rotationY);
     let sinY = Math.sin(rotationY);
-    let m = new Vector3d(l.x, l.y, l.z);
-    let v = Vector3d.sum(Vector3d.product(b, cosY), Vector3d.product(_, sinY));
-    let w = Vector3d.sum(Vector3d.product(b, -sinY), Vector3d.product(_, cosY));
+    let rolledX = new Vector3d(tiltedX.x, tiltedX.y, tiltedX.z);
+    let rolledY = Vector3d.sum(Vector3d.product(baseZ, cosY), Vector3d.product(tiltedY, sinY));
+    let rolledZ = Vector3d.sum(Vector3d.product(baseZ, -sinY), Vector3d.product(tiltedY, cosY));
     if (rotationZ !== 0) {
       let cosZ = Math.cos(rotationZ);
       let sinZ = Math.sin(rotationZ);
-      let W = Vector3d.sum(Vector3d.product(m, cosZ), Vector3d.product(v, sinZ));
-      let T = Vector3d.sum(Vector3d.product(m, -sinZ), Vector3d.product(v, cosZ));
-      let vector3d = new Vector3d(w.x, w.y, w.z);
+      let finalX = Vector3d.sum(Vector3d.product(rolledX, cosZ), Vector3d.product(rolledY, sinZ));
+      let finalY = Vector3d.sum(Vector3d.product(rolledX, -sinZ), Vector3d.product(rolledY, cosZ));
+      let vector3d = new Vector3d(rolledZ.x, rolledZ.y, rolledZ.z);
       this._depth.assign(vector3d);
-    } else this._depth.assign(w);
+    } else this._depth.assign(rolledZ);
     this._updateId++;
   }
   adjustLocation(vector3d, offset) {

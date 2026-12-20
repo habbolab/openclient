@@ -76,18 +76,20 @@ var Motions = class Motions {
     }
   }
   static getMotionByTag(tag) {
-    for (let t of Motions._RUNNING_MOTIONS) if (t.tag === tag) return t;
-    for (let t of Motions._QUEUED_MOTIONS) if (t.tag === tag) return t;
+    for (let runningMotion of Motions._RUNNING_MOTIONS) if (runningMotion.tag === tag) return runningMotion;
+    for (let queuedMotion of Motions._QUEUED_MOTIONS) if (queuedMotion.tag === tag) return queuedMotion;
     return null;
   }
   static getMotionByTarget(windowModel) {
-    for (let t of Motions._RUNNING_MOTIONS) if (t.target === windowModel) return t;
-    for (let t of Motions._QUEUED_MOTIONS) if (t.target === windowModel) return t;
+    for (let runningMotion of Motions._RUNNING_MOTIONS) if (runningMotion.target === windowModel) return runningMotion;
+    for (let queuedMotion of Motions._QUEUED_MOTIONS) if (queuedMotion.target === windowModel) return queuedMotion;
     return null;
   }
   static getMotionByTagAndTarget(tag, windowModel) {
-    for (let r of Motions._RUNNING_MOTIONS) if (r.tag === tag && r.target === windowModel) return r;
-    for (let r of Motions._QUEUED_MOTIONS) if (r.tag === tag && r.target === windowModel) return r;
+    for (let runningMotion of Motions._RUNNING_MOTIONS)
+      if (runningMotion.tag === tag && runningMotion.target === windowModel) return runningMotion;
+    for (let queuedMotion of Motions._QUEUED_MOTIONS)
+      if (queuedMotion.tag === tag && queuedMotion.target === windowModel) return queuedMotion;
     return null;
   }
   static get isRunning() {

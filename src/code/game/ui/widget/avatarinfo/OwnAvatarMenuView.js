@@ -129,8 +129,8 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
         );
         let boolean = widget.configuration?.getBoolean("avatar.expressions_menu.enabled") ?? false;
         this.showButton(boolean ? "expressions" : "wave");
-        let boolean2 = widget.configuration?.getBoolean("avatar.signs.enabled") ?? false;
-        this.showButton("signs", boolean2);
+        let signsEnabled = widget.configuration?.getBoolean("avatar.signs.enabled") ?? false;
+        this.showButton("signs", signsEnabled);
         this.showButton(
           "wired_inspect",
           widget.handler?.container?.userDefinedRoomEvents?.showInspectButton() ?? false,

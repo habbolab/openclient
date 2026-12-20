@@ -1,4 +1,4 @@
-function loadAssetLibraryFromUrl(url, libraryName, t = true) {
+function loadAssetLibraryFromUrl(url, libraryName, fetchContentsOnLoad = true) {
   let assetLibrary = new AssetLibrary(libraryName);
   let libraryLoader = new LibraryLoader();
   return new Promise((resolve, reject) => {
@@ -19,7 +19,7 @@ function loadAssetLibraryFromUrl(url, libraryName, t = true) {
     }, "onError");
     assetLibrary.addEventListener(AssetLibrary.ASSET_LIBRARY_READY, finishLoad);
     assetLibrary.addEventListener(AssetLibrary.ASSET_LIBRARY_LOAD_ERROR, onError);
-    assetLibrary.loadFromFile(libraryLoader, t);
+    assetLibrary.loadFromFile(libraryLoader, fetchContentsOnLoad);
     libraryLoader.load(new URLRequest(url));
   });
 }

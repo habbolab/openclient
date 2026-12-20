@@ -213,22 +213,22 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     let direction = activeAvatarImage.getDirection();
     let figureOffsetY = 0;
     if (!this._figureCanStandUp)
-      for (let f of sprites)
-        if (f.id === AvatarVisualization.AVATAR_SPRITE_TAG) {
-          figureOffsetY += f.getDirectionOffsetY(direction) + (activeAvatarImage.getLayerData(f)?.dy ?? 0);
+      for (let sprite of sprites)
+        if (sprite.id === AvatarVisualization.AVATAR_SPRITE_TAG) {
+          figureOffsetY += sprite.getDirectionOffsetY(direction) + (activeAvatarImage.getLayerData(sprite)?.dy ?? 0);
         }
     if (shadowData != null) {
       shadowData.y -= figureOffsetY;
     }
-    for (let f of sprites) {
+    for (let sprite of sprites) {
       let roomObjectSpriteData = new RoomObjectSpriteData();
-      let layerData = activeAvatarImage.getLayerData(f);
+      let layerData = activeAvatarImage.getLayerData(sprite);
       let animationFrame = 0;
-      let offsetX = f.getDirectionOffsetX(direction);
-      let offsetY = f.getDirectionOffsetY(direction);
-      let directionOffsetZ = f.getDirectionOffsetZ(direction);
+      let offsetX = sprite.getDirectionOffsetX(direction);
+      let offsetY = sprite.getDirectionOffsetY(direction);
+      let directionOffsetZ = sprite.getDirectionOffsetZ(direction);
       let spriteDirection = 0;
-      if (f.hasDirections) {
+      if (sprite.hasDirections) {
         spriteDirection = direction;
       }
       if (layerData != null) {
@@ -249,15 +249,15 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
           spriteDirection -= 8;
         }
       }
-      let assetName = `${activeAvatarImage.getScale()}_${f.member}_${spriteDirection}_${animationFrame}`;
+      let assetName = `${activeAvatarImage.getScale()}_${sprite.member}_${spriteDirection}_${animationFrame}`;
       let asset = activeAvatarImage.getAsset(assetName);
       if (asset == null) continue;
       roomObjectSpriteData.x = -asset.offset.x - scale / 2 + offsetX;
       roomObjectSpriteData.y = -asset.offset.y + offsetY - figureOffsetY;
-      if (f.hasStaticY) {
+      if (sprite.hasStaticY) {
         roomObjectSpriteData.y += (this._baseY * scale) / (2 * AvatarVisualization.BASE_Y_SCALE);
       }
-      if (f.ink === 33) {
+      if (sprite.ink === 33) {
         roomObjectSpriteData.blendMode = BlendMode.ADD;
       }
       roomObjectSpriteData.name = assetName;
@@ -277,10 +277,10 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     }
     let avatarSpriteData = activeAvatarImage.avatarSpriteData;
     if (avatarSpriteData != null && avatarSpriteData.paletteIsGrayscale) {
-      let f = String(avatarSpriteData.reds[0] ?? "");
+      let grayscaleColor = String(avatarSpriteData.reds[0] ?? "");
       for (let renderData of serverRenderData)
         if (!renderData.name.startsWith("h_std_fx") && !renderData.name.startsWith("h_std_sd")) {
-          renderData.color = f;
+          renderData.color = grayscaleColor;
         }
     }
     if (shadowData != null) {
@@ -291,10 +291,10 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
   getAvatarRendererAsset(assetName) {
     return this._avatarVisualizationData?.getAvatarRendererAsset(assetName) ?? null;
   }
-  avatarImageReady(e) {
+  avatarImageReady(event) {
     this._forceUpdate = true;
   }
-  avatarEffectReady(e) {
+  avatarEffectReady(event) {
     this._forceUpdate = true;
   }
   addAddition(gameClickTarget) {
@@ -336,7 +336,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
       addition.dispose();
     }
   }
-  update(roomGeometry, time, r, a) {
+  update(roomGeometry, time, update, skipUpdate) {
     let object = this.object;
     let model = object?.getModel();
     if (object == null || model == null || this._avatarVisualizationData == null) return;
@@ -360,7 +360,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     let wiredAlphaMultiplier = this._wiredAlphaMultiplier;
     let effectChanged = false;
     let alphaChanged = false;
-    let modelChanged = this.updateModel(model, scale, r);
+    let modelChanged = this.updateModel(model, scale, update);
     let highlightChanged = this.updateWiredHighlight(model);
     if (this._forceUpdate) {
       this.resetImages();
@@ -388,32 +388,32 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
         this._activeAvatarImage.resetAnimationFrameCounter();
       }
       this.updateShadow(scale);
-      objectChanged = this.updateObject(object, roomGeometry, r, true);
+      objectChanged = this.updateObject(object, roomGeometry, update, true);
       this.updateActions(this._activeAvatarImage);
       if (this._additions != null) {
-        let R = this._extraSpritesStartIndex;
-        for (let k of this._additions.getValues()) {
-          let sprite = this.getSprite(R++);
+        let spriteIndex = this._extraSpritesStartIndex;
+        for (let addition of this._additions.getValues()) {
+          let sprite = this.getSprite(spriteIndex++);
           if (sprite != null) {
-            sprite.alpha = this._r3367f4d2839c8c.get(k.id) ?? 255;
-            k.update(sprite, scale);
-            this.removeEmptyStackedAdditions(k, sprite);
+            sprite.alpha = this._r3367f4d2839c8c.get(addition.id) ?? 255;
+            addition.update(sprite, scale);
+            this.removeEmptyStackedAdditions(addition, sprite);
             sprite.skipMouseHandling = this._wiredClickThrough;
           }
         }
       }
       this._visualizationScale = scale;
-    } else objectChanged = this.updateObject(object, roomGeometry, r);
+    } else objectChanged = this.updateObject(object, roomGeometry, update);
     if (isAnimationUpdate && this._additions != null) {
-      let R = this._extraSpritesStartIndex;
-      for (let k of this._additions.getValues()) {
-        let sprite = this.getSprite(R++);
+      let spriteIndex = this._extraSpritesStartIndex;
+      for (let addition of this._additions.getValues()) {
+        let sprite = this.getSprite(spriteIndex++);
         if (sprite != null) {
-          sprite.alpha = this._r3367f4d2839c8c.get(k.id) ?? 255;
-          if (k.animate(sprite)) {
+          sprite.alpha = this._r3367f4d2839c8c.get(addition.id) ?? 255;
+          if (addition.animate(sprite)) {
             this.increaseUpdateId();
           }
-          this.removeEmptyStackedAdditions(k, sprite);
+          this.removeEmptyStackedAdditions(addition, sprite);
         }
       }
       if (this._r4850525e341099()) {
@@ -422,7 +422,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     }
     let needsUpdate = objectChanged || modelChanged || scaleChanged;
     let animationUpdate =
-      (this._avatarVisualizationIsAnimating || this._forcedAnimFrames > 0) && r && isAnimationUpdate;
+      (this._avatarVisualizationIsAnimating || this._forcedAnimFrames > 0) && update && isAnimationUpdate;
     if (needsUpdate) {
       this._forcedAnimFrames = AvatarVisualization.ANIMATION_FRAME_UPDATE_INTERVAL;
     }
@@ -451,7 +451,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     this.updateAvatarExtraSprites(scale);
     this.updateWiredHighlightSprites();
   }
-  updateModel(roomObjectModel, scale, r) {
+  updateModel(roomObjectModel, scale, update) {
     let updateId = this._roomData?.variableFxVisualizationManager?.updateId ?? -1;
     if (roomObjectModel.getUpdateID() === this._modelUpdateId && updateId === this._variableFxManagerUpdateId)
       return false;
@@ -463,7 +463,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     );
     if (
       setIfChanged(
-        roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_TALK) > 0 && r,
+        roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_TALK) > 0 && update,
         (isTalking) => {
           this._isTalking = isTalking;
         },
@@ -490,7 +490,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     }
     if (
       setIfChanged(
-        roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_BLINK) > 0 && r,
+        roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_BLINK) > 0 && update,
         (isBlinking) => {
           this._isBlinking = isBlinking;
         },
@@ -510,9 +510,9 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
       this._rb857253d1e1830 = null;
       changed = true;
     }
-    let string2 = roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_POSTURE_PARAMETER);
-    if (string2 !== this._postureParameter) {
-      this._postureParameter = string2;
+    let postureParameter = roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_POSTURE_PARAMETER);
+    if (postureParameter !== this._postureParameter) {
+      this._postureParameter = postureParameter;
       this._rb857253d1e1830 = null;
       changed = true;
     }
@@ -578,9 +578,9 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     }
     changed = this.updateAdditions(roomObjectModel, scale) || changed;
     this.validateActions(scale);
-    let string3 = roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_GENDER);
-    if (string3 !== this._gender) {
-      this._gender = string3;
+    let gender = roomObjectModel.getString(RoomObjectVariableEnum.AVATAR_GENDER);
+    if (gender !== this._gender) {
+      this._gender = gender;
       this._rb857253d1e1830 = null;
       changed = true;
     }
@@ -588,9 +588,9 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
       changed = true;
     }
     if (roomObjectModel.hasNumber(RoomObjectVariableEnum.AVATAR_SIGN)) {
-      let k = truncateToInt(roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_SIGN));
-      if (k !== this._signType) {
-        this._signType = k;
+      let signType = truncateToInt(roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_SIGN));
+      if (signType !== this._signType) {
+        this._signType = signType;
         changed = true;
       }
     }
@@ -612,9 +612,9 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
       changed = true;
     }
     if (this._mouseHighlightEnabled) {
-      let k = truncateToInt(roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_MOUSE_HIGHLIGHT));
-      if (k !== this._mouseHighlight) {
-        this._mouseHighlight = k;
+      let mouseHighlight = truncateToInt(roomObjectModel.getNumber(RoomObjectVariableEnum.AVATAR_MOUSE_HIGHLIGHT));
+      if (mouseHighlight !== this._mouseHighlight) {
+        this._mouseHighlight = mouseHighlight;
         changed = true;
       }
     }
@@ -644,7 +644,7 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     this._variableFxManagerUpdateId = updateId;
     return changed;
   }
-  updateAdditions(model, t) {
+  updateAdditions(model, scale) {
     let changed = false;
     let addition = this.getAddition(AvatarVisualization.ADDITION_ID_IDLE);
     if (this._isSleeping) {
@@ -811,8 +811,8 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     this._rb857253d1e1830 = null;
     this._highlightedAvatarBitmap?.dispose();
     this._highlightedAvatarBitmap = null;
-    for (let e of this._avatars.getValues()) e.dispose();
-    for (let e of this._cachedAvatarEffects.getValues()) e.dispose();
+    for (let avatar of this._avatars.getValues()) avatar.dispose();
+    for (let cachedEffect of this._cachedAvatarEffects.getValues()) cachedEffect.dispose();
     this._avatars.reset();
     this._cachedAvatarEffects.reset();
     this._activeAvatarImage = null;
@@ -860,14 +860,14 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
           avatarImage))
     );
   }
-  updateObject(roomObject, roomGeometry, r, forceUpdate = false) {
+  updateObject(roomObject, roomGeometry, update, forceUpdate = false) {
     if (
       !forceUpdate &&
       this._objectUpdateId === roomObject.getUpdateID() &&
       this._geometryUpdateId === roomGeometry.updateId
     )
       return false;
-    let changed = r;
+    let changed = update;
     let bodyAngle = ((((roomObject.getDirection()?.x ?? 0) - roomGeometry.direction.x) % 360) + 360) % 360;
     if (this._posture === "sit" && this._figureCanStandUp) {
       bodyAngle -= (bodyAngle % 90) - 45;
@@ -990,15 +990,15 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     avatarImage.endActionAppends();
     this._avatarVisualizationIsAnimating = avatarImage.isAnimating();
     let extraSpriteCount = 0;
-    for (let r of this._activeAvatarImage?.getSprites() ?? [])
-      if (r.id !== AvatarVisualization.AVATAR_SPRITE_TAG) {
+    for (let sprite of this._activeAvatarImage?.getSprites() ?? [])
+      if (sprite.id !== AvatarVisualization.AVATAR_SPRITE_TAG) {
         extraSpriteCount++;
       }
     this._extraSpritesStartIndex = AvatarVisualization.INITIAL_RESERVED_SPRITES + extraSpriteCount;
     if (this._extraSpritesStartIndex !== this.spriteCount) {
       this.createSprites(this._extraSpritesStartIndex);
     }
-    for (let r of this._additions?.getValues() ?? []) this.addSprite();
+    for (let sprite of this._additions?.getValues() ?? []) this.addSprite();
   }
   updateAvatarSprite(scale) {
     let sprite = this.getSprite(AvatarVisualization.SPRITE_INDEX_AVATAR);
@@ -1080,18 +1080,18 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
         let sprite = this.getSprite(AvatarVisualization.SPRITE_INDEX_AVATAR);
         if (sprite == null) continue;
         let layerData = activeAvatarImage.getLayerData(imageSprite);
-        let k = imageSprite.getDirectionOffsetX(direction);
+        let avatarOffsetX = imageSprite.getDirectionOffsetX(direction);
         let avatarOffsetY = imageSprite.getDirectionOffsetY(direction);
         if (layerData != null) {
-          k += layerData.dx;
+          avatarOffsetX += layerData.dx;
           avatarOffsetY += layerData.dy;
         }
         if (scale < 48) {
-          k /= 2;
+          avatarOffsetX /= 2;
           avatarOffsetY /= 2;
         }
         if (!this._figureCanStandUp) {
-          sprite.offsetX += k;
+          sprite.offsetX += avatarOffsetX;
           sprite.offsetY += avatarOffsetY;
         }
         continue;
@@ -1210,8 +1210,8 @@ var AvatarVisualization = class AvatarVisualization extends RoomObjectSpriteVisu
     let strength = FurnitureHighlightFilterFactory.quantizeStrength(
       roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_STRENGTH),
     );
-    let number2 = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR);
-    let color = Number.isNaN(number2) ? 16777215 : (number2 | 0) & 16777215;
+    let colorValue = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR);
+    let color = Number.isNaN(colorValue) ? 16777215 : (colorValue | 0) & 16777215;
     return highlightType === this._wiredHighlightType &&
       strength === this._wiredHighlightStrength &&
       color === this._wiredHighlightColor

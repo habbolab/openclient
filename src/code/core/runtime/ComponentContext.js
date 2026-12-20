@@ -71,7 +71,7 @@ var ComponentContext = class extends Component {
     return this.assets.loadFromResource(manifest, resource);
   }
   prepareComponent(resource, flags = 0, applicationDomain = null) {
-    let domain = applicationDomain ?? { getDefinition: __name((c) => null, "getDefinition") };
+    let domain = applicationDomain ?? { getDefinition: __name((name) => null, "getDefinition") };
     let manifestXml = this.getManifestXml(resource);
     if (manifestXml == null) return null;
     let componentNodes = manifestXml.child("component");
@@ -88,14 +88,14 @@ var ComponentContext = class extends Component {
       let assetsXml = componentXml.child("assets");
       let aliasesXml = componentXml.child("aliases");
       if (assetsXml.length() > 0) {
-        let I = xmlFactory("<manifest><library /></manifest>");
-        let C = I.child("library").toArray()[0];
-        C.appendChild(assetsXml.toString());
+        let manifestXml = xmlFactory("<manifest><library /></manifest>");
+        let libraryXml = manifestXml.child("library").toArray()[0];
+        libraryXml.appendChild(assetsXml.toString());
         if (aliasesXml.length() > 0) {
-          C.appendChild(aliasesXml.toString());
+          libraryXml.appendChild(aliasesXml.toString());
         }
-        assetLibrary = new AssetLibrary(`_assets@${className}`, I);
-        assetLibrary.loadFromResource(I, resource);
+        assetLibrary = new AssetLibrary(`_assets@${className}`, manifestXml);
+        assetLibrary.loadFromResource(manifestXml, resource);
       }
       let component = assetLibrary == null ? new definition(this, flags) : new definition(this, flags, assetLibrary);
       if (assetLibrary != null && component.assets !== assetLibrary) {
@@ -109,10 +109,10 @@ var ComponentContext = class extends Component {
       }
       let interfacesXml = componentXml.child("interface");
       let identifiers = [];
-      for (let I of interfacesXml.toArray()) {
-        let C = String(I.attribute("iid"));
-        let definition = domain.getDefinition(C) ?? getDefinitionByName(C);
-        if (definition == null) throw new InvalidComponentException(`Identifier class defined in manifest not found: ${C}`);
+      for (let interfaceXml of interfacesXml.toArray()) {
+        let interfaceId = String(interfaceXml.attribute("iid"));
+        let definition = domain.getDefinition(interfaceId) ?? getDefinitionByName(interfaceId);
+        if (definition == null) throw new InvalidComponentException(`Identifier class defined in manifest not found: ${interfaceId}`);
         let identifier = new definition();
         if (component.interfaceStructList.find(identifier) == null) {
           component.interfaceStructList.insert(new InterfaceStruct(identifier, component));
@@ -134,16 +134,16 @@ var ComponentContext = class extends Component {
       component.events.addEventListener?.(Component.COMPONENT_EVENT_UNLOCKED, this.componentUnlockEventHandler);
       component.events.addEventListener?.(Component.INTERNAL_EVENT_UNLOCKED, this.componentUnlockEventHandler);
     }
-    for (let r of identifiers) {
-      if (component.interfaceStructList.find(r) == null) {
-        component.interfaceStructList.insert(new InterfaceStruct(r, component));
+    for (let identifier of identifiers) {
+      if (component.interfaceStructList.find(identifier) == null) {
+        component.interfaceStructList.insert(new InterfaceStruct(identifier, component));
       }
-      this.interfaceStructList.insert(new InterfaceStruct(r, component));
+      this.interfaceStructList.insert(new InterfaceStruct(identifier, component));
     }
     if (!component.locked)
-      for (let r of identifiers)
-        if (this.hasQueueForInterface(r)) {
-          this.announceInterfaceAvailability(r, component);
+      for (let identifier of identifiers)
+        if (this.hasQueueForInterface(identifier)) {
+          this.announceInterfaceAvailability(identifier, component);
         }
   }
   detachComponent(component) {
@@ -188,15 +188,15 @@ var ComponentContext = class extends Component {
     if (!this.disposed) {
       // patch 079-ticket-later
       for (; this._components.length > 0;) {
-        let e = this._components.pop();
-        if (e?.allRequiredDependenciesInjected === false && !(e instanceof ComponentContext)) Component.prototype.dispose.call(e);
-        else e?.dispose();
+        let disposedComponent = this._components.pop();
+        if (disposedComponent?.allRequiredDependenciesInjected === false && !(disposedComponent instanceof ComponentContext)) Component.prototype.dispose.call(disposedComponent);
+        else disposedComponent?.dispose();
       }
       // end patch 079-ticket-later
       for (; this._queuees.length > 0;) this._queuees.pop()?.dispose();
       for (; this._loaders.length > 0;) {
-        let e = this._loaders.shift();
-        this.removeLibraryLoader(e);
+        let loader = this._loaders.shift();
+        this.removeLibraryLoader(loader);
       }
       this._linkEventTrackers = [];
       super.dispose();

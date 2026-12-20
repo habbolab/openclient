@@ -131,13 +131,13 @@ var initResolver = __esm(() => {
         let alias = asset.alias;
         let aliases;
         if (typeof alias == "string") {
-          let f = this._createBundleAssetId(bundleId, alias);
-          assetIds.push(f);
-          aliases = [alias, f];
+          let bundleAssetId = this._createBundleAssetId(bundleId, alias);
+          assetIds.push(bundleAssetId);
+          aliases = [alias, bundleAssetId];
         } else {
-          let f = alias.map((aliasName) => this._createBundleAssetId(bundleId, aliasName));
-          assetIds.push(...f);
-          aliases = [...alias, ...f];
+          let bundleAssetIds = alias.map((aliasName) => this._createBundleAssetId(bundleId, aliasName));
+          assetIds.push(...bundleAssetIds);
+          aliases = [...alias, ...bundleAssetIds];
         }
         this.add({ ...asset, alias: aliases, src });
       });

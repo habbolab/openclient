@@ -253,8 +253,8 @@ var WindowController = class WindowController extends WindowModel {
   set parent(parent) {
     if (parent == this) throw new Error("Attempted to assign self as parent!");
     if (parent != null && parent.context != this._context && ((this._context = parent.context), this._children))
-      for (let s of this._children) s.parent = this;
-    let parent2 = this._parent;
+      for (let childWindow of this._children) childWindow.parent = this;
+    let previousParent = this._parent;
     let previousRectangle = this._previousRectangle ?? (this._previousRectangle = new FlashRectangle());
     let lastParentRectangle = this._lastParentRectangle ?? (this._lastParentRectangle = new FlashRectangle());
     if (this._parent != parent) {
@@ -262,24 +262,24 @@ var WindowController = class WindowController extends WindowModel {
         this._parent.removeChild(this);
       }
       this._parent = parent;
-      let s;
+      let parentAddedEvent;
       if (this._parent != null) {
         this._lastParentRectangle = this._parent.rectangle;
         previousRectangle.x = this._x;
         previousRectangle.y = this._y;
         previousRectangle.width = this._modelWidth;
         previousRectangle.height = this._modelHeight;
-        s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this, this._parent);
-        this.update(this, s);
+        parentAddedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this, this._parent);
+        this.update(this, parentAddedEvent);
       } else {
         lastParentRectangle.x = 0;
         lastParentRectangle.y = 0;
         lastParentRectangle.width = 0;
         lastParentRectangle.height = 0;
-        s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this, parent2);
-        this.update(this, s);
+        parentAddedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this, previousParent);
+        this.update(this, parentAddedEvent);
       }
-      s.recycle();
+      parentAddedEvent.recycle();
     }
   }
   hasGraphicsContext() {
@@ -507,9 +507,9 @@ var WindowController = class WindowController extends WindowModel {
       }
       if (this._children)
         for (; this._children.length > 0;) {
-          let e = this._children.pop();
-          if (e && "dispose" in e) {
-            e.dispose();
+          let child = this._children.pop();
+          if (child && "dispose" in child) {
+            child.dispose();
           }
         }
       this._children = null;
@@ -517,9 +517,9 @@ var WindowController = class WindowController extends WindowModel {
         this.parent = null;
       }
       if (this._events) {
-        let e = WindowDisposeEvent.allocate(this);
-        this._events.dispatchEvent(e);
-        e.recycle();
+        let disposeEvent = WindowDisposeEvent.allocate(this);
+        this._events.dispatchEvent(disposeEvent);
+        disposeEvent.recycle();
         this._events.dispose();
         this._events = null;
       }
@@ -568,10 +568,10 @@ var WindowController = class WindowController extends WindowModel {
       alignMask = this._param & WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_HORIZONTAL_MASK;
       if (widthChanged)
         if (alignMask == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_CENTER) {
-          let u = hCenterRem - (modelWidth - this._modelWidth);
-          let centerShift = Math.trunc(u / 2);
+          let remainingShift = hCenterRem - (modelWidth - this._modelWidth);
+          let centerShift = Math.trunc(remainingShift / 2);
           x += centerShift;
-          hCenterRem = u - centerShift * 2;
+          hCenterRem = remainingShift - centerShift * 2;
           recentered = true;
           centeredX = x;
           moved = x != this._x || y != this._y;
@@ -610,22 +610,22 @@ var WindowController = class WindowController extends WindowModel {
       }
     }
     if (moved || resized) {
-      let u;
+      let windowEvent;
       if (moved) {
-        u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RELOCATE, this, null, true);
-        this.update(this, u);
-        if (u.isWindowOperationPrevented()) {
+        windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RELOCATE, this, null, true);
+        this.update(this, windowEvent);
+        if (windowEvent.isWindowOperationPrevented()) {
           moved = false;
         }
-        u.recycle();
+        windowEvent.recycle();
       }
       if (resized) {
-        u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZE, this, null, true);
-        this.update(this, u);
-        if (u.isWindowOperationPrevented()) {
+        windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZE, this, null, true);
+        this.update(this, windowEvent);
+        if (windowEvent.isWindowOperationPrevented()) {
           resized = false;
         }
-        u.recycle();
+        windowEvent.recycle();
       }
       if (xChanged && (moved || resized)) {
         this._hCenterRem2 = 0;
@@ -649,14 +649,14 @@ var WindowController = class WindowController extends WindowModel {
         this._modelHeight = modelHeight;
       }
       if (moved) {
-        u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RELOCATED, this, null);
-        this.update(this, u);
-        u.recycle();
+        windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RELOCATED, this, null);
+        this.update(this, windowEvent);
+        windowEvent.recycle();
       }
       if (resized) {
-        u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
-        this.update(this, u);
-        u.recycle();
+        windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
+        this.update(this, windowEvent);
+        windowEvent.recycle();
       }
     }
   }
@@ -1348,44 +1348,44 @@ var WindowController = class WindowController extends WindowModel {
       this.param &
       (WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN |
         WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN);
-    for (let c of this._children) {
-      if (c.visible && c.x < left) {
-        right -= c.x - left;
-        left = c.x;
+    for (let child of this._children) {
+      if (child.visible && child.x < left) {
+        right -= child.x - left;
+        left = child.x;
         changed = true;
       }
-      if (c.visible && c.x + c.width > right) {
-        right = c.x + c.width;
+      if (child.visible && child.x + child.width > right) {
+        right = child.x + child.width;
         changed = true;
       }
-      if (c.visible && c.y < top) {
-        bottom -= c.y - top;
-        top = c.y;
+      if (child.visible && child.y < top) {
+        bottom -= child.y - top;
+        top = child.y;
         changed = true;
       }
-      if (c.visible && c.y + c.height > bottom) {
-        bottom = c.y + c.height;
+      if (child.visible && child.y + child.height > bottom) {
+        bottom = child.y + child.height;
         changed = true;
       }
     }
     if (changed) {
-      let c = [];
+      let relativeScaleFlagsList = [];
       let relativeScaleFlags;
-      for (let l of this._children) {
+      for (let child of this._children) {
         relativeScaleFlags =
-          l.param &
+          child.param &
           (WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK |
             WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK);
-        l.setParamFlag(relativeScaleFlags, false);
-        c.push(relativeScaleFlags);
+        child.setParamFlag(relativeScaleFlags, false);
+        relativeScaleFlagsList.push(relativeScaleFlags);
       }
       if (accommodateFlags) {
         this.setParamFlag(accommodateFlags, false);
       }
       this.setRectangle(this._x + left, this._y + top, right, bottom);
-      for (let l of this._children) {
-        l.offset(-left, -top);
-        l.setParamFlag(c.shift() ?? 0, true);
+      for (let child of this._children) {
+        child.offset(-left, -top);
+        child.setParamFlag(relativeScaleFlagsList.shift() ?? 0, true);
       }
       if (accommodateFlags) {
         this.setParamFlag(accommodateFlags, true);
@@ -1493,8 +1493,8 @@ var WindowController = class WindowController extends WindowModel {
     if (this._parent == null || this._lastParentRectangle == null) return;
     let width = this._parent.width ?? 0;
     let height = this._parent.height ?? 0;
-    let width2 = this._lastParentRectangle.width ?? 0;
-    let height2 = this._lastParentRectangle.height ?? 0;
+    let lastParentWidth = this._lastParentRectangle.width ?? 0;
+    let lastParentHeight = this._lastParentRectangle.height ?? 0;
     let scalesHorizontally = !this.testParamFlag(
       WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_FIXED,
       WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK,
@@ -1512,7 +1512,7 @@ var WindowController = class WindowController extends WindowModel {
     let newHeight = this._modelHeight;
     if (scalesHorizontally || scalesVertically) {
       if (scalesHorizontally) {
-        delta = width - width2;
+        delta = width - lastParentWidth;
         scaleMode = this._param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
         if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH) {
           newWidth += delta;
@@ -1531,7 +1531,7 @@ var WindowController = class WindowController extends WindowModel {
         }
       }
       if (scalesVertically) {
-        delta = height - height2;
+        delta = height - lastParentHeight;
         scaleMode = this._param & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK;
         if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH) {
           newHeight += delta;
@@ -1766,12 +1766,12 @@ var WindowController = class WindowController extends WindowModel {
         windows.push(this);
         if (this._children) {
           point.offset(-this._x, -this._y);
-          for (let a of this._children) this.toWindowController(a)?.groupChildrenUnderPoint(point, windows);
+          for (let child of this._children) this.toWindowController(child)?.groupChildrenUnderPoint(point, windows);
           point.offset(this._x, this._y);
         }
       } else if (!this._clipping && this._children) {
         point.offset(-this._x, -this._y);
-        for (let a of this._children) this.toWindowController(a)?.groupChildrenUnderPoint(point, windows);
+        for (let child of this._children) this.toWindowController(child)?.groupChildrenUnderPoint(point, windows);
         point.offset(this._x, this._y);
       }
     }
@@ -1790,14 +1790,14 @@ var WindowController = class WindowController extends WindowModel {
         }
         if (this._children) {
           point.offset(-this._x, -this._y);
-          for (let s of this._children)
-            this.toWindowController(s)?.groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter);
+          for (let child of this._children)
+            this.toWindowController(child)?.groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter);
           point.offset(this._x, this._y);
         }
       } else if (!this._clipping && this._children) {
         point.offset(-this._x, -this._y);
-        for (let s of this._children)
-          this.toWindowController(s)?.groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter);
+        for (let child of this._children)
+          this.toWindowController(child)?.groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter);
         point.offset(this._x, this._y);
       }
     }
@@ -1912,15 +1912,15 @@ var WindowController = class WindowController extends WindowModel {
     if (this._lookupCache?.has(name)) return this._lookupCache.get(name) ?? null;
     let found;
     if (this._children) {
-      for (let r of this._children)
-        if (r.name == name) {
+      for (let child of this._children)
+        if (child.name == name) {
           if (this._lookupCache != null) {
-            this._lookupCache.set(name, r);
+            this._lookupCache.set(name, child);
           }
-          return r;
+          return child;
         }
-      for (let r of this._children)
-        if (((found = r.findChildByName(name)), found)) {
+      for (let child of this._children)
+        if (((found = child.findChildByName(name)), found)) {
           if (this._lookupCache != null) {
             this._lookupCache.set(name, found);
           }
@@ -2076,33 +2076,33 @@ var WindowController = class WindowController extends WindowModel {
   }
   enableChildren(enabled, names) {
     for (let name of names) {
-      let childByName = this.findChildByName(name);
-      if (childByName != null) {
+      let child = this.findChildByName(name);
+      if (child != null) {
         if (enabled) {
-          childByName.enable();
+          child.enable();
         } else {
-          childByName.disable();
+          child.disable();
         }
       }
     }
   }
   activateChildren(activated, names) {
     for (let name of names) {
-      let childByName = this.findChildByName(name);
-      if (childByName != null) {
+      let child = this.findChildByName(name);
+      if (child != null) {
         if (activated) {
-          childByName.activate();
+          child.activate();
         } else {
-          childByName.deactivate();
+          child.deactivate();
         }
       }
     }
   }
   setVisibleChildren(visible, names) {
     for (let name of names) {
-      let childByName = this.findChildByName(name);
-      if (childByName != null) {
-        childByName.visible = visible;
+      let child = this.findChildByName(name);
+      if (child != null) {
+        child.visible = visible;
       }
     }
   }

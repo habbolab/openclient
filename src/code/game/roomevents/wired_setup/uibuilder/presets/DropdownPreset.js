@@ -5,8 +5,8 @@ var DropdownPreset = class extends WiredUIPreset {
   _container;
   _controller;
   _staticWidth = -1;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(params) {
     this._container = this._presetWiredStyle.createDropdown();

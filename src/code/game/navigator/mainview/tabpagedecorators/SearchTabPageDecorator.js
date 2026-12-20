@@ -49,7 +49,7 @@ var SearchTabPageDecorator = class {
       prevButton.procedure = this.onPrevButton;
     }
   }
-  onNextButton = __name((event, t) => {
+  onNextButton = __name((event, window) => {
     if (event.type === WindowMouseEvent.CLICK && this._navigator.data.competitionRoomsData != null) {
       this._navigator.performCompetitionRoomsSearch(
         this._navigator.data.competitionRoomsData.goalId,
@@ -57,7 +57,7 @@ var SearchTabPageDecorator = class {
       );
     }
   }, "onNextButton");
-  onPrevButton = __name((event, t) => {
+  onPrevButton = __name((event, window) => {
     if (event.type === WindowMouseEvent.CLICK && this._navigator.data.competitionRoomsData != null) {
       this._navigator.performCompetitionRoomsSearch(
         this._navigator.data.competitionRoomsData.goalId,

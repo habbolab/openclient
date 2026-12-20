@@ -114,7 +114,7 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
         true)
       : false;
   }
-  update(roomGeometry, lastUpdateTime, r, a) {
+  update(roomGeometry, lastUpdateTime, update, skipUpdate) {
     let object = this.object;
     if (object == null || roomGeometry == null) return;
     let geometryChanged = this.updateGeometry(roomGeometry);
@@ -299,10 +299,10 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     let visibleLandscapeIndices = [];
     let visibilityChanged = false;
     for (let i = 0; i < this._planes.length; i++) {
-      let o = this._planes[i];
-      if (o != null) {
-        o.resetBitmapMasks();
-        if (o.type === RoomPlane.TYPE_LANDSCAPE) {
+      let plane = this._planes[i];
+      if (plane != null) {
+        plane.resetBitmapMasks();
+        if (plane.type === RoomPlane.TYPE_LANDSCAPE) {
           landscapeIndices.push(i);
         }
       }
@@ -313,35 +313,35 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
       let maskCategory = this._bitmapMaskParser.getMaskCategory(i);
       if (!(maskType == null || maskLocation == null))
         for (let j = 0; j < this._planes.length; j++) {
-          let l = this._planes[j];
+          let maskPlane = this._planes[j];
           if (
-            l == null ||
-            (l.type !== RoomPlane.TYPE_WALL && l.type !== RoomPlane.TYPE_LANDSCAPE) ||
-            l.location == null ||
-            l.normal == null
+            maskPlane == null ||
+            (maskPlane.type !== RoomPlane.TYPE_WALL && maskPlane.type !== RoomPlane.TYPE_LANDSCAPE) ||
+            maskPlane.location == null ||
+            maskPlane.normal == null
           )
             continue;
-          let maskOffset = Vector3d.dif(maskLocation, l.location);
+          let maskOffset = Vector3d.dif(maskLocation, maskPlane.location);
           if (
             maskOffset == null ||
-            Math.abs(Vector3d.scalarProjection(maskOffset, l.normal)) >= 0.01 ||
-            l.leftSide == null ||
-            l.rightSide == null
+            Math.abs(Vector3d.scalarProjection(maskOffset, maskPlane.normal)) >= 0.01 ||
+            maskPlane.leftSide == null ||
+            maskPlane.rightSide == null
           )
             continue;
-          let leftSideLoc = Vector3d.scalarProjection(maskOffset, l.leftSide);
-          let rightSideLoc = Vector3d.scalarProjection(maskOffset, l.rightSide);
+          let leftSideLoc = Vector3d.scalarProjection(maskOffset, maskPlane.leftSide);
+          let rightSideLoc = Vector3d.scalarProjection(maskOffset, maskPlane.rightSide);
           if (
-            l.type === RoomPlane.TYPE_WALL ||
-            (l.type === RoomPlane.TYPE_LANDSCAPE && maskCategory === RoomPlaneBitmapMaskData.MASK_CATEGORY_HOLE)
+            maskPlane.type === RoomPlane.TYPE_WALL ||
+            (maskPlane.type === RoomPlane.TYPE_LANDSCAPE && maskCategory === RoomPlaneBitmapMaskData.MASK_CATEGORY_HOLE)
           ) {
-            l.addBitmapMask(maskType, leftSideLoc, rightSideLoc);
+            maskPlane.addBitmapMask(maskType, leftSideLoc, rightSideLoc);
           } else {
-            if (l.type === RoomPlane.TYPE_LANDSCAPE) {
-              if (!l.canBeVisible) {
+            if (maskPlane.type === RoomPlane.TYPE_LANDSCAPE) {
+              if (!maskPlane.canBeVisible) {
                 visibilityChanged = true;
               }
-              l.canBeVisible = true;
+              maskPlane.canBeVisible = true;
               visibleLandscapeIndices.push(j);
             }
           }
@@ -349,9 +349,9 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
     }
     for (let landscapeIndex of landscapeIndices) {
       if (visibleLandscapeIndices.indexOf(landscapeIndex) >= 0) continue;
-      let o = this._planes[landscapeIndex] ?? null;
-      if (o != null) {
-        o.canBeVisible = false;
+      let landscapePlane = this._planes[landscapeIndex] ?? null;
+      if (landscapePlane != null) {
+        landscapePlane.canBeVisible = false;
         visibilityChanged = true;
       }
     }
@@ -671,14 +671,14 @@ var RoomVisualization = class RoomVisualization extends RoomObjectSpriteVisualiz
   updatePlaneThicknesses(roomObjectModel) {
     if (this._modelUpdateId !== roomObjectModel.getUpdateID()) {
       let number = roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_FLOOR_THICKNESS_MULTIPLIER);
-      let number2 = roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_WALL_THICKNESS_MULTIPLIER);
+      let wallThicknessMultiplier = roomObjectModel.getNumber(RoomObjectVariableEnum.ROOM_WALL_THICKNESS_MULTIPLIER);
       if (
         !Number.isNaN(number) &&
-        !Number.isNaN(number2) &&
-        (number !== this._floorThicknessMultiplier || number2 !== this._wallThicknessMultiplier)
+        !Number.isNaN(wallThicknessMultiplier) &&
+        (number !== this._floorThicknessMultiplier || wallThicknessMultiplier !== this._wallThicknessMultiplier)
       ) {
         this._floorThicknessMultiplier = number;
-        this._wallThicknessMultiplier = number2;
+        this._wallThicknessMultiplier = wallThicknessMultiplier;
         this.resetRoomPlanes();
         return true;
       }

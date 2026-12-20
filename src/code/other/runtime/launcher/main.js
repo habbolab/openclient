@@ -1,55 +1,56 @@
 async function main() {
   if (false) {
-    let p = Reflect.get(globalThis, "__HABBO_CLASSIC_SESSION__");
-    productionStartupArguments(p, true);
-    installWebsiteBridge(window, Reflect.get(p, "websiteUrl"));
+    let session = Reflect.get(globalThis, "__HABBO_CLASSIC_SESSION__");
+    productionStartupArguments(session, true);
+    installWebsiteBridge(window, Reflect.get(session, "websiteUrl"));
   }
   let href = window.location.href;
   let browserHttpRequestResolver = createBrowserHttpRequestResolver({ baseUrl: href, classicProduction: true });
   setHttpRequestUrlResolver(browserHttpRequestResolver);
   installBrowserExternalInterfaces();
-  let t = installAppLifecycleBridge();
+  let disposeLifecycleBridge = installAppLifecycleBridge();
   let launcherConfig = await loadLauncherConfig();
   // patch 058-extensions
   await ocExtensions.load(launcherConfig);
   // end patch 058-extensions
-  let a = ensureRootElement();
-  let s = __name(() => {
-    let p = Number.isFinite(window.devicePixelRatio) && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
-    let m = Number.isInteger(p);
+  let rootElement = ensureRootElement();
+  let readPresentation = __name(() => {
+    let pixelRatio =
+      Number.isFinite(window.devicePixelRatio) && window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
+    let isIntegerRatio = Number.isInteger(pixelRatio);
     return {
       width: Math.max(1, Math.floor(window.innerWidth)),
       height: Math.max(1, Math.floor(window.innerHeight)),
-      resolution: m ? p : 1,
-      imageRendering: m ? "pixelated" : "auto",
+      resolution: isIntegerRatio ? pixelRatio : 1,
+      imageRendering: isIntegerRatio ? "pixelated" : "auto",
     };
   }, "readPresentation");
-  let o = s();
-  let d = await initializeGraphicsApplication(
+  let presentation = readPresentation();
+  let graphicsApplication = await initializeGraphicsApplication(
     {
-      width: o.width,
-      height: o.height,
+      width: presentation.width,
+      height: presentation.height,
       background: "#000000",
       // patch 079-ticket-later
       backgroundAlpha: ocLogin.later(globalThis.__GAME_SESSION__) ? 0 : 1,
       // end patch 079-ticket-later
       antialias: false,
       autoDensity: true,
-      resolution: o.resolution,
+      resolution: presentation.resolution,
       roundPixels: true,
     },
     void 0,
     () => {
-      t();
+      disposeLifecycleBridge();
       window.location.reload();
     },
   );
-  setApplicationRenderer(d.renderer);
-  a.appendChild(d.canvas);
+  setApplicationRenderer(graphicsApplication.renderer);
+  rootElement.appendChild(graphicsApplication.canvas);
   showRendererFallbackNotice();
-  d.canvas.style.imageRendering = o.imageRendering;
-  d.canvas.tabIndex = 0;
-  d.canvas.style.outline = "none";
+  graphicsApplication.canvas.style.imageRendering = presentation.imageRendering;
+  graphicsApplication.canvas.tabIndex = 0;
+  graphicsApplication.canvas.style.outline = "none";
   installBrowserDesktopHost({
     // patch 059-release-layout
     baseUrl: new URL("./", import.meta.url).toString(),
@@ -57,54 +58,58 @@ async function main() {
     localFiles: __OC_BUNDLES__,
     // end patch 059-release-layout
   });
-  let habboAirLaunchStage = new HabboAirLaunchStage(o.width, o.height);
-  d.stage.addChild(habboAirLaunchStage.getPixiContainer());
-  let f = dispatchFrameEventToBranch(d.canvas, habboAirLaunchStage);
-  let l = installMobileTextInputBridge(
-    d.canvas,
+  let habboAirLaunchStage = new HabboAirLaunchStage(presentation.width, presentation.height);
+  graphicsApplication.stage.addChild(habboAirLaunchStage.getPixiContainer());
+  let isPinchActive = dispatchFrameEventToBranch(graphicsApplication.canvas, habboAirLaunchStage);
+  let mobileTextInputBridge = installMobileTextInputBridge(
+    graphicsApplication.canvas,
     habboAirLaunchStage,
-    (p, m) => {
-      let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(habboAirLaunchStage, p, m);
+    (stageX, stageY) => {
+      let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(habboAirLaunchStage, stageX, stageY);
       return deepestDisplayObjectAtPoint instanceof TextField && deepestDisplayObjectAtPoint.canEditSelection()
         ? deepestDisplayObjectAtPoint
         : null;
     },
-    f,
+    isPinchActive,
   );
-  installKeyboardBridge(d.canvas, habboAirLaunchStage, /Mac|iPhone|iPad/u.test(navigator.platform));
-  let b = await readStartupArguments();
-  let habboAir = new HabboAir(b);
+  installKeyboardBridge(graphicsApplication.canvas, habboAirLaunchStage, /Mac|iPhone|iPad/u.test(navigator.platform));
+  let startupArguments = await readStartupArguments();
+  let habboAir = new HabboAir(startupArguments);
   habboAirLaunchStage.addChild(habboAir);
   await habboAir.initialize();
-  let u = __name(() => {
-    let p = s();
-    let m = p.width !== o.width || p.height !== o.height;
-    if (!(!m && p.resolution === o.resolution && p.imageRendering === o.imageRendering)) {
-      d.renderer.resize(p.width, p.height, p.resolution);
-      d.canvas.style.imageRendering = p.imageRendering;
-      o = p;
-      if (m) {
-        habboAirLaunchStage.resize(o.width, o.height);
+  let updateStageSize = __name(() => {
+    let nextPresentation = readPresentation();
+    let sizeChanged = nextPresentation.width !== presentation.width || nextPresentation.height !== presentation.height;
+    if (!(
+      !sizeChanged &&
+      nextPresentation.resolution === presentation.resolution &&
+      nextPresentation.imageRendering === presentation.imageRendering
+    )) {
+      graphicsApplication.renderer.resize(nextPresentation.width, nextPresentation.height, nextPresentation.resolution);
+      graphicsApplication.canvas.style.imageRendering = nextPresentation.imageRendering;
+      presentation = nextPresentation;
+      if (sizeChanged) {
+        habboAirLaunchStage.resize(presentation.width, presentation.height);
         habboAirLaunchStage.dispatchEvent(new FlashEvent(FlashEvent.RESIZE));
       }
     }
   }, "updateStageSize");
-  u();
-  window.addEventListener("resize", u);
+  updateStageSize();
+  window.addEventListener("resize", updateStageSize);
   habboAirLaunchStage.addEventListener(FlashEvent.FRAME_RATE_CHANGE, () => {
-    d.ticker.maxFPS = habboAirLaunchStage.frameRate;
+    graphicsApplication.ticker.maxFPS = habboAirLaunchStage.frameRate;
   });
   installFrameScheduler(
-    d.ticker,
+    graphicsApplication.ticker,
     () => {
-      u();
-      syncMouseCursor(d.canvas);
+      updateStageSize();
+      syncMouseCursor(graphicsApplication.canvas);
       dispatchFrameEvent(habboAirLaunchStage, FlashEvent.ENTER_FRAME);
       dispatchFrameEvent(habboAirLaunchStage, FlashEvent.EXIT_FRAME);
       if (habboAirLaunchStage._rf6cd3a2baf9a84()) {
         dispatchFrameEvent(habboAirLaunchStage, FlashEvent._r33e248aabec696);
       }
-      l.sync();
+      mobileTextInputBridge.sync();
     },
     null,
   );

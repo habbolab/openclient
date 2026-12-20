@@ -85,7 +85,7 @@ var RoomRenderer = class {
     (this._canvases.remove(String(canvasId)) ?? null)?.dispose();
     return false;
   }
-  update(e) {
+  update(time) {
     this.render();
     for (let i = this._canvases.length - 1; i >= 0; i--) this._canvases.getWithIndex(i)?.update();
   }

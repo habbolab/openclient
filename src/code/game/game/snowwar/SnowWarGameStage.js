@@ -16,7 +16,8 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
     }
   }
   get snowmanObjective() {
-    for (let e of this.getGameObjects()) if (e instanceof SnowmanObjectiveGameObject) return e;
+    for (let gameObject of this.getGameObjects())
+      if (gameObject instanceof SnowmanObjectiveGameObject) return gameObject;
     return null;
   }
   onBotDefeated(event) {
@@ -79,20 +80,20 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
       yDimension = previousXDimension;
     }
     for (let i = 1; i < xDimension; i++) {
-      let o = this.getTileAt(fuseObjectData.x + i, fuseObjectData.y);
-      if (o != null) {
-        o.addToHeight(fuseObjectData.height);
+      let tile = this.getTileAt(fuseObjectData.x + i, fuseObjectData.y);
+      if (tile != null) {
+        tile.addToHeight(fuseObjectData.height);
         if (!fuseObjectData.canStandOn) {
-          o.blocked = true;
+          tile.blocked = true;
         }
       }
     }
     for (let i = 1; i < yDimension; i++) {
-      let o = this.getTileAt(fuseObjectData.x, fuseObjectData.y + i);
-      if (o != null) {
-        o.addToHeight(fuseObjectData.height);
+      let tile = this.getTileAt(fuseObjectData.x, fuseObjectData.y + i);
+      if (tile != null) {
+        tile.addToHeight(fuseObjectData.height);
         if (!fuseObjectData.canStandOn) {
-          o.blocked = true;
+          tile.blocked = true;
         }
       }
     }

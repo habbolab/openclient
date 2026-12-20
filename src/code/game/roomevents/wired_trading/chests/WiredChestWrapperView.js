@@ -230,9 +230,9 @@ var WiredChestWrapperView = class WiredChestWrapperView {
       this._maxCapacityCache = this._controller.getInteger(`wired.${chestKind}_chest.starter_capacity`, 0);
       return this._maxCapacityCache;
     }
-    let integer = this._controller.getInteger(`wired.${chestKind}_chest.initial_capacity`, 0);
-    let integer2 = this._controller.getInteger(`wired.${chestKind}_chest.upgrade_capacity`, 0);
-    this._maxCapacityCache = integer + integer2 * this.currentCapacityLevel;
+    let initialCapacity = this._controller.getInteger(`wired.${chestKind}_chest.initial_capacity`, 0);
+    let upgradeCapacity = this._controller.getInteger(`wired.${chestKind}_chest.upgrade_capacity`, 0);
+    this._maxCapacityCache = initialCapacity + upgradeCapacity * this.currentCapacityLevel;
     return this._maxCapacityCache;
   }
   getStuffDataMap() {

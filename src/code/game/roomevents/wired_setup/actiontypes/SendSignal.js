@@ -34,7 +34,7 @@ var SendSignal = class extends DefaultActionType {
       ? "wiredfurni.params.sources.furni.title.signal_antenna"
       : "wiredfurni.params.sources.furni.title.signal_forward";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(index) {
     return "wiredfurni.params.sources.users.title.signal_forward";
   }
   onChangeCheckbox = __name((optionIndex, selected) => {

@@ -29,25 +29,25 @@ var HtmlTextParser = class HtmlTextParser {
           selectors.push(`${tagName}.${cssClass}`);
         }
         if (!isClosing && tagName === "img") {
-          let k = __name((name) => {
+          let readAttribute = __name((name) => {
             let match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(
               attributes.replace(/\/\s*$/, ""),
             );
             return match == null ? null : HtmlTextParser.decodeHtmlEntities(match[1] ?? match[2] ?? match[3] ?? "");
           }, "attribute");
           let readNumberAttribute = __name((name) => {
-            let rawValue = k(name);
+            let rawValue = readAttribute(name);
             let number = rawValue == null || rawValue.trim() === "" ? NaN : Number(rawValue);
             return Number.isFinite(number) && number >= 0 ? number : null;
           }, "numberAttribute");
-          let src = k("src");
+          let src = readAttribute("src");
           if (src) {
             images.push({
               start: text.length,
               src,
               width: readNumberAttribute("width"),
               height: readNumberAttribute("height"),
-              align: k("align")?.toLowerCase() === "right" ? "right" : "left",
+              align: readAttribute("align")?.toLowerCase() === "right" ? "right" : "left",
               hspace: readNumberAttribute("hspace") ?? 8,
               vspace: readNumberAttribute("vspace") ?? 8,
             });
@@ -65,9 +65,9 @@ var HtmlTextParser = class HtmlTextParser {
         }
         if (!isClosing && tagName === "p") {
           hasFormatting = true;
-          let k = { ...runState, cssClass: cssClass ?? runState.cssClass, selectors };
+          let paragraphState = { ...runState, cssClass: cssClass ?? runState.cssClass, selectors };
           openTags.push({ tag: tagName, state: { ...runState }, breaksLineOnClose: true });
-          runState = k;
+          runState = paragraphState;
           continue;
         }
         if (isClosing) {
@@ -115,17 +115,18 @@ var HtmlTextParser = class HtmlTextParser {
             runState.underline = true;
             break;
           case "font": {
-            let k = /\bcolor\s*=\s*['"]?([^'"\s>]+)['"]?/i.exec(attributes);
-            if (k != null) {
+            let colorMatch = /\bcolor\s*=\s*['"]?([^'"\s>]+)['"]?/i.exec(attributes);
+            if (colorMatch != null) {
               hasFormatting = true;
-              runState.color = HtmlTextParser.parseHexColor(k[1]);
+              runState.color = HtmlTextParser.parseHexColor(colorMatch[1]);
             }
             break;
           }
           case "a": {
-            let k = /\bhref\s*=\s*['"]([^'"]+)['"]/i.exec(attributes);
+            let hrefMatch = /\bhref\s*=\s*['"]([^'"]+)['"]/i.exec(attributes);
             hasFormatting = true;
-            runState.href = k == null ? null : k[1].startsWith("event:") ? k[1].slice(6) : k[1];
+            runState.href =
+              hrefMatch == null ? null : hrefMatch[1].startsWith("event:") ? hrefMatch[1].slice(6) : hrefMatch[1];
             break;
           }
         }

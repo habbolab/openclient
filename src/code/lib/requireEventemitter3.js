@@ -11,8 +11,8 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
       prefix = false;
     }
   }
-  function X0t(fn, context, once) {
-    this.fn = fn;
+  function X0t(listener, context, once) {
+    this.fn = listener;
     this.context = context;
     this.once = once || false;
   }
@@ -102,9 +102,9 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
       for (index = 1, args = new Array(length - 1); index < length; index++) args[index - 1] = arguments[index];
       listeners.fn.apply(listeners.context, args);
     } else {
-      var length2 = listeners.length;
+      var listenerCount = listeners.length;
       var argIndex;
-      for (index = 0; index < length2; index++)
+      for (index = 0; index < listenerCount; index++)
         switch ((listeners[index].once && this.removeListener(event, listeners[index].fn, void 0, true), length)) {
           case 1:
             listeners[index].fn.call(listeners[index].context);
@@ -133,21 +133,25 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
   EventEmitter.prototype.once = __name(function (event, listener, context) {
     return SKe(this, event, listener, context, true);
   }, "once");
-  EventEmitter.prototype.removeListener = __name(function (event, fn, context, once) {
+  EventEmitter.prototype.removeListener = __name(function (event, listener, context, once) {
     var eventKey = prefix ? prefix + event : event;
     if (!this._events[eventKey]) return this;
-    if (!fn) {
+    if (!listener) {
       Gse(this, eventKey);
       return this;
     }
     var listeners = this._events[eventKey];
     if (listeners.fn) {
-      if (listeners.fn === fn && (!once || listeners.once) && (!context || listeners.context === context)) {
+      if (listeners.fn === listener && (!once || listeners.once) && (!context || listeners.context === context)) {
         Gse(this, eventKey);
       }
     } else {
       for (var i = 0, remaining = [], length = listeners.length; i < length; i++)
-        if (listeners[i].fn !== fn || (once && !listeners[i].once) || (context && listeners[i].context !== context)) {
+        if (
+          listeners[i].fn !== listener ||
+          (once && !listeners[i].once) ||
+          (context && listeners[i].context !== context)
+        ) {
           remaining.push(listeners[i]);
         }
       if (remaining.length) {

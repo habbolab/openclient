@@ -3,9 +3,9 @@ var AddNftToTradeComposer = class {
     __name(this, "AddNftToTradeComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e.length);
-    for (let t of e) this._data.push(t);
+  constructor(nftIds) {
+    this._data.push(nftIds.length);
+    for (let nftId of nftIds) this._data.push(nftId);
   }
   getMessageArray() {
     return this._data;

@@ -112,7 +112,7 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
     ]);
     checkboxOptions[1].extra2 = this._subOptionGroup;
     this._optionGroup = presetManager.createCheckboxGroup(checkboxOptions);
-    let section2 = presetManager.createSection(
+    let triggerOptionsSection = presetManager.createSection(
       this.l("variables.trigger_options"),
       this._optionGroup,
       SectionParam.COLLAPSED,
@@ -131,12 +131,12 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
       originOptions.push(checkboxOptionParam);
     }
     this._changeOriginGroup = presetManager.createCheckboxGroup(originOptions);
-    let section3 = presetManager.createSection(
+    let triggerOriginSection = presetManager.createSection(
       "${wiredfurni.params.variables.trigger_origin}",
       this._changeOriginGroup,
       SectionParam.COLLAPSED,
     );
-    wiredUIBuilder.addElements(section, this._section1, section2, section3);
+    wiredUIBuilder.addElements(section, this._section1, triggerOptionsSection, triggerOriginSection);
   }
   static variableSelectionFilter(wiredVariable) {
     return wiredVariable.canInterceptChanges && !wiredVariable.requiresExecutionContext;

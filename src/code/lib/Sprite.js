@@ -49,10 +49,10 @@ var initSprite = __esm(() => {
       if (!texture) {
         texture = Texture.EMPTY;
       }
-      let texture2 = this._texture;
-      if (texture2 !== texture) {
-        if (texture2 && texture2.dynamic) {
-          texture2.off("update", this.onViewUpdate, this);
+      let previousTexture = this._texture;
+      if (previousTexture !== texture) {
+        if (previousTexture && previousTexture.dynamic) {
+          previousTexture.off("update", this.onViewUpdate, this);
         }
         if (texture.dynamic) {
           texture.on("update", this.onViewUpdate, this);
@@ -82,11 +82,11 @@ var initSprite = __esm(() => {
       let anchor = this._anchor;
       let texture = this._texture;
       let bounds = this._bounds;
-      let { width: orig, height: orig2 } = texture.orig;
-      bounds.minX = -anchor._x * orig;
-      bounds.maxX = bounds.minX + orig;
-      bounds.minY = -anchor._y * orig2;
-      bounds.maxY = bounds.minY + orig2;
+      let { width: origWidth, height: origHeight } = texture.orig;
+      bounds.minX = -anchor._x * origWidth;
+      bounds.maxX = bounds.minX + origWidth;
+      bounds.minY = -anchor._y * origHeight;
+      bounds.maxY = bounds.minY + origHeight;
     }
     destroy(options = false) {
       super.destroy(options);

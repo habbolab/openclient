@@ -47,13 +47,13 @@ var AnimatedPaintColor = class AnimatedPaintColor {
   setColorTarget(rgb, dynamicBandIndex, timeMs) {
     let targetRgb = rgb & 16777215;
     if (this._targetRgb === targetRgb && this._dynamicBandIndex === dynamicBandIndex) return false;
-    let dynamicBandIndex2 = this._dynamicBandIndex;
+    let previousBandIndex = this._dynamicBandIndex;
     this._color.setTarget(targetRgb, timeMs);
     this._dynamicBandIndex = dynamicBandIndex;
     this._targetRgb = targetRgb;
     this._bandDirection =
-      dynamicBandIndex2 != null && dynamicBandIndex != null
-        ? AnimatedPaintColor.sign((dynamicBandIndex | 0) - (dynamicBandIndex2 | 0))
+      previousBandIndex != null && dynamicBandIndex != null
+        ? AnimatedPaintColor.sign((dynamicBandIndex | 0) - (previousBandIndex | 0))
         : 0;
     return true;
   }

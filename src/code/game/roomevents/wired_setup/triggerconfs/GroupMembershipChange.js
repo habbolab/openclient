@@ -26,8 +26,8 @@ var GroupMembershipChange = class GroupMembershipChange extends DefaultTriggerCo
       new RadioButtonParam(0, this.l("group_membership_change.join")),
       new RadioButtonParam(1, this.l("group_membership_change.leave")),
     ]);
-    let section2 = presetManager.createSection(this.l("group_membership_change"), this._reda68d6b8bd8f6);
-    wiredUIBuilder.addElements(section, section2);
+    let changeTypeSection = presetManager.createSection(this.l("group_membership_change"), this._reda68d6b8bd8f6);
+    wiredUIBuilder.addElements(section, changeTypeSection);
   }
   onEditStart(event) {
     this._reda68d6b8bd8f6.selected = event.getInt(0);

@@ -1,6 +1,6 @@
 var FurniProductContainer = class extends ProductContainer {
-  constructor(unknownIHabboCatalog1, r, catalog, furnitureData) {
-    super(unknownIHabboCatalog1, r, catalog);
+  constructor(unknownIHabboCatalog1, products, catalog, furnitureData) {
+    super(unknownIHabboCatalog1, products, catalog);
     this._furnitureData = furnitureData;
   }
   static {

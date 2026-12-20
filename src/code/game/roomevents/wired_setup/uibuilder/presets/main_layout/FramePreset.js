@@ -85,14 +85,14 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       bodyPresets = bodyPresets.slice(0, bodyPresets.length - 1);
     }
     for (let i = 0; i < bodyPresets.length; i += 1) {
-      let c = bodyPresets[i];
-      if (c instanceof HeaderPreset) {
-        this._headerPreset = c;
+      let bodyPreset = bodyPresets[i];
+      if (bodyPreset instanceof HeaderPreset) {
+        this._headerPreset = bodyPreset;
       }
-      listItems.push(c);
+      listItems.push(bodyPreset);
       if (i < bodyPresets.length - 1) {
         let spacer = this._presetManager.createSpacer(sectionSpacing);
-        c.blendSpacer = spacer;
+        bodyPreset.blendSpacer = spacer;
         listItems.push(spacer);
       }
     }
@@ -111,9 +111,15 @@ var FramePreset = class FramePreset extends WiredUIPreset {
           }
           listItems.push(spacer);
         }
-        let c = Math.max(0, this._scrollParams.minHeight - fixedHeight);
-        let maxHeight = Math.max(c, this._scrollParams.maxHeight - fixedHeight);
-        let listScrollParams = new ListScrollParams(this._scrollParams.alwaysShowScrollbar, c, maxHeight, false, false);
+        let minListHeight = Math.max(0, this._scrollParams.minHeight - fixedHeight);
+        let maxHeight = Math.max(minListHeight, this._scrollParams.maxHeight - fixedHeight);
+        let listScrollParams = new ListScrollParams(
+          this._scrollParams.alwaysShowScrollbar,
+          minListHeight,
+          maxHeight,
+          false,
+          false,
+        );
         let scrollList = this._presetManager.createScrollList(listItems, listScrollParams);
         scrollList.spacing = 0;
         let outerItems = [];

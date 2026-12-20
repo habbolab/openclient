@@ -12,13 +12,13 @@ var GameLobbyPlayerData = class {
   }
   static comparePlayersByTotalScore = gameLobbyPlayerDataSetName((playerA, playerB) => {
     let totalScore = playerA.totalScore;
-    let totalScore2 = playerB.totalScore;
-    return totalScore < totalScore2 ? 1 : totalScore === totalScore2 ? 0 : -1;
+    let otherTotalScore = playerB.totalScore;
+    return totalScore < otherTotalScore ? 1 : totalScore === otherTotalScore ? 0 : -1;
   }, "comparePlayersByTotalScore");
   static comparePlayersBySkillLevel = gameLobbyPlayerDataSetName((playerA, playerB) => {
     let skillLevel = playerA.skillLevel;
-    let skillLevel2 = playerB.skillLevel;
-    return skillLevel < skillLevel2 ? 1 : skillLevel === skillLevel2 ? 0 : -1;
+    let otherSkillLevel = playerB.skillLevel;
+    return skillLevel < otherSkillLevel ? 1 : skillLevel === otherSkillLevel ? 0 : -1;
   }, "comparePlayersBySkillLevel");
   _userId;
   _name;

@@ -59,7 +59,7 @@ var AvatarEditorGridViewEffects = class {
     this.showPalettes(0);
     this._firstView = false;
   }
-  showPalettes(e) {
+  showPalettes(colorLayerCount) {
     let palette0 = this._view?.findChildByName("palette0");
     let palette1 = this._view?.findChildByName("palette1");
     if (palette0 != null) {

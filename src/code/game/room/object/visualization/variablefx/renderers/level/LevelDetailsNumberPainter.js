@@ -27,8 +27,10 @@ var LevelDetailsNumberPainter = class LevelDetailsNumberPainter {
     let availableWidth = Math.max(0, maxWidth | 0);
     let plan = this.createPlan("full:" + currentText + "/" + maxText, [currentText, "/", maxText]);
     if (plan.width <= availableWidth) return plan;
-    let plan2 = this.createPlan("current:" + currentText, [currentText]);
-    return plan2.width <= availableWidth ? plan2 : this.createTruncatedCurrentPlan(currentText, availableWidth);
+    let currentOnlyPlan = this.createPlan("current:" + currentText, [currentText]);
+    return currentOnlyPlan.width <= availableWidth
+      ? currentOnlyPlan
+      : this.createTruncatedCurrentPlan(currentText, availableWidth);
   }
   draw(variableFxBitmapComposer, renderPlan, x, y) {
     let partX = x;

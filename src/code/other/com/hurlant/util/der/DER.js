@@ -9,16 +9,16 @@ var DER = class DER {
     typeTag &= 31;
     let length = input.readUnsignedByte();
     if (length >= 128) {
-      let o = length & 127;
-      for (length = 0; o-- > 0;) length = (length << 8) | input.readUnsignedByte();
+      let lengthByteCount = length & 127;
+      for (length = 0; lengthByteCount-- > 0;) length = (length << 8) | input.readUnsignedByte();
     }
     switch (typeTag) {
       case 0:
       case 16: {
-        let o = input.position + length;
+        let endPosition = input.position + length;
         let sequence = new Sequence(typeTag, length);
         let remainingTemplate = Array.isArray(template) ? [...template] : null;
-        for (; input.position < o;) {
+        for (; input.position < endPosition;) {
           let templateItem = remainingTemplate?.shift();
           for (; templateItem?.optional && Array.isArray(templateItem.value) !== DER.isConstructedType(input);) {
             sequence.push(templateItem.defaultValue ?? null);
@@ -43,9 +43,9 @@ var DER = class DER {
         return sequence;
       }
       case 17: {
-        let o = input.position + length;
+        let endPosition = input.position + length;
         let derSet = new DerSet(typeTag, length);
-        for (; input.position < o;) derSet.push(DER.parse(input));
+        for (; input.position < endPosition;) derSet.push(DER.parse(input));
         return derSet;
       }
       case 2: {

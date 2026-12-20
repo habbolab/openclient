@@ -7,9 +7,9 @@ function recordResizeProfileSample(name, duration, groupName, itemName) {
   profileBucket.max = Math.max(profileBucket.max, duration);
   if (groupName == null || itemName == null || itemName === "") return;
   let groupProfile = (resizeProfile[groupName] ??= {});
-  let profileBucket2 = getProfileBucket(groupProfile, itemName);
-  profileBucket2.count += 1;
-  profileBucket2.total += duration;
-  profileBucket2.max = Math.max(profileBucket2.max, duration);
+  let itemBucket = getProfileBucket(groupProfile, itemName);
+  itemBucket.count += 1;
+  itemBucket.total += duration;
+  itemBucket.max = Math.max(itemBucket.max, duration);
 }
 __name(recordResizeProfileSample, "recordResizeProfileSample");

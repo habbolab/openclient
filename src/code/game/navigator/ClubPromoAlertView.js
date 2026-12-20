@@ -9,7 +9,7 @@ var ClubPromoAlertView = class extends NavigatorAlertView {
   }
   setupAlertWindow(frameController) {
     let content = frameController.content;
-    let childByName = content?.findChildByName("ok");
+    let okButton = content?.findChildByName("ok");
     let promoContainer = content?.findChildByName("promo_container");
     let bodyText = content?.findChildByName("body_text");
     let promoTextWindow = content?.findChildByName("promo_text");
@@ -19,7 +19,7 @@ var ClubPromoAlertView = class extends NavigatorAlertView {
     if (promoTextWindow != null) {
       promoTextWindow.caption = this._promoText;
     }
-    childByName?.addEventListener(WindowMouseEvent.CLICK, this.onOk);
+    okButton?.addEventListener(WindowMouseEvent.CLICK, this.onOk);
     promoContainer?.addEventListener(WindowMouseEvent.CLICK, this.onPromo);
   }
   onOk = __name((event) => {

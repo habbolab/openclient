@@ -103,8 +103,8 @@ var ChatFlowStage = class ChatFlowStage {
         targetX = userX - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN;
         if (entity.hasWideRect) {
           wideRectEntity = entity;
-          let f = entity.x - targetX;
-          wideRectEntity.wideRectOffset += f;
+          let offsetDelta = entity.x - targetX;
+          wideRectEntity.wideRectOffset += offsetDelta;
           wideRectEntity.wideRectOffset = Math.min(0, wideRectEntity.wideRectOffset);
         }
       } else if (
@@ -112,8 +112,8 @@ var ChatFlowStage = class ChatFlowStage {
         ((targetX = userX - entity.visualRect.width + ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN), entity.hasWideRect)
       ) {
         wideRectEntity = entity;
-        let f = entity.x - targetX;
-        wideRectEntity.wideRectOffset += f;
+        let offsetDelta = entity.x - targetX;
+        wideRectEntity.wideRectOffset += offsetDelta;
         wideRectEntity.wideRectOffset = Math.max(
           -(wideRectEntity.wideRect.width - wideRectEntity.visualRect.width),
           wideRectEntity.wideRectOffset,
@@ -168,16 +168,16 @@ var ChatFlowStage = class ChatFlowStage {
     let viewBottom = component.chatFlowViewer.viewBottom;
     if (this._lastViewBottom !== viewBottom)
       if (this._lastViewBottom < viewBottom) {
-        let s = viewBottom - this._lastViewBottom;
-        for (let o of this._bubbles) {
-          o.y += s;
-          o.syncToVisualization(true);
+        let deltaY = viewBottom - this._lastViewBottom;
+        for (let bubble of this._bubbles) {
+          bubble.y += deltaY;
+          bubble.syncToVisualization(true);
         }
       } else {
-        let s = this._lastViewBottom - viewBottom;
-        for (let o of this._bubbles) {
-          o.y -= s;
-          o.syncToVisualization(true);
+        let deltaY = this._lastViewBottom - viewBottom;
+        for (let bubble of this._bubbles) {
+          bubble.y -= deltaY;
+          bubble.syncToVisualization(true);
         }
       }
     this._lastViewBottom = viewBottom;
@@ -185,53 +185,60 @@ var ChatFlowStage = class ChatFlowStage {
   simulate() {
     for (let i = 0; i < ChatFlowStage.MAX_ITERATIONS; i++) {
       let collisions = [];
-      for (let r of this._bubbles) {
-        r.resetSimulationStep();
-        for (let a of this._bubbles)
-          if (r !== a && r.intersectsWith(a)) {
-            collisions.push(new ChatBubbleCollisionEvent(r, a));
+      for (let bubble of this._bubbles) {
+        bubble.resetSimulationStep();
+        for (let other of this._bubbles)
+          if (bubble !== other && bubble.intersectsWith(other)) {
+            collisions.push(new ChatBubbleCollisionEvent(bubble, other));
           }
       }
       if (collisions.length === 0) break;
       if (this._lineByLineMode)
-        for (let r of collisions) {
-          if (!r.first.hasCollidedWith(r.second) && !r.second.hasCollidedWith(r.first))
-            if (r.areSameY) r.older.addVerticalImpulse(-r.older.wideRect.height);
+        for (let collision of collisions) {
+          if (!collision.first.hasCollidedWith(collision.second) && !collision.second.hasCollidedWith(collision.first))
+            if (collision.areSameY) collision.older.addVerticalImpulse(-collision.older.wideRect.height);
             else {
-              let a = r.first.visualIntertersectsWith(r.second) ? r.top.visualRect.bottom : r.top.wideRect.bottom;
-              r.top.addVerticalImpulse(-(a - r.bottom.y + 1));
+              let topBottomY = collision.first.visualIntertersectsWith(collision.second)
+                ? collision.top.visualRect.bottom
+                : collision.top.wideRect.bottom;
+              collision.top.addVerticalImpulse(-(topBottomY - collision.bottom.y + 1));
             }
-          r.first.addCollisionHandled(r.second);
-          r.second.addCollisionHandled(r.first);
+          collision.first.addCollisionHandled(collision.second);
+          collision.second.addCollisionHandled(collision.first);
         }
       else
-        for (let r of collisions)
-          if (!r.first.hasCollidedWith(r.second) && !r.second.hasCollidedWith(r.first)) {
-            let a =
-              r.left instanceof ChatBubbleSimulationWithLimitedWideRect ? r.left.wideRectOffset + r.left.x : r.left.x;
-            let s =
-              r.right instanceof ChatBubbleSimulationWithLimitedWideRect
-                ? r.right.wideRectOffset + r.right.x
-                : r.right.x;
-            let o =
-              r.left instanceof ChatBubbleSimulationWithLimitedWideRect
-                ? r.left.wideRect.width
-                : r.left.visualRect.width;
-            let d = Math.abs(a + o - s) / 2;
-            if (d <= ChatFlowStage.MAX_COLLISION_SIDEWAYS_IMPULSE) {
-              r.left.addHorizontalImpulse(-d);
-              r.right.addHorizontalImpulse(d + 1);
+        for (let collision of collisions)
+          if (
+            !collision.first.hasCollidedWith(collision.second) &&
+            !collision.second.hasCollidedWith(collision.first)
+          ) {
+            let leftX =
+              collision.left instanceof ChatBubbleSimulationWithLimitedWideRect
+                ? collision.left.wideRectOffset + collision.left.x
+                : collision.left.x;
+            let rightX =
+              collision.right instanceof ChatBubbleSimulationWithLimitedWideRect
+                ? collision.right.wideRectOffset + collision.right.x
+                : collision.right.x;
+            let leftWidth =
+              collision.left instanceof ChatBubbleSimulationWithLimitedWideRect
+                ? collision.left.wideRect.width
+                : collision.left.visualRect.width;
+            let sidewaysImpulse = Math.abs(leftX + leftWidth - rightX) / 2;
+            if (sidewaysImpulse <= ChatFlowStage.MAX_COLLISION_SIDEWAYS_IMPULSE) {
+              collision.left.addHorizontalImpulse(-sidewaysImpulse);
+              collision.right.addHorizontalImpulse(sidewaysImpulse + 1);
             } else {
-              if (r.areSameY) {
-                r.older.addVerticalImpulse(-r.older.visualRect.height);
+              if (collision.areSameY) {
+                collision.older.addVerticalImpulse(-collision.older.visualRect.height);
               } else {
-                r.top.addVerticalImpulse(-(r.top.visualRect.bottom - r.bottom.y + 1));
+                collision.top.addVerticalImpulse(-(collision.top.visualRect.bottom - collision.bottom.y + 1));
               }
             }
-            r.first.addCollisionHandled(r.second);
-            r.second.addCollisionHandled(r.first);
+            collision.first.addCollisionHandled(collision.second);
+            collision.second.addCollisionHandled(collision.first);
           }
-      for (let r of this._bubbles) r.applyImpulseForces(ChatFlowStage.MOVE_UP_IMPULSE_LIMIT);
+      for (let bubble of this._bubbles) bubble.applyImpulseForces(ChatFlowStage.MOVE_UP_IMPULSE_LIMIT);
     }
   }
   scrollUp() {
@@ -257,17 +264,17 @@ var ChatFlowStage = class ChatFlowStage {
     }
   }
   cleanup() {
-    for (let e of this._bubbles)
-      if (e.visualRect.bottom < -10 || e.readyToRecycle) {
-        e.readyToRecycle = true;
-        if (!this._toRemove.includes(e)) {
-          this._toRemove.push(e);
+    for (let bubble of this._bubbles)
+      if (bubble.visualRect.bottom < -10 || bubble.readyToRecycle) {
+        bubble.readyToRecycle = true;
+        if (!this._toRemove.includes(bubble)) {
+          this._toRemove.push(bubble);
         }
       }
     if (this._toRemove.length > 0) {
-      for (let e of this._toRemove) {
-        let index = this._bubbles.indexOf(e);
-        e.dispose();
+      for (let bubble of this._toRemove) {
+        let index = this._bubbles.indexOf(bubble);
+        bubble.dispose();
         if (index >= 0) {
           this._bubbles.splice(index, 1);
         }

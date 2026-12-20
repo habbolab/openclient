@@ -219,7 +219,7 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     }
     this.setPreviewMode(ProductViewCatalogWidget.PREVIEW_MODE_NONE);
   }
-  onDragAndDropDone(t, r) {}
+  onDragAndDropDone(placed, userName) {}
   refreshRoomCanvasBinding(resetRoom = false) {
     if (this._roomCanvas == null) return;
     let roomPreviewer = this._catalog?.roomPreviewer ?? null;
@@ -286,7 +286,7 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     this.togglePreviewZoom();
     event.stopPropagation();
   }, "onTogglePreviewZoom");
-  roomCanvasContainerProcedure = __name((event, r) => {
+  roomCanvasContainerProcedure = __name((event, window) => {
     switch (event.type) {
       case WindowMouseEvent.CLICK:
         this._catalog?.roomPreviewer?.changeRoomObjectState();
@@ -493,15 +493,15 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
             let floorItemData = this._catalog.sessionDataManager.getFloorItemData(product.furnitureData.id);
             let figureSetIds = [];
             for (let figureSetText of floorItemData?.customParams.split(",") ?? []) {
-              let _ = Number.parseInt(figureSetText, 10);
-              if (!Number.isNaN(_)) {
+              let figureSetId = Number.parseInt(figureSetText, 10);
+              if (!Number.isNaN(figureSetId)) {
                 if (
                   this._catalog.avatarRenderManager_.isValidFigureSetForGender(
-                    _,
+                    figureSetId,
                     this._catalog.sessionDataManager.gender,
                   )
                 ) {
-                  figureSetIds.push(_);
+                  figureSetIds.push(figureSetId);
                 }
               }
             }
@@ -549,14 +549,14 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
           let activeRoomId = this._catalog?.roomEngine?.activeRoomId ?? 0;
           let roomStringValue =
             this._catalog?.roomEngine?.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_WALL_TYPE) || "101";
-          let roomStringValue2 =
+          let roomFloorType =
             this._catalog?.roomEngine?.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_FLOOR_TYPE) ||
             "101";
-          let roomStringValue3 =
+          let roomLandscapeType =
             this._catalog?.roomEngine?.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE) ||
             "1.1";
-          let _ =
-            product.furnitureData.category === ProductViewCatalogWidget.FLOOR ? product.extraParam : roomStringValue2;
+          let floorType =
+            product.furnitureData.category === ProductViewCatalogWidget.FLOOR ? product.extraParam : roomFloorType;
           let wallType =
             product.furnitureData.category === ProductViewCatalogWidget.WALL_PAPER
               ? product.extraParam
@@ -564,9 +564,9 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
           let landscapeType =
             product.furnitureData.category === ProductViewCatalogWidget.LANDSCAPE
               ? product.extraParam
-              : roomStringValue3;
+              : roomLandscapeType;
           roomPreviewer.updateRoomWallsAndFloorVisibility(true, true);
-          roomPreviewer.updateObjectRoom(_, wallType, landscapeType);
+          roomPreviewer.updateObjectRoom(floorType, wallType, landscapeType);
           if (product.furnitureData.category === ProductViewCatalogWidget.LANDSCAPE) {
             let furnitureDataByName =
               this._catalog?.getFurnitureDataByName("window_double_default", ProductTypeEnum.PRODUCT_TYPE_ITEM) ?? null;
@@ -1055,10 +1055,10 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       avatarImage.updateAnimationByFrames(1);
       avatarBitmap = avatarImage.getImage(AvatarSetType.FULL, true);
       let flashPoint = new FlashPoint(0, 0);
-      let flashPoint2 = new FlashPoint(0, 0);
+      let avatarDrawPoint = new FlashPoint(0, 0);
       if (avatarBitmap != null) {
-        flashPoint2.x = (bitmapData.width - avatarBitmap.width) / 2;
-        flashPoint2.y = (bitmapData.height - avatarBitmap.height) / 2;
+        avatarDrawPoint.x = (bitmapData.width - avatarBitmap.width) / 2;
+        avatarDrawPoint.y = (bitmapData.height - avatarBitmap.height) / 2;
         for (let sprite of avatarImage.getSprites()) {
           if (sprite.id !== "avatar") continue;
           let layerData = avatarImage.getLayerData(sprite);
@@ -1068,10 +1068,13 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
           }
         }
         let avatarSize = 64;
-        let flashPoint3 = new FlashPoint((avatarBitmap.width - avatarSize) / 2, avatarBitmap.height - avatarSize / 4);
-        let effectOrigin = flashPoint2.add(flashPoint3);
+        let avatarEffectAnchor = new FlashPoint(
+          (avatarBitmap.width - avatarSize) / 2,
+          avatarBitmap.height - avatarSize / 4,
+        );
+        let effectOrigin = avatarDrawPoint.add(avatarEffectAnchor);
         this.addEffectSprites(bitmapData, avatarImage, flashPoint, effectOrigin, false);
-        bitmapData.copyPixels(avatarBitmap, avatarBitmap.rect, flashPoint2, null, null, true);
+        bitmapData.copyPixels(avatarBitmap, avatarBitmap.rect, avatarDrawPoint, null, null, true);
         this.addEffectSprites(bitmapData, avatarImage, flashPoint, effectOrigin, true);
       }
       return { image: bitmapData, offset: flashPoint };
@@ -1159,12 +1162,12 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
   }
   setPreviewFromAsset(assetName) {
     if (assetName === "" || this._catalog?.assets == null) return;
-    let assetByName = this._catalog.assets.getAssetByName(assetName);
-    if (assetByName == null) {
+    let asset = this._catalog.assets.getAssetByName(assetName);
+    if (asset == null) {
       this.retrievePreviewAsset(assetName);
       return;
     }
-    this.setPreviewImage(assetByName.content, false);
+    this.setPreviewImage(asset.content, false);
   }
   retrievePreviewAsset(assetName) {
     if (assetName === "" || this._catalog == null) return;

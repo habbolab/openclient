@@ -371,10 +371,10 @@ var RoomPreviewer = class RoomPreviewer {
       );
     }
   }
-  updateObjectRoom(floorType = null, wallType = null, landscapeType = null, i = false) {
+  updateObjectRoom(floorType = null, wallType = null, landscapeType = null, skipRoomVariables = false) {
     return !this.isRoomEngineReady || this._roomEngine == null
       ? false
-      : this._roomEngine.updateObjectRoom(this._previewRoomId, floorType, wallType, landscapeType, i);
+      : this._roomEngine.updateObjectRoom(this._previewRoomId, floorType, wallType, landscapeType, skipRoomVariables);
   }
   updateRoomWallsAndFloorVisibility(wallsVisible, floorVisible = true) {
     if (this.isRoomEngineReady) {
@@ -700,7 +700,7 @@ var RoomPreviewer = class RoomPreviewer {
       let index = numberArray.indexOf(direction);
       if (index < 0) {
         index = 0;
-        for (let o = 0; o < numberArray.length && !(direction <= numberArray[o]); o++) index++;
+        for (let i = 0; i < numberArray.length && !(direction <= numberArray[i]); i++) index++;
         index %= numberArray.length;
       }
       if (forward) {
@@ -739,9 +739,9 @@ var RoomPreviewer = class RoomPreviewer {
   }
   getPreviewWallItemZ(roomObjectController) {
     if (roomObjectController?.getModel() != null) {
-      let number = roomObjectController.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z) ?? Number.NaN;
-      let number2 = roomObjectController.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z) ?? Number.NaN;
-      if (!Number.isNaN(number) && !Number.isNaN(number2)) return (3.6 - number) / 2 + number2;
+      let sizeZ = roomObjectController.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Z) ?? Number.NaN;
+      let centerZ = roomObjectController.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CENTER_Z) ?? Number.NaN;
+      if (!Number.isNaN(sizeZ) && !Number.isNaN(centerZ)) return (3.6 - sizeZ) / 2 + centerZ;
     }
     let location = roomObjectController?.getLocation() ?? null;
     return location != null && !Number.isNaN(location.z) ? location.z : RoomPreviewer.PREVIEW_WALL_ITEM_LOCATION.z;

@@ -56,13 +56,13 @@ function createTextContextMenu(inputElement, stage) {
     }, "removeSelection");
     let copySelection = __name(() => clipboard.writeText(text.slice(selectionBeginIndex, selectionEndIndex)), "copy");
     let addAction = __name((label, enabled, action) => {
-      let element2 = ownerDocument.createElement("button");
-      element2.type = "button";
-      element2.setAttribute("role", "menuitem");
-      element2.textContent = label;
-      element2.disabled = !enabled;
-      element2.tabIndex = -1;
-      element2.onclick = async () => {
+      let button = ownerDocument.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "menuitem");
+      button.textContent = label;
+      button.disabled = !enabled;
+      button.tabIndex = -1;
+      button.onclick = async () => {
         if (!actionRunning && (dismiss(), !!isCurrent())) {
           actionRunning = true;
           try {
@@ -74,7 +74,7 @@ function createTextContextMenu(inputElement, stage) {
           }
         }
       };
-      element.append(element2);
+      element.append(button);
     }, "addAction");
     addAction("Cut", canEdit && canCopy, async () => {
       await copySelection();

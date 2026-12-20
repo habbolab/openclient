@@ -21,14 +21,18 @@ var UserListCtrl = class UserListCtrl {
   refresh(itemListWindow, users, filterText, highlightedUserId) {
     let visibleUsers = [];
     let lowerFilter = filterText.toLowerCase();
-    for (let d of users)
+    for (let user of users)
       if (
-        ((filterText === "" || d.userName.toLowerCase().includes(lowerFilter)) && visibleUsers.push(d),
+        ((filterText === "" || user.userName.toLowerCase().includes(lowerFilter)) && visibleUsers.push(user),
         visibleUsers.length >= UserListCtrl.DISPLAY_LIMIT)
       )
         break;
     itemListWindow.autoArrangeItems = false;
-    for (let d = 0; !this.refreshEntry(itemListWindow, d, visibleUsers[d] ?? null, highlightedUserId); d++);
+    for (
+      let rowIndex = 0;
+      !this.refreshEntry(itemListWindow, rowIndex, visibleUsers[rowIndex] ?? null, highlightedUserId);
+      rowIndex++
+    );
     itemListWindow.autoArrangeItems = true;
     itemListWindow.invalidate();
     this._userCount = visibleUsers.length;

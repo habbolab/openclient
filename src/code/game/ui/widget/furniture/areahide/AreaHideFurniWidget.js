@@ -139,9 +139,9 @@ var AreaHideFurniWidget = class AreaHideFurniWidget extends RoomWidgetBase {
     AreaHideFurniWidget.disableElement(disabled, this.invertEnabledCheckbox);
     this.invertEnabledCheckbox.blend = disabled ? 0.5 : 1;
     for (let textName of AreaHideFurniWidget._textNames) {
-      let childByName = this._window?.findChildByName(textName);
-      if (childByName != null) {
-        childByName.blend = disabled ? 0.5 : 1;
+      let textElement = this._window?.findChildByName(textName);
+      if (textElement != null) {
+        textElement.blend = disabled ? 0.5 : 1;
       }
     }
   }

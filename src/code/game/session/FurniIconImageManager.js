@@ -16,41 +16,41 @@ var FurniIconImageManager = class FurniIconImageManager {
   dispose() {
     this._assets = null;
   }
-  getFurniIconImage(isWallItem, typeId, r, usePlaceholder = true) {
-    let iconImage = this.getFurniIconImageInternal(isWallItem, typeId, r);
+  getFurniIconImage(isWallItem, typeId, extra, usePlaceholder = true) {
+    let iconImage = this.getFurniIconImageInternal(isWallItem, typeId, extra);
     if (iconImage == null && usePlaceholder) {
       iconImage = this.getPlaceholder();
     }
     return iconImage;
   }
-  getFurniIconImageAssetName(isWallItem, typeId, r) {
-    let assetName = this.getAssetName(isWallItem, typeId, r);
+  getFurniIconImageAssetName(isWallItem, typeId, extra) {
+    let assetName = this.getAssetName(isWallItem, typeId, extra);
     return this._assets?.hasAsset(assetName)
       ? assetName
-      : (this.getFurniIconImageInternal(isWallItem, typeId, r), null);
+      : (this.getFurniIconImageInternal(isWallItem, typeId, extra), null);
   }
-  getData(isWallItem, typeId, r) {
+  getData(isWallItem, typeId, extra) {
     return isWallItem
       ? this._sessionDataManager.getWallItemData(typeId)
       : this._sessionDataManager.getFloorItemData(typeId);
   }
-  getClassName(isWallItem, typeId, r) {
-    let data = this.getData(isWallItem, typeId, r);
-    return data == null ? `${String(isWallItem)}_${typeId}_${r}` : `${data.className}${r}`;
+  getClassName(isWallItem, typeId, extra) {
+    let data = this.getData(isWallItem, typeId, extra);
+    return data == null ? `${String(isWallItem)}_${typeId}_${extra}` : `${data.className}${extra}`;
   }
-  getAssetName(isWallItem, typeId, r) {
-    let assetName = `${FurniIconImageManager.ASSET_NAME_PREFIX}${this.getClassName(isWallItem, typeId, r)}`;
-    let data = this.getData(isWallItem, typeId, r);
+  getAssetName(isWallItem, typeId, extra) {
+    let assetName = `${FurniIconImageManager.ASSET_NAME_PREFIX}${this.getClassName(isWallItem, typeId, extra)}`;
+    let data = this.getData(isWallItem, typeId, extra);
     if (data?.hasIndexedColor) {
       assetName += `_${data.colourIndex}`;
     }
     return assetName;
   }
-  getFurniIconImageInternal(isWallItem, typeId, r) {
-    let className = this.getClassName(isWallItem, typeId, r);
-    let assetName = this.getAssetName(isWallItem, typeId, r);
+  getFurniIconImageInternal(isWallItem, typeId, extra) {
+    let className = this.getClassName(isWallItem, typeId, extra);
+    let assetName = this.getAssetName(isWallItem, typeId, extra);
     if (this._assets?.hasAsset(assetName)) return this._assets.getAssetByName(assetName)?.content?.clone() ?? null;
-    let data = this.getData(isWallItem, typeId, r);
+    let data = this.getData(isWallItem, typeId, extra);
     if (data == null) return null;
     let downloadUrl =
       `${this._configuration.getProperty("flash.dynamic.download.url")}${this._configuration.getProperty("flash.dynamic.icon.download.name.template")}`
@@ -59,7 +59,7 @@ var FurniIconImageManager = class FurniIconImageManager {
         .replace("%param%", data.hasIndexedColor ? `_${data.colourIndex}` : "");
     if (!this._loadingInfo.hasKey(assetName)) {
       let assetFromFile = this._assets?.loadAssetFromFile(assetName, new URLRequest(downloadUrl), "image/png") ?? null;
-      this._loadingInfo.add(assetName, [isWallItem, typeId, r]);
+      this._loadingInfo.add(assetName, [isWallItem, typeId, extra]);
       assetFromFile?.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onFurniIconImageReady);
       assetFromFile?.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onFurniIconImageError);
     }

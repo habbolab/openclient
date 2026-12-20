@@ -18,13 +18,13 @@ function prepareAir32NativeBundle(bundle) {
   )
     throw new Error("native bundle font hash does not match its IMP1 profile");
   let codepoints = new Set();
-  for (let s of bundle.nativeProfile.glyphs) {
-    if (!Number.isSafeInteger(s.codepoint) || codepoints.has(s.codepoint))
+  for (let glyph of bundle.nativeProfile.glyphs) {
+    if (!Number.isSafeInteger(glyph.codepoint) || codepoints.has(glyph.codepoint))
       throw new Error("native bundle contains an invalid or duplicate codepoint");
-    codepoints.add(s.codepoint);
+    codepoints.add(glyph.codepoint);
   }
-  let metricCodes = new Set(bundle.swfFont.glyphs.map((s) => s.code));
-  let missing = [...codepoints].filter((s) => !metricCodes.has(s));
+  let metricCodes = new Set(bundle.swfFont.glyphs.map((glyph) => glyph.code));
+  let missing = [...codepoints].filter((codepoint) => !metricCodes.has(codepoint));
   if (missing.length) throw new Error(`DefineFont3 metrics are missing U+${missing[0].toString(16).toUpperCase()}`);
   if (bundle.coverage?.codepointCount != null && bundle.coverage.codepointCount !== codepoints.size)
     throw new Error("native bundle coverage count does not match its glyphs");

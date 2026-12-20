@@ -18,7 +18,7 @@ var MeMenuNewIconLoader = class {
   get disposed() {
     return this._toolbar == null;
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     this._lastFigure = "";
     this.setMeMenuToolbarIcon();
   }

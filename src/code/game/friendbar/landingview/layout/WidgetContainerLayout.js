@@ -269,15 +269,15 @@ var WidgetContainerLayout = class WidgetContainerLayout {
   setBackgroundGraphics(timingCode) {
     let prefix = timingCode == null || timingCode.length === 0 ? "" : `${timingCode}.`;
     for (let elementName of WidgetContainerLayout.BACKGROUND_ELEMENT_NAMES) {
-      let childByName = this._window?.findChildByName(elementName);
-      if (!(childByName == null || this._landingView == null))
+      let backgroundElement = this._window?.findChildByName(elementName);
+      if (!(backgroundElement == null || this._landingView == null))
         if (this._landingView.getProperty(`landing.view.${prefix}${elementName}.visible`) === "false")
-          childByName.visible = false;
+          backgroundElement.visible = false;
         else {
-          childByName.visible = true;
+          backgroundElement.visible = true;
           let property = this._landingView.getProperty(`landing.view.${prefix}${elementName}.uri`);
-          if (property != null && property.length > 0 && childByName.assetUri !== property) {
-            childByName.assetUri = property;
+          if (property != null && property.length > 0 && backgroundElement.assetUri !== property) {
+            backgroundElement.assetUri = property;
           }
         }
     }

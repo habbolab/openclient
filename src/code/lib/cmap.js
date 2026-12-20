@@ -1214,7 +1214,8 @@ function GlyphNames(postTable) {
       break;
     case 2.5:
       this.names = new Array(postTable.numberOfGlyphs);
-      for (var t = 0; t < postTable.numberOfGlyphs; t++) this.names[t] = standardNames[t + postTable.glyphNameIndex[t]];
+      for (var glyphIndex = 0; glyphIndex < postTable.numberOfGlyphs; glyphIndex++)
+        this.names[glyphIndex] = standardNames[glyphIndex + postTable.glyphNameIndex[glyphIndex]];
       break;
     case 3:
       this.names = [];
@@ -1238,21 +1239,21 @@ function addGlyphNamesAll(font) {
     i += 1
   ) {
     var unicode = unicodeKeys[i];
-    var glyphIndex = glyphIndexMap[unicode];
-    glyph = font.glyphs.get(glyphIndex);
+    var mappedGlyphIndex = glyphIndexMap[unicode];
+    glyph = font.glyphs.get(mappedGlyphIndex);
     glyph.addUnicode(parseInt(unicode));
   }
-  for (var d = 0; d < font.glyphs.length; d += 1) {
-    glyph = font.glyphs.get(d);
+  for (var glyphIndex = 0; glyphIndex < font.glyphs.length; glyphIndex += 1) {
+    glyph = font.glyphs.get(glyphIndex);
     if (font.cffEncoding) {
       if (font.isCIDFont) {
-        glyph.name = "gid" + d;
+        glyph.name = "gid" + glyphIndex;
       } else {
-        glyph.name = font.cffEncoding.charset[d];
+        glyph.name = font.cffEncoding.charset[glyphIndex];
       }
     } else {
       if (font.glyphNames.names) {
-        glyph.name = font.glyphNames.glyphIndexToName(d);
+        glyph.name = font.glyphNames.glyphIndexToName(glyphIndex);
       }
     }
   }
@@ -1283,10 +1284,10 @@ function addGlyphNames(font, options) {
   }
 }
 __name(addGlyphNames, "addGlyphNames");
-function line(ctx, x1, y1, x2, y2) {
+function line(ctx, startX, startY, endX, endY) {
   ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
+  ctx.moveTo(startX, startY);
+  ctx.lineTo(endX, endY);
   ctx.stroke();
 }
 __name(line, "line");

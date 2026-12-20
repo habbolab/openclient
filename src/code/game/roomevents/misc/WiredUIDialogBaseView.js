@@ -47,7 +47,7 @@ var WiredUIDialogBaseView = class {
     this._r17f3c096c68ffd = r17f3c096c68ffd;
     this.initialize();
     let isWarning = data.type === WiredUIConfiguration.WARNING;
-    let a = data.type === WiredUIConfiguration._r78cb04ab0b45d7;
+    let isConfirmation = data.type === WiredUIConfiguration._r78cb04ab0b45d7;
     let headerIcon = this.window.findChildByName("header_icon");
     this.window.color =
       data.type === WiredUIConfiguration.NOTIFICATION ? 4285712001 : isWarning ? 4294954056 : 4283279313;
@@ -73,10 +73,12 @@ var WiredUIDialogBaseView = class {
     this._r08638b208abe8c.caption = this._r8fbe746fdf05c2.caption;
     this._r5c449c333c0075.caption = data.secondaryButtonLabel || `\${wired.ui.default.secondary.${data.type}}`;
     for (let button of [this._r8fbe746fdf05c2, this._r08638b208abe8c]) {
-      button.color = a || isWarning ? this.window.color : 4294967295;
+      button.color = isConfirmation || isWarning ? this.window.color : 4294967295;
       let buttonText = button.findChildByName("_BTN_TEXT");
-      buttonText.textStyle = TextStyleManager.getStyle(a || isWarning ? "button_shiny_bold" : "button_shiny_regular");
-      buttonText.textColor = a ? 16777215 : 0;
+      buttonText.textStyle = TextStyleManager.getStyle(
+        isConfirmation || isWarning ? "button_shiny_bold" : "button_shiny_regular",
+      );
+      buttonText.textColor = isConfirmation ? 16777215 : 0;
     }
     this.layout();
   }

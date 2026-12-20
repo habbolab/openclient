@@ -50,13 +50,13 @@ BoundingBox.prototype.addX = function (x) {
 BoundingBox.prototype.addY = function (y) {
   this.addPoint(null, y);
 };
-BoundingBox.prototype.addBezier = function (x0, y0, x1, y1, x2, y2, x3, y3) {
-  var startCoords = [x0, y0];
-  var control1Coords = [x1, y1];
-  var control2Coords = [x2, y2];
-  var endCoords = [x3, y3];
-  this.addPoint(x0, y0);
-  this.addPoint(x3, y3);
+BoundingBox.prototype.addBezier = function (startX, startY, control1X, control1Y, control2X, control2Y, endX, endY) {
+  var startCoords = [startX, startY];
+  var control1Coords = [control1X, control1Y];
+  var control2Coords = [control2X, control2Y];
+  var endCoords = [endX, endY];
+  this.addPoint(startX, startY);
+  this.addPoint(endX, endY);
   for (var axis = 0; axis <= 1; axis++) {
     var coeffB = 6 * startCoords[axis] - 12 * control1Coords[axis] + 6 * control2Coords[axis];
     var coeffA = -3 * startCoords[axis] + 9 * control1Coords[axis] - 9 * control2Coords[axis] + 3 * endCoords[axis];
@@ -117,11 +117,11 @@ Path.prototype.moveTo = function (x, y) {
 Path.prototype.lineTo = function (x, y) {
   this.commands.push({ type: "L", x, y });
 };
-Path.prototype.curveTo = Path.prototype.bezierCurveTo = function (x1, y1, x2, y2, x, y) {
-  this.commands.push({ type: "C", x1, y1, x2, y2, x, y });
+Path.prototype.curveTo = Path.prototype.bezierCurveTo = function (control1X, control1Y, control2X, control2Y, x, y) {
+  this.commands.push({ type: "C", x1: control1X, y1: control1Y, x2: control2X, y2: control2Y, x, y });
 };
-Path.prototype.quadTo = Path.prototype.quadraticCurveTo = function (x1, y1, x, y) {
-  this.commands.push({ type: "Q", x1, y1, x, y });
+Path.prototype.quadTo = Path.prototype.quadraticCurveTo = function (controlX, controlY, x, y) {
+  this.commands.push({ type: "Q", x1: controlX, y1: controlY, x, y });
 };
 Path.prototype.close = Path.prototype.closePath = function () {
   this.commands.push({ type: "Z" });

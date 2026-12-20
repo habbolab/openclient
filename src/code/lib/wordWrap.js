@@ -6,7 +6,7 @@ function getFromCache(text, letterSpacing, cache, context, measureText) {
   }
   return width;
 }
-function wordWrap(i, style, canvas, measureText, canBreakWords, s, o) {
+function wordWrap(text, style, canvas, measureText, canBreakWords, shouldBreak, splitText) {
   let context = canvas.getContext("2d", measureContextSettings);
   context.font = style._fontString;
   let lineWidth = 0;
@@ -18,7 +18,7 @@ function wordWrap(i, style, canvas, measureText, canBreakWords, s, o) {
   let shouldCollapseNewlines = collapseNewlines(whiteSpace);
   let canPrependSpaces = !shouldCollapseSpaces;
   let maxLineWidth = style.wordWrapWidth + letterSpacing;
-  let tokens = tokenize(i);
+  let tokens = tokenize(text);
   for (let i = 0; i < tokens.length; i++) {
     let token = tokens[i];
     if (isNewline(token)) {
@@ -32,9 +32,9 @@ function wordWrap(i, style, canvas, measureText, canBreakWords, s, o) {
       token = " ";
     }
     if (shouldCollapseSpaces) {
-      let S = isBreakingSpace(token);
-      let V = isBreakingSpace(line[line.length - 1]);
-      if (S && V) continue;
+      let isCurrentSpace = isBreakingSpace(token);
+      let previousIsSpace = isBreakingSpace(line[line.length - 1]);
+      if (isCurrentSpace && previousIsSpace) continue;
     }
     let fromCache = getFromCache(token, letterSpacing, widthCache, context, measureText);
     if (fromCache > maxLineWidth) {
@@ -42,16 +42,16 @@ function wordWrap(i, style, canvas, measureText, canBreakWords, s, o) {
         (line !== "" && (lines.push(trimRight(line)), (line = ""), (lineWidth = 0)),
         canBreakWords(token, style.breakWords))
       ) {
-        let characterGroups = getCharacterGroups(token, style.breakWords, o, s);
-        for (let V of characterGroups) {
-          let fromCache = getFromCache(V, letterSpacing, widthCache, context, measureText);
+        let characterGroups = getCharacterGroups(token, style.breakWords, splitText, shouldBreak);
+        for (let characterGroup of characterGroups) {
+          let fromCache = getFromCache(characterGroup, letterSpacing, widthCache, context, measureText);
           if (fromCache + lineWidth > maxLineWidth) {
             lines.push(trimRight(line));
             canPrependSpaces = false;
             line = "";
             lineWidth = 0;
           }
-          line += V;
+          line += characterGroup;
           lineWidth += fromCache;
         }
       } else {

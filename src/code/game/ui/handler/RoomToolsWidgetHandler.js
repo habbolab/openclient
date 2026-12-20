@@ -74,8 +74,8 @@ var RoomToolsWidgetHandler = class {
   toggleRoomInfoWindow() {
     this._navigator?.toggleRoomInfoVisibility();
   }
-  goToPrivateRoom(e) {
-    this._navigator?.goToPrivateRoom(e);
+  goToPrivateRoom(roomId) {
+    this._navigator?.goToPrivateRoom(roomId);
   }
   rateRoom() {
     this._container?.connection?.send(new RateFlatMessageComposer(1));
@@ -100,5 +100,5 @@ var RoomToolsWidgetHandler = class {
       this._widget.enterNewRoom(data.flatId);
     }
   }, "onRoomInfo");
-  onSessionDataPreferences = __name((e) => {}, "onSessionDataPreferences");
+  onSessionDataPreferences = __name((event) => {}, "onSessionDataPreferences");
 };

@@ -157,11 +157,11 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
       );
     }
     let date = new Date(time);
-    let date2 = new Date(currentTime);
+    let currentDate = new Date(currentTime);
     if (
-      date.getFullYear() === date2.getFullYear() &&
-      date.getMonth() === date2.getMonth() &&
-      date.getDate() === date2.getDate()
+      date.getFullYear() === currentDate.getFullYear() &&
+      date.getMonth() === currentDate.getMonth() &&
+      date.getDate() === currentDate.getDate()
     )
       return (
         VariableLeaderboardRowView.padTwoDigits(date.getHours()) +
@@ -173,7 +173,7 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
       monthName = monthName.substr(0, monthName.length - 1);
     }
     let dayText = monthName + " " + date.getDate();
-    return date.getFullYear() === date2.getFullYear() ? dayText : dayText + ", " + date.getFullYear();
+    return date.getFullYear() === currentDate.getFullYear() ? dayText : dayText + ", " + date.getFullYear();
   }
   static padTwoDigits(value) {
     value |= 0;
@@ -218,7 +218,7 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
       this.faceBitmap.invalidate();
     }
   }
-  onProfileClick = __name((...e) => {
+  onProfileClick = __name((...args) => {
     if (this._row != null && this._groupsManager != null) {
       this._groupsManager.showExtendedProfile(this._row.userId);
     }

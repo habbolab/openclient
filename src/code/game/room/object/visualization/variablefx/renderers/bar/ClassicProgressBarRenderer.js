@@ -151,18 +151,18 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
         return 61;
     }
   }
-  resolveMetallicOverlays(layer, layer2) {
+  resolveMetallicOverlays(layer, lightingLayer) {
     return [
-      { blendMode: BlendMode.ADD, layer: layer2 },
+      { blendMode: BlendMode.ADD, layer: lightingLayer },
       { blendMode: BlendMode.MULTIPLY, layer },
-      { blendMode: BlendMode.ADD, layer: layer2 },
+      { blendMode: BlendMode.ADD, layer: lightingLayer },
       { blendMode: BlendMode.MULTIPLY, layer },
     ];
   }
-  resolveNormalOverlays(layer, layer2) {
+  resolveNormalOverlays(layer, lightingLayer) {
     return [
       { blendMode: BlendMode.MULTIPLY, layer },
-      { blendMode: BlendMode.ADD, layer: layer2 },
+      { blendMode: BlendMode.ADD, layer: lightingLayer },
     ];
   }
   createPrebake(variableFxRendererContext) {
@@ -365,14 +365,14 @@ var ClassicProgressBarRenderer = class ClassicProgressBarRenderer extends BarVar
     let paintColor = VariableFxColorType.resolvePaintColor(this.context.config.color, this.context.config.extra);
     let assetNames = this.assetNames;
     let layer = this.getLayer(assetNames.darkening);
-    let layer2 = this.getLayer(assetNames.lighting);
+    let lightingLayer = this.getLayer(assetNames.lighting);
     return {
       background: this.getLayer(assetNames.background),
       bar: this.getLayer(assetNames.bar),
       metallic: paintColor.isMetallic && assetNames.metallic != null ? this.getLayer(assetNames.metallic) : null,
       overlays: paintColor.isMetallic
-        ? this.resolveMetallicOverlays(layer, layer2)
-        : this.resolveNormalOverlays(layer, layer2),
+        ? this.resolveMetallicOverlays(layer, lightingLayer)
+        : this.resolveNormalOverlays(layer, lightingLayer),
     };
   }
   getLayer(assetName) {

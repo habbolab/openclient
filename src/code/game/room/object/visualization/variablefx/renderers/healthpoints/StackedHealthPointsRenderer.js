@@ -172,7 +172,7 @@ var StackedHealthPointsRenderer = class StackedHealthPointsRenderer {
       variableFxRendererContext,
       isMetallic ? STACKED_HEALTH_POINTS_ASSET_NAMES.darkeningMetallic : STACKED_HEALTH_POINTS_ASSET_NAMES.darkening,
     );
-    let layer2 = this.getLayer(
+    let lightingLayer = this.getLayer(
       variableFxRendererContext,
       isMetallic ? STACKED_HEALTH_POINTS_ASSET_NAMES.lightingMetallic : STACKED_HEALTH_POINTS_ASSET_NAMES.lighting,
     );
@@ -183,7 +183,7 @@ var StackedHealthPointsRenderer = class StackedHealthPointsRenderer {
         : null,
       overlays: [
         { blendMode: BlendMode.MULTIPLY, layer },
-        { blendMode: BlendMode.ADD, layer: layer2 },
+        { blendMode: BlendMode.ADD, layer: lightingLayer },
       ],
     };
   }

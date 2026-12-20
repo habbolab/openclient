@@ -172,28 +172,34 @@ var SnowBallGameObject = class SnowBallGameObject extends SnowWarGameObject {
   testCollisions(snowWarGameStage, tile) {
     let collided = false;
     if (tile != null && ((collided = this.testCollision(snowWarGameStage, tile)), !collided)) {
-      let a = this._movementDirection360.direction8Value() ?? Direction8.SE;
-      collided = this.testCollision(snowWarGameStage, tile.getTileInDirection(a));
+      let direction = this._movementDirection360.direction8Value() ?? Direction8.SE;
+      collided = this.testCollision(snowWarGameStage, tile.getTileInDirection(direction));
       if (!collided) {
-        collided = this.testCollision(snowWarGameStage, tile.getTileInDirection(a.rotateDirection45Degrees(false)));
+        collided = this.testCollision(
+          snowWarGameStage,
+          tile.getTileInDirection(direction.rotateDirection45Degrees(false)),
+        );
         if (!collided) {
-          collided = this.testCollision(snowWarGameStage, tile.getTileInDirection(a.rotateDirection45Degrees(true)));
+          collided = this.testCollision(
+            snowWarGameStage,
+            tile.getTileInDirection(direction.rotateDirection45Degrees(true)),
+          );
         }
       }
     }
     if (!collided) {
-      let a = null;
+      let hitHuman = null;
       for (let gameObject of snowWarGameStage.getGameObjects())
         if (
           gameObject instanceof HumanGameObject &&
           gameObject.isActive &&
-          (a == null || gameObject.gameObjectId < a.gameObjectId) &&
+          (hitHuman == null || gameObject.gameObjectId < hitHuman.gameObjectId) &&
           gameObject.testSnowBallCollision(this)
         ) {
-          a = gameObject;
+          hitHuman = gameObject;
         }
-      if (a != null) {
-        a.onSnowBallHit(snowWarGameStage, this);
+      if (hitHuman != null) {
+        hitHuman.onSnowBallHit(snowWarGameStage, this);
         collided = true;
       }
     }

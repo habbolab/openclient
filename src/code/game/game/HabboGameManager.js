@@ -159,8 +159,8 @@ var HabboGameManager = class extends Component {
   handleClickOnHuman(gameObjectId, altKey, shiftKey) {
     this._snowWarEngine?.handleClickOnHuman(gameObjectId, altKey, shiftKey);
   }
-  handleMouseOverOnHuman(gameObjectId, t, r) {
-    this._snowWarEngine?.handleMouseOverOnHuman(gameObjectId, t, r);
+  handleMouseOverOnHuman(gameObjectId, altKey, shiftKey) {
+    this._snowWarEngine?.handleMouseOverOnHuman(gameObjectId, altKey, shiftKey);
   }
   send(messageComposer) {
     this._communication?.connection?.send(messageComposer);
@@ -177,7 +177,7 @@ var HabboGameManager = class extends Component {
       this._incomingMessages = new GameIncomingMessages(this);
     }
   }, "onHabboCommunicationReady");
-  onConfigurationReady = __name((identifier = null, t = null) => {
+  onConfigurationReady = __name((identifier = null, configuration = null) => {
     this._gameCenterEnabled = this.getBoolean("game.center.enabled");
     this._gameCenterEnabledForStaff = this.getBoolean("game.center.enabled.forStaff");
   }, "onConfigurationReady");

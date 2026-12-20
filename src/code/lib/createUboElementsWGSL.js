@@ -1,5 +1,5 @@
-function createUboElementsWGSL(i) {
-  let uboElements = i.map((data) => ({ data, offset: 0, size: 0 }));
+function createUboElementsWGSL(uniformData) {
+  let uboElements = uniformData.map((data) => ({ data, offset: 0, size: 0 }));
   let offset = 0;
   for (let i = 0; i < uboElements.length; i++) {
     let uboElement = uboElements[i];

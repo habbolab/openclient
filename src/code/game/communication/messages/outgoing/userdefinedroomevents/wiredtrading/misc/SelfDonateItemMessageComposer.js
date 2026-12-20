@@ -3,11 +3,11 @@ var SelfDonateItemMessageComposer = class {
     __name(this, "SelfDonateItemMessageComposer");
   }
   _data = [];
-  constructor(isWallItem, typeId, legacyPosterId, a, s = "") {
+  constructor(isWallItem, typeId, legacyPosterId, amount, bodyKey = "") {
     this._data.push(isWallItem);
     this._data.push(typeId);
     this._data.push(legacyPosterId ?? "");
-    this._data.push(a, s);
+    this._data.push(amount, bodyKey);
   }
   get disposed() {
     return false;

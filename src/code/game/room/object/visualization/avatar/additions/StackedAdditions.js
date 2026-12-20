@@ -63,7 +63,7 @@ var StackedAdditions = class StackedAdditions {
     return null;
   }
   getVariableFxAdditions() {
-    return this._stack.getAdditions().filter((e) => e instanceof VariableFxStackAddition);
+    return this._stack.getAdditions().filter((addition) => addition instanceof VariableFxStackAddition);
   }
   update(roomObjectSprite, scale) {
     this._scale = scale;

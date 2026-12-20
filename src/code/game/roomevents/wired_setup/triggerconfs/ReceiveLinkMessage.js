@@ -18,7 +18,7 @@ var ReceiveLinkMessage = class extends DefaultTriggerConf {
       ),
     );
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(index) {
     return "wiredfurni.params.link.endpoints";
   }
   advancedAlwaysVisible() {

@@ -147,14 +147,17 @@ var FurnitureVisualizationData = class {
       if (this._sizeDatas.getValue(String(size)) != null) return false;
       let sizeData = this.createSizeData(size, layerCount, angle);
       if (sizeData == null) return false;
-      for (let f of visualization.children().toArray())
-        if (!(f == null || typeof f != "object") && !this.processVisualizationElement(sizeData, f)) {
+      for (let visualizationElement of visualization.children().toArray())
+        if (
+          !(visualizationElement == null || typeof visualizationElement != "object") &&
+          !this.processVisualizationElement(sizeData, visualizationElement)
+        ) {
           sizeData.dispose();
           return false;
         }
       this._sizeDatas.add(String(size), sizeData);
       this._sizes.push(size);
-      this._sizes.sort((f, l) => f - l);
+      this._sizes.sort((sizeA, sizeB) => sizeA - sizeB);
     }
     return true;
   }

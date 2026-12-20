@@ -91,19 +91,19 @@ var IssueManager = class IssueManager {
       return;
     }
     if (bundle == null) {
-      for (let r of this._bundles.getValues())
-        if (r.matches(issueMessageData)) {
-          bundle = r;
+      for (let matchingBundle of this._bundles.getValues())
+        if (matchingBundle.matches(issueMessageData)) {
+          bundle = matchingBundle;
           bundle.updateIssue(issueMessageData);
           this._bundleIdsByIssueId.add(issueMessageData.issueId, bundle.id);
           break;
         }
     }
     if (bundle == null) {
-      let r = this._nextBundleId++;
-      bundle = new IssueBundle(r, issueMessageData);
-      this._bundleIdsByIssueId.add(issueMessageData.issueId, r);
-      this._bundles.add(r, bundle);
+      let bundleId = this._nextBundleId++;
+      bundle = new IssueBundle(bundleId, issueMessageData);
+      this._bundleIdsByIssueId.add(issueMessageData.issueId, bundleId);
+      this._bundles.add(bundleId, bundle);
     }
     if (this._pickedIssueIds.includes(issueMessageData.issueId)) {
       this.handleBundle(bundle.id);
@@ -156,11 +156,11 @@ var IssueManager = class IssueManager {
   removeIssue(issueId) {
     let value = this._bundleIdsByIssueId.getValue(issueId) ?? 0;
     if (value !== 0) {
-      let value2 = this._bundles.getValue(value) ?? null;
-      if (value2 != null) {
-        value2.removeIssue(issueId);
-        if (value2.getIssueCount() === 0) {
-          this._bundles.remove(value2.id);
+      let bundle = this._bundles.getValue(value) ?? null;
+      if (bundle != null) {
+        bundle.removeIssue(issueId);
+        if (bundle.getIssueCount() === 0) {
+          this._bundles.remove(bundle.id);
         }
       }
     }

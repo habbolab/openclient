@@ -45,7 +45,7 @@ var BitmapFillSkinRenderer = class BitmapFillSkinRenderer extends SkinRenderer {
     this._tileSource = null;
     super.dispose();
   }
-  draw(windowModel, bitmapData, rectangle, state, s) {
+  draw(windowModel, bitmapData, rectangle, state, unused) {
     if (!(windowModel instanceof BitmapFillController) || rectangle.width <= 0 || rectangle.height <= 0) return;
     bitmapData.fillRect(rectangle, 0);
     let sourceBitmap = windowModel.bitmapData;

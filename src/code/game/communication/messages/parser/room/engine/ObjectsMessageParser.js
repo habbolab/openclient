@@ -24,8 +24,8 @@ var ObjectsMessageParser = class {
     let habboMap = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) habboMap.add(wrapper.readInteger(), wrapper.readString());
-    let count2 = wrapper.readInteger();
-    for (let i = 0; i < count2; i++) {
+    let objectCount = wrapper.readInteger();
+    for (let i = 0; i < objectCount; i++) {
       let objectData = ObjectDataParser.parseObjectData(wrapper);
       if (objectData) {
         objectData.ownerName = habboMap.getValue(objectData.ownerId) ?? "";

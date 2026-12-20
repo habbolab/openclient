@@ -246,9 +246,13 @@ var PixelFontRenderer = class PixelFontRenderer {
   }
   isPointInContour(x, y, contour) {
     let inside = false;
-    for (let s = 0, o = contour.length - 1; s < contour.length; o = s++) {
-      let current = contour[s];
-      let previous = contour[o];
+    for (
+      let currentIndex = 0, previousIndex = contour.length - 1;
+      currentIndex < contour.length;
+      previousIndex = currentIndex++
+    ) {
+      let current = contour[currentIndex];
+      let previous = contour[previousIndex];
       if (
         current.y > y != previous.y > y &&
         x < ((previous.x - current.x) * (y - current.y)) / (previous.y - current.y || Number.EPSILON) + current.x

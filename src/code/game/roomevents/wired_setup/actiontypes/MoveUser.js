@@ -28,9 +28,9 @@ var MoveUser = class extends DefaultActionType {
     let radioButtonParam = new RadioButtonParam(9, "");
     radioButtonParam.iconAssetName = "rotate_cw";
     rotateParams.push(radioButtonParam);
-    let radioButtonParam2 = new RadioButtonParam(10, "");
-    radioButtonParam2.iconAssetName = "rotate_ccw";
-    rotateParams.push(radioButtonParam2);
+    let rotateCcwParam = new RadioButtonParam(10, "");
+    rotateCcwParam.iconAssetName = "rotate_ccw";
+    rotateParams.push(rotateCcwParam);
     this._rotateGroup = presetManager.createRadioGroup(rotateParams, null, 4);
     this._rotateGroup.selected = -1;
     wiredUIBuilder.addElements(

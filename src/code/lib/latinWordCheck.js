@@ -337,8 +337,8 @@ Font.prototype.forEachGlyph = function (text, x, y, fontSize, options, callback)
 Font.prototype.getPath = function (text, x, y, fontSize, options) {
   var path = new Path();
   this.forEachGlyph(text, x, y, fontSize, options, function (glyph, glyphX, glyphY, glyphFontSize) {
-    var path2 = glyph.getPath(glyphX, glyphY, glyphFontSize, options, this);
-    path.extend(path2);
+    var glyphPath = glyph.getPath(glyphX, glyphY, glyphFontSize, options, this);
+    path.extend(glyphPath);
   });
   return path;
 };
@@ -372,7 +372,7 @@ Font.prototype.getEnglishName = function (name) {
 };
 Font.prototype.validate = function () {
   var font = this;
-  function assert(r, a) {}
+  function assert(condition, message) {}
   __name(assert, "assert");
   function assertNamePresent(name) {
     var englishName = font.getEnglishName(name);
@@ -410,8 +410,8 @@ Font.prototype.toArrayBuffer = function () {
 };
 Font.prototype.download = function (fileName) {
   var englishName = this.getEnglishName("fontFamily");
-  var englishName2 = this.getEnglishName("fontSubfamily");
-  fileName = fileName || englishName.replace(/\s/g, "") + "-" + englishName2 + ".otf";
+  var subfamilyName = this.getEnglishName("fontSubfamily");
+  fileName = fileName || englishName.replace(/\s/g, "") + "-" + subfamilyName + ".otf";
   var fontBuffer = this.toArrayBuffer();
   if (isBrowser()) {
     if (((window.URL = window.URL || window.webkitURL), window.URL)) {
@@ -425,9 +425,9 @@ Font.prototype.download = function (fileName) {
       element.dispatchEvent(event);
     } else console.warn("Font file could not be downloaded. Try using a different browser.");
   } else {
-    var fs = requireFs();
+    var nodeFs = requireFs();
     var nodeBuffer = arrayBufferToNodeBuffer(fontBuffer);
-    fs.writeFileSync(fileName, nodeBuffer);
+    nodeFs.writeFileSync(fileName, nodeBuffer);
   }
 };
 Font.prototype.fsSelectionValues = {

@@ -268,7 +268,7 @@ var MarketplaceModel = class MarketplaceModel {
     this._itemStatsFurniId = offerItem.type;
     this.send(new GetMarketplaceItemStatsComposer(statsCategory, offerItem.type, posterId));
   }
-  proceedOfferMaking(result, t) {
+  proceedOfferMaking(result, tokenCount) {
     this._tokenPurchasePending = false;
     if (!(this._offerGroup == null || this._offerItems != null))
       switch (result) {

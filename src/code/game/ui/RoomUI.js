@@ -409,10 +409,16 @@ var RoomUI = class RoomUI extends Component {
       ? null
       : (this._freeFlowChat?.createNamePreviewBitmap(userName, styleId, width, activeRoomSession?.roomId) ?? null);
   }
-  createChatMessagePreviewBitmap(text, userName, styleId, chatType, s) {
+  createChatMessagePreviewBitmap(text, userName, styleId, chatType, chatBubbleWidthOverride) {
     return this._freeFlowChat == null
       ? null
-      : this._freeFlowChat.createChatMessagePreviewBitmap(text, userName, styleId | 0, chatType | 0, s | 0);
+      : this._freeFlowChat.createChatMessagePreviewBitmap(
+          text,
+          userName,
+          styleId | 0,
+          chatType | 0,
+          chatBubbleWidthOverride | 0,
+        );
   }
   get friendBarView() {
     return this._friendBarView;
@@ -521,8 +527,8 @@ var RoomUI = class RoomUI extends Component {
   hideWidget(widgetType) {
     this._desktop?.processEvent(new HideRoomWidgetEvent(widgetType));
   }
-  showGamePlayerName(e, t, r, a) {
-    this._desktop?.showGamePlayerName(e, t, r, a);
+  showGamePlayerName(gameObjectId, playerName, nameColor, durationMs) {
+    this._desktop?.showGamePlayerName(gameObjectId, playerName, nameColor, durationMs);
   }
   dispose() {
     if (!this.disposed) {
@@ -541,7 +547,7 @@ var RoomUI = class RoomUI extends Component {
       }
       this._roomWidgetFactory.dispose();
       this.disposeDesktop();
-      for (let e of Object.values(this._reusableDesktopWidgets)) e?.dispose();
+      for (let desktopWidget of Object.values(this._reusableDesktopWidgets)) desktopWidget?.dispose();
       this._reusableDesktopWidgets = {};
       this.removeUpdateReceiver(this);
       super.dispose();
@@ -705,20 +711,24 @@ var RoomUI = class RoomUI extends Component {
             this._desktop.layoutManager?.getChatContainer()?.setDisplayObject(this._freeFlowChat.displayObject);
           }
         }
-        for (let a of [RoomWidgetEnum.INFOSTAND_WIDGET, RoomWidgetEnum.LOCATION_WIDGET, RoomWidgetEnum.ROOM_TOOLS])
-          this.createDesktopWidget(a);
+        for (let widgetType of [
+          RoomWidgetEnum.INFOSTAND_WIDGET,
+          RoomWidgetEnum.LOCATION_WIDGET,
+          RoomWidgetEnum.ROOM_TOOLS,
+        ])
+          this.createDesktopWidget(widgetType);
         if (!this._desktop.roomSession?.isSpectatorMode) {
-          for (let a of [
+          for (let widgetType of [
             RoomWidgetEnum.ME_MENU_WIDGET,
             RoomWidgetEnum.CHAT_INPUT_WIDGET,
             RoomWidgetEnum.FRIEND_REQUEST,
           ])
-            this.createDesktopWidget(a);
+            this.createDesktopWidget(widgetType);
           if (this.getBoolean("avatar.widget.enabled")) {
             this.createDesktopWidget(RoomWidgetEnum.AVATAR_INFO);
           }
         }
-        for (let a of [
+        for (let widgetType of [
           RoomWidgetEnum.FURNI_PLACEHOLDER_WIDGET,
           RoomWidgetEnum.FURNI_CREDIT_WIDGET,
           RoomWidgetEnum.FURNI_STICKIE_WIDGET,
@@ -757,7 +767,7 @@ var RoomUI = class RoomUI extends Component {
           RoomWidgetEnum.ROOM_LINK,
           RoomWidgetEnum.CRAFTING,
         ])
-          this.createDesktopWidget(a);
+          this.createDesktopWidget(widgetType);
         if (!this.getBoolean("memenu.effects.widget.disabled")) {
           this.createDesktopWidget(RoomWidgetEnum.EFFECTS);
         }
@@ -777,28 +787,35 @@ var RoomUI = class RoomUI extends Component {
         return;
       }
       if (roomEngineEvent.type === RoomEngineRoomColorEvent.ROOM_COLOR && this._desktop != null) {
-        let r = roomEngineEvent;
-        if (r.bgOnly) {
+        let colorEvent = roomEngineEvent;
+        if (colorEvent.bgOnly) {
           this._desktop.setRoomViewColor(16777215, 255);
         } else {
-          this._desktop.setRoomViewColor(r.color, r.brightness, r.dimmerLighting);
+          this._desktop.setRoomViewColor(colorEvent.color, colorEvent.brightness, colorEvent.dimmerLighting);
         }
         return;
       }
       if (roomEngineEvent.type === RoomEngineZoomEvent.ROOM_ZOOM) {
-        let r = roomEngineEvent;
+        let zoomEvent = roomEngineEvent;
         if (
-          (r.isFlipForced && this._roomEngine?._rcd3705bdcee63e) ||
+          (zoomEvent.isFlipForced && this._roomEngine?._rcd3705bdcee63e) ||
           (this._desktop != null && !this._desktop._rc366822b81495c())
         )
           return;
         let activeRoomId = this._roomEngine?.activeRoomId ?? 0;
         let activeCanvasId = this.getActiveCanvasId(activeRoomId);
-        let canvasScale = r.level < 1 ? 0.5 : 1 << (Math.min(5, Math.floor(r.level)) - 1);
-        if (this._desktop != null && !r.isFlipForced) {
+        let canvasScale = zoomEvent.level < 1 ? 0.5 : 1 << (Math.min(5, Math.floor(zoomEvent.level)) - 1);
+        if (this._desktop != null && !zoomEvent.isFlipForced) {
           this._desktop.animateRoomCanvasScale(canvasScale);
         } else {
-          this._roomEngine?.setRoomCanvasScale(activeRoomId, activeCanvasId, canvasScale, null, null, r.isFlipForced);
+          this._roomEngine?.setRoomCanvasScale(
+            activeRoomId,
+            activeCanvasId,
+            canvasScale,
+            null,
+            null,
+            zoomEvent.isFlipForced,
+          );
         }
         return;
       }
@@ -807,9 +824,9 @@ var RoomUI = class RoomUI extends Component {
         return;
       }
       if (roomEngineEvent.type === RoomEngineHSLColorEnableEvent.ROOM_BACKGROUND_COLOR && this._desktop != null) {
-        let r = roomEngineEvent;
-        if (r.enable) {
-          this._desktop.setRoomBackgroundColor(r.hue, r.saturation, r.lightness);
+        let hslColorEvent = roomEngineEvent;
+        if (hslColorEvent.enable) {
+          this._desktop.setRoomBackgroundColor(hslColorEvent.hue, hslColorEvent.saturation, hslColorEvent.lightness);
         } else {
           this._desktop.setRoomBackgroundColor(0, 0, 0);
         }

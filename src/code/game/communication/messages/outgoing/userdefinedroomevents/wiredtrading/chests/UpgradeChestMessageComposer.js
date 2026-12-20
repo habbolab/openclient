@@ -3,9 +3,9 @@ var UpgradeChestMessageComposer = class {
     __name(this, "UpgradeChestMessageComposer");
   }
   _data = [];
-  constructor(chestId, t) {
+  constructor(chestId, amount) {
     this._data.push(chestId);
-    this._data.push(t);
+    this._data.push(amount);
   }
   get disposed() {
     return false;

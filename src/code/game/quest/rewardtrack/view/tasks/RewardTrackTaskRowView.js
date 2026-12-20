@@ -44,8 +44,8 @@ var RewardTrackTaskRowView = class {
       this.refreshBorder();
     }
   }
-  update(e) {
-    this._progressBar.update(e);
+  update(deltaMs) {
+    this._progressBar.update(deltaMs);
   }
   _onClick = __name(() => {
     this._owner.selectTask(this._task);

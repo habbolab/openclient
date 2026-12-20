@@ -95,14 +95,14 @@ var ValueOrVariableInputPreset = class ValueOrVariableInputPreset extends WiredU
   get anchorWindow() {
     return this._anchorWindow;
   }
-  onTextChanged = __name((...e) => {
+  onTextChanged = __name((...args) => {
     if (
       this._textField.text !== this._cachedText &&
       ((this._cachedText = this._textField.text), !this._silentTextChange)
     )
       for (let listener of this._textChangeListeners) listener(this._cachedText);
   }, "onTextChanged");
-  onVariableRegionClicked = __name((...e) => {
+  onVariableRegionClicked = __name((...args) => {
     this._onVariableRegionClick?.();
   }, "onVariableRegionClicked");
   static setBitmap(bitmapWrapperController, regionWindow, bitmapData) {

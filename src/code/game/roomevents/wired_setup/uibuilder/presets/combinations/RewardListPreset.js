@@ -19,12 +19,19 @@ var RewardListPreset = class extends WiredUIPreset {
     this._container = this._presetManager.createLayout("vertical_list_view");
     this._container.spacing = this._presetWiredStyle.genericVerticalSpacing;
     let text = this._presetManager.createText("Badge?", new TextParam(TextParam.MODE_STRETCH, false));
-    let text2 = this._presetManager.createText("Product/Badge code", new TextParam(TextParam.MODE_OVERFLOW, false));
+    let codeHeader = this._presetManager.createText(
+      "Product/Badge code",
+      new TextParam(TextParam.MODE_OVERFLOW, false),
+    );
     this._probabilityHeader = this._presetManager.createText(
       "Probability",
       new TextParam(TextParam.MODE_STRETCH, false),
     );
-    this._headerRow = this._presetManager.createSimpleListView(false, [text, text2, this._probabilityHeader], false);
+    this._headerRow = this._presetManager.createSimpleListView(
+      false,
+      [text, codeHeader, this._probabilityHeader],
+      false,
+    );
     this._rowsList = this._presetManager.createLayout("vertical_list_view");
     this._rowsList.spacing = this._presetWiredStyle.genericVerticalSpacing;
     this._rows = [];

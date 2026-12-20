@@ -38,29 +38,29 @@ var initGpuRenderTargetAdaptor = __esm(() => {
     destroy() {
       this._msaaRestore = null;
     }
-    copyToTexture(renderTarget, texture, origin, size, origin2) {
+    copyToTexture(renderTarget, texture, origin, size, destinationOrigin) {
       let renderer = this._renderer;
       this.finishRenderPass();
       let gpuTexture = this._getGpuColorTexture(renderTarget);
       let gpuSource = renderer.texture.getGpuSource(texture.source);
       renderer.encoder.commandEncoder.copyTextureToTexture(
         { texture: gpuTexture, origin },
-        { texture: gpuSource, origin: origin2 },
+        { texture: gpuSource, origin: destinationOrigin },
         size,
       );
       return texture;
     }
-    copyDepthTexture(renderTarget, targetTexture, origin, size, origin2) {
+    copyDepthTexture(renderTarget, targetTexture, origin, size, destinationOrigin) {
       let renderer = this._renderer;
       this.finishRenderPass();
       let texture = renderTarget.depthStencilAttachment.texture;
       let gpuSource = renderer.texture.getGpuSource(texture);
-      let gpuSource2 = renderer.texture.getGpuSource(targetTexture.source);
+      let gpuTarget = renderer.texture.getGpuSource(targetTexture.source);
       let ownsEncoder = renderer.encoder.commandEncoder === null;
       let commandEncoder = ownsEncoder ? renderer.gpu.device.createCommandEncoder() : renderer.encoder.commandEncoder;
       commandEncoder.copyTextureToTexture(
         { texture: gpuSource, origin },
-        { texture: gpuSource2, origin: origin2 },
+        { texture: gpuTarget, origin: destinationOrigin },
         { width: size.width, height: size.height },
       );
       if (ownsEncoder) {
@@ -121,10 +121,10 @@ var initGpuRenderTargetAdaptor = __esm(() => {
     }
     _beginRestoredPass(renderTarget, restoreIndices, commandEncoder, beginPass) {
       let msaaRestore = this._msaaRestore ?? (this._msaaRestore = new GpuMsaaRestore(this._renderer));
-      for (let d of restoreIndices)
-        msaaRestore.copy(commandEncoder, renderTarget, d, this._getGpuColorTexture(renderTarget, d));
+      for (let colorIndex of restoreIndices)
+        msaaRestore.copy(commandEncoder, renderTarget, colorIndex, this._getGpuColorTexture(renderTarget, colorIndex));
       let renderPass = beginPass();
-      for (let d of restoreIndices) msaaRestore.draw(renderPass, renderTarget, d);
+      for (let colorIndex of restoreIndices) msaaRestore.draw(renderPass, renderTarget, colorIndex);
       return renderPass;
     }
     _getGpuColorTexture(renderTarget, colorIndex = 0) {
@@ -278,9 +278,9 @@ var initGpuRenderTargetAdaptor = __esm(() => {
     }
     clear(renderTarget, clear = true, clearColor, viewport, mipLevel = 0, layer = 0) {
       if (!clear) return;
-      let { gpu: renderer, encoder: renderer2 } = this._renderer;
+      let { gpu: renderer, encoder } = this._renderer;
       let device = renderer.device;
-      if (renderer2.commandEncoder === null) {
+      if (encoder.commandEncoder === null) {
         let commandEncoder = device.createCommandEncoder();
         let { descriptor, restore: restoreIndices } = this._buildDescriptor(
           renderTarget,

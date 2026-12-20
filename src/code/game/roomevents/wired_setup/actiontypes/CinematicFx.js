@@ -12,7 +12,7 @@ var CinematicFx = class extends DefaultActionType {
   advancedAlwaysVisible() {
     return true;
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.cinematic.viewers";
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {

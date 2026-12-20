@@ -48,7 +48,7 @@ var FurniStackingHeightMap = class {
       this._isRoomTile[y * this._width + x] = isRoomTile;
     }
   }
-  validateLocation(x, y, width, height, ignoreX, ignoreY, ignoreWidth, ignoreHeight, f, tileHeight = -1) {
+  validateLocation(x, y, width, height, ignoreX, ignoreY, ignoreWidth, ignoreHeight, roomTileOnly, tileHeight = -1) {
     if (!this.validPosition(x, y) || !this.validPosition(x + width - 1, y + height - 1)) return false;
     if (ignoreX < 0 || ignoreX >= this._width) {
       ignoreX = 0;
@@ -65,7 +65,7 @@ var FurniStackingHeightMap = class {
       for (let j = x; j < x + width; j++)
         if (j < ignoreX || j >= ignoreX + ignoreWidth || i < ignoreY || i >= ignoreY + ignoreHeight) {
           let tileIndex = i * this._width + j;
-          if (f) {
+          if (roomTileOnly) {
             if (!this._isRoomTile[tileIndex]) return false;
           } else if (
             this._stackingBlocked[tileIndex] ||

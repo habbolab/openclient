@@ -3,11 +3,11 @@ var GetBadgeLeaderboardMessageComposer = class {
     __name(this, "GetBadgeLeaderboardMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(type, rarity, chunkIndex, chunkSize) {
+    this._data.push(type);
+    this._data.push(rarity);
+    this._data.push(chunkIndex);
+    this._data.push(chunkSize);
   }
   getMessageArray() {
     return this._data ?? [];

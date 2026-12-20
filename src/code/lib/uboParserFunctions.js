@@ -188,10 +188,10 @@ function generateUboSyncPolyfillWGSL(uboElements) {
   });
 }
 __name(generateUboSyncPolyfillWGSL, "generateUboSyncPolyfillWGSL");
-function generateUboSyncPolyfill(i, singleFunctions, arrayFunctionFactory) {
+function generateUboSyncPolyfill(uboElements, singleFunctions, arrayFunctionFactory) {
   let syncFunctions = {};
-  for (let key in i) {
-    let uboElement = i[key];
+  for (let key in uboElements) {
+    let uboElement = uboElements[key];
     let data = uboElement.data;
     let matched = false;
     syncFunctions[data.name] = { offset: uboElement.offset / 4, func: null };

@@ -56,13 +56,13 @@ var FurnitureRoomBackgroundColorLogic = class extends FurnitureMultiStateLogic {
     let intArrayStuffData = new IntArrayStuffData();
     intArrayStuffData.initializeFromRoomObjectModel(model);
     let value = intArrayStuffData.getValue(0);
-    let value2 = intArrayStuffData.getValue(1);
-    let value3 = intArrayStuffData.getValue(2);
+    let hue = intArrayStuffData.getValue(1);
+    let saturation = intArrayStuffData.getValue(2);
     let lightness = intArrayStuffData.getValue(3);
-    if (value > -1 && value2 > -1 && value3 > -1 && lightness > -1) {
+    if (value > -1 && hue > -1 && saturation > -1 && lightness > -1) {
       let modelController = this.object.getModelController();
-      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_HUE, value2);
-      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION, value3);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_HUE, hue);
+      modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION, saturation);
       modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_LIGHTNESS, lightness);
       this.object.setState(value, 0);
       this.eventDispatcher?.dispatchEvent?.(
@@ -70,8 +70,8 @@ var FurnitureRoomBackgroundColorLogic = class extends FurnitureMultiStateLogic {
           RoomObjectHSLColorEnableEvent.ROOM_BACKGROUND_COLOR,
           this.object,
           !!value,
-          value2,
-          value3,
+          hue,
+          saturation,
           lightness,
         ),
       );

@@ -11,7 +11,7 @@ var DesktopLayoutManager = class DesktopLayoutManager {
     this._layoutContainer?.dispose();
     this._layoutContainer = null;
   }
-  setLayout(layoutXml, windowManagerComponent, r) {
+  setLayout(layoutXml, windowManagerComponent, config) {
     if (layoutXml == null || windowManagerComponent == null) throw new Error("Unable to set room desktop layout.");
     this._layoutContainer = windowManagerComponent.buildFromXML(layoutXml, 0);
     if (this._layoutContainer == null) throw new Error("Failed to build layout from XML.");
@@ -81,20 +81,20 @@ var DesktopLayoutManager = class DesktopLayoutManager {
   }
   addRoomView(windowModel) {
     if (windowModel == null || this._layoutContainer == null) return false;
-    let childByTag = this._layoutContainer.getChildByTag(DesktopLayoutManager.ROOM_VIEW);
-    return childByTag == null ? false : (childByTag.addChild(windowModel), true);
+    let roomViewContainer = this._layoutContainer.getChildByTag(DesktopLayoutManager.ROOM_VIEW);
+    return roomViewContainer == null ? false : (roomViewContainer.addChild(windowModel), true);
   }
   get roomViewRect() {
     if (this._layoutContainer == null) return null;
-    let childByTag = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
-    if (childByTag == null) return null;
-    let rectangle = childByTag.rectangle;
+    let roomViewContainer = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
+    if (roomViewContainer == null) return null;
+    let rectangle = roomViewContainer.rectangle;
     return rectangle == null ? null : (rectangle.offset(this._layoutContainer.x, this._layoutContainer.y), rectangle);
   }
   getRoomView() {
     if (this._layoutContainer == null) return null;
-    let childByTag = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
-    return childByTag != null && childByTag.numChildren > 0 ? childByTag.getChildAt(0) : null;
+    let roomViewContainer = this._layoutContainer.findChildByTag(DesktopLayoutManager.ROOM_VIEW);
+    return roomViewContainer != null && roomViewContainer.numChildren > 0 ? roomViewContainer.getChildAt(0) : null;
   }
   getChatContainer() {
     return this._layoutContainer == null

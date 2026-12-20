@@ -199,9 +199,9 @@ var ChatStyleSelector = class ChatStyleSelector {
     let fontSizeItemWindow = this._fontSizeItemTemplate?.clone();
     if (fontSizeItemWindow == null) return null;
     fontSizeItemWindow.id = index;
-    let label2 = fontSizeItemWindow.findChildByName("label");
-    if (label2 != null) {
-      label2.caption = label;
+    let labelElement = fontSizeItemWindow.findChildByName("label");
+    if (labelElement != null) {
+      labelElement.caption = label;
     }
     fontSizeItemWindow.procedure = this.fontSizeItemWindowProcBound;
     return fontSizeItemWindow;

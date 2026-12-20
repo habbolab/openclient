@@ -15,12 +15,12 @@ var LimitedItemOverlayNumberBitmapGenerator = class LimitedItemOverlayNumberBitm
     let glyphAssets = [];
     let totalWidth = 0;
     let addGlyph = __name((digit) => {
-      let assetByName = assetLibraryCollection.getAssetByName(
+      let glyphAsset = assetLibraryCollection.getAssetByName(
         `${LimitedItemOverlayNumberBitmapGenerator.GLYPH_ASSET_PREFIX}${digit}`,
       );
-      if (assetByName != null) {
-        glyphAssets.push(assetByName);
-        totalWidth += assetByName.rectangle.width;
+      if (glyphAsset != null) {
+        glyphAssets.push(glyphAsset);
+        totalWidth += glyphAsset.rectangle.width;
       }
     }, "glyphBitmap");
     if (hundredThousands > 0) {

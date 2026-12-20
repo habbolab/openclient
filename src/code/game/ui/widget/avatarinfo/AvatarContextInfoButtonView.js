@@ -82,7 +82,7 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
     }
     this.activeView = this._window;
   }
-  getOffset(e) {
+  getOffset(targetRectangle) {
     let offset = -(this._activeView?.height ?? 0);
     if (
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_USER ||

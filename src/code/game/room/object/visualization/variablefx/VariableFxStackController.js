@@ -10,7 +10,7 @@ var VariableFxStackController = class {
     variableFxAssetProvider,
     variableFxRendererRegistry,
     stackedAdditionStack,
-    o,
+    layer,
     currentTime,
   ) {
     let statusUpdateId = variableFxStatusModelData == null ? -1 : variableFxStatusModelData.updateId;
@@ -29,7 +29,7 @@ var VariableFxStackController = class {
         let withIndex = variableFxStatusModelData.statusesByConfig.getWithIndex(i);
         for (let j = 0; j < withIndex.length; j++) {
           let key = withIndex.getKey(j);
-          let withIndex2 = withIndex.getWithIndex(j);
+          let status = withIndex.getWithIndex(j);
           let addition = this.getVariableFxAddition(stackedAdditionStack, configId, key);
           if (addition == null) {
             addition = new VariableFxStackAddition(
@@ -43,13 +43,13 @@ var VariableFxStackController = class {
           }
           stackedAdditionStack.add(
             addition,
-            o,
-            withIndex2.createdAt,
+            layer,
+            status.createdAt,
             configId,
             key,
             config == null ? 0 : config.stackOrder,
           );
-          if (addition.show(withIndex2, currentTime)) {
+          if (addition.show(status, currentTime)) {
             changed = true;
           }
           this.markSeen(habboMap, configId, key);

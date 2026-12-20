@@ -66,13 +66,13 @@ var InNeighborhood = class InNeighborhood extends DefaultSelectorType {
   mergedSelections() {
     return [[0, 0]];
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(index) {
     return "wiredfurni.params.sources.merged.title.neighborhood";
   }
-  setMergedType(e, t) {
-    this._userSourceSelected = t === WiredInputSourcePicker.USER_SOURCE;
+  setMergedType(index, type) {
+    this._userSourceSelected = type === WiredInputSourcePicker.USER_SOURCE;
   }
-  getMergedType(e) {
+  getMergedType(index) {
     return this._userSourceSelected ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;
   }
   get forceHidePickFurniInstructions() {
@@ -160,8 +160,8 @@ var InNeighborhood = class InNeighborhood extends DefaultSelectorType {
     for (let index = 0; index < InNeighborhood.DRAW_MODES.length && index < buttons.length; index += 1)
       this._drawButtonsByMode[InNeighborhood.DRAW_MODES[index]] = buttons[index];
     this.setMode(this._drawMode);
-    let simpleListView2 = presetManager.createSimpleListView(true, [this._floorEditor, simpleListView.alignRight()]);
-    let section = presetManager.createSection(this.l("neighborhood_selection"), simpleListView2);
+    let neighborhoodRow = presetManager.createSimpleListView(true, [this._floorEditor, simpleListView.alignRight()]);
+    let section = presetManager.createSection(this.l("neighborhood_selection"), neighborhoodRow);
     wiredUIBuilder.addElements(section);
   }
   get widthModifier() {

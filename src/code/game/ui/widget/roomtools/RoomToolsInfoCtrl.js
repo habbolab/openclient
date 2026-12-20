@@ -10,7 +10,7 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
   constructor(roomToolsWidget, windowManagerComponent, assetLibraryCollection) {
     super(roomToolsWidget, windowManagerComponent, assetLibraryCollection);
   }
-  showRoomInfo(e, roomName, ownerName, roomToolsInfoCtrlRoomTags) {
+  showRoomInfo(enterRoom, roomName, ownerName, roomToolsInfoCtrlRoomTags) {
     if (this._window == null) {
       let content = this._assets?.getAssetByName("room_tools_info_xml")?.content;
       this._window = content != null ? this._widget?.windowManager?.buildFromXML(content) : null;

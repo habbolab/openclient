@@ -89,7 +89,7 @@ var RecyclerModel = class RecyclerModel {
   getOwnItemsInRecycler() {
     return this._itemList?.getKeys() ?? [];
   }
-  init(e = null) {}
+  init(view = null) {}
   activate() {
     this.startRecycler();
   }
@@ -105,18 +105,18 @@ var RecyclerModel = class RecyclerModel {
   secondsToWait() {
     return 0;
   }
-  setNextRecycleAllowedTimestamp(e) {}
-  setSystemStatus(e, t) {}
-  setFinished(e, t) {}
+  setNextRecycleAllowedTimestamp(nextRecycleAllowedTimestamp) {}
+  setSystemStatus(systemStatus, timeoutSeconds) {}
+  setFinished(finishedStatus, prizeId) {}
   requestInitialization() {}
-  categorySwitch(e) {}
-  subCategorySwitch(e) {}
+  categorySwitch(categoryId) {}
+  subCategorySwitch(subCategoryId) {}
   closingInventoryView() {}
   getWindowContainer() {
     return null;
   }
   updateView() {}
-  selectItemById(e) {}
+  selectItemById(itemId) {}
   getSlotContent(slotIndex) {
     if (this._itemList == null || slotIndex < 0 || slotIndex >= this.numberOfSlots) return null;
     let withIndex = this._itemList.getWithIndex(slotIndex);
@@ -130,7 +130,7 @@ var RecyclerModel = class RecyclerModel {
       this.releaseFurni(withIndex.id);
     }
   }
-  placeObjectAtSlot(slotIndex, t, r, a, s, o = false) {
+  placeObjectAtSlot(slotIndex, objectId, category, typeId, extra, useFirstFreeSlot = false) {
     if (!(slotIndex < 0 || slotIndex >= this.numberOfSlots || !this.running)) {
       this.lockSelectedFurni();
     }
@@ -142,8 +142,8 @@ var RecyclerModel = class RecyclerModel {
   hasEnoughDuckets() {
     return true;
   }
-  setRoomSessionActive(e) {}
-  storePrizeTable(e) {}
+  setRoomSessionActive(roomSessionActive) {}
+  storePrizeTable(prizeLevels) {}
   getPrizeTable(callback) {
     callback?.([]);
     return [];

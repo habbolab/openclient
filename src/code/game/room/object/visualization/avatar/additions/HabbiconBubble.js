@@ -297,14 +297,14 @@ var HabbiconBubble = class HabbiconBubble {
       HabbiconBubble.FADE_IN_DURATION_MS + HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS,
     );
     let playbackDuration = this._runtimeAsset != null ? this._runtimeAsset.playbackDurationMs | 0 : 0;
-    let a = false;
-    let iconEndTime = this._bubbleStartTime + (a ? playbackDuration : iconDuration);
-    let fadeStartTime = a ? iconEndTime : iconEndTime - HabbiconBubble.FADE_OUT_DURATION_MS;
+    let usePlaybackDuration = false;
+    let iconEndTime = this._bubbleStartTime + (usePlaybackDuration ? playbackDuration : iconDuration);
+    let fadeStartTime = usePlaybackDuration ? iconEndTime : iconEndTime - HabbiconBubble.FADE_OUT_DURATION_MS;
     this._iconEndTime = iconEndTime;
-    this._backgroundEndTime = a
+    this._backgroundEndTime = usePlaybackDuration
       ? fadeStartTime + HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS
       : this._bubbleStartTime + backgroundDuration;
-    this._backgroundFadeOutStartTime = a
+    this._backgroundFadeOutStartTime = usePlaybackDuration
       ? fadeStartTime
       : this._backgroundEndTime - HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS;
     this._finishTime = Math.max(iconEndTime, this._backgroundEndTime);
@@ -325,13 +325,14 @@ var HabbiconBubble = class HabbiconBubble {
     let steps = this._runtimeAsset.steps;
     if (steps.length === 1) return steps[0];
     let totalDuration = 0;
-    for (let s of steps) totalDuration += Math.max(1, s.durationMs | 0);
+    for (let step of steps) totalDuration += Math.max(1, step.durationMs | 0);
     if (totalDuration <= 0) return steps[0];
     let position = elapsed;
     if (this._runtimeAsset.animated) position %= totalDuration;
     else if (position >= totalDuration) return steps[steps.length - 1];
     totalDuration = 0;
-    for (let s of steps) if (((totalDuration += Math.max(1, s.durationMs | 0)), position < totalDuration)) return s;
+    for (let step of steps)
+      if (((totalDuration += Math.max(1, step.durationMs | 0)), position < totalDuration)) return step;
     return steps[steps.length - 1];
   }
   getIntroOffsetY(elapsed) {
@@ -453,44 +454,44 @@ var HabbiconBubble = class HabbiconBubble {
     return (this._mirroredBitmapCache[cacheKey] ??= this.createMirroredBitmap(bitmapData));
   }
   static createMirroredBitmap(bitmapData) {
-    let bitmapData2 = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
+    let mirrored = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
     let flashMatrix = new FlashMatrix();
     flashMatrix.scale(-1, 1);
     flashMatrix.translate(bitmapData.width, 0);
-    bitmapData2.draw(bitmapData, flashMatrix, null, null, null, false);
-    return bitmapData2;
+    mirrored.draw(bitmapData, flashMatrix, null, null, null, false);
+    return mirrored;
   }
   static createOutlineBitmap(bitmapData) {
-    let bitmapData2 = new BitmapData(
+    let outlined = new BitmapData(
       bitmapData.width + this.OUTLINE_THICKNESS * 2,
       bitmapData.height + this.OUTLINE_THICKNESS * 2,
       true,
       0,
     );
-    let bitmapData3 = new BitmapData(bitmapData.width, bitmapData.height, true, this.OUTLINE_COLOR);
+    let silhouette = new BitmapData(bitmapData.width, bitmapData.height, true, this.OUTLINE_COLOR);
     let flashPoint = new FlashPoint();
-    bitmapData3.copyChannel(bitmapData, bitmapData.rect, flashPoint, BitmapDataChannel.ALPHA, BitmapDataChannel.ALPHA);
+    silhouette.copyChannel(bitmapData, bitmapData.rect, flashPoint, BitmapDataChannel.ALPHA, BitmapDataChannel.ALPHA);
     for (let i = -this.OUTLINE_THICKNESS; i <= this.OUTLINE_THICKNESS; i++)
       for (let j = -this.OUTLINE_THICKNESS; j <= this.OUTLINE_THICKNESS; j++)
         if (!(j === 0 && i === 0)) {
           flashPoint.x = this.OUTLINE_THICKNESS + j;
           flashPoint.y = this.OUTLINE_THICKNESS + i;
-          bitmapData2.copyPixels(bitmapData3, bitmapData3.rect, flashPoint, null, null, true);
+          outlined.copyPixels(silhouette, silhouette.rect, flashPoint, null, null, true);
         }
-    bitmapData3.dispose();
-    return bitmapData2;
+    silhouette.dispose();
+    return outlined;
   }
   static getBackgroundShadowBitmap(bitmapData, cacheKey) {
     return (this._backgroundShadowBitmapCache[cacheKey] ??= this.createBackgroundShadowBitmap(bitmapData));
   }
   static createBackgroundShadowBitmap(bitmapData) {
-    let bitmapData2 = new BitmapData(
+    let shadowBitmap = new BitmapData(
       bitmapData.width + this.BACKGROUND_SHADOW_PADDING * 2,
       bitmapData.height + this.BACKGROUND_SHADOW_PADDING * 2,
       true,
       0,
     );
-    let bitmapData3 = new BitmapData(bitmapData2.width, bitmapData2.height, true, 0);
+    let shadowLayer = new BitmapData(shadowBitmap.width, shadowBitmap.height, true, 0);
     let alphaSource = new BitmapData(
       bitmapData.width,
       bitmapData.height,
@@ -513,12 +514,12 @@ var HabbiconBubble = class HabbiconBubble {
       BitmapDataChannel.ALPHA,
       BitmapDataChannel.ALPHA,
     );
-    bitmapData3.copyPixels(alphaSource, alphaSource.rect, flashPoint, null, null, true);
-    bitmapData3.colorTransform(bitmapData3.rect, new ColorTransform(1, 1, 1, this.BACKGROUND_SHADOW_ALPHA));
-    bitmapData2.applyFilter(bitmapData3, bitmapData3.rect, new FlashPoint(), blurFilter);
+    shadowLayer.copyPixels(alphaSource, alphaSource.rect, flashPoint, null, null, true);
+    shadowLayer.colorTransform(shadowLayer.rect, new ColorTransform(1, 1, 1, this.BACKGROUND_SHADOW_ALPHA));
+    shadowBitmap.applyFilter(shadowLayer, shadowLayer.rect, new FlashPoint(), blurFilter);
     alphaSource.dispose();
-    bitmapData3.dispose();
-    return bitmapData2;
+    shadowLayer.dispose();
+    return shadowBitmap;
   }
   static drawBitmapLayer(target, layer, x, y, alpha) {
     if (alpha <= 0) return;

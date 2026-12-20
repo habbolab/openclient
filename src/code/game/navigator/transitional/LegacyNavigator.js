@@ -102,26 +102,26 @@ var LegacyNavigator = class {
   send(messageComposer, t = false) {
     this.requireOldNavigator().send(messageComposer, t);
   }
-  getXmlWindow(e, t = 1) {
-    return this.requireOldNavigator().getXmlWindow(e, t);
+  getXmlWindow(name, layer = 1) {
+    return this.requireOldNavigator().getXmlWindow(name, layer);
   }
-  getText(e) {
-    return this.requireOldNavigator().getText(e);
+  getText(key) {
+    return this.requireOldNavigator().getText(key);
   }
-  registerParameter(e, t, r, a) {
-    return this.requireOldNavigator().registerParameter(e, t, r, a);
+  registerParameter(key, parameter, value, separator) {
+    return this.requireOldNavigator().registerParameter(key, parameter, value, separator);
   }
-  getButton(e, t, callback, a = 0, s = 0, o = 0) {
-    return this.requireOldNavigator().getButton(e, t, callback, a, s, o);
+  getButton(name, imageName, callback, x = 0, y = 0, id = 0) {
+    return this.requireOldNavigator().getButton(name, imageName, callback, x, y, id);
   }
-  refreshButton(e, t, r, callback, s, o) {
-    this.requireOldNavigator().refreshButton(e, t, r, callback, s, o);
+  refreshButton(parent, name, visible, callback, id, imageName) {
+    this.requireOldNavigator().refreshButton(parent, name, visible, callback, id, imageName);
   }
-  getButtonImage(e, t = "_png") {
-    return this.requireOldNavigator().getButtonImage(e, t);
+  getButtonImage(name, suffix = "_png") {
+    return this.requireOldNavigator().getButtonImage(name, suffix);
   }
-  openCatalogClubPage(e) {
-    this.requireOldNavigator().openCatalogClubPage(e);
+  openCatalogClubPage(source) {
+    this.requireOldNavigator().openCatalogClubPage(source);
   }
   openCatalogRoomAdsPage() {
     this.requireOldNavigator().openCatalogRoomAdsPage();
@@ -141,23 +141,23 @@ var LegacyNavigator = class {
   goToMainView() {
     this._roomCreateViewCtrl.hide();
   }
-  reportRoomFromWeb(e, t) {
-    this.requireOldNavigator().enterRoomWebRequest(e, true, t ?? void 0);
+  reportRoomFromWeb(globalRoomId, reportedName) {
+    this.requireOldNavigator().enterRoomWebRequest(globalRoomId, true, reportedName ?? void 0);
   }
-  goToRoom(roomId, t, r = "", a = -1, s = false) {
-    this.requireOldNavigator().goToRoom(roomId, false, r, a, s);
+  goToRoom(roomId, closeMainView, password = "", resultIndex = -1, skipOpc = false) {
+    this.requireOldNavigator().goToRoom(roomId, false, password, resultIndex, skipOpc);
   }
-  isPerkAllowed(e) {
-    return this.requireOldNavigator().isPerkAllowed(e);
+  isPerkAllowed(perk) {
+    return this.requireOldNavigator().isPerkAllowed(perk);
   }
-  trackGoogle(e, t, r = -1) {
-    this.requireOldNavigator().trackGoogle(e, t);
+  trackGoogle(category, action, value = -1) {
+    this.requireOldNavigator().trackGoogle(category, action);
   }
   getBoolean(propertyKey) {
     return this.requireOldNavigator().getBoolean(propertyKey);
   }
-  getInteger(e, t) {
-    return this.requireOldNavigator().getInteger(e, t);
+  getInteger(key, defaultValue) {
+    return this.requireOldNavigator().getInteger(key, defaultValue);
   }
   get events() {
     return this._newNavigator().events;
@@ -175,7 +175,7 @@ var LegacyNavigator = class {
   performGuildBaseSearch() {
     this._newNavigator().performSearch("groups");
   }
-  performCompetitionRoomsSearch(e, t) {
+  performCompetitionRoomsSearch(goalId, pageIndex) {
     this._newNavigator().performSearch("competition");
   }
   showOwnRooms() {
@@ -184,19 +184,19 @@ var LegacyNavigator = class {
   goToPrivateRoom(roomId) {
     this._newNavigator().goToRoom(roomId);
   }
-  hasRoomRightsButIsNotOwner(e) {
-    return this.requireOldNavigator().hasRoomRightsButIsNotOwner(e);
+  hasRoomRightsButIsNotOwner(roomId) {
+    return this.requireOldNavigator().hasRoomRightsButIsNotOwner(roomId);
   }
-  removeRoomRights(e) {
-    this.requireOldNavigator().removeRoomRights(e);
+  removeRoomRights(flatId) {
+    this.requireOldNavigator().removeRoomRights(flatId);
   }
-  goToRoomNetwork(e, t) {
-    this.requireOldNavigator().goToRoomNetwork(e, t);
+  goToRoomNetwork(roomId, useHomeRoom) {
+    this.requireOldNavigator().goToRoomNetwork(roomId, useHomeRoom);
   }
   startRoomCreation() {
     this._newNavigator().createRoom();
   }
-  openNavigator(e = null) {
+  openNavigator(position = null) {
     this._newNavigator().open();
   }
   closeNavigator() {
@@ -208,8 +208,8 @@ var LegacyNavigator = class {
   get enteredGuestRoomData() {
     return this.requireOldNavigator().enteredGuestRoomData;
   }
-  showToolbarHover(e) {}
-  hideToolbarHover(e) {}
+  showToolbarHover(position) {}
+  hideToolbarHover(delayed) {}
   toggleRoomInfoVisibility() {
     this._roomInfoViewCtrl.toggle();
   }
@@ -245,14 +245,14 @@ var LegacyNavigator = class {
   get disposed() {
     return this._oldNavigator == null;
   }
-  openCatalogRoomAdsExtendPage(e, t, r, a) {
-    this.requireOldNavigator().openCatalogRoomAdsExtendPage(e, t, r, a);
+  openCatalogRoomAdsExtendPage(name, description, expirationTime, categoryId) {
+    this.requireOldNavigator().openCatalogRoomAdsExtendPage(name, description, expirationTime, categoryId);
   }
   getProperty(propertyKey) {
     return this.requireOldNavigator().getProperty(propertyKey);
   }
-  trackNavigationDataPoint(e, t, r = "", a = 0) {
-    this.requireOldNavigator().trackNavigationDataPoint(e, t, r, a);
+  trackNavigationDataPoint(type, action, extraString = "", extraInt = 0) {
+    this.requireOldNavigator().trackNavigationDataPoint(type, action, extraString, extraInt);
   }
   isFavouriteRoom(roomId) {
     return this.requireOldNavigator().isFavouriteRoom(roomId);

@@ -66,9 +66,9 @@ var RoomPlaneBitmapMaskParser = class {
       let maskCategory = this.getMaskCategory(i);
       let maskLocation = this.getMaskLocation(i);
       if (maskType == null || maskCategory == null || maskLocation == null) continue;
-      let xmlElement2 = createXmlElement("planeMask", { id: i, type: maskType, category: maskCategory });
-      xmlElement2.appendChildElement("location", { x: maskLocation.x, y: maskLocation.y, z: maskLocation.z });
-      xmlElement.appendChild(xmlElement2);
+      let maskElement = createXmlElement("planeMask", { id: i, type: maskType, category: maskCategory });
+      maskElement.appendChildElement("location", { x: maskLocation.x, y: maskLocation.y, z: maskLocation.z });
+      xmlElement.appendChild(maskElement);
     }
     return xmlElement;
   }

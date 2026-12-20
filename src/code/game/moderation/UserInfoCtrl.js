@@ -95,8 +95,8 @@ var UserInfoCtrl = class UserInfoCtrl {
             ? `${Math.round(seconds / UserInfoCtrl.SECONDS_PER_DAY)} days ago`
             : `${Math.round(seconds / UserInfoCtrl.SECONDS_PER_YEAR)} years ago`;
   }
-  logEvent(e, t) {
-    this._main.logEvent(e, t);
+  logEvent(action, type) {
+    this._main.logEvent(action, type);
   }
   trackAction(action) {
     if (this._issueHandler == null || this._issueHandler.disposed) {
@@ -163,19 +163,19 @@ var UserInfoCtrl = class UserInfoCtrl {
     return infoWindow;
   }
   setAlertTxt(infoWindow, name, count) {
-    let childByName = infoWindow.findChildByName(name);
-    let childByName2 = infoWindow.findChildByName(`view_${name}`);
-    if (childByName2 != null) {
-      childByName2.visible = count > 0;
+    let countWindow = infoWindow.findChildByName(name);
+    let viewWindow = infoWindow.findChildByName(`view_${name}`);
+    if (viewWindow != null) {
+      viewWindow.visible = count > 0;
     }
-    if (childByName != null) {
-      childByName.caption = `${count}`;
+    if (countWindow != null) {
+      countWindow.caption = `${count}`;
     }
   }
   setTxt(infoWindow, name, value, fallback = "") {
-    let childByName = infoWindow.findChildByName(name);
-    if (childByName != null) {
-      childByName.caption = value == null || value.length === 0 ? fallback : value;
+    let textWindow = infoWindow.findChildByName(name);
+    if (textWindow != null) {
+      textWindow.caption = value == null || value.length === 0 ? fallback : value;
     }
   }
   onChatlogButton = __name((event) => {

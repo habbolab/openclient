@@ -87,9 +87,9 @@ var ConnectedAccountsSettingsView = class {
     return this._toolbar.localization?.getLocalization(key, defaultValue) ?? defaultValue;
   }
   setCaption(name, caption) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.caption = caption;
+    let element = this._window?.findChildByName(name);
+    if (element != null) {
+      element.caption = caption;
     }
   }
   refresh() {
@@ -100,10 +100,10 @@ var ConnectedAccountsSettingsView = class {
     accounts.destroyListItems();
     this._identitiesByUnlinkButton.clear();
     for (let identity of this._identities) {
-      let d = rowTemplate.clone();
-      let provider = d.findChildByName("provider");
-      let email = d.findChildByName("email");
-      let unlink = d.findChildByName("unlink");
+      let row = rowTemplate.clone();
+      let provider = row.findChildByName("provider");
+      let email = row.findChildByName("email");
+      let unlink = row.findChildByName("unlink");
       if (provider != null) {
         provider.caption = this.getProviderName(identity.provider);
         if (identity.email === "") {
@@ -113,8 +113,8 @@ var ConnectedAccountsSettingsView = class {
       if (email != null) {
         email.caption = identity.email;
       }
-      let googleIcon = d.findChildByName("google_icon");
-      let facebookIcon = d.findChildByName("facebook_icon");
+      let googleIcon = row.findChildByName("google_icon");
+      let facebookIcon = row.findChildByName("facebook_icon");
       if (identity.provider === LinkedAccountProvider.GOOGLE && googleIcon != null) {
         let accountProviderGooglePng = this._toolbar.assets.getAssetByName("account_provider_google_png");
         if (
@@ -135,13 +135,13 @@ var ConnectedAccountsSettingsView = class {
         }
         this._identitiesByUnlinkButton.set(unlink, identity);
       }
-      accounts.addListItem(d);
+      accounts.addListItem(row);
     }
     let width = accounts.visibleRegion.width;
     for (let i = 0; i < accounts.numListItems; i++) {
-      let d = accounts.getListItemAt(i);
-      if (d != null) {
-        d.width = width;
+      let listItem = accounts.getListItemAt(i);
+      if (listItem != null) {
+        listItem.width = width;
       }
     }
     accounts.arrangeListItems();

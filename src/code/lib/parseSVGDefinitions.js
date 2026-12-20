@@ -1,5 +1,5 @@
-function parseSVGDefinitions(i, context) {
-  let defsElements = i.querySelectorAll("defs");
+function parseSVGDefinitions(svgElement, context) {
+  let defsElements = svgElement.querySelectorAll("defs");
   for (let i = 0; i < defsElements.length; i++) {
     let defsElement = defsElements[i];
     for (let j = 0; j < defsElement.children.length; j++) {
@@ -39,14 +39,14 @@ function parseGradientColorStops(element) {
   return colorStops;
 }
 function parseLinearGradient(element) {
-  let x1 = parseGradientCoordinate(element, "x1", 0);
-  let y1 = parseGradientCoordinate(element, "y1", 0);
-  let x2 = parseGradientCoordinate(element, "x2", 1);
-  let y2 = parseGradientCoordinate(element, "y2", 0);
+  let startX = parseGradientCoordinate(element, "x1", 0);
+  let startY = parseGradientCoordinate(element, "y1", 0);
+  let endX = parseGradientCoordinate(element, "x2", 1);
+  let endY = parseGradientCoordinate(element, "y2", 0);
   return new PixiFillGradient({
     type: "linear",
-    start: { x: x1, y: y1 },
-    end: { x: x2, y: y2 },
+    start: { x: startX, y: startY },
+    end: { x: endX, y: endY },
     textureSpace: parseGradientTextureSpace(element),
     colorStops: parseGradientColorStops(element),
   });

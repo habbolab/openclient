@@ -26,8 +26,8 @@ var CommunicationUtils = class CommunicationUtils {
   static get forcedAutoLoginEnabled() {
     return CommunicationUtils._forcedAutoLoginEnabled;
   }
-  static set forcedAutoLoginEnabled(e) {
-    CommunicationUtils._forcedAutoLoginEnabled = e;
+  static set forcedAutoLoginEnabled(enabled) {
+    CommunicationUtils._forcedAutoLoginEnabled = enabled;
   }
   static resetPassword() {
     CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_PASSWORD, "");
@@ -70,13 +70,13 @@ var CommunicationUtils = class CommunicationUtils {
   }
   static decodeFromBitmap(bitmapData) {
     let flashPoint = new FlashPoint(4, 39);
-    let flashPoint2 = new FlashPoint(80, 30);
+    let regionSize = new FlashPoint(80, 30);
     let decoded = "";
     let bitIndex = 0;
     let currentByte = 0;
     let rowOffset = 0;
-    for (let i = flashPoint.y; i < flashPoint.y + flashPoint2.y; i++) {
-      for (let j = flashPoint.x; j < flashPoint.x + flashPoint2.x; j++) {
+    for (let i = flashPoint.y; i < flashPoint.y + regionSize.y; i++) {
+      for (let j = flashPoint.x; j < flashPoint.x + regionSize.x; j++) {
         let pixel32 = bitmapData.getPixel32(j, i + rowOffset);
         let channels = [(pixel32 >>> 24) & 255, (pixel32 >>> 16) & 255, (pixel32 >>> 8) & 255, pixel32 & 255];
         for (let k = 1; k < 4; k++) {
@@ -129,10 +129,10 @@ var CommunicationUtils = class CommunicationUtils {
       let fontList = fontNames.join(",");
       let source = `${userAgent}#${serverString}#${timezoneOffset}#${plugins}#${fontList}`;
       let byteArray = new ByteArray();
-      let md5 = new MD5();
+      let md5Hasher = new MD5();
       let hash = "";
       byteArray.writeUTFBytes(source);
-      hash = Hex.fromArray(md5.hash(byteArray), false);
+      hash = Hex.fromArray(md5Hasher.hash(byteArray), false);
       return plugins.length === 0 ? `~${hash}` : hash;
     } catch {}
     return "";

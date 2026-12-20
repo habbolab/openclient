@@ -6,10 +6,10 @@ var ChronoMaskFilterPreset = class extends WiredUIPreset {
   constructor(roomEvents, presetManager, presetWiredStyle) {
     super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(labels, t = 1) {
+  setupPreset(labels, columns = 1) {
     let options = [];
     for (let i = 0; i < labels.length; i += 1) options.push(new CheckboxOptionParam(labels[i], i));
-    this._checkboxGroup = this._presetManager.createCheckboxGroup(options, null, t);
+    this._checkboxGroup = this._presetManager.createCheckboxGroup(options, null, columns);
   }
   get mask() {
     return this._checkboxGroup.mask;

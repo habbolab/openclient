@@ -31,11 +31,11 @@ var ChatTabLayout = class {
   static calculateLayout(textField, text, textFormat, styleSheet, width, fontSizeScale) {
     let rowCells = [];
     let allCells = [];
-    for (let w of text.split(`
+    for (let line of text.split(`
 `)) {
-      let I = w.split(ChatMarkup.TABLE_TAB_MARKER);
-      rowCells.push(I);
-      for (let cell of I) allCells.push(cell);
+      let cells = line.split(ChatMarkup.TABLE_TAB_MARKER);
+      rowCells.push(cells);
+      for (let cell of cells) allCells.push(cell);
     }
     let measurementGuard = this.createMeasurementGuard(text);
     let measurementHtml =
@@ -51,13 +51,13 @@ var ChatTabLayout = class {
     let terminalRows = [];
     let cellIndex = 0;
     for (let i = 0; i < rowCells.length; i++) {
-      let I = rowCells[i];
-      for (let j = 0; j < I.length; j++) {
+      let cells = rowCells[i];
+      for (let j = 0; j < cells.length; j++) {
         let cellWidth = this.getCellWidth(textField, cellIndex, measurementGuard);
-        if (j < I.length - 1 && (columnWidths[j] == null || cellWidth > columnWidths[j])) {
+        if (j < cells.length - 1 && (columnWidths[j] == null || cellWidth > columnWidths[j])) {
           columnWidths[j] = cellWidth;
         }
-        if (j === I.length - 1 && I.length > 1) {
+        if (j === cells.length - 1 && cells.length > 1) {
           terminalRows[i] = !this.hasVisibleContent(textField, cellIndex, measurementGuard);
         }
         cellIndex++;
@@ -66,8 +66,8 @@ var ChatTabLayout = class {
     let columnGap = Math.max(1, Math.round(this.COLUMN_GAP * fontSizeScale)) | 0;
     let tabStop = 0;
     let tabStops = [];
-    for (let w of columnWidths) {
-      tabStop = (tabStop + (Math.ceil(Number(w)) | 0) + columnGap) | 0;
+    for (let columnWidth of columnWidths) {
+      tabStop = (tabStop + (Math.ceil(Number(columnWidth)) | 0) + columnGap) | 0;
       tabStops.push(tabStop);
     }
     return { tabStops, terminalRows };

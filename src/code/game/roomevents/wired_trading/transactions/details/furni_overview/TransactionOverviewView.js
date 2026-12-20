@@ -51,9 +51,9 @@ var TransactionOverviewView = class TransactionOverviewView {
       this._window = null;
       this._itemTemplate?.dispose();
       this._itemTemplate = null;
-      for (let e of this._shownViews) this.recycleView(e);
+      for (let view of this._shownViews) this.recycleView(view);
       this._shownViews = [];
-      for (let e of this._recycledViews) e.dispose();
+      for (let view of this._recycledViews) view.dispose();
       this._recycledViews = [];
       this._parentController = null;
       this._disposed = true;

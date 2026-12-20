@@ -12,10 +12,10 @@ var MoveFurni = class extends DefaultActionType {
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let radioButtonParam = new RadioButtonParam(0, this.l("movefurni.0"), null, null, true);
-    let radioButtonParam2 = new RadioButtonParam(4, "");
-    radioButtonParam2.iconAssetName = "move_0";
-    let radioButtonParam3 = new RadioButtonParam(8, "");
-    radioButtonParam3.iconAssetName = "move_1";
+    let moveParam0 = new RadioButtonParam(4, "");
+    moveParam0.iconAssetName = "move_0";
+    let moveParam1 = new RadioButtonParam(8, "");
+    moveParam1.iconAssetName = "move_1";
     let moveParam2 = new RadioButtonParam(5, "");
     moveParam2.iconAssetName = "move_2";
     let moveParam3 = new RadioButtonParam(9, "");
@@ -37,8 +37,8 @@ var MoveFurni = class extends DefaultActionType {
     this._moveGroup = presetManager.createRadioGroup(
       [
         radioButtonParam,
-        radioButtonParam2,
-        radioButtonParam3,
+        moveParam0,
+        moveParam1,
         moveParam2,
         moveParam3,
         moveParam4,

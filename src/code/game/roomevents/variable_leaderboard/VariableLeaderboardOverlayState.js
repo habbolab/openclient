@@ -52,13 +52,13 @@ var VariableLeaderboardOverlayState = class {
       return false;
     this._subscribedVariableId = this._selectedVariableId;
     this._paging.replaceSubscribedChunks(sortedChunkIndices);
-    for (let a in this._chunkStates)
-      if (!sortedChunkIndices.includes(Number(a) | 0)) {
-        delete this._chunkStates[a];
+    for (let chunkKey in this._chunkStates)
+      if (!sortedChunkIndices.includes(Number(chunkKey) | 0)) {
+        delete this._chunkStates[chunkKey];
       }
-    for (let a of sortedChunkIndices)
-      if (this._chunkStates[String(a)] == null) {
-        this._chunkStates[String(a)] = new VariableLeaderboardChunkState();
+    for (let chunkIndex of sortedChunkIndices)
+      if (this._chunkStates[String(chunkIndex)] == null) {
+        this._chunkStates[String(chunkIndex)] = new VariableLeaderboardChunkState();
       }
     return true;
   }

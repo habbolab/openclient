@@ -40,7 +40,7 @@ var ProfilerOutput = class ProfilerOutput {
       if (visible) {
         this._window.activate();
         this._core.setProfilerMode(true);
-        this._core.queueInterface(new IIDProfilerForProfilerOutput(), (t, profiler) => {
+        this._core.queueInterface(new IIDProfilerForProfilerOutput(), (identifier, profiler) => {
           this.profiler = profiler;
         });
         return;
@@ -99,7 +99,7 @@ var ProfilerOutput = class ProfilerOutput {
       }
     }
   }, "profilerWindowEventProc");
-  refresh = __name((e) => {
+  refresh = __name((event) => {
     if (!this._window || !this._profilerComponent) return;
     this._windowToTaskMap.reset();
     let profilerAgentsInArray = this._profilerComponent.getProfilerAgentsInArray();

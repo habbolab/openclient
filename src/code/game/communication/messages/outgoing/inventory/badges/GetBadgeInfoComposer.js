@@ -3,8 +3,8 @@ var GetBadgeInfoComposer = class {
     __name(this, "GetBadgeInfoComposer");
   }
   _data;
-  constructor(e) {
-    this._data = [e];
+  constructor(badgeCode) {
+    this._data = [badgeCode];
   }
   getMessageArray() {
     return this._data ?? [];

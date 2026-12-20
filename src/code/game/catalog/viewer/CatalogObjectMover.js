@@ -21,8 +21,8 @@ var CatalogObjectMover = class CatalogObjectMover {
     this._roomEngine = null;
     this._state = false;
   }
-  imageReady(e, bitmapData) {}
-  imageFailed(e) {}
+  imageReady(imageId, bitmapData) {}
+  imageFailed(imageId) {}
   onMainContainerEvent(windowEvent, windowModel, selectedRoomObjectData) {
     if (this._roomEngine == null) return;
     let mouseEvent = windowEvent;

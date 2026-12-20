@@ -46,16 +46,16 @@ var DateMatches = class extends TimeBasedCondition {
   }
   readIntParamsFromForm() {
     let filter = this._dayFilter.getFilter("day");
-    let filter2 = this._yearFilter.getFilter("year");
+    let yearFilter = this._yearFilter.getFilter("year");
     return [
       filter.useFilter ? 1 : 0,
-      filter2.useFilter ? 1 : 0,
+      yearFilter.useFilter ? 1 : 0,
       this._weekdayFilter.mask,
       filter.min,
       filter.max,
       this._monthFilter.mask,
-      filter2.min,
-      filter2.max,
+      yearFilter.min,
+      yearFilter.max,
     ];
   }
   buildWeekdayLabels() {

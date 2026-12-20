@@ -141,9 +141,9 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
     }
   }, "onButtonClicked");
   setBitmapWrapperContent(elementName, bitmapData) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName != null && bitmapData != null) {
-      childByName.bitmap = bitmapData.clone();
+    let element = this._window?.findChildByName(elementName);
+    if (element != null && bitmapData != null) {
+      element.bitmap = bitmapData.clone();
     }
   }
 };

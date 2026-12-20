@@ -45,11 +45,11 @@ var Effect = class {
   }
   get secondsLeft() {
     if (this._isActive && this._activationDate != null) {
-      let e = this._storedSecondsLeft - Math.floor((Date.now() - this._activationDate.valueOf()) / 1e3);
-      if (e < 0) {
-        e = 0;
+      let remainingSeconds = this._storedSecondsLeft - Math.floor((Date.now() - this._activationDate.valueOf()) / 1e3);
+      if (remainingSeconds < 0) {
+        remainingSeconds = 0;
       }
-      return e;
+      return remainingSeconds;
     }
     return this._storedSecondsLeft;
   }

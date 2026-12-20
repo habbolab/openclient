@@ -157,20 +157,13 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
       if (shopCollection != null && shopCollection.collectionId === collectionId) return shopCollection;
     return null;
   }
-  getCollectionTotal(unknownHabboCommunicationMessagesParserHabbicons3) {
-    return unknownHabboCommunicationMessagesParserHabbicons3 == null ||
-      unknownHabboCommunicationMessagesParserHabbicons3.habbicons == null
-      ? 0
-      : unknownHabboCommunicationMessagesParserHabbicons3.habbicons.length;
+  getCollectionTotal(shopCollection) {
+    return shopCollection == null || shopCollection.habbicons == null ? 0 : shopCollection.habbicons.length;
   }
-  getCollectionOwnedCount(unknownHabboCommunicationMessagesParserHabbicons3) {
+  getCollectionOwnedCount(shopCollection) {
     let ownedCount = 0;
-    if (
-      unknownHabboCommunicationMessagesParserHabbicons3 == null ||
-      unknownHabboCommunicationMessagesParserHabbicons3.habbicons == null
-    )
-      return 0;
-    for (let habbicon of unknownHabboCommunicationMessagesParserHabbicons3.habbicons)
+    if (shopCollection == null || shopCollection.habbicons == null) return 0;
+    for (let habbicon of shopCollection.habbicons)
       if (habbicon != null && this.isOwnedState(habbicon.state)) {
         ownedCount++;
       }

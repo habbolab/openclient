@@ -112,9 +112,9 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       if (window.content.numChildren > 0) {
         window.content.removeChildAt(0);
       }
-      let window2 = this.createWindow(productPage);
-      if (window2 != null) {
-        window.content.addChild(window2);
+      let pageWindow = this.createWindow(productPage);
+      if (pageWindow != null) {
+        window.content.addChild(pageWindow);
       }
     }
     switch (productPage) {

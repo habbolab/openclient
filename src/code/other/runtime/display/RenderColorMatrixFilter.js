@@ -283,9 +283,9 @@ var RenderColorMatrixFilter = class extends ColorMatrixFilter {
   static {
     __name(this, "RenderColorMatrixFilter");
   }
-  destroy(e = false) {
+  destroy(destroyOptions = false) {
     if (this._destroyed) return;
     this.resources.colorMatrixUniforms.buffer?.destroy();
-    super.destroy(e);
+    super.destroy(destroyOptions);
   }
 };

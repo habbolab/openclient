@@ -83,10 +83,10 @@ function showRendererFallbackNotice() {
   element.append(
     `${rendererBackendLabels[host.preference]} is unavailable. Using ${rendererBackendLabels[host.backend]} for this session. `,
   );
-  let element2 = document.createElement("button");
-  element2.textContent = "OK";
-  element2.addEventListener("click", () => element.remove());
-  element.append(element2);
+  let okButton = document.createElement("button");
+  okButton.textContent = "OK";
+  okButton.addEventListener("click", () => element.remove());
+  element.append(okButton);
   document.body.append(element);
 }
 __name(showRendererFallbackNotice, "showRendererFallbackNotice");

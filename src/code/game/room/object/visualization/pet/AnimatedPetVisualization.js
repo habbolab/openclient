@@ -50,11 +50,11 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
   initialize(petVisualizationData) {
     if (!(petVisualizationData instanceof AnimatedPetVisualizationData)) return false;
     this._petVisualizationData = petVisualizationData;
-    let assetByName = petVisualizationData.commonAssets?.getAssetByName(
+    let experienceBubbleAsset = petVisualizationData.commonAssets?.getAssetByName(
       AnimatedPetVisualization.EXPERIENCE_BUBBLE_ASSET_NAME,
     );
-    if (assetByName != null) {
-      this._experienceData = new ExperienceData(assetByName);
+    if (experienceBubbleAsset != null) {
+      this._experienceData = new ExperienceData(experienceBubbleAsset);
     }
     return super.initialize(petVisualizationData);
   }
@@ -67,8 +67,8 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
   get direction() {
     return super.direction;
   }
-  update(roomGeometry, time, r, a) {
-    super.update(roomGeometry, time, r, a);
+  update(roomGeometry, time, update, skipUpdate) {
+    super.update(roomGeometry, time, update, skipUpdate);
     this.updateExperienceBubble(time);
   }
   updateAnimation(scale) {
@@ -96,12 +96,12 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
           gesture = "";
         }
       }
-      let number2 = model.getNumber(RoomObjectVariableEnum.AVATAR_GESTURE);
-      if (!Number.isNaN(number2)) {
+      let gestureNumber = model.getNumber(RoomObjectVariableEnum.AVATAR_GESTURE);
+      if (!Number.isNaN(gestureNumber)) {
         let gestureCount = this._petVisualizationData.getGestureCount(this._visualizationScale);
         if (gestureCount > 0) {
           gesture =
-            this._petVisualizationData.getGestureForAnimation(this._visualizationScale, number2 % gestureCount) ??
+            this._petVisualizationData.getGestureForAnimation(this._visualizationScale, gestureNumber % gestureCount) ??
             gesture;
         }
       }
@@ -115,10 +115,10 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
         this._alphaChanged = true;
       }
       this._isSleeping = model.getNumber(RoomObjectVariableEnum.AVATAR_SLEEP) > 0;
-      let number3 = model.getNumber(RoomObjectVariableEnum.HEAD_DIRECTION);
+      let headDirectionNumber = model.getNumber(RoomObjectVariableEnum.HEAD_DIRECTION);
       this._headDirection =
-        !Number.isNaN(number3) && this._petVisualizationData.isAllowedToTurnHead
-          ? number3
+        !Number.isNaN(headDirectionNumber) && this._petVisualizationData.isAllowedToTurnHead
+          ? headDirectionNumber
           : (object.getDirection()?.x ?? 0);
       this._experienceTimestamp = model.getNumber(RoomObjectVariableEnum.AVATAR_EXPERIENCE_TIMESTAMP);
       this._experience = model.getNumber(RoomObjectVariableEnum.AVATAR_GAINED_EXPERIENCE);
@@ -149,7 +149,7 @@ var AnimatedPetVisualization = class AnimatedPetVisualization extends AnimatedFu
   getAdditionalSpriteCount(scale) {
     return super.getAdditionalSpriteCount(scale) + AnimatedPetVisualization.ADDITIONAL_SPRITE_COUNT;
   }
-  setAnimation(e) {}
+  setAnimation(animationId) {}
   resetAllAnimationFrames() {
     this._animationOver = false;
     for (let animationState of this._animationStates) animationState.setLayerCount(this.animatedLayerCount);

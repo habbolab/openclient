@@ -359,7 +359,7 @@ var RoomMessageHandler = class RoomMessageHandler {
     let doorY = -1;
     let doorZ = 0;
     let doorDirection = 0;
-    let parser2 = this._latestEntryTileEvent?.getParser() ?? null;
+    let entryTileParser = this._latestEntryTileEvent?.getParser() ?? null;
     if (this._roomCreator.getFurniStackingHeightMap(this._currentRoomId) == null) return;
     for (let i = 0; i < parser.height; i++)
       for (let j = 0; j < parser.width; j++) {
@@ -367,7 +367,7 @@ var RoomMessageHandler = class RoomMessageHandler {
         if (
           ((i > 0 && i < parser.height - 1) || (j > 0 && j < parser.width - 1)) &&
           tileHeight !== RoomPlaneParser.TILE_BLOCKED &&
-          (parser2 == null || (j === parser2.x && i === parser2.y))
+          (entryTileParser == null || (j === entryTileParser.x && i === entryTileParser.y))
         ) {
           if (
             parser.getTileHeight(j, i - 1) === RoomPlaneParser.TILE_BLOCKED &&
@@ -899,10 +899,10 @@ var RoomMessageHandler = class RoomMessageHandler {
   onWiredMovements(messageEvent) {
     if (this._roomCreator == null || !(messageEvent instanceof WiredMovementsMessageEvent)) return;
     let parser = messageEvent.getParser();
-    for (let r of parser.userMoves) this.onWiredUserMove(r);
-    for (let r of parser.furniMoves) this.onWiredFurniMove(r);
-    for (let r of parser.wallItemMoves) this.onWiredWallItemMove(r);
-    for (let r of parser.userDirectionUpdates) this.onUserDirectionUpdate(r);
+    for (let userMove of parser.userMoves) this.onWiredUserMove(userMove);
+    for (let furniMove of parser.furniMoves) this.onWiredFurniMove(furniMove);
+    for (let wallItemMove of parser.wallItemMoves) this.onWiredWallItemMove(wallItemMove);
+    for (let directionUpdate of parser.userDirectionUpdates) this.onUserDirectionUpdate(directionUpdate);
   }
   onVariableFxConfigs(messageEvent) {
     if (this._roomCreator == null) return;
@@ -1019,10 +1019,10 @@ var RoomMessageHandler = class RoomMessageHandler {
     let screenPosition = roomGeometry.getScreenPosition(vector3d);
     if (screenPosition == null) return vector3d;
     let vector3d2 = new Vector3d(vector3d.x, vector3d.y, vector3d.z + 0.01);
-    let screenPosition2 = roomGeometry.getScreenPosition(vector3d2);
-    if (screenPosition2 == null) return vector3d;
+    let raisedScreenPosition = roomGeometry.getScreenPosition(vector3d2);
+    if (raisedScreenPosition == null) return vector3d;
     let screenY = screenPosition.y;
-    let pixelsPerUnit = (screenY - screenPosition2.y) * 100;
+    let pixelsPerUnit = (screenY - raisedScreenPosition.y) * 100;
     let subPixelOffset = screenY - Math.round(screenY);
     let z = vector3d.z + subPixelOffset / pixelsPerUnit;
     return new Vector3d(vector3d.x, vector3d.y, z);
@@ -1040,7 +1040,7 @@ var RoomMessageHandler = class RoomMessageHandler {
       wiredWallItemMoveMessageData.oldOffsetY,
       direction,
     );
-    let location2 = legacyGeometry.getLocation(
+    let newLocation = legacyGeometry.getLocation(
       wiredWallItemMoveMessageData.newWallX,
       wiredWallItemMoveMessageData.newWallY,
       wiredWallItemMoveMessageData.newOffsetX,
@@ -1051,7 +1051,7 @@ var RoomMessageHandler = class RoomMessageHandler {
       this._currentRoomId,
       wiredWallItemMoveMessageData.itemId,
       this.roundLocation(location),
-      this.roundLocation(location2),
+      this.roundLocation(newLocation),
       wiredWallItemMoveMessageData.animationTime,
     );
   }

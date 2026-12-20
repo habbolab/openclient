@@ -74,7 +74,7 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
         null,
         this,
       );
-      let avatarImage2 = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
+      let rightAvatarImage = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
         this.stuffData.getValue(4),
         AvatarScaleType.LARGE,
         null,
@@ -83,15 +83,15 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
       if (avatarImage != null && !avatarImage.isPlaceholder()) {
         this.setAvatarImage("avatar_left", avatarImage.getCroppedImage(AvatarSetType.FULL));
       }
-      if (avatarImage2 != null && !avatarImage2.isPlaceholder()) {
-        avatarImage2.setDirection(AvatarSetType.FULL, 4);
-        this.setAvatarImage("avatar_right", avatarImage2.getCroppedImage(AvatarSetType.FULL));
+      if (rightAvatarImage != null && !rightAvatarImage.isPlaceholder()) {
+        rightAvatarImage.setDirection(AvatarSetType.FULL, 4);
+        this.setAvatarImage("avatar_right", rightAvatarImage.getCroppedImage(AvatarSetType.FULL));
       }
     }
   }
   setAvatarImage(elementName, bitmapData) {
-    let childByName = this._window?.findChildByName(elementName);
-    FriendFurniEngravingView.setElementImage(childByName, bitmapData, 0, 0, 0);
+    let imageElement = this._window?.findChildByName(elementName);
+    FriendFurniEngravingView.setElementImage(imageElement, bitmapData, 0, 0, 0);
   }
   destroyWindow() {
     this._window?.dispose();
@@ -108,18 +108,18 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
     let x = (windowModel.width - bitmapData.width) / 2 + offsetX;
     let y = (height - bitmapData.height) / 2 + offsetY;
     if (windowModel.bitmap !== void 0) {
-      let f = windowModel;
-      if (f.bitmap == null || heightOverride > 0) {
-        f.bitmap = new BitmapData(windowModel.width, height, true, 0);
+      let bitmapWindow = windowModel;
+      if (bitmapWindow.bitmap == null || heightOverride > 0) {
+        bitmapWindow.bitmap = new BitmapData(windowModel.width, height, true, 0);
       }
-      f.bitmap.fillRect(f.bitmap.rect, 0);
-      f.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(x, y), null, null, false);
+      bitmapWindow.bitmap.fillRect(bitmapWindow.bitmap.rect, 0);
+      bitmapWindow.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(x, y), null, null, false);
       windowModel.invalidate();
     } else if (windowModel.setDisplayObject !== void 0) {
-      let f = windowModel;
+      let displayWindow = windowModel;
       let bitmap = new Bitmap();
       bitmap.bitmapData = bitmapData;
-      f.setDisplayObject(bitmap);
+      displayWindow.setDisplayObject(bitmap);
     }
   }
 };

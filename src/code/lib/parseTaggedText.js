@@ -27,16 +27,16 @@ function parseTaggedText(text, style) {
         position++;
         continue;
       }
-      let index2 = text.indexOf("<", position + 1);
-      if (index2 !== -1 && index2 < index) {
+      let nextOpenIndex = text.indexOf("<", position + 1);
+      if (nextOpenIndex !== -1 && nextOpenIndex < index) {
         buffer += char;
         position++;
         continue;
       }
       let tagContent = text.slice(position + 1, index);
       if (tagContent.startsWith("/")) {
-        let _ = tagContent.slice(1).trim();
-        if (tagStack.length > 0 && tagStack[tagStack.length - 1] === _) {
+        let closingTagName = tagContent.slice(1).trim();
+        if (tagStack.length > 0 && tagStack[tagStack.length - 1] === closingTagName) {
           if (buffer.length > 0) {
             segments.push({ text: buffer, style: styleStack[styleStack.length - 1] });
             buffer = "";
@@ -51,16 +51,16 @@ function parseTaggedText(text, style) {
           continue;
         }
       } else {
-        let _ = tagContent.trim();
-        if (tagStyles[_]) {
+        let openingTagName = tagContent.trim();
+        if (tagStyles[openingTagName]) {
           if (buffer.length > 0) {
             segments.push({ text: buffer, style: styleStack[styleStack.length - 1] });
             buffer = "";
           }
           let parentStyle = styleStack[styleStack.length - 1];
-          let mergedStyle = createMergedStyle(parentStyle, tagStyles[_]);
+          let mergedStyle = createMergedStyle(parentStyle, tagStyles[openingTagName]);
           styleStack.push(mergedStyle);
-          tagStack.push(_);
+          tagStack.push(openingTagName);
           position = index + 1;
           continue;
         } else {

@@ -23,7 +23,7 @@ var initDOMPipe = __esm(() => {
     init() {
       this._canvasObserver = new CanvasObserver({ domElement: this._domElement, renderer: this._renderer });
     }
-    addRenderable(attachedDomElement, t) {
+    addRenderable(attachedDomElement, instructionSet) {
       if (!this._attachedDomElements.includes(attachedDomElement)) {
         this._attachedDomElements.push(attachedDomElement);
       }

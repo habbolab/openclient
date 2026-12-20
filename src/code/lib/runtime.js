@@ -7,9 +7,9 @@ var getProtoOf = Object.getPrototypeOf;
 var hasOwnProp = Object.prototype.hasOwnProperty;
 // patch 058-extensions
 var __ocNamed = new Map();
-var __name = (fn, name) => (
-  __ocNamed.has(name) || __ocNamed.set(name, fn),
-  defProp(fn, "name", { value: name, configurable: true })
+var __name = (namedFunction, name) => (
+  __ocNamed.has(name) || __ocNamed.set(name, namedFunction),
+  defProp(namedFunction, "name", { value: name, configurable: true })
 );
 // end patch 058-extensions
 var __esm = (init, result) => () => {

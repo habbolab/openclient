@@ -16,13 +16,38 @@ var LandscapeRasterizer = class LandscapeRasterizer extends PlaneRasterizer {
       this.parseLandscapes(landscapes.toArray()[0]);
     }
   }
-  render(bitmapData, type, width, height, size, vector3d, d, c = 0, f = 0, l = 0, b = 0, time = 0) {
+  render(
+    bitmapData,
+    type,
+    width,
+    height,
+    size,
+    vector3d,
+    hasTexture,
+    textureOffsetX = 0,
+    textureOffsetY = 0,
+    textureMaxX = 0,
+    textureMaxY = 0,
+    time = 0,
+  ) {
     let plane = this.getPlane(type);
     if (plane == null) {
       plane = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
     }
     if (plane == null) return null;
-    let planeTexture = plane.render(bitmapData, width, height, size, vector3d, d, c, f, l, b, time);
+    let planeTexture = plane.render(
+      bitmapData,
+      width,
+      height,
+      size,
+      vector3d,
+      hasTexture,
+      textureOffsetX,
+      textureOffsetY,
+      textureMaxX,
+      textureMaxY,
+      time,
+    );
     return planeTexture == null
       ? null
       : !plane.isStatic(size) && LandscapeRasterizer.UPDATE_INTERVAL > 0
@@ -74,12 +99,12 @@ var LandscapeRasterizer = class LandscapeRasterizer extends PlaneRasterizer {
               let materialId = String(layerNode.attribute("materialId") ?? "");
               let material = materialId.length > 0 ? this.getMaterial(materialId) : null;
               let intAttribute = this.getIntAttribute(layerNode, "offset", PlaneVisualizationLayer.DEFAULT_OFFSET);
-              let intAttribute2 = this.getIntAttribute(layerNode, "color", LandscapePlane.DEFAULT_COLOR);
+              let color = this.getIntAttribute(layerNode, "color", LandscapePlane.DEFAULT_COLOR);
               let alignment =
                 String(layerNode.attribute("align") ?? "") === "bottom"
                   ? PlaneVisualizationLayer.ALIGN_BOTTOM
                   : PlaneVisualizationLayer.ALIGN_TOP;
-              planeVisualization.setLayer(i, material, intAttribute2, alignment, intAttribute);
+              planeVisualization.setLayer(i, material, color, alignment, intAttribute);
             } else if (String(layerNode.name()) === "animationLayer") {
               planeVisualization.setAnimationLayer(i, layerNode, this.assetCollection);
             }

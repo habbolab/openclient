@@ -23,8 +23,8 @@ function finitePositive(value, label) {
   return value;
 }
 __name(finitePositive, "finitePositive");
-function parseImp1(i) {
-  let bytes = asUint8Array(i);
+function parseImp1(data) {
+  let bytes = asUint8Array(data);
   if (bytes.byteLength < 80) throw new RangeError("IMP1 block is shorter than its 0x50-byte header");
   let dataView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (dataView.getUint32(0, true) !== 1229803569) throw new Error("invalid IMP1 magic");
@@ -112,9 +112,9 @@ function prepareAir32NativeProfile(profile) {
   };
 }
 __name(prepareAir32NativeProfile, "prepareAir32NativeProfile");
-function decodeBase64(i) {
+function decodeBase64(base64) {
   if (typeof globalThis.atob == "function") {
-    let binary = globalThis.atob(i);
+    let binary = globalThis.atob(base64);
     let uint8Array = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) uint8Array[i] = binary.charCodeAt(i);
     return uint8Array;

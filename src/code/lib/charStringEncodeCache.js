@@ -76,11 +76,11 @@ opentypeSizeOf.TABLE = function (table) {
 };
 opentypeEncode.RECORD = opentypeEncode.TABLE;
 opentypeSizeOf.RECORD = opentypeSizeOf.TABLE;
-opentypeEncode.LITERAL = function (i) {
-  return i;
+opentypeEncode.LITERAL = function (value) {
+  return value;
 };
-opentypeSizeOf.LITERAL = function (i) {
-  return i.length;
+opentypeSizeOf.LITERAL = function (value) {
+  return value.length;
 };
 function Table(tableName, fields, values) {
   if (fields.length && (fields[0].name !== "coverageFormat" || fields[0].value === 1))
@@ -91,8 +91,8 @@ function Table(tableName, fields, values) {
   this.tableName = tableName;
   this.fields = fields;
   if (values)
-    for (var keys = Object.keys(values), o = 0; o < keys.length; o += 1) {
-      var key = keys[o];
+    for (var keys = Object.keys(values), keyIndex = 0; keyIndex < keys.length; keyIndex += 1) {
+      var key = keys[keyIndex];
       var value = values[key];
       if (this[key] !== void 0) {
         this[key] = value;

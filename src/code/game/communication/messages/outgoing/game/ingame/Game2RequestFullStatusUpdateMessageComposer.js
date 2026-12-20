@@ -3,8 +3,8 @@ var Game2RequestFullStatusUpdateMessageComposer = class {
     __name(this, "Game2RequestFullStatusUpdateMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(reason) {
+    this._data.push(reason);
   }
   getMessageArray() {
     return this._data;

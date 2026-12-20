@@ -22,12 +22,12 @@ var CutsceneEditorPreset = class CutsceneEditorPreset extends AbstractWiredUIEdi
       }
     });
     let textParam = new TextParam(TextParam.MODE_STRETCH, true);
-    let textParam2 = new TextParam(TextParam.MODE_MULTILINE);
-    textParam2.textColor = this._presetWiredStyle.softTextColor;
+    let descriptionTextParam = new TextParam(TextParam.MODE_MULTILINE);
+    descriptionTextParam.textColor = this._presetWiredStyle.softTextColor;
     let elements = [
       presetManager.createText("${wired.ui.cutscene.identifier}", textParam),
       this._rc5eb5c6f6a6f43,
-      presetManager.createText("${wired.ui.cutscene.identifier.description}", textParam2),
+      presetManager.createText("${wired.ui.cutscene.identifier.description}", descriptionTextParam),
       presetManager.createSpacer(4),
       presetManager.createText("${wired.ui.title}", textParam),
       this._title,

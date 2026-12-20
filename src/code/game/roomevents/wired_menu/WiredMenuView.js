@@ -122,18 +122,18 @@ var WiredMenuView = class WiredMenuView {
   alignTabs() {
     let enabledTabCount = 0;
     for (let i = 0; i < this.tabContext.numTabItems; i += 1) {
-      let r = this.tabContext.getTabItemAt(i);
-      if (this.getTabConfigByTabName(r.name).isEnabled) {
+      let tabItem = this.tabContext.getTabItemAt(i);
+      if (this.getTabConfigByTabName(tabItem.name).isEnabled) {
         enabledTabCount += 1;
       } else {
-        r.visible = false;
-        r.width = 0;
+        tabItem.visible = false;
+        tabItem.width = 0;
       }
     }
     for (let i = 0; i < this.tabContext.numTabItems; i += 1) {
-      let r = this.tabContext.getTabItemAt(i);
-      if (r.visible) {
-        r.width = r.parent.width / enabledTabCount;
+      let tabItem = this.tabContext.getTabItemAt(i);
+      if (tabItem.visible) {
+        tabItem.width = tabItem.parent.width / enabledTabCount;
       }
     }
   }

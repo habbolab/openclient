@@ -32,9 +32,9 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }
   get dependencies() {
     let e = __li;
-    let t = {
-      LxVCd: __name(function (r, a, s) {
-        return r(a, s);
+    let helpers = {
+      LxVCd: __name(function (func, value, name) {
+        return func(value, name);
       }, "LxVCd"),
     };
     return super.dependencies.concat([
@@ -52,7 +52,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
         [
           {
             type: FlashEvent.COMPLETE,
-            callback: t.LxVCd(__tv, (event) => this.handleConfigurationComplete(event), "callback"),
+            callback: helpers.LxVCd(__tv, (event) => this.handleConfigurationComplete(event), "callback"),
           },
         ],
       ),
@@ -123,53 +123,71 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }
   updateHostParameters() {
     let e = __li;
-    let t = { gvFLA: "wss://", yZEYl: "CommunicationConfigInit" };
+    let constants = { gvFLA: "wss://", yZEYl: "CommunicationConfigInit" };
     this.ensureDefaults();
-    let r = [65162, 65162, 65158, 65155];
-    let a = [65234, 65174, 65168, 65175, 65165, 65229];
-    let s = [65170, 65162, 65157, 65155];
-    let o = [65186, 65168, 65178, 65171, 65171];
+    let portKeySegment = [65162, 65162, 65158, 65155];
+    let infoKeySegment = [65234, 65174, 65168, 65175, 65165, 65229];
+    let hostKeySegment = [65170, 65162, 65157, 65155];
+    let connectionKeySuffix = [65186, 65168, 65178, 65171, 65171];
     let portsValue = "";
-    let host = this.getProperty(HabboCommunicationManager.getKeyValue([this._hostKeyPart, o, a, s], 0), null);
+    let host = this.getProperty(
+      HabboCommunicationManager.getKeyValue(
+        [this._hostKeyPart, connectionKeySuffix, infoKeySegment, hostKeySegment],
+        0,
+      ),
+      null,
+    );
     if (host == null) {
       Core.crash(
-        HabboCommunicationManager.getKeyValue([this._hostKeyPart, o, a, s], 0),
+        HabboCommunicationManager.getKeyValue(
+          [this._hostKeyPart, connectionKeySuffix, infoKeySegment, hostKeySegment],
+          0,
+        ),
         Core.ERROR_CATEGORY_CONNECT_TO_PROXY,
       );
       return;
     }
-    if (host.startsWith("ws://") || host.startsWith(t.gvFLA)) {
-      ErrorReportStorage.addDebugData(t.yZEYl, "Config Received");
+    if (host.startsWith("ws://") || host.startsWith(constants.gvFLA)) {
+      ErrorReportStorage.addDebugData(constants.yZEYl, "Config Received");
       ErrorReportStorage.addDebugData("CommunicationConfigInit", "Config Ready");
-      portsValue = this.getProperty(HabboCommunicationManager.getKeyValue([this._hostKeyPart, o, a, r], 0), null);
+      portsValue = this.getProperty(
+        HabboCommunicationManager.getKeyValue(
+          [this._hostKeyPart, connectionKeySuffix, infoKeySegment, portKeySegment],
+          0,
+        ),
+        null,
+      );
     } else {
-      let f = [];
+      let keyParts = [];
       for (let i = 1; i < 5; i++)
         switch (((host = host.substring(0, host.length - i)), i)) {
           case 3:
-            f.push(a);
+            keyParts.push(infoKeySegment);
             break;
           case 2:
-            f.push(o);
+            keyParts.push(connectionKeySuffix);
             break;
           case 4:
-            f.push(r);
+            keyParts.push(portKeySegment);
             break;
           case 1:
-            f.push(this._hostKeyPart);
+            keyParts.push(this._hostKeyPart);
             break;
         }
-      portsValue = this.getProperty(HabboCommunicationManager.getKeyValue(f, 0), null);
+      portsValue = this.getProperty(HabboCommunicationManager.getKeyValue(keyParts, 0), null);
     }
     if (portsValue == null) {
       Core.crash(
-        HabboCommunicationManager.getKeyValue([this._hostKeyPart, o, a, r], 0),
+        HabboCommunicationManager.getKeyValue(
+          [this._hostKeyPart, connectionKeySuffix, infoKeySegment, portKeySegment],
+          0,
+        ),
         Core.ERROR_CATEGORY_CONNECT_TO_PROXY,
       );
       return;
     }
     this._ports = [];
-    for (let f of portsValue.split(",")) this._ports.push(Number.parseInt(f.replace(" ", ""), 10));
+    for (let portText of portsValue.split(",")) this._ports.push(Number.parseInt(portText.replace(" ", ""), 10));
     this._host = host;
   }
   recreateSocket() {
@@ -206,13 +224,13 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }
   connectionInit(host, port) {
     let r = __li;
-    let a = {
-      HxUGM: __name(function (s, o) {
-        return s(o);
+    let helpers = {
+      HxUGM: __name(function (func, value) {
+        return func(value);
       }, "HxUGM"),
     };
     ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_HOST, host);
-    ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_PORT, a.HxUGM(String, port));
+    ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_PORT, helpers.HxUGM(String, port));
   }
   messageReceived(message) {
     let t = __li;
@@ -258,14 +276,14 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }
   appendMessageQueueLog(message) {
     let t = __li;
-    let r = {
-      XgFrB: __name(function (a, s) {
-        return a - s;
+    let helpers = {
+      XgFrB: __name(function (minuend, subtrahend) {
+        return minuend - subtrahend;
       }, "XgFrB"),
     };
     this._messageQueueLog = this._messageQueueLog.length > 0 ? this._messageQueueLog + "," + message : message;
     if (this._messageQueueLog.length > 150) {
-      this._messageQueueLog = this._messageQueueLog.substring(r.XgFrB(this._messageQueueLog.length, 150));
+      this._messageQueueLog = this._messageQueueLog.substring(helpers.XgFrB(this._messageQueueLog.length, 150));
     }
   }
   ensureDefaults() {
@@ -345,9 +363,9 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }, "onTryNextPort");
   onSecurityError = __tv((event) => {
     let t = __li;
-    let r = { ITTDU: "Communication Security Error" };
+    let constants = { ITTDU: "Communication Security Error" };
     ErrorReportStorage.addDebugData(
-      r.ITTDU,
+      constants.ITTDU,
       "SecurityError on connect: " + event.text + ". Port was " + this._ports[this._portIndex],
     );
     this.scheduleNextPortAttempt();
@@ -358,13 +376,13 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }
   onAntiSpamTriggered = __tv((event) => {
     let t = __li;
-    let r = {
-      jGGcY: __name(function (s, o) {
-        return s(o);
+    let helpers = {
+      jGGcY: __name(function (func, value) {
+        return func(value);
       }, "jGGcY"),
     };
     let blockedMessageId = event.getParser().blockedMessageId;
-    ErrorReportStorage.addDebugData("AntiSpamBlockedMessage", r.jGGcY(String, blockedMessageId));
+    ErrorReportStorage.addDebugData("AntiSpamBlockedMessage", helpers.jGGcY(String, blockedMessageId));
   }, "onAntiSpamTriggered");
   handleConfigurationComplete(event) {
     let t = __li;
@@ -372,19 +390,19 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   }
   static getKeyValue(parts, start) {
     let r = __li;
-    let a = {
-      mmERW: __name(function (d, c) {
-        return d + c;
+    let helpers = {
+      mmERW: __name(function (left, right) {
+        return left + right;
       }, "mmERW"),
-      potFD: __name(function (d, c) {
-        return d - c;
+      potFD: __name(function (left, right) {
+        return left - right;
       }, "potFD"),
     };
     let result = "";
     let offset = start;
     for (let part of parts)
       for (let code of part) {
-        result += String.fromCharCode(a.mmERW(a.potFD(65290, code), offset));
+        result += String.fromCharCode(helpers.mmERW(helpers.potFD(65290, code), offset));
         offset -= 1;
       }
     return result;

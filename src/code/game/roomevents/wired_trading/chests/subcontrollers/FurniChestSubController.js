@@ -20,23 +20,23 @@ var FurniChestSubController = class extends AbstractChestSubController {
     )
       return;
     let removedIdSet = new Set();
-    for (let c of parser.removedIds ?? []) removedIdSet.add(c);
+    for (let removedId of parser.removedIds ?? []) removedIdSet.add(removedId);
     let keptStorages = [];
     let removedStorages = [];
     let addedStorages = [];
     let knownInventoryIds = new Set();
-    for (let c of this._storages)
-      if (removedIdSet.has(c.inventoryId)) {
-        removedStorages.push(c);
+    for (let storage of this._storages)
+      if (removedIdSet.has(storage.inventoryId)) {
+        removedStorages.push(storage);
       } else {
-        keptStorages.push(c);
-        knownInventoryIds.add(c.inventoryId);
+        keptStorages.push(storage);
+        knownInventoryIds.add(storage.inventoryId);
       }
-    for (let c of parser.addedStorage ?? [])
-      if (!knownInventoryIds.has(c.inventoryId)) {
-        addedStorages.push(c);
-        keptStorages.push(c);
-        knownInventoryIds.add(c.inventoryId);
+    for (let addedStorage of parser.addedStorage ?? [])
+      if (!knownInventoryIds.has(addedStorage.inventoryId)) {
+        addedStorages.push(addedStorage);
+        keptStorages.push(addedStorage);
+        knownInventoryIds.add(addedStorage.inventoryId);
       }
     this._storages = keptStorages;
     this._view.itemsUpdated(removedStorages, addedStorages);

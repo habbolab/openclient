@@ -23,7 +23,7 @@ var Plane = class {
     let planeVisualization = new PlaneVisualization(size, layerCount, roomGeometry);
     this._planeVisualizations.add(String(size), planeVisualization);
     this._sizes.push(size);
-    this._sizes.sort((s, o) => s - o);
+    this._sizes.sort((sizeA, sizeB) => sizeA - sizeB);
     return planeVisualization;
   }
   getLayers() {

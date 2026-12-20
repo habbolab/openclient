@@ -125,7 +125,7 @@ var VariableFxStackAddition = class VariableFxStackAddition {
         this._alpha === 0 && ((changed = changed || !this._isFinished), this.finishHidden()),
         changed);
   }
-  update(roomObjectSprite, t) {
+  update(roomObjectSprite, scale) {
     let timer = getTimer();
     this.updateFade(timer);
     this.updateVisualizer(timer);

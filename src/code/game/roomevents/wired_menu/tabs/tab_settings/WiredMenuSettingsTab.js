@@ -24,13 +24,13 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     this.addMessageEvent(new WiredRoomSettingsEvent((event) => this.onWiredSettings(event)));
     this.updateLoadingState();
     this.requestData();
-    for (let r of this.MODIFY_PERMISSION_OPTIONS) {
-      let modifyCheckbox = this.getModifyCheckbox(r);
+    for (let modifyOption of this.MODIFY_PERMISSION_OPTIONS) {
+      let modifyCheckbox = this.getModifyCheckbox(modifyOption);
       modifyCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onPermissionsChanged);
       modifyCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onPermissionsChanged);
     }
-    for (let r of this.READ_PERMISSION_OPTIONS) {
-      let readCheckbox = this.getReadCheckbox(r);
+    for (let readOption of this.READ_PERMISSION_OPTIONS) {
+      let readCheckbox = this.getReadCheckbox(readOption);
       readCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onPermissionsChanged);
       readCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onPermissionsChanged);
     }
@@ -69,7 +69,7 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     RoomEventsUtil.select(this.allNotificationsCheckbox, this.controller.wiredWhisperDisabled);
     this._ignoringCheckboxEvents = false;
   }
-  onClickRollback = __name((e) => {
+  onClickRollback = __name((event) => {
     this.controller.windowManager.confirm(
       "${wiredmenu.settings.room_state.roll_back}",
       "${wiredmenu.settings.room_state.roll_back.warning}",
@@ -83,7 +83,7 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     }
     alert.dispose();
   }, "onRollbackConfirmed");
-  onClickReload = __name((e) => {
+  onClickReload = __name((event) => {
     this.controller.send(new WiredUpdateRoomComposer(false));
   }, "onClickReload");
   onWiredSettings(wiredRoomSettingsEvent) {
@@ -121,7 +121,7 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
       new WiredSetRoomSettingsMessageComposer(this._modifyPermissionMask, this._readPermissionMask, this._timezone),
     );
   }, "onPermissionsChanged");
-  onSelectTimezone = __name((e) => {
+  onSelectTimezone = __name((event) => {
     if (this._ignoringTimezoneEvents) return;
     let selection = this.timezoneDropdown.selection;
     if (selection < 0 || selection >= this.timezoneDropdown.numMenuItems) {
@@ -191,15 +191,15 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
       RoomEventsUtil.disableSection(this.getReadCheckbox(RoomControllerLevelEnum.GUILD_ADMIN));
     }
     if (this.getReadCheckbox(RoomControllerLevelEnum.NOT_CONTROLLER).isSelected)
-      for (let t of this.READ_PERMISSION_OPTIONS) {
-        if (t === RoomControllerLevelEnum.NOT_CONTROLLER) continue;
-        let readCheckbox = this.getReadCheckbox(t);
+      for (let readOption of this.READ_PERMISSION_OPTIONS) {
+        if (readOption === RoomControllerLevelEnum.NOT_CONTROLLER) continue;
+        let readCheckbox = this.getReadCheckbox(readOption);
         readCheckbox.select();
         RoomEventsUtil.disableSection(readCheckbox);
       }
-    for (let t of this.MODIFY_PERMISSION_OPTIONS)
-      if (this.getModifyCheckbox(t).isSelected) {
-        let readCheckbox = this.getReadCheckbox(t);
+    for (let modifyOption of this.MODIFY_PERMISSION_OPTIONS)
+      if (this.getModifyCheckbox(modifyOption).isSelected) {
+        let readCheckbox = this.getReadCheckbox(modifyOption);
         readCheckbox.select();
         RoomEventsUtil.disableSection(readCheckbox);
       }

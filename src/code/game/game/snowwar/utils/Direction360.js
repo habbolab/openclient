@@ -94,8 +94,8 @@ var Direction360 = class Direction360 {
       ),
     );
   }
-  static direction8ToDirection360Value(direction8) {
-    switch (direction8.intValue()) {
+  static direction8ToDirection360Value(direction) {
+    switch (direction.intValue()) {
       case 0:
         return Direction360.N;
       case 1:

@@ -4,8 +4,8 @@ var FloatVerticallyPreset = class extends WiredUIPreset {
   }
   _window;
   _wrappedPreset;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(wrappedPreset) {
     this._window = this._presetManager.createLayout("container_view");

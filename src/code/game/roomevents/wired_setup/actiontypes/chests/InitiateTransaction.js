@@ -30,14 +30,14 @@ var InitiateTransaction = class extends DefaultActionType {
     let int = triggerable.getInt(0);
     this._transactionMode.selected = int;
     let amount = triggerable.getInt(1);
-    let int2 = triggerable.getInt(2);
-    let int3 = triggerable.getInt(3);
-    if (int2 === 0) {
+    let option = triggerable.getInt(2);
+    let variableTarget = triggerable.getInt(3);
+    if (option === 0) {
       variableId = WiredVariable.NO_VARIABLE_ID;
     } else {
       amount = 1;
     }
-    this._amountSection.init(triggerable.wiredContext.roomVariablesList, variableId, int3, int2, amount);
+    this._amountSection.init(triggerable.wiredContext.roomVariablesList, variableId, variableTarget, option, amount);
     this._timeoutCheckbox.get(0).selected = triggerable.getBoolean(4);
     this._timeoutInput.value = triggerable.getInt(5);
     this.onModeChange(int);
@@ -66,8 +66,8 @@ var InitiateTransaction = class extends DefaultActionType {
     let checkboxOptionParam = new CheckboxOptionParam("${wiredfurni.params.contract.timeout.desc}");
     checkboxOptionParam.extra2 = this._timeoutInput;
     this._timeoutCheckbox = presetManager.createCheckboxGroup([checkboxOptionParam]);
-    let section2 = presetManager.createSection("${wiredfurni.params.contract.timeout}", this._timeoutCheckbox);
-    wiredUIBuilder.addElements(section, this._amountSection, section2);
+    let timeoutSection = presetManager.createSection("${wiredfurni.params.contract.timeout}", this._timeoutCheckbox);
+    wiredUIBuilder.addElements(section, this._amountSection, timeoutSection);
   }
   onEditInitialized() {
     this._amountSection.onEditInitialized();

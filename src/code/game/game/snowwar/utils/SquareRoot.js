@@ -15,33 +15,33 @@ var SquareRoot = class SquareRoot {
     234, 235, 235, 236, 236, 237, 237, 238, 238, 239, 240, 240, 241, 241, 242, 242, 243, 243, 244, 244, 245, 245, 246,
     246, 247, 247, 248, 248, 249, 249, 250, 250, 251, 251, 252, 252, 253, 253, 254, 254, 255,
   ];
-  static fast_sqrt(e) {
-    return e >= 65536
-      ? e >= 16777216
-        ? e >= 268435456
-          ? e >= 1073741824
-            ? SquareRoot.TABLE[e >> 24] << 8
-            : SquareRoot.TABLE[e >> 22] << 7
-          : e >= 67108864
-            ? SquareRoot.TABLE[e >> 20] << 6
-            : SquareRoot.TABLE[e >> 18] << 5
-        : e >= 1048576
-          ? e >= 4194304
-            ? SquareRoot.TABLE[e >> 16] << 4
-            : SquareRoot.TABLE[e >> 14] << 3
-          : e >= 262144
-            ? SquareRoot.TABLE[e >> 12] << 2
-            : SquareRoot.TABLE[e >> 10] << 1
-      : e >= 256
-        ? e >= 4096
-          ? e >= 16384
-            ? SquareRoot.TABLE[e >> 8]
-            : SquareRoot.TABLE[e >> 6] >> 1
-          : e >= 1024
-            ? SquareRoot.TABLE[e >> 4] >> 2
-            : SquareRoot.TABLE[e >> 2] >> 3
-        : e >= 0
-          ? SquareRoot.TABLE[e] >> 4
+  static fast_sqrt(value) {
+    return value >= 65536
+      ? value >= 16777216
+        ? value >= 268435456
+          ? value >= 1073741824
+            ? SquareRoot.TABLE[value >> 24] << 8
+            : SquareRoot.TABLE[value >> 22] << 7
+          : value >= 67108864
+            ? SquareRoot.TABLE[value >> 20] << 6
+            : SquareRoot.TABLE[value >> 18] << 5
+        : value >= 1048576
+          ? value >= 4194304
+            ? SquareRoot.TABLE[value >> 16] << 4
+            : SquareRoot.TABLE[value >> 14] << 3
+          : value >= 262144
+            ? SquareRoot.TABLE[value >> 12] << 2
+            : SquareRoot.TABLE[value >> 10] << 1
+      : value >= 256
+        ? value >= 4096
+          ? value >= 16384
+            ? SquareRoot.TABLE[value >> 8]
+            : SquareRoot.TABLE[value >> 6] >> 1
+          : value >= 1024
+            ? SquareRoot.TABLE[value >> 4] >> 2
+            : SquareRoot.TABLE[value >> 2] >> 3
+        : value >= 0
+          ? SquareRoot.TABLE[value] >> 4
           : -1;
   }
 };

@@ -3,8 +3,32 @@ var PerformanceLogMessageComposer = class {
     __name(this, "PerformanceLogMessageComposer");
   }
   _array;
-  constructor(e, t, r, a, s, o, d, c, f, l, b) {
-    this._array = [e, t, r, a, s, o, d, c, f, l, b];
+  constructor(
+    totalRunningSeconds,
+    userAgent,
+    flashVersion,
+    operatingSystem,
+    browser,
+    isDebugger,
+    totalMemoryKb,
+    reservedValue,
+    garbageCollectionCount,
+    averageUpdateInterval,
+    slowUpdateCount,
+  ) {
+    this._array = [
+      totalRunningSeconds,
+      userAgent,
+      flashVersion,
+      operatingSystem,
+      browser,
+      isDebugger,
+      totalMemoryKb,
+      reservedValue,
+      garbageCollectionCount,
+      averageUpdateInterval,
+      slowUpdateCount,
+    ];
   }
   dispose() {
     this._array = null;

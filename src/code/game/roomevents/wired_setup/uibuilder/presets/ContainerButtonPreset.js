@@ -3,25 +3,25 @@ var ContainerButtonPreset = class extends PaddedContainerPreset {
     __name(this, "ContainerButtonPreset");
   }
   _onClick = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, ...t) {
-    let r = t[0] ?? null;
-    let a = t[1] ?? true;
+  setupPreset(child, ...extraArgs) {
+    let onClick = extraArgs[0] ?? null;
+    let stretchMode = extraArgs[1] ?? true;
     super.setupPreset(
-      e,
+      child,
       this._presetWiredStyle.containerButtonPaddingLeft,
       this._presetWiredStyle.containerButtonPaddingTop,
       this._presetWiredStyle.containerButtonPaddingLeft,
       this._presetWiredStyle.containerButtonPaddingTop,
       this._presetWiredStyle.createContainerButton(),
-      a,
+      stretchMode,
     );
-    this._onClick = r;
+    this._onClick = onClick;
     this.button.addEventListener(WindowMouseEvent.CLICK, this.buttonClicked);
   }
-  buttonClicked = __name((...e) => {
+  buttonClicked = __name((...args) => {
     this._onClick?.();
   }, "buttonClicked");
   get button() {

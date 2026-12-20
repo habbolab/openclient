@@ -24,15 +24,15 @@ var FriendRequestWidgetHandler = class {
     if (roomWidgetMessage == null || this._container == null) return null;
     switch (roomWidgetMessage.type) {
       case RoomWidgetFriendRequestMessage.ACCEPT: {
-        let t = roomWidgetMessage instanceof RoomWidgetFriendRequestMessage ? roomWidgetMessage : null;
-        if (t == null || this._container.friendList == null) return null;
-        this._container.friendList.acceptFriendRequest(t.requestId);
+        let acceptMessage = roomWidgetMessage instanceof RoomWidgetFriendRequestMessage ? roomWidgetMessage : null;
+        if (acceptMessage == null || this._container.friendList == null) return null;
+        this._container.friendList.acceptFriendRequest(acceptMessage.requestId);
         break;
       }
       case RoomWidgetFriendRequestMessage.DECLINE: {
-        let t = roomWidgetMessage instanceof RoomWidgetFriendRequestMessage ? roomWidgetMessage : null;
-        if (t == null || this._container.friendList == null) return null;
-        this._container.friendList.declineFriendRequest(t.requestId);
+        let declineMessage = roomWidgetMessage instanceof RoomWidgetFriendRequestMessage ? roomWidgetMessage : null;
+        if (declineMessage == null || this._container.friendList == null) return null;
+        this._container.friendList.declineFriendRequest(declineMessage.requestId);
         break;
       }
     }
@@ -46,23 +46,23 @@ var FriendRequestWidgetHandler = class {
     let updateEvent = null;
     switch (event.type) {
       case RoomSessionFriendRequestEvent.FRIEND_REQUEST: {
-        let r = event;
-        if (r == null) return;
+        let requestEvent = event;
+        if (requestEvent == null) return;
         updateEvent = new RoomWidgetFriendRequestUpdateEvent(
           RoomWidgetFriendRequestUpdateEvent.SHOW_FRIEND_REQUEST,
-          r.requestId,
-          r.userId,
-          r.userName,
+          requestEvent.requestId,
+          requestEvent.userId,
+          requestEvent.userName,
         );
         break;
       }
       case FriendRequestEvent.ACCEPTED:
       case FriendRequestEvent.DECLINED: {
-        let r = event;
-        if (r == null) return;
+        let resolvedEvent = event;
+        if (resolvedEvent == null) return;
         updateEvent = new RoomWidgetFriendRequestUpdateEvent(
           RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST,
-          r.requestId,
+          resolvedEvent.requestId,
         );
         break;
       }

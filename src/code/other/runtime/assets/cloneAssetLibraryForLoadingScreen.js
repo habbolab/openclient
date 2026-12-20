@@ -1,11 +1,11 @@
-function cloneAssetLibraryForLoadingScreen(sourceLibrary, e) {
-  let assetLibrary = new AssetLibrary(e, sourceLibrary.manifest);
+function cloneAssetLibraryForLoadingScreen(sourceLibrary, libraryName) {
+  let assetLibrary = new AssetLibrary(libraryName, sourceLibrary.manifest);
   for (let assetName of sourceLibrary.nameArray) {
-    let assetByName = sourceLibrary.getAssetByName(assetName);
-    let declaration = assetByName?.declaration;
-    if (assetByName == null || declaration == null) continue;
+    let sourceAsset = sourceLibrary.getAssetByName(assetName);
+    let declaration = sourceAsset?.declaration;
+    if (sourceAsset == null || declaration == null) continue;
     let asset = assetLibrary.createAsset(assetName, declaration);
-    asset?.setUnknownContent(cloneAssetContentForLoadingScreen(assetByName.content));
+    asset?.setUnknownContent(cloneAssetContentForLoadingScreen(sourceAsset.content));
   }
   return assetLibrary;
 }

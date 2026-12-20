@@ -287,13 +287,13 @@ var CatalogNavigator = class CatalogNavigator {
     let node = nodeData.visible
       ? new CatalogNodeRenderable(this, nodeData, depth, parent)
       : new CatalogNode(this, nodeData, depth, parent);
-    for (let d of node.offerIds) {
-      let nodes = this._offersToNodes.get(d) ?? [];
+    for (let offerId of node.offerIds) {
+      let nodes = this._offersToNodes.get(offerId) ?? [];
       nodes.push(node);
-      this._offersToNodes.set(d, nodes);
+      this._offersToNodes.set(offerId, nodes);
     }
     let childDatas = nodeData === marketplaceParent ? this.getMarketplaceChildren(nodeData) : nodeData.children;
-    for (let d of childDatas) node.addChild(this.buildIndexNode(d, depth + 1, node, marketplaceParent));
+    for (let childData of childDatas) node.addChild(this.buildIndexNode(childData, depth + 1, node, marketplaceParent));
     return node;
   }
   static findMarketplaceParent(nodeData) {
@@ -312,7 +312,7 @@ var CatalogNavigator = class CatalogNavigator {
     let mySalesNode = nodeData.children.find(
       (node) => node.visible && (node.pageName === "martketplace_my_sales" || node.pageName === "marketplace_my_sales"),
     );
-    let [a, s] = privateMarketplacePages.map((page) => ({
+    let [receivedNode, sentNode] = privateMarketplacePages.map((page) => ({
       pageId: page.pageId,
       pageName: page.pageName,
       localization: this._catalog?.localization?.getLocalization(page.pageLocalizationKey, page.title) ?? page.title,
@@ -323,7 +323,7 @@ var CatalogNavigator = class CatalogNavigator {
     }));
     let index = nodeData.children.findIndex((node) => node === offersNode || node === mySalesNode);
     let children = nodeData.children.filter((node) => node !== offersNode && node !== mySalesNode);
-    children.splice(index, 0, offersNode, a, ...(mySalesNode == null ? [] : [mySalesNode]), s);
+    children.splice(index, 0, offersNode, receivedNode, ...(mySalesNode == null ? [] : [mySalesNode]), sentNode);
     return children;
   }
   getFirstNodeByName(pageName, catalogNode) {

@@ -45,7 +45,7 @@ var DailyQuestElementHandler = class DailyQuestElementHandler {
     this._container = null;
     this._disposed = true;
   }
-  isFloating(e) {
+  isFloating(isWideSlot) {
     return this._floating;
   }
   refresh() {
@@ -96,12 +96,12 @@ var DailyQuestElementHandler = class DailyQuestElementHandler {
     }
   }
   setupDifficultyText(regionName, underline) {
-    let childByName = this._container?.findChildByName(regionName);
-    let labelText = childByName?.findChildByName("label_txt");
-    if (!(childByName == null || labelText == null)) {
+    let region = this._container?.findChildByName(regionName);
+    let labelText = region?.findChildByName("label_txt");
+    if (!(region == null || labelText == null)) {
       labelText.width = labelText.textWidth;
       labelText.underline = underline;
-      childByName.width = labelText.width;
+      region.width = labelText.width;
     }
   }
   getChainSpecificKey(key) {

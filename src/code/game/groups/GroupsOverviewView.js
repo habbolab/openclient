@@ -142,11 +142,11 @@ var GroupsOverviewView = class {
     );
     this._list._r4c8bc238756907();
   }
-  _rc89e32e6426729(e, disabled) {
-    this._list._rc89e32e6426729(e, disabled);
+  _rc89e32e6426729(groupId, disabled) {
+    this._list._rc89e32e6426729(groupId, disabled);
   }
-  _rde1a57a0731286(e) {
-    this._list._rde1a57a0731286(e);
+  _rde1a57a0731286(groupId) {
+    this._list._rde1a57a0731286(groupId);
   }
   _ra95c81d45e15ff(summary) {
     this._list._ra95c81d45e15ff(summary);

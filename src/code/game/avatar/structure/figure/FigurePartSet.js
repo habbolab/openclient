@@ -23,8 +23,8 @@ var FigurePartSet = class {
     this._isSellable = getXmlIntAttribute(xml, "sellable") !== 0;
     this._parts = [];
     this._hiddenLayers = [];
-    for (let a of getXmlChildren(xml, "part")) {
-      let figurePart = new FigurePart(a);
+    for (let partXml of getXmlChildren(xml, "part")) {
+      let figurePart = new FigurePart(partXml);
       let insertIndex = this.indexOfPartType(figurePart);
       if (insertIndex !== -1) {
         this._parts.splice(insertIndex, 0, figurePart);
@@ -33,7 +33,8 @@ var FigurePartSet = class {
       }
     }
     let hiddenLayersXml = getXmlChildren(xml, "hiddenlayers")[0];
-    for (let a of getXmlChildren(hiddenLayersXml, "layer")) this._hiddenLayers.push(getXmlAttribute(a, "parttype"));
+    for (let layerXml of getXmlChildren(hiddenLayersXml, "layer"))
+      this._hiddenLayers.push(getXmlAttribute(layerXml, "parttype"));
   }
   dispose() {
     for (let part of this._parts) part.dispose();

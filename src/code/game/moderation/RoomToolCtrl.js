@@ -91,11 +91,11 @@ var RoomToolCtrl = class RoomToolCtrl {
   }
   setSendButtonState(buttonName) {
     let isCurrentRoom = this._data != null && this._data.flatId === this._main.currentFlatId;
-    let childByName = this._frame?.findChildByName(buttonName);
+    let sendButton = this._frame?.findChildByName(buttonName);
     if (isCurrentRoom && this._main.initMsg?.roomAlertPermission) {
-      childByName?.enable();
+      sendButton?.enable();
     } else {
-      childByName?.disable();
+      sendButton?.disable();
     }
   }
   populate() {
@@ -138,14 +138,14 @@ var RoomToolCtrl = class RoomToolCtrl {
     (itemListWindow != null && windowModel != null ? itemListWindow.removeListItem(windowModel) : null)?.dispose();
   }
   refreshRoomData(roomData, listItemName) {
-    let listItemByName = this._list?.getListItemByName(listItemName);
-    if (listItemByName == null || roomData == null) return;
-    let roomDataWindow = listItemByName.findChildByName("room_data");
+    let listItem = this._list?.getListItemByName(listItemName);
+    if (listItem == null || roomData == null) return;
+    let roomDataWindow = listItem.findChildByName("room_data");
     if (roomDataWindow == null && this._roomDataTemplate != null) {
-      roomDataWindow = listItemByName.addChild(this._roomDataTemplate.clone());
+      roomDataWindow = listItem.addChild(this._roomDataTemplate.clone());
     }
     if (!roomData.exists) {
-      this.disposeItemFromList(this._list, listItemByName);
+      this.disposeItemFromList(this._list, listItem);
       this.disposeItemFromList(this._list, this._list?.getListItemByName("event_spacing") ?? null);
       return;
     }
@@ -172,15 +172,15 @@ var RoomToolCtrl = class RoomToolCtrl {
     }
     RoomToolCtrl.moveChildrenToColumn(roomDataWindow, name?.y ?? 0, 0);
     roomDataWindow.height = RoomToolCtrl.getLowestPoint(roomDataWindow);
-    listItemByName.height = roomDataWindow.height + 2 * roomDataWindow.y;
+    listItem.height = roomDataWindow.height + 2 * roomDataWindow.y;
   }
   getTagsAsString(tags) {
     return tags.join(", ");
   }
   setTxt(name, text) {
-    let childByName = this._frame?.findChildByName(name);
-    if (childByName != null) {
-      childByName.text = text;
+    let textWindow = this._frame?.findChildByName(name);
+    if (textWindow != null) {
+      textWindow.text = text;
     }
   }
   onOwnerName = __name((event) => {

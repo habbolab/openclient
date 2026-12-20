@@ -11,23 +11,23 @@ var PresetManager = class {
     preset.setupPreset(...args);
     return preset;
   }
-  _rb221244412ad14(e, t, r) {
-    return new ContextMenuConditionPreset(this._roomEvents, this, this.wiredStyle, e, t, r);
+  _rb221244412ad14(claimedSourceId, title, onRemove) {
+    return new ContextMenuConditionPreset(this._roomEvents, this, this.wiredStyle, claimedSourceId, title, onRemove);
   }
-  _r0a4b0c1ec8a3fa(e, t, r) {
-    return new VariablePredicateListPreset(this._roomEvents, this, this.wiredStyle, e, t, r);
+  _r0a4b0c1ec8a3fa(claimedSourceId, title, hint) {
+    return new VariablePredicateListPreset(this._roomEvents, this, this.wiredStyle, claimedSourceId, title, hint);
   }
   _r22a6463506d01a() {
     return new ContextMenuRestrictionsPreset(this._roomEvents, this, this.wiredStyle);
   }
-  _r980a8884768755(e, t) {
-    return new TraxSampleSection(this._roomEvents, this, this.wiredStyle, e, t);
+  _r980a8884768755(sourceOptions, callback) {
+    return new TraxSampleSection(this._roomEvents, this, this.wiredStyle, sourceOptions, callback);
   }
   _r708c91cb1b02fe() {
     return this.createPreset(CinematicEffectSettingsPreset);
   }
-  _r36f7f842f08afe(e) {
-    return this.createPreset(CinematicSpeechCompletionPreset, e);
+  _r36f7f842f08afe(targets) {
+    return this.createPreset(CinematicSpeechCompletionPreset, targets);
   }
   _r84d3b6347e8da2(index, onRemove) {
     return this.createPreset(CutsceneOptionRowPreset, index, onRemove);
@@ -83,8 +83,8 @@ var PresetManager = class {
   createPaddedContainerPreset(wiredUIPreset, left, top, right, bottom, customWindow = null, stretchMode = false) {
     return this.createPreset(PaddedContainerPreset, wiredUIPreset, left, top, right, bottom, customWindow, stretchMode);
   }
-  createContainerButtonPreset(wiredUIPreset, callback, r = true) {
-    return this.createPreset(ContainerButtonPreset, wiredUIPreset, callback, r);
+  createContainerButtonPreset(wiredUIPreset, callback, stretchMode = true) {
+    return this.createPreset(ContainerButtonPreset, wiredUIPreset, callback, stretchMode);
   }
   createSurroundingBorderContainerPreset(wiredUIPreset, left, top, right, bottom) {
     return this.createPaddedContainerPreset(
@@ -123,26 +123,43 @@ var PresetManager = class {
   createActionDelaySection() {
     return this.createPreset(ActionDelaySection);
   }
-  createInputSourceControlPreset(e, t, r = false) {
-    return this.createPreset(InputSourceControlPreset, e, t, r);
+  createInputSourceControlPreset(sourceType, index, enableFurniPicking = false) {
+    return this.createPreset(InputSourceControlPreset, sourceType, index, enableFurniPicking);
   }
   createValueOrVariableInput(callback, width = -1) {
     return this.createPreset(ValueOrVariableInputPreset, callback, width);
   }
-  createValueOrVariablePopup(windowModel, t, r, a, s = null, o = false, d = null) {
-    return this.createPreset(ValueOrVariablePopupPreset, windowModel, t, r, a, s, o, d);
+  createValueOrVariablePopup(
+    windowModel,
+    variableFilter,
+    onChangeVariable,
+    onChangeSourceType,
+    targetTitle = null,
+    referenceOnTargetSupported = false,
+    onReferenceOnTargetChange = null,
+  ) {
+    return this.createPreset(
+      ValueOrVariablePopupPreset,
+      windowModel,
+      variableFilter,
+      onChangeVariable,
+      onChangeSourceType,
+      targetTitle,
+      referenceOnTargetSupported,
+      onReferenceOnTargetChange,
+    );
   }
   createVariablePicker(variableFilter = null, onChangeVariable = null) {
     return this.createPreset(VariablePickerPreset, variableFilter, onChangeVariable);
   }
-  createNamedNumberInput(numberInputParam, t, r = false) {
-    return this.createPreset(NamedNumberInputPreset, numberInputParam, t, r);
+  createNamedNumberInput(numberInputParam, text, bold = false) {
+    return this.createPreset(NamedNumberInputPreset, numberInputParam, text, bold);
   }
-  createNamedTextInput(textInputParam, t, r = false) {
-    return this.createPreset(NamedTextInputPreset, textInputParam, t, r);
+  createNamedTextInput(textInputParam, text, bold = false) {
+    return this.createPreset(NamedTextInputPreset, textInputParam, text, bold);
   }
-  createNamedDropdown(dropdownParam, t, r = false) {
-    return this.createPreset(NamedDropdownPreset, dropdownParam, t, r);
+  createNamedDropdown(dropdownParam, text, bold = false) {
+    return this.createPreset(NamedDropdownPreset, dropdownParam, text, bold);
   }
   createTextArea(param, inputTextFilter = null) {
     return this.createPreset(TextAreaPreset, param, inputTextFilter);
@@ -150,11 +167,11 @@ var PresetManager = class {
   createApiKeySection(isWrite, onGenerateKey, onKeyChange = null) {
     return this.createPreset(ApiKeySection, isWrite, onGenerateKey, onKeyChange);
   }
-  createChronoRangeFilter(e, t, r, a, s, o, d) {
-    return this.createPreset(ChronoRangeFilterPreset, e, t, r, a, s, o, d);
+  createChronoRangeFilter(skipLabel, exactLabel, rangeLabel, defaultValue, min, max, width) {
+    return this.createPreset(ChronoRangeFilterPreset, skipLabel, exactLabel, rangeLabel, defaultValue, min, max, width);
   }
-  createChronoMaskFilter(e, t = 1) {
-    return this.createPreset(ChronoMaskFilterPreset, e, t);
+  createChronoMaskFilter(labels, columns = 1) {
+    return this.createPreset(ChronoMaskFilterPreset, labels, columns);
   }
   createScrollList(elements, listScrollParams, center = false) {
     return this.createPreset(ScrollListPreset, elements, listScrollParams, center);
@@ -180,8 +197,8 @@ var PresetManager = class {
   createAvatarImagePreset() {
     return this.createPreset(AvatarImagePreset);
   }
-  createIconButtonPreset(e, callback) {
-    return this.createPreset(IconButtonPreset, e, callback);
+  createIconButtonPreset(iconName, callback) {
+    return this.createPreset(IconButtonPreset, iconName, callback);
   }
   createMiniAssetIconButtonPreset(assetName, toolTipCaption, callback) {
     return this.wiredStyle.isVolter
@@ -230,11 +247,40 @@ var PresetManager = class {
   createTextualButtonPreset(text, callback) {
     return this.createPreset(TextualButtonPreset, text, callback);
   }
-  createHeaderPreset(e, t, r, a, s, o, d, sourceTypeSelectorParam = null) {
+  createHeaderPreset(
+    name,
+    holder,
+    buttonMode,
+    onApplySnapshot,
+    onViewInMenu,
+    onViewLogs,
+    onOpenApiDocs,
+    sourceTypeSelectorParam = null,
+  ) {
     if (this.wiredStyle.isVolter)
-      return this.createPreset(VolterHeaderPreset, e, t, r, a, s, o, d, sourceTypeSelectorParam);
+      return this.createPreset(
+        VolterHeaderPreset,
+        name,
+        holder,
+        buttonMode,
+        onApplySnapshot,
+        onViewInMenu,
+        onViewLogs,
+        onOpenApiDocs,
+        sourceTypeSelectorParam,
+      );
     if (this.wiredStyle.name === IlluminaWiredStyle.NAME)
-      return this.createPreset(IlluminaHeaderPreset, e, t, r, a, s, o, d, sourceTypeSelectorParam);
+      return this.createPreset(
+        IlluminaHeaderPreset,
+        name,
+        holder,
+        buttonMode,
+        onApplySnapshot,
+        onViewInMenu,
+        onViewLogs,
+        onOpenApiDocs,
+        sourceTypeSelectorParam,
+      );
     throw new Error("Header preset for unsupported style");
   }
   createRadioButton(radioButtonParam, last = false) {
@@ -276,8 +322,29 @@ var PresetManager = class {
   createSliderPreset(minimum = 0, maximum = 1, value = 0) {
     return this.createPreset(SliderPreset, minimum, maximum, value);
   }
-  createSliderSection(e, t, r, a = 0, s = 1, o = 0, d = true, sectionParam = null, f = null) {
-    return this.createPreset(SliderSection, e, t, r, a, s, o, d, sectionParam, f);
+  createSliderSection(
+    localizationKey,
+    parameterName,
+    converter,
+    minValue = 0,
+    maxValue = 1,
+    stepSize = 0,
+    hasValueInput = true,
+    sectionParam = null,
+    warningMessage = null,
+  ) {
+    return this.createPreset(
+      SliderSection,
+      localizationKey,
+      parameterName,
+      converter,
+      minValue,
+      maxValue,
+      stepSize,
+      hasValueInput,
+      sectionParam,
+      warningMessage,
+    );
   }
   createFooterPreset(onSave, onCancel) {
     return this.createPreset(FooterPreset, onSave, onCancel);
@@ -288,24 +355,71 @@ var PresetManager = class {
     holderKey = null,
     code = -1,
     mouseScalingTarget = false,
-    o = false,
+    menuEnabled = false,
     listScrollParams = null,
   ) {
     return this.wiredStyle.useInnerBorder
       ? this.createPreset(InnerBorderFramePreset, presets, callback, holderKey, code, mouseScalingTarget)
-      : this.createPreset(FramePreset, presets, callback, holderKey, code, mouseScalingTarget, o, listScrollParams);
+      : this.createPreset(
+          FramePreset,
+          presets,
+          callback,
+          holderKey,
+          code,
+          mouseScalingTarget,
+          menuEnabled,
+          listScrollParams,
+        );
   }
-  createValueOrVariableSection(e, t, r, a, s, o = false, d = -1, callback = null) {
-    return this.createPreset(ValueOrVariableSection, e, t, r, a, s, o, d, callback);
+  createValueOrVariableSection(
+    claimedSourceId,
+    targets,
+    title,
+    minValue,
+    maxValue,
+    referenceOnTargetSupported = false,
+    inputWidth = -1,
+    callback = null,
+  ) {
+    return this.createPreset(
+      ValueOrVariableSection,
+      claimedSourceId,
+      targets,
+      title,
+      minValue,
+      maxValue,
+      referenceOnTargetSupported,
+      inputWidth,
+      callback,
+    );
   }
-  createChooseVariableSection(e = -1, t = null, r = null, a = null, s = null) {
-    return this.createPreset(ChooseVariableSection, e, t, r, a, s);
+  createChooseVariableSection(
+    claimedSourceId = -1,
+    sourceTypeIds = null,
+    variableFilter = null,
+    onChangeVariable = null,
+    title = null,
+  ) {
+    return this.createPreset(
+      ChooseVariableSection,
+      claimedSourceId,
+      sourceTypeIds,
+      variableFilter,
+      onChangeVariable,
+      title,
+    );
   }
   createPlaceholderNameSection(title, placeholderPrefix) {
     return this.createPreset(PlaceholderNameSection, title, placeholderPrefix);
   }
-  createInputSourceSection(e, inputSourceControlPreset, r = null, a = false) {
-    return this.createPreset(InputSourceSection, e, inputSourceControlPreset, r, a);
+  createInputSourceSection(title, inputSourceControlPreset, sourceTypeIds = null, skipSourceTypeSelector = false) {
+    return this.createPreset(
+      InputSourceSection,
+      title,
+      inputSourceControlPreset,
+      sourceTypeIds,
+      skipSourceTypeSelector,
+    );
   }
   createMenuPreset(menuEntries, windowModel) {
     return this.createPreset(MenuPreset, menuEntries, windowModel);
@@ -357,8 +471,29 @@ var PresetManager = class {
       textFilter,
     );
   }
-  createMessageEditorPopup(e, t, r, a, s, o, d, c, f) {
-    return this.createPreset(MessageEditorPopupPreset, e, t, r, a, s, o, d, c, f);
+  createMessageEditorPopup(
+    maxCharacters,
+    maxLines,
+    wordwrap,
+    onTextChanged,
+    previewStyle,
+    previewBubbleWidth,
+    previewChatType,
+    previewUsername,
+    textFilter,
+  ) {
+    return this.createPreset(
+      MessageEditorPopupPreset,
+      maxCharacters,
+      maxLines,
+      wordwrap,
+      onTextChanged,
+      previewStyle,
+      previewBubbleWidth,
+      previewChatType,
+      previewUsername,
+      textFilter,
+    );
   }
   createMessageEditorToolbar(
     onTagRequested,

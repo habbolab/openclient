@@ -27,9 +27,9 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
     this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onPreviewProduct);
     return true;
   }
-  onDragAndDropDone(e, r) {
-    if (!this.disposed && e) {
-      this.events?.dispatchEvent?.(new CatalogWidgetInitPurchaseEvent(false, r));
+  onDragAndDropDone(placed, userName) {
+    if (!this.disposed && placed) {
+      this.events?.dispatchEvent?.(new CatalogWidgetInitPurchaseEvent(false, userName));
     }
   }
   imageReady(imageId, bitmapData) {
@@ -98,13 +98,13 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
     this._imageResultIdRoom = roomImage.id;
     this._imageResultIdWindow = genericRoomObjectImage.id;
     let data = roomImage.data;
-    let data2 = genericRoomObjectImage.data;
+    let windowImageData = genericRoomObjectImage.data;
     this._roomImage?.dispose();
     this._windowImage?.dispose();
     this._roomImage = data;
-    this._windowImage = data2;
-    if (data != null && data2 != null) {
-      this.setRoomImage(data, data2);
+    this._windowImage = windowImageData;
+    if (data != null && windowImageData != null) {
+      this.setRoomImage(data, windowImageData);
     }
   }, "onUpdateRoomPreview");
   setRoomImage(roomImage, windowImage) {

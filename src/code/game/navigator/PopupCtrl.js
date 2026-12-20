@@ -41,9 +41,9 @@ var PopupCtrl = class {
     windowModel.getGlobalPosition(flashPoint);
     this._popup.x = flashPoint.x + this._popupOffsetRight + windowModel.width;
     this._popup.y = flashPoint.y - this._popup.height * 0.5 + windowModel.height * 0.5;
-    let flashPoint2 = new FlashPoint();
-    this._popup.getGlobalPosition(flashPoint2);
-    if (flashPoint2.x + this._popup.width > this._popup.desktop.width) {
+    let popupPosition = new FlashPoint();
+    this._popup.getGlobalPosition(popupPosition);
+    if (popupPosition.x + this._popup.width > this._popup.desktop.width) {
       this._popup.x = -this._popup.width + flashPoint.x + this._popupOffsetLeft;
       this.refreshPopupArrows(this._popup, false);
     } else {

@@ -3,9 +3,9 @@ var RoomAdSearchMessageComposer = class {
     __name(this, "RoomAdSearchMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(adIndex, searchType) {
+    this._data.push(adIndex);
+    this._data.push(searchType);
   }
   get disposed() {
     return false;

@@ -160,24 +160,24 @@ var RoomPopupCtrl = class extends PopupCtrl {
     }
   }
   refreshTextWithCaption(name, container, value) {
-    let childByName = container.findChildByName(`${name}_cont`);
-    if (childByName == null) return;
-    let childByName2 = childByName.getChildByName(name);
-    let childByName3 = childByName.getChildByName(`${name}.caption`);
-    if (!(childByName2 == null || childByName3 == null)) {
-      childByName.visible = true;
-      childByName2.text = value;
-      NavigatorUtil.moveChildrenToRow(childByName, [`${name}.caption`, name], childByName3.x, 0, 2);
+    let textContainer = container.findChildByName(`${name}_cont`);
+    if (textContainer == null) return;
+    let textField = textContainer.getChildByName(name);
+    let captionField = textContainer.getChildByName(`${name}.caption`);
+    if (!(textField == null || captionField == null)) {
+      textContainer.visible = true;
+      textField.text = value;
+      NavigatorUtil.moveChildrenToRow(textContainer, [`${name}.caption`, name], captionField.x, 0, 2);
     }
   }
   refreshInfo(container, name, visible, text) {
     if (!visible) return;
-    let childByName = container.findChildByName(name);
+    let infoWindow = container.findChildByName(name);
     if (
-      childByName != null &&
-      ((childByName.visible = true), this.navigator?.refreshButton(childByName, name, true, null, 0), text != null)
+      infoWindow != null &&
+      ((infoWindow.visible = true), this.navigator?.refreshButton(infoWindow, name, true, null, 0), text != null)
     ) {
-      let infotxt = childByName.getChildByName("infotxt");
+      let infotxt = infoWindow.getChildByName("infotxt");
       if (infotxt != null) {
         infotxt.caption = text;
       }

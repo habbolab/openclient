@@ -35,7 +35,7 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
       this.loc(keyPrefix + "max_level"),
     );
     radioButtonParam.extra2 = presetManager.createSimpleListView(true, [this._stepSizeInput, this._maxLevel1]);
-    let radioButtonParam2 = new RadioButtonParam(2, this.loc(keyPrefix + "mode.2"));
+    let exponentialModeParam = new RadioButtonParam(2, this.loc(keyPrefix + "mode.2"));
     this._firstLevelXpInput = presetManager.createNamedNumberInput(
       new NumberInputParam(100, 1, 1e5, 35),
       this.loc(keyPrefix + "first_level_xp"),
@@ -48,17 +48,17 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
       new NumberInputParam(50, 2, 1e5, 20),
       this.loc(keyPrefix + "max_level"),
     );
-    radioButtonParam2.extra2 = presetManager.createSimpleListView(true, [
+    exponentialModeParam.extra2 = presetManager.createSimpleListView(true, [
       this._firstLevelXpInput,
       this._increaseFactorInput,
       this._maxLevel2,
     ]);
-    let radioButtonParam3 = new RadioButtonParam(0, this.loc(keyPrefix + "mode.0"));
+    let manualModeParam = new RadioButtonParam(0, this.loc(keyPrefix + "mode.0"));
     this._interpolationTextArea = presetManager.createTextArea(
       new TextAreaParam(60, -1, -1, 30, 1e3, "", this.loc(keyPrefix + "interpolation_placeholder"), "0123456789=\r"),
     );
-    radioButtonParam3.extra2 = this._interpolationTextArea;
-    radioButtonParams.push(radioButtonParam, radioButtonParam2, radioButtonParam3);
+    manualModeParam.extra2 = this._interpolationTextArea;
+    radioButtonParams.push(radioButtonParam, exponentialModeParam, manualModeParam);
     this._modeOptionGroup = presetManager.createRadioGroup(radioButtonParams);
     let section = presetManager.createSection(
       this.loc(keyPrefix + "mode"),
@@ -66,7 +66,7 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
       SectionParam.EXPANDED,
     );
     this._previewPreset = presetManager.createLevelXpPreview([1, 2, 3, 5, 10, 20]);
-    let section2 = presetManager.createSection(
+    let previewSection = presetManager.createSection(
       this.loc(keyPrefix + "preview"),
       this._previewPreset,
       SectionParam.COLLAPSED,
@@ -82,36 +82,36 @@ var VariableLvlUpAddon = class VariableLvlUpAddon extends DefaultAddonType {
       new SubVariableParam(7, "max_level"),
     ];
     this._subVariableCreator = presetManager.createSubVariableCreator(keyPrefix + "subvariable.", subVariableParams);
-    let section3 = presetManager.createSection(
+    let subVariableSection = presetManager.createSection(
       this.loc("wiredfurni.params.create_subvariables"),
       this._subVariableCreator,
       SectionParam.EXPANDED,
     );
-    wiredUIBuilder.addElements(section, section2, section3);
+    wiredUIBuilder.addElements(section, previewSection, subVariableSection);
   }
   onEditStart(triggerable) {
     let int = triggerable.getInt(0);
-    let int2 = triggerable.getInt(1);
+    let mode = triggerable.getInt(1);
     let int3 = triggerable.getInt(2);
     let int4 = triggerable.getInt(3);
     let int5 = triggerable.getInt(4);
     let stringParam = triggerable.stringParam;
     this._subVariableCreator.mask = int;
-    this._modeOptionGroup.selected = int2;
+    this._modeOptionGroup.selected = mode;
     this._interpolationTextArea.reset();
     this._maxLevel1.reset();
     this._maxLevel2.reset();
     this._stepSizeInput.reset();
     this._firstLevelXpInput.reset();
     this._increaseFactorInput.reset();
-    if (int2 === VariableLvlUpAddon.MODE_MANUAL) {
+    if (mode === VariableLvlUpAddon.MODE_MANUAL) {
       this._interpolationTextArea.text = stringParam;
     } else {
-      if (int2 === VariableLvlUpAddon.MODE_LINEAR) {
+      if (mode === VariableLvlUpAddon.MODE_LINEAR) {
         this._stepSizeInput.value = int3;
         this._maxLevel1.value = int4;
       } else {
-        if (int2 === VariableLvlUpAddon.MODE_EXPONENTIAL) {
+        if (mode === VariableLvlUpAddon.MODE_EXPONENTIAL) {
           this._firstLevelXpInput.value = int3;
           this._increaseFactorInput.value = int4;
           this._maxLevel2.value = int5;

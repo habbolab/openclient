@@ -119,7 +119,7 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
   get isDisabledForWearing() {
     return this._isDisabledForWearing;
   }
-  avatarImageReady(e) {
+  avatarImageReady(event) {
     if (this.analyzePartLayers()) {
       this.updateThumbVisualization();
     }
@@ -141,8 +141,8 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
   }, "onMouseOver");
   updateThumbVisualization() {
     if (this._window == null || this._window.disposed) return;
-    let bitmap2 = this._window.findChildByName("bitmap");
-    if (bitmap2 != null) {
+    let bitmapWindow = this._window.findChildByName("bitmap");
+    if (bitmapWindow != null) {
       let thumb = null;
       if (this._iconImage != null && !this._useColors) {
         thumb = this._iconImage;
@@ -150,7 +150,7 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
         thumb = this.renderThumb();
       }
       if (thumb != null) {
-        let bitmap = bitmap2.bitmap ?? new BitmapData(bitmap2.width, bitmap2.height, true, 16777215);
+        let bitmap = bitmapWindow.bitmap ?? new BitmapData(bitmapWindow.width, bitmapWindow.height, true, 16777215);
         bitmap.fillRect(bitmap.rect, 16777215);
         let offsetX = Math.trunc((bitmap.width - thumb.width) / 2);
         let offsetY = Math.trunc((bitmap.height - thumb.height) / 2);
@@ -158,7 +158,7 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
         if (this._isDisabledForWearing) {
           this.setAlpha(bitmap, 0.2);
         }
-        bitmap2.bitmap = bitmap;
+        bitmapWindow.bitmap = bitmap;
       }
     }
     let clubIcon = this._window.findChildByTag("CLUB_ICON");
@@ -299,11 +299,11 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
     return bitmapData;
   }
   sortByDrawOrder = __name((partA, partB) => {
-    let index = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(partA.type);
-    let index2 = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(partB.type);
-    return index < index2
+    let drawOrderA = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(partA.type);
+    let drawOrderB = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(partB.type);
+    return drawOrderA < drawOrderB
       ? -1
-      : index > index2
+      : drawOrderA > drawOrderB
         ? 1
         : partA.index < partB.index
           ? -1

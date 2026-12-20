@@ -321,18 +321,18 @@ var TradingView = class TradingView {
   imageReady(callbackId, bitmapData) {
     if (this._tradingModel == null) return;
     let iconUpdated = false;
-    for (let a of this._tradingModel.ownUserItems.getValues())
-      if (a.iconCallbackId === callbackId) {
-        a.iconImage = bitmapData;
+    for (let item of this._tradingModel.ownUserItems.getValues())
+      if (item.iconCallbackId === callbackId) {
+        item.iconImage = bitmapData;
         iconUpdated = true;
       }
     if (iconUpdated) {
       this.updateItemList(this._tradingModel.ownUserId);
     }
     iconUpdated = false;
-    for (let a of this._tradingModel.otherUserItems.getValues())
-      if (a.iconCallbackId === callbackId) {
-        a.iconImage = bitmapData;
+    for (let item of this._tradingModel.otherUserItems.getValues())
+      if (item.iconCallbackId === callbackId) {
+        item.iconImage = bitmapData;
         iconUpdated = true;
       }
     if (iconUpdated) {
@@ -361,34 +361,34 @@ var TradingView = class TradingView {
       if (gridItem != null) {
         for (gridItem.id = index; gridItem.numChildren > 0;) gridItem.removeChildAt(0);
         if (withIndex?.window != null) {
-          let d = TradingView.fixItemWindow(withIndex.window);
-          gridItem.addChild(d);
-          d.id = index;
+          let itemView = TradingView.fixItemWindow(withIndex.window);
+          gridItem.addChild(itemView);
+          itemView.id = index;
           withIndex.removeIntervalProcedure();
         }
       }
     }
     if (nftItems != null) {
-      let s = index;
-      for (; index < s + nftItems.length; index++) {
-        let withIndex = nftItems.getWithIndex(index - s);
-        let d = itemGridWindow.getGridItemAt(index);
-        if (d != null) {
-          for (d.id = index; d.numChildren > 0;) d.removeChildAt(0);
+      let nftStartIndex = index;
+      for (; index < nftStartIndex + nftItems.length; index++) {
+        let withIndex = nftItems.getWithIndex(index - nftStartIndex);
+        let gridItem = itemGridWindow.getGridItemAt(index);
+        if (gridItem != null) {
+          for (gridItem.id = index; gridItem.numChildren > 0;) gridItem.removeChildAt(0);
           if (withIndex?.window != null) {
-            let c = TradingView.fixItemWindow(withIndex.window);
-            d.addChild(c);
-            c.id = index;
+            let itemView = TradingView.fixItemWindow(withIndex.window);
+            gridItem.addChild(itemView);
+            itemView.id = index;
             withIndex.removeIntervalProcedure();
           }
         }
       }
     }
     for (; index < itemGridWindow.numGridItems; index++) {
-      let s = itemGridWindow.getGridItemAt(index);
-      if (s != null) {
-        for (s.id = index; s.numChildren > 0;) s.removeChildAt(0);
-        s.invalidate();
+      let gridItem = itemGridWindow.getGridItemAt(index);
+      if (gridItem != null) {
+        for (gridItem.id = index; gridItem.numChildren > 0;) gridItem.removeChildAt(0);
+        gridItem.invalidate();
       }
     }
   }
@@ -574,9 +574,9 @@ var TradingView = class TradingView {
     }
     this.resizeWindow();
   }
-  resizeWindow(e = true) {
+  resizeWindow(resetLayout = true) {
     if (this._windowFull != null) {
-      InventoryUtil.moveAllChildrenToColumn(this._windowFull, TradingView.TRADE_UI_SPACING, !e);
+      InventoryUtil.moveAllChildrenToColumn(this._windowFull, TradingView.TRADE_UI_SPACING, !resetLayout);
       this._windowFull.height = InventoryUtil.getLowestPoint(this._windowFull);
       this._tradingModel?.getInventory().view?.resizeToFitContents();
     }
@@ -593,16 +593,16 @@ var TradingView = class TradingView {
       this._windowFull == null
     )
       return;
-    let childByName = this._windowFull.findChildByName(itemTextName);
-    if (childByName != null) {
+    let itemText = this._windowFull.findChildByName(itemTextName);
+    if (itemText != null) {
       this._localization?.registerParameter("inventory.trading.info.itemcount", "value", String(itemCount));
-      childByName.text =
+      itemText.text =
         this._localization?.getLocalization("inventory.trading.info.itemcount") ?? "inventory.trading.info.itemcount";
     }
-    let childByName2 = this._windowFull.findChildByName(creditTextName);
-    if (childByName2 != null) {
+    let creditText = this._windowFull.findChildByName(creditTextName);
+    if (creditText != null) {
       this._localization?.registerParameter("inventory.trading.info.creditvalue", "value", String(creditCount));
-      childByName2.text =
+      creditText.text =
         this._localization?.getLocalization("inventory.trading.info.creditvalue") ??
         "inventory.trading.info.creditvalue";
     }
@@ -632,31 +632,31 @@ var TradingView = class TradingView {
   onSongInfoReceivedEvent = __name((...args) => {
     let songInfoEvent = args[0];
     if (songInfoEvent == null || this._waitingSongInfo == null || this._tradingModel == null) return;
-    let [waitingSongInfo, waitingSongInfo2, waitingSongInfo3] = this._waitingSongInfo;
+    let [waitingSongInfo, waitingGroupItem, isOwnItem] = this._waitingSongInfo;
     this._waitingSongInfo = [-1, null, false];
-    if (waitingSongInfo2 == null) return;
-    let item = waitingSongInfo2.peek();
+    if (waitingGroupItem == null) return;
+    let item = waitingGroupItem.peek();
     if (item == null) return;
     if (item.extra !== songInfoEvent.id) {
-      this._waitingSongInfo = [waitingSongInfo, waitingSongInfo2, waitingSongInfo3];
+      this._waitingSongInfo = [waitingSongInfo, waitingGroupItem, isOwnItem];
       return;
     }
     if (
-      (waitingSongInfo3 ? this._tradingModel.ownUserItems : this._tradingModel.otherUserItems).getWithIndex(
+      (isOwnItem ? this._tradingModel.ownUserItems : this._tradingModel.otherUserItems).getWithIndex(
         waitingSongInfo,
-      ) !== waitingSongInfo2
+      ) !== waitingGroupItem
     )
       return;
     let traxSongFurniName = TradingView.getTraxSongFurniName(
       this._localization,
       this._soundManager?.musicController,
-      waitingSongInfo2,
+      waitingGroupItem,
       "",
       this._waitingSongInfo,
       false,
     );
     let itemImage = this._tradingModel.getInventory().getItemImage(item);
-    let gridItem = waitingSongInfo3
+    let gridItem = isOwnItem
       ? this.getOwnUsersItemGrid()?.getGridItemAt(waitingSongInfo)
       : this.getOtherUsersItemGrid()?.getGridItemAt(waitingSongInfo);
     if (gridItem != null) {

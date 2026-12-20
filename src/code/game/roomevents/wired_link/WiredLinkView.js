@@ -36,7 +36,7 @@ var WiredLinkView = class {
     this.closeReceiveLocalDialog();
     this._objects.length = 0;
     for (let network of this._controller.networks) this._objects.push(this.tableObject(network));
-    this._objects.sort((e, t) => WiredLinkNetworkTableObject.compare(e, t));
+    this._objects.sort((left, right) => WiredLinkNetworkTableObject.compare(left, right));
     this._linkTableView.setObjects(this._objects, true);
     this.updateReceiveLocal();
     this.updateConnectionText();
@@ -79,7 +79,7 @@ var WiredLinkView = class {
         this._objects.push(this.tableObject(network));
       }
     }
-    this._objects.sort((r, a) => WiredLinkNetworkTableObject.compare(r, a));
+    this._objects.sort((left, right) => WiredLinkNetworkTableObject.compare(left, right));
     this._linkTableView.setObjects(this._objects);
   }
   operationSucceeded(operation, removedNetworkId, networks) {
@@ -88,18 +88,18 @@ var WiredLinkView = class {
       if (this._connections.networkId === removedNetworkId) {
         this._connections.hide();
       }
-      for (let a of networks)
-        if (this._connections.networkId === a.id) {
+      for (let network of networks)
+        if (this._connections.networkId === network.id) {
           if (operation === WiredLinkController.RENAME) {
-            this._connections.networkRenamed(a.name);
+            this._connections.networkRenamed(network.name);
           } else {
-            this._connections.updateName(a.name);
+            this._connections.updateName(network.name);
           }
         }
     }
     if (operation === WiredLinkController.CREATE)
-      for (let a of networks)
-        if (this.nameInput.text === a.name) {
+      for (let network of networks)
+        if (this.nameInput.text === network.name) {
           this.nameInput.text = "";
         }
     if (operation === WiredLinkController.SAVE) {

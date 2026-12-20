@@ -8,9 +8,9 @@ var FurnitureGiftWrappedFireworksVisualization = class FurnitureGiftWrappedFirew
   _packetType = 0;
   _ribbonType = 0;
   _presentAnimationState = 0;
-  update(roomGeometry, time, r, a) {
+  update(roomGeometry, time, needsUpdate, skipUpdate) {
     this.updateTypes();
-    super.update(roomGeometry, time, r, a);
+    super.update(roomGeometry, time, needsUpdate, skipUpdate);
   }
   getFrameNumber(scale, layerId) {
     if (this._presentAnimationState === FurnitureGiftWrappedFireworksVisualization.PRESENT_DEFAULT_STATE) {

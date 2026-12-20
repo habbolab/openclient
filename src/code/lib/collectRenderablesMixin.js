@@ -32,13 +32,13 @@ var initCollectRenderablesMixin = __esm(() => {
     collectRenderablesWithEffects(instructionSet, renderer, currentLayer) {
       let { renderPipes } = renderer;
       for (let i = 0; i < this.effects.length; i++) {
-        let s = this.effects[i];
-        renderPipes[s.pipe].push(s, this, instructionSet);
+        let effect = this.effects[i];
+        renderPipes[effect.pipe].push(effect, this, instructionSet);
       }
       this.collectRenderablesSimple(instructionSet, renderer, currentLayer);
       for (let i = this.effects.length - 1; i >= 0; i--) {
-        let s = this.effects[i];
-        renderPipes[s.pipe].pop(s, this, instructionSet);
+        let effect = this.effects[i];
+        renderPipes[effect.pipe].pop(effect, this, instructionSet);
       }
     },
   };

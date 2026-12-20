@@ -56,7 +56,7 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     productDisplayInfo = null,
     stuffData = null,
     popupLocation = ItemPopupCtrl.LOCATION_RIGHT,
-    d = false,
+    loadExternalImage = false,
   ) {
     if (this._popupWindow == null || parent == null || this._popupWindow.windowIsChild(parent)) return;
     if (bitmapData == null) {
@@ -108,7 +108,7 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     if (itemImage != null) {
       itemImage.visible = true;
     }
-    if (d && this._inventory != null && itemImage != null) {
+    if (loadExternalImage && this._inventory != null && itemImage != null) {
       if (uniqueOverlay != null) {
         uniqueOverlay.visible = false;
       }
@@ -127,22 +127,22 @@ var ItemPopupCtrl = class ItemPopupCtrl {
       }
       return;
     }
-    let bitmapData2 = new BitmapData(
+    let scaledBitmapData = new BitmapData(
       Math.min(ItemPopupCtrl.IMAGE_MAX_WIDTH, bitmapData.width),
       Math.min(ItemPopupCtrl.IMAGE_MAX_HEIGHT, bitmapData.height),
       true,
       16777215,
     );
-    bitmapData2.copyPixels(
+    scaledBitmapData.copyPixels(
       bitmapData,
-      new FlashRectangle(0, 0, bitmapData2.width, bitmapData2.height),
+      new FlashRectangle(0, 0, scaledBitmapData.width, scaledBitmapData.height),
       new FlashPoint(0, 0),
       null,
       null,
       true,
     );
     if (itemImage != null) {
-      itemImage.bitmap = bitmapData2;
+      itemImage.bitmap = scaledBitmapData;
       itemImage.width = itemImage.bitmap.width;
       itemImage.height = itemImage.bitmap.height;
       itemImage.x = (this._popupWindow.width - itemImage.width) / 2;

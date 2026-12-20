@@ -1,18 +1,18 @@
-function getCanvasFillStyle(i, context, metrics, padding = 0, offsetX = 0, offsetY = 0) {
-  if (i.texture === Texture.WHITE && !i.fill)
+function getCanvasFillStyle(style, context, metrics, padding = 0, offsetX = 0, offsetY = 0) {
+  if (style.texture === Texture.WHITE && !style.fill)
     return ___a.shared
-      .setValue(i.color)
-      .setAlpha(i.alpha ?? 1)
+      .setValue(style.color)
+      .setAlpha(style.alpha ?? 1)
       .toHexa();
-  if (i.fill) {
-    if (i.fill instanceof FillPattern) {
-      let fill = i.fill;
+  if (style.fill) {
+    if (style.fill instanceof FillPattern) {
+      let fill = style.fill;
       let pattern = context.createPattern(fill.texture.source.resource, "repeat");
       canvasUtils.applyPatternTransform(pattern, fill.transform, false);
       return pattern;
-    } else if (i.fill instanceof PixiFillGradient) {
-      let fill = i.fill;
-      let d = fill.type === "linear";
+    } else if (style.fill instanceof PixiFillGradient) {
+      let fill = style.fill;
+      let isLinear = fill.type === "linear";
       let isLocalSpace = fill.textureSpace === "local";
       let scaleX = 1;
       let scaleY = 1;
@@ -22,32 +22,32 @@ function getCanvasFillStyle(i, context, metrics, padding = 0, offsetX = 0, offse
       }
       let gradient;
       let isVertical = false;
-      if (d) {
-        let { start: u, end: p } = fill;
+      if (isLinear) {
+        let { start, end } = fill;
         gradient = context.createLinearGradient(
-          u.x * scaleX + offsetX,
-          u.y * scaleY + offsetY,
-          p.x * scaleX + offsetX,
-          p.y * scaleY + offsetY,
+          start.x * scaleX + offsetX,
+          start.y * scaleY + offsetY,
+          end.x * scaleX + offsetX,
+          end.y * scaleY + offsetY,
         );
-        isVertical = Math.abs(p.x - u.x) < Math.abs((p.y - u.y) * 0.1);
+        isVertical = Math.abs(end.x - start.x) < Math.abs((end.y - start.y) * 0.1);
       } else {
-        let { center: u, innerRadius: p, outerCenter: m, outerRadius } = fill;
+        let { center, innerRadius, outerCenter, outerRadius } = fill;
         gradient = context.createRadialGradient(
-          u.x * scaleX + offsetX,
-          u.y * scaleY + offsetY,
-          p * scaleX,
-          m.x * scaleX + offsetX,
-          m.y * scaleY + offsetY,
+          center.x * scaleX + offsetX,
+          center.y * scaleY + offsetY,
+          innerRadius * scaleX,
+          outerCenter.x * scaleX + offsetX,
+          outerCenter.y * scaleY + offsetY,
           outerRadius * scaleX,
         );
       }
       if (isVertical && isLocalSpace && metrics) {
-        let u = metrics.lineHeight / scaleY;
+        let lineHeightRatio = metrics.lineHeight / scaleY;
         for (let i = 0; i < metrics.lines.length; i++) {
-          let m = (i * metrics.lineHeight + padding / 2) / scaleY;
+          let lineStart = (i * metrics.lineHeight + padding / 2) / scaleY;
           fill.colorStops.forEach((colorStop) => {
-            let stopOffset = m + colorStop.offset * u;
+            let stopOffset = lineStart + colorStop.offset * lineHeightRatio;
             stopOffset = Math.max(0, Math.min(1, stopOffset));
             gradient.addColorStop(
               Math.floor(stopOffset * gradientStopPrecision) / gradientStopPrecision,
@@ -62,13 +62,13 @@ function getCanvasFillStyle(i, context, metrics, padding = 0, offsetX = 0, offse
       return gradient;
     }
   } else {
-    let pattern = context.createPattern(i.texture.source.resource, "repeat");
-    let d = i.matrix.copyTo(Matrix.shared);
-    d.scale(i.texture.source.pixelWidth, i.texture.source.pixelHeight);
-    pattern.setTransform(d);
+    let pattern = context.createPattern(style.texture.source.resource, "repeat");
+    let patternMatrix = style.matrix.copyTo(Matrix.shared);
+    patternMatrix.scale(style.texture.source.pixelWidth, style.texture.source.pixelHeight);
+    pattern.setTransform(patternMatrix);
     return pattern;
   }
-  warn("FillStyle not recognised", i);
+  warn("FillStyle not recognised", style);
   return "red";
 }
 var gradientStopPrecision;

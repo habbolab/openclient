@@ -181,15 +181,15 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
         let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
         let digitCount = this.digitCount;
         let backgroundPrebake = this._prebake.getBackgroundPrebake(digitCount, this.frameWidth);
-        let bitmapData2 = this._progressRenderer.frame.bitmapData;
+        let progressBitmapData = this._progressRenderer.frame.bitmapData;
         let currentBadgeRender = this.getCurrentBadgeRender();
         let currentNumberRenderPlan = this.createCurrentNumberRenderPlan();
         try {
           variableFxBitmapComposer.clear(0);
           variableFxBitmapComposer.drawLayer(backgroundPrebake.bitmapData, 0, 0, BlendMode.NORMAL, 255);
-          if (bitmapData2 != null) {
+          if (progressBitmapData != null) {
             variableFxBitmapComposer.drawLayer(
-              bitmapData2,
+              progressBitmapData,
               this.progressX,
               LevelDetailsRenderer.BAR_Y,
               BlendMode.NORMAL,

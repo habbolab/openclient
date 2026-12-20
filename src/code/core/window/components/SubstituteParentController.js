@@ -71,10 +71,10 @@ var SubstituteParentController = class extends WindowController {
   }
   findChildByName(name) {
     if (this._children) {
-      for (let t of this._children) if (t.name === name) return t;
-      for (let t of this._children) {
-        let childByName = t.findChildByName(name);
-        if (childByName) return childByName;
+      for (let child of this._children) if (child.name === name) return child;
+      for (let child of this._children) {
+        let descendant = child.findChildByName(name);
+        if (descendant) return descendant;
       }
     }
     return null;

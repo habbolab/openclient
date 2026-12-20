@@ -11,8 +11,8 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
   _selectedGridItem = null;
   _assetNamesCacheKey = "";
   _colourContainerCache = new Map();
-  constructor(e) {
-    super(e);
+  constructor(window) {
+    super(window);
   }
   init() {
     if (!super.init()) return false;
@@ -81,9 +81,9 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
       chosen.visible = false;
     }
     this._selectedGridItem = selectedGridItem;
-    let chosen2 = this._selectedGridItem?.getChildByName("chosen");
-    if (chosen2 != null) {
-      chosen2.visible = true;
+    let newChosen = this._selectedGridItem?.getChildByName("chosen");
+    if (newChosen != null) {
+      newChosen.visible = true;
     }
   }
   populateColourGrid() {

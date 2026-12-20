@@ -9,9 +9,9 @@ var ButtonController = class ButtonController extends InteractiveController {
   }
   set caption(caption) {
     super.caption = caption;
-    let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
-    if (childByName !== null) {
-      childByName.caption = this.caption;
+    let textField = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+    if (textField !== null) {
+      textField.caption = this.caption;
     }
   }
   get textStyle() {
@@ -30,10 +30,10 @@ var ButtonController = class ButtonController extends InteractiveController {
   }
   set blend(blend) {
     super.blend = blend;
-    let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+    let textField = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
     let stateFlag = this.getStateFlag(WindowState.WINDOW_STATE_DISABLED);
-    if (childByName !== null) {
-      childByName.blend = stateFlag ? blend / 2 : blend;
+    if (textField !== null) {
+      textField.blend = stateFlag ? blend / 2 : blend;
     }
   }
   constructWindow(
@@ -90,17 +90,17 @@ var ButtonController = class ButtonController extends InteractiveController {
         break;
       case WindowEvent.WINDOW_EVENT_ENABLED:
         try {
-          let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
-          if (childByName !== null) {
-            childByName.blend += ButtonController.CAPTION_BLEND_CHANGE;
+          let textField = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+          if (textField !== null) {
+            textField.blend += ButtonController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;
       case WindowEvent.WINDOW_EVENT_DISABLED:
         try {
-          let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
-          if (childByName !== null) {
-            childByName.blend -= ButtonController.CAPTION_BLEND_CHANGE;
+          let textField = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
+          if (textField !== null) {
+            textField.blend -= ButtonController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;

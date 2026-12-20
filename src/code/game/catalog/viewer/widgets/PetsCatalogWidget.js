@@ -363,9 +363,9 @@ ${this.addZeroPadding(color.toString(16).toUpperCase(), 6)}`;
     let additionalInfoKey = `${messageKey}.additionalInfo`;
     localization.registerParameter(additionalInfoKey, "additional_info", additionalInfo ?? "");
     let message = localization.getLocalization(messageKey);
-    let localization2 = localization.getLocalization(additionalInfoKey);
-    if ((additionalInfo?.length ?? 0) > 0 && (localization2?.length ?? 0) > 0) {
-      message = localization2;
+    let additionalInfoText = localization.getLocalization(additionalInfoKey);
+    if ((additionalInfo?.length ?? 0) > 0 && (additionalInfoText?.length ?? 0) > 0) {
+      message = additionalInfoText;
     }
     return message;
   }

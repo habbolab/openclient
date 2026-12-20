@@ -74,20 +74,20 @@ var CategoryElementFactory = class CategoryElementFactory {
     addQuickLinkButton.visible =
       this._navigator.currentResults?.searchCodeOriginal.indexOf(ViewMode.OFFICIAL_VIEW_CODE) === -1;
     if (this._navigator.sessionData.isPerkAllowed(PerkEnum.NAVIGATOR_ROOM_THUMBNAIL_CAMERA)) {
-      let T = this.requireListItem(controls, "category_toggle_tiles");
-      let k = this.requireListItem(controls, "category_toggle_rows");
-      T.addEventListener(
+      let categoryToggleTiles = this.requireListItem(controls, "category_toggle_tiles");
+      let categoryToggleRows = this.requireListItem(controls, "category_toggle_rows");
+      categoryToggleTiles.addEventListener(
         WindowMouseEvent.CLICK,
         this.wrapCallback(this._blockResultsView.onCategoryToggleModeClicked.bind(this._blockResultsView)),
       );
-      T.id = blockIndex;
-      T.visible = viewMode === ResultsModeEnum.ROWS;
-      k.addEventListener(
+      categoryToggleTiles.id = blockIndex;
+      categoryToggleTiles.visible = viewMode === ResultsModeEnum.ROWS;
+      categoryToggleRows.addEventListener(
         WindowMouseEvent.CLICK,
         this.wrapCallback(this._blockResultsView.onCategoryToggleModeClicked.bind(this._blockResultsView)),
       );
-      k.id = blockIndex;
-      k.visible = viewMode === ResultsModeEnum.TILES;
+      categoryToggleRows.id = blockIndex;
+      categoryToggleRows.visible = viewMode === ResultsModeEnum.TILES;
     } else {
       let categoryToggleTiles = controls.getListItemByName("category_toggle_tiles");
       let categoryToggleRows = controls.getListItemByName("category_toggle_rows");
@@ -106,10 +106,10 @@ var CategoryElementFactory = class CategoryElementFactory {
     let evenRowColor = -1;
     let rowCounter = 1;
     let tileContainer = null;
-    for (let T of guestRooms) {
-      let k = rowCounter % 2 === 0 ? evenRowColor : oddRowColor;
+    for (let guestRoom of guestRooms) {
+      let rowColor = rowCounter % 2 === 0 ? evenRowColor : oddRowColor;
       if (viewMode === ResultsModeEnum.ROWS) {
-        content.addListItem(this._roomEntryElementFactory.getNewRowElement(T, k));
+        content.addListItem(this._roomEntryElementFactory.getNewRowElement(guestRoom, rowColor));
         rowCounter++;
       } else {
         if (!tileContainer) {
@@ -122,7 +122,7 @@ var CategoryElementFactory = class CategoryElementFactory {
             }),
           );
         }
-        tileContainer.addListItem(this._roomEntryElementFactory.getNewTileElement(T, k));
+        tileContainer.addListItem(this._roomEntryElementFactory.getNewTileElement(guestRoom, rowColor));
         if (tileContainer.numListItems >= RoomEntryElementFactory.TILES_PER_CONTAINER) {
           tileContainer = null;
           rowCounter++;
@@ -173,14 +173,14 @@ var CategoryElementFactory = class CategoryElementFactory {
     return this._noResultsTemplate.clone();
   }
   requireChild(parent, name) {
-    let childByName = parent.findChildByName(name);
-    if (childByName == null) throw new Error(`Missing category child window: ${name}`);
-    return childByName;
+    let child = parent.findChildByName(name);
+    if (child == null) throw new Error(`Missing category child window: ${name}`);
+    return child;
   }
   requireListItem(parent, name) {
-    let listItemByName = parent.getListItemByName(name);
-    if (listItemByName == null) throw new Error(`Missing category list item: ${name}`);
-    return listItemByName;
+    let listItem = parent.getListItemByName(name);
+    if (listItem == null) throw new Error(`Missing category list item: ${name}`);
+    return listItem;
   }
   wrapCallback(callback) {
     return callback;

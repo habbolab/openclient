@@ -3,14 +3,22 @@ var SetChestNotificationPreferencesMessageComposer = class {
     __name(this, "SetChestNotificationPreferencesMessageComposer");
   }
   _data = [];
-  constructor(chestId, notificationMode, r, a, s, o, d) {
+  constructor(
+    chestId,
+    notificationMode,
+    notifyChestFull,
+    notifyDonation,
+    notifySomeoneWithdraws,
+    notifyChestEmpty,
+    notifyWiredTransaction,
+  ) {
     this._data.push(chestId);
     this._data.push(notificationMode);
-    this._data.push(r);
-    this._data.push(a);
-    this._data.push(s);
-    this._data.push(o);
-    this._data.push(d);
+    this._data.push(notifyChestFull);
+    this._data.push(notifyDonation);
+    this._data.push(notifySomeoneWithdraws);
+    this._data.push(notifyChestEmpty);
+    this._data.push(notifyWiredTransaction);
   }
   get disposed() {
     return false;

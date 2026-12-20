@@ -40,22 +40,26 @@ var HighScoreFurniWidgetHandler = class {
     if (!(this.disposed || event == null))
       switch (event.type) {
         case RoomEngineToWidgetEvent.REQUEST_HIGH_SCORE_DISPLAY: {
-          let t = event;
-          let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+          let requestEvent = event;
+          let roomObject = this._container?.roomEngine?.getRoomObject(
+            requestEvent.roomId,
+            requestEvent.objectId,
+            requestEvent.category,
+          );
           if (roomObject != null) {
             let model = roomObject.getModel();
             if (model != null) {
               let highScoreStuffData = new HighScoreStuffData();
               highScoreStuffData.initializeFromRoomObjectModel(model);
-              this._widget?.open(t.objectId, t.roomId, highScoreStuffData);
+              this._widget?.open(requestEvent.objectId, requestEvent.roomId, highScoreStuffData);
             }
-            this._lastOpenRequestEvent = t;
+            this._lastOpenRequestEvent = requestEvent;
           }
           break;
         }
         case RoomEngineToWidgetEvent.REQUEST_HIDE_HIGH_SCORE_DISPLAY: {
-          let t = event;
-          if (t.roomId === this._widget?.roomId && t.objectId === this._widget?.roomObjId) {
+          let hideEvent = event;
+          if (hideEvent.roomId === this._widget?.roomId && hideEvent.objectId === this._widget?.roomObjId) {
             this._widget.close();
           }
           break;

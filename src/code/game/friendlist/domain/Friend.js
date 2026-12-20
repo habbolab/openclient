@@ -54,8 +54,8 @@ var Friend = class {
   get id() {
     return this._id;
   }
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
   get name() {
     return this._name;

@@ -3,8 +3,8 @@ var WiredUiSaveConfigurationMessageComposer = class {
     __name(this, "WiredUiSaveConfigurationMessageComposer");
   }
   _array;
-  constructor(e) {
-    this._array = e.getMessageArray();
+  constructor(configuration) {
+    this._array = configuration.getMessageArray();
   }
   getMessageArray() {
     return this._array;

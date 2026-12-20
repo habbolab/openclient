@@ -60,15 +60,15 @@ var Tile = class Tile extends AbstractAStarNode {
     }
     return deltaX < Tile.TILE_HALFWIDTH && deltaY < Tile.TILE_HALFWIDTH;
   }
-  linkTile(tile, direction8) {
-    this.createLinkToTile(tile, direction8);
-    tile.createLinkToTile(this, direction8.oppositeDirection());
+  linkTile(tile, direction) {
+    this.createLinkToTile(tile, direction);
+    tile.createLinkToTile(this, direction.oppositeDirection());
   }
-  createLinkToTile(tile, direction8) {
-    this._neighbouringTiles[direction8.intValue()] = tile;
+  createLinkToTile(tile, direction) {
+    this._neighbouringTiles[direction.intValue()] = tile;
   }
-  getTileInDirection(direction8) {
-    return this._neighbouringTiles[direction8.intValue()] ?? null;
+  getTileInDirection(direction) {
+    return this._neighbouringTiles[direction.intValue()] ?? null;
   }
   canMoveTo(gameObject) {
     let isGhostOfOccupant =
@@ -123,14 +123,14 @@ var Tile = class Tile extends AbstractAStarNode {
     let tile = iaStarNode;
     return this._location.directionTo(tile.location);
   }
-  getNodeAt(direction8) {
-    return this._neighbouringTiles[direction8.intValue()] ?? null;
+  getNodeAt(direction) {
+    return this._neighbouringTiles[direction.intValue()] ?? null;
   }
-  directionIsBlocked(direction8, gameObject) {
+  directionIsBlocked(direction, gameObject) {
     return this.canMoveTo(gameObject);
   }
-  getPathCost(direction8, gameObject) {
-    return direction8.isDiagonal() ? Tile.TILE_WIDTH : Tile.TILE_DIAGONAL_LENGTH;
+  getPathCost(direction, gameObject) {
+    return direction.isDiagonal() ? Tile.TILE_WIDTH : Tile.TILE_DIAGONAL_LENGTH;
   }
   get height() {
     return this._height;

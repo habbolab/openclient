@@ -79,14 +79,14 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
     RoomEventsUtil.disableSection(this.lastPageButton, logs.currentPage >= lastPage);
     let bottomTextParts = this.loc("wiredchests.logs.bottom_text").split("%page%");
     if (bottomTextParts.length === 2) {
-      let o = bottomTextParts[0];
+      let textStart = bottomTextParts[0];
       let textEnd = bottomTextParts[1];
-      this.pageTextStart.text = o.replace("%transaction_count%", `${logs.totalLogs}`);
+      this.pageTextStart.text = textStart.replace("%transaction_count%", `${logs.totalLogs}`);
       this.pageTextEnd.text = textEnd.replace("%page_count%", `${lastPage}`);
       this.pageNumberInput.text = `${logs.currentPage}`;
     }
     let tableObjects = [];
-    for (let o of logs.logs ?? []) tableObjects.push(new TransactionTableObject(this._controller, o));
+    for (let logEntry of logs.logs ?? []) tableObjects.push(new TransactionTableObject(this._controller, logEntry));
     this._transactionsTableView.setObjects(tableObjects);
     this._transactionsTableView.scrollToTop();
     this._window.activate();

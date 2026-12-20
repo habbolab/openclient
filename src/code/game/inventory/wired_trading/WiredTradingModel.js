@@ -138,7 +138,7 @@ var WiredTradingModel = class WiredTradingModel {
     }
   }
   requestInitialization() {}
-  categorySwitch(e) {}
+  categorySwitch(category) {}
   subCategorySwitch(subCategory) {
     if (!this._running && subCategory === InventorySubCategory.WIRED_TRADING) {
       this.initializeNewTrade();
@@ -165,12 +165,12 @@ var WiredTradingModel = class WiredTradingModel {
     this._inventory?.view?.activate();
     this._inventory?.furniModel?.updateView();
   }
-  requestAddItemsToTrading(e, t, r, a, s, stuffData) {
+  requestAddItemsToTrading(itemIds, isWallItem, spriteType, category, isGroupable, stuffData) {
     if (this._state === WiredTradingModel.STATE_ADDING_ITEMS) {
-      this.send(new WiredTradeAddDeleteItemsMessageComposer(false, e));
+      this.send(new WiredTradeAddDeleteItemsMessageComposer(false, itemIds));
     }
   }
-  requestAddNftsToTrading(e) {}
+  requestAddNftsToTrading(nftIds) {}
   requestRemoveItemFromTrading(index) {
     if (this._state !== WiredTradingModel.STATE_ADDING_ITEMS) return;
     let item = this.ownUserItems.getWithIndex(index)?.peek();
@@ -196,7 +196,7 @@ var WiredTradingModel = class WiredTradingModel {
   send(messageComposer) {
     this._communication?.connection.send(messageComposer);
   }
-  close(e, requestCancel, updateFurniView = true) {
+  close(closeInventoryPage, requestCancel, updateFurniView = true) {
     if (this._running) {
       this._tradingView?.stopSecondsLeftTimer();
       if (this._state !== WiredTradingModel.STATE_READY && requestCancel) {
@@ -206,7 +206,7 @@ var WiredTradingModel = class WiredTradingModel {
       this.state = WiredTradingModel.STATE_READY;
       this._running = false;
       this._inventory?.onWiredTradeActiveChanged();
-      if (e) {
+      if (closeInventoryPage) {
         this._inventory?.toggleInventorySubPage(InventorySubCategory.EMPTY);
       }
       if (updateFurniView) {
@@ -240,7 +240,7 @@ var WiredTradingModel = class WiredTradingModel {
     this._inventory?.wiredTradingModel?.close(true, false);
   }
   updateView() {}
-  selectItemById(e) {}
+  selectItemById(itemId) {}
   getInventory() {
     return this.inventory;
   }

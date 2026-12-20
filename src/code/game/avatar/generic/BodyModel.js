@@ -34,7 +34,7 @@ var BodyModel = class extends CategoryBaseModel {
       this.updateIconImage(faceCategoryData, figureString);
     }
   }
-  updateSelectionsFromFigure(e) {
+  updateSelectionsFromFigure(categoryId) {
     let faceCategoryData = this.getFaceCategoryData();
     if (faceCategoryData != null) {
       this.updateIconImage(faceCategoryData);

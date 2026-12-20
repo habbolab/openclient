@@ -101,14 +101,14 @@ var initColord = __esm(() => {
     saturation /= 100;
     value /= 100;
     var sector = Math.floor(hue);
-    var o = value * (1 - saturation);
-    var d = value * (1 - (hue - sector) * saturation);
-    var c = value * (1 - (1 - hue + sector) * saturation);
+    var minChannel = value * (1 - saturation);
+    var descendingChannel = value * (1 - (hue - sector) * saturation);
+    var ascendingChannel = value * (1 - (1 - hue + sector) * saturation);
     var sectorIndex = sector % 6;
     return {
-      r: 255 * [value, d, o, o, c, value][sectorIndex],
-      g: 255 * [c, value, value, d, o, o][sectorIndex],
-      b: 255 * [o, o, c, value, value, d][sectorIndex],
+      r: 255 * [value, descendingChannel, minChannel, minChannel, ascendingChannel, value][sectorIndex],
+      g: 255 * [ascendingChannel, value, value, descendingChannel, minChannel, minChannel][sectorIndex],
+      b: 255 * [minChannel, minChannel, ascendingChannel, value, value, descendingChannel][sectorIndex],
       a: alpha,
     };
   }, "b");
@@ -125,35 +125,35 @@ var initColord = __esm(() => {
   }, "d");
   hslaToRgba = __name(function (hsla) {
     return hsvaToRgba(
-      ((t = (sourceHsla = hsla).s),
+      ((scaledSaturation = (sourceHsla = hsla).s),
       {
         h: sourceHsla.h,
         s:
-          (t *= ((lightness = sourceHsla.l) < 50 ? lightness : 100 - lightness) / 100) > 0
-            ? ((2 * t) / (lightness + t)) * 100
+          (scaledSaturation *= ((lightness = sourceHsla.l) < 50 ? lightness : 100 - lightness) / 100) > 0
+            ? ((2 * scaledSaturation) / (lightness + scaledSaturation)) * 100
             : 0,
-        v: lightness + t,
+        v: lightness + scaledSaturation,
         a: sourceHsla.a,
       }),
     );
     var sourceHsla;
-    var t;
+    var scaledSaturation;
     var lightness;
   }, "f");
   rgbaToHsla = __name(function (rgba) {
     return {
       h: (hsva = rgbaToHsva(rgba)).h,
       s:
-        (a = ((200 - (saturation = hsva.s)) * (value = hsva.v)) / 100) > 0 && a < 200
-          ? ((saturation * value) / 100 / (a <= 100 ? a : 200 - a)) * 100
+        (doubleLightness = ((200 - (saturation = hsva.s)) * (value = hsva.v)) / 100) > 0 && doubleLightness < 200
+          ? ((saturation * value) / 100 / (doubleLightness <= 100 ? doubleLightness : 200 - doubleLightness)) * 100
           : 0,
-      l: a / 2,
+      l: doubleLightness / 2,
       a: hsva.a,
     };
     var hsva;
     var saturation;
     var value;
-    var a;
+    var doubleLightness;
   }, "c");
   commaHslaMatcher =
     /^hsla?\(\s*([+-]?\d*\.?\d+)(deg|rad|grad|turn)?\s*,\s*([+-]?\d*\.?\d+)%\s*,\s*([+-]?\d*\.?\d+)%\s*(?:,\s*([+-]?\d*\.?\d+)(%)?\s*)?\)$/i;

@@ -1,5 +1,5 @@
-function parseSVGPath(i, graphicsPath) {
-  let commands = parse(i);
+function parseSVGPath(pathData, graphicsPath) {
+  let commands = parse(pathData);
   let subpathStack = [];
   let subpath = null;
   let currentX = 0;

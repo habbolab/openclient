@@ -5,9 +5,9 @@ var Node3D = class {
   _location;
   _transformedLocation = new Vector3D();
   _needsTransformation = false;
-  constructor(e, t, r) {
-    this._location = new Vector3D(e, t, r);
-    if (e !== 0 || t !== 0 || r !== 0) {
+  constructor(x, y, z) {
+    this._location = new Vector3D(x, y, z);
+    if (x !== 0 || y !== 0 || z !== 0) {
       this._needsTransformation = true;
     }
   }

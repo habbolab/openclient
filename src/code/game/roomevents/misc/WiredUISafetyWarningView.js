@@ -9,9 +9,9 @@ var WiredUISafetyWarningView = class WiredUISafetyWarningView {
   _timer;
   constructor(controller) {
     this._controller = controller;
-    let { assets: roomEvents, windowManager: roomEvents2 } = controller.roomEvents;
-    let content = roomEvents.getAssetByName("wired_ui_safety_warning_xml").content;
-    this._modalDialog = roomEvents2.buildModalDialogFromXML(content);
+    let { assets, windowManager } = controller.roomEvents;
+    let content = assets.getAssetByName("wired_ui_safety_warning_xml").content;
+    this._modalDialog = windowManager.buildModalDialogFromXML(content);
     this._window = this._modalDialog.rootWindow;
     this._window.findChildByTag("close").visible = false;
     this._r37af47399b9a47.y = this.warningText.bottom + 10;

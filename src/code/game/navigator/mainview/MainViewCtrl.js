@@ -173,16 +173,16 @@ var MainViewCtrl = class MainViewCtrl {
     if (navigator == null) return;
     let selected = navigator.tabs.getSelected();
     navigator.tabs.setSelectedTab(tabId);
-    let selected2 = navigator.tabs.getSelected();
-    if (!(selected == null || selected2 == null)) {
-      ErrorReportStorage.addDebugData("StartSearch", `Start search ${selected.id} => ${selected2.id}`);
+    let newSelected = navigator.tabs.getSelected();
+    if (!(selected == null || newSelected == null)) {
+      ErrorReportStorage.addDebugData("StartSearch", `Start search ${selected.id} => ${newSelected.id}`);
       if (this._isPhaseOneNavigator && searchParam.startsWith("#")) {
         searchType = Tabs.SEARCHTYPE_TAG_SEARCH;
         searchParam = searchParam.substring(1);
       }
-      this._selectedTabChanged = selected !== selected2;
-      if (selected !== selected2) {
-        selected2.tabPageDecorator.tabSelected();
+      this._selectedTabChanged = selected !== newSelected;
+      if (selected !== newSelected) {
+        newSelected.tabPageDecorator.tabSelected();
       }
       navigator.data.startLoading();
       if (requestType === MainViewCtrl.SEARCH_REQUEST_ROOMS) {
@@ -229,15 +229,15 @@ var MainViewCtrl = class MainViewCtrl {
     if (this._listContent == null || this._navigator == null) return;
     let blendStep = deltaTime / 150;
     if (this._blendStage === MainViewCtrl.BLEND_STAGE_FADING_OUT) {
-      let r = Math.min(1, Math.max(0, this._listContent.blend - blendStep));
-      this._listContent.blend = r;
+      let newBlend = Math.min(1, Math.max(0, this._listContent.blend - blendStep));
+      this._listContent.blend = newBlend;
       if (this._customContent != null) {
-        this._customContent.blend = this._selectedTabChanged ? r : 1;
+        this._customContent.blend = this._selectedTabChanged ? newBlend : 1;
       }
       if (this._customFooter != null) {
-        this._customFooter.blend = this._selectedTabChanged ? r : 1;
+        this._customFooter.blend = this._selectedTabChanged ? newBlend : 1;
       }
-      if (r === 0) {
+      if (newBlend === 0) {
         this._blendStage = MainViewCtrl.BLEND_STAGE_LOADING;
       }
     } else if (this._blendStage === MainViewCtrl.BLEND_STAGE_LOADING) {
@@ -255,13 +255,13 @@ var MainViewCtrl = class MainViewCtrl {
       if (this._loadingText != null) {
         this._loadingText.visible = false;
       }
-      let r = Math.min(1, Math.max(0, this._listContent.blend + blendStep));
-      this._listContent.blend = r;
+      let newBlend = Math.min(1, Math.max(0, this._listContent.blend + blendStep));
+      this._listContent.blend = newBlend;
       if (this._customContent != null) {
-        this._customContent.blend = this._selectedTabChanged ? r : 1;
+        this._customContent.blend = this._selectedTabChanged ? newBlend : 1;
       }
       if (this._customFooter != null) {
-        this._customFooter.blend = this._selectedTabChanged ? r : 1;
+        this._customFooter.blend = this._selectedTabChanged ? newBlend : 1;
       }
       if (this._listContent.blend >= 1) {
         this._navigator.removeUpdateReceiver(this);
@@ -287,7 +287,7 @@ var MainViewCtrl = class MainViewCtrl {
     let navigator = this._navigator;
     if (navigator == null) return;
     let boolean = navigator.getBoolean("eventinfo.enabled");
-    let r = false;
+    let categoriesEnabled = false;
     this._mainWindow = navigator.getXmlWindow("grs_main_window_new");
     if (this._mainWindow == null) throw new Error("Failed to build grs_main_window_new");
     this._tabContext = this._mainWindow.findChildByName("tab_context");
@@ -299,24 +299,27 @@ var MainViewCtrl = class MainViewCtrl {
     this._mainWindow.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
     this._mainWindow.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onWindowResized);
     if (this._tabContext != null && (!boolean || !this._isPhaseOneNavigator)) {
-      let s = [];
+      let removedTabItems = [];
       for (; this._tabContext.numTabItems > 0;) {
-        let o = this._tabContext.getTabItemAt(0);
-        if (o == null) break;
-        s.push(o);
-        this._tabContext.removeTabItem(o);
+        let tabItem = this._tabContext.getTabItemAt(0);
+        if (tabItem == null) break;
+        removedTabItems.push(tabItem);
+        this._tabContext.removeTabItem(tabItem);
       }
-      for (let o of s)
-        if (!((o.id === Tabs.TAB_EVENTS && !boolean) || (o.id === Tabs.TAB_CATEGORIES && !r))) {
-          this._tabContext.addTabItem(o);
+      for (let tabItem of removedTabItems)
+        if (!(
+          (tabItem.id === Tabs.TAB_EVENTS && !boolean) ||
+          (tabItem.id === Tabs.TAB_CATEGORIES && !categoriesEnabled)
+        )) {
+          this._tabContext.addTabItem(tabItem);
         }
     }
     if (this._tabContext != null)
-      for (let s of navigator.tabs.tabs) {
-        let tabItemByID = this._tabContext.getTabItemByID(s.id);
+      for (let tab of navigator.tabs.tabs) {
+        let tabItemByID = this._tabContext.getTabItemByID(tab.id);
         if (tabItemByID != null) {
           tabItemByID.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onTabSelected);
-          s.button = tabItemByID;
+          tab.button = tabItemByID;
         }
       }
     this._mainWindow.scaler?.setParamFlag(HabboWindowParam.MOUSE_SCALING_TRIGGER_MASK, false);
@@ -328,20 +331,20 @@ var MainViewCtrl = class MainViewCtrl {
     if (this._mainWindow == null) return;
     let containerName = "search_header";
     if (this._searchInput == null) {
-      let childByName = this._mainWindow.findChildByName(containerName);
-      if (childByName != null) {
-        this._searchInput = new TextSearchInputs(this._navigator, childByName);
+      let searchHeader = this._mainWindow.findChildByName(containerName);
+      if (searchHeader != null) {
+        this._searchInput = new TextSearchInputs(this._navigator, searchHeader);
       }
     }
-    let childByName = this._mainWindow.findChildByName(containerName);
-    if (childByName != null) {
-      childByName.visible = true;
+    let searchHeader = this._mainWindow.findChildByName(containerName);
+    if (searchHeader != null) {
+      searchHeader.visible = true;
     }
   }
   refreshTab() {
     let selected = this._navigator?.tabs.getSelected();
-    let selected2 = this._tabContext?.selector?.getSelected() ?? null;
-    if (selected?.button != null && selected.button !== selected2) {
+    let selectedButton = this._tabContext?.selector?.getSelected() ?? null;
+    if (selected?.button != null && selected.button !== selectedButton) {
       this._ignoreNextTabSelect = true;
       this._tabContext?.selector?.setSelected(selected.button);
     }

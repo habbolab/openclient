@@ -95,9 +95,9 @@ function parseNameTable(data, start, languages) {
       }
     }
   }
-  var W = 0;
+  var languageTagCount = 0;
   if (format === 1) {
-    W = parser.parseUShort();
+    languageTagCount = parser.parseUShort();
   }
   return names;
 }
@@ -108,11 +108,11 @@ function reverseDict(dict) {
   return reversed;
 }
 __name(reverseDict, "reverseDict");
-function makeNameRecord(value, value2, value3, nameID, length, offset) {
+function makeNameRecord(platformID, encodingID, languageID, nameID, length, offset) {
   return new table.Record("NameRecord", [
-    { name: "platformID", type: "USHORT", value },
-    { name: "encodingID", type: "USHORT", value: value2 },
-    { name: "languageID", type: "USHORT", value: value3 },
+    { name: "platformID", type: "USHORT", value: platformID },
+    { name: "encodingID", type: "USHORT", value: encodingID },
+    { name: "languageID", type: "USHORT", value: languageID },
     { name: "nameID", type: "USHORT", value: nameID },
     { name: "length", type: "USHORT", value: length },
     { name: "offset", type: "USHORT", value: offset },
@@ -124,7 +124,7 @@ function findSubArray(needle, haystack) {
   var limit = haystack.length - length + 1;
   e: for (var start = 0; start < limit; start++)
     for (; start < limit; start++) {
-      for (var s = 0; s < length; s++) if (haystack[start + s] !== needle[s]) continue e;
+      for (var offset = 0; offset < length; offset++) if (haystack[start + offset] !== needle[offset]) continue e;
       return start;
     }
   return -1;
@@ -193,12 +193,12 @@ function makeNameTable(names, languageTags) {
       }
     }
   }
-  records.sort(function (Y, te) {
+  records.sort(function (first, second) {
     return (
-      Y.platformID - te.platformID ||
-      Y.encodingID - te.encodingID ||
-      Y.languageID - te.languageID ||
-      Y.nameID - te.nameID
+      first.platformID - second.platformID ||
+      first.encodingID - second.encodingID ||
+      first.languageID - second.languageID ||
+      first.nameID - second.nameID
     );
   });
   for (
@@ -207,11 +207,11 @@ function makeNameTable(names, languageTags) {
         { name: "count", type: "USHORT", value: records.length },
         { name: "stringOffset", type: "USHORT", value: 6 + records.length * 12 },
       ]),
-      X = 0;
-    X < records.length;
-    X++
+      recordIndex = 0;
+    recordIndex < records.length;
+    recordIndex++
   )
-    nameTable.fields.push({ name: "record_" + X, type: "RECORD", value: records[X] });
+    nameTable.fields.push({ name: "record_" + recordIndex, type: "RECORD", value: records[recordIndex] });
   nameTable.fields.push({ name: "strings", type: "LITERAL", value: stringPool });
   return nameTable;
 }

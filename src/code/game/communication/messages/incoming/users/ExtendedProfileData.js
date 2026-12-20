@@ -51,8 +51,8 @@ var ExtendedProfileData = class ExtendedProfileData {
     this.banned = wrapper.readBoolean();
     this._totalBadges = wrapper.readInteger();
     this.achievementLevel = wrapper.readInteger();
-    let count2 = wrapper.readInteger();
-    for (let i = 0; i < count2; i++)
+    let badgeRarityCount = wrapper.readInteger();
+    for (let i = 0; i < badgeRarityCount; i++)
       this._badgeRarityCounts.push(new BadgeRarityCountData(wrapper.readByte(), wrapper.readInteger()));
     this.totalBadgesRank = wrapper.readInteger();
   }

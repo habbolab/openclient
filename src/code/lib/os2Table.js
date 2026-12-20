@@ -27,8 +27,8 @@ function parsePostTable(data, start) {
       post.glyphNameIndex = new Array(post.numberOfGlyphs);
       for (var i = 0; i < post.numberOfGlyphs; i++) post.glyphNameIndex[i] = parser.parseUShort();
       post.names = [];
-      for (var s = 0; s < post.numberOfGlyphs; s++)
-        if (post.glyphNameIndex[s] >= standardNames.length) {
+      for (var nameIndex = 0; nameIndex < post.numberOfGlyphs; nameIndex++)
+        if (post.glyphNameIndex[nameIndex] >= standardNames.length) {
           var nameLength = parser.parseChar();
           post.names.push(parser.parseString(nameLength));
         }
@@ -36,7 +36,8 @@ function parsePostTable(data, start) {
     case 2.5:
       post.numberOfGlyphs = parser.parseUShort();
       post.offset = new Array(post.numberOfGlyphs);
-      for (var d = 0; d < post.numberOfGlyphs; d++) post.offset[d] = parser.parseChar();
+      for (var offsetIndex = 0; offsetIndex < post.numberOfGlyphs; offsetIndex++)
+        post.offset[offsetIndex] = parser.parseChar();
       break;
   }
   return post;

@@ -46,10 +46,10 @@ var SnowWarWindowUtils = class SnowWarWindowUtils {
       element.setDisplayObject(bitmap);
     }
   }
-  static createWindow(assetName, t = 2) {
+  static createWindow(assetName, layer = 2) {
     let content = SnowWarWindowUtils._assets?.getAssetByName(assetName)?.content;
     if (content == null || SnowWarWindowUtils._windowManager == null) return null;
-    let window = SnowWarWindowUtils._windowManager.buildFromXML(content, t);
+    let window = SnowWarWindowUtils._windowManager.buildFromXML(content, layer);
     if (window == null) return null;
     let bitmapElements = [];
     if ("groupChildrenWithTag" in window) {
@@ -66,13 +66,13 @@ var SnowWarWindowUtils = class SnowWarWindowUtils {
     return window;
   }
   static hideElement(container, elementName) {
-    let childByName = container.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.visible = false;
+    let element = container.findChildByName(elementName);
+    if (element != null) {
+      element.visible = false;
     }
-    let childByName2 = container.findChildByName(`${elementName}_stroke`);
-    if (childByName2 != null) {
-      childByName2.visible = false;
+    let strokeElement = container.findChildByName(`${elementName}_stroke`);
+    if (strokeElement != null) {
+      strokeElement.visible = false;
     }
   }
   static colorStrokes(container, color) {
@@ -90,13 +90,13 @@ var SnowWarWindowUtils = class SnowWarWindowUtils {
       }
   }
   static showElement(container, elementName) {
-    let childByName = container.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.visible = true;
+    let element = container.findChildByName(elementName);
+    if (element != null) {
+      element.visible = true;
     }
-    let childByName2 = container.findChildByName(`${elementName}_stroke`);
-    if (childByName2 != null) {
-      childByName2.visible = true;
+    let strokeElement = container.findChildByName(`${elementName}_stroke`);
+    if (strokeElement != null) {
+      strokeElement.visible = true;
     }
   }
   static setDefaultElementImage(element, stripOnSuffix) {

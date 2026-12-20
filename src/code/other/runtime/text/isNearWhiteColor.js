@@ -6,7 +6,7 @@ function isNearWhiteColor(color) {
   return red > 200 && green > 200 && blue > 200;
 }
 __name(isNearWhiteColor, "isNearWhiteColor");
-function thresholdGlyphCoverage(i, color, options = {}) {
+function thresholdGlyphCoverage(imageData, color, options = {}) {
   let alphaThreshold = clampColorChannel(options.threshold ?? 96);
   let haloAlpha = clampColorChannel(options.haloAlpha ?? Math.round(0.3 * 255));
   let cornerHalo = options.cornerHalo === true;
@@ -14,9 +14,9 @@ function thresholdGlyphCoverage(i, color, options = {}) {
   let red = (rgb >>> 16) & 255;
   let green = (rgb >>> 8) & 255;
   let blue = rgb & 255;
-  let data = i.data;
-  let width = Math.max(1, Math.trunc(i.width));
-  let height = Math.max(1, Math.trunc(i.height));
+  let data = imageData.data;
+  let width = Math.max(1, Math.trunc(imageData.width));
+  let height = Math.max(1, Math.trunc(imageData.height));
   let pixelCount = Math.min(width * height, Math.trunc(data.length / 4));
   let uint8Array = new Uint8Array(pixelCount);
   let uint8ClampedArray = new Uint8ClampedArray(pixelCount);
@@ -28,10 +28,10 @@ function thresholdGlyphCoverage(i, color, options = {}) {
   if (cornerHalo)
     for (let i = 0; i < pixelCount; i++) {
       if (uint8Array[i] === 1) continue;
-      let w = i % width;
+      let x = i % width;
       let y = Math.trunc(i / width);
-      let leftIndex = w > 0 ? i - 1 : -1;
-      let rightIndex = w + 1 < width ? i + 1 : -1;
+      let leftIndex = x > 0 ? i - 1 : -1;
+      let rightIndex = x + 1 < width ? i + 1 : -1;
       let topIndex = y > 0 ? i - width : -1;
       let bottomIndex = y + 1 < height ? i + width : -1;
       let neighborIndexes = [leftIndex, rightIndex, topIndex, bottomIndex];
@@ -41,10 +41,10 @@ function thresholdGlyphCoverage(i, color, options = {}) {
       let hasBottom = bottomIndex >= 0 && bottomIndex < pixelCount && uint8Array[bottomIndex] === 1;
       let neighborCount = 0;
       let lastNeighborIndex = -1;
-      for (let Ue of neighborIndexes)
-        if (Ue >= 0 && Ue < pixelCount && uint8Array[Ue] === 1) {
+      for (let neighborIndex of neighborIndexes)
+        if (neighborIndex >= 0 && neighborIndex < pixelCount && uint8Array[neighborIndex] === 1) {
           neighborCount++;
-          lastNeighborIndex = Ue;
+          lastNeighborIndex = neighborIndex;
         }
       if (neighborCount === 0 || neighborCount >= 3 || (hasLeft && hasRight) || (hasTop && hasBottom)) continue;
       if (neighborCount === 2) {
@@ -53,32 +53,36 @@ function thresholdGlyphCoverage(i, color, options = {}) {
       }
       let hasDiagonalNeighbor = false;
       if (lastNeighborIndex === leftIndex) {
-        let Ue = w + 1 < width && y > 0 ? i - width + 1 : -1;
-        let me = w + 1 < width && y + 1 < height ? i + width + 1 : -1;
-        hasDiagonalNeighbor = (Ue >= 0 && uint8Array[Ue] === 1) || (me >= 0 && uint8Array[me] === 1);
+        let diagonalA = x + 1 < width && y > 0 ? i - width + 1 : -1;
+        let diagonalB = x + 1 < width && y + 1 < height ? i + width + 1 : -1;
+        hasDiagonalNeighbor =
+          (diagonalA >= 0 && uint8Array[diagonalA] === 1) || (diagonalB >= 0 && uint8Array[diagonalB] === 1);
       } else if (lastNeighborIndex === rightIndex) {
-        let Ue = w > 0 && y > 0 ? i - width - 1 : -1;
-        let me = w > 0 && y + 1 < height ? i + width - 1 : -1;
-        hasDiagonalNeighbor = (Ue >= 0 && uint8Array[Ue] === 1) || (me >= 0 && uint8Array[me] === 1);
+        let diagonalA = x > 0 && y > 0 ? i - width - 1 : -1;
+        let diagonalB = x > 0 && y + 1 < height ? i + width - 1 : -1;
+        hasDiagonalNeighbor =
+          (diagonalA >= 0 && uint8Array[diagonalA] === 1) || (diagonalB >= 0 && uint8Array[diagonalB] === 1);
       } else if (lastNeighborIndex === topIndex) {
-        let Ue = w > 0 && y + 1 < height ? i + width - 1 : -1;
-        let me = w + 1 < width && y + 1 < height ? i + width + 1 : -1;
-        hasDiagonalNeighbor = (Ue >= 0 && uint8Array[Ue] === 1) || (me >= 0 && uint8Array[me] === 1);
+        let diagonalA = x > 0 && y + 1 < height ? i + width - 1 : -1;
+        let diagonalB = x + 1 < width && y + 1 < height ? i + width + 1 : -1;
+        hasDiagonalNeighbor =
+          (diagonalA >= 0 && uint8Array[diagonalA] === 1) || (diagonalB >= 0 && uint8Array[diagonalB] === 1);
       } else if (lastNeighborIndex === bottomIndex) {
-        let Ue = w > 0 && y > 0 ? i - width - 1 : -1;
-        let me = w + 1 < width && y > 0 ? i - width + 1 : -1;
-        hasDiagonalNeighbor = (Ue >= 0 && uint8Array[Ue] === 1) || (me >= 0 && uint8Array[me] === 1);
+        let diagonalA = x > 0 && y > 0 ? i - width - 1 : -1;
+        let diagonalB = x + 1 < width && y > 0 ? i - width + 1 : -1;
+        hasDiagonalNeighbor =
+          (diagonalA >= 0 && uint8Array[diagonalA] === 1) || (diagonalB >= 0 && uint8Array[diagonalB] === 1);
       }
       if (!hasDiagonalNeighbor) {
         uint8ClampedArray[i] = Math.max(uint8ClampedArray[i], haloAlpha);
       }
     }
   for (let i = 0; i < pixelCount; i++) {
-    let w = i * 4;
-    data[w] = red;
-    data[w + 1] = green;
-    data[w + 2] = blue;
-    data[w + 3] = uint8ClampedArray[i];
+    let offset = i * 4;
+    data[offset] = red;
+    data[offset + 1] = green;
+    data[offset + 2] = blue;
+    data[offset + 3] = uint8ClampedArray[i];
   }
 }
 __name(thresholdGlyphCoverage, "thresholdGlyphCoverage");

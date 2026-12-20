@@ -3,8 +3,8 @@ var WiredContextMenuOptionSelectedMessageComposer = class {
     __name(this, "WiredContextMenuOptionSelectedMessageComposer");
   }
   _array;
-  constructor(e, t, r) {
-    this._array = [e, t | 0, r | 0];
+  constructor(isUser, targetId, optionId) {
+    this._array = [isUser, targetId | 0, optionId | 0];
   }
   getMessageArray() {
     return this._array;

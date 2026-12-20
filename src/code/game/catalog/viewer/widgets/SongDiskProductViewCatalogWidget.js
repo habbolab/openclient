@@ -1,6 +1,6 @@
 var SongDiskProductViewCatalogWidget = class extends ProductViewCatalogWidget {
-  constructor(t, catalogComponent) {
-    super(t, catalogComponent);
+  constructor(window, catalogComponent) {
+    super(window, catalogComponent);
     this._catalogComponent = catalogComponent;
     this._listenButton = this._window?.findChildByName("listen");
     this._songLengthText = this._window?.findChildByName("ctlg_song_length") ?? null;

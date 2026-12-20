@@ -6,7 +6,7 @@ var DesktopController = class extends ActivatorController {
   get _desktopSelf() {
     return this;
   }
-  defaultProcedure = __name((...e) => {}, "defaultProcedure");
+  defaultProcedure = __name((...args) => {}, "defaultProcedure");
   get mouseX() {
     return this.getDisplayObject().stage?.mouseX ?? 0;
   }
@@ -86,5 +86,5 @@ var DesktopController = class extends ActivatorController {
   setDisplayObject(displayObject) {
     this.getGraphicContext(true)?.setDisplayObject(displayObject);
   }
-  invalidate(e = null) {}
+  invalidate(region = null) {}
 };

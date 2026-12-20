@@ -165,9 +165,9 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
       return;
     }
     if (this.assets.hasAsset(assetName)) {
-      let assetByName = this.assets.getAssetByName(assetName);
-      if (assetByName != null) {
-        this.assets.removeAsset(assetByName)?.dispose();
+      let asset = this.assets.getAssetByName(assetName);
+      if (asset != null) {
+        this.assets.removeAsset(asset)?.dispose();
       }
     }
     let url =
@@ -283,9 +283,9 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
       this.parseConfiguration(text);
     }
     this.updateHabbiconsAssetRoot();
-    let assetByName = this.assets.getAssetByName(target.assetName);
-    if (assetByName != null) {
-      this.assets.removeAsset(assetByName)?.dispose();
+    let asset = this.assets.getAssetByName(target.assetName);
+    if (asset != null) {
+      this.assets.removeAsset(asset)?.dispose();
     }
     if (text.length === 0) {
       Core.error(
@@ -360,9 +360,9 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
     this.parseConfigurationAsset("localization_configuration");
   }
   parseConfigurationAsset(assetName, t = false) {
-    let assetByName = this.assets.getAssetByName(assetName);
-    if (assetByName == null) return;
-    let content = assetByName.content;
+    let asset = this.assets.getAssetByName(assetName);
+    if (asset == null) return;
+    let content = asset.content;
     this.parseConfiguration(typeof content == "string" ? content : String(content), t);
   }
   parseArguments() {

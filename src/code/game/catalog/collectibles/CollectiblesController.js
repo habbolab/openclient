@@ -299,10 +299,10 @@ var CollectiblesController = class extends Component {
   onInventoryInitialize(inventoryCategoryInitializeEvent) {
     this._view?.mintInventoryListWidget?.onInventoryInitialize(inventoryCategoryInitializeEvent);
   }
-  itemAddedToInventory(itemTypeId, t, isWallItem) {
+  itemAddedToInventory(itemTypeId, itemId, isWallItem) {
     this._view?.mintInventoryListWidget?.amountChangedForItem(InventoryCategory.FURNITURE, itemTypeId, isWallItem);
   }
-  itemRemovedFromInventory(itemTypeId, t, isWallItem) {
+  itemRemovedFromInventory(itemTypeId, itemId, isWallItem) {
     this._view?.mintInventoryListWidget?.amountChangedForItem(InventoryCategory.FURNITURE, itemTypeId, isWallItem);
   }
   get catalog() {

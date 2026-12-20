@@ -145,12 +145,12 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
         this._displayObjectContainer?.addChild(this._profilerViewer);
       }
       for (let i = 0; i < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; i++) {
-        let r = this._updateReceivers[i];
-        for (let j = r.length - 1; j >= 0; j--) {
-          let s = r[j];
-          if (s instanceof UpdateDelegate) {
-            r[j] = s.receiver;
-            s.dispose();
+        let receivers = this._updateReceivers[i];
+        for (let j = receivers.length - 1; j >= 0; j--) {
+          let updateReceiver = receivers[j];
+          if (updateReceiver instanceof UpdateDelegate) {
+            receivers[j] = updateReceiver.receiver;
+            updateReceiver.dispose();
           }
         }
       }
@@ -162,11 +162,11 @@ var CoreComponentContext = class CoreComponentContext extends ComponentContext {
     this.selectFrameUpdateHandler(this._setupFlags & Core.CORE_SETUP_FRAME_UPDATE_MASK);
     if ((this._setupFlags & Core.CORE_SETUP_FRAME_UPDATE_MASK) === Core.CORE_SETUP_FRAME_UPDATE_EXPERIMENT)
       for (let i = 0; i < CoreComponentContext.NUM_UPDATE_RECEIVER_LEVELS; i++) {
-        let r = this._updateReceivers[i];
-        for (let j = r.length - 1; j >= 0; j--) {
-          let s = r[j];
-          if (s != null && !(s instanceof UpdateDelegate)) {
-            r[j] = new UpdateDelegate(s, this, i);
+        let receivers = this._updateReceivers[i];
+        for (let j = receivers.length - 1; j >= 0; j--) {
+          let updateReceiver = receivers[j];
+          if (updateReceiver != null && !(updateReceiver instanceof UpdateDelegate)) {
+            receivers[j] = new UpdateDelegate(updateReceiver, this, i);
           }
         }
       }

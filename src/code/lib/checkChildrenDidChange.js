@@ -1,5 +1,5 @@
-function checkChildrenDidChange(i, cache) {
-  let children = i.children;
+function checkChildrenDidChange(container, cache) {
+  let children = container.children;
   for (let i = 0; i < children.length; i++) {
     let child = children[i];
     let uid = child.uid;

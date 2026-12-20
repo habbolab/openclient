@@ -52,18 +52,18 @@ var TimeMatches = class TimeMatches extends TimeBasedCondition {
   }
   readIntParamsFromForm() {
     let filter = this._secondFilter.getFilter(TimeMatches.SECONDS_CONTAINER_NAME);
-    let filter2 = this._minuteFilter.getFilter(TimeMatches.MINUTES_CONTAINER_NAME);
-    let filter3 = this._hourFilter.getFilter(TimeMatches.HOURS_CONTAINER_NAME);
+    let minuteFilter = this._minuteFilter.getFilter(TimeMatches.MINUTES_CONTAINER_NAME);
+    let hourFilter = this._hourFilter.getFilter(TimeMatches.HOURS_CONTAINER_NAME);
     return [
       filter.useFilter ? 1 : 0,
-      filter2.useFilter ? 1 : 0,
-      filter3.useFilter ? 1 : 0,
+      minuteFilter.useFilter ? 1 : 0,
+      hourFilter.useFilter ? 1 : 0,
       filter.min,
       filter.max,
-      filter2.min,
-      filter2.max,
-      filter3.min,
-      filter3.max,
+      minuteFilter.min,
+      minuteFilter.max,
+      hourFilter.min,
+      hourFilter.max,
     ];
   }
 };

@@ -3,12 +3,12 @@ var SetDiscordPreferencesMessageComposer = class {
     __name(this, "SetDiscordPreferencesMessageComposer");
   }
   _array = [];
-  constructor(e, t, r, a, s) {
-    this._array.push(e);
-    this._array.push(t);
-    this._array.push(r);
-    this._array.push(a);
-    this._array.push(s);
+  constructor(version, showHabbo, shareActivity, hideInHiddenRooms, allowJoining) {
+    this._array.push(version);
+    this._array.push(showHabbo);
+    this._array.push(shareActivity);
+    this._array.push(hideInHiddenRooms);
+    this._array.push(allowJoining);
   }
   getMessageArray() {
     return this._array ?? [];

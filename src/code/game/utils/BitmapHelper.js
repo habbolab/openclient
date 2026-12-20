@@ -3,22 +3,15 @@ var BitmapHelper = class BitmapHelper {
     __name(this, "BitmapHelper");
   }
   static resizeBitmapData(bitmapData, scale) {
-    let bitmapData2 = new BitmapData(
+    let resized = new BitmapData(
       Math.round(bitmapData.width * scale),
       Math.round(bitmapData.height * scale),
       true,
       16777215,
     );
-    let flashMatrix = new FlashMatrix(
-      bitmapData2.width / bitmapData.width,
-      0,
-      0,
-      bitmapData2.height / bitmapData.height,
-      0,
-      0,
-    );
-    bitmapData2.draw(bitmapData, flashMatrix, null, null, null, true);
-    return bitmapData2;
+    let flashMatrix = new FlashMatrix(resized.width / bitmapData.width, 0, 0, resized.height / bitmapData.height, 0, 0);
+    resized.draw(bitmapData, flashMatrix, null, null, null, true);
+    return resized;
   }
   static resampleBitmapData(bitmapData, scale) {
     if (scale >= 1) return BitmapHelper.resizeBitmapData(bitmapData, scale);

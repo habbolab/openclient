@@ -29,9 +29,9 @@ var Stage = class extends DisplayObjectContainer {
   }
   set focus(focus) {
     if (this._focus === focus) return;
-    let focus2 = this._focus;
+    let previousFocus = this._focus;
     this._focus = focus;
-    focus2?.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_OUT, true));
+    previousFocus?.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_OUT, true));
     if (focus != null && this._focus === focus) {
       focus.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_IN, true));
     }
@@ -116,10 +116,10 @@ var Stage = class extends DisplayObjectContainer {
     if (displayObjects.length === 0) return null;
     let currentIndex = current == null ? -1 : displayObjects.indexOf(current);
     if (currentIndex >= 0) {
-      let c = currentIndex + (backwards ? -1 : 1);
-      let f = backwards ? -1 : displayObjects.length;
+      let firstIndex = currentIndex + (backwards ? -1 : 1);
+      let endIndex = backwards ? -1 : displayObjects.length;
       let step = backwards ? -1 : 1;
-      for (let index = c; index !== f; index += step) {
+      for (let index = firstIndex; index !== endIndex; index += step) {
         let candidate = displayObjects[index];
         if (candidate !== current && this.isFocusableTextField(candidate)) return candidate;
       }
@@ -128,9 +128,9 @@ var Stage = class extends DisplayObjectContainer {
     let startIndex = backwards ? displayObjects.length - 1 : 0;
     let stopIndex = backwards ? -1 : displayObjects.length;
     let stride = backwards ? -1 : 1;
-    for (let c = startIndex; c !== stopIndex; c += stride) {
-      let f = displayObjects[c];
-      if (this.isFocusableTextField(f)) return f;
+    for (let index = startIndex; index !== stopIndex; index += stride) {
+      let candidate = displayObjects[index];
+      if (this.isFocusableTextField(candidate)) return candidate;
     }
     return null;
   }

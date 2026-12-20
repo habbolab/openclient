@@ -1,4 +1,4 @@
 function sortedEntries(record) {
-  return Object.entries(record).sort(([e], [t]) => compareNumericKeys(e, t));
+  return Object.entries(record).sort(([keyA], [keyB]) => compareNumericKeys(keyA, keyB));
 }
 __name(sortedEntries, "sortedEntries");

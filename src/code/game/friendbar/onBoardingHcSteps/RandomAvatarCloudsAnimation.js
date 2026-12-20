@@ -75,7 +75,7 @@ var RandomAvatarCloudsAnimation = class extends FlashSprite {
     }
     cloud.addChild(frame);
   }
-  onAddedToStage = __name((e) => {
+  onAddedToStage = __name((event) => {
     if (this._bottomCloud == null) {
       this._bottomCloud = new FlashSprite();
       this._leftCloud = new FlashSprite();
@@ -86,11 +86,11 @@ var RandomAvatarCloudsAnimation = class extends FlashSprite {
     }
     this.resetAnimation();
   }, "onAddedToStage");
-  handleRemovedFromStage = __name((e) => {
+  handleRemovedFromStage = __name((event) => {
     this._cloudAnimationTimer?.reset();
     this.visible = false;
   }, "handleRemovedFromStage");
-  onAnimateTimer = __name((e) => {
+  onAnimateTimer = __name((event) => {
     if (
       this._cloudAnimationTimer == null ||
       this._bottomCloud == null ||

@@ -57,12 +57,12 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
     this._resultPetTypeId = resultPetTypeId;
     let userDataByIndex =
       this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(requestRoomObjectId) ?? null;
-    let userDataByIndex2 =
+    let targetUserData =
       this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
-    if (!(userDataByIndex == null || userDataByIndex2 == null)) {
+    if (!(userDataByIndex == null || targetUserData == null)) {
       userDataByIndex.petLevel = requestPetLevel;
-      userDataByIndex2.petLevel = targetPetLevel;
-      this.setWindowContent(userDataByIndex, userDataByIndex2);
+      targetUserData.petLevel = targetPetLevel;
+      this.setWindowContent(userDataByIndex, targetUserData);
       if (this._window != null) {
         this._window.visible = true;
       }
@@ -140,16 +140,16 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
         "percent",
         rarityCategory.chance.toString(),
       );
-      let childByName = this._window.findChildByName(`breeds${rarityCategoryIndex}`);
-      childByName?.removeListItems();
+      let breedList = this._window.findChildByName(`breeds${rarityCategoryIndex}`);
+      breedList?.removeListItems();
       for (let breedId of rarityCategory.breeds) {
-        if (childByName == null || previewTemplate == null) continue;
+        if (breedList == null || previewTemplate == null) continue;
         let petFigureData = new PetFigureData([this._resultPetTypeId, breedId].join(" "));
         let breedPreview = previewTemplate.clone();
         if (breedPreview == null) continue;
         breedPreview.name = `breed.${breedId}`;
         breedPreview.bitmap = new BitmapData(breedPreview.width, breedPreview.height, true, 16777215);
-        childByName.addListItem(breedPreview);
+        breedList.addListItem(breedPreview);
         let breedImage = this.resolvePreviewImage(petFigureData.figureString, breedPreview.name, 64);
         this.updatePreviewImage(breedImage ?? new BitmapData(25, 25, true, 16777215), breedPreview.name);
       }
@@ -192,26 +192,26 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
   }
   updatePreviewImage(bitmapData, elementName) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName(elementName);
-    if (childByName == null) return;
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
+    let previewElement = this._window.findChildByName(elementName);
+    if (previewElement == null) return;
+    previewElement.bitmap = new BitmapData(previewElement.width, previewElement.height, true, 16777215);
     let flashPoint = new FlashPoint(
-      (childByName.width - bitmapData.width) / 2,
-      (childByName.height - bitmapData.height) / 2,
+      (previewElement.width - bitmapData.width) / 2,
+      (previewElement.height - bitmapData.height) / 2,
     );
-    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+    previewElement.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   addClickListener(elementName) {
     this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
   enableElement(elementName, enabled, visible) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let element = this._window?.findChildByName(elementName);
+    if (element != null) {
+      element.visible = visible;
       if (enabled) {
-        childByName.enable();
+        element.enable();
       } else {
-        childByName.disable();
+        element.disable();
       }
     }
   }
@@ -236,10 +236,10 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
         else {
           let userDataByIndex =
             this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(this._requestRoomObjectId) ?? null;
-          let userDataByIndex2 =
+          let targetUserData =
             this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(this._targetRoomObjectId) ?? null;
-          if (userDataByIndex != null && userDataByIndex2 != null) {
-            this._widget.confirmPetBreeding(this._stuffId, caption, userDataByIndex.webID, userDataByIndex2.webID);
+          if (userDataByIndex != null && targetUserData != null) {
+            this._widget.confirmPetBreeding(this._stuffId, caption, userDataByIndex.webID, targetUserData.webID);
             this.disable();
           }
         }

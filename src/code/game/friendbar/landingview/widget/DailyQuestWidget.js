@@ -122,12 +122,12 @@ var DailyQuestWidget = class DailyQuestWidget {
     }
   }
   setupDifficultyText(regionName, underlined) {
-    let childByName = this._container?.findChildByName(regionName);
-    let labelText = childByName?.findChildByName("label_txt");
-    if (!(childByName == null || labelText == null)) {
+    let region = this._container?.findChildByName(regionName);
+    let labelText = region?.findChildByName("label_txt");
+    if (!(region == null || labelText == null)) {
       labelText.width = labelText.textWidth;
       labelText.underline = underlined;
-      childByName.width = labelText.width;
+      region.width = labelText.width;
     }
   }
   getChainSpecificKey(suffix) {

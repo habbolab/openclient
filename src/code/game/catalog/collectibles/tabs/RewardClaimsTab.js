@@ -199,8 +199,8 @@ var RewardClaimsTab = class {
     let year = String(date.getFullYear());
     return `${day}/${month}/${year}`;
   }
-  localization(e) {
-    return this._collectiblesController.localizationManager.getLocalization(e);
+  localization(key) {
+    return this._collectiblesController.localizationManager.getLocalization(key);
   }
   get loadingContainer() {
     return this._previewWidgetWindow?.findChildByName("loading_contents");

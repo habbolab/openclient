@@ -184,9 +184,9 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     this._window?.center();
     if (this._window == null) return;
     if (!this.isUnknownSender()) {
-      let o = "widget.furni.present.window.title_from";
-      this.localizations?.registerParameter(o, "name", this._senderName ?? "");
-      this._window.caption = this.localizations?.getLocalization(o, this._senderName ?? "") ?? "";
+      let titleKey = "widget.furni.present.window.title_from";
+      this.localizations?.registerParameter(titleKey, "name", this._senderName ?? "");
+      this._window.caption = this.localizations?.getLocalization(titleKey, this._senderName ?? "") ?? "";
     }
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this._window.findChildByName("close_button")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
@@ -199,22 +199,22 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     let giftMessage = this._window.findChildByName("gift_message");
     if (giftMessage != null)
       if (this._text != null) {
-        let o = "widget.furni.present.message_opened";
+        let messageKey = "widget.furni.present.message_opened";
         if (this.isSpacesItem()) {
-          o = "widget.furni.present.spaces.message_opened";
+          messageKey = "widget.furni.present.spaces.message_opened";
         }
-        this.localizations?.registerParameter(o, "product", this._text);
+        this.localizations?.registerParameter(messageKey, "product", this._text);
         giftMessage.text = this.isClubItem()
           ? this._text
-          : (this.localizations?.getLocalization(o, this._text) ?? this._text);
+          : (this.localizations?.getLocalization(messageKey, this._text) ?? this._text);
       } else giftMessage.visible = false;
     let giveGiftButton = this._window.findChildByName("give_gift_button");
     if (giveGiftButton != null)
       if (this.isUnknownSender()) giveGiftButton.visible = false;
       else {
-        let o = "widget.furni.present.give_gift";
-        this.localizations?.registerParameter(o, "name", this._senderName ?? "");
-        giveGiftButton.caption = this.localizations?.getLocalization(o, this._senderName ?? "") ?? "";
+        let giveGiftKey = "widget.furni.present.give_gift";
+        this.localizations?.registerParameter(giveGiftKey, "name", this._senderName ?? "");
+        giveGiftButton.caption = this.localizations?.getLocalization(giveGiftKey, this._senderName ?? "") ?? "";
         giveGiftButton.addEventListener(WindowMouseEvent.CLICK, this.onGiveGiftOpened);
       }
     this.prepareAvatarImageContainer();
@@ -359,9 +359,9 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     this._window?.center();
     if (this._window == null) return;
     if (!this.isUnknownSender()) {
-      let d = "widget.furni.present.window.title_from";
-      this.localizations?.registerParameter(d, "name", this._senderName ?? "");
-      this._window.caption = this.localizations?.getLocalization(d, this._senderName ?? "") ?? "";
+      let titleKey = "widget.furni.present.window.title_from";
+      this.localizations?.registerParameter(titleKey, "name", this._senderName ?? "");
+      this._window.caption = this.localizations?.getLocalization(titleKey, this._senderName ?? "") ?? "";
     }
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     let giftCard = this._window.findChildByName("gift_card");
@@ -406,23 +406,23 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     if (messageText != null) {
       messageText.text = this._text;
     }
-    let childByName3 = this._window.findChildByName("message_from");
-    if (childByName3 != null)
-      if (this.isUnknownSender()) childByName3.visible = false;
+    let messageFrom = this._window.findChildByName("message_from");
+    if (messageFrom != null)
+      if (this.isUnknownSender()) messageFrom.visible = false;
       else {
-        let d = "widget.furni.present.message_from";
-        this.localizations?.registerParameter(d, "name", this._senderName ?? "");
-        childByName3.text = this.localizations?.getLocalization(d, this._senderName ?? "") ?? "";
-        childByName3.addEventListener(WindowMouseEvent.CLICK, this.onSenderNameClick);
+        let messageFromKey = "widget.furni.present.message_from";
+        this.localizations?.registerParameter(messageFromKey, "name", this._senderName ?? "");
+        messageFrom.text = this.localizations?.getLocalization(messageFromKey, this._senderName ?? "") ?? "";
+        messageFrom.addEventListener(WindowMouseEvent.CLICK, this.onSenderNameClick);
       }
     let buttonList = this._window.findChildByName("button_list");
     if (buttonList != null) {
       let giveGiftButton = buttonList.getListItemByName("give_gift_button");
       if (giveGiftButton != null) {
         if (!this.isUnknownSender()) {
-          let f = "widget.furni.present.give_gift";
-          this.localizations?.registerParameter(f, "name", this._senderName ?? "");
-          giveGiftButton.caption = this.localizations?.getLocalization(f, this._senderName ?? "") ?? "";
+          let giveGiftKey = "widget.furni.present.give_gift";
+          this.localizations?.registerParameter(giveGiftKey, "name", this._senderName ?? "");
+          giveGiftButton.caption = this.localizations?.getLocalization(giveGiftKey, this._senderName ?? "") ?? "";
         }
         if (this._controller) {
           giveGiftButton.addEventListener(WindowMouseEvent.CLICK, this.onGiveGift);

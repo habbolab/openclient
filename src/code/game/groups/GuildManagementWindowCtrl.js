@@ -95,9 +95,9 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
     this.refreshBadgeImage();
     this.setupInputs();
     let editGuildTabContext = this._window?.findChildByName("edit_guild_tab_context");
-    let childByName2 = this._window?.findChildByName(`edit_tab_${this._step}`);
-    if (editGuildTabContext?.selector != null && childByName2 != null) {
-      editGuildTabContext.selector.setSelected(childByName2);
+    let currentTab = this._window?.findChildByName(`edit_tab_${this._step}`);
+    if (editGuildTabContext?.selector != null && currentTab != null) {
+      editGuildTabContext.selector.setSelected(currentTab);
     }
     if (this._window != null) {
       this._window.visible = true;
@@ -114,10 +114,10 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
     this._window.findChildByName("edit_tab_5").visible = editable;
     for (let i = 1; i <= GuildManagementWindowCtrl.VIEW_SETTINGS; i++) {
       this.getStepContainer(i).visible = this._step === i;
-      let childByName = this._window.findChildByName(`header_pic_bitmap_step_${i}`);
-      if (childByName != null) {
-        childByName.y = this._data.exists ? 0 : GuildManagementWindowCtrl.CREATE_HEADER_BITMAP_OFFSET;
-        childByName.visible = this._step === i;
+      let headerBitmap = this._window.findChildByName(`header_pic_bitmap_step_${i}`);
+      if (headerBitmap != null) {
+        headerBitmap.y = this._data.exists ? 0 : GuildManagementWindowCtrl.CREATE_HEADER_BITMAP_OFFSET;
+        headerBitmap.visible = this._step === i;
       }
     }
     this._window.findChildByName("header_caption_txt").caption = this.getStepCaption();
@@ -376,9 +376,9 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
       switch (this._step) {
         case GuildManagementWindowCtrl.VIEW_IDENTITY: {
           let text = this._window.findChildByName("name_txt")?.text ?? "";
-          let text2 = this._window.findChildByName("desc_txt")?.text ?? "";
+          let description = this._window.findChildByName("desc_txt")?.text ?? "";
           if (this._data.isOwner) {
-            this._manager.send(new UpdateGuildIdentityMessageComposer(this._data.groupId, text, text2));
+            this._manager.send(new UpdateGuildIdentityMessageComposer(this._data.groupId, text, description));
           }
           this._manager.events.dispatchEvent?.(
             new GuildSettingsChangedInManageEvent(
@@ -389,9 +389,9 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
           return;
         }
         case GuildManagementWindowCtrl.VIEW_BADGE: {
-          let e = this._badgeEditorCtrl?.isIntialized ? this._badgeEditorCtrl.getBadgeSettings() : [];
+          let badgeSettings = this._badgeEditorCtrl?.isIntialized ? this._badgeEditorCtrl.getBadgeSettings() : [];
           if (this._data.isOwner) {
-            this._manager.send(new UpdateGuildBadgeMessageComposer(this._data.groupId, e));
+            this._manager.send(new UpdateGuildBadgeMessageComposer(this._data.groupId, badgeSettings));
           }
           this._manager.events.dispatchEvent?.(
             new GuildSettingsChangedInManageEvent(
@@ -402,14 +402,16 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
           return;
         }
         case GuildManagementWindowCtrl.VIEW_COLORS: {
-          let e = this._primaryColorGridCtrl?.isInitialized
+          let primaryColorId = this._primaryColorGridCtrl?.isInitialized
             ? this._primaryColorGridCtrl.getSelectedColorId()
             : this._data.primaryColorId;
           let secondaryColorId = this._secondaryColorGridCtrl?.isInitialized
             ? this._secondaryColorGridCtrl.getSelectedColorId()
             : this._data.secondaryColorId;
           if (this._data.isOwner) {
-            this._manager.send(new UpdateGuildColorsMessageComposer(this._data.groupId, e, secondaryColorId));
+            this._manager.send(
+              new UpdateGuildColorsMessageComposer(this._data.groupId, primaryColorId, secondaryColorId),
+            );
           }
           this._manager.events.dispatchEvent?.(
             new GuildSettingsChangedInManageEvent(
@@ -440,7 +442,7 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
     let baseRoom = this.resolveBaseRoom();
     if (baseRoom == null) return;
     let text = this._window.findChildByName("name_txt")?.text ?? "";
-    let text2 = this._window.findChildByName("desc_txt")?.text ?? "";
+    let description = this._window.findChildByName("desc_txt")?.text ?? "";
     let badgeSettings = this._badgeEditorCtrl?.isIntialized ? this._badgeEditorCtrl.getBadgeSettings() : [];
     let primaryColorId = this._primaryColorGridCtrl?.isInitialized
       ? this._primaryColorGridCtrl.getSelectedColorId()
@@ -450,7 +452,14 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
       : this._data.secondaryColorId;
     this._warnedControllersRoomId = 0;
     this._manager.send(
-      new CreateGuildMessageComposer(text, text2, baseRoom.roomId, primaryColorId, secondaryColorId, badgeSettings),
+      new CreateGuildMessageComposer(
+        text,
+        description,
+        baseRoom.roomId,
+        primaryColorId,
+        secondaryColorId,
+        badgeSettings,
+      ),
     );
   }
   hasPreviousStep() {
@@ -465,8 +474,8 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   getBaseDropMenu() {
     return this._window?.findChildByName("base_dropmenu");
   }
-  getStepHeader(e, t) {
-    return this._window?.findChildByName(`gcreate_${e}_${t ? "1" : "0"}`) ?? null;
+  getStepHeader(step, active) {
+    return this._window?.findChildByName(`gcreate_${step}_${active ? "1" : "0"}`) ?? null;
   }
   getStepContainer(step) {
     return this._window?.findChildByName(`step_cont_${step}`);

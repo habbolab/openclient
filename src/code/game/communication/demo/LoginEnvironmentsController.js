@@ -41,9 +41,9 @@ var LoginEnvironmentsController = class LoginEnvironmentsController extends Even
   getAvailableEnvironments() {
     let property = this._configurationComponent?.getProperty("live.environment.list") ?? "";
     let environments = property !== "" ? property.split("/") : [];
-    let property2 = this._configurationComponent?.getProperty("dev.environment.list") ?? "";
-    if (property2 !== "") {
-      environments = environments.concat(property2.split("/"));
+    let devEnvironmentList = this._configurationComponent?.getProperty("dev.environment.list") ?? "";
+    if (devEnvironmentList !== "") {
+      environments = environments.concat(devEnvironmentList.split("/"));
     }
     return environments;
   }
@@ -148,7 +148,7 @@ var LoginEnvironmentsController = class LoginEnvironmentsController extends Even
   getEnvironmentNames(environments) {
     return environments.map((environment) => this.getEnvironmentName(environment));
   }
-  dropMenuEventHandler = __name((event, r) => {
+  dropMenuEventHandler = __name((event, window) => {
     if (event.type !== WindowEvent.WINDOW_EVENT_SELECTED || this._environmentDropMenu == null) return;
     let availableEnvironments = this.getAvailableEnvironments();
     let selection = this._environmentDropMenu.selection;

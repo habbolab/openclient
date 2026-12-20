@@ -8,11 +8,11 @@ var FigureSetData = class {
   parse(xml) {
     if (xml == null) return false;
     let firstXmlChild = getFirstXmlChild(xml, "colors");
-    for (let a of getXmlChildren(firstXmlChild, "palette"))
-      this._palettes.set(a.getAttribute("id") ?? "", new Palette(a));
-    let firstXmlChild2 = getFirstXmlChild(xml, "sets");
-    for (let a of getXmlChildren(firstXmlChild2, "settype"))
-      this._setTypes.set(a.getAttribute("type") ?? "", new SetType(a));
+    for (let paletteXml of getXmlChildren(firstXmlChild, "palette"))
+      this._palettes.set(paletteXml.getAttribute("id") ?? "", new Palette(paletteXml));
+    let setsXml = getFirstXmlChild(xml, "sets");
+    for (let setTypeXml of getXmlChildren(setsXml, "settype"))
+      this._setTypes.set(setTypeXml.getAttribute("type") ?? "", new SetType(setTypeXml));
     return true;
   }
   injectXML(xml) {
@@ -32,37 +32,37 @@ var FigureSetData = class {
   appendXML(xml) {
     if (xml == null) return false;
     let firstXmlChild = getFirstXmlChild(xml, "colors");
-    for (let a of getXmlChildren(firstXmlChild, "palette")) {
-      let attribute = a.getAttribute("id") ?? "";
-      let o = this._palettes.get(attribute);
-      if (o == null) {
-        this._palettes.set(attribute, new Palette(a));
+    for (let paletteXml of getXmlChildren(firstXmlChild, "palette")) {
+      let attribute = paletteXml.getAttribute("id") ?? "";
+      let palette = this._palettes.get(attribute);
+      if (palette == null) {
+        this._palettes.set(attribute, new Palette(paletteXml));
       } else {
-        o.append(a);
+        palette.append(paletteXml);
       }
     }
-    let firstXmlChild2 = getFirstXmlChild(xml, "sets");
-    for (let a of getXmlChildren(firstXmlChild2, "settype")) {
-      let attribute = a.getAttribute("type") ?? "";
-      let o = this._setTypes.get(attribute);
-      if (o == null) {
-        this._setTypes.set(attribute, new SetType(a));
+    let setsXml = getFirstXmlChild(xml, "sets");
+    for (let setTypeXml of getXmlChildren(setsXml, "settype")) {
+      let attribute = setTypeXml.getAttribute("type") ?? "";
+      let setType = this._setTypes.get(attribute);
+      if (setType == null) {
+        this._setTypes.set(attribute, new SetType(setTypeXml));
       } else {
-        o.append(a);
+        setType.append(setTypeXml);
       }
     }
     return false;
   }
-  getMandatorySetTypeIds(e, t) {
+  getMandatorySetTypeIds(gender, clubLevel) {
     let setTypeIds = [];
     for (let setType of this._setTypes.values())
-      if (setType.isMandatory(e, t)) {
+      if (setType.isMandatory(gender, clubLevel)) {
         setTypeIds.push(setType.type);
       }
     return setTypeIds;
   }
-  getDefaultPartSet(setTypeId, t) {
-    return this._setTypes.get(setTypeId)?.getDefaultPartSet(t) ?? null;
+  getDefaultPartSet(setTypeId, gender) {
+    return this._setTypes.get(setTypeId)?.getDefaultPartSet(gender) ?? null;
   }
   getSetType(type) {
     return this._setTypes.get(type) ?? null;

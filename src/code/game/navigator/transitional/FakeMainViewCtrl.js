@@ -33,18 +33,18 @@ var FakeMainViewCtrl = class {
   refresh() {
     this._habboNewNavigator?.refresh();
   }
-  reloadRoomList(e) {
+  reloadRoomList(searchType) {
     this._habboNewNavigator?.refresh();
     return true;
   }
-  startSearch(e, searchType, r = "-1", a = 1) {
-    this._habboNewNavigator?.performSearch(this.getSearchCodeByLegacySearchType(searchType), r);
+  startSearch(tabId, searchType, searchFilter = "-1", a = 1) {
+    this._habboNewNavigator?.performSearch(this.getSearchCodeByLegacySearchType(searchType), searchFilter);
   }
-  update(e) {}
+  update(deltaTime) {}
   get searchInput() {
     return this._oldNavigator?.mainViewCtrl?.searchInput ?? null;
   }
-  openAtPosition(e) {
+  openAtPosition(position) {
     this._habboNewNavigator?.open();
   }
   get isPhaseOneNavigator() {

@@ -63,21 +63,21 @@ var WiredUIKeyboardView = class {
     this._data = data;
     this._r45bfdf35620222 = this._roomEvents.sessionDataManager.keyboardLayout;
     this._window.caption = data.title || "${wired.ui.default.title.3}";
-    for (let r of this._keys.values()) r.window.visible = false;
+    for (let key of this._keys.values()) key.window.visible = false;
     let r5f4d003b001309 = this._r5f4d003b001309;
-    for (let r of WiredUIKeyboardLayout.ROWS.flat()) {
+    for (let keyCode of WiredUIKeyboardLayout.ROWS.flat()) {
       let isArrow =
-        WiredUIKeyboardLayout._rff3a15b3ae1621.includes(r) ||
-        (data.bindWasdToArrows && WiredUIKeyboardLayout._rc3db095599e7a1.includes(r));
-      if (!this.hasKey(r) && !(r5f4d003b001309 && isArrow)) continue;
-      let key = this._keys.get(r);
+        WiredUIKeyboardLayout._rff3a15b3ae1621.includes(keyCode) ||
+        (data.bindWasdToArrows && WiredUIKeyboardLayout._rc3db095599e7a1.includes(keyCode));
+      if (!this.hasKey(keyCode) && !(r5f4d003b001309 && isArrow)) continue;
+      let key = this._keys.get(keyCode);
       if (!key) {
-        key = new WiredUIKeyboardKey(this._re2f2f32f5192da, r, this.press, this.release);
+        key = new WiredUIKeyboardKey(this._re2f2f32f5192da, keyCode, this.press, this.release);
         this._window.content.addChild(key.window);
-        this._keys.set(r, key);
+        this._keys.set(keyCode, key);
       }
       key.window.visible = true;
-      key.enabled = this.hasKey(r);
+      key.enabled = this.hasKey(keyCode);
     }
     this._rb2240f16f1d924();
     this.layout();
@@ -104,13 +104,13 @@ var WiredUIKeyboardView = class {
     let totalClusterWidth = showWasd ? 2 * clusterWidth + __Nht : clusterWidth;
     let letters = [];
     let digits = [];
-    for (let _ of WiredUIKeyboardLayout.ROWS.flat())
-      if (!(!this.hasKey(_) || (showWasd && WiredUIKeyboardLayout._rc3db095599e7a1.includes(_)))) {
-        if (_ >= 48 && _ <= 57) {
-          digits.push(_);
+    for (let keyCode of WiredUIKeyboardLayout.ROWS.flat())
+      if (!(!this.hasKey(keyCode) || (showWasd && WiredUIKeyboardLayout._rc3db095599e7a1.includes(keyCode)))) {
+        if (keyCode >= 48 && keyCode <= 57) {
+          digits.push(keyCode);
         } else {
-          if (_ >= 65 && _ <= 90) {
-            letters.push(_);
+          if (keyCode >= 65 && keyCode <= 90) {
+            letters.push(keyCode);
           }
         }
       }
@@ -126,27 +126,27 @@ var WiredUIKeyboardView = class {
       if (digits.length || letters.length) {
         y += __eKe;
       }
-      let _ = Math.floor((contentWidth - totalClusterWidth) / 2);
+      let clusterX = Math.floor((contentWidth - totalClusterWidth) / 2);
       if (showWasd) {
-        this._ra098d5f028d86a(WiredUIKeyboardLayout._rc3db095599e7a1, _, y);
-        _ += clusterWidth + __Nht;
+        this._ra098d5f028d86a(WiredUIKeyboardLayout._rc3db095599e7a1, clusterX, y);
+        clusterX += clusterWidth + __Nht;
       }
-      this._ra098d5f028d86a(WiredUIKeyboardLayout._rff3a15b3ae1621, _, y);
+      this._ra098d5f028d86a(WiredUIKeyboardLayout._rff3a15b3ae1621, clusterX, y);
       y += 2 * (__sDe + __s0);
     }
     if (hasSpace || hasEnter) {
       if (digits.length || letters.length || r5f4d003b001309) {
         y += __eKe;
       }
-      let _ = hasEnter ? __wM * WiredUIKeyboardLayout.units(13) : 0;
+      let enterWidth = hasEnter ? __wM * WiredUIKeyboardLayout.units(13) : 0;
       let gap = hasSpace && hasEnter ? __s0 : 0;
-      let spaceWidth = hasSpace ? Math.min(160, contentWidth - 20 - _ - gap) : 0;
-      let startX = Math.floor((contentWidth - spaceWidth - gap - _) / 2);
+      let spaceWidth = hasSpace ? Math.min(160, contentWidth - 20 - enterWidth - gap) : 0;
+      let startX = Math.floor((contentWidth - spaceWidth - gap - enterWidth) / 2);
       if (hasSpace) {
         this._r5ee778bf3c9645(32, startX, y, spaceWidth);
       }
       if (hasEnter) {
-        this._r5ee778bf3c9645(13, startX + spaceWidth + gap, y, _);
+        this._r5ee778bf3c9645(13, startX + spaceWidth + gap, y, enterWidth);
       }
       y += __sDe + __s0;
     }
@@ -372,10 +372,10 @@ var WiredUIKeyboardView = class {
   _r3e23d925cd6b52() {
     return false;
   }
-  _r2f6d5f4740ea8a(e, t) {
+  _r2f6d5f4740ea8a(requestId, input) {
     return !!this._window?.visible;
   }
-  _r1cc67b248d60eb(e, t, r, a) {}
+  _r1cc67b248d60eb(requestId, input, accepted, value) {}
   get window() {
     return this._window;
   }

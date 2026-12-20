@@ -1,5 +1,5 @@
 var VariablePredicateListPreset = class VariablePredicateListPreset extends WiredUIPreset {
-  constructor(userDefinedRoomEvents, presetManager, wiredStyle, claimedSourceId, o, r81689d722ae387) {
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle, claimedSourceId, title, r81689d722ae387) {
     super(userDefinedRoomEvents, presetManager, wiredStyle);
     this._claimedSourceId = claimedSourceId;
     this._r81689d722ae387 = r81689d722ae387;
@@ -8,9 +8,9 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
     this._hint = presetManager.createText(r81689d722ae387, textParam);
     this._counter = presetManager.createText("", new TextParam(TextParam.MODE_STRETCH));
     this._rows = [
-      presetManager._rb221244412ad14(claimedSourceId, o, this._rdc463d5cad5d6c(0)),
-      presetManager._rb221244412ad14(claimedSourceId + 4, o, this._rdc463d5cad5d6c(1)),
-      presetManager._rb221244412ad14(claimedSourceId + 8, o, this._rdc463d5cad5d6c(2)),
+      presetManager._rb221244412ad14(claimedSourceId, title, this._rdc463d5cad5d6c(0)),
+      presetManager._rb221244412ad14(claimedSourceId + 4, title, this._rdc463d5cad5d6c(1)),
+      presetManager._rb221244412ad14(claimedSourceId + 8, title, this._rdc463d5cad5d6c(2)),
     ];
     this._r9ae7b73cff2da1 = presetManager.createButton(
       "${wiredfurni.context_menu.conditions.add}",
@@ -26,7 +26,7 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
     this._content.spacing = 5;
     let sectionParam = new SectionParam();
     sectionParam.addHeaderOption(this._counter);
-    this._section = presetManager.createSection(o, this._content, sectionParam);
+    this._section = presetManager.createSection(title, this._content, sectionParam);
     this.refresh();
   }
   static {
@@ -39,16 +39,16 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
   _counter;
   _content;
   _section;
-  initialize(t) {
+  initialize(event) {
     for (let i = 0; i < VariablePredicateListPreset._r3e285c48db3d99; i++)
-      this._rows[i].init(t, 1 + (this._claimedSourceId / 2 + i * 2) * 7);
+      this._rows[i].init(event, 1 + (this._claimedSourceId / 2 + i * 2) * 7);
     this.refresh();
   }
   condition(index) {
     return this._rows[index];
   }
-  _r47b8971a9a2a3e(t) {
-    for (let r of this._rows) r._r47b8971a9a2a3e(t);
+  _r47b8971a9a2a3e(targets) {
+    for (let row of this._rows) row._r47b8971a9a2a3e(targets);
   }
   get validationError() {
     for (let row of this._rows) {

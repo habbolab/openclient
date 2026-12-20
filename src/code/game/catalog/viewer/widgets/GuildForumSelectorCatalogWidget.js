@@ -2,8 +2,8 @@ var GuildForumSelectorCatalogWidget = class extends GuildSelectorCatalogWidget {
   static {
     __name(this, "GuildForumSelectorCatalogWidget");
   }
-  constructor(e, guildMembershipsController) {
-    super(e, guildMembershipsController);
+  constructor(window, guildMembershipsController) {
+    super(window, guildMembershipsController);
   }
   filterGroupMemberships(groupMemberships) {
     let catalog = this._guildMembershipsController?.catalog;

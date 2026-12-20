@@ -89,19 +89,21 @@ var OtherSettingsView = class {
       this._window.findChildByName("disable_room_camera_follow_checkbox").isSelected =
         this._toolbar.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
     }
-    let boolean2 = this._toolbar.getBoolean("sms.identity.verification.enabled");
+    let smsVerificationEnabled = this._toolbar.getBoolean("sms.identity.verification.enabled");
     let phoneVerified =
       this._toolbar.getInteger("phone.verification.status", PhoneNumberVerificationStatusEnum.NON_EXISTING) ===
       PhoneNumberVerificationStatusEnum.VERIFIED;
     let phoneCollectionNeverAgain =
       this._toolbar.getInteger("phone.collection.status", PhoneNumberCollectStateEnum.NON_EXISTING) ===
       PhoneNumberCollectStateEnum.NEVER_AGAIN;
-    let boolean3 = this._toolbar.getBoolean("sms.identity.verification.button.enabled");
+    let smsVerificationButtonEnabled = this._toolbar.getBoolean("sms.identity.verification.button.enabled");
     let phoneCollectionNonExisting =
       this._toolbar.getInteger("phone.collection.status", PhoneNumberCollectStateEnum.NON_EXISTING) ===
       PhoneNumberCollectStateEnum.NON_EXISTING;
     let showResetButton =
-      boolean2 && !phoneVerified && (phoneCollectionNeverAgain || (boolean3 && phoneCollectionNonExisting));
+      smsVerificationEnabled &&
+      !phoneVerified &&
+      (phoneCollectionNeverAgain || (smsVerificationButtonEnabled && phoneCollectionNonExisting));
     let resetButton = this._window.findChildByName("btn_reset_phone_number_collection");
     if (resetButton != null) {
       resetButton.visible = showResetButton;

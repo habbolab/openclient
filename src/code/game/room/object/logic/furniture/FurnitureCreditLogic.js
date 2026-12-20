@@ -5,10 +5,10 @@ var FurnitureCreditLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.CREDITFURNI]);
   }
-  initialize(e) {
-    super.initialize(e);
-    if (e == null || this.object == null) return;
-    let creditsXml = e.child("credits");
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml == null || this.object == null) return;
+    let creditsXml = xml.child("credits");
     if (creditsXml.length() === 0) return;
     let [creditsNode] = creditsXml.toArray();
     if (creditsNode == null || !(creditsNode instanceof Object) || !("attribute" in creditsNode)) return;

@@ -15,31 +15,43 @@ var LandscapePlane = class extends Plane {
     this._widthValue = Math.max(0, width);
     this._heightValue = Math.max(0, height);
   }
-  render(bitmapData, width, height, size, vector3d, o, d, c, f, l, time) {
+  render(
+    bitmapData,
+    width,
+    height,
+    size,
+    vector3d,
+    hasTexture,
+    textureOffsetX,
+    textureOffsetY,
+    textureMaxX,
+    textureMaxY,
+    time,
+  ) {
     let planeVisualization = this.getPlaneVisualization(size);
     if (planeVisualization?.geometry == null) return null;
     let screenPoint = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 0, 0));
-    let screenPoint2 = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 0, 1));
-    let screenPoint3 = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 1, 0));
-    if (screenPoint == null || screenPoint2 == null || screenPoint3 == null) return null;
-    width = Math.round((Math.abs(screenPoint.x - screenPoint3.x) * width) / planeVisualization.geometry.scale);
-    height = Math.round((Math.abs(screenPoint.y - screenPoint2.y) * height) / planeVisualization.geometry.scale);
-    let scaledOffsetX = d * Math.abs(screenPoint.x - screenPoint3.x);
-    let scaledOffsetY = c * Math.abs(screenPoint.y - screenPoint2.y);
-    let scaledWidth = f * Math.abs(screenPoint.x - screenPoint3.x);
-    let scaledHeight = l * Math.abs(screenPoint.y - screenPoint2.y);
+    let screenPointZ = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 0, 1));
+    let screenPointY = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 1, 0));
+    if (screenPoint == null || screenPointZ == null || screenPointY == null) return null;
+    width = Math.round((Math.abs(screenPoint.x - screenPointY.x) * width) / planeVisualization.geometry.scale);
+    height = Math.round((Math.abs(screenPoint.y - screenPointZ.y) * height) / planeVisualization.geometry.scale);
+    let scaledOffsetX = textureOffsetX * Math.abs(screenPoint.x - screenPointY.x);
+    let scaledOffsetY = textureOffsetY * Math.abs(screenPoint.y - screenPointZ.y);
+    let scaledWidth = textureMaxX * Math.abs(screenPoint.x - screenPointY.x);
+    let scaledHeight = textureMaxY * Math.abs(screenPoint.y - screenPointZ.y);
     return planeVisualization.render(
       bitmapData,
       width,
       height,
       vector3d,
-      o,
+      hasTexture,
       scaledOffsetX,
       scaledOffsetY,
       scaledWidth,
       scaledHeight,
-      f,
-      l,
+      textureMaxX,
+      textureMaxY,
       time,
     );
   }

@@ -14,14 +14,14 @@ var AnimationItem = class {
   _itemSpeedX;
   _itemSpeedY;
   dispose() {}
-  getPosition(width, height, r, a, time) {
+  getPosition(width, height, maxX, maxY, time) {
     let positionX = this._startX;
     let positionY = this._startY;
-    if (r > 0) {
-      positionX += ((this._itemSpeedX / r) * time) / 1e3;
+    if (maxX > 0) {
+      positionX += ((this._itemSpeedX / maxX) * time) / 1e3;
     }
-    if (a > 0) {
-      positionY += ((this._itemSpeedY / a) * time) / 1e3;
+    if (maxY > 0) {
+      positionY += ((this._itemSpeedY / maxY) * time) / 1e3;
     }
     return new FlashPoint((positionX % 1) * width, (positionY % 1) * height);
   }

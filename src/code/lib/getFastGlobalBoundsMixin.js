@@ -21,10 +21,10 @@ var initGetFastGlobalBoundsMixin = __esm(() => {
       bounds.applyMatrix(renderGroup.worldTransform);
       return bounds;
     },
-    _getGlobalBoundsRecursive(i, bounds, currentLayer) {
+    _getGlobalBoundsRecursive(factorRenderLayers, bounds, currentLayer) {
       let localBounds = bounds;
       if (
-        (i && this.parentRenderLayer && this.parentRenderLayer !== currentLayer) ||
+        (factorRenderLayers && this.parentRenderLayer && this.parentRenderLayer !== currentLayer) ||
         this.localDisplayStatus !== 7 ||
         !this.measurable
       )
@@ -41,7 +41,7 @@ var initGetFastGlobalBoundsMixin = __esm(() => {
         }
         let children = this.children;
         for (let childIndex = 0; childIndex < children.length; childIndex++)
-          children[childIndex]._getGlobalBoundsRecursive(i, localBounds, currentLayer);
+          children[childIndex]._getGlobalBoundsRecursive(factorRenderLayers, localBounds, currentLayer);
       }
       if (hasEffects) {
         let boundsTransformed = false;

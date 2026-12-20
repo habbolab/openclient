@@ -120,7 +120,7 @@ var FurniGrid = class FurniGrid {
     let unaffectedPassedItems = this._passedItems.filter((item) => !isAffected(item));
     let affectedPassedItems = affectedItems.filter((item) => this.passFilter(item));
     let map = new Map();
-    for (let [_, u] of this._items.entries()) map.set(u, _);
+    for (let [index, item] of this._items.entries()) map.set(item, index);
     let sortComparator = this._rd8dba04ba34c94();
     let compare = __name(
       (itemA, itemB) => (sortComparator?.(itemA, itemB) ?? 0) || map.get(itemA) - map.get(itemB),
@@ -129,19 +129,19 @@ var FurniGrid = class FurniGrid {
     affectedPassedItems.sort(compare);
     let mergedItems = [];
     let mergeIndex = 0;
-    for (let _ of affectedPassedItems) {
-      let u = mergeIndex;
+    for (let affectedItem of affectedPassedItems) {
+      let low = mergeIndex;
       let high = unaffectedPassedItems.length;
-      for (; u < high;) {
-        let middle = Math.floor((u + high) / 2);
-        if (compare(unaffectedPassedItems[middle], _) <= 0) {
-          u = middle + 1;
+      for (; low < high;) {
+        let middle = Math.floor((low + high) / 2);
+        if (compare(unaffectedPassedItems[middle], affectedItem) <= 0) {
+          low = middle + 1;
         } else {
           high = middle;
         }
       }
-      for (; mergeIndex < u;) mergedItems.push(unaffectedPassedItems[mergeIndex++]);
-      mergedItems.push(_);
+      for (; mergeIndex < low;) mergedItems.push(unaffectedPassedItems[mergeIndex++]);
+      mergedItems.push(affectedItem);
     }
     for (; mergeIndex < unaffectedPassedItems.length;) mergedItems.push(unaffectedPassedItems[mergeIndex++]);
     return this._rdfa980bae89878(mergedItems);
@@ -225,20 +225,20 @@ var FurniGrid = class FurniGrid {
     this._currentPage = Math.max(this._currentPage, 0);
     if (pageCount !== this._pages.numListItems) {
       for (let i = 0; i < this._pages.numListItems; i++) {
-        let r = this._pages.getListItemAt(i);
-        r?.removeEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
-        r?.removeEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
-        r?.removeEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
+        let pageItem = this._pages.getListItemAt(i);
+        pageItem?.removeEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
+        pageItem?.removeEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
+        pageItem?.removeEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
       }
       this._pages.destroyListItems();
       for (let i = 0; i < pageCount; i++) {
-        let r = this._pageTemplate.clone();
-        r.id = i;
-        r.name = `page_${i}`;
-        r.addEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
-        r.addEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
-        r.addEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
-        this._pages.addListItem(r);
+        let pageItem = this._pageTemplate.clone();
+        pageItem.id = i;
+        pageItem.name = `page_${i}`;
+        pageItem.addEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
+        pageItem.addEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
+        pageItem.addEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
+        this._pages.addListItem(pageItem);
       }
     }
     for (let i = 0; i < pageCount; i++) {

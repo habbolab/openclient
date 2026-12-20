@@ -65,23 +65,23 @@ var SoundSettingsView = class {
     this._traxVolumeItem?.setValue(this._traxVolume);
     this._r714fe698403c5a?.setValue(this._rdc9f11e338ebd1);
   }
-  saveVolume(newGenericVolume, newFurniVolume, newTraxVolume, a, persist = true) {
+  saveVolume(newGenericVolume, newFurniVolume, newTraxVolume, newMasterVolume, persist = true) {
     let furniVolume = newFurniVolume !== -1 ? newFurniVolume : this._furniVolume;
     let genericVolume = newGenericVolume !== -1 ? newGenericVolume : this._genericVolume;
     let traxVolume = newTraxVolume !== -1 ? newTraxVolume : this._traxVolume;
-    let f = a !== -1 ? a : this._rdc9f11e338ebd1;
+    let masterVolume = newMasterVolume !== -1 ? newMasterVolume : this._rdc9f11e338ebd1;
     if (this.toolbar.soundManager != null) {
       if (persist) {
         this.toolbar.soundManager.furniVolume = furniVolume;
         this.toolbar.soundManager.genericVolume = genericVolume;
         this.toolbar.soundManager.traxVolume = traxVolume;
-        this.toolbar.soundManager._r9d1c425126fae4 = f;
+        this.toolbar.soundManager._r9d1c425126fae4 = masterVolume;
       } else {
-        this.toolbar.soundManager.previewVolume(genericVolume, furniVolume, traxVolume, f);
+        this.toolbar.soundManager.previewVolume(genericVolume, furniVolume, traxVolume, masterVolume);
       }
     }
   }
-  updateUnseenItemCount(e, t) {}
+  updateUnseenItemCount(elementType, count) {}
   createWindow() {
     let menuSoundSettingsXml = this.toolbar.assets.getAssetByName("me_menu_sound_settings_xml");
     this._window = this.toolbar.windowManager.buildFromXML(menuSoundSettingsXml?.content);

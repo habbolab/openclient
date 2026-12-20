@@ -31,8 +31,8 @@ var PermanentVariableHolderPreviewer = class PermanentVariableHolderPreviewer {
     this._userId = userId;
     this.previewAvatarRegion.visible = userId !== -1;
   }
-  imageReady(e, bitmapData) {}
-  imageFailed(e) {}
+  imageReady(imageId, bitmapData) {}
+  imageFailed(imageId) {}
   dispose() {
     if (!this._disposed) {
       this.previewAvatarRegion.removeEventListener(WindowMouseEvent.CLICK, this.onPreviewAvatarClicked);

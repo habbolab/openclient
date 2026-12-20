@@ -17,7 +17,7 @@ var WiredUIPreset = class WiredUIPreset {
   get window() {
     throw new Error("WiredUIPreset.window must be overridden");
   }
-  setupPreset(...e) {}
+  setupPreset(...args) {}
   resizeToWidth(cacheWidth) {
     this._cacheWidth = cacheWidth;
   }
@@ -44,8 +44,8 @@ var WiredUIPreset = class WiredUIPreset {
   floatVertically() {
     return this._presetManager.createFloatVerticallyPreset(this);
   }
-  wrapWindow(windowModel, t = false) {
-    return this._presetManager.createWrapperPreset(windowModel, t);
+  wrapWindow(windowModel, staticWidth = false) {
+    return this._presetManager.createWrapperPreset(windowModel, staticWidth);
   }
   noDisable() {
     this.window.tags.push("DO_NOT_DISABLE");
@@ -90,8 +90,8 @@ var WiredUIPreset = class WiredUIPreset {
       childPreset.collectFormValidationSources(sources);
     }
   }
-  static toArray(e) {
-    return Array.from(e);
+  static toArray(iterable) {
+    return Array.from(iterable);
   }
   set visible(visible) {
     if (this.window.visible !== visible) {

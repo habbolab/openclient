@@ -274,22 +274,22 @@ var HabboHelp = class HabboHelp extends Component {
       super.dispose();
     }
   }
-  getXmlWindow(xmlName, t = 1) {
+  getXmlWindow(xmlName, layer = 1) {
     try {
-      let assetByName = this.assets.getAssetByName(`${xmlName}_xml`);
-      return assetByName == null || this._windowManager == null
+      let asset = this.assets.getAssetByName(`${xmlName}_xml`);
+      return asset == null || this._windowManager == null
         ? null
-        : this._windowManager.buildFromXML(assetByName.content, t);
+        : this._windowManager.buildFromXML(asset.content, layer);
     } catch {
       return null;
     }
   }
   getModalXmlWindow(xmlName) {
     try {
-      let assetByName = this.assets.getAssetByName(`${xmlName}_xml`);
-      return assetByName == null || this._windowManager == null
+      let asset = this.assets.getAssetByName(`${xmlName}_xml`);
+      return asset == null || this._windowManager == null
         ? null
-        : this._windowManager.buildModalDialogFromXML(assetByName.content);
+        : this._windowManager.buildModalDialogFromXML(asset.content);
     } catch {
       return null;
     }
@@ -323,7 +323,7 @@ var HabboHelp = class HabboHelp extends Component {
       this._topicsFlowHelpController?.openReportingContentReasonCategory(HabboHelp.REPORT_TYPE_PHOTO);
     }
   }
-  reportUser(reportedUserId, t, r = null) {
+  reportUser(reportedUserId, topicId, unusedExtra = null) {
     if (this._callForHelpManager) {
       this._callForHelpManager.reportedUserId = reportedUserId;
     }
@@ -343,7 +343,7 @@ var HabboHelp = class HabboHelp extends Component {
     }
     this._topicsFlowHelpController?.openReportingIMSelection();
   }
-  reportRoom(reportedRoomId, reportedRoomName, r) {
+  reportRoom(reportedRoomId, reportedRoomName, reportedRoomDescription) {
     if (this._callForHelpManager != null) {
       this._callForHelpManager.reportedRoomId = reportedRoomId;
       this._callForHelpManager.reportedRoomName = reportedRoomName;
@@ -374,12 +374,12 @@ var HabboHelp = class HabboHelp extends Component {
         ? (this._windowManager?.alert("${generic.alert.title}", "${help.cfh.error.notopic}", 0, null), false)
         : (this._callForHelpManager.reportPhoto(extraDataId, topicId, roomId, reportedUserId, roomObjectId), true);
   }
-  reportSelfie(e, message, r, a, s) {
+  reportSelfie(extraDataId, message, r, a, s) {
     return this._callForHelpManager == null
       ? false
       : message.length < this.getInteger("help.cfh.length.minimum", 15)
         ? (this._windowManager?.alert("${generic.alert.title}", "${help.cfh.error.msgtooshort}", 0, null), false)
-        : (this._callForHelpManager.reportSelfie(e, message, r, a, s), true);
+        : (this._callForHelpManager.reportSelfie(extraDataId, message, r, a, s), true);
   }
   showWelcomeScreen(targetIconId, localizationKey, alignment, toolbarWindowId = null) {
     if (this._welcomeScreenController == null || this._welcomeScreenController.disposed) {

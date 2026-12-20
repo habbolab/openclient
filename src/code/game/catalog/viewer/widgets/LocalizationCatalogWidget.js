@@ -1,6 +1,6 @@
 var LocalizationCatalogWidget = class extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -26,11 +26,11 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
   initLinks() {
     if (!(!this.page?.hasLinks || this._window == null))
       for (let linkName of this.page.links) {
-        let childByName = this._window.findChildByName(linkName);
-        if (childByName != null) {
-          childByName.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
-          childByName.mouseThreshold = 0;
-          childByName.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
+        let linkWindow = this._window.findChildByName(linkName);
+        if (linkWindow != null) {
+          linkWindow.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
+          linkWindow.mouseThreshold = 0;
+          linkWindow.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
         }
       }
   }
@@ -146,20 +146,20 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
     for (let element of staticImages)
       if (element instanceof Object && "bitmap" in element) {
         let name = element.name;
-        let name2 = element.name;
-        this._assetNameToElementName.set(name2, name);
-        if (this.page?.viewer.catalog?.assets.hasAsset(name2)) {
-          this.setElementImage(name, name2);
+        let assetName = element.name;
+        this._assetNameToElementName.set(assetName, name);
+        if (this.page?.viewer.catalog?.assets.hasAsset(assetName)) {
+          this.setElementImage(name, assetName);
         } else {
-          this.retrieveCatalogImage(name2);
+          this.retrieveCatalogImage(assetName);
         }
       }
   }
   initLocalizables() {
     if (this._catalog?.mainContainer != null) {
-      let childByName = this._catalog.mainContainer.findChildByName(PageLocalization.HEADER_DESCRIPTION);
-      if (childByName != null) {
-        childByName.caption = "";
+      let headerDescription = this._catalog.mainContainer.findChildByName(PageLocalization.HEADER_DESCRIPTION);
+      if (headerDescription != null) {
+        headerDescription.caption = "";
       }
     }
     this._assetNameToElementName = new Map();
@@ -197,15 +197,15 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
       }
     }
     let nodeById = this._catalog?.currentCatalogNavigator?.getNodeById(this.page?.pageId ?? 0) ?? null;
-    let childByName = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_TITLE);
-    let childByName2 = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_ICON);
-    if (childByName != null) {
-      childByName.caption =
+    let headerTitle = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_TITLE);
+    let headerIcon = this._catalog?.mainContainer?.findChildByName(PageLocalization.HEADER_ICON);
+    if (headerTitle != null) {
+      headerTitle.caption =
         nodeById?.localization ??
         (this.page?.mode === CatalogPage.MODE_SEARCH ? "${catalog.search.header}" : "${catalog.header}");
     }
-    if (childByName2 != null && nodeById != null) {
-      childByName2.assetUri =
+    if (headerIcon != null && nodeById != null) {
+      headerIcon.assetUri =
         this.page?.mode === CatalogPage.MODE_SEARCH
           ? "common_small_pen"
           : this._catalog?.catalogType === CatalogType.BUILDER
@@ -225,9 +225,9 @@ var LocalizationCatalogWidget = class extends CatalogWidget {
         : this._window.findChildByName(elementName);
     if (element != null)
       if (this.isBitmapWrapperWindow(element)) {
-        let assetByName = catalog.assets.getAssetByName(assetName);
-        if (!(assetByName instanceof BitmapDataAsset)) return;
-        let content = assetByName.content;
+        let asset = catalog.assets.getAssetByName(assetName);
+        if (!(asset instanceof BitmapDataAsset)) return;
+        let content = asset.content;
         if (!(content instanceof BitmapData)) return;
         if (element.bitmap == null) {
           element.bitmap = new BitmapData(element.width, element.height, true, 16777215);

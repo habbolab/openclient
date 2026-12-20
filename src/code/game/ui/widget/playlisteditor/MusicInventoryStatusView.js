@@ -89,11 +89,11 @@ var MusicInventoryStatusView = class MusicInventoryStatusView {
     }
   }
   blitBackgroundImage(viewName, elementName, bitmapData) {
-    let childByName = (this._windows.getValue(viewName) ?? null)?.getChildByName(elementName);
-    if (childByName == null || bitmapData == null) return;
-    let bitmapData2 = new BitmapData(childByName.width, childByName.height, false, 4294967295);
-    bitmapData2.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
-    childByName.bitmap = bitmapData2;
+    let element = (this._windows.getValue(viewName) ?? null)?.getChildByName(elementName);
+    if (element == null || bitmapData == null) return;
+    let background = new BitmapData(element.width, element.height, false, 4294967295);
+    background.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
+    element.bitmap = background;
   }
   assignAssetByNameToElement(assetName, bitmapWrapperController) {
     let content = this._widget.assets?.getAssetByName(assetName)?.content;

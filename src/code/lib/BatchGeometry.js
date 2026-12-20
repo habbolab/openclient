@@ -20,7 +20,7 @@ var initBatchGeometry = __esm(() => {
         usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
         shrinkToFit: false,
       });
-      let pixiBuffer2 = new PixiBuffer({
+      let indexBuffer = new PixiBuffer({
         data: placeHolderIndexData,
         label: "index-batch-buffer",
         usage: BufferUsage.INDEX | BufferUsage.COPY_DST,
@@ -34,7 +34,7 @@ var initBatchGeometry = __esm(() => {
           aColor: { buffer: pixiBuffer, format: "unorm8x4", stride, offset: 16 },
           aTextureIdAndRound: { buffer: pixiBuffer, format: "uint16x2", stride, offset: 20 },
         },
-        indexBuffer: pixiBuffer2,
+        indexBuffer,
       });
     }
   };

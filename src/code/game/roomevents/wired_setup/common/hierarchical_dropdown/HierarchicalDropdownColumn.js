@@ -22,12 +22,12 @@ var HierarchicalDropdownColumn = class {
     nodes.height = Math.min(options.length * rowTemplate.height, Math.max(rowTemplate.height, maxHeight - 4));
     this.window.height = nodes.height + 4;
     nodes.autoArrangeItems = false;
-    for (let [c, option] of options.entries()) {
+    for (let [index, option] of options.entries()) {
       let row = HierarchicalDropdownRow.obtain(
         rowTemplate,
         this,
         option,
-        c,
+        index,
         selectedValue != null && option.value === selectedValue,
       );
       this._rows.push(row);
@@ -39,7 +39,7 @@ var HierarchicalDropdownColumn = class {
       nodes.scrollableWindow.width = nodes.width;
     }
     nodes.arrangeListItems();
-    for (let c of this._rows) c.resizeToWidth(nodes.scrollableWindow.width);
+    for (let row of this._rows) row.resizeToWidth(nodes.scrollableWindow.width);
     this.window.visible = true;
   }
   hover(hovered) {

@@ -1,11 +1,11 @@
 var CreateSnowballEvent = class extends SnowWarGameEvent {
-  constructor(t, human, targetX, targetY, trajectory) {
+  constructor(snowBallGameObjectId, human, targetX, targetY, trajectory) {
     super();
     this._human = human;
     this._targetX = targetX;
     this._targetY = targetY;
     this._trajectory = trajectory;
-    this._snowBallGameObject = new SnowBallGameObject(t);
+    this._snowBallGameObject = new SnowBallGameObject(snowBallGameObjectId);
   }
   static {
     __name(this, "CreateSnowballEvent");

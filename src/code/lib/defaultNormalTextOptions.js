@@ -39,12 +39,12 @@ function prepareAir32NativeFont(profileSource, swfFont) {
       { ...glyph, advance: glyph.advance == null ? glyph.advance : glyph.advance & 65535 },
     ]),
   );
-  let map2 = new Map(
+  let kerningAdjustments = new Map(
     swfFont.kerning.map((kerningEntry) => [
       `${kerningEntry.leftCode},${kerningEntry.rightCode}`,
       kerningEntry.adjustment,
     ]),
   );
-  return { profile, swfFont, swfGlyphs: map, kerning: map2 };
+  return { profile, swfFont, swfGlyphs: map, kerning: kerningAdjustments };
 }
 __name(prepareAir32NativeFont, "prepareAir32NativeFont");

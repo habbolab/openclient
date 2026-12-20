@@ -53,10 +53,10 @@ var VariableAge = class VariableAge extends DefaultConditionType {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
     this._ageValueSection.onEditInitialized();
   }
-  updateAgeOptions = __name((e) => {
+  updateAgeOptions = __name((selectedVariable) => {
     this._compareValueGroup.setOptionDisabled(0, false);
     this._compareValueGroup.setOptionDisabled(1, false);
-    e != null;
+    selectedVariable != null;
   }, "updateAgeOptions");
   static variableSelectionFilter(wiredVariable) {
     return wiredVariable.canReadCreationTime || wiredVariable.canReadLastUpdateTime;
@@ -89,7 +89,7 @@ var VariableAge = class VariableAge extends DefaultConditionType {
       null,
       2,
     );
-    let section2 = presetManager.createSection(this.l("comparison_selection"), this._ageComparisonGroup);
+    let comparisonSection = presetManager.createSection(this.l("comparison_selection"), this._ageComparisonGroup);
     this._ageValueSection = presetManager.createValueOrVariableSection(
       1,
       this.mergedSourceOptions(1),
@@ -118,14 +118,14 @@ var VariableAge = class VariableAge extends DefaultConditionType {
       ),
     );
     let simpleListView = presetManager.createSimpleListView(false, [this._ageValueSection, this._timeUnit], true);
-    let section3 = presetManager.createSection(this.l("variables.time_selection"), simpleListView);
-    wiredUIBuilder.addElements(this._section1, section, section2, section3);
+    let timeSection = presetManager.createSection(this.l("variables.time_selection"), simpleListView);
+    wiredUIBuilder.addElements(this._section1, section, comparisonSection, timeSection);
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
-  mergedSelectionTitle(e) {
-    return (e | 0) === 0
+  mergedSelectionTitle(selectionIndex) {
+    return (selectionIndex | 0) === 0
       ? "wiredfurni.params.sources.merged.title.variables"
       : "wiredfurni.params.sources.merged.title.variables_reference";
   }
@@ -135,19 +135,19 @@ var VariableAge = class VariableAge extends DefaultConditionType {
       [1, 1],
     ];
   }
-  setMergedType(e, variableTarget) {
+  setMergedType(selectionIndex, variableTarget) {
     variableTarget |= 0;
-    if ((e | 0) === 0) {
+    if ((selectionIndex | 0) === 0) {
       this._variableTarget = variableTarget;
       this._picker.variableTarget = variableTarget;
     } else {
       this._ageValueSection.target = variableTarget;
     }
   }
-  getMergedType(e) {
-    return (e | 0) === 0 ? this._variableTarget : this._ageValueSection.target;
+  getMergedType(selectionIndex) {
+    return (selectionIndex | 0) === 0 ? this._variableTarget : this._ageValueSection.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
   advancedAlwaysVisible() {

@@ -38,14 +38,14 @@ var DeBouncer = class {
   get disposed() {
     return this._disposed;
   }
-  onDebounceTimerComplete = __name((e) => {
+  onDebounceTimerComplete = __name((event) => {
     this.invokeCallback();
   }, "onDebounceTimerComplete");
   invokeCallback = __name(() => {
     this._lastCallbackTime = getTimer();
     this._callback?.();
   }, "invokeCallback");
-  onDebounceTimerCompleteBound = __name((...e) => {
-    this.onDebounceTimerComplete(e[0]);
+  onDebounceTimerCompleteBound = __name((...args) => {
+    this.onDebounceTimerComplete(args[0]);
   }, "onDebounceTimerCompleteBound");
 };

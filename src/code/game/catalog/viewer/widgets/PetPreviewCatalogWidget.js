@@ -128,67 +128,47 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
     switch (furnitureData.category) {
       case FurniCategory.PET_SHAMPOO: {
         if (customParams.length < 2) break;
-        let l = customParams[1] ?? "";
-        let petColorsByTag = roomEngine.getPetColorsByTag(petType, l);
-        let _ = -1;
+        let colorTag = customParams[1] ?? "";
+        let petColorsByTag = roomEngine.getPetColorsByTag(petType, colorTag);
+        let paletteId = -1;
         for (let petColor of petColorsByTag)
           if (petColor.breed === PetPreviewCatalogWidget.DEFAULT_BREED) {
-            _ = parseInt(petColor.id, 10);
+            paletteId = parseInt(petColor.id, 10);
             break;
           }
-        let u = [];
+        let customParts = [];
         if (petType === PetTypeEnum.HORSE) {
           let petDefaultPalette = roomEngine.getPetDefaultPalette(petType, "hair");
-          let petDefaultPalette2 = roomEngine.getPetDefaultPalette(petType, "tail");
+          let tailDefaultPalette = roomEngine.getPetDefaultPalette(petType, "tail");
           let hairPaletteId = petDefaultPalette != null ? parseInt(petDefaultPalette.id, 10) : -1;
-          let tailPaletteId = petDefaultPalette2 != null ? parseInt(petDefaultPalette2.id, 10) : -1;
-          u = [new PetCustomPart(2, -1, hairPaletteId), new PetCustomPart(3, -1, tailPaletteId)];
+          let tailPaletteId = tailDefaultPalette != null ? parseInt(tailDefaultPalette.id, 10) : -1;
+          customParts = [new PetCustomPart(2, -1, hairPaletteId), new PetCustomPart(3, -1, tailPaletteId)];
         }
         petImage = roomEngine.getPetImage(
           petType,
-          _,
+          paletteId,
           PetPreviewCatalogWidget.COLOR,
           new Vector3d(90, 0, 0),
           64,
           this,
           true,
           0,
-          u,
+          customParts,
         );
         break;
       }
       case FurniCategory.PET_CUSTOM_PART: {
         if (customParams.length < 4) break;
-        let l = (customParams[1] ?? "").split(",");
-        let b = (customParams[2] ?? "").split(",");
-        let _ = (customParams[3] ?? "").split(",");
-        let u = [];
-        for (let i = 0; i < l.length; i++)
-          u.push(new PetCustomPart(parseInt(l[i] ?? "-1", 10), parseInt(b[i] ?? "-1", 10), parseInt(_[i] ?? "-1", 10)));
-        petImage = roomEngine.getPetImage(
-          petType,
-          PetPreviewCatalogWidget.PALETTE_ID,
-          PetPreviewCatalogWidget.COLOR,
-          new Vector3d(90, 0, 0),
-          64,
-          this,
-          true,
-          0,
-          u,
-        );
-        break;
-      }
-      case FurniCategory.PET_CUSTOM_PART_SHAMPOO: {
-        if (customParams.length < 3) break;
-        let l = (customParams[1] ?? "").split(",");
-        let b = (customParams[2] ?? "").split(",");
-        let _ = [];
-        for (let i = 0; i < l.length; i++)
-          _.push(
+        let layerIds = (customParams[1] ?? "").split(",");
+        let partIds = (customParams[2] ?? "").split(",");
+        let paletteIds = (customParams[3] ?? "").split(",");
+        let customParts = [];
+        for (let i = 0; i < layerIds.length; i++)
+          customParts.push(
             new PetCustomPart(
-              parseInt(l[i] ?? "-1", 10),
-              PetPreviewCatalogWidget.DEFAULT_PART_ID,
-              parseInt(b[i] ?? "-1", 10),
+              parseInt(layerIds[i] ?? "-1", 10),
+              parseInt(partIds[i] ?? "-1", 10),
+              parseInt(paletteIds[i] ?? "-1", 10),
             ),
           );
         petImage = roomEngine.getPetImage(
@@ -200,13 +180,39 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
           this,
           true,
           0,
-          _,
+          customParts,
+        );
+        break;
+      }
+      case FurniCategory.PET_CUSTOM_PART_SHAMPOO: {
+        if (customParams.length < 3) break;
+        let layerIds = (customParams[1] ?? "").split(",");
+        let paletteIds = (customParams[2] ?? "").split(",");
+        let customParts = [];
+        for (let i = 0; i < layerIds.length; i++)
+          customParts.push(
+            new PetCustomPart(
+              parseInt(layerIds[i] ?? "-1", 10),
+              PetPreviewCatalogWidget.DEFAULT_PART_ID,
+              parseInt(paletteIds[i] ?? "-1", 10),
+            ),
+          );
+        petImage = roomEngine.getPetImage(
+          petType,
+          PetPreviewCatalogWidget.PALETTE_ID,
+          PetPreviewCatalogWidget.COLOR,
+          new Vector3d(90, 0, 0),
+          64,
+          this,
+          true,
+          0,
+          customParts,
         );
         break;
       }
       case FurniCategory.PET_SADDLE: {
         if (customParams.length < 4) break;
-        let l = [
+        let customParts = [
           new PetCustomPart(
             parseInt(customParams[1] ?? "-1", 10),
             parseInt(customParams[2] ?? "-1", 10),
@@ -222,7 +228,7 @@ var PetPreviewCatalogWidget = class PetPreviewCatalogWidget extends CatalogWidge
           this,
           true,
           0,
-          l,
+          customParts,
         );
         break;
       }

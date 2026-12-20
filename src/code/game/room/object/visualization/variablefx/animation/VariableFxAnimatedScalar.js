@@ -37,7 +37,7 @@ var VariableFxAnimatedScalar = class VariableFxAnimatedScalar {
     }
     this._currentSpeed = direction * Math.min(Math.abs(this._currentSpeed), this._maxSpeed);
   }
-  needsUpdate(e, scale) {
+  needsUpdate(timeMs, scale) {
     return scale > 0 && Math.trunc(this._target * scale) !== Math.trunc(this._value * scale)
       ? true
       : Math.abs(this._target - this._value) > this._settleEpsilon ||

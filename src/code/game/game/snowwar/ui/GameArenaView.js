@@ -69,9 +69,9 @@ var GameArenaView = class GameArenaView {
     this._gameEngine.roomEngine?.initializeRoom(GameArenaView.GAME_ROOM_ID, roomPlaneParser.getXML());
     this._gameEngine.roomEngine?.updateObjectRoomVisibilities(GameArenaView.GAME_ROOM_ID, false);
     roomPlaneParser.dispose();
-    let gameLevelData2 = currentStage.gameLevelData;
-    if (gameLevelData2 != null) {
-      for (let fuseObject of gameLevelData2.fuseObjects) this.addFuseObject(fuseObject);
+    let stageLevelData = currentStage.gameLevelData;
+    if (stageLevelData != null) {
+      for (let fuseObject of stageLevelData.fuseObjects) this.addFuseObject(fuseObject);
       if (this._gameEngine.roomUI != null) {
         this._gameEngine.roomUI.visible = false;
       }
@@ -79,7 +79,7 @@ var GameArenaView = class GameArenaView {
       this._displayStage?.addEventListener(FlashMouseEvent.MOUSE_MOVE, this.onMouseMove);
     }
   }
-  initGameUI(e) {
+  initGameUI(countDown) {
     this._snowWarUI = new SnowWarUI(this._gameEngine);
     this._snowWarUI.init();
     this.initCountDown();
@@ -88,9 +88,9 @@ var GameArenaView = class GameArenaView {
     this._snowWarUI?.dispose();
     this._snowWarUI = null;
   }
-  update(deltaTime, t = false) {
+  update(deltaTime, isFirstSubTurn = false) {
     this.addPendingFuseObjects();
-    if (t && this._keyboardControl != null) {
+    if (isFirstSubTurn && this._keyboardControl != null) {
       let direction = this._keyboardControl.direction;
       let gameObject = this._gameEngine.gameArena?.getCurrentStage().getGameObject(this._gameEngine.ownId);
       if (direction != null && gameObject != null) {
@@ -103,15 +103,15 @@ var GameArenaView = class GameArenaView {
     }
     let now = Date.now();
     let currentStage = this._gameEngine.gameArena?.getCurrentStage() ?? null;
-    for (let b of currentStage?.resetRemovedGameObjects() ?? []) {
-      let gameObjectId = b.gameObjectId;
+    for (let removedObject of currentStage?.resetRemovedGameObjects() ?? []) {
+      let gameObjectId = removedObject.gameObjectId;
       let index = this._addedHumanIds.indexOf(gameObjectId);
       if (index > -1) {
         this._gameEngine.roomEngine?.disposeObjectUser(GameArenaView.GAME_ROOM_ID, gameObjectId);
         this._addedHumanIds.splice(index, 1);
       }
-      let index2 = this._addedSnowballIds.indexOf(gameObjectId);
-      if (index2 > -1) {
+      let snowballIndex = this._addedSnowballIds.indexOf(gameObjectId);
+      if (snowballIndex > -1) {
         let location =
           this._gameEngine.roomEngine
             ?.getRoomObject(GameArenaView.GAME_ROOM_ID, gameObjectId, RoomObjectCategoryEnum.SNOWBALL)
@@ -121,8 +121,8 @@ var GameArenaView = class GameArenaView {
           gameObjectId,
           RoomObjectCategoryEnum.SNOWBALL,
         );
-        this._addedSnowballIds.splice(index2, 1);
-        if (!b.isActive && location != null) {
+        this._addedSnowballIds.splice(snowballIndex, 1);
+        if (!removedObject.isActive && location != null) {
           this._gameEngine.roomEngine?.addObjectSnowWar(
             GameArenaView.GAME_ROOM_ID,
             gameObjectId,
@@ -134,47 +134,47 @@ var GameArenaView = class GameArenaView {
       }
     }
     for (let i = this._snowSplashes.length - 1; i > -1; i--) {
-      let _ = this._snowSplashes[i];
-      if (now - _.time >= GameArenaView.SPLASH_LIFE_SPAN_TIME) {
-        this._gameEngine.roomEngine?.disposeObjectSnowWar(GameArenaView.GAME_ROOM_ID, _.id, _.category);
+      let splash = this._snowSplashes[i];
+      if (now - splash.time >= GameArenaView.SPLASH_LIFE_SPAN_TIME) {
+        this._gameEngine.roomEngine?.disposeObjectSnowWar(GameArenaView.GAME_ROOM_ID, splash.id, splash.category);
         this._snowSplashes.splice(i, 1);
       }
     }
     let gameObjects = this._gameEngine.gameArena?.getCurrentStage().getGameObjects();
     let walking = false;
-    for (let b of gameObjects ?? []) {
-      if (b instanceof HumanGameObject) {
-        let _ = b.posture === AvatarAction.POSTURE_SNOWWAR_RUN;
-        walking = walking || _;
-        this.updateHumanGameObject(b);
-        if (b.gameObjectId === this._gameEngine.ownId) {
+    for (let gameObject of gameObjects ?? []) {
+      if (gameObject instanceof HumanGameObject) {
+        let isRunning = gameObject.posture === AvatarAction.POSTURE_SNOWWAR_RUN;
+        walking = walking || isRunning;
+        this.updateHumanGameObject(gameObject);
+        if (gameObject.gameObjectId === this._gameEngine.ownId) {
           let pulseInterval = this._gameEngine.gameArena?.getExtension()?.getPulseInterval() ?? 0;
           if (this._snowWarUI != null) {
             this._snowWarUI.timer =
               this._gameEngine.stageLength - Math.trunc((this._gameEngine.currentSubTurn * pulseInterval) / 1e3);
-            this._snowWarUI.ownScore = b.score;
-            this._snowWarUI.snowballs = b.snowballs;
-            this._snowWarUI.hitPoints = b.hitPoints;
+            this._snowWarUI.ownScore = gameObject.score;
+            this._snowWarUI.snowballs = gameObject.snowballs;
+            this._snowWarUI.hitPoints = gameObject.hitPoints;
           }
         }
       }
-      if (b instanceof SnowBallGameObject) {
-        this.updateSnowballGameObject(b);
+      if (gameObject instanceof SnowBallGameObject) {
+        this.updateSnowballGameObject(gameObject);
       }
-      if (b instanceof SnowballMachineGameObject) {
-        this.updateSnowballMachineGameObject(b);
+      if (gameObject instanceof SnowballMachineGameObject) {
+        this.updateSnowballMachineGameObject(gameObject);
       }
-      if (b instanceof SnowballPileGameObject) {
-        this.updateSnowballPileGameObject(b);
+      if (gameObject instanceof SnowballPileGameObject) {
+        this.updateSnowballPileGameObject(gameObject);
       }
-      if (b instanceof TreeGameObject) {
-        this.updateTreeGameObject(b);
+      if (gameObject instanceof TreeGameObject) {
+        this.updateTreeGameObject(gameObject);
       }
     }
     let snowmanObjective = currentStage instanceof SnowWarGameStage ? currentStage.snowmanObjective : null;
-    for (let b of this._snowmanFurniIds) {
+    for (let furniId of this._snowmanFurniIds) {
       let visualization = this._gameEngine.roomEngine
-        ?.getRoomObject(GameArenaView.GAME_ROOM_ID, b, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE)
+        ?.getRoomObject(GameArenaView.GAME_ROOM_ID, furniId, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE)
         ?.getVisualization();
       if (visualization instanceof FurnitureVisualization) {
         visualization.forcedScale = 64;

@@ -96,9 +96,9 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
       if (window.content.numChildren > 0) {
         window.content.removeChildAt(0);
       }
-      let window2 = this.createWindow(productPage);
-      if (window2 != null) {
-        window.content.addChild(window2);
+      let pageWindow = this.createWindow(productPage);
+      if (pageWindow != null) {
+        window.content.addChild(pageWindow);
       }
     }
     switch (productPage) {
@@ -155,12 +155,12 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
   }
   setPreviewImage(elementName) {
     if (this._window == null || this._assets == null) return;
-    let childByName = this._window.findChildByName(elementName);
-    if (childByName == null) return;
-    let assetByName = this._assets.getAssetByName(childByName.bitmapAssetName);
-    if (assetByName != null) {
-      childByName.disposesBitmap = false;
-      childByName.bitmap = assetByName.content;
+    let previewImage = this._window.findChildByName(elementName);
+    if (previewImage == null) return;
+    let previewAsset = this._assets.getAssetByName(previewImage.bitmapAssetName);
+    if (previewAsset != null) {
+      previewImage.disposesBitmap = false;
+      previewImage.bitmap = previewAsset.content;
     }
   }
   addClickListener(elementName) {

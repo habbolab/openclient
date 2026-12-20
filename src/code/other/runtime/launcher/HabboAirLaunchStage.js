@@ -19,7 +19,7 @@ var HabboAirLaunchStage = class extends Stage {
       : state === "normal" && document.fullscreenElement === document.documentElement
         ? document.exitFullscreen?.()
         : null
-    )?.catch((r) => {});
+    )?.catch((error) => {});
   }
   resize(width, height) {
     this._stageWidth = Math.max(1, Math.floor(width));

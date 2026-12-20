@@ -3,8 +3,8 @@ var UpdateForumSettingsMessageComposer = class {
     __name(this, "UpdateForumSettingsMessageComposer");
   }
   _array = [];
-  constructor(e, t, r, a, s) {
-    this._array = [e, t, r, a, s];
+  constructor(groupId, readPermissions, postMessagePermissions, postThreadPermissions, moderatePermissions) {
+    this._array = [groupId, readPermissions, postMessagePermissions, postThreadPermissions, moderatePermissions];
   }
   getMessageArray() {
     return this._array ?? [];

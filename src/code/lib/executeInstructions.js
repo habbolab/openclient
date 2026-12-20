@@ -1,5 +1,5 @@
-function executeInstructions(i, renderPipes) {
-  let instructionSet = i.instructionSet;
+function executeInstructions(renderGroup, renderPipes) {
+  let instructionSet = renderGroup.instructionSet;
   let instructions = instructionSet.instructions;
   for (let i = 0; i < instructionSet.instructionSize; i++) {
     let instruction = instructions[i];

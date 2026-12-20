@@ -63,8 +63,8 @@ var ChatStyleLibrary = class ChatStyleLibrary {
     let regpoints = String(assets.getAssetByName(`style_${assetId}_regpoints`)?.content ?? "");
     let content = assets.getAssetByName(`style_${assetId}_chat_bubble_base`)?.content;
     let configPoint = this.getConfigPoint(regpoints, "9sliceXY");
-    let configPoint2 = this.getConfigPoint(regpoints, "9sliceWH");
-    let flashRectangle = new FlashRectangle(configPoint.x, configPoint.y, configPoint2.x, configPoint2.y);
+    let sliceSizePoint = this.getConfigPoint(regpoints, "9sliceWH");
+    let flashRectangle = new FlashRectangle(configPoint.x, configPoint.y, sliceSizePoint.x, sliceSizePoint.y);
     let faceOffset = this.hasConfig(regpoints, "faceXY") ? this.getConfigPoint(regpoints, "faceXY") : null;
     let pointer = null;
     let pointerY = 0;
@@ -96,7 +96,7 @@ var ChatStyleLibrary = class ChatStyleLibrary {
       ? assets.getAssetByName(`style_${assetId}_icon`)?.content
       : null;
     let configRect = this.getConfigRect(regpoints, "textFieldMargins");
-    let content2 = assets.getAssetByName(`style_${assetId}_selector_preview`)?.content;
+    let selectorPreview = assets.getAssetByName(`style_${assetId}_selector_preview`)?.content;
     let color = assets.hasAsset(`style_${assetId}_chat_bubble_color`)
       ? assets.getAssetByName(`style_${assetId}_chat_bubble_color`)?.content
       : null;
@@ -141,7 +141,7 @@ var ChatStyleLibrary = class ChatStyleLibrary {
       alternateEmblemOffset,
       faceOffset,
       iconImage,
-      content2,
+      selectorPreview,
       isSystemStyle,
       purchasable,
       isHcOnly,
@@ -167,24 +167,24 @@ var ChatStyleLibrary = class ChatStyleLibrary {
   getConfigCSV(config, key) {
     let index = config.indexOf(key);
     if (index === -1) return [];
-    let index2 = config.indexOf("=", index);
+    let equalsIndex = config.indexOf("=", index);
     let lineEnd = config.indexOf(
       `\r
 `,
-      index2,
+      equalsIndex,
     );
     if (lineEnd === -1) {
       lineEnd = config.indexOf(
         `
 `,
-        index2,
+        equalsIndex,
       );
     }
     if (lineEnd === -1) {
       lineEnd = config.length;
     }
-    let hasSpace = config.charAt(index2 + 1) === " ";
-    return config.substring(index2 + (hasSpace ? 2 : 1), lineEnd).split(",");
+    let hasSpace = config.charAt(equalsIndex + 1) === " ";
+    return config.substring(equalsIndex + (hasSpace ? 2 : 1), lineEnd).split(",");
   }
   getConfigPoint(config, key) {
     let configCSV = this.getConfigCSV(config, key);

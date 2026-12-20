@@ -1,7 +1,7 @@
 var HierarchicalDropdown = class HierarchicalDropdown {
-  constructor(e, onSelect = null) {
+  constructor(windowManager, onSelect = null) {
     this._onSelect = onSelect;
-    this.window = e.buildFromXML(e.assets.getAssetByName("hierarchical_dropdown_xml")?.content);
+    this.window = windowManager.buildFromXML(windowManager.assets.getAssetByName("hierarchical_dropdown_xml")?.content);
     this._popup = this.window.removeChild(this.window.findChildByName("popup"));
     this._columnTemplate = this._popup.removeChild(this._popup.findChildByName("column_template"));
     this._rowTemplate = this._popup.removeChild(this._popup.findChildByName("row_template"));
@@ -70,17 +70,17 @@ var HierarchicalDropdown = class HierarchicalDropdown {
     desktop.addChild(this._popup);
     this._popup.rectangle = new FlashRectangle(0, 0, desktop.width, desktop.height);
     let flashRectangle = new FlashRectangle();
-    let flashRectangle2 = new FlashRectangle();
+    let desktopRectangle = new FlashRectangle();
     this.window.getGlobalRectangle(flashRectangle);
-    desktop.getGlobalRectangle(flashRectangle2);
+    desktop.getGlobalRectangle(desktopRectangle);
     let column = this.showColumn(0, this._options, []);
     column.window.x = Math.max(
       0,
-      Math.min(flashRectangle.left - flashRectangle2.left, desktop.width - column.window.width),
+      Math.min(flashRectangle.left - desktopRectangle.left, desktop.width - column.window.width),
     );
-    let columnY = flashRectangle.bottom - flashRectangle2.top;
+    let columnY = flashRectangle.bottom - desktopRectangle.top;
     if (columnY + column.window.height > desktop.height) {
-      columnY = flashRectangle.top - flashRectangle2.top - column.window.height;
+      columnY = flashRectangle.top - desktopRectangle.top - column.window.height;
     }
     column.window.y = Math.max(0, columnY);
     this._open = true;

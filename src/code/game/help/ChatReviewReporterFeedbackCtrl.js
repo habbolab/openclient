@@ -43,13 +43,13 @@ var ChatReviewReporterFeedbackCtrl = class {
   }, "onCreateResult");
   setText(windowName, localizationCode, textKey) {
     let habboHelp = this._habboHelp;
-    let childByName = this._window?.findChildByName(windowName);
-    if (habboHelp == null || childByName == null) return;
+    let textWindow = this._window?.findChildByName(windowName);
+    if (habboHelp == null || textWindow == null) return;
     let localizationKey = `guide.bully.request.reporter.${localizationCode}.${textKey}`;
     if (habboHelp.localization?.getLocalization(localizationKey, "") === "") {
       localizationKey = `guide.bully.request.reporter.${textKey}`;
     }
-    childByName.caption = `\${${localizationKey}}`;
+    textWindow.caption = `\${${localizationKey}}`;
   }
   prepare() {
     if (!(this._window != null || this._habboHelp == null)) {

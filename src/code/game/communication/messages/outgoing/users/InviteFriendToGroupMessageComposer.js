@@ -3,8 +3,8 @@ var InviteFriendToGroupMessageComposer = class {
     __name(this, "InviteFriendToGroupMessageComposer");
   }
   _data;
-  constructor(e, t) {
-    this._data = [e | 0, t | 0];
+  constructor(groupId, userId) {
+    this._data = [groupId | 0, userId | 0];
   }
   getMessageArray() {
     return this._data;

@@ -53,20 +53,26 @@ var BadgeSelectPartCtrl = class {
   loadData() {
     if (!(this._basePartItems != null || this._layerPartItems != null || this._manager?.guildEditorData == null)) {
       this._basePartItems = [];
-      for (let e of this._manager.guildEditorData.baseParts)
+      for (let basePart of this._manager.guildEditorData.baseParts)
         this._basePartItems.push(
-          new BadgeEditorPartItem(this._manager, this, this._basePartItems.length, BadgeEditorPartItem.BASE_PART, e),
+          new BadgeEditorPartItem(
+            this._manager,
+            this,
+            this._basePartItems.length,
+            BadgeEditorPartItem.BASE_PART,
+            basePart,
+          ),
         );
       this._layerPartItems = [new BadgeEditorPartItem(this._manager, this, -1, BadgeEditorPartItem.LAYER_PART)];
       // patch 071-badge-backgrounds-as-symbols
-      for (let e of this._manager.guildEditorData.symbolParts)
+      for (let symbolPart of this._manager.guildEditorData.symbolParts)
         this._layerPartItems.push(
           new BadgeEditorPartItem(
             this._manager,
             this,
             this._layerPartItems.length - 1,
             BadgeEditorPartItem.LAYER_PART,
-            e,
+            symbolPart,
           ),
         );
       // end patch 071-badge-backgrounds-as-symbols
@@ -145,18 +151,18 @@ var BadgeSelectPartCtrl = class {
   }
   onPartMouseEvent(windowEvent, selectedItem) {
     if (windowEvent.type === WindowMouseEvent.OVER && this._selectedItem !== selectedItem) {
-      let r;
+      let background;
       if (this._selectedItem != null) {
-        r = this._selectedItem.findChildByName("background");
-        if (r != null) {
-          r.color = 15329761;
+        background = this._selectedItem.findChildByName("background");
+        if (background != null) {
+          background.color = 15329761;
         }
       }
       this._selectedItem = selectedItem;
       if (this._selectedItem != null) {
-        r = this._selectedItem.findChildByName("background");
-        if (r != null) {
-          r.color = 14210761;
+        background = this._selectedItem.findChildByName("background");
+        if (background != null) {
+          background.color = 14210761;
         }
         if (this._layerOptions != null) {
           this._layerOptions.partIndex = this.getSelectedPartIndex();
@@ -168,9 +174,9 @@ var BadgeSelectPartCtrl = class {
       if (this._selectedPartMarker != null) {
         this._selectedPartMarker.visible = false;
       }
-      let r = selectedItem;
-      if (r != null) {
-        this._selectedPartMarker = r.findChildByName("selected");
+      let clickedItem = selectedItem;
+      if (clickedItem != null) {
+        this._selectedPartMarker = clickedItem.findChildByName("selected");
         if (this._selectedPartMarker != null) {
           this._selectedPartMarker.visible = true;
         }

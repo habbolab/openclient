@@ -19,7 +19,7 @@ var TextualButtonPreset = class extends WiredUIPreset {
   set text(text) {
     this._textPreset.text = text;
   }
-  onClick = __name((...e) => {
+  onClick = __name((...args) => {
     this._messageListener?.();
   }, "onClick");
   get window() {

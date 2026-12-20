@@ -9,7 +9,7 @@ var CatalogLocalizationData = class {
     this.texts = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this.images.push(wrapper.readString());
-    let count2 = wrapper.readInteger();
-    for (let i = 0; i < count2; i++) this.texts.push(wrapper.readString());
+    let textCount = wrapper.readInteger();
+    for (let i = 0; i < textCount; i++) this.texts.push(wrapper.readString());
   }
 };

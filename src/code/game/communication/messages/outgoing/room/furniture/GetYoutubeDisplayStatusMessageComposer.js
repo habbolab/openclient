@@ -3,8 +3,8 @@ var GetYoutubeDisplayStatusMessageComposer = class {
     __name(this, "GetYoutubeDisplayStatusMessageComposer");
   }
   _data;
-  constructor(e) {
-    this._data = [e];
+  constructor(furniId) {
+    this._data = [furniId];
   }
   getMessageArray() {
     return this._data ?? [];

@@ -21,12 +21,12 @@ var PixiText = class extends AbstractText {
     let width = 0;
     let height = 0;
     if (this._style.trim) {
-      let { frame: canvasAndContext, canvasAndContext: canvasAndContext2 } = canvasTextGenerator.getCanvasAndContext({
+      let { frame: canvasAndContext, canvasAndContext: textCanvas } = canvasTextGenerator.getCanvasAndContext({
         text: this.text,
         style: this._style,
         resolution: 1,
       });
-      canvasTextGenerator.returnCanvasAndContext(canvasAndContext2);
+      canvasTextGenerator.returnCanvasAndContext(textCanvas);
       width = canvasAndContext.width;
       height = canvasAndContext.height;
     } else {

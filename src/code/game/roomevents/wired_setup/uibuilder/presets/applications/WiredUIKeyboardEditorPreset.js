@@ -41,15 +41,16 @@ var WiredUIKeyboardEditorPreset = class extends AbstractWiredUIEditorPreset {
     );
     this._r0eb133e05b6591.checkbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this._rf0b36ce2c07eb2);
     this._r0eb133e05b6591.checkbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this._rf0b36ce2c07eb2);
-    for (let r of [this._title, this._r0eb133e05b6591, this._r32454e28c0b869]) this._container.addChild(r.window);
-    for (let r of WiredUIKeyboardLayout.ROWS.flat()) {
-      let button = presetManager.createButton("", () => this._rc31fd9bdcb7cc5(r));
+    for (let preset of [this._title, this._r0eb133e05b6591, this._r32454e28c0b869])
+      this._container.addChild(preset.window);
+    for (let key of WiredUIKeyboardLayout.ROWS.flat()) {
+      let button = presetManager.createButton("", () => this._rc31fd9bdcb7cc5(key));
       button.window.height = __Hq;
-      WiredUIKeyboardKey._r5ca2c486dd1735(button.window, r);
-      if (r === WiredUIKeyboardLayout._reb7d29ce41f437) {
+      WiredUIKeyboardKey._r5ca2c486dd1735(button.window, key);
+      if (key === WiredUIKeyboardLayout._reb7d29ce41f437) {
         WindowUtils.disableSection(button.window);
       }
-      this._buttons.set(r, button);
+      this._buttons.set(key, button);
       this._container.addChild(button.window);
     }
     this._rf2704a84b1b7ad = this._container.context.create(

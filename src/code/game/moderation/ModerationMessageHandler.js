@@ -166,9 +166,9 @@ var ModerationMessageHandler = class {
       map,
     );
   }, "onUserChatlog");
-  onChatlog(e, t, r, a, s) {
+  onChatlog(caption, type, id, rooms, hilitedUsers) {
     let listeners = this._chatlogListeners.concat();
-    for (let listener of listeners) listener.onChatlog(e, t, r, a, s);
+    for (let listener of listeners) listener.onChatlog(caption, type, id, rooms, hilitedUsers);
   }
   onRoomVisits = __name((event) => {
     let parser = ClassUtils.getParserAs(event, RoomVisitsMessageParser);
@@ -182,13 +182,18 @@ var ModerationMessageHandler = class {
     let classifiedUserTypeMap = parser.classifiedUserTypeMap;
     if (classifiedUsernameMap == null || classifiedUserTypeMap == null) return;
     let classifiedUsers = [];
-    for (let c of classifiedUsernameMap.getKeys())
+    for (let userId of classifiedUsernameMap.getKeys())
       classifiedUsers.push(
-        new UserClassificationData(c, classifiedUsernameMap.getValue(c) ?? "", classifiedUserTypeMap.getValue(c) ?? ""),
+        new UserClassificationData(
+          userId,
+          classifiedUsernameMap.getValue(userId) ?? "",
+          classifiedUserTypeMap.getValue(userId) ?? "",
+        ),
       );
-    let o = 1;
-    new UserClassificationCtrl(this._moderationManager, o).show();
-    for (let c of this._userClassificationListeners.concat()) c.onUserClassification(o, classifiedUsers);
+    let classificationId = 1;
+    new UserClassificationCtrl(this._moderationManager, classificationId).show();
+    for (let listener of this._userClassificationListeners.concat())
+      listener.onUserClassification(classificationId, classifiedUsers);
   }, "onRoomUserClassification");
   onSanctions = __name((event) => {
     let parser = ClassUtils.getParserAs(event, CfhSanctionMessageParser);
@@ -230,7 +235,7 @@ var ModerationMessageHandler = class {
       }
     }
   }, "onModeratorActionResult");
-  onAlertClose = __name((e, t) => {
-    e.dispose();
+  onAlertClose = __name((alertWindow, event) => {
+    alertWindow.dispose();
   }, "onAlertClose");
 };

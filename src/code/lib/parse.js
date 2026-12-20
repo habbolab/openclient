@@ -1,19 +1,23 @@
 function parse(pathData) {
   let segments = [];
-  pathData.replace(__k_r, (t, r, a) => {
-    let s = r.toLowerCase();
-    let o = r;
-    let d = parseValues(a);
+  pathData.replace(__k_r, (match, command, argsText) => {
+    let lowerCommand = command.toLowerCase();
+    let segmentCommand = command;
+    let values = parseValues(argsText);
     for (
-      s === "m" && d.length > 2 && (segments.push([o, ...d.splice(0, 2)]), (s = "l"), (o = o === "m" ? "l" : "L"));
+      lowerCommand === "m" &&
+      values.length > 2 &&
+      (segments.push([segmentCommand, ...values.splice(0, 2)]),
+      (lowerCommand = "l"),
+      (segmentCommand = segmentCommand === "m" ? "l" : "L"));
       ;
     ) {
-      if (d.length === segmentArgCounts[s]) {
-        segments.push([o, ...d]);
+      if (values.length === segmentArgCounts[lowerCommand]) {
+        segments.push([segmentCommand, ...values]);
         return "";
       }
-      if (d.length < segmentArgCounts[s]) throw new Error("malformed path data");
-      segments.push([o, ...d.splice(0, segmentArgCounts[s])]);
+      if (values.length < segmentArgCounts[lowerCommand]) throw new Error("malformed path data");
+      segments.push([segmentCommand, ...values.splice(0, segmentArgCounts[lowerCommand])]);
     }
   });
   return segments;

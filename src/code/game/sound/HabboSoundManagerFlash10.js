@@ -30,8 +30,8 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
     this.updateVolumeSetting(this._genericVolume, this._furniVolume, this._traxVolume, volume);
     this.storeVolumeSetting();
   }
-  _rb49c2a1e344029(e) {
-    return this._r19899934b9bf68?.playSample(e) ?? null;
+  _rb49c2a1e344029(sampleId) {
+    return this._r19899934b9bf68?.playSample(sampleId) ?? null;
   }
   get genericVolume() {
     return this._genericVolume;
@@ -233,8 +233,8 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       }
     traxSequencer.ready = !missingSamples;
   }
-  notifyPlayedSong(e, t) {
-    this._notifications?.addSongPlayingNotification(e, t);
+  notifyPlayedSong(songName, songAuthor) {
+    this._notifications?.addSongPlayingNotification(songName, songAuthor);
   }
   onCommunicationManagerReady = __name((iid = null, communication = null) => {
     if (communication != null) {
@@ -312,9 +312,9 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       );
     }
   }
-  updateVolumeSetting(genericVolume, furniVolume, traxVolume, a = -1) {
-    if (a >= 0) {
-      this._rdc9f11e338ebd1 = Math.max(0, Math.min(1, a));
+  updateVolumeSetting(genericVolume, furniVolume, traxVolume, masterVolume = -1) {
+    if (masterVolume >= 0) {
+      this._rdc9f11e338ebd1 = Math.max(0, Math.min(1, masterVolume));
     }
     this._r19899934b9bf68?.updateVolume(this._muted ? 0 : this._rdc9f11e338ebd1);
     if (this._muted) {
@@ -379,7 +379,7 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
     this._muted = muted;
     this.updateVolumeSetting(this._genericVolume, this._furniVolume, this._traxVolume);
   }
-  previewVolume(genericVolume, furniVolume, traxVolume, a = -1) {
-    this.updateVolumeSetting(genericVolume, furniVolume, traxVolume, a);
+  previewVolume(genericVolume, furniVolume, traxVolume, masterVolume = -1) {
+    this.updateVolumeSetting(genericVolume, furniVolume, traxVolume, masterVolume);
   }
 };

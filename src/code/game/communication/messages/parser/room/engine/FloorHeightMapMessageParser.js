@@ -67,18 +67,18 @@ var FloorHeightMapMessageParser = class {
     for (let i = 0; i < rowCount; i++) maxRowLength = Math.max(maxRowLength, rows[i]?.length ?? 0);
     this._heightMap = [];
     for (let i = 0; i < rowCount; i++) {
-      let c = [];
-      for (let j = 0; j < maxRowLength; j++) c.push(RoomPlaneParser.TILE_BLOCKED);
-      this._heightMap.push(c);
+      let blockedRow = [];
+      for (let j = 0; j < maxRowLength; j++) blockedRow.push(RoomPlaneParser.TILE_BLOCKED);
+      this._heightMap.push(blockedRow);
     }
     this._width = maxRowLength;
     this._height = rowCount;
     for (let i = 0; i < rowCount; i++) {
-      let c = rows[i] ?? "";
+      let rowText = rows[i] ?? "";
       let heightRow = this._heightMap[i];
       if (heightRow)
-        for (let j = 0; j < c.length; j++) {
-          let tileChar = c.charAt(j);
+        for (let j = 0; j < rowText.length; j++) {
+          let tileChar = rowText.charAt(j);
           if (tileChar !== "x" && tileChar !== "X") {
             let tileHeight = Number.parseInt(tileChar, 36);
             heightRow[j] = Number.isNaN(tileHeight) ? 0 : tileHeight;

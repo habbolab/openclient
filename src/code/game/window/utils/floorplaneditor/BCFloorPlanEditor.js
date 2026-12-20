@@ -126,12 +126,12 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
   update(elapsedMs) {
     if (this._editorWindow != null && this._drawMode.length > 0)
       for (let drawMode of this._drawModes) {
-        let childByName = this._editorWindow.findChildByName(drawMode);
-        if (childByName != null) {
+        let drawModeButton = this._editorWindow.findChildByName(drawMode);
+        if (drawModeButton != null) {
           if (this._drawMode === drawMode) {
-            childByName.state |= WindowState.WINDOW_STATE_PRESSED;
+            drawModeButton.state |= WindowState.WINDOW_STATE_PRESSED;
           } else {
-            childByName.state &= ~WindowState.WINDOW_STATE_PRESSED;
+            drawModeButton.state &= ~WindowState.WINDOW_STATE_PRESSED;
           }
         }
       }
@@ -431,14 +431,14 @@ var BCFloorPlanEditor = class BCFloorPlanEditor {
         "wall_height_slider",
         "wall_height_slider_track",
       ]) {
-        let childByName = this._editorWindow.findChildByName(childName);
-        if (childByName != null) {
+        let control = this._editorWindow.findChildByName(childName);
+        if (control != null) {
           if (enabled) {
-            childByName.enable();
-            childByName.blend = 1;
+            control.enable();
+            control.blend = 1;
           } else {
-            childByName.disable();
-            childByName.blend = 0.6;
+            control.disable();
+            control.blend = 0.6;
           }
         }
       }

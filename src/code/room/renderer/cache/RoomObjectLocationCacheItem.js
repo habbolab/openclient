@@ -48,10 +48,10 @@ var RoomObjectLocationCacheItem = class {
         (this._roundedLocation.z = location.z),
         this._roundedLocation.x !== location.x || this._roundedLocation.y !== location.y)
       ) {
-        let screenPosition2 = roomGeometry.getScreenPosition(this._roundedLocation);
+        let roundedScreenPosition = roomGeometry.getScreenPosition(this._roundedLocation);
         this._cachedScreenLocation.assign(screenPosition);
-        if (screenPosition2 != null) {
-          this._cachedScreenLocation.z = screenPosition2.z;
+        if (roundedScreenPosition != null) {
+          this._cachedScreenLocation.z = roundedScreenPosition.z;
         }
       } else this._cachedScreenLocation.assign(screenPosition);
     } else this._cachedScreenLocation.assign(screenPosition);

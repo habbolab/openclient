@@ -34,12 +34,12 @@ var TradeRuleNodeView = class TradeRuleNodeView {
     this._node = null;
     this._removable = true;
   }
-  onCloseClick = __name((...e) => {
+  onCloseClick = __name((...args) => {
     if (this._node != null) {
       this._ruleEditor.removeNode(this);
     }
   }, "onCloseClick");
-  onClick = __name((...e) => {
+  onClick = __name((...args) => {
     if (this._node != null) {
       this._ruleEditor.editNode(this);
     }
@@ -63,25 +63,25 @@ var TradeRuleNodeView = class TradeRuleNodeView {
       this.coinsIcon.visible = true;
     }
   }
-  onHoverEnd = __name((...e) => {
+  onHoverEnd = __name((...args) => {
     if (this._node != null) {
       this._hovered = false;
       this.updateUI();
     }
   }, "onHoverEnd");
-  onHover = __name((...e) => {
+  onHover = __name((...args) => {
     if (this._node != null) {
       this._hovered = true;
       this.updateUI();
     }
   }, "onHover");
-  onCloseHoverEnd = __name((...e) => {
+  onCloseHoverEnd = __name((...args) => {
     if (this._node != null) {
       this._closeHovered = false;
       this.updateUI();
     }
   }, "onCloseHoverEnd");
-  onCloseHover = __name((...e) => {
+  onCloseHover = __name((...args) => {
     if (this._node != null) {
       this._closeHovered = true;
       this.updateUI();

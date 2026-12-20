@@ -68,42 +68,42 @@ var LegacyWallGeometry = class LegacyWallGeometry {
     }
     return new Vector3d(locationX, locationY, locationZ);
   }
-  getLocationOldFormat(e, t, direction) {
-    let a = 0;
-    let s = Math.ceil(e);
-    let o = s - e;
-    let d = 0;
+  getLocationOldFormat(wallY, wallZ, direction) {
+    let column = 0;
+    let row = Math.ceil(wallY);
+    let rowFraction = row - wallY;
+    let wallDistance = 0;
     let tileX = 0;
     let tileY = 0;
     let localX = 0;
     let localY = 0;
-    for (a = 0; a < this._width; a++) {
-      if (s >= 0 && s < this._height) {
-        if (this.getTileHeight(a, s) <= this._floorHeight) {
-          tileX = a - 1;
-          tileY = s;
-          d = a;
+    for (column = 0; column < this._width; column++) {
+      if (row >= 0 && row < this._height) {
+        if (this.getTileHeight(column, row) <= this._floorHeight) {
+          tileX = column - 1;
+          tileY = row;
+          wallDistance = column;
           direction = LegacyWallGeometry.DIRECTION_LEFT;
           break;
         }
-        if (this.getTileHeight(a, s + 1) <= this._floorHeight) {
-          tileX = a;
-          tileY = s;
-          d = tileY - e;
+        if (this.getTileHeight(column, row + 1) <= this._floorHeight) {
+          tileX = column;
+          tileY = row;
+          wallDistance = tileY - wallY;
           direction = LegacyWallGeometry.DIRECTION_RIGHT;
           break;
         }
       }
-      s++;
+      row++;
     }
-    localX = (this.scale / 2) * o;
-    let _ = (-d * this.scale) / 2;
-    _ += (((-t * 18) / 32) * this.scale) / 2;
-    localY = (this.getTileHeight(tileX, tileY) * this.scale) / 2 + _;
+    localX = (this.scale / 2) * rowFraction;
+    let localYOffset = (-wallDistance * this.scale) / 2;
+    localYOffset += (((-wallZ * 18) / 32) * this.scale) / 2;
+    localY = (this.getTileHeight(tileX, tileY) * this.scale) / 2 + localYOffset;
     if (direction === LegacyWallGeometry.DIRECTION_RIGHT) {
-      localY += (o * this.scale) / 4;
+      localY += (rowFraction * this.scale) / 4;
     } else {
-      localY += ((1 - o) * this.scale) / 4;
+      localY += ((1 - rowFraction) * this.scale) / 4;
     }
     return this.getLocation(tileX, tileY, localX, localY, direction);
   }

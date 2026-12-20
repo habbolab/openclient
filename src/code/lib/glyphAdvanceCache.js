@@ -72,7 +72,7 @@ function resolveOptions(options) {
   let transformedGlyphColor;
   let transformedLineColor;
   if (colorTransform) {
-    let clampByte = __name((k) => Math.max(0, Math.min(255, Math.trunc(k))), "clamp");
+    let clampByte = __name((value) => Math.max(0, Math.min(255, Math.trunc(value))), "clamp");
     transformedLineColor = [
       clampByte(color[0] * colorTransform.redMultiplier + colorTransform.redOffset),
       clampByte(color[1] * colorTransform.greenMultiplier + colorTransform.greenOffset),
@@ -141,7 +141,7 @@ function resolveHabboEtching(color, position) {
   };
 }
 __name(resolveHabboEtching, "resolveHabboEtching");
-function resolveLineMetrics(font, size, t = false, r = "high") {
+function resolveLineMetrics(font, size, isNormal = false, stageQuality = "high") {
   let ascent = floorToTwips((font.metrics.ascent * size) / font.emSquare);
   let descent = floorToTwips((font.metrics.descent * size) / font.emSquare);
   let textHeight = ascent + descent;
@@ -152,8 +152,8 @@ function resolveLineMetrics(font, size, t = false, r = "high") {
     leading: 0,
     textHeight,
     fieldHeight: textHeight + 4,
-    baseline: t
-      ? r === "low"
+    baseline: isNormal
+      ? stageQuality === "low"
         ? roundTiesEven(ascent + 2)
         : roundToQuarterPixel(ascent + 2)
       : roundTiesEven(ascent + 2),
@@ -325,10 +325,10 @@ function rasterizeOccurrence(glyph, setup, cutoffs) {
   };
 }
 __name(rasterizeOccurrence, "rasterizeOccurrence");
-function rasterizeRetainedOccurrence(i, setup, cutoffs) {
+function rasterizeRetainedOccurrence(nativeGlyph, setup, cutoffs) {
   let outsideCutoff = Math.fround(cutoffs.outside);
   let insideCutoff = Math.fround(cutoffs.inside);
-  let lines = air32FlattenedPathToLines(air32TransformAndFlattenImp1(i.imp1, setup.matrix));
+  let lines = air32FlattenedPathToLines(air32TransformAndFlattenImp1(nativeGlyph.imp1, setup.matrix));
   let distances = rasterizeAir32GrayscaleAdfDistances(lines, {
     width: setup.width,
     height: setup.height,
@@ -366,10 +366,10 @@ function renderAdvancedRetainedPass(
   color,
   offsetX,
   offsetY,
-  b,
+  underlineColor,
 ) {
   let premultipliedColor = premultiplyAir32Color(color);
-  if (b) {
+  if (underlineColor) {
     compositeRetainedUnderline(
       pixels,
       width,
@@ -377,7 +377,7 @@ function renderAdvancedRetainedPass(
       options.padding + 2 + offsetX,
       options.padding + metrics.baseline + 1 + offsetY,
       font.swfFont.alignmentZones == null ? Math.floor(layout.rawTextWidth * 4) / 4 : Math.ceil(layout.rawTextWidth),
-      b,
+      underlineColor,
     );
   }
   for (let placement of layout.placements) {
@@ -425,9 +425,9 @@ function renderAdvancedRetainedPass(
             glyphCache.entries.set(glyphKey, coverage), glyphCache.bytes += coverage.coverage.byteLength;
             glyphCache.entries.size > 4096 || glyphCache.bytes > 512 * 1024;
           ) {
-            let [value, value2] = glyphCache.entries.entries().next().value;
+            let [value, evictedCoverage] = glyphCache.entries.entries().next().value;
             glyphCache.entries.delete(value);
-            glyphCache.bytes -= value2.coverage.byteLength;
+            glyphCache.bytes -= evictedCoverage.coverage.byteLength;
           }
       }
       entry = { ...coverage, originX: occurrence.setup.originX, originY: occurrence.setup.originY };
@@ -436,9 +436,9 @@ function renderAdvancedRetainedPass(
           rasterCache.entries.set(cacheKey, entry), rasterCache.bytes += entry.coverage.byteLength;
           rasterCache.entries.size > maxCoverageCacheEntries || rasterCache.bytes > maxCoverageCacheBytes;
         ) {
-          let [value, value2] = rasterCache.entries.entries().next().value;
+          let [value, evictedEntry] = rasterCache.entries.entries().next().value;
           rasterCache.entries.delete(value);
-          rasterCache.bytes -= value2.coverage.byteLength;
+          rasterCache.bytes -= evictedEntry.coverage.byteLength;
         }
     }
     compositeRetainedNativeGlyph(
@@ -477,10 +477,10 @@ function compositeRetainedUnderline(pixels, width, height, startX, y, length, co
   compositeAir32RetainedCoverage(pixels, (y * width + fractionX) * 4, color, fractionAlpha);
 }
 __name(compositeRetainedUnderline, "compositeRetainedUnderline");
-function glyphRunCacheKey(i, e, setup, cutoffs) {
+function glyphRunCacheKey(codepoint, phaseIndex, setup, cutoffs) {
   return [
-    i,
-    e,
+    codepoint,
+    phaseIndex,
     setup.horizontalGrid,
     ...setup.nativeKeyWords,
     float32Bits(Math.fround(cutoffs.outside)),
@@ -540,7 +540,7 @@ function normalizeTextColor(color, alpha) {
   else if (
     (Array.isArray(color) || ArrayBuffer.isView(color)) &&
     color.length === 4 &&
-    [...color].every((r) => Number.isInteger(r) && r >= 0 && r <= 255)
+    [...color].every((channel) => Number.isInteger(channel) && channel >= 0 && channel <= 255)
   )
     rgba = [...color];
   else throw new RangeError("color must be a 24-bit integer or RGBA bytes");
@@ -578,7 +578,7 @@ function normalizeOpaqueColor(color, label) {
   if (
     (!Array.isArray(color) && !ArrayBuffer.isView(color)) ||
     color.length !== 4 ||
-    [...color].some((t) => !Number.isInteger(t) || t < 0 || t > 255)
+    [...color].some((channel) => !Number.isInteger(channel) || channel < 0 || channel > 255)
   )
     throw new RangeError(`${label} must be a 24-bit integer or RGBA bytes`);
   if (color[3] !== 255) throw new RangeError(`${label} must be opaque in the current native profile`);

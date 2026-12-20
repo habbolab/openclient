@@ -105,12 +105,14 @@ var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
   showCraftingCategories(recipes, furnitureClassNames, roomEngine, sessionDataManager) {
     if (sessionDataManager == null) return;
     let items = [];
-    for (let d of furnitureClassNames) {
+    for (let furnitureClassName of furnitureClassNames) {
       let isWallItem = false;
-      let furnitureData = sessionDataManager.getFloorItemDataByName(d);
+      let furnitureData = sessionDataManager.getFloorItemDataByName(furnitureClassName);
       if (
         furnitureData == null &&
-        ((furnitureData = sessionDataManager.getWallItemDataByName(d)), (isWallItem = true), furnitureData == null)
+        ((furnitureData = sessionDataManager.getWallItemDataByName(furnitureClassName)),
+        (isWallItem = true),
+        furnitureData == null)
       )
         continue;
       let craftingFurnitureItem = new CraftingFurnitureItem(null, null, furnitureData);
@@ -126,14 +128,14 @@ var CraftingWidget = class CraftingWidget extends RoomWidgetBase {
     }
     this.populateInventoryItems(items);
     items = [];
-    for (let d of recipes) {
-      let floorItemDataByName = sessionDataManager.getFloorItemDataByName(d.furnitureClassName);
-      let wallItemDataByName = sessionDataManager.getWallItemDataByName(d.furnitureClassName);
+    for (let recipe of recipes) {
+      let floorItemDataByName = sessionDataManager.getFloorItemDataByName(recipe.furnitureClassName);
+      let wallItemDataByName = sessionDataManager.getWallItemDataByName(recipe.furnitureClassName);
       if (floorItemDataByName != null) {
-        items.push(new CraftingFurnitureItem(d.recipeCode, d.productCode, floorItemDataByName));
+        items.push(new CraftingFurnitureItem(recipe.recipeCode, recipe.productCode, floorItemDataByName));
       } else {
         if (wallItemDataByName != null) {
-          items.push(new CraftingFurnitureItem(d.recipeCode, d.productCode, wallItemDataByName));
+          items.push(new CraftingFurnitureItem(recipe.recipeCode, recipe.productCode, wallItemDataByName));
         }
       }
     }

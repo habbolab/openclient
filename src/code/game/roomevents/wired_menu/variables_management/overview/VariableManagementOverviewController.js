@@ -8,8 +8,8 @@ var VariableManagementOverviewController = class extends Component {
   _view = null;
   _page = null;
   _variable = null;
-  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
-    super(t, r, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._messageEvents = [new WiredUserVariablesListEvent((event) => this.onGetPage(event))];
     for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);

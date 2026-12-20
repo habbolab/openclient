@@ -11,8 +11,8 @@ var CheckboxOptionPreset = class extends WiredUIPreset {
   _extra1 = null;
   _extra2 = null;
   _last = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(option, last = false) {
     this._container = this._presetManager.createLayout("growing_container_view");
@@ -70,7 +70,7 @@ var CheckboxOptionPreset = class extends WiredUIPreset {
     }
     this._container.addChild(this._verticalList);
   }
-  onSelect = __name((...e) => {
+  onSelect = __name((...args) => {
     if (!this.disabled) {
       if (this._extra1 != null) {
         this._extra1.disabled = false;
@@ -80,7 +80,7 @@ var CheckboxOptionPreset = class extends WiredUIPreset {
       }
     }
   }, "onSelect");
-  onUnSelect = __name((...e) => {
+  onUnSelect = __name((...args) => {
     if (!this.disabled) {
       if (this._extra1 != null) {
         this._extra1.disabled = true;

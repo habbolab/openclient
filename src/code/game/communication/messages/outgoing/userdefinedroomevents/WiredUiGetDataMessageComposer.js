@@ -3,8 +3,8 @@ var WiredUiGetDataMessageComposer = class {
     __name(this, "WiredUiGetDataMessageComposer");
   }
   _array;
-  constructor(e) {
-    this._array = [e | 0];
+  constructor(furniId) {
+    this._array = [furniId | 0];
   }
   getMessageArray() {
     return this._array;

@@ -64,14 +64,14 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
         AchievementResolutionProgressView.PROGRESSBAR_LEFT,
         AchievementResolutionProgressView.PROGRESSBAR_MID,
       ]);
-      let childByName = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_RIGHT);
-      if (childByName != null) {
-        childByName.visible = ratio === 1;
+      let rightBar = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_RIGHT);
+      if (rightBar != null) {
+        rightBar.visible = ratio === 1;
       }
     }
-    let childByName = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_MID);
-    if (childByName != null) {
-      childByName.width = this._progressBarFullWidth * ratio;
+    let midBar = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_MID);
+    if (midBar != null) {
+      midBar.width = this._progressBarFullWidth * ratio;
     }
     this._controller.questEngine.localization.registerParameter(
       "resolution.progress.progress",
@@ -127,14 +127,14 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
       return;
     let close = this._window.findChildByTag("close");
     let resetButton = this._window.findChildByName("reset_button");
-    let childByName2 = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_MID);
+    let midProgressBar = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_MID);
     if (close != null) {
       close.procedure = (...args) => this.onWindowClose(args[0], args[1]);
     }
     if (resetButton != null) {
       resetButton.procedure = (...args) => this.onResetButton(args[0], args[1]);
     }
-    this._progressBarFullWidth = childByName2?.width ?? 0;
+    this._progressBarFullWidth = midProgressBar?.width ?? 0;
   }
   initializeWindow() {
     if (this._window != null) {

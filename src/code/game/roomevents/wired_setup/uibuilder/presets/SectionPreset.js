@@ -96,10 +96,10 @@ var SectionPreset = class extends WiredUIPreset {
     this._splitter.resizeToWidth(expectedWidth);
     this._child.resizeToWidth(contentWidth);
     let headerRightHeight = 0;
-    for (let s of this._headerOptionsRight) {
-      s.resizeToWidth(s.staticWidth);
-      if (s.window.bottom > headerRightHeight) {
-        headerRightHeight = s.window.bottom;
+    for (let headerOption of this._headerOptionsRight) {
+      headerOption.resizeToWidth(headerOption.staticWidth);
+      if (headerOption.window.bottom > headerRightHeight) {
+        headerRightHeight = headerOption.window.bottom;
       }
     }
     this._headerOptionsRightList.x = contentWidth - this._headerOptionsRightList.width;
@@ -109,15 +109,15 @@ var SectionPreset = class extends WiredUIPreset {
       if (this._headerOptionLeft.hasStaticWidth())
         this._headerOptionLeft.resizeToWidth(this._headerOptionLeft.staticWidth);
       else {
-        let s =
+        let leftHeaderWidth =
           contentWidth -
           this._title.staticWidth -
           this._headerOptionsRightList.width -
           this._presetWiredStyle.genericHorizontalSpacing;
         if (this._headerOptionsRightList.numListItems > 0) {
-          s -= this._presetWiredStyle.genericHorizontalSpacing;
+          leftHeaderWidth -= this._presetWiredStyle.genericHorizontalSpacing;
         }
-        this._headerOptionLeft.resizeToWidth(s);
+        this._headerOptionLeft.resizeToWidth(leftHeaderWidth);
       }
       this._title.resizeToWidth(this._title.staticWidth);
       if (this._headerOptionLeft.window.height > headerLeftHeight) {

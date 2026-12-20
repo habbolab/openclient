@@ -74,14 +74,14 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
       textParam,
     );
     this._highlightWarning.visible = false;
-    let section2 = presetManager.createSection(
+    let typeSection = presetManager.createSection(
       "${wiredfurni.params.set_furni_highlight.type}",
       presetManager.createSimpleListView(true, [this._highlightTypePicker, this._highlightWarning]),
     );
     this._strengthDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.set_furni_highlight.strength}"),
     );
-    let section3 = presetManager.createSection(
+    let strengthSection = presetManager.createSection(
       "${wiredfurni.params.set_furni_highlight.strength}",
       this._strengthDropdown,
     );
@@ -141,7 +141,14 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
       this._easingDropdown,
     );
     this._easingSection.disabled = true;
-    wiredUIBuilder.addElements(section, section2, section3, this._colorSection, animationSection, this._easingSection);
+    wiredUIBuilder.addElements(
+      section,
+      typeSection,
+      strengthSection,
+      this._colorSection,
+      animationSection,
+      this._easingSection,
+    );
   }
   onEditStart(triggerable) {
     this._targetUsers = triggerable.getBoolean(6);
@@ -174,16 +181,16 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
   }
   readIntParamsFromForm() {
     let selectedId = this._animationDropdown.selectedId;
-    let selectedId2 = this._highlightTypePicker.selectedId;
+    let highlightTypeId = this._highlightTypePicker.selectedId;
     return [
       this._audienceDropdown.selectedId === SetFurniHighlight.AUDIENCE_EVERYONE ? 1 : 0,
-      selectedId2,
-      selectedId2 === FurniHighlightType.BRIGHTEN
+      highlightTypeId,
+      highlightTypeId === FurniHighlightType.BRIGHTEN
         ? this._strengthDropdown.selectedId / 2
         : this._strengthDropdown.selectedId,
-      selectedId2 === FurniHighlightType.DARKEN
+      highlightTypeId === FurniHighlightType.DARKEN
         ? 0
-        : selectedId2 === FurniHighlightType.BRIGHTEN
+        : highlightTypeId === FurniHighlightType.BRIGHTEN
           ? 16777215
           : this._activeColorPalette.color,
       selectedId,

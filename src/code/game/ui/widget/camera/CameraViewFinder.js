@@ -58,7 +58,7 @@ var CameraViewFinder = class CameraViewFinder {
       this._disposed = true;
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (this._previewImageMode || this._imageWrapper == null || this._widget == null) return;
     if (this._imageWrapper.bitmap == null) {
       this._imageWrapper.bitmap = new BitmapData(
@@ -196,9 +196,9 @@ var CameraViewFinder = class CameraViewFinder {
           }
           this._widget.triggetCameraShutterSound();
           {
-            let r = this._widget.handler.collectPhotoData();
-            if (r != null && r.isSendable()) {
-              CameraViewFinder._renderRoomMessages[this._activeSlotIndex] = r;
+            let photoData = this._widget.handler.collectPhotoData();
+            if (photoData != null && photoData.isSendable()) {
+              CameraViewFinder._renderRoomMessages[this._activeSlotIndex] = photoData;
               this.addToCurrentSlot(
                 this._imageWrapper?.bitmap?.clone() ??
                   new BitmapData(Math.max(1, this._imageWidth), Math.max(1, this._imageHeight), false, 0),
@@ -219,10 +219,10 @@ var CameraViewFinder = class CameraViewFinder {
           return;
       }
       if (target.name.indexOf("cameraButton_") !== -1) {
-        let r = Number.parseInt(target.name.charAt(target.name.length - 1) ?? "0", 10);
-        let slotData = CameraViewFinder._shotImages[r] ?? null;
+        let slotIndex = Number.parseInt(target.name.charAt(target.name.length - 1) ?? "0", 10);
+        let slotData = CameraViewFinder._shotImages[slotIndex] ?? null;
         if (slotData?.isEmpty !== false || slotData.image == null) {
-          this.setActiveSlot(r);
+          this.setActiveSlot(slotIndex);
           this.setMode(false);
           return;
         }
@@ -230,27 +230,27 @@ var CameraViewFinder = class CameraViewFinder {
           this._imageWrapper.bitmap = slotData.image.clone();
         }
         this.setMode(true);
-        this.setActiveSlot(r);
+        this.setActiveSlot(slotIndex);
         return;
       }
       if (target.name.indexOf("chooseSlotButton_") !== -1) {
-        let r = Number.parseInt(target.name.charAt(target.name.length - 1) ?? "0", 10);
-        if (CameraViewFinder._shotImages.length >= r) {
-          this.setActiveSlot(r);
+        let slotIndex = Number.parseInt(target.name.charAt(target.name.length - 1) ?? "0", 10);
+        if (CameraViewFinder._shotImages.length >= slotIndex) {
+          this.setActiveSlot(slotIndex);
           this.setMode(false);
         }
       }
     }
   }, "windowProcedure");
   setActiveSlot(activeSlotIndex) {
-    let childByName = this._window?.findChildByName(`slotImage_${this._activeSlotIndex}`);
-    if (childByName) {
-      childByName.assetUri = "camera_arrow_gray";
+    let previousSlotImage = this._window?.findChildByName(`slotImage_${this._activeSlotIndex}`);
+    if (previousSlotImage) {
+      previousSlotImage.assetUri = "camera_arrow_gray";
     }
     this._activeSlotIndex = activeSlotIndex;
-    let childByName2 = this._window?.findChildByName(`slotImage_${this._activeSlotIndex}`);
-    if (childByName2) {
-      childByName2.assetUri = "camera_arrow_green";
+    let activeSlotImage = this._window?.findChildByName(`slotImage_${this._activeSlotIndex}`);
+    if (activeSlotImage) {
+      activeSlotImage.assetUri = "camera_arrow_green";
     }
     let photoBorder = this._window?.findChildByName("photo_border");
     let cameraButton = this._window?.findChildByName(`cameraButton_${this._activeSlotIndex}`);
@@ -304,15 +304,15 @@ var CameraViewFinder = class CameraViewFinder {
     return drewAny;
   }
   drawImageToSlot(slotIndex, cameraSlotData) {
-    let childByName = this._window?.findChildByName(`cameraSlot_${slotIndex}`);
-    if (childByName == null || cameraSlotData.image == null) return;
-    childByName.bitmap = new BitmapData(Math.max(1, childByName.width), Math.max(1, childByName.height), false, 0);
-    let scale = (childByName.width - 2) / this._imageWidth;
+    let slotWrapper = this._window?.findChildByName(`cameraSlot_${slotIndex}`);
+    if (slotWrapper == null || cameraSlotData.image == null) return;
+    slotWrapper.bitmap = new BitmapData(Math.max(1, slotWrapper.width), Math.max(1, slotWrapper.height), false, 0);
+    let scale = (slotWrapper.width - 2) / this._imageWidth;
     let flashMatrix = new FlashMatrix();
     flashMatrix.scale(scale, scale);
     flashMatrix.tx = 1;
     flashMatrix.ty = 1;
-    childByName.bitmap.draw(cameraSlotData.image, flashMatrix, null, null, null, true);
+    slotWrapper.bitmap.draw(cameraSlotData.image, flashMatrix, null, null, null, true);
   }
   findNextEmptySlotIndex() {
     for (let i = 0; i < CameraViewFinder._shotImages.length; i++)
@@ -331,7 +331,7 @@ var CameraViewFinder = class CameraViewFinder {
     }
     this.setMode(false);
   }
-  addToCurrentSlot(bitmapData, isEmpty = false, r = false) {
+  addToCurrentSlot(bitmapData, isEmpty = false, keepExisting = false) {
     let cameraSlotData = new CameraSlotData();
     cameraSlotData.image = bitmapData;
     if (isEmpty) {
@@ -340,7 +340,7 @@ var CameraViewFinder = class CameraViewFinder {
       cameraSlotData.setDate(new Date());
       cameraSlotData.isEmpty = false;
     }
-    if ((!r && !isEmpty) || CameraViewFinder._shotImages[this._activeSlotIndex] == null) {
+    if ((!keepExisting && !isEmpty) || CameraViewFinder._shotImages[this._activeSlotIndex] == null) {
       CameraViewFinder._shotImages[this._activeSlotIndex] = cameraSlotData;
     }
     this.drawImageToSlot(this._activeSlotIndex, cameraSlotData);
@@ -349,7 +349,7 @@ var CameraViewFinder = class CameraViewFinder {
       if (nextEmptySlotIndex >= 0) {
         this.setActiveSlot(nextEmptySlotIndex);
       } else {
-        if (!CameraViewFinder._cameraFullAlertShown && !r) {
+        if (!CameraViewFinder._cameraFullAlertShown && !keepExisting) {
           this._widget?.windowManager?.alert(
             this._widget?.localizations?.getLocalization("camera.full.header", "camera.full.header") ?? "",
             this._widget?.localizations?.getLocalization("camera.full.body", "camera.full.body") ?? "",

@@ -36,38 +36,42 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
     switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_PRESENT_WIDGET: {
         if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = roomWidgetMessage;
-        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
+        let furniMessage = roomWidgetMessage;
+        let roomObject = this._container?.roomEngine?.getRoomObject(
+          furniMessage.roomId,
+          furniMessage.id,
+          furniMessage.category,
+        );
         if (roomObject == null) break;
         let model = roomObject.getModel();
         if (model == null) break;
-        this._objectId = t.id;
+        this._objectId = furniMessage.id;
         let text = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
         if (text == null) {
           text = "";
         }
         let string = model.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_NAME);
-        let string2 = model.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_FIGURE);
+        let purchaserFigure = model.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_FIGURE);
         let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
-        let string3 = model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
+        let furnitureExtras = model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS);
         let furnitureImage = this._container?.roomEngine?.getFurnitureImage(
           number,
           new Vector3d(180),
           32,
           null,
           0,
-          string3,
+          furnitureExtras,
         );
         let trustedSender = model.getNumber(RoomObjectVariableEnum.FURNITURE_TRUSTED_SENDER) === 1;
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetPresentDataUpdateEvent(
             RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO,
-            t.id,
+            furniMessage.id,
             text,
             this._container?.isOwnerOfFurniture(roomObject) ?? false,
             furnitureImage?.data ?? null,
             string,
-            string2,
+            purchaserFigure,
             false,
             false,
             trustedSender,
@@ -77,12 +81,12 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
       }
       case RoomWidgetPresentOpenMessage.OPEN_PRESENT: {
         if (!(roomWidgetMessage instanceof RoomWidgetPresentOpenMessage)) break;
-        let t = roomWidgetMessage;
-        if (t.objectId !== this._objectId) return null;
-        this._container?.roomSession?.sendPresentOpenMessage(t.objectId);
+        let openMessage = roomWidgetMessage;
+        if (openMessage.objectId !== this._objectId) return null;
+        this._container?.roomSession?.sendPresentOpenMessage(openMessage.objectId);
         this._container?.roomEngine?.changeObjectModelData(
           this._container.roomEngine.activeRoomId,
-          t.objectId,
+          openMessage.objectId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
           RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION,
           1,
@@ -92,7 +96,7 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
     }
     return null;
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (!(this.disposed || this._container == null)) {
       this._container.events?.dispatchEvent?.(
         new RoomWidgetPresentDataUpdateEvent(
@@ -105,7 +109,7 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
       );
     }
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   getProcessedEvents() {
     return [RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED];
   }
@@ -169,11 +173,11 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
                     );
                     break;
                   case FurniturePresentWidgetHandler.TYPE_POSTER: {
-                    let c = null;
+                    let posterId = null;
                     if (presentEvent.productCode.indexOf("poster") === 0) {
-                      c = `${Number.parseInt(presentEvent.productCode.replace("poster", ""), 10)}`;
+                      posterId = `${Number.parseInt(presentEvent.productCode.replace("poster", ""), 10)}`;
                     }
-                    image = this._container.roomEngine?.getWallItemIcon(presentEvent.classId, this, c) ?? null;
+                    image = this._container.roomEngine?.getWallItemIcon(presentEvent.classId, this, posterId) ?? null;
                     productData = this._container.sessionDataManager?.getProductData(presentEvent.productCode) ?? null;
                     if (productData != null) {
                       this._name = productData.name;
@@ -256,15 +260,15 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
                 }
               }
               if (presentEvent.itemType === ProductTypeEnum.PRODUCT_TYPE_CURRENCY && !this._name) {
-                let c = "widget.furni.present.title";
+                let localizationKey = "widget.furni.present.title";
                 if (presentEvent.productCode === "Credits") {
-                  c = "purse_coins";
+                  localizationKey = "purse_coins";
                 } else {
                   if (presentEvent.productCode === "Duckets") {
-                    c = "achievements.activitypoint.0";
+                    localizationKey = "achievements.activitypoint.0";
                   }
                 }
-                this._name = this._container.localization?.getLocalization(c) ?? "";
+                this._name = this._container.localization?.getLocalization(localizationKey) ?? "";
               }
               if (image != null) {
                 updateEvent = new RoomWidgetPresentDataUpdateEvent(

@@ -93,13 +93,13 @@ var NewSourceTypePicker = class {
       for (let i = 0; i < this._splitters.length; i += 1) {
         let splitter = this._splitters[i];
         let valueByIndex = this._options.getValueByIndex(i);
-        let valueByIndex2 = this._options.getValueByIndex(i + 1);
+        let nextValue = this._options.getValueByIndex(i + 1);
         let color = 16777215;
-        if (valueByIndex.active || (!valueByIndex2.active && valueByIndex.hovered)) {
+        if (valueByIndex.active || (!nextValue.active && valueByIndex.hovered)) {
           color = valueByIndex.color;
         } else {
-          if (valueByIndex2.active || valueByIndex2.hovered) {
-            color = valueByIndex2.color;
+          if (nextValue.active || nextValue.hovered) {
+            color = nextValue.color;
           }
         }
         color = this.multiplyColors(this._splitterBaseColor, color);
@@ -129,8 +129,8 @@ var NewSourceTypePicker = class {
   }
   clear() {
     this._container.removeListItems();
-    for (let e of this._options.getValues()) e.dispose();
-    for (let e of this._splitters) e.dispose();
+    for (let option of this._options.getValues()) option.dispose();
+    for (let splitter of this._splitters) splitter.dispose();
   }
   multiplyColors(colorA, colorB) {
     let red = (((colorA >> 16) & 255) * ((colorB >> 16) & 255)) / 255;

@@ -97,13 +97,13 @@ var ModalDialog = class ModalDialog {
     let flashRectangle = new FlashRectangle(0, 0, Math.max(1, stage.stageWidth), Math.max(1, stage.stageHeight));
     container.rectangle = flashRectangle;
     for (let i = 0; i < container.numChildren; i++) {
-      let c = container.getChildAt(i);
-      if (c != null) {
+      let layerWindow = container.getChildAt(i);
+      if (layerWindow != null) {
         if (i % 2 === 0) {
-          c.rectangle = flashRectangle;
-          c.bitmap = null;
+          layerWindow.rectangle = flashRectangle;
+          layerWindow.bitmap = null;
         } else {
-          c.center();
+          layerWindow.center();
         }
       }
     }
@@ -120,10 +120,10 @@ var ModalDialog = class ModalDialog {
     }
     backdropBitmap.colorTransform(backdropBitmap.rect, ModalDialog.COLOR_TRANSFORM);
     for (let i = 0; i < container.numChildren; i++) {
-      let c = container.getChildAt(i);
-      if (c != null) {
+      let layerChild = container.getChildAt(i);
+      if (layerChild != null) {
         if (i % 2 === 0) {
-          let bitmapWindow = c;
+          let bitmapWindow = layerChild;
           if (i >= 2) {
             bitmapWindow.bitmap = backdropBitmap.clone();
             backdropBitmap = bitmapWindow.bitmap ?? backdropBitmap;
@@ -140,8 +140,8 @@ var ModalDialog = class ModalDialog {
             }
           } else bitmapWindow.bitmap = backdropBitmap;
         }
-        c.visible = i >= container.numChildren - 2;
-        c.invalidate();
+        layerChild.visible = i >= container.numChildren - 2;
+        layerChild.invalidate();
       }
     }
   }

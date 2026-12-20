@@ -114,17 +114,17 @@ var StrokeController = class StrokeController extends WindowController {
     for (let property of properties)
       switch (property.key) {
         case PropertyKeys.RADIUS: {
-          let a = StrokeController.clampNumber(Number(property.value));
-          if (this._radius !== a) {
-            this._radius = a;
+          let radius = StrokeController.clampNumber(Number(property.value));
+          if (this._radius !== radius) {
+            this._radius = radius;
             changed = true;
           }
           break;
         }
         case PropertyKeys.STROKE_THICKNESS: {
-          let a = StrokeController.clampNumber(Number(property.value));
-          if (this._strokeThickness !== a) {
-            this._strokeThickness = a;
+          let strokeThickness = StrokeController.clampNumber(Number(property.value));
+          if (this._strokeThickness !== strokeThickness) {
+            this._strokeThickness = strokeThickness;
             changed = true;
           }
           break;

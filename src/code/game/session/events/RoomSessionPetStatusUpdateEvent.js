@@ -1,6 +1,15 @@
 var RoomSessionPetStatusUpdateEvent = class RoomSessionPetStatusUpdateEvent extends RoomSessionEvent {
-  constructor(roomSession, petId, canBreed, canHarvest, canRevive, hasBreedingPermission, c = false, f = false) {
-    super(RoomSessionPetStatusUpdateEvent.PET_STATUS_UPDATE, roomSession, c, f);
+  constructor(
+    roomSession,
+    petId,
+    canBreed,
+    canHarvest,
+    canRevive,
+    hasBreedingPermission,
+    openLandingPage = false,
+    bubbles = false,
+  ) {
+    super(RoomSessionPetStatusUpdateEvent.PET_STATUS_UPDATE, roomSession, openLandingPage, bubbles);
     this._petId = petId;
     this._canBreed = canBreed;
     this._canHarvest = canHarvest;

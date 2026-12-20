@@ -13,7 +13,7 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
   constructor(name) {
     super(name);
   }
-  draw(windowModel, bitmapData, rectangle, state, s) {
+  draw(windowModel, bitmapData, rectangle, state, unused) {
     let model = windowModel;
     let bitmapData2 = model.bitmapData;
     let sourceBitmap = bitmapData2;

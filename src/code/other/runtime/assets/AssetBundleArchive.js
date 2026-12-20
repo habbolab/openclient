@@ -75,15 +75,15 @@ var AssetBundleArchive = class AssetBundleArchive {
     let chunks = [];
     let entries = [];
     let dataLength = 0;
-    for (let [l, file] of this._files.entries()) {
+    for (let [name, file] of this._files.entries()) {
       let uint8Array = new Uint8Array(file.buffer, file.byteOffset, file.byteLength);
       let deflated = pngPakoDeflate(uint8Array);
       let useDeflate = deflated.byteLength < uint8Array.byteLength;
       let stored = useDeflate ? deflated : uint8Array;
-      let info = this._entryInfos.get(l);
+      let info = this._entryInfos.get(name);
       entries.push({
-        name: l,
-        mimeType: info?.mimeType ?? inferMimeTypeFromFileName(l),
+        name,
+        mimeType: info?.mimeType ?? inferMimeTypeFromFileName(name),
         offset: dataLength,
         storedLength: stored.byteLength,
         originalLength: uint8Array.byteLength,
@@ -108,9 +108,9 @@ var AssetBundleArchive = class AssetBundleArchive {
     dataView.setUint32(16, dataLength, true);
     uint8Array.set(compressedIndex, habHeaderSize);
     let writeOffset = habHeaderSize + compressedIndex.byteLength;
-    for (let l of chunks) {
-      uint8Array.set(l, writeOffset);
-      writeOffset += l.byteLength;
+    for (let chunk of chunks) {
+      uint8Array.set(chunk, writeOffset);
+      writeOffset += chunk.byteLength;
     }
     return bufferModule.Buffer.from(uint8Array);
   }

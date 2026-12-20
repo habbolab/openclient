@@ -3,7 +3,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
     roomWidgetHandler,
     windowManagerComponent,
     assetLibraryCollection,
-    s,
+    host,
     localizationManager,
     component,
     groupsManager,
@@ -279,7 +279,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       this._mysteryBoxOpenDialogView?.startOpenFlow(selectedObject);
     }
   }
-  removeView(contextInfoView, r) {
+  removeView(contextInfoView, delayed) {
     if (contextInfoView != null) {
       contextInfoView.hide(false);
       if (contextInfoView === this._view) {
@@ -287,7 +287,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       }
     }
   }
-  update(t) {
+  update(elapsedTime) {
     if (this._view != null && this._selectedObject != null) {
       let objectCategory =
         this._view instanceof WiredFurniContextMenuView && this._rdf12e3d96173c1 < 0
@@ -296,7 +296,7 @@ var FurnitureContextMenuWidget = class extends RoomWidgetBase {
       let objectRectangle = this.handler.getObjectRectangle(this._selectedObject.getId(), objectCategory);
       let objectScreenLocation = this.handler.getObjectScreenLocation(this._selectedObject.getId(), objectCategory);
       if (objectRectangle != null && objectScreenLocation != null) {
-        this._view.update(objectRectangle, objectScreenLocation, t);
+        this._view.update(objectRectangle, objectScreenLocation, elapsedTime);
       }
     }
   }

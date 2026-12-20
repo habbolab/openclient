@@ -3,9 +3,9 @@ var Game2ThrowSnowballAtHumanMessageComposer = class {
     __name(this, "Game2ThrowSnowballAtHumanMessageComposer");
   }
   _data = [];
-  constructor(e, t, turnNumber, subturn) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(targetGameObjectId, trajectory, turnNumber, subturn) {
+    this._data.push(targetGameObjectId);
+    this._data.push(trajectory);
     this._data.push(turnNumber);
     this._data.push(subturn);
   }

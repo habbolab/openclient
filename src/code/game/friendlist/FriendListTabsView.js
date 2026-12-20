@@ -20,19 +20,19 @@ var FriendListTabsView = class {
     }
     let offsetY = 1;
     for (let tab of this._friendList.tabs.getTabs()) {
-      let childByName = this._content.getChildByName(`flt_${tab.id}`);
-      if (childByName == null) continue;
+      let tabView = this._content.getChildByName(`flt_${tab.id}`);
+      if (tabView == null) continue;
       if (!this.isTabVisible(tab.id)) {
-        childByName.visible = false;
+        tabView.visible = false;
         continue;
       }
-      childByName.visible = true;
-      childByName.width = this._friendList.tabs.tabContentWidth;
-      childByName.y = offsetY;
-      let headerHeight = this.refreshHeader(tab, childByName);
-      this.refreshTabContent(tab, childByName);
-      childByName.height = headerHeight + (tab.selected ? this._friendList.tabs.tabContentHeight : 0);
-      offsetY += childByName.height;
+      tabView.visible = true;
+      tabView.width = this._friendList.tabs.tabContentWidth;
+      tabView.y = offsetY;
+      let headerHeight = this.refreshHeader(tab, tabView);
+      this.refreshTabContent(tab, tabView);
+      tabView.height = headerHeight + (tab.selected ? this._friendList.tabs.tabContentHeight : 0);
+      offsetY += tabView.height;
     }
     this._content.height = offsetY + 1;
     if (background != null) {
@@ -73,31 +73,31 @@ var FriendListTabsView = class {
     return header.height;
   }
   showBgImage(header, show, imageName) {
-    let childByName = header.getChildByName(imageName);
+    let backgroundImage = header.getChildByName(imageName);
     if (!show) {
-      if (childByName != null) {
-        childByName.visible = false;
+      if (backgroundImage != null) {
+        backgroundImage.visible = false;
       }
       return;
     }
-    if (childByName != null) {
-      if (childByName.bitmap == null) {
-        childByName.bitmap = this._friendList.getButtonImage(imageName);
-        childByName.height = childByName.bitmap.height;
-        header.height = childByName.bitmap.height;
-        childByName.procedure = this.onTabClick.bind(this);
+    if (backgroundImage != null) {
+      if (backgroundImage.bitmap == null) {
+        backgroundImage.bitmap = this._friendList.getButtonImage(imageName);
+        backgroundImage.height = backgroundImage.bitmap.height;
+        header.height = backgroundImage.bitmap.height;
+        backgroundImage.procedure = this.onTabClick.bind(this);
       }
-      childByName.width = this._friendList.tabs.tabContentWidth;
-      childByName.visible = true;
+      backgroundImage.width = this._friendList.tabs.tabContentWidth;
+      backgroundImage.visible = true;
     }
   }
   refreshArrowIcon(header, iconName, visible, offset) {
     this._friendList.refreshButton(header, iconName, visible, null, 0);
     if (!visible) return;
     let captionText = header.findChildByName("caption_text");
-    let childByName2 = header.findChildByName(iconName);
-    if (captionText != null && childByName2 != null) {
-      childByName2.x = captionText.textWidth + offset;
+    let arrowIcon = header.findChildByName(iconName);
+    if (captionText != null && arrowIcon != null) {
+      arrowIcon.x = captionText.textWidth + offset;
     }
   }
   refreshTabText(friendListTab, header) {

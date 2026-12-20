@@ -2,18 +2,18 @@ var BufferUsage;
 var initBufferUsage = __esm(() => {
   "use strict";
 
-  BufferUsage = ((i) => {
-    i[(i.MAP_READ = 1)] = "MAP_READ";
-    i[(i.MAP_WRITE = 2)] = "MAP_WRITE";
-    i[(i.COPY_SRC = 4)] = "COPY_SRC";
-    i[(i.COPY_DST = 8)] = "COPY_DST";
-    i[(i.INDEX = 16)] = "INDEX";
-    i[(i.VERTEX = 32)] = "VERTEX";
-    i[(i.UNIFORM = 64)] = "UNIFORM";
-    i[(i.STORAGE = 128)] = "STORAGE";
-    i[(i.INDIRECT = 256)] = "INDIRECT";
-    i[(i.QUERY_RESOLVE = 512)] = "QUERY_RESOLVE";
-    i[(i.STATIC = 1024)] = "STATIC";
-    return i;
+  BufferUsage = ((bufferUsage) => {
+    bufferUsage[(bufferUsage.MAP_READ = 1)] = "MAP_READ";
+    bufferUsage[(bufferUsage.MAP_WRITE = 2)] = "MAP_WRITE";
+    bufferUsage[(bufferUsage.COPY_SRC = 4)] = "COPY_SRC";
+    bufferUsage[(bufferUsage.COPY_DST = 8)] = "COPY_DST";
+    bufferUsage[(bufferUsage.INDEX = 16)] = "INDEX";
+    bufferUsage[(bufferUsage.VERTEX = 32)] = "VERTEX";
+    bufferUsage[(bufferUsage.UNIFORM = 64)] = "UNIFORM";
+    bufferUsage[(bufferUsage.STORAGE = 128)] = "STORAGE";
+    bufferUsage[(bufferUsage.INDIRECT = 256)] = "INDIRECT";
+    bufferUsage[(bufferUsage.QUERY_RESOLVE = 512)] = "QUERY_RESOLVE";
+    bufferUsage[(bufferUsage.STATIC = 1024)] = "STATIC";
+    return bufferUsage;
   })(BufferUsage || {});
 });

@@ -67,9 +67,9 @@ var ContextMenuRestrictionsPreset = class extends WiredUIPreset {
     this._r292c2d4c978e93.selectedId = event.getInt(49);
     this._r436230a0e20dc1(event.getInt(0) === 1);
   }
-  _r436230a0e20dc1(e) {
-    this._r9012b7ce6a7577.visible = !e;
-    this._rfc1a72d67a62ed.visible = e;
+  _r436230a0e20dc1(showUsers) {
+    this._r9012b7ce6a7577.visible = !showUsers;
+    this._rfc1a72d67a62ed.visible = showUsers;
     this._content.resize();
   }
   get intParams() {

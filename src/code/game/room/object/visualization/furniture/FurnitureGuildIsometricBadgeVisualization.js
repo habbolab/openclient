@@ -20,8 +20,10 @@ var FurnitureGuildIsometricBadgeVisualization = class FurnitureGuildIsometricBad
       }
       let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1);
       this._color1 = Number.isNaN(number) ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_1 : number;
-      let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
-      this._color2 = Number.isNaN(number2) ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2 : number2;
+      let color2Number = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
+      this._color2 = Number.isNaN(color2Number)
+        ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2
+        : color2Number;
     }
     return updated;
   }

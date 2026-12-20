@@ -500,41 +500,41 @@ var TextController = class TextController extends WindowController {
       (this._autoSize === TextFieldAutoSize.NONE || this._autoSize === TextFieldAutoSize.RIGHT) &&
       this.isOverflowReplaceOn
     ) {
-      let c = 0;
+      let cutIndex = 0;
       let text = this._field.text;
       if (this._field.textHeight + verticalMargins > availableHeight) {
-        let b = this._field.numLines - 1;
-        for (; b >= 0;) {
-          let charBoundaries = this._field.getCharBoundaries(this._field.getLineOffset(b));
+        let lastFittingLine = this._field.numLines - 1;
+        for (; lastFittingLine >= 0;) {
+          let charBoundaries = this._field.getCharBoundaries(this._field.getLineOffset(lastFittingLine));
           if (charBoundaries != null && charBoundaries.bottom <= availableHeight) break;
-          b--;
+          lastFittingLine--;
         }
-        if (b >= 0)
+        if (lastFittingLine >= 0)
           for (
-            c = this._field.getLineOffset(b) + this._field.getLineLength(b);
-            this._field.textHeight + verticalMargins > availableHeight && c > 0;
+            cutIndex = this._field.getLineOffset(lastFittingLine) + this._field.getLineLength(lastFittingLine);
+            this._field.textHeight + verticalMargins > availableHeight && cutIndex > 0;
           ) {
-            this._field.text = text.slice(0, --c) + this.overflowReplace;
+            this._field.text = text.slice(0, --cutIndex) + this.overflowReplace;
             this._isOverflown = true;
           }
       }
-      let text2 = this._field.text;
+      let currentText = this._field.text;
       if (this._field.textWidth + horizontalMargins > availableWidth) {
-        let b = this._field.text.length - 1;
-        for (; b >= 0;) {
-          let charBoundaries = this._field.getCharBoundaries(b);
+        let lastFittingChar = this._field.text.length - 1;
+        for (; lastFittingChar >= 0;) {
+          let charBoundaries = this._field.getCharBoundaries(lastFittingChar);
           if (charBoundaries != null && charBoundaries.right <= availableWidth) break;
-          b--;
+          lastFittingChar--;
         }
-        let textFormat = this.getTextFormat(0, b);
-        c = b;
+        let textFormat = this.getTextFormat(0, lastFittingChar);
+        cutIndex = lastFittingChar;
         let reservedWidth =
           horizontalMargins +
           Number(textFormat.indent ?? 0) +
           Number(textFormat.leftMargin ?? 0) +
           Number(textFormat.rightMargin ?? 0);
-        for (; this._field.textWidth + reservedWidth > availableWidth && c > 0;) {
-          this._field.text = text2.slice(0, --c) + this.overflowReplace;
+        for (; this._field.textWidth + reservedWidth > availableWidth && cutIndex > 0;) {
+          this._field.text = currentText.slice(0, --cutIndex) + this.overflowReplace;
           this._isOverflown = true;
         }
       }
@@ -575,9 +575,9 @@ var TextController = class TextController extends WindowController {
     this._drawing = false;
     this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
     if (!resized && !suppressResizeEvent && this._events) {
-      let c = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
-      this._events.dispatchEvent(c);
-      c.recycle();
+      let resizeEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
+      this._events.dispatchEvent(resizeEvent);
+      resizeEvent.recycle();
     }
   }
   appendText(text) {

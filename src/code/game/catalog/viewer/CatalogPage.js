@@ -90,11 +90,11 @@ var CatalogPage = class CatalogPage {
     }
   }
   dispose() {
-    for (let e of this._widgets) e.dispose();
+    for (let widget of this._widgets) widget.dispose();
     this._widgets = [];
     this._itemGridCatalogWidget = null;
     this._localization.dispose();
-    for (let e of this._offers) e.dispose();
+    for (let offer of this._offers) offer.dispose();
     this._offers = [];
     this._window?.dispose();
     this._window = null;
@@ -141,9 +141,9 @@ var CatalogPage = class CatalogPage {
     } else {
       assetName = `old_${assetName}`;
     }
-    let assetByName = catalog.assets.getAssetByName(assetName) ?? null;
-    if (!(assetByName instanceof XmlAsset)) return false;
-    let content = assetByName.content;
+    let layoutAsset = catalog.assets.getAssetByName(assetName) ?? null;
+    if (!(layoutAsset instanceof XmlAsset)) return false;
+    let content = layoutAsset.content;
     return content instanceof xmlFactory
       ? ((this._layout = content),
         (this._window = catalog.windowManager.buildFromXML(this._layout)),
@@ -340,16 +340,16 @@ var CatalogPage = class CatalogPage {
   initializeWidgets() {
     let failedWidgets = [];
     if (this._layoutCode === "default_3x3_color_grouping") {
-      let childByName = this._window.findChildByName(CatalogWidgetEnum.ITEM_GRID);
+      let itemGrid = this._window.findChildByName(CatalogWidgetEnum.ITEM_GRID);
       let gridGap = 3;
-      childByName.height = 64 - gridGap;
-      let childByName2 = this._window.findChildByName(CatalogWidgetEnum.COLOUR_GRID);
-      childByName2.visible = true;
-      childByName2.width = 360;
-      childByName2.x = childByName.x;
-      childByName2.y = childByName.y + childByName.height + gridGap;
-      childByName2.height = 91;
-      this._widgets.push(new ColourGridCatalogWidget(childByName2));
+      itemGrid.height = 64 - gridGap;
+      let colourGrid = this._window.findChildByName(CatalogWidgetEnum.COLOUR_GRID);
+      colourGrid.visible = true;
+      colourGrid.width = 360;
+      colourGrid.x = itemGrid.x;
+      colourGrid.y = itemGrid.y + itemGrid.height + gridGap;
+      colourGrid.height = 91;
+      this._widgets.push(new ColourGridCatalogWidget(colourGrid));
     }
     for (let widget of this._widgets) {
       widget.page = this;
@@ -372,26 +372,26 @@ var CatalogPage = class CatalogPage {
   }
   removeWidgets(widgetsToRemove) {
     if (!(widgetsToRemove.length === 0 || this._window == null)) {
-      for (let t of this._widgets)
-        if (t.window != null) {
-          for (let r of widgetsToRemove)
-            if (r.window != null && r.window.getChildIndex(t.window) >= 0) {
-              if (widgetsToRemove.indexOf(t) < 0) {
-                widgetsToRemove.push(t);
+      for (let existingWidget of this._widgets)
+        if (existingWidget.window != null) {
+          for (let removedWidget of widgetsToRemove)
+            if (removedWidget.window != null && removedWidget.window.getChildIndex(existingWidget.window) >= 0) {
+              if (widgetsToRemove.indexOf(existingWidget) < 0) {
+                widgetsToRemove.push(existingWidget);
               }
               break;
             }
         }
-      for (let t of widgetsToRemove) {
-        if (t.window != null) {
-          this._window.removeChild(t.window);
-          t.window.dispose();
+      for (let widget of widgetsToRemove) {
+        if (widget.window != null) {
+          this._window.removeChild(widget.window);
+          widget.window.dispose();
         }
-        let index = this._widgets.indexOf(t);
+        let index = this._widgets.indexOf(widget);
         if (index >= 0) {
           this._widgets.splice(index, 1);
         }
-        t.dispose();
+        widget.dispose();
       }
     }
   }

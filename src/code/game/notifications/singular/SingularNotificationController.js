@@ -112,13 +112,13 @@ var SingularNotificationController = class SingularNotificationController {
   addItem(content, styleName, bitmapData, iconAssetUri = null, iconSrc = null, internalLink = null, extraData = null) {
     if (this._notifications?.disabled) return 0;
     let value = this._notificationConfig.getValue("styles");
-    let value2 = value?.getValue(styleName) ?? null;
-    if (value == null || value2 == null) return 0;
+    let styleConfig = value?.getValue(styleName) ?? null;
+    if (value == null || styleConfig == null) return 0;
     let extraDataValue = this.getExtraDataValue(extraData, NotificationExtraDataKey.ID);
     if (extraDataValue != null && this.hasNotificationById(String(extraDataValue)))
       return this._notificationQueue.length;
     let habboNotificationItemStyle = new HabboNotificationItemStyle(
-      value2,
+      styleConfig,
       bitmapData,
       iconAssetUri,
       true,
@@ -134,12 +134,12 @@ var SingularNotificationController = class SingularNotificationController {
   }
   removeNotificationById(notificationId) {
     if (notificationId != null) {
-      for (let t = 0; t < this._notificationQueue.length; t++) {
-        let queuedItem = this._notificationQueue[t];
+      for (let index = 0; index < this._notificationQueue.length; index++) {
+        let queuedItem = this._notificationQueue[index];
         if (queuedItem != null && queuedItem.notificationId === notificationId) {
           queuedItem.dispose();
-          this._notificationQueue.splice(t, 1);
-          t--;
+          this._notificationQueue.splice(index, 1);
+          index--;
         }
       }
       this._notificationViewManager?.removeNotificationById(notificationId);
@@ -172,13 +172,13 @@ var SingularNotificationController = class SingularNotificationController {
       this._chatDisclaimerShown = true;
     }
   }
-  showClubGiftNotification(e) {
+  showClubGiftNotification(giftCount) {
     if (!(
       this._clubGiftNotification != null &&
       (this._clubGiftNotification.visible || this._clubGiftNotification.isCancelled)
     )) {
       this._clubGiftNotification = new ClubGiftNotification(
-        e,
+        giftCount,
         this._notifications?.assets ?? null,
         this._notifications?.windowManager ?? null,
         this._notifications?.catalog ?? null,
@@ -235,10 +235,10 @@ var SingularNotificationController = class SingularNotificationController {
     }
     return SingularNotificationController.NEW_FEATURE_CONDITION_STATE_VISIBLE;
   }
-  showSafetyLockedNotification(e) {
+  showSafetyLockedNotification(userId) {
     if (!(this._safetyLockedNotification != null && this._safetyLockedNotification.visible)) {
       this._safetyLockedNotification = new SafetyLockedNotification(
-        e,
+        userId,
         this._notifications?.assets ?? null,
         this._notifications?.windowManager ?? null,
         this._notifications?.catalog ?? null,

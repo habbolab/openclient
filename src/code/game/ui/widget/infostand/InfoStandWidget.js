@@ -6,9 +6,9 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
   _placementExtraParam = null;
   _petRenameView = null;
   openRecolor = null;
-  showRecolor(e, t) {
+  showRecolor(furniId, category) {
     this._recolorController ??= new FurnitureRecolorController(this);
-    this._recolorController.open(e, t);
+    this._recolorController.open(furniId, category);
   }
   static PLACEMENT_PAGE_ID = -1;
   static USER_VIEW = "infostand_user_view";
@@ -35,8 +35,8 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
   _mainContainer = null;
   _periodicUpdateTimer;
   _config;
-  constructor(e, t, r = null, a = null, config = null) {
-    super(e, t, r, a);
+  constructor(widgetHandler, windowManager, assets = null, localizations = null, config = null) {
+    super(widgetHandler, windowManager, assets, localizations);
     this._config = config;
     this._furniView = new InfoStandFurniView(this, InfoStandWidget.FURNI_VIEW);
     this._userView = new InfoStandUserView(this, InfoStandWidget.USER_VIEW);
@@ -108,12 +108,12 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
   getXmlWindow(assetName) {
     let xmlWindow = null;
     try {
-      let assetByName = this.assets?.getAssetByName(assetName) ?? null;
-      xmlWindow = this.windowManager?.buildFromXML(assetByName?.content);
+      let asset = this.assets?.getAssetByName(assetName) ?? null;
+      xmlWindow = this.windowManager?.buildFromXML(asset?.content);
     } catch (error) {}
     return xmlWindow;
   }
-  favouriteGroupUpdated(userRoomId, groupId, r, groupName) {
+  favouriteGroupUpdated(userRoomId, groupId, status, groupName) {
     if (
       !(
         this.userData.userRoomId !== userRoomId ||
@@ -444,9 +444,9 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       if (index !== -1) {
         allCommands.splice(index, 1);
       }
-      let index2 = enabledCommands.indexOf(46);
-      if (index2 !== -1) {
-        enabledCommands.splice(index2, 1);
+      let enabledIndex = enabledCommands.indexOf(46);
+      if (enabledIndex !== -1) {
+        enabledCommands.splice(enabledIndex, 1);
       }
     }
     this._petView?.updateEnabledTrainingCommands(event.id, new CommandConfiguration(allCommands, enabledCommands));
@@ -551,12 +551,12 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
   }
   selectView(viewName) {
     this.hideChildren();
-    let childByName = this.mainContainer.getChildByName(viewName);
-    if (childByName != null) {
-      childByName.visible = true;
+    let view = this.mainContainer.getChildByName(viewName);
+    if (view != null) {
+      view.visible = true;
       this.mainContainer.visible = true;
-      this.mainContainer.width = childByName.width;
-      this.mainContainer.height = childByName.height;
+      this.mainContainer.width = view.width;
+      this.mainContainer.height = view.height;
     }
   }
   getBadgeCodesFromSelectedBadges(selectedBadges) {

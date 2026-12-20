@@ -114,8 +114,8 @@ var XMLVariableParser = class {
     }
     return source != null && typeof source == "object" && "length" in source
       ? Array.from(source)
-          .map((t) => this.coerceToDomElement(t))
-          .filter((t) => t != null)
+          .map((item) => this.coerceToDomElement(item))
+          .filter((element) => element != null)
       : [];
   }
   static coerceToDomElement(source) {

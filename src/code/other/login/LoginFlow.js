@@ -212,8 +212,8 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     this.showScreen(LoginFlow.SCREEN_AVATARS);
     this._avatarView?.populateAvatars(accounts);
   }
-  showSelectAvatar(e) {}
-  showPromoAvatars(e) {}
+  showSelectAvatar(response) {}
+  showPromoAvatars(looks) {}
   showSelectRoom() {}
   showCaptchaError() {
     this.showScreen(LoginFlow.SCREEN_LOGIN);

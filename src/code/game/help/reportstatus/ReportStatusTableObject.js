@@ -11,10 +11,10 @@ var ReportStatusTableObject = class {
   get identifier() {
     return String(this._message.id);
   }
-  isPropertyUpdated(e, t) {
+  isPropertyUpdated(propertyName, value) {
     return true;
   }
-  isUpdated(e) {
+  isUpdated(tableData) {
     return true;
   }
   getTableCell(column) {

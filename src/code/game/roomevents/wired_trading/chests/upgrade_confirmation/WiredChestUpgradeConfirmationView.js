@@ -54,18 +54,18 @@ var WiredChestUpgradeConfirmationView = class {
   }
   initializeDropMenu() {
     let chestKind = this._chestType === WiredChestType.TYPE_COIN ? "coins" : "furni";
-    let integer = this._controller.getInteger(`wired.${chestKind}_chest.max_upgrades`, 0);
+    let maxUpgrades = this._controller.getInteger(`wired.${chestKind}_chest.max_upgrades`, 0);
     let amountLabels = ["1"];
     let nextAmount = 2;
     let nextLevel = this._currentCapacityLevel + 2;
-    for (; nextLevel <= integer;) {
+    for (; nextLevel <= maxUpgrades;) {
       amountLabels.push(String(nextAmount));
       nextAmount += 1;
       nextLevel += 1;
     }
     this.amountSelection.populate(amountLabels);
     this.amountSelection.selection = 0;
-    RoomEventsUtil.disableSection(this.amountSelection, this._currentCapacityLevel >= integer);
+    RoomEventsUtil.disableSection(this.amountSelection, this._currentCapacityLevel >= maxUpgrades);
   }
   onAmountSelected = __name(() => {
     this.updateUI();
@@ -85,12 +85,12 @@ var WiredChestUpgradeConfirmationView = class {
     }
     let errorKey = null;
     let chestKind = this._chestType === WiredChestType.TYPE_COIN ? "coins" : "furni";
-    let integer = this._controller.getInteger(`wired.${chestKind}_chest.initial_capacity`, 0);
-    let integer2 = this._controller.getInteger(`wired.${chestKind}_chest.upgrade_capacity`, 0);
-    let integer3 = this._controller.getInteger(`wired.${chestKind}_chest.max_upgrades`, 0);
+    let initialCapacity = this._controller.getInteger(`wired.${chestKind}_chest.initial_capacity`, 0);
+    let upgradeCapacity = this._controller.getInteger(`wired.${chestKind}_chest.upgrade_capacity`, 0);
+    let maxUpgrades = this._controller.getInteger(`wired.${chestKind}_chest.max_upgrades`, 0);
     let creditCost = this._controller.getInteger("wired.chests.upgrade_cost_credits", 999);
     let diamondCost = this._controller.getInteger("wired.chests.upgrade_cost_diamonds", 999);
-    let atCapacity = this._currentCapacityLevel >= integer3;
+    let atCapacity = this._currentCapacityLevel >= maxUpgrades;
     let purse = this._controller.catalog.getPurse();
     let cannotAfford =
       purse.credits < creditCost * amount ||
@@ -102,8 +102,8 @@ var WiredChestUpgradeConfirmationView = class {
         errorKey = "wiredchests.upgrade.error.reason.not_enough_currency";
       }
     }
-    let currentCapacity = integer + this._currentCapacityLevel * integer2;
-    let extraCapacity = integer2 * amount;
+    let currentCapacity = initialCapacity + this._currentCapacityLevel * upgradeCapacity;
+    let extraCapacity = upgradeCapacity * amount;
     let newCapacity = currentCapacity + extraCapacity;
     this.productNameText.text = this._controller.localization.getLocalizationWithParams(
       "wiredchests.upgrade.capacity.extra",

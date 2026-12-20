@@ -71,8 +71,8 @@ var ClubGiftController = class {
   get roomEngine() {
     return this._catalog?.roomEngine ?? null;
   }
-  getProductData(e) {
-    return this._catalog?.getProductData(e) ?? null;
+  getProductData(localizationId) {
+    return this._catalog?.getProductData(localizationId) ?? null;
   }
   get purse() {
     return this._catalog?.getPurse() ?? null;

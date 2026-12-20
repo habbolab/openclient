@@ -106,23 +106,23 @@ var IsometricImageFurniVisualization = class IsometricImageFurniVisualization ex
         break;
     }
     if (this._hasOutline) {
-      let bitmapData2 = new BitmapData(graphicAsset.width + 2, graphicAsset.height + 2, true, 0);
+      let outlinedBitmap = new BitmapData(graphicAsset.width + 2, graphicAsset.height + 2, true, 0);
       let colorTransform = new ColorTransform(0, 0, 0, 1);
-      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      outlinedBitmap.draw(bitmapData, flashMatrix, colorTransform);
       flashMatrix.tx += 1;
       flashMatrix.ty -= 1;
-      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      outlinedBitmap.draw(bitmapData, flashMatrix, colorTransform);
       flashMatrix.ty += 2;
-      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      outlinedBitmap.draw(bitmapData, flashMatrix, colorTransform);
       flashMatrix.tx += 1;
       flashMatrix.ty -= 1;
-      bitmapData2.draw(bitmapData, flashMatrix, colorTransform);
+      outlinedBitmap.draw(bitmapData, flashMatrix, colorTransform);
       flashMatrix.tx -= 1;
-      bitmapData2.draw(bitmapData, flashMatrix);
-      return bitmapData2;
+      outlinedBitmap.draw(bitmapData, flashMatrix);
+      return outlinedBitmap;
     }
-    let bitmapData2 = new BitmapData(graphicAsset.width, graphicAsset.height, true, 0);
-    bitmapData2.draw(bitmapData, flashMatrix);
-    return bitmapData2;
+    let transformedBitmap = new BitmapData(graphicAsset.width, graphicAsset.height, true, 0);
+    transformedBitmap.draw(bitmapData, flashMatrix);
+    return transformedBitmap;
   }
 };

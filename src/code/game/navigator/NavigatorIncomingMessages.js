@@ -1,6 +1,6 @@
 var navigatorIncomingMessagesDefineProperty = Object.defineProperty;
 var navigatorIncomingMessagesSetName = __name(
-  (i, value) => navigatorIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => navigatorIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var NavigatorIncomingMessages = class {

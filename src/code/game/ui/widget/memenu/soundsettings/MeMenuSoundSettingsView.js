@@ -82,17 +82,17 @@ var MeMenuSoundSettingsView = class {
     this._traxVolumeItem?.setValue(this._traxVolume);
     this._r714fe698403c5a?.setValue(this._rdc9f11e338ebd1);
   }
-  saveVolume(uiVolume, furniVolume, traxVolume, a, store = true) {
+  saveVolume(uiVolume, furniVolume, traxVolume, extraVolume, store = true) {
     let roomWidgetStoreSettingsMessage = new RoomWidgetStoreSettingsMessage(
       store ? RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING : RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING,
     );
     roomWidgetStoreSettingsMessage.genericVolume = uiVolume !== -1 ? uiVolume : this._genericVolume;
     roomWidgetStoreSettingsMessage.furniVolume = furniVolume !== -1 ? furniVolume : this._furniVolume;
     roomWidgetStoreSettingsMessage.traxVolume = traxVolume !== -1 ? traxVolume : this._traxVolume;
-    roomWidgetStoreSettingsMessage._r9d1c425126fae4 = a !== -1 ? a : this._rdc9f11e338ebd1;
+    roomWidgetStoreSettingsMessage._r9d1c425126fae4 = extraVolume !== -1 ? extraVolume : this._rdc9f11e338ebd1;
     this._widget?.messageListener?.processWidgetMessage(roomWidgetStoreSettingsMessage);
   }
-  updateUnseenItemCount(e, t) {}
+  updateUnseenItemCount(elementType, count) {}
   createWindow(windowName) {
     let memenuSettings = this._widget?.assets?.getAssetByName("memenu_settings");
     if (memenuSettings != null) {

@@ -40,13 +40,22 @@ var PetCommandTool = class PetCommandTool {
   isVisible() {
     return this._commandToolWindow?.visible ?? false;
   }
-  showCommandToolForPet(currentPetId, currentPetName, bitmapData, petType, s, o, d, c) {
+  showCommandToolForPet(
+    currentPetId,
+    currentPetName,
+    bitmapData,
+    petType,
+    levelProgress,
+    experienceRatio,
+    levelRange,
+    skillTresholds,
+  ) {
     if (
       this._commandToolWindow == null ||
       (this.updateStateElement(
         PetCommandTool.STATE_SKILL,
-        ((s + o) * 100) | 0,
-        (d * 100) | 0,
+        ((levelProgress + experienceRatio) * 100) | 0,
+        (levelRange * 100) | 0,
         PetCommandTool.STATUS_BAR_SKILL_CONTENT_COLOR,
         PetCommandTool.STATUS_BAR_SKILL_HIGHLIGHT_COLOR,
         petType,
@@ -73,13 +82,13 @@ var PetCommandTool = class PetCommandTool {
     let avatarImage = this._commandToolWindow?.findChildByName("avatar_image");
     if (avatarImage != null) {
       if (bitmapData != null) {
-        let bitmapData2 = new BitmapData(avatarImage.width, avatarImage.height, true, 0);
+        let centeredImage = new BitmapData(avatarImage.width, avatarImage.height, true, 0);
         let flashPoint = new FlashPoint(
           Math.round((avatarImage.width - bitmapData.width) / 2),
           Math.round((avatarImage.height - bitmapData.height) / 2),
         );
-        bitmapData2.copyPixels(bitmapData, bitmapData.rect, flashPoint);
-        avatarImage.bitmap = bitmapData2;
+        centeredImage.copyPixels(bitmapData, bitmapData.rect, flashPoint);
+        avatarImage.bitmap = centeredImage;
       } else avatarImage.bitmap = null;
       avatarImage.invalidate();
     }
@@ -263,20 +272,20 @@ var PetCommandTool = class PetCommandTool {
     }
   }, "onWindowDesktopResized");
   updateStateElement(state, value, maxValue, contentColor, highlightColor, petType) {
-    let childByName = this._commandToolWindow?.findChildByName(`status_${state}_container`);
-    if (childByName == null) return;
-    childByName.visible =
+    let skillContainer = this._commandToolWindow?.findChildByName(`status_${state}_container`);
+    if (skillContainer == null) return;
+    skillContainer.visible =
       (this._widget?.config?.getBoolean("pet.enhancements.enabled") ?? false) &&
       petType === PetCommandTool.PET_TYPE_HORSE;
-    let childByName2 = childByName.findChildByName(`status_${state}_value_text`);
-    if (childByName2 != null) {
-      childByName2.text = `${value}/${maxValue}`;
+    let valueText = skillContainer.findChildByName(`status_${state}_value_text`);
+    if (valueText != null) {
+      valueText.text = `${value}/${maxValue}`;
     }
-    let childByName3 = childByName.findChildByName(`status_${state}_text`);
-    if (childByName3 != null) {
-      childByName3.caption = `\${infostand.pet.text.skill.next.${petType}}`;
+    let skillText = skillContainer.findChildByName(`status_${state}_text`);
+    if (skillText != null) {
+      skillText.caption = `\${infostand.pet.text.skill.next.${petType}}`;
     }
-    let barImage = childByName.findChildByName(`status_${state}_bitmap`);
+    let barImage = skillContainer.findChildByName(`status_${state}_bitmap`);
     if (barImage != null) {
       let percentageBar = PetCommandTool.createPercentageBar(value, maxValue, contentColor, highlightColor);
       barImage.bitmap = percentageBar;
@@ -305,22 +314,22 @@ var PetCommandTool = class PetCommandTool {
       bitmapData.height - border * 2,
     );
     bitmapData.fillRect(flashRectangle, PetCommandTool.STATUS_BAR_BG_COLOR);
-    let flashRectangle2 = new FlashRectangle(
+    let contentRectangle = new FlashRectangle(
       border,
       border + PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT,
       bitmapData.width - border * 2,
       bitmapData.height - border * 2 - PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT,
     );
-    flashRectangle2.width = fraction * flashRectangle2.width;
-    bitmapData.fillRect(flashRectangle2, contentColor);
-    let flashRectangle3 = new FlashRectangle(
+    contentRectangle.width = fraction * contentRectangle.width;
+    bitmapData.fillRect(contentRectangle, contentColor);
+    let highlightRectangle = new FlashRectangle(
       border,
       border,
       bitmapData.width - border * 2,
       PetCommandTool.STATUS_BAR_HIGHLIGHT_HEIGHT,
     );
-    flashRectangle3.width = fraction * flashRectangle3.width;
-    bitmapData.fillRect(flashRectangle3, highlightColor);
+    highlightRectangle.width = fraction * highlightRectangle.width;
+    bitmapData.fillRect(highlightRectangle, highlightColor);
     return bitmapData;
   }
 };

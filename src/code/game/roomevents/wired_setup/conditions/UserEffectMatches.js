@@ -17,9 +17,9 @@ var UserEffectMatches = class UserEffectMatches extends DefaultConditionType {
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     this._effectDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.user_effect.selection}", null, (a) => {
-        if (a instanceof ExpandableDropdownOption) {
-          this._r7c0b4c491dd060(a);
+      new DropdownParam("${wiredfurni.params.user_effect.selection}", null, (option) => {
+        if (option instanceof ExpandableDropdownOption) {
+          this._r7c0b4c491dd060(option);
         }
       }),
     );
@@ -50,17 +50,17 @@ var UserEffectMatches = class UserEffectMatches extends DefaultConditionType {
     this._effectDropdown.reinit(options, this._rd4951cd18132e1 ? UserEffectMatches._rf09535c96aca76 : event.getInt(0));
     this._initializing = false;
   }
-  _r7c0b4c491dd060(e) {
+  _r7c0b4c491dd060(option) {
     if (!this._initializing) {
-      this._rd4951cd18132e1 = e.id === UserEffectMatches._rf09535c96aca76;
+      this._rd4951cd18132e1 = option.id === UserEffectMatches._rf09535c96aca76;
       this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
     }
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.user_effect.fx_furniture";
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.FURNI_SOURCE && e === 0 && !this._rd4951cd18132e1;
+  isInputSourceDisabled(selectionIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.FURNI_SOURCE && selectionIndex === 0 && !this._rd4951cd18132e1;
   }
   readIntParamsFromForm() {
     return [this._rd4951cd18132e1 ? 0 : this._effectDropdown.selectedId, this._rd4951cd18132e1 ? 1 : 0];

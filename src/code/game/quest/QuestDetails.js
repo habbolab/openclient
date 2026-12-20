@@ -141,20 +141,20 @@ var QuestDetails = class QuestDetails {
     let hasNavigatorLink = !hasCatalogLink && this.hasNavigatorLink();
     let hasRoomLink = !hasCatalogLink && !hasNavigatorLink && this.hasRoomLink();
     let hasAnyLink = hasCatalogLink || hasNavigatorLink || hasRoomLink;
-    let childByName = this._window.findChildByName(linkRegionName);
-    if (childByName == null) return 0;
-    childByName.y = yPosition;
+    let linkRegion = this._window.findChildByName(linkRegionName);
+    if (linkRegion == null) return 0;
+    linkRegion.y = yPosition;
     let heightChange = 0;
-    if (hasAnyLink && !childByName.visible) {
-      heightChange = QuestDetails.SPACING + childByName.height;
+    if (hasAnyLink && !linkRegion.visible) {
+      heightChange = QuestDetails.SPACING + linkRegion.height;
     }
-    if (!hasAnyLink && childByName.visible) {
-      heightChange = -QuestDetails.SPACING - childByName.height;
+    if (!hasAnyLink && linkRegion.visible) {
+      heightChange = -QuestDetails.SPACING - linkRegion.height;
     }
-    childByName.visible = hasAnyLink;
-    let linkCatalog = childByName.findChildByName("link_catalog");
-    let linkNavigator = childByName.findChildByName("link_navigator");
-    let linkRoom = childByName.findChildByName("link_room");
+    linkRegion.visible = hasAnyLink;
+    let linkCatalog = linkRegion.findChildByName("link_catalog");
+    let linkNavigator = linkRegion.findChildByName("link_navigator");
+    let linkRoom = linkRegion.findChildByName("link_room");
     if (linkCatalog != null) {
       linkCatalog.visible = hasCatalogLink;
     }
@@ -176,8 +176,8 @@ var QuestDetails = class QuestDetails {
   hasNavigatorLink() {
     if (this._questEngine == null || this._quest == null) return false;
     let hasSearchTag = this._questEngine.hasLocalizedValue(`${this._quest.getCampaignLocalizationKey()}.searchtag`);
-    let t = this._questEngine.hasLocalizedValue(`${this._quest.getCampaignLocalizationKey()}.searchtag`);
-    return this._quest.waitPeriodSeconds < 1 && (hasSearchTag || t);
+    let hasSearchTagCopy = this._questEngine.hasLocalizedValue(`${this._quest.getCampaignLocalizationKey()}.searchtag`);
+    return this._quest.waitPeriodSeconds < 1 && (hasSearchTag || hasSearchTagCopy);
   }
   hasRoomLink() {
     return (

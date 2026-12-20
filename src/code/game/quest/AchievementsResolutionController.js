@@ -125,8 +125,8 @@ var AchievementsResolutionController = class AchievementsResolutionController {
     }
   }
   addClickListener(elementName) {
-    let childByName = this._window?.findChildByName(elementName);
-    childByName?.addEventListener(WindowMouseEvent.CLICK, (...args) => this.onMouseClick(args[0]));
+    let element = this._window?.findChildByName(elementName);
+    element?.addEventListener(WindowMouseEvent.CLICK, (...args) => this.onMouseClick(args[0]));
   }
   onMouseClick(windowMouseEvent) {
     switch (windowMouseEvent.target?.name) {
@@ -226,9 +226,9 @@ var AchievementsResolutionController = class AchievementsResolutionController {
     if (this._window == null) return;
     this._window.setVisibleChildren(false, [AchievementsResolutionController.ELEM_SAVE_BUTTON]);
     this._window.setVisibleChildren(true, [AchievementsResolutionController.ELEM_DISABLED_INFO]);
-    let childByName = this._window.findChildByName(AchievementsResolutionController.ELEM_DISABLED_INFO);
-    if (childByName != null) {
-      childByName.caption = `\${resolution.disabled.${state}}`;
+    let disabledInfo = this._window.findChildByName(AchievementsResolutionController.ELEM_DISABLED_INFO);
+    if (disabledInfo != null) {
+      disabledInfo.caption = `\${resolution.disabled.${state}}`;
     }
   }
   enable() {

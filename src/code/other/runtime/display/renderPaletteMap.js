@@ -7,16 +7,21 @@ function renderPaletteMap(sourceTexture, redPalette, greenPalette, bluePalette, 
   let alphaTexture = null;
   let renderTexture = null;
   try {
-    let paletteCanvas = createPaletteCanvas(redPalette, BitmapDataChannel.RED);
-    let paletteCanvas2 = createPaletteCanvas(greenPalette, BitmapDataChannel.GREEN);
-    let paletteCanvas3 = createPaletteCanvas(bluePalette, BitmapDataChannel.BLUE);
-    let paletteCanvas4 = createPaletteCanvas(alphaPalette, BitmapDataChannel.ALPHA);
-    if (paletteCanvas == null || paletteCanvas2 == null || paletteCanvas3 == null || paletteCanvas4 == null)
+    let redPaletteCanvas = createPaletteCanvas(redPalette, BitmapDataChannel.RED);
+    let greenPaletteCanvas = createPaletteCanvas(greenPalette, BitmapDataChannel.GREEN);
+    let bluePaletteCanvas = createPaletteCanvas(bluePalette, BitmapDataChannel.BLUE);
+    let alphaPaletteCanvas = createPaletteCanvas(alphaPalette, BitmapDataChannel.ALPHA);
+    if (
+      redPaletteCanvas == null ||
+      greenPaletteCanvas == null ||
+      bluePaletteCanvas == null ||
+      alphaPaletteCanvas == null
+    )
       return null;
-    redTexture = createCanvasTexture(paletteCanvas);
-    greenTexture = createCanvasTexture(paletteCanvas2);
-    blueTexture = createCanvasTexture(paletteCanvas3);
-    alphaTexture = createCanvasTexture(paletteCanvas4);
+    redTexture = createCanvasTexture(redPaletteCanvas);
+    greenTexture = createCanvasTexture(greenPaletteCanvas);
+    blueTexture = createCanvasTexture(bluePaletteCanvas);
+    alphaTexture = createCanvasTexture(alphaPaletteCanvas);
     redTexture.source.update();
     greenTexture.source.update();
     blueTexture.source.update();

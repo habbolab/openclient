@@ -45,7 +45,7 @@ var TraxSampleManager = class TraxSampleManager {
     sound.load(urlRequest);
     this._loadingSamples.add(sound, sampleId);
   }
-  update(e) {
+  update(elapsedTime) {
     this.processLoadedSamples();
   }
   onSampleLoaded = __name((event) => {
@@ -128,13 +128,13 @@ var TraxSampleManager = class TraxSampleManager {
         purgedLength < totalLength - TraxSampleManager.SAMPLE_LENGTH_PURGE_TO &&
         candidateIndex < purgeCandidates.length;
       ) {
-        let d = purgeCandidates[candidateIndex++];
-        purgedLength += d.length;
-        purgedIds.push(d.id);
+        let candidate = purgeCandidates[candidateIndex++];
+        purgedLength += candidate.length;
+        purgedIds.push(candidate.id);
       }
-      for (let d of purgedIds) {
-        this._traxSamples.getValue(d)?.dispose();
-        this._traxSamples.remove(d);
+      for (let purgedId of purgedIds) {
+        this._traxSamples.getValue(purgedId)?.dispose();
+        this._traxSamples.remove(purgedId);
       }
       this._soundManager?.musicController?.samplesUnloaded(purgedIds);
     }

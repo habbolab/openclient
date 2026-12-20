@@ -5,8 +5,8 @@ var FurnitureClothingChangeLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.CLOTHING_CHANGE]);
   }
-  initialize(e) {
-    super.initialize(e);
+  initialize(xml) {
+    super.initialize(xml);
     let string = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
     this.updateClothingData(string);
   }

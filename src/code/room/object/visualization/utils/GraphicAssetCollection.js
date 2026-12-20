@@ -14,12 +14,12 @@ var GraphicAssetCollection = class GraphicAssetCollection {
   _lastReferenceTimeStamp = 0;
   _lazyAssetDefinitions = new globalThis.Map();
   dispose() {
-    for (let e of this._palettes.getKeys()) this._palettes.getValue(e)?.dispose();
+    for (let paletteName of this._palettes.getKeys()) this._palettes.getValue(paletteName)?.dispose();
     this._palettes.reset();
     this._paletteXMLs.reset();
     this.disposePaletteAssets();
     this._paletteAssetNames = [];
-    for (let e of this._assets.getKeys()) this._assets.getValue(e)?.recycle();
+    for (let assetName of this._assets.getKeys()) this._assets.getValue(assetName)?.recycle();
     this._assets.reset();
     this._lazyAssetDefinitions.clear();
     this._assetLibrary = null;
@@ -51,9 +51,9 @@ var GraphicAssetCollection = class GraphicAssetCollection {
   define(xml) {
     if (xml == null) return false;
     let childElements = this.getChildElements(xml, "asset");
-    let childElements2 = this.getChildElements(xml, "palette");
-    if (childElements2.length > 0) {
-      this.definePalettes(childElements2);
+    let paletteElements = this.getChildElements(xml, "palette");
+    if (paletteElements.length > 0) {
+      this.definePalettes(paletteElements);
     }
     if (GraphicAssetCollection.USE_LAZY_ASSETS) {
       this.defineAssetsLazy(childElements);
@@ -206,12 +206,12 @@ var GraphicAssetCollection = class GraphicAssetCollection {
       let attribute = this.getAttribute(element, "name");
       if (attribute.length === 0 || this._assetLibrary == null) continue;
       let definition = this.parseAssetDefinition(element);
-      let assetByName = this._assetLibrary.getAssetByName(definition.source);
-      if (assetByName == null) continue;
+      let libraryAsset = this._assetLibrary.getAssetByName(definition.source);
+      if (libraryAsset == null) continue;
       let created = this.createAsset(
         attribute,
         definition.source,
-        assetByName,
+        libraryAsset,
         definition.flipH,
         definition.flipV,
         definition.offsetX,
@@ -224,7 +224,7 @@ var GraphicAssetCollection = class GraphicAssetCollection {
           created = this.replaceAsset(
             attribute,
             definition.source,
-            assetByName,
+            libraryAsset,
             definition.flipH,
             definition.flipV,
             definition.offsetX,
@@ -239,23 +239,23 @@ var GraphicAssetCollection = class GraphicAssetCollection {
     for (let element of elements) {
       if (!XMLValidator.checkRequiredAttributes(element, GraphicAssetCollection.PALETTE_ATTRIBUTES)) continue;
       let attribute = this.getAttribute(element, "id");
-      let attribute2 = this.getAttribute(element, "source");
+      let source = this.getAttribute(element, "source");
       if (
         attribute.length === 0 ||
-        attribute2.length === 0 ||
+        source.length === 0 ||
         this._palettes.getValue(attribute) != null ||
         this._assetLibrary == null
       )
         continue;
-      let assetByName = this._assetLibrary.getAssetByName(attribute2);
-      if (assetByName == null) continue;
-      let paletteBytes = this.getPaletteBytes(assetByName);
+      let libraryAsset = this._assetLibrary.getAssetByName(source);
+      if (libraryAsset == null) continue;
+      let paletteBytes = this.getPaletteBytes(libraryAsset);
       if (paletteBytes == null) continue;
       let primaryColor = 16777215;
       let secondaryColor = 16777215;
-      let attribute3 = this.getAttribute(element, "color1");
-      if (attribute3.length > 0) {
-        primaryColor = Number.parseInt(attribute3, 16);
+      let color1Text = this.getAttribute(element, "color1");
+      if (color1Text.length > 0) {
+        primaryColor = Number.parseInt(color1Text, 16);
         secondaryColor = primaryColor;
       }
       let color2Text = this.getAttribute(element, "color2");

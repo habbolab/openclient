@@ -31,16 +31,16 @@ var FurniChooserWidget = class extends ChooserWidgetBase {
   }
   _r770fb79dd04b52(highlighted) {
     let visualization = this._r54a41a8e3db9bd?.getVisualization();
-    let applyFilter = __name((a) => {
-      let s = a.filters?.slice() ?? [];
-      if (highlighted) s.push(FurnitureVisualization.Z_MULTIPLIER);
+    let applyFilter = __name((target) => {
+      let filters = target.filters?.slice() ?? [];
+      if (highlighted) filters.push(FurnitureVisualization.Z_MULTIPLIER);
       else {
-        let index = s.indexOf(FurnitureVisualization.Z_MULTIPLIER);
+        let index = filters.indexOf(FurnitureVisualization.Z_MULTIPLIER);
         if (index >= 0) {
-          s.splice(index, 1);
+          filters.splice(index, 1);
         }
       }
-      a.filters = s.length ? s : null;
+      target.filters = filters.length ? filters : null;
     }, "apply");
     if (visualization instanceof FurnitureVisualization) applyFilter(visualization);
     else if (visualization instanceof RoomObjectSpriteVisualization)

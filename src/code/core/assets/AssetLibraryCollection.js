@@ -73,17 +73,17 @@ var AssetLibraryCollection = class extends EventDispatcherWrapper {
       super.dispose();
     }
   }
-  hasAssetLibrary(e) {
-    return this._assetLibraries.some((library) => library.name === e);
+  hasAssetLibrary(name) {
+    return this._assetLibraries.some((library) => library.name === name);
   }
-  getAssetLibraryByName(e) {
-    return this._assetLibraries.find((library) => library.name === e) ?? null;
+  getAssetLibraryByName(name) {
+    return this._assetLibraries.find((library) => library.name === name) ?? null;
   }
-  getAssetLibraryByUrl(e) {
-    return this._assetLibraries.find((library) => library.url === e) ?? null;
+  getAssetLibraryByUrl(url) {
+    return this._assetLibraries.find((library) => library.url === url) ?? null;
   }
-  getAssetLibraryByPartialUrl(e) {
-    return this._assetLibraries.find((library) => library.url?.includes(e) ?? false) ?? null;
+  getAssetLibraryByPartialUrl(partialUrl) {
+    return this._assetLibraries.find((library) => library.url?.includes(partialUrl) ?? false) ?? null;
   }
   addAssetLibrary(assetLibraryCollection) {
     if (!this._assetLibraries.includes(assetLibraryCollection)) {
@@ -104,22 +104,22 @@ var AssetLibraryCollection = class extends EventDispatcherWrapper {
     }
     this._assetLibraries.push(assetLibraryCollection);
   }
-  loadAssetFromFile(assetName, urlRequest, mimeType = null, a = -1) {
-    return this.binLibrary.loadAssetFromFile(assetName, urlRequest, mimeType, a);
+  loadAssetFromFile(assetName, urlRequest, mimeType = null, loaderId = -1) {
+    return this.binLibrary.loadAssetFromFile(assetName, urlRequest, mimeType, loaderId);
   }
   getAssetByName(name) {
     for (let library of this._assetLibraries) {
-      let assetByName = library.getAssetByName(name);
-      if (assetByName != null) return assetByName;
+      let asset = library.getAssetByName(name);
+      if (asset != null) return asset;
     }
     return null;
   }
   getAssetsByName(name) {
     let assets = [];
     for (let library of this._assetLibraries) {
-      let assetByName = library.getAssetByName(name);
-      if (assetByName != null) {
-        assets.push(assetByName);
+      let asset = library.getAssetByName(name);
+      if (asset != null) {
+        assets.push(asset);
       }
     }
     return assets;
@@ -149,8 +149,8 @@ var AssetLibraryCollection = class extends EventDispatcherWrapper {
     }
     return -1;
   }
-  hasAsset(e) {
-    return this._assetLibraries.some((library) => library.hasAsset(e));
+  hasAsset(assetName) {
+    return this._assetLibraries.some((library) => library.hasAsset(assetName));
   }
   setAsset(assetName, soundAsset, overwrite = true) {
     return this.binLibrary.setAsset(assetName, soundAsset, overwrite);
@@ -159,7 +159,7 @@ var AssetLibraryCollection = class extends EventDispatcherWrapper {
     return this.binLibrary.createAsset(assetName, assetTypeDeclaration);
   }
   removeAsset(soundAsset) {
-    for (let t of this._assetLibraries) if (t.removeAsset(soundAsset) === soundAsset) return soundAsset;
+    for (let library of this._assetLibraries) if (library.removeAsset(soundAsset) === soundAsset) return soundAsset;
     return null;
   }
   registerAssetTypeDeclaration(assetTypeDeclaration, shared = true) {

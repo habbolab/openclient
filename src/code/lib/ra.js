@@ -1,44 +1,47 @@
 var __ra = __li;
-function __li(i, e) {
-  i = i - 384;
-  let t = __z7e();
-  let r = t[i];
+function __li(index, unusedKey) {
+  index = index - 384;
+  let stringTable = __z7e();
+  let encodedString = stringTable[index];
   if (__li.YGVsOS === void 0) {
-    var a = __name(function (d) {
-      let c = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
-      let f = "";
-      let l = "";
+    var base64Decode = __name(function (encoded) {
+      let alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
+      let decodedChars = "";
+      let percentEncoded = "";
       for (
-        let b = 0, _, u, p = 0;
-        (u = d.charAt(p++));
-        ~u && ((_ = b % 4 ? _ * 64 + u : u), b++ % 4) ? (f += String.fromCharCode(255 & (_ >> ((-2 * b) & 6)))) : 0
+        let charCount = 0, bitBuffer, symbol, position = 0;
+        (symbol = encoded.charAt(position++));
+        ~symbol && ((bitBuffer = charCount % 4 ? bitBuffer * 64 + symbol : symbol), charCount++ % 4)
+          ? (decodedChars += String.fromCharCode(255 & (bitBuffer >> ((-2 * charCount) & 6))))
+          : 0
       )
-        u = c.indexOf(u);
-      for (let i = 0, length = f.length; i < length; i++) l += "%" + ("00" + f.charCodeAt(i).toString(16)).slice(-2);
-      return decodeURIComponent(l);
+        symbol = alphabet.indexOf(symbol);
+      for (let i = 0, length = decodedChars.length; i < length; i++)
+        percentEncoded += "%" + ("00" + decodedChars.charCodeAt(i).toString(16)).slice(-2);
+      return decodeURIComponent(percentEncoded);
     }, "_0x211f7b");
-    __li.VsSwTd = a;
+    __li.VsSwTd = base64Decode;
     __li.xcYcWj = {};
     __li.YGVsOS = true;
   }
-  let s = t[0];
-  if (__li.NCaDTP !== s) {
+  let tableSignature = stringTable[0];
+  if (__li.NCaDTP !== tableSignature) {
     __li.xcYcWj = {};
-    __li.NCaDTP = s;
+    __li.NCaDTP = tableSignature;
   }
-  let o = __li.xcYcWj[i];
-  if (o === void 0) {
-    r = __li.VsSwTd(r);
-    __li.xcYcWj[i] = r;
+  let cachedString = __li.xcYcWj[index];
+  if (cachedString === void 0) {
+    encodedString = __li.VsSwTd(encodedString);
+    __li.xcYcWj[index] = encodedString;
   } else {
-    r = o;
+    encodedString = cachedString;
   }
-  return r;
+  return encodedString;
 }
 __name(__li, "_0x26de");
-(function (i, e) {
+(function (getStringTable, targetSum) {
   let t = __li;
-  let r = i();
+  let stringTable = getStringTable();
   for (;;)
     try {
       if (
@@ -49,11 +52,11 @@ __name(__li, "_0x26de");
           parseInt("2825536HdNfuA") / 8 +
           parseInt("5628960BdsJAg") / 9 +
           parseInt("24865530EhRLHH") / 10 ===
-        e
+        targetSum
       )
         break;
-      r.push(r.shift());
+      stringTable.push(stringTable.shift());
     } catch {
-      r.push(r.shift());
+      stringTable.push(stringTable.shift());
     }
 })(__z7e, 930148);

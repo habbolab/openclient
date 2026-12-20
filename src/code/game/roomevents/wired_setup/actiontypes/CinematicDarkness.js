@@ -24,17 +24,17 @@ var CinematicDarkness = class extends DefaultActionType {
   advancedAlwaysVisible() {
     return true;
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.cinematic.viewers";
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let createDarknessDropdown = __name(
-      (s, o, d = null) =>
+      (key, values, onChange = null) =>
         presetManager.createDropdown(
           new DropdownParam(
-            this.l(`darkness.${s}`),
-            o.map((c) => new ExpandableDropdownOption(c, this.l(`darkness.${s}.${c}`))),
-            d,
+            this.l(`darkness.${key}`),
+            values.map((value) => new ExpandableDropdownOption(value, this.l(`darkness.${key}.${value}`))),
+            onChange,
           ),
         ),
       "_i6da53a3a0b56a8",
@@ -101,10 +101,10 @@ var CinematicDarkness = class extends DefaultActionType {
     this._radius.onEditInitialized();
   }
   _r6179e969d921b2() {
-    let e = this._action.selectedId === 1;
-    this._r7670778e09a8af.disabled = e;
-    this._r4426f15bfb7a15.disabled = e;
-    this._rab54b59c96501c.disabled = e;
+    let isHideAction = this._action.selectedId === 1;
+    this._r7670778e09a8af.disabled = isHideAction;
+    this._r4426f15bfb7a15.disabled = isHideAction;
+    this._rab54b59c96501c.disabled = isHideAction;
     this._re59073ce91bb5b.hideDetachedWindows();
     this._radius.hideDetachedWindows();
     this._re59073ce91bb5b.refreshClaimedSourceVisibility();

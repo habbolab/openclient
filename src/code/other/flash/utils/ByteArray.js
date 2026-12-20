@@ -66,11 +66,11 @@ var ByteArray = class ByteArray {
   }
   push(...values) {
     let length = this._length;
-    let length2 = values.length;
-    if (length2 === 0) return this._length;
-    this.ensureCapacity(length + length2);
-    for (let i = 0; i < length2; i++) this._bytes[length + i] = clampByte(values[i] ?? 0);
-    this._length = length + length2;
+    let valueCount = values.length;
+    if (valueCount === 0) return this._length;
+    this.ensureCapacity(length + valueCount);
+    for (let i = 0; i < valueCount; i++) this._bytes[length + i] = clampByte(values[i] ?? 0);
+    this._length = length + valueCount;
     return this._length;
   }
   clear() {

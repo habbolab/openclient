@@ -111,16 +111,16 @@ var MintInventoryListTab = class MintInventoryListTab {
   update(deltaTime) {
     if (!this._disposed) {
       if (this._isReady) {
-        let t = 20 * (deltaTime / 1e3);
+        let rotationDelta = 20 * (deltaTime / 1e3);
         if (this._rotatingStar != null) {
-          this._rotatingStar.rotation += t;
+          this._rotatingStar.rotation += rotationDelta;
           this._rotatingStar.rotation %= 360;
           this._rotatingStar.invalidate();
         }
         this.updateProgressBar(false, deltaTime);
       } else if (this._loadingIcon != null) {
-        let t = 90 * (deltaTime / 1e3);
-        this._loadingIcon.rotation += t;
+        let rotationDelta = 90 * (deltaTime / 1e3);
+        this._loadingIcon.rotation += rotationDelta;
         this._loadingIcon.rotation %= 360;
         this._loadingIcon.invalidate();
       }

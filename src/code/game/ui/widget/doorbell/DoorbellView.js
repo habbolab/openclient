@@ -35,9 +35,9 @@ var DoorbellView = class {
     let doorbellListEntry = this._doorbell?.assets?.getAssetByName("doorbell_list_entry");
     let listItem = this._doorbell?.windowManager?.buildFromXML(doorbellListEntry?.content);
     if (listItem == null) throw new Error("Failed to construct window from XML!");
-    let userName2 = listItem.findChildByName("user_name");
-    if (userName2 != null) {
-      userName2.caption = userName;
+    let userNameText = listItem.findChildByName("user_name");
+    if (userNameText != null) {
+      userNameText.caption = userName;
     }
     listItem.name = userName;
     if (index % 2 === 0) {

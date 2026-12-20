@@ -99,11 +99,11 @@ var WindowToggle = class WindowToggle {
     let childIndex = desktop.getChildIndex(windowModel);
     if (childIndex < 0) throw new Error("Window must be contained by the desktop!");
     let flashRectangle = new FlashRectangle();
-    let flashRectangle2 = new FlashRectangle();
+    let childRectangle = new FlashRectangle();
     windowModel.getGlobalRectangle(flashRectangle);
     for (let i = childIndex + 1; i < numChildren; i++) {
       let child = desktop.getChildAt(i);
-      if (child?.visible && (child.getGlobalRectangle(flashRectangle2), flashRectangle.intersects(flashRectangle2)))
+      if (child?.visible && (child.getGlobalRectangle(childRectangle), flashRectangle.intersects(childRectangle)))
         return true;
     }
     return false;

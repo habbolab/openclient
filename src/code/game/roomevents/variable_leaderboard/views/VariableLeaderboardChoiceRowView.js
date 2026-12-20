@@ -25,13 +25,13 @@ var VariableLeaderboardChoiceRowView = class VariableLeaderboardChoiceRowView {
     this.choiceText.text = displayName;
     this.selectedChoiceText.text = displayName;
   }
-  onClick = __name((...e) => {
+  onClick = __name((...args) => {
     this._selectCallback(this._variableId);
   }, "onClick");
-  onOver = __name((...e) => {
+  onOver = __name((...args) => {
     this._window.color = VariableLeaderboardChoiceRowView.HOVER_COLOR;
   }, "onOver");
-  onOut = __name((...e) => {
+  onOut = __name((...args) => {
     this._window.color = VariableLeaderboardChoiceRowView.NORMAL_BACKGROUND_COLOR;
   }, "onOut");
   get window() {

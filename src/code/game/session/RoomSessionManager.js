@@ -123,12 +123,12 @@ var RoomSessionManager = class RoomSessionManager extends Component {
     roomSession.habboTracking = this._habboTracking;
     return this.createSession(roomSession);
   }
-  gotoRoomNetwork(e, t) {
+  gotoRoomNetwork(roomId, homeRoomId) {
     let roomSession = new RoomSession();
     roomSession.roomId = 1;
     roomSession.roomPassword = "";
     roomSession.habboTracking = this._habboTracking;
-    roomSession.openConnectionComposer = new RoomNetworkOpenConnectionMessageComposer(e, t);
+    roomSession.openConnectionComposer = new RoomNetworkOpenConnectionMessageComposer(roomId, homeRoomId);
     return this.createSession(roomSession);
   }
   startSession(roomSession) {

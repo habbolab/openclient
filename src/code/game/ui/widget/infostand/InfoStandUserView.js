@@ -127,43 +127,43 @@ var InfoStandUserView = class InfoStandUserView {
   setMotto(motto, editable) {
     let mottoContainer = this._infostandElementList?.getListItemByName("motto_container");
     let changemottoImage = mottoContainer?.findChildByName("changemotto.image");
-    let mottoText2 = mottoContainer?.findChildByName("motto_text");
+    let mottoField = mottoContainer?.findChildByName("motto_text");
     let mottoSpacer = this._infostandElementList?.getListItemByName("motto_spacer");
-    if (mottoContainer == null || mottoText2 == null || mottoSpacer == null || this._widget == null) return;
+    if (mottoContainer == null || mottoField == null || mottoSpacer == null || this._widget == null) return;
     let mottoText = motto ?? "";
     if (editable) {
       if (changemottoImage != null) {
         changemottoImage.visible = true;
       }
       if (mottoText === "") {
-        mottoText2.text = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
-        mottoText2.textColor = this.MOTTO_EDITED_COLOR;
+        mottoField.text = this._widget.localizations?.getLocalization("infostand.motto.change") ?? "";
+        mottoField.textColor = this.MOTTO_EDITED_COLOR;
       } else {
-        mottoText2.text = mottoText;
-        mottoText2.textColor = this.MOTTO_UNCHANGED_COLOR;
+        mottoField.text = mottoText;
+        mottoField.textColor = this.MOTTO_UNCHANGED_COLOR;
       }
-      mottoText2.enable();
+      mottoField.enable();
     } else {
       if (changemottoImage != null) {
         changemottoImage.visible = false;
       }
-      mottoText2.text = mottoText;
-      mottoText2.textColor = this.MOTTO_UNCHANGED_COLOR;
-      mottoText2.disable();
+      mottoField.text = mottoText;
+      mottoField.textColor = this.MOTTO_UNCHANGED_COLOR;
+      mottoField.disable();
     }
     if (!(this._widget.config?.getBoolean("infostand.motto.change.enabled") ?? false)) {
-      mottoText2.disable();
+      mottoField.disable();
     }
-    mottoText2.height = Math.min(mottoText2.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
-    mottoText2.height = Math.max(mottoText2.height, this.MIN_MOTTO_HEIGHT);
-    mottoContainer.height = mottoText2.height + this.MOTTO_TEXT_OFFSET;
-    mottoText2.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
-    mottoText2.removeEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
+    mottoField.height = Math.min(mottoField.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
+    mottoField.height = Math.max(mottoField.height, this.MIN_MOTTO_HEIGHT);
+    mottoContainer.height = mottoField.height + this.MOTTO_TEXT_OFFSET;
+    mottoField.removeEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
+    mottoField.removeEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
     if (editable) {
-      mottoText2.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
-      mottoText2.addEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
+      mottoField.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, this.onMottoKeyboard);
+      mottoField.addEventListener(WindowMouseEvent.CLICK, this.onMottoClicked);
     }
-    let hasCrikey = mottoText2.text.toLowerCase().indexOf("crikey") >= 0;
+    let hasCrikey = mottoField.text.toLowerCase().indexOf("crikey") >= 0;
     let stickerCroco = this._border?.findChildByName("sticker_croco");
     let avatarImage = this._border?.findChildByName("avatar_image");
     if (stickerCroco != null) {
@@ -224,23 +224,23 @@ var InfoStandUserView = class InfoStandUserView {
     if (!(this._border == null || this._widget == null))
       for (let relationshipStatus of RelationshipStatusEnum.displayableStatuses) {
         let statusName = RelationshipStatusEnum.statusAsString(relationshipStatus);
-        let childByName = this._border.findChildByName(`relationship_${statusName}`);
+        let relationshipIcon = this._border.findChildByName(`relationship_${statusName}`);
         let value = map.getValue(relationshipStatus);
-        if (childByName == null || value == null) {
-          if (childByName != null) {
-            childByName.visible = false;
+        if (relationshipIcon == null || value == null) {
+          if (relationshipIcon != null) {
+            relationshipIcon.visible = false;
           }
           continue;
         }
-        childByName.visible = value.friendCount > 0;
-        let childByName2 = this._border.findChildByName(`${statusName}_randomusername`);
-        if (childByName2 != null) {
-          childByName2.caption = value.randomFriendName;
-          childByName2.id = value.randomFriendId;
+        relationshipIcon.visible = value.friendCount > 0;
+        let randomUserName = this._border.findChildByName(`${statusName}_randomusername`);
+        if (randomUserName != null) {
+          randomUserName.caption = value.randomFriendName;
+          randomUserName.id = value.randomFriendId;
         }
-        let childByName3 = this._border.findChildByName(`${statusName}_others`);
-        if (childByName3 != null) {
-          childByName3.visible = value.friendCount > 1;
+        let othersText = this._border.findChildByName(`${statusName}_others`);
+        if (othersText != null) {
+          othersText.visible = value.friendCount > 1;
         }
         this._widget.localizations?.registerParameter(
           `infostand.relstatus.${statusName}.others`,
@@ -271,9 +271,9 @@ var InfoStandUserView = class InfoStandUserView {
           this._widget?.config?.getBoolean("relationship.status.enabled") ?? false;
       }
       for (let elementName of ["heart_randomusername", "smile_randomusername", "bobba_randomusername"]) {
-        let childByName = this._border.findChildByName(elementName);
-        if (childByName != null) {
-          childByName.procedure = this.onRelationshipUserNameLinkClicked;
+        let relationshipUserName = this._border.findChildByName(elementName);
+        if (relationshipUserName != null) {
+          relationshipUserName.procedure = this.onRelationshipUserNameLinkClicked;
         }
       }
     }
@@ -290,9 +290,9 @@ var InfoStandUserView = class InfoStandUserView {
     this._widget?.mainContainer.addChild(this._window);
     this._border?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     for (let i = 0; i < 5; i++) {
-      let childByName = this._border?.findChildByName(`badge_${i}`);
-      childByName?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
-      childByName?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
+      let badgeSlot = this._border?.findChildByName(`badge_${i}`);
+      badgeSlot?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
+      badgeSlot?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
     }
     let badgeGroup = this._border?.findChildByName("badge_group");
     badgeGroup?.addEventListener(WindowMouseEvent.CLICK, this.selectGroupBadge);
@@ -625,17 +625,21 @@ var InfoStandUserView = class InfoStandUserView {
   updateBadges(badgeCodes, selectedBadges, playGlowEffect) {
     this.clearBadges();
     if (selectedBadges != null && selectedBadges.length > 0) {
-      for (let a of selectedBadges)
-        if (!(!(a instanceof SelectedBadgeData) || a.slotIndex < 0 || a.slotIndex > 4)) {
-          this.setBadge(a.slotIndex, a.badgeCode, a, playGlowEffect);
+      for (let selectedBadge of selectedBadges)
+        if (!(
+          !(selectedBadge instanceof SelectedBadgeData) ||
+          selectedBadge.slotIndex < 0 ||
+          selectedBadge.slotIndex > 4
+        )) {
+          this.setBadge(selectedBadge.slotIndex, selectedBadge.badgeCode, selectedBadge, playGlowEffect);
         }
       return;
     }
     if (badgeCodes != null)
-      for (let a = 0; a < badgeCodes.length && a < 5; a++) {
-        let badgeCode = badgeCodes[a];
+      for (let index = 0; index < badgeCodes.length && index < 5; index++) {
+        let badgeCode = badgeCodes[index];
         if (typeof badgeCode == "string") {
-          this.setBadge(a, badgeCode);
+          this.setBadge(index, badgeCode);
         }
       }
   }

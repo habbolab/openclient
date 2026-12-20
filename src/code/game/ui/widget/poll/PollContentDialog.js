@@ -75,10 +75,10 @@ var PollContentDialog = class {
     let pollQuestionNumber = this._window.findChildByName("poll_question_number");
     if (pollQuestionNumber != null) {
       pollQuestionNumber.text = "${poll_question_number}";
-      let s = pollQuestionNumber.text;
-      s = s.replace("%number%", String(this._question + 1));
-      s = s.replace("%count%", String(this._answerableQuestionCount));
-      pollQuestionNumber.text = s;
+      let questionNumberText = pollQuestionNumber.text;
+      questionNumberText = questionNumberText.replace("%number%", String(this._question + 1));
+      questionNumberText = questionNumberText.replace("%count%", String(this._answerableQuestionCount));
+      pollQuestionNumber.text = questionNumberText;
     }
     let pollQuestionAnswerContainer = this._window.findChildByName("poll_question_answer_container");
     if (pollQuestionAnswerContainer != null) {
@@ -104,8 +104,8 @@ var PollContentDialog = class {
     }
     let contentWrapper = this._window.findChildByName("poll_content_wrapper");
     if (contentWrapper != null) {
-      let s = contentWrapper.scrollableRegion.height - contentWrapper.visibleRegion.height;
-      this._window.height += s;
+      let heightDelta = contentWrapper.scrollableRegion.height - contentWrapper.visibleRegion.height;
+      this._window.height += heightDelta;
       this._window.center();
     }
   }

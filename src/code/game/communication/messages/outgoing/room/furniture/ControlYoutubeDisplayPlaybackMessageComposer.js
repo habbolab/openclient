@@ -3,8 +3,8 @@ var ControlYoutubeDisplayPlaybackMessageComposer = class {
     __name(this, "ControlYoutubeDisplayPlaybackMessageComposer");
   }
   _data;
-  constructor(e, t) {
-    this._data = [e, t];
+  constructor(furniId, command) {
+    this._data = [furniId, command];
   }
   getMessageArray() {
     return this._data ?? [];

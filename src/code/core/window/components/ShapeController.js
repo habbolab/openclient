@@ -117,32 +117,32 @@ var ShapeController = class ShapeController extends ContainerController {
     for (let property of properties)
       switch (property.key) {
         case PropertyKeys.SHAPE: {
-          let a = ShapeController.normalizeShape(String(property.value));
-          if (this._shape !== a) {
-            this._shape = a;
+          let shape = ShapeController.normalizeShape(String(property.value));
+          if (this._shape !== shape) {
+            this._shape = shape;
             changed = true;
           }
           break;
         }
         case PropertyKeys.RADIUS: {
-          let a = ShapeController.clampNumber(Number(property.value));
-          if (this._radius !== a) {
-            this._radius = a;
+          let radius = ShapeController.clampNumber(Number(property.value));
+          if (this._radius !== radius) {
+            this._radius = radius;
             changed = true;
           }
           break;
         }
         case PropertyKeys.STROKE_COLOR: {
-          let a = Number(property.value) >>> 0;
-          if (this._strokeColor !== a) {
-            this._strokeColor = a;
+          let strokeColor = Number(property.value) >>> 0;
+          if (this._strokeColor !== strokeColor) {
+            this._strokeColor = strokeColor;
             changed = true;
           }
           break;
         }
         case PropertyKeys.STROKE_HSV_SHADE: {
-          let a = Number(property.value);
-          let shade = Number.isNaN(a) ? 0 : a;
+          let shadeValue = Number(property.value);
+          let shade = Number.isNaN(shadeValue) ? 0 : shadeValue;
           if (this._strokeHsvShade !== shade) {
             this._strokeHsvShade = shade;
             changed = true;
@@ -150,9 +150,9 @@ var ShapeController = class ShapeController extends ContainerController {
           break;
         }
         case PropertyKeys.STROKE_THICKNESS: {
-          let a = ShapeController.clampNumber(Number(property.value));
-          if (this._strokeThickness !== a) {
-            this._strokeThickness = a;
+          let strokeThickness = ShapeController.clampNumber(Number(property.value));
+          if (this._strokeThickness !== strokeThickness) {
+            this._strokeThickness = strokeThickness;
             changed = true;
           }
           break;

@@ -1,4 +1,4 @@
-function createRenderFilter(filter, e) {
+function createRenderFilter(filter, alphaSource) {
   if (filter instanceof FlashDropShadowFilter && isPlainDropShadow(filter)) {
     let angleRadians = (filter.angle * Math.PI) / 180;
     return new RenderDropShadowFilter({
@@ -15,7 +15,7 @@ function createRenderFilter(filter, e) {
   return filter instanceof FlashColorMatrixFilter
     ? createColorMatrixRenderFilter(filter.matrix)
     : filter instanceof GlowFilter
-      ? new GlowRenderFilter(filter, e)
+      ? new GlowRenderFilter(filter, alphaSource)
       : null;
 }
 __name(createRenderFilter, "createRenderFilter");

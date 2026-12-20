@@ -56,8 +56,8 @@ var NewModerationTool = class NewModerationTool extends Component {
       ),
     ]);
   }
-  setToolCompletion(e) {
-    this._toolCompletionFlags |= 1 << e;
+  setToolCompletion(toolIndex) {
+    this._toolCompletionFlags |= 1 << toolIndex;
     if (this._secretCode1 !== "" && (this._toolCompletionFlags & 31) === 31) {
       this.send(new RequestABadgeComposer(this._secretCode1));
       this._secretCode1 = "";
@@ -101,12 +101,12 @@ var NewModerationTool = class NewModerationTool extends Component {
   }
   dispose() {
     if (!this._previewerDisposed) {
-      for (let e of this._modToolTabs.getValues()) e.dispose();
+      for (let tab of this._modToolTabs.getValues()) tab.dispose();
       this._modToolTabs.dispose();
       this._active = null;
       this._window?.dispose();
       this._window = null;
-      for (let e of this._messageEvents) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents) this.removeMessageEvent(messageEvent);
       this._communicationManager = null;
       this._sessionDataManager = null;
       this._windowManager = null;
@@ -149,9 +149,9 @@ var NewModerationTool = class NewModerationTool extends Component {
     let enteredGuestRoomData = this._navigator?.enteredGuestRoomData ?? null;
     let parser = event.getParser();
     if (enteredGuestRoomData != null && parser.styleId === 34) {
-      let a = `${enteredGuestRoomData.ownerName}-${enteredGuestRoomData.roomName}`;
+      let roomKey = `${enteredGuestRoomData.ownerName}-${enteredGuestRoomData.roomName}`;
       let byteArray = new ByteArray();
-      byteArray.writeUTFBytes(a);
+      byteArray.writeUTFBytes(roomKey);
       let hash = new MD5().hash(byteArray);
       if (Hex.fromArray(hash).toLowerCase() === "03d183500fc293e49b093df1bd53a6b2") {
         this.onMaybeOpenModTools(parser.text);

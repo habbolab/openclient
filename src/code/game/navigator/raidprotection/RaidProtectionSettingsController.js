@@ -126,7 +126,7 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
       }
     }
   }, "onConfirmation");
-  sendSave(raidProtectionSettingsData, r) {
+  sendSave(raidProtectionSettingsData, confirmed) {
     this._savingRoomId = raidProtectionSettingsData.roomId;
     this._view?.setSaveOutstanding(true);
     this.send(
@@ -139,7 +139,7 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
         raidProtectionSettingsData.guardEnabled,
         raidProtectionSettingsData.guardDurationSeconds,
         raidProtectionSettingsData.guardSensitivity,
-        r,
+        confirmed,
       ),
     );
   }
@@ -244,13 +244,13 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
     );
   }
   clearOtherRooms(roomId) {
-    for (let r of this._capabilities.keys())
-      if (r !== roomId) {
-        this.clearRoom(r);
+    for (let capabilityRoomId of this._capabilities.keys())
+      if (capabilityRoomId !== roomId) {
+        this.clearRoom(capabilityRoomId);
       }
-    for (let r of this._settings.keys())
-      if (r !== roomId) {
-        this.clearRoom(r);
+    for (let settingsRoomId of this._settings.keys())
+      if (settingsRoomId !== roomId) {
+        this.clearRoom(settingsRoomId);
       }
     if (this._requestedSettingsRoomId !== 0 && this._requestedSettingsRoomId !== roomId) {
       this._requestedSettingsRoomId = 0;

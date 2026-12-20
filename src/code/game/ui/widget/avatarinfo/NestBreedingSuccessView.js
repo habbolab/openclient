@@ -82,14 +82,14 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
   }
   updatePreviewImage(bitmapData, elementName) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName(elementName);
-    if (childByName == null) return;
-    childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
+    let previewElement = this._window.findChildByName(elementName);
+    if (previewElement == null) return;
+    previewElement.bitmap = new BitmapData(previewElement.width, previewElement.height, true, 16777215);
     let flashPoint = new FlashPoint(
-      (childByName.width - bitmapData.width) / 2,
-      (childByName.height - bitmapData.height) / 2,
+      (previewElement.width - bitmapData.width) / 2,
+      (previewElement.height - bitmapData.height) / 2,
     );
-    childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+    previewElement.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
   addClickListener(elementName) {
     this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);

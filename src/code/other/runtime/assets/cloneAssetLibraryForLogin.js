@@ -1,11 +1,11 @@
-function cloneAssetLibraryForLogin(sourceLibrary, e) {
-  let assetLibrary = new AssetLibrary(e, sourceLibrary.manifest);
+function cloneAssetLibraryForLogin(sourceLibrary, libraryName) {
+  let assetLibrary = new AssetLibrary(libraryName, sourceLibrary.manifest);
   for (let assetName of sourceLibrary.nameArray) {
-    let assetByName = sourceLibrary.getAssetByName(assetName);
-    let declaration = assetByName?.declaration;
-    if (assetByName == null || declaration == null) continue;
+    let sourceAsset = sourceLibrary.getAssetByName(assetName);
+    let declaration = sourceAsset?.declaration;
+    if (sourceAsset == null || declaration == null) continue;
     let asset = assetLibrary.createAsset(assetName, declaration);
-    asset?.setUnknownContent(cloneAssetContentForLogin(assetByName.content));
+    asset?.setUnknownContent(cloneAssetContentForLogin(sourceAsset.content));
   }
   return assetLibrary;
 }

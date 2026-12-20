@@ -8,11 +8,11 @@ var initGpuUploadBufferImageResource = __esm(() => {
   gpuImageTexelRangeRects = [new Rectangle(), new Rectangle(), new Rectangle()];
   ___$e = {
     type: "image",
-    upload(i, texture, gpu, originZ = 0) {
-      let resource = i.resource;
-      let width = i.pixelWidth | 0;
-      let height = i.pixelHeight | 0;
-      let depthOrArrayLayers = i.depthOrArrayLayers;
+    upload(source, texture, gpu, originZ = 0) {
+      let resource = source.resource;
+      let width = source.pixelWidth | 0;
+      let height = source.pixelHeight | 0;
+      let depthOrArrayLayers = source.depthOrArrayLayers;
       let bytesPerPixel = resource.byteLength / (width * height * depthOrArrayLayers);
       if (depthOrArrayLayers > 1) {
         gpu.device.queue.writeTexture(
@@ -23,7 +23,13 @@ var initGpuUploadBufferImageResource = __esm(() => {
         );
         return;
       }
-      let texelRangeRects = getTexelRangeRects(i._updateStart, i._updateEnd, width, height, gpuImageTexelRangeRects);
+      let texelRangeRects = getTexelRangeRects(
+        source._updateStart,
+        source._updateEnd,
+        width,
+        height,
+        gpuImageTexelRangeRects,
+      );
       for (let i = 0; i < texelRangeRects; i++) {
         let rect = gpuImageTexelRangeRects[i];
         gpu.device.queue.writeTexture(

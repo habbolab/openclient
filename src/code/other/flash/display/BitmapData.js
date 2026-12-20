@@ -404,17 +404,17 @@ var BitmapData = class BitmapData {
     let alphaX = (alphaPoint?.x ?? 0) | 0;
     let alphaY = (alphaPoint?.y ?? 0) | 0;
     if (destX < 0) {
-      let W = -destX;
-      clippedSourceX += W;
-      alphaX += W;
-      clippedWidth -= W;
+      let overflowX = -destX;
+      clippedSourceX += overflowX;
+      alphaX += overflowX;
+      clippedWidth -= overflowX;
       destX = 0;
     }
     if (destY < 0) {
-      let W = -destY;
-      clippedSourceY += W;
-      alphaY += W;
-      clippedHeight -= W;
+      let overflowY = -destY;
+      clippedSourceY += overflowY;
+      alphaY += overflowY;
+      clippedHeight -= overflowY;
       destY = 0;
     }
     clippedWidth = Math.min(clippedWidth, sourceBitmapData.width - clippedSourceX, this.width - destX);
@@ -449,12 +449,12 @@ var BitmapData = class BitmapData {
     this.syncPixelsFromCanvas();
     sourceBitmapData.syncPixelsFromCanvas();
     let channelShift = this.getChannelShift(sourceChannel);
-    let channelShift2 = this.getChannelShift(destChannel);
+    let destChannelShift = this.getChannelShift(destChannel);
     let sourceX = Math.max(0, sourceRect.x | 0);
     let sourceY = Math.max(0, sourceRect.y | 0);
     let width = Math.max(0, sourceRect.width | 0);
     let height = Math.max(0, sourceRect.height | 0);
-    if (width <= 0 || height <= 0 || channelShift == null || channelShift2 == null) return;
+    if (width <= 0 || height <= 0 || channelShift == null || destChannelShift == null) return;
     let clippedSourceX = sourceX;
     let clippedSourceY = sourceY;
     let destX = destPoint.x | 0;
@@ -462,21 +462,21 @@ var BitmapData = class BitmapData {
     let copyWidth = width;
     let copyHeight = height;
     if (destX < 0) {
-      let C = -destX;
-      clippedSourceX += C;
-      copyWidth -= C;
+      let overflowX = -destX;
+      clippedSourceX += overflowX;
+      copyWidth -= overflowX;
       destX = 0;
     }
     if (destY < 0) {
-      let C = -destY;
-      clippedSourceY += C;
-      copyHeight -= C;
+      let overflowY = -destY;
+      clippedSourceY += overflowY;
+      copyHeight -= overflowY;
       destY = 0;
     }
     copyWidth = Math.min(copyWidth, sourceBitmapData.width - clippedSourceX, this.width - destX);
     copyHeight = Math.min(copyHeight, sourceBitmapData.height - clippedSourceY, this.height - destY);
     if (copyWidth <= 0 || copyHeight <= 0) return;
-    let destMask = ~(255 << channelShift2);
+    let destMask = ~(255 << destChannelShift);
     for (let i = 0; i < copyHeight; i++) {
       let sourceRow = (clippedSourceY + i) * sourceBitmapData.width;
       let destRow = (destY + i) * this.width;
@@ -486,7 +486,7 @@ var BitmapData = class BitmapData {
         let sourcePixel = sourceBitmapData._pixels[sourceIndex] ?? 0;
         let destPixel = this._pixels[destIndex] ?? 0;
         let channelValue = (sourcePixel >>> channelShift) & 255;
-        this._pixels[destIndex] = (destPixel & destMask) | (channelValue << channelShift2);
+        this._pixels[destIndex] = (destPixel & destMask) | (channelValue << destChannelShift);
       }
     }
     this.markPixelsDirty(destX, destY, copyWidth, copyHeight);
@@ -502,15 +502,15 @@ var BitmapData = class BitmapData {
     let height = Math.max(0, sourceRect.height | 0);
     if (!(width <= 0 || height <= 0)) {
       if (destX < 0) {
-        let p = -destX;
-        sourceX += p;
-        width -= p;
+        let overflowX = -destX;
+        sourceX += overflowX;
+        width -= overflowX;
         destX = 0;
       }
       if (destY < 0) {
-        let p = -destY;
-        sourceY += p;
-        height -= p;
+        let overflowY = -destY;
+        sourceY += overflowY;
+        height -= overflowY;
         destY = 0;
       }
       width = Math.min(width, sourceBitmapData.width - sourceX, this.width - destX);
@@ -585,8 +585,8 @@ var BitmapData = class BitmapData {
       if (activeColorTransform != null && nativeColorTransform == null && surface != null) {
         tintedSurface = this._r63aa15931f177c(surface, activeColorTransform);
       }
-      let surface2 = tintedSurface?.surface ?? surface;
-      if (context == null || surface2 == null) return;
+      let drawSurface = tintedSurface?.surface ?? surface;
+      if (context == null || drawSurface == null) return;
       let alpha =
         activeColorTransform != null &&
         nativeColorTransform == null &&
@@ -603,7 +603,7 @@ var BitmapData = class BitmapData {
       if (source instanceof BitmapData && blendRect != null)
         switch (blendStrategy.type) {
           case "native-derived":
-            if (this.drawNativeDerivedBlend(surface2, drawMatrix, blendRect, blendStrategy.blendMode)) return;
+            if (this.drawNativeDerivedBlend(drawSurface, drawMatrix, blendRect, blendStrategy.blendMode)) return;
             break;
           case "cpu-fallback":
             if (this.drawCpuFallbackBlend(source, drawMatrix, blendRect, alpha, blendStrategy.blendMode)) return;
@@ -612,9 +612,9 @@ var BitmapData = class BitmapData {
       if (
         source instanceof BitmapData &&
         ((clipRect != null &&
-          this.drawAxisAlignedClipped(surface2, drawMatrix, clipRect, smoothing, alpha, compositeOperation)) ||
+          this.drawAxisAlignedClipped(drawSurface, drawMatrix, clipRect, smoothing, alpha, compositeOperation)) ||
           (alignedRect != null &&
-            this.drawAxisAlignedClipped(surface2, drawMatrix, alignedRect, smoothing, alpha, compositeOperation)))
+            this.drawAxisAlignedClipped(drawSurface, drawMatrix, alignedRect, smoothing, alpha, compositeOperation)))
       )
         return;
       context.save();
@@ -635,7 +635,7 @@ var BitmapData = class BitmapData {
       );
       context.globalAlpha = alpha;
       context.globalCompositeOperation = compositeOperation;
-      context.drawImage(surface2, 0, 0);
+      context.drawImage(drawSurface, 0, 0);
       context.restore();
       if (clipRect != null) {
         this.markCanvasDirty(clipRect.x, clipRect.y, clipRect.width, clipRect.height);
@@ -1025,7 +1025,7 @@ var BitmapData = class BitmapData {
         ),
       );
       if (extract.texture != null) {
-        let p;
+        let clipFrame;
         if (
           matrix?.a === 1 &&
           matrix.d === 1 &&
@@ -1035,8 +1035,8 @@ var BitmapData = class BitmapData {
           Number.isInteger(boundsY + matrix.ty) &&
           localBounds != null &&
           (boundsWidth > this.width || boundsHeight > this.height) &&
-          ((p = new Rectangle(-matrix.tx, -matrix.ty, this.width, this.height)),
-          p.fit(
+          ((clipFrame = new Rectangle(-matrix.tx, -matrix.ty, this.width, this.height)),
+          clipFrame.fit(
             new Rectangle(
               boundsX,
               boundsY,
@@ -1044,12 +1044,12 @@ var BitmapData = class BitmapData {
               Math.max(1, Math.floor(localBounds.height)),
             ),
           ),
-          p.width <= 0 || p.height <= 0)
+          clipFrame.width <= 0 || clipFrame.height <= 0)
         )
           return null;
         let texture = extract.texture({
           target: pixiContainer,
-          frame: p,
+          frame: clipFrame,
           resolution: 1,
           antialias: false,
           clearColor: "#00000000",
@@ -1060,8 +1060,8 @@ var BitmapData = class BitmapData {
             ? null
             : {
                 surface: textureCanvas,
-                surfaceOffsetX: p?.x ?? boundsX,
-                surfaceOffsetY: p?.y ?? boundsY,
+                surfaceOffsetX: clipFrame?.x ?? boundsX,
+                surfaceOffsetY: clipFrame?.y ?? boundsY,
                 temporaryBitmapData: null,
               };
         } finally {
@@ -1070,22 +1070,27 @@ var BitmapData = class BitmapData {
       }
       let pixels = extract.pixels?.(pixiContainer) ?? null;
       if (pixels != null && pixels.length >= boundsWidth * boundsHeight * 4) {
-        let p = BitmapData.fromRgbaBytes(boundsWidth, boundsHeight, pixels);
-        let syncedSurfaceCanvas = p.getSyncedSurfaceCanvas();
+        let pixelBitmapData = BitmapData.fromRgbaBytes(boundsWidth, boundsHeight, pixels);
+        let syncedSurfaceCanvas = pixelBitmapData.getSyncedSurfaceCanvas();
         if (syncedSurfaceCanvas != null)
           return {
             surface: syncedSurfaceCanvas,
             surfaceOffsetX: boundsX,
             surfaceOffsetY: boundsY,
-            temporaryBitmapData: p,
+            temporaryBitmapData: pixelBitmapData,
           };
-        p.dispose();
+        pixelBitmapData.dispose();
       }
       try {
-        let p =
+        let extractedCanvas =
           extract.canvas?.({ target: pixiContainer, resolution: 1, antialias: false, clearColor: "#00000000" }) ?? null;
-        if (p != null)
-          return { surface: p, surfaceOffsetX: boundsX, surfaceOffsetY: boundsY, temporaryBitmapData: null };
+        if (extractedCanvas != null)
+          return {
+            surface: extractedCanvas,
+            surfaceOffsetX: boundsX,
+            surfaceOffsetY: boundsY,
+            temporaryBitmapData: null,
+          };
       } catch {
         return null;
       }
@@ -1218,7 +1223,7 @@ var BitmapData = class BitmapData {
     if (canvasContext2d2 == null || blurredContext == null)
       throw new Error("BitmapData GlowFilter requires a native renderer");
     let data = canvasContext2d2.getImageData(0, 0, width, height).data;
-    let data2 = blurredContext.getImageData(0, 0, width, height).data;
+    let blurredData = blurredContext.getImageData(0, 0, width, height).data;
     let imageData = canvasContext2d.createImageData(width, height);
     let red = (filter.color >>> 16) & 255;
     let green = (filter.color >>> 8) & 255;
@@ -1227,7 +1232,7 @@ var BitmapData = class BitmapData {
     let alpha = Math.max(0, Math.min(1, filter.alpha));
     for (let i = 0; i < data.length; i += 4) {
       let sourceAlpha = data[i + 3] / 255;
-      let blurAlpha = data2[i + 3] / 255;
+      let blurAlpha = blurredData[i + 3] / 255;
       let glowAlpha = alpha * Math.max(0, Math.min(1, (filter.inner ? 1 - blurAlpha : blurAlpha) * strength));
       let glowCoverage = glowAlpha * (filter.inner ? sourceAlpha : 1 - sourceAlpha);
       let sourceCoverage = filter.knockout ? 0 : sourceAlpha * (filter.inner ? 1 - glowAlpha : 1);
@@ -1367,15 +1372,15 @@ var BitmapData = class BitmapData {
     let height = Math.max(0, sourceRect.height | 0);
     if (width <= 0 || height <= 0) return;
     if (destX < 0) {
-      let _ = -destX;
-      sourceX += _;
-      width -= _;
+      let overflowX = -destX;
+      sourceX += overflowX;
+      width -= overflowX;
       destX = 0;
     }
     if (destY < 0) {
-      let _ = -destY;
-      sourceY += _;
-      height -= _;
+      let overflowY = -destY;
+      sourceY += overflowY;
+      height -= overflowY;
       destY = 0;
     }
     width = Math.min(width, sourceBitmapData.width - sourceX, this.width - destX);

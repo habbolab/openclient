@@ -104,7 +104,7 @@ var initGlGeometrySystem = __esm(() => {
     getVao(geometry, program) {
       return geometry._gpuData[this._renderer.uid]?.vaoCache[program._key] || this.initGeometryVao(geometry, program);
     }
-    initGeometryVao(geometry, program, r = true) {
+    initGeometryVao(geometry, program, incRefCount = true) {
       let gl = this._renderer.gl;
       let buffer = this._renderer.buffer;
       this._renderer.shader._getProgramData(program);
@@ -161,12 +161,12 @@ var initGlGeometrySystem = __esm(() => {
       let lastGlBuffer = null;
       for (let attributeName in attributes) {
         let attribute = attributes[attributeName];
-        let buffer2 = attribute.buffer;
-        let glBuffer = buffer.getGlBuffer(buffer2);
+        let attributeBuffer = attribute.buffer;
+        let glBuffer = buffer.getGlBuffer(attributeBuffer);
         let attributeData = program._attributeData[attributeName];
         if (attributeData) {
           if (lastGlBuffer !== glBuffer) {
-            buffer.bind(buffer2);
+            buffer.bind(attributeBuffer);
             lastGlBuffer = glBuffer;
           }
           let location = attributeData.location;

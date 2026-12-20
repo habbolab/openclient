@@ -80,8 +80,8 @@ var ForumData = class ForumData {
   get lastReadMessageId() {
     return this._totalMessages - this._unreadMessages;
   }
-  set lastReadMessageId(e) {
-    this._unreadMessages = this._totalMessages - e;
+  set lastReadMessageId(messageId) {
+    this._unreadMessages = this._totalMessages - messageId;
     if (this._unreadMessages < 0) {
       this._unreadMessages = 0;
     }

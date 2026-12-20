@@ -9,7 +9,7 @@ var FurnitureRoomBillboardLogic = class extends FurnitureRoomBrandingLogic {
   getAdClickUrl(roomObjectModelController) {
     return roomObjectModelController.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
   }
-  handleAdClick(e, t, clickUrl) {
+  handleAdClick(objectId, objectType, clickUrl) {
     if (clickUrl.startsWith("http")) {
       HabboWebTools.openWebPage(clickUrl);
       return;

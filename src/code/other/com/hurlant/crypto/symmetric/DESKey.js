@@ -42,7 +42,7 @@ var DESKey = class DESKey {
     let block = numbers.slice(offset, offset + this.getBlockSize());
     let output = new Array(this.getBlockSize()).fill(0);
     cipher._update(block, 0, output, 0);
-    numbers.splice(offset, output.length, ...output.map((d) => d & 255));
+    numbers.splice(offset, output.length, ...output.map((value) => value & 255));
     replaceBytes(data, numbers);
   }
 };

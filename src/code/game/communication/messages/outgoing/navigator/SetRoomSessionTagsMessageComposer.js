@@ -3,9 +3,9 @@ var SetRoomSessionTagsMessageComposer = class {
     __name(this, "SetRoomSessionTagsMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(tag1, tag2) {
+    this._data.push(tag1);
+    this._data.push(tag2);
   }
   get disposed() {
     return false;

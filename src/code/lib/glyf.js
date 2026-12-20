@@ -5,8 +5,8 @@ var execGlyph;
 var execComponent;
 function Hinting(font) {
   this.font = font;
-  this.getCommands = function (e) {
-    return glyf.getPath(e).commands;
+  this.getCommands = function (glyph) {
+    return glyf.getPath(glyph).commands;
   };
   this._fpgmState = this._prepState = void 0;
   this._errorState = 0;

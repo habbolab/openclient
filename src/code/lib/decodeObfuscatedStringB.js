@@ -1,7 +1,7 @@
 var decodeObfuscatedStringB = __hce;
-(function (i, e) {
-  let t = __hce;
-  let r = i();
+(function (getStrings, targetChecksum) {
+  let decodeString = __hce;
+  let strings = getStrings();
   for (;;)
     try {
       if (
@@ -12,12 +12,12 @@ var decodeObfuscatedStringB = __hce;
           -parseInt("4432888DqLGjq") / 8 +
           -parseInt("16635483VmefWX") / 9 +
           (-parseInt("1319340onOSgq") / 10) * (parseInt("11bQIzRj") / 11) ===
-        e
+        targetChecksum
       )
         break;
-      r.push(r.shift());
+      strings.push(strings.shift());
     } catch {
-      r.push(r.shift());
+      strings.push(strings.shift());
     }
 })(lookupObfuscatedStringB, 976835);
 function lookupObfuscatedStringB() {
@@ -126,18 +126,21 @@ function __hce(index, e) {
   let strings = lookupObfuscatedStringB();
   let encoded = strings[index];
   if (__hce.RCYFMh === void 0) {
-    var base64Decode = __name(function (d) {
-      let c = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
-      let f = "";
-      let l = "";
+    var base64Decode = __name(function (encodedInput) {
+      let alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";
+      let binary = "";
+      let percentEncoded = "";
       for (
-        let b = 0, _, u, p = 0;
-        (u = d.charAt(p++));
-        ~u && ((_ = b % 4 ? _ * 64 + u : u), b++ % 4) ? (f += String.fromCharCode(255 & (_ >> ((-2 * b) & 6)))) : 0
+        let charCount = 0, bitBuffer, character, position = 0;
+        (character = encodedInput.charAt(position++));
+        ~character && ((bitBuffer = charCount % 4 ? bitBuffer * 64 + character : character), charCount++ % 4)
+          ? (binary += String.fromCharCode(255 & (bitBuffer >> ((-2 * charCount) & 6))))
+          : 0
       )
-        u = c.indexOf(u);
-      for (let i = 0, length = f.length; i < length; i++) l += "%" + ("00" + f.charCodeAt(i).toString(16)).slice(-2);
-      return decodeURIComponent(l);
+        character = alphabet.indexOf(character);
+      for (let i = 0, length = binary.length; i < length; i++)
+        percentEncoded += "%" + ("00" + binary.charCodeAt(i).toString(16)).slice(-2);
+      return decodeURIComponent(percentEncoded);
     }, "_0x8ed74b");
     __hce.TYqfXo = base64Decode;
     __hce.rLbnuf = {};

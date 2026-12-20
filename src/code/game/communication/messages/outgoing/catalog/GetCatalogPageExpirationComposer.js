@@ -3,8 +3,8 @@ var GetCatalogPageExpirationComposer = class {
     __name(this, "GetCatalogPageExpirationComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(pageId) {
+    this._data.push(pageId);
   }
   getMessageArray() {
     return this._data ?? [];

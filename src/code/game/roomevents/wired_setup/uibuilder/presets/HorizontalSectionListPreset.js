@@ -5,8 +5,8 @@ var HorizontalSectionListPreset = class extends WiredUIPreset {
   _list;
   _splitters;
   _childPresets;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
   setupPreset(childPresets) {
     this._list = this._presetManager.createLayout("horizontal_list_view");
@@ -32,25 +32,25 @@ var HorizontalSectionListPreset = class extends WiredUIPreset {
     let splitterWidth = this._splitters.length > 0 ? this._splitters[0].width : 0;
     let remainingWidth = width - this._splitters.length * splitterWidth;
     let dynamicCount = 0;
-    for (let c of this._childPresets)
-      if (c.hasStaticWidth()) {
-        remainingWidth -= c.staticWidth;
+    for (let childPreset of this._childPresets)
+      if (childPreset.hasStaticWidth()) {
+        remainingWidth -= childPreset.staticWidth;
       } else {
         dynamicCount += 1;
       }
     let dynamicWidth = dynamicCount > 0 ? Math.max(0, Math.trunc(remainingWidth / dynamicCount)) : 0;
     let lastDynamicPreset = null;
     let maxHeight = 0;
-    for (let c of this._childPresets) {
-      if (c.hasStaticWidth()) {
-        c.resizeToWidth(c.staticWidth);
+    for (let childPreset of this._childPresets) {
+      if (childPreset.hasStaticWidth()) {
+        childPreset.resizeToWidth(childPreset.staticWidth);
       } else {
-        lastDynamicPreset = c;
-        c.resizeToWidth(dynamicWidth);
+        lastDynamicPreset = childPreset;
+        childPreset.resizeToWidth(dynamicWidth);
         remainingWidth -= dynamicWidth;
       }
-      if (c.window.height > maxHeight) {
-        maxHeight = c.window.height;
+      if (childPreset.window.height > maxHeight) {
+        maxHeight = childPreset.window.height;
       }
     }
     if (remainingWidth > 0 && lastDynamicPreset != null) {
@@ -59,7 +59,7 @@ var HorizontalSectionListPreset = class extends WiredUIPreset {
         maxHeight = lastDynamicPreset.window.height;
       }
     }
-    for (let c of this._splitters) c.height = maxHeight + this._presetWiredStyle.sectionSpacing;
+    for (let splitter of this._splitters) splitter.height = maxHeight + this._presetWiredStyle.sectionSpacing;
     this._list.height = maxHeight;
     this._list.width = width;
     this._list.arrangeListItems();

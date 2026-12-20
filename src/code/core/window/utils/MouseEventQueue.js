@@ -41,15 +41,15 @@ var MouseEventQueue = class extends GenericEventQueue {
       this._mousePosition.x = mouseEvent.stageX;
       this._mousePosition.y = mouseEvent.stageY;
       if (mouseEvent.type === FlashMouseEvent.MOUSE_MOVE && this._eventArray.length > 0) {
-        let r = this._eventArray[this._eventArray.length - 1];
-        if (r != null && r.type === FlashMouseEvent.MOUSE_MOVE) {
+        let lastEvent = this._eventArray[this._eventArray.length - 1];
+        if (lastEvent != null && lastEvent.type === FlashMouseEvent.MOUSE_MOVE) {
           this._eventArray[this._eventArray.length - 1] = mouseEvent;
           return;
         }
       }
       if (mouseEvent.type === FlashMouseEvent.DOUBLE_CLICK && this._eventArray.length > 0) {
-        let r = this._eventArray[this._eventArray.length - 1];
-        if (isDoubleClickOfPreviousClick(r, mouseEvent)) {
+        let lastEvent = this._eventArray[this._eventArray.length - 1];
+        if (isDoubleClickOfPreviousClick(lastEvent, mouseEvent)) {
           this._eventArray.pop();
         }
       }

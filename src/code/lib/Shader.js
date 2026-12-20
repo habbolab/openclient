@@ -37,10 +37,10 @@ var initShader = __esm(() => {
       this.compatibleRenderers = compatibleRenderers;
       let bindingsByName = {};
       if (groupMap)
-        for (let l in groupMap)
-          for (let b in groupMap[l]) {
-            let _ = groupMap[l][b];
-            bindingsByName[_] = { group: l, binding: b, name: _ };
+        for (let groupName in groupMap)
+          for (let bindingName in groupMap[groupName]) {
+            let name = groupMap[groupName][bindingName];
+            bindingsByName[name] = { group: groupName, binding: bindingName, name };
           }
       if (!resources && !groups) {
         resources = {};
@@ -68,28 +68,30 @@ var initShader = __esm(() => {
             bindingsByName[structGroup.name] = structGroup;
           });
         }
-        let l = 0;
-        for (let b in resources)
-          if (!bindingsByName[b]) {
+        let nextBinding = 0;
+        for (let resourceName in resources)
+          if (!bindingsByName[resourceName]) {
             if (gpuProgram && !glProgram) {
-              warn(`[Shader] the resource '${b}' matches no binding in the WGSL source \u2014 is the name correct?`);
+              warn(
+                `[Shader] the resource '${resourceName}' matches no binding in the WGSL source \u2014 is the name correct?`,
+              );
             }
             if (!groups[99]) {
               groups[99] = new BindGroup();
               this._ownedBindGroups.push(groups[99]);
             }
-            bindingsByName[b] = { group: 99, binding: l, name: b };
+            bindingsByName[resourceName] = { group: 99, binding: nextBinding, name: resourceName };
             groupMap[99] = groupMap[99] || {};
-            groupMap[99][l] = b;
-            l++;
+            groupMap[99][nextBinding] = resourceName;
+            nextBinding++;
           }
-        for (let b in resources) {
-          let _ = b;
-          let resource = resources[b];
+        for (let resourceKey in resources) {
+          let resourceName = resourceKey;
+          let resource = resources[resourceKey];
           if (!resource.source && !resource._resourceType) {
             resource = new UniformGroupExport(resource);
           }
-          let bindingInfo = bindingsByName[_];
+          let bindingInfo = bindingsByName[resourceName];
           if (bindingInfo) {
             if (!groups[bindingInfo.group]) {
               groups[bindingInfo.group] = new BindGroup();

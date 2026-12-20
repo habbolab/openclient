@@ -64,9 +64,9 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
   }
   _r212cd4ecd15665(hovering, pressed) {
     for (let name of ["choice_face", "choice_rim"]) {
-      let childByName = this._window.findChildByName(name);
-      childByName.setStateFlag(WindowState.WINDOW_STATE_HOVERING, hovering);
-      childByName.setStateFlag(WindowState.WINDOW_STATE_PRESSED, pressed);
+      let choicePart = this._window.findChildByName(name);
+      choicePart.setStateFlag(WindowState.WINDOW_STATE_HOVERING, hovering);
+      choicePart.setStateFlag(WindowState.WINDOW_STATE_PRESSED, pressed);
     }
     this.label.y = Math.floor((this._window.height - this.label.height) / 2) + Number(pressed);
   }

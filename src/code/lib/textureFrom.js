@@ -1,7 +1,7 @@
-function textureSourceFrom(i = {}) {
-  let hasResource = i && i.resource;
-  let resource = hasResource ? i.resource : i;
-  let sourceOptions = hasResource ? i : { resource: i };
+function textureSourceFrom(options = {}) {
+  let hasResource = options && options.resource;
+  let resource = hasResource ? options.resource : options;
+  let sourceOptions = hasResource ? options : { resource: options };
   for (let i = 0; i < sources.length; i++) {
     let SourceClass = sources[i];
     if (SourceClass.test(resource)) return new SourceClass(sourceOptions);

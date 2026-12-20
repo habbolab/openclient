@@ -234,9 +234,9 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
       this.context.events.dispatchEvent?.(new FriendBarSelectionEvent(selectedTab.friend.id, selectedTab.friend.name));
     }
   }
-  deSelect(e) {
+  deSelect(animate) {
     if (this._selectedTab != null) {
-      this._selectedTab.deselect(e);
+      this._selectedTab.deselect(animate);
       this._selectedTab = null;
       this._selectedFriendId = -1;
     }
@@ -257,20 +257,21 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
   }
   avatarImageReady(figure) {
     if (this._friendBarWindow == null || this._friendBarData == null) return;
-    let childByName = this._friendBarWindow.findChildByName(HabboFriendBarView.LIST);
+    let friendList = this._friendBarWindow.findChildByName(HabboFriendBarView.LIST);
     for (let i = 0; i < this._friendBarData.numFriends; i++) {
       let friend = this._friendBarData.getFriendAt(i);
       if (friend != null && friend.figure === figure) {
-        let s = friend.id > 0 ? this.getAvatarFaceBitmap(friend.figure) : this.getGroupIconBitmap(friend.figure);
-        let childByName2 = childByName
+        let avatarBitmap =
+          friend.id > 0 ? this.getAvatarFaceBitmap(friend.figure) : this.getGroupIconBitmap(friend.figure);
+        let faceCanvas = friendList
           ?.getListItemByID(friend.id)
           ?.getChildByName(HabboFriendBarView.PIECES)
           ?.getListItemByName(HabboFriendBarView.HEADER)
           ?.findChildByName(HabboFriendBarView.CANVAS);
-        if (s != null && childByName2 != null) {
-          childByName2.bitmap = s;
-          childByName2.width = s.width;
-          childByName2.height = s.height;
+        if (avatarBitmap != null && faceCanvas != null) {
+          faceCanvas.bitmap = avatarBitmap;
+          faceCanvas.width = avatarBitmap.width;
+          faceCanvas.height = avatarBitmap.height;
         }
         return;
       }
@@ -279,17 +280,17 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
       if (friendRequest.figure === figure) {
         let avatarFaceBitmap = this.getAvatarFaceBitmap(figure);
         if (avatarFaceBitmap == null) return;
-        for (let s of this._visibleTabs) {
-          if (s instanceof FriendRequestTab) {
-            s.avatarImageReady(friendRequest, avatarFaceBitmap);
+        for (let tab of this._visibleTabs) {
+          if (tab instanceof FriendRequestTab) {
+            tab.avatarImageReady(friendRequest, avatarFaceBitmap);
             return;
           }
-          if (s instanceof NewFriendRequestTab) {
-            s.avatarImageReady(friendRequest, avatarFaceBitmap);
+          if (tab instanceof NewFriendRequestTab) {
+            tab.avatarImageReady(friendRequest, avatarFaceBitmap);
             return;
           }
-          if (s instanceof FriendRequestsTab) {
-            s.avatarImageReady(friendRequest, avatarFaceBitmap);
+          if (tab instanceof FriendRequestsTab) {
+            tab.avatarImageReady(friendRequest, avatarFaceBitmap);
             return;
           }
         }
@@ -321,12 +322,12 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
   }
   populate() {
     if (this._friendBarWindow == null || this._friendBarData == null) return;
-    let childByName = this._friendBarWindow.findChildByName(HabboFriendBarView.LIST);
-    if (childByName == null) return;
+    let friendList = this._friendBarWindow.findChildByName(HabboFriendBarView.LIST);
+    if (friendList == null) return;
     let selectedFriendId = this._selectedFriendId;
     this.deSelect(false);
-    childByName.autoArrangeItems = false;
-    for (let i = childByName.numListItems; i > 0; i--) childByName.removeListItemAt(i - 1);
+    friendList.autoArrangeItems = false;
+    for (let i = friendList.numListItems; i > 0; i--) friendList.removeListItemAt(i - 1);
     for (; this._visibleTabs.length > 0;) this._visibleTabs.pop()?.recycle();
     this.updateFriendRequestCounter(this._friendBarData.numFriendRequests);
     let numFriends = this._friendBarData.numFriends;
@@ -341,47 +342,48 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
     if (numFriendRequests > 0)
       if (this._startIndex === 0 && this._visibleTabs.length < maxNumOfTabsVisible) {
         if (numFriendRequests === 1) {
-          let f = this._friendBarData.getFriendRequestAt(0);
-          if (f != null) {
-            let l = NewFriendRequestTab.allocate(f);
-            this._visibleTabs.push(l);
-            if (l.window != null) {
-              childByName.addListItem(l.window);
+          let friendRequest = this._friendBarData.getFriendRequestAt(0);
+          if (friendRequest != null) {
+            let requestTab = NewFriendRequestTab.allocate(friendRequest);
+            this._visibleTabs.push(requestTab);
+            if (requestTab.window != null) {
+              friendList.addListItem(requestTab.window);
             }
           }
         } else {
-          let f = FriendRequestsTab.allocate(this._friendBarData.getFriendRequestList());
-          this._visibleTabs.push(f);
-          if (f.window != null) {
-            childByName.addListItem(f.window);
+          let requestsTab = FriendRequestsTab.allocate(this._friendBarData.getFriendRequestList());
+          this._visibleTabs.push(requestsTab);
+          if (requestsTab.window != null) {
+            friendList.addListItem(requestsTab.window);
           }
         }
       } else firstFriendIndex--;
     for (
-      let f = firstFriendIndex;
-      f < numFriends + firstFriendIndex && !(f >= numFriends || this._visibleTabs.length >= maxNumOfTabsVisible);
-      f++
+      let friendIndex = firstFriendIndex;
+      friendIndex < numFriends + firstFriendIndex &&
+      !(friendIndex >= numFriends || this._visibleTabs.length >= maxNumOfTabsVisible);
+      friendIndex++
     ) {
-      let l = this._friendBarData.getFriendAt(f);
-      if (l != null && l.id > 0) {
-        let friendTab = NewFriendEntityTab.allocate(l);
+      let friend = this._friendBarData.getFriendAt(friendIndex);
+      if (friend != null && friend.id > 0) {
+        let friendTab = NewFriendEntityTab.allocate(friend);
         this._visibleTabs.push(friendTab);
         if (friendTab.window != null) {
-          childByName.addListItem(friendTab.window);
+          friendList.addListItem(friendTab.window);
         }
       }
     }
     if (this._showFindFriendsTab) {
-      let f = this.getNumberOfFindFriendsTabs(maxNumOfTabsVisible);
-      for (numTabs = numFriends + f + (numFriendRequests > 0 ? 1 : 0); f-- > 0;) {
-        let l = AddFriendsTab.allocate();
-        this._visibleTabs.push(l);
-        if (l.window != null) {
-          childByName.addListItem(l.window);
+      let numFindFriendsTabs = this.getNumberOfFindFriendsTabs(maxNumOfTabsVisible);
+      for (numTabs = numFriends + numFindFriendsTabs + (numFriendRequests > 0 ? 1 : 0); numFindFriendsTabs-- > 0;) {
+        let addFriendsTab = AddFriendsTab.allocate();
+        this._visibleTabs.push(addFriendsTab);
+        if (addFriendsTab.window != null) {
+          friendList.addListItem(addFriendsTab.window);
         }
       }
     }
-    childByName.autoArrangeItems = true;
+    friendList.autoArrangeItems = true;
     if (selectedFriendId > -1) {
       this.selectFriendEntity(selectedFriendId);
     }
@@ -407,23 +409,23 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
   }
   get maxNumOfTabsVisible() {
     if (this._friendBarWindow == null) return 0;
-    let childByName = this._friendBarWindow.findChildByName(HabboFriendBarView.LIST);
-    let childByName2 = this._friendBarWindow.findChildByName(HabboFriendBarView.TOOLS);
-    return childByName == null || childByName2 == null
+    let friendList = this._friendBarWindow.findChildByName(HabboFriendBarView.LIST);
+    let tools = this._friendBarWindow.findChildByName(HabboFriendBarView.TOOLS);
+    return friendList == null || tools == null
       ? 0
       : Math.trunc(
-          (this._friendBarWindow.width - childByName2.width - HabboFriendBarView.NEW_BAR_RIGHT_MARGIN) /
-            (HabboFriendBarView.TAB_WIDTH + childByName.spacing),
+          (this._friendBarWindow.width - tools.width - HabboFriendBarView.NEW_BAR_RIGHT_MARGIN) /
+            (HabboFriendBarView.TAB_WIDTH + friendList.spacing),
         );
   }
   get numFriendEntityTabsVisible() {
     let count = 0;
-    for (let t of this._visibleTabs)
-      if (t instanceof FriendEntityTab) {
+    for (let tab of this._visibleTabs)
+      if (tab instanceof FriendEntityTab) {
         count++;
       }
-    for (let t of this._visibleTabs)
-      if (t instanceof FriendEntityTab) {
+    for (let tab of this._visibleTabs)
+      if (tab instanceof FriendEntityTab) {
         count++;
       }
     return count;
@@ -471,9 +473,9 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
     Token.WINDOWING = this._windowManager;
     Token.ASSETS = this.assets;
     Token.GAMES = this._gameManager;
-    let assetByName = this.assets.getAssetByName(HabboFriendBarView.MAIN_WINDOW_RESOURCE);
+    let mainWindowAsset = this.assets.getAssetByName(HabboFriendBarView.MAIN_WINDOW_RESOURCE);
     this._friendBarWindow = this._windowManager.buildFromXML(
-      assetByName?.content,
+      mainWindowAsset?.content,
       HabboFriendBarView.WINDOW_CONTEXT_LAYER,
     );
     if (this._friendBarWindow == null) return;
@@ -484,26 +486,26 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
     this._friendBarWindow.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MOVE, true);
     this._friendBarWindow.procedure = this.barWindowEventProc;
     if (HabboFriendBarView.USE_TOGGLE_WINDOW) {
-      let assetByName = this.assets.getAssetByName(HabboFriendBarView.TOGGLE_WINDOW_RESOURCE);
+      let toggleWindowAsset = this.assets.getAssetByName(HabboFriendBarView.TOGGLE_WINDOW_RESOURCE);
       this._toggleWindow = this._windowManager.buildFromXML(
-        assetByName?.content,
+        toggleWindowAsset?.content,
         HabboFriendBarView.WINDOW_CONTEXT_LAYER,
       );
     }
     if (RoomEnterEffect.isRunning()) {
       this.addDimmerToFriendBar();
     }
-    let childByName = this._friendBarWindow.findChildByName(HabboFriendBarView.TOOLS);
-    this._separatorLine = childByName?.getChildByName("line");
-    this._messengerIcon = childByName?.findChildByName("icon_messenger");
+    let tools = this._friendBarWindow.findChildByName(HabboFriendBarView.TOOLS);
+    this._separatorLine = tools?.getChildByName("line");
+    this._messengerIcon = tools?.findChildByName("icon_messenger");
     this._messengerIcon?.addEventListener(WindowMouseEvent.CLICK, this.onOpenMessenger);
     if (this._messengerIcon != null) {
       this._messengerIcon.visible = false;
     }
-    childByName
+    tools
       ?.findChildByName(HabboFriendBarView.ICON_ALL_FRIENDS)
       ?.addEventListener(WindowMouseEvent.CLICK, this.onOpenFriendsList);
-    childByName
+    tools
       ?.findChildByName(HabboFriendBarView.ICON_FIND_FRIENDS)
       ?.addEventListener(WindowMouseEvent.CLICK, this.onOpenSearchFriends);
     this._collapseLeftButton = this._friendBarWindow.findChildByName(HabboFriendBarView.BUTTON_COLLAPSE_LEFT);
@@ -658,35 +660,35 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
       this.resizeAndPopulate(true);
     }
     let targetX = this._friendBarWindow?.x ?? 0;
-    let width2 = this._friendBarWindow?.width ?? 0;
+    let targetWidth = this._friendBarWindow?.width ?? 0;
     let reservedFriendBarWidth = this.getReservedFriendBarWidth();
     if (animate) {
-      this.startCollapseAnimation(startX, targetX, width, width2, currentFriendBarWidth, reservedFriendBarWidth);
+      this.startCollapseAnimation(startX, targetX, width, targetWidth, currentFriendBarWidth, reservedFriendBarWidth);
     } else {
-      this.applyCollapseAnimationFrame(targetX, width2, reservedFriendBarWidth);
+      this.applyCollapseAnimationFrame(targetX, targetWidth, reservedFriendBarWidth);
     }
   }
   toggleArrowButtons(visible, leftEnabled, rightEnabled) {
     if (this._friendBarWindow == null) return;
-    let childByName = this._friendBarWindow.findChildByName(HabboFriendBarView.BUTTON_LEFT_PAGE);
-    let childByName2 = this._friendBarWindow.findChildByName(HabboFriendBarView.BUTTON_RIGHT_PAGE);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let leftButton = this._friendBarWindow.findChildByName(HabboFriendBarView.BUTTON_LEFT_PAGE);
+    let rightButton = this._friendBarWindow.findChildByName(HabboFriendBarView.BUTTON_RIGHT_PAGE);
+    if (leftButton != null) {
+      leftButton.visible = visible;
       if (leftEnabled) {
-        childByName.enable();
+        leftButton.enable();
       } else {
-        childByName.disable();
+        leftButton.disable();
       }
-      childByName.blend = leftEnabled ? 1 : 0.2;
+      leftButton.blend = leftEnabled ? 1 : 0.2;
     }
-    if (childByName2 != null) {
-      childByName2.visible = visible;
+    if (rightButton != null) {
+      rightButton.visible = visible;
       if (rightEnabled) {
-        childByName2.enable();
+        rightButton.enable();
       } else {
-        childByName2.disable();
+        rightButton.disable();
       }
-      childByName2.blend = rightEnabled ? 1 : 0.2;
+      rightButton.blend = rightEnabled ? 1 : 0.2;
     }
     this.arrangeWindows();
   }
@@ -745,10 +747,10 @@ var HabboFriendBarView = class HabboFriendBarView extends AbstractView {
         (this._friendRequestCounter = this._windowManager.createUnseenItemCounter()),
       this._friendRequestCounter != null)
     ) {
-      let childByName = this._friendBarWindow.findChildByName(HabboFriendBarView.ICON_ALL_FRIENDS);
-      if (childByName != null) {
-        childByName.addChild(this._friendRequestCounter);
-        this._friendRequestCounter.x = childByName.width - this._friendRequestCounter.width - 5;
+      let allFriendsIcon = this._friendBarWindow.findChildByName(HabboFriendBarView.ICON_ALL_FRIENDS);
+      if (allFriendsIcon != null) {
+        allFriendsIcon.addChild(this._friendRequestCounter);
+        this._friendRequestCounter.x = allFriendsIcon.width - this._friendRequestCounter.width - 5;
         this._friendRequestCounter.y = 0;
         this._friendRequestCounter.visible = count > 0;
         if (count > 0) {

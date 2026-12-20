@@ -41,7 +41,7 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
   permissionsUpdated() {
     this.updateButtonsUI();
   }
-  update(e) {
+  update(deltaTime) {
     if (!this.isViewing) return;
     let timer = getTimer();
     if (this._lastDataRequestTime < timer - WiredMenuMonitorTab.POLL_MONITOR_MS) {
@@ -112,13 +112,13 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
       this.updateImageUI();
     }
   }
-  onClearButtonClicked = __name((e) => {
+  onClearButtonClicked = __name((event) => {
     this.clearButton.disable();
     this.controller.send(new WiredClearErrorLogsMessageComposer());
     this._lastClearLogsTime = getTimer();
     globalThis.setTimeout(this.updateButtonsUI, WiredMenuMonitorTab.CLEAR_LOGS_TIMEOUT + 500);
   }, "onClearButtonClicked");
-  onLogOverviewButtonClicked = __name((e) => {
+  onLogOverviewButtonClicked = __name((event) => {
     this.controller.roomLogListController.send(
       new WiredGetRoomLogsComposer(1, WiredRoomLogsConfig.PAGE_SIZE, -1, -1, ""),
     );

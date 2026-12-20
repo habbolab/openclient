@@ -16,8 +16,14 @@ var TradeContract = class extends AbstractContract {
       wiredContractController.addEditContractElement.onEdit,
       wiredContractController.addEditContractElement.onAdd,
     );
-    let section2 = presetManager.createSection("${wiredcontracts.reward_requirements}", this._rewardRuleEditor);
-    this.framePreset = presetManager.createFramePreset([section, section2, this.footerPreset], this.onCloseClicked);
+    let rewardRequirementsSection = presetManager.createSection(
+      "${wiredcontracts.reward_requirements}",
+      this._rewardRuleEditor,
+    );
+    this.framePreset = presetManager.createFramePreset(
+      [section, rewardRequirementsSection, this.footerPreset],
+      this.onCloseClicked,
+    );
     this.framePreset.resizeToWidth(262);
     this.framePreset.title = "${wiredcontracts.trade_contract.title}";
   }

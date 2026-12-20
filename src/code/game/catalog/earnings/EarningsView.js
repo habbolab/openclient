@@ -69,14 +69,14 @@ var EarningsView = class EarningsView {
   }
   onIncomeRewardDataReceived(event) {
     let categoriesWithRewards = [];
-    for (let a of EarningsView.getDistinctRewardCategories(event)) {
-      let s = 0;
+    for (let rewardCategory of EarningsView.getDistinctRewardCategories(event)) {
+      let ducketsTotal = 0;
       let creditsTotal = 0;
       let productCount = 0;
       for (let reward of event)
-        if (a === reward.rewardCategory) {
+        if (rewardCategory === reward.rewardCategory) {
           if (reward.rewardType === 0) {
-            s += reward.amount;
+            ducketsTotal += reward.amount;
           }
           if (reward.rewardType === 1) {
             creditsTotal += reward.amount;
@@ -85,24 +85,24 @@ var EarningsView = class EarningsView {
             productCount++;
           }
         }
-      this.updateRewardsForCategory(a, creditsTotal, s, productCount);
-      if (creditsTotal > 0 || s > 0 || productCount > 0) {
-        categoriesWithRewards.push(this._rewardCategories[a]);
+      this.updateRewardsForCategory(rewardCategory, creditsTotal, ducketsTotal, productCount);
+      if (creditsTotal > 0 || ducketsTotal > 0 || productCount > 0) {
+        categoriesWithRewards.push(this._rewardCategories[rewardCategory]);
       }
     }
     let anyClaimable = false;
-    for (let a of this._rewardCategories) {
-      let s = categoriesWithRewards.indexOf(a) >= 0;
-      if (s && a === "wiredchest") {
+    for (let categoryName of this._rewardCategories) {
+      let hasRewards = categoriesWithRewards.indexOf(categoryName) >= 0;
+      if (hasRewards && categoryName === "wiredchest") {
         let wiredchestContainer = this._window?.findChildByName("wiredchest_container");
         if (wiredchestContainer != null) {
           wiredchestContainer.visible = true;
         }
       }
-      if (s) {
+      if (hasRewards) {
         anyClaimable = true;
       }
-      this.setElementEnabled(`${a}_claim_button`, s);
+      this.setElementEnabled(`${categoryName}_claim_button`, hasRewards);
     }
     this.setElementEnabled("claim_all_btn", anyClaimable);
   }
@@ -130,33 +130,33 @@ var EarningsView = class EarningsView {
   ducketValueForCategory(rewardCategory) {
     if (rewardCategory === EarningsView.INVALID_CATEGORY_INDEX) return this.getTotalDucketsToClaim();
     let categoryName = this._rewardCategories[rewardCategory];
-    let childByName = this._window?.findChildByName(`${categoryName}DucketValue`);
-    return (childByName != null && Number.parseInt(childByName.caption || "0", 10)) || 0;
+    let ducketValueElement = this._window?.findChildByName(`${categoryName}DucketValue`);
+    return (ducketValueElement != null && Number.parseInt(ducketValueElement.caption || "0", 10)) || 0;
   }
   updateRewardsForCategory(rewardCategory, credits, duckets, productCount = 0) {
     let categoryName = this._rewardCategories[rewardCategory];
-    let childByName = this._window?.findChildByName(`${categoryName}CreditValue`);
-    let childByName2 = this._window?.findChildByName(`${categoryName}DucketValue`);
-    if (childByName != null) {
-      childByName.caption = String(credits);
+    let creditValueElement = this._window?.findChildByName(`${categoryName}CreditValue`);
+    let ducketValueElement = this._window?.findChildByName(`${categoryName}DucketValue`);
+    if (creditValueElement != null) {
+      creditValueElement.caption = String(credits);
     }
-    if (childByName2 != null) {
-      childByName2.caption = String(duckets);
+    if (ducketValueElement != null) {
+      ducketValueElement.caption = String(duckets);
     }
     if (productCount > 0) {
-      let childByName = this._window?.findChildByName(`${categoryName}ProductValue`);
-      if (childByName != null) {
-        childByName.caption = String(productCount);
+      let productValueElement = this._window?.findChildByName(`${categoryName}ProductValue`);
+      if (productValueElement != null) {
+        productValueElement.caption = String(productCount);
       }
     }
   }
   setElementEnabled(elementName, enabled) {
-    let childByName = this._window?.findChildByName(elementName);
-    if (childByName != null) {
+    let element = this._window?.findChildByName(elementName);
+    if (element != null) {
       if (enabled) {
-        childByName.enable();
+        element.enable();
       } else {
-        childByName.disable();
+        element.disable();
       }
     }
   }

@@ -116,25 +116,25 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
     let minY = first.offsetY;
     let maxX = minX + first.width * first.renderScale;
     let maxY = minY + first.height * first.renderScale;
-    for (let f of sources) {
-      minX = Math.min(minX, f.offsetX);
-      minY = Math.min(minY, f.offsetY);
-      maxX = Math.max(maxX, f.offsetX + f.width * f.renderScale);
-      maxY = Math.max(maxY, f.offsetY + f.height * f.renderScale);
+    for (let source of sources) {
+      minX = Math.min(minX, source.offsetX);
+      minY = Math.min(minY, source.offsetY);
+      maxX = Math.max(maxX, source.offsetX + source.width * source.renderScale);
+      maxY = Math.max(maxY, source.offsetY + source.height * source.renderScale);
     }
     let PADDING = FurnitureHighlightComposite.PADDING;
     this.ensureBitmapSize((maxX - minX + PADDING * 2) | 0, (maxY - minY + PADDING * 2) | 0);
     this._silhouetteBitmap.fillRect(this._silhouetteBitmap.rect, 0);
     let flashMatrix = new FlashMatrix();
-    for (let f of sources) {
-      let temporaryBitmap = f.asset == null ? BitmapData.fromTexture(f.nativeTexture) : null;
-      let asset = f.asset ?? temporaryBitmap;
+    for (let source of sources) {
+      let temporaryBitmap = source.asset == null ? BitmapData.fromTexture(source.nativeTexture) : null;
+      let asset = source.asset ?? temporaryBitmap;
       try {
         flashMatrix.identity();
-        flashMatrix.a = (f.flipH ? -1 : 1) * f.renderScale;
-        flashMatrix.d = (f.flipV ? -1 : 1) * f.renderScale;
-        flashMatrix.tx = f.offsetX - minX + PADDING + (f.flipH ? asset.width * f.renderScale : 0);
-        flashMatrix.ty = f.offsetY - minY + PADDING + (f.flipV ? asset.height * f.renderScale : 0);
+        flashMatrix.a = (source.flipH ? -1 : 1) * source.renderScale;
+        flashMatrix.d = (source.flipV ? -1 : 1) * source.renderScale;
+        flashMatrix.tx = source.offsetX - minX + PADDING + (source.flipH ? asset.width * source.renderScale : 0);
+        flashMatrix.ty = source.offsetY - minY + PADDING + (source.flipV ? asset.height * source.renderScale : 0);
         this._silhouetteBitmap.draw(asset, flashMatrix, null, BlendMode.NORMAL, null, false);
       } finally {
         temporaryBitmap?.dispose();

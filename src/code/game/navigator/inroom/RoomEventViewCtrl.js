@@ -66,9 +66,9 @@ var RoomEventViewCtrl = class {
     if (roomEventData == null || this._navigator == null) return;
     let adId = roomEventData.adId;
     let text = this._eventNameInput?.getText() ?? "";
-    let text2 = this._eventDescriptionInput?.getText() ?? "";
+    let description = this._eventDescriptionInput?.getText() ?? "";
     if (this.isMandatoryFieldsFilled()) {
-      this._navigator.send(new EditEventMessageComposer(adId, text, text2));
+      this._navigator.send(new EditEventMessageComposer(adId, text, description));
     }
   }
   onEndButtonClick = __name((event) => {

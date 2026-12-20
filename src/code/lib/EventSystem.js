@@ -59,9 +59,9 @@ var initEventSystem = __esm(() => {
       return this._defaultEventMode;
     }
     init(options) {
-      let { canvas: renderer, resolution: renderer2 } = this.renderer;
-      this.setTargetElement(renderer);
-      this.resolution = renderer2;
+      let { canvas, resolution } = this.renderer;
+      this.setTargetElement(canvas);
+      this.resolution = resolution;
       EventSystem._defaultEventMode = options.eventMode ?? "passive";
       Object.assign(this.features, options.eventFeatures ?? {});
       this.rootBoundary.enableGlobalMoveEvents = this.features.globalMove;

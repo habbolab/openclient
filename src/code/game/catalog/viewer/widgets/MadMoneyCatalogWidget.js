@@ -19,7 +19,7 @@ var MadMoneyCatalogWidget = class extends CatalogWidget {
   eventProc = __name((event) => {
     this._catalog?.windowManager.alert("TODO", "Fix in MadMoneyCatalogWidget.as", 0, this.onErrorAlertClose);
   }, "eventProc");
-  onErrorAlertClose = __name((alertDialog, r) => {
+  onErrorAlertClose = __name((alertDialog, event) => {
     alertDialog?.dispose();
   }, "onErrorAlertClose");
 };

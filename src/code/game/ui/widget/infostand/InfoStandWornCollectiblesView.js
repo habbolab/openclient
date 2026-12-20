@@ -118,9 +118,9 @@ var InfoStandWornCollectiblesView = class {
     let desktop = cardList.desktop;
     cardList.height = Math.min(cardList.scrollableRegion.height, desktop.height);
     let flashRectangle = new FlashRectangle();
-    let flashRectangle2 = new FlashRectangle();
+    let triggerRectangle = new FlashRectangle();
     this._border.getGlobalRectangle(flashRectangle);
-    openTrigger.getGlobalRectangle(flashRectangle2);
+    openTrigger.getGlobalRectangle(triggerRectangle);
     let preferredX = flashRectangle.left - cardList.width - 4;
     cardList.x = Math.max(
       0,
@@ -129,7 +129,7 @@ var InfoStandWornCollectiblesView = class {
     cardList.y = Math.max(
       0,
       Math.min(
-        Math.round(flashRectangle2.top + (flashRectangle2.height - cardList.height) / 2),
+        Math.round(triggerRectangle.top + (triggerRectangle.height - cardList.height) / 2),
         desktop.height - cardList.height,
       ),
     );
@@ -159,16 +159,16 @@ var InfoStandWornCollectiblesView = class {
       return;
     }
     icon.disposesBitmap = true;
-    let paintIcon = __name((u) => {
+    let paintIcon = __name((iconBitmap) => {
       if (icon.disposed) {
-        u.dispose();
+        iconBitmap.dispose();
         return;
       }
-      icon.zoomX = icon.zoomY = Math.min(1, icon.width / u.width, icon.height / u.height);
-      icon.bitmap = u;
+      icon.zoomX = icon.zoomY = Math.min(1, icon.width / iconBitmap.width, icon.height / iconBitmap.height);
+      icon.bitmap = iconBitmap;
     }, "paint");
     let furnitureIcon = this._widget.handlerContainer?.roomEngine?.getFurnitureIcon(furniId, {
-      imageReady: __name((u, image) => paintIcon(image), "imageReady"),
+      imageReady: __name((imageId, image) => paintIcon(image), "imageReady"),
       imageFailed() {},
     });
     if (furnitureIcon?.data != null) {

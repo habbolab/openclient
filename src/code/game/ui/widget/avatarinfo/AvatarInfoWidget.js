@@ -192,9 +192,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this.onEffectsChanged,
       );
       this._component?.removeUpdateReceiver(this);
-      for (let t of this._avatarNameBubbles.getValues()) t.dispose();
-      for (let t of this._useProductBubbles.getValues()) t.dispose();
-      for (let t of this._breedPetBubbles.getValues()) t.dispose();
+      for (let bubble of this._avatarNameBubbles.getValues()) bubble.dispose();
+      for (let bubble of this._useProductBubbles.getValues()) bubble.dispose();
+      for (let bubble of this._breedPetBubbles.getValues()) bubble.dispose();
       this._avatarNameBubbles.dispose();
       this._useProductBubbles.dispose();
       this._breedPetBubbles.dispose();
@@ -213,7 +213,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this._breedPetsResultView?.dispose();
       this._nestBreedingSuccessView?.dispose();
       this._breedingConfirmationAlert?.dispose();
-      for (let t of this._botSkillConfigurationViews.getValues()) t.dispose();
+      for (let skillView of this._botSkillConfigurationViews.getValues()) skillView.dispose();
       this._botSkillConfigurationViews.dispose();
       this._component = null;
       this._catalog = null;
@@ -302,74 +302,99 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   updateEventHandler = __name((event) => {
     switch (event.type) {
       case RoomWidgetAvatarInfoEvent.AVATAR_INFO: {
-        let r = event;
+        let avatarInfoEvent = event;
         this._ownAvatarHighlighted =
           !this._isInitialized &&
           this.handler?.container?.roomSession != null &&
-          r.roomIndex === this.handler.container.roomSession.ownUserRoomId;
-        if (r.allowNameChange) {
+          avatarInfoEvent.roomIndex === this.handler.container.roomSession.ownUserRoomId;
+        if (avatarInfoEvent.allowNameChange) {
           this.useMinimizedOwnAvatarMenu = true;
           this.selectOwnAvatar();
         } else {
-          this.updateUserView(r.userId, r.userName, r.userType, r.roomIndex, r.allowNameChange, null);
+          this.updateUserView(
+            avatarInfoEvent.userId,
+            avatarInfoEvent.userName,
+            avatarInfoEvent.userType,
+            avatarInfoEvent.roomIndex,
+            avatarInfoEvent.allowNameChange,
+            null,
+          );
         }
         this._isInitialized = true;
         break;
       }
       case RoomWidgetUserInfoUpdateEvent.OWN_USER:
       case RoomWidgetUserInfoUpdateEvent.PEER: {
-        let r = event;
-        this._avatarInfoData.populate(r);
+        let userInfoEvent = event;
+        this._avatarInfoData.populate(userInfoEvent);
         this.updateUserView(
-          r.webID,
-          r.name,
-          r.userType,
-          r.userRoomId,
+          userInfoEvent.webID,
+          userInfoEvent.name,
+          userInfoEvent.userType,
+          userInfoEvent.userRoomId,
           this._avatarInfoData.allowNameChange,
-          r.isSpectatorMode ? null : this._avatarInfoData,
+          userInfoEvent.isSpectatorMode ? null : this._avatarInfoData,
         );
         break;
       }
       case RoomWidgetUserInfoUpdateEvent.BOT: {
-        let r = event;
+        let botInfoEvent = event;
         if (
           this._roomEvents?.enabledAchievements() &&
-          this.handler?.roomEngine?.getSelectedAvatarId() === r.userRoomId
+          this.handler?.roomEngine?.getSelectedAvatarId() === botInfoEvent.userRoomId
         ) {
-          if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === r.userRoomId) break;
+          if (this._view instanceof WiredAvatarMenuView && this._view.roomIndex === botInfoEvent.userRoomId) break;
           this.removeView(this._view, false);
-          this._buttonsSetupRoomIndex = r.userRoomId;
+          this._buttonsSetupRoomIndex = botInfoEvent.userRoomId;
           this._cachedContextInfoButtonView ??= new AvatarContextInfoButtonView(this);
           this._buttonsSetup = () => {
             this._view = this._cachedContextInfoButtonView;
-            AvatarContextInfoButtonView.setup(this._view, r.webID, r.name, r.userRoomId, r.userType);
+            AvatarContextInfoButtonView.setup(
+              this._view,
+              botInfoEvent.webID,
+              botInfoEvent.name,
+              botInfoEvent.userRoomId,
+              botInfoEvent.userType,
+            );
           };
-          this.maybeSetupMenuView(r.userRoomId);
+          this.maybeSetupMenuView(botInfoEvent.userRoomId);
           break;
         }
-        this.updateUserView(r.webID, r.name, r.userType, r.userRoomId, false, null);
+        this.updateUserView(
+          botInfoEvent.webID,
+          botInfoEvent.name,
+          botInfoEvent.userType,
+          botInfoEvent.userRoomId,
+          false,
+          null,
+        );
         break;
       }
       case RoomWidgetRentableBotInfoUpdateEvent.RENTABLE_BOT: {
-        let r = event;
+        let rentableBotEvent = event;
         if (this._rentableBotInfoData == null) {
           this._rentableBotInfoData = new RentableBotInfoData();
         }
-        this._rentableBotInfoData.populate(r);
+        this._rentableBotInfoData.populate(rentableBotEvent);
         let activeRoomId = this.handler?.roomEngine?.activeRoomId ?? 0;
         let session = this.handler?.container?.roomSessionManager?.getSession(activeRoomId) ?? null;
-        let rentableBotUserData = session?.userDataManager.getRentableBotUserData(r.webID) ?? null;
+        let rentableBotUserData = session?.userDataManager.getRentableBotUserData(rentableBotEvent.webID) ?? null;
         if (session == null || rentableBotUserData == null) return;
         if (rentableBotUserData.botSkillData != null) {
           this._rentableBotInfoData.cloneAndSetSkillsWithCommands(rentableBotUserData.botSkillData);
         }
-        this.updateRentableBotView(r.webID, r.name, r.userRoomId, this._rentableBotInfoData);
+        this.updateRentableBotView(
+          rentableBotEvent.webID,
+          rentableBotEvent.name,
+          rentableBotEvent.userRoomId,
+          this._rentableBotInfoData,
+        );
         break;
       }
       case RoomWidgetRentableBotSkillListUpdateEvent.SKILL_LIST: {
-        let r = event;
-        if (this._rentableBotInfoData != null && this._rentableBotInfoData.id === r.botId) {
-          this._rentableBotInfoData.cloneAndSetSkillsWithCommands(r.botSkillsWithCommands);
+        let skillListEvent = event;
+        if (this._rentableBotInfoData != null && this._rentableBotInfoData.id === skillListEvent.botId) {
+          this._rentableBotInfoData.cloneAndSetSkillsWithCommands(skillListEvent.botSkillsWithCommands);
           this.updateRentableBotView(
             this._rentableBotInfoData.id,
             this._rentableBotInfoData.name,
@@ -381,8 +406,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         break;
       }
       case RoomWidgetRentableBotForceOpenContextMenuEvent.OPEN: {
-        let r = event;
-        if (this._rentableBotInfoData != null && this._rentableBotInfoData.id === r.botId)
+        let forceOpenEvent = event;
+        if (this._rentableBotInfoData != null && this._rentableBotInfoData.id === forceOpenEvent.botId)
           this.updateRentableBotView(
             this._rentableBotInfoData.id,
             this._rentableBotInfoData.name,
@@ -397,7 +422,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
           let userDataByType =
             (
               this.handler?.container?.roomSessionManager?.getSession(activeRoomId) ?? null
-            )?.userDataManager.getUserDataByType(r.botId, RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT) ?? null;
+            )?.userDataManager.getUserDataByType(forceOpenEvent.botId, RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT) ??
+            null;
           if (roomEngine != null && userDataByType != null) {
             this.messageListener?.processWidgetMessage(
               new RoomWidgetRoomObjectMessage(
@@ -413,9 +439,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       }
       case RoomWidgetPetInfoUpdateEvent.PET_INFO: {
         if (!this._isDancing) break;
-        let r = event;
-        this._petInfoData.populate(r);
-        this.updatePetView(r.id, r.name, r.roomIndex, this._petInfoData);
+        let petInfoEvent = event;
+        this._petInfoData.populate(petInfoEvent);
+        this.updatePetView(petInfoEvent.id, petInfoEvent.name, petInfoEvent.roomIndex, this._petInfoData);
         break;
       }
       case RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED:
@@ -425,25 +451,32 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this.removeBreedPetViews();
         break;
       case RoomWidgetPetStatusUpdateEvent.PET_STATUS_UPDATE: {
-        let r = event;
-        if (this._view instanceof OwnPetMenuView && this._petInfoData.id === r.petId) {
+        let petStatusEvent = event;
+        if (this._view instanceof OwnPetMenuView && this._petInfoData.id === petStatusEvent.petId) {
           this.removeView(this._view, true);
         }
-        this.removeBreedPetViewsWithId(r.petId);
+        this.removeBreedPetViewsWithId(petStatusEvent.petId);
         break;
       }
       case RoomWidgetPetLevelUpdateEvent.PET_LEVEL_UPDATE: {
-        let r = event;
-        if (this._view instanceof OwnPetMenuView && this._petInfoData.id === r.petId) {
+        let petLevelEvent = event;
+        if (this._view instanceof OwnPetMenuView && this._petInfoData.id === petLevelEvent.petId) {
           this.removeView(this._view, true);
         }
-        this.removeBreedPetViewsWithId(r.petId);
+        this.removeBreedPetViewsWithId(petLevelEvent.petId);
         break;
       }
       case RoomWidgetRoomObjectNameEvent.OBJECT_NAME: {
-        let r = event;
-        if (r.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
-          this.updateUserView(r.userId, r.userName, r.userType, r.roomIndex, false, null);
+        let objectNameEvent = event;
+        if (objectNameEvent.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
+          this.updateUserView(
+            objectNameEvent.userId,
+            objectNameEvent.userName,
+            objectNameEvent.userType,
+            objectNameEvent.roomIndex,
+            false,
+            null,
+          );
         }
         break;
       }
@@ -473,13 +506,17 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
           this._view instanceof RentableBotMenuView ||
           this._view instanceof WiredAvatarMenuView
         )) {
-          let r = event;
-          if (this._view != null && !this._view.allowNameChange && r.id !== this._view.roomIndex) {
+          let rollOverEvent = event;
+          if (this._view != null && !this._view.allowNameChange && rollOverEvent.id !== this._view.roomIndex) {
             this.removeView(this._view, false);
           }
-          this._rollOverObjectId = r.id;
+          this._rollOverObjectId = rollOverEvent.id;
           this.messageListener?.processWidgetMessage(
-            new RoomWidgetRoomObjectMessage(RoomWidgetRoomObjectMessage.GET_OBJECT_NAME, r.id, r.category),
+            new RoomWidgetRoomObjectMessage(
+              RoomWidgetRoomObjectMessage.GET_OBJECT_NAME,
+              rollOverEvent.id,
+              rollOverEvent.category,
+            ),
           );
         }
         break;
@@ -518,9 +555,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         if (this._view != null && this._view.roomIndex === event.id) {
           this.removeView(this._view, false);
         }
-        for (let r of this._avatarNameBubbles.getValues())
-          if (r.objectId === event.id) {
-            this.removeView(r, false);
+        for (let bubble of this._avatarNameBubbles.getValues())
+          if (bubble.objectId === event.id) {
+            this.removeView(bubble, false);
             break;
           }
         this.removeBreedPetViewsWithId(event.id);
@@ -531,28 +568,34 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         }
         break;
       case RoomWidgetPetBreedingEvent.PET_BREEDING: {
-        let r = event;
-        let petRoomObjectIdByWebId = this.findPetRoomObjectIdByWebId(r.ownPetId);
-        let petRoomObjectIdByWebId2 = this.findPetRoomObjectIdByWebId(r.otherPetId);
-        switch (r.state) {
+        let breedingEvent = event;
+        let ownPetRoomObjectId = this.findPetRoomObjectIdByWebId(breedingEvent.ownPetId);
+        let otherPetRoomObjectId = this.findPetRoomObjectIdByWebId(breedingEvent.otherPetId);
+        switch (breedingEvent.state) {
           case RoomWidgetPetBreedingEvent.TYPE_START:
-            this.showBreedMonsterPlantsConfirmationView(petRoomObjectIdByWebId, petRoomObjectIdByWebId2, false);
+            this.showBreedMonsterPlantsConfirmationView(ownPetRoomObjectId, otherPetRoomObjectId, false);
             break;
           case RoomWidgetPetBreedingEvent.TYPE_CANCEL:
-            this.cancelBreedingPets(petRoomObjectIdByWebId, petRoomObjectIdByWebId2);
+            this.cancelBreedingPets(ownPetRoomObjectId, otherPetRoomObjectId);
             break;
           case RoomWidgetPetBreedingEvent.TYPE_ACCEPT:
-            this.onBreedingPetsAccepted(petRoomObjectIdByWebId, petRoomObjectIdByWebId2);
+            this.onBreedingPetsAccepted(ownPetRoomObjectId, otherPetRoomObjectId);
             break;
           case RoomWidgetPetBreedingEvent.TYPE_REQUEST:
-            this.showBreedMonsterPlantsConfirmationView(petRoomObjectIdByWebId, petRoomObjectIdByWebId2, true);
+            this.showBreedMonsterPlantsConfirmationView(ownPetRoomObjectId, otherPetRoomObjectId, true);
             break;
         }
         break;
       }
       case RoomWidgetConfirmPetBreedingEvent.CONFIRM_PET_BREEDING: {
-        let r = event;
-        this.showConfirmPetBreedingView(r.pet1, r.pet2, r.nestId, r.rarityCategories, r.resultPetTypeId);
+        let confirmBreedingEvent = event;
+        this.showConfirmPetBreedingView(
+          confirmBreedingEvent.pet1,
+          confirmBreedingEvent.pet2,
+          confirmBreedingEvent.nestId,
+          confirmBreedingEvent.rarityCategories,
+          confirmBreedingEvent.resultPetTypeId,
+        );
         break;
       }
       case RoomWidgetConfirmPetBreedingResultEvent.CONFIRM_PET_BREEDING_RESULT:
@@ -590,12 +633,12 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._breedPetsResultView?.updatePlacingButtons();
         break;
       case RoomWidgetPetBreedingResultEvent.PET_BREEDING_RESULT: {
-        let r = event;
+        let breedingResultEvent = event;
         let breedPetsResultData = new BreedPetsResultData();
-        breedPetsResultData.populate(r.resultData);
-        let breedPetsResultData2 = new BreedPetsResultData();
-        breedPetsResultData2.populate(r.resultData2);
-        this.showBreedPetsResultView(breedPetsResultData, breedPetsResultData2);
+        breedPetsResultData.populate(breedingResultEvent.resultData);
+        let otherBreedPetsResultData = new BreedPetsResultData();
+        otherBreedPetsResultData.populate(breedingResultEvent.resultData2);
+        this.showBreedPetsResultView(breedPetsResultData, otherBreedPetsResultData);
         break;
       }
     }
@@ -604,7 +647,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   close() {
     this.removeView(this._view, false);
   }
-  removeView(contextInfoView, r) {
+  removeView(contextInfoView, delayed) {
     if (contextInfoView != null) {
       this._ownAvatarHighlighted = false;
       this.removeAvatarHighlightTimer();
@@ -612,7 +655,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this._ra92b77b915b24d = null;
       }
       if (this._hideViewsOnRemove || contextInfoView instanceof WiredAvatarMenuView) {
-        contextInfoView.hide(r);
+        contextInfoView.hide(delayed);
       } else {
         contextInfoView.dispose();
       }
@@ -636,19 +679,19 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this.checkUpdateNeed();
     }
   }
-  update(t) {
-    this.updateContextViewLocation(this._view, t);
+  update(time) {
+    this.updateContextViewLocation(this._view, time);
     if (this._decorateModeView?.isVisible()) {
-      this.updateContextViewLocation(this._decorateModeView, t);
+      this.updateContextViewLocation(this._decorateModeView, time);
     }
-    for (let r of [...this._avatarNameBubbles.getValues()].reverse())
-      if (this._rb96376ed09d9e7(r.objectId)) {
-        this.updateContextViewLocation(r, t, r.isGameRoomMode);
+    for (let bubble of [...this._avatarNameBubbles.getValues()].reverse())
+      if (this._rb96376ed09d9e7(bubble.objectId)) {
+        this.updateContextViewLocation(bubble, time, bubble.isGameRoomMode);
       } else {
-        this.removeView(r, false);
+        this.removeView(bubble, false);
       }
-    for (let r of this._useProductBubbles.getValues()) this.updateContextViewLocation(r, t);
-    for (let r of this._breedPetBubbles.getValues()) this.updateContextViewLocation(r, t);
+    for (let bubble of this._useProductBubbles.getValues()) this.updateContextViewLocation(bubble, time);
+    for (let bubble of this._breedPetBubbles.getValues()) this.updateContextViewLocation(bubble, time);
   }
   openTrainingView() {
     this.handler?.container?.events?.dispatchEvent?.(new RoomWidgetUpdateEvent("RWPCUE_OPEN_PET_TRAINING"));
@@ -660,7 +703,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     this.handler?.container?.avatarEditor?.openEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR, null, null, true);
     this.handler?.container?.avatarEditor?.loadOwnAvatarInEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR);
   }
-  openBotSkillConfigurationView(t, skillId, a) {
+  openBotSkillConfigurationView(botId, skillId, position) {
     let configurationView = this._botSkillConfigurationViews.getValue(skillId);
     if (configurationView == null) {
       switch (skillId) {
@@ -675,7 +718,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       }
       this._botSkillConfigurationViews.add(skillId, configurationView);
     }
-    configurationView.open(t, a);
+    configurationView.open(botId, position);
   }
   sendSignRequest(signId) {
     this.handler?.container?.roomSession?.sendSignMessage(signId);
@@ -807,11 +850,11 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       new ConfirmPetBreedingComposer(stuffId, petName, requestPetWebId, targetPetWebId),
     );
   }
-  showBreedPetsResultView(resultData, resultData2) {
+  showBreedPetsResultView(resultData, otherResultData) {
     if (this._breedPetsResultView == null) {
       this._breedPetsResultView = new BreedPetsResultView(this);
     }
-    this._breedPetsResultView.open(resultData, resultData2);
+    this._breedPetsResultView.open(resultData, otherResultData);
   }
   removeBreedPetsResultView(breedPetsResultView) {
     if (breedPetsResultView === this._breedPetsResultView) {
@@ -825,7 +868,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     }
     this._nestBreedingSuccessView.open(this.findPetRoomObjectIdByWebId(petWebId), rarityCategory);
   }
-  favouriteGroupUpdated(roomIndex, r, a, s) {
+  favouriteGroupUpdated(roomIndex, groupId, status, groupName) {
     if (this._view != null && this._view.roomIndex === roomIndex) {
       this.updateUserView(
         this._view.userId,
@@ -837,7 +880,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       );
     }
   }
-  setRelationshipStatus(userId, r) {
+  setRelationshipStatus(userId, relationshipStatusMap) {
     if (this._view != null && this._view.userId === userId) {
       this.updateUserView(
         this._view.userId,
@@ -849,7 +892,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       );
     }
   }
-  updateUserData(userId, r, a, s, o) {
+  updateUserData(userId, figure, achievementScore, customInfo, isOwnUser) {
     if (this._view != null && this._view.userId === userId) {
       this.updateUserView(
         this._view.userId,
@@ -875,14 +918,14 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     );
     let userDataByIndex =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(requestRoomObjectId) ?? null;
-    let userDataByIndex2 =
+    let targetUserData =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
-    if (userDataByIndex != null && userDataByIndex2 != null) {
+    if (userDataByIndex != null && targetUserData != null) {
       this.handler?.container?.connection?.send(
         new BreedPetsMessageComposer(
           BreedPetsMessageComposer.STATE_CANCEL,
           userDataByIndex.webID,
-          userDataByIndex2.webID,
+          targetUserData.webID,
         ),
       );
     }
@@ -890,14 +933,14 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   acceptBreedPets(requestRoomObjectId, targetRoomObjectId) {
     let userDataByIndex =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(requestRoomObjectId) ?? null;
-    let userDataByIndex2 =
+    let targetUserData =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
-    if (userDataByIndex != null && userDataByIndex2 != null) {
+    if (userDataByIndex != null && targetUserData != null) {
       this.handler?.container?.connection?.send(
         new BreedPetsMessageComposer(
           BreedPetsMessageComposer.STATE_ACCEPT,
           userDataByIndex.webID,
-          userDataByIndex2.webID,
+          targetUserData.webID,
         ),
       );
     }
@@ -905,14 +948,14 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   cancelBreedPets(requestRoomObjectId, targetRoomObjectId) {
     let userDataByIndex =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(requestRoomObjectId) ?? null;
-    let userDataByIndex2 =
+    let targetUserData =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
-    if (userDataByIndex != null && userDataByIndex2 != null) {
+    if (userDataByIndex != null && targetUserData != null) {
       this.handler?.container?.connection?.send(
         new BreedPetsMessageComposer(
           BreedPetsMessageComposer.STATE_CANCEL,
           userDataByIndex.webID,
-          userDataByIndex2.webID,
+          targetUserData.webID,
         ),
       );
     }
@@ -920,15 +963,11 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   breedPets(requestRoomObjectId, targetRoomObjectId) {
     let userDataByIndex =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(requestRoomObjectId) ?? null;
-    let userDataByIndex2 =
+    let targetUserData =
       this.handler?.container?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
-    if (userDataByIndex != null && userDataByIndex2 != null) {
+    if (userDataByIndex != null && targetUserData != null) {
       this.handler?.container?.connection?.send(
-        new BreedPetsMessageComposer(
-          BreedPetsMessageComposer.STATE_START,
-          userDataByIndex.webID,
-          userDataByIndex2.webID,
-        ),
+        new BreedPetsMessageComposer(BreedPetsMessageComposer.STATE_START, userDataByIndex.webID, targetUserData.webID),
       );
     }
   }
@@ -1019,9 +1058,9 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
                 );
               }
             };
-            for (let f of this._avatarNameBubbles.getValues())
-              if (f.userId === userId) {
-                this.removeView(f, false);
+            for (let bubble of this._avatarNameBubbles.getValues())
+              if (bubble.userId === userId) {
+                this.removeView(bubble, false);
                 break;
               }
           }
@@ -1031,7 +1070,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
             this._cachedContextInfoButtonView = new AvatarContextInfoButtonView(this);
           }
           this._view = this._cachedContextInfoButtonView;
-          let f = this.handler?.container?.sessionDataManager?.isBlocked(userId) ?? false;
+          let isBlocked = this.handler?.container?.sessionDataManager?.isBlocked(userId) ?? false;
           if ((this.handler?.container?.sessionDataManager?.userId ?? -1) === userId) {
             AvatarContextInfoButtonView.setup(
               this._view,
@@ -1041,7 +1080,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
               userType,
               allowNameChange,
               false,
-              f,
+              isBlocked,
             );
             if (this._ownAvatarHighlighted) {
               this.windowManager?.registerHintWindow(AvatarInfoWidget.HINT_WINDOW_AVATAR, this._view.window);
@@ -1059,7 +1098,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
               userType,
               allowNameChange,
               true,
-              f,
+              isBlocked,
             );
           }
         }
@@ -1160,7 +1199,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this.removeView(this._view, false);
     }
     this.removeUseProductViews();
-    let f = isSkillListUpdate && this._view == null && !forceOpen;
+    let skipMenuSetup = isSkillListUpdate && this._view == null && !forceOpen;
     if (
       forceOpen ||
       (this._view != null && this._view.userId === userId && !isSkillListUpdate) ||
@@ -1177,7 +1216,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         if (this._cachedRentableBotMenu == null) {
           this._cachedRentableBotMenu = new RentableBotMenuView(this);
         }
-        if (!f) {
+        if (!skipMenuSetup) {
           this._buttonsSetupRoomIndex = buttonsSetupRoomIndex;
           this._buttonsSetup = () => {
             if (this._cachedRentableBotMenu != null) {
@@ -1264,11 +1303,11 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   }
   removeBreedPetViewsWithId(objectId) {
     let matchingViews = [];
-    for (let a of this._breedPetBubbles.getValues())
-      if (a.objectId === objectId || a.requestRoomObjectId === objectId) {
-        matchingViews.push(a);
+    for (let view of this._breedPetBubbles.getValues())
+      if (view.objectId === objectId || view.requestRoomObjectId === objectId) {
+        matchingViews.push(view);
       }
-    for (let a of matchingViews) this.removeView(a, false);
+    for (let view of matchingViews) this.removeView(view, false);
   }
   checkUpdateNeed() {
     if (this._component != null) {
@@ -1285,17 +1324,17 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       }
     }
   }
-  updateContextViewLocation(view, r, isGameRoomMode = false) {
+  updateContextViewLocation(view, time, isGameRoomMode = false) {
     if (view == null || view.disposed) return;
-    let s = view;
+    let contextView = view;
     let messageType = isGameRoomMode
       ? RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_GAME_OBJECT_LOCATION
       : RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_OBJECT_LOCATION;
     let objectLocation = this.messageListener?.processWidgetMessage(
-      new RoomWidgetGetObjectLocationMessage(messageType, s.userId, s.userType),
+      new RoomWidgetGetObjectLocationMessage(messageType, contextView.userId, contextView.userType),
     );
     if (objectLocation != null) {
-      view.update(objectLocation.rectangle, objectLocation.screenLocation, r);
+      view.update(objectLocation.rectangle, objectLocation.screenLocation, time);
     }
   }
   findPetRoomObjectIdByWebId(petWebId) {
@@ -1358,8 +1397,8 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
   }, "onRoomObjectAdded");
   onRoomObjectRemoved = __name((event) => {
     if (event.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
-      for (let r of this._avatarNameBubbles.getValues().filter((bubble) => bubble.objectId === event.objectId))
-        this.removeView(r, false);
+      for (let bubble of this._avatarNameBubbles.getValues().filter((bubble) => bubble.objectId === event.objectId))
+        this.removeView(bubble, false);
       this.removeBreedPetViewsWithId(event.objectId);
       if (
         this._breedMonsterPlantsConfirmationView != null &&
@@ -1391,10 +1430,10 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
         this.removeUseProductConfirmationView();
       }
       this._breedPetsResultView?.roomObjectRemoved(event.objectId);
-      for (let r of this._useProductBubbles
+      for (let bubble of this._useProductBubbles
         .getValues()
         .filter((bubble) => bubble.requestRoomObjectId === event.objectId))
-        this.removeView(r, false);
+        this.removeView(bubble, false);
     }
   }, "onRoomObjectRemoved");
   onUserClickHandledEvent = __name((r43c33017e0df21) => {
@@ -1427,7 +1466,7 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     this.setupMenuView(r43c33017e0df21.index);
     let view = this._view;
     if (view == null) return;
-    let s =
+    let canGoBack =
       r43c33017e0df21.openMenu &&
       view !== this._cachedContextInfoButtonView &&
       (!(view instanceof RentableBotMenuView) || view._rc7622869ff6dc1());
@@ -1440,12 +1479,12 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
     this._r37bcc5e93a3469.initialize(
       view.userName,
       r43c33017e0df21.menu,
-      (o) => {
-        this._roomEvents?._r245e8ba13f7abd(true, r43c33017e0df21.index, o);
+      (menuItem) => {
+        this._roomEvents?._r245e8ba13f7abd(true, r43c33017e0df21.index, menuItem);
         this.removeView(this._view, false);
         this.checkUpdateNeed();
       },
-      s
+      canGoBack
         ? () => {
             let ra92b77b915b24d = this._ra92b77b915b24d;
             this.removeView(this._view, false);

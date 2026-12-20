@@ -3,8 +3,8 @@ var SetNewNavigatorWindowPreferencesMessageComposer = class {
     __name(this, "SetNewNavigatorWindowPreferencesMessageComposer");
   }
   _array = [];
-  constructor(e, t, r, a, s, o) {
-    this._array.push(e, t, r, a, s, o);
+  constructor(x, y, width, height, leftPaneHidden, resultsMode) {
+    this._array.push(x, y, width, height, leftPaneHidden, resultsMode);
   }
   getMessageArray() {
     return this._array ?? [];

@@ -29,10 +29,12 @@ var FurnitureEcotronBoxWidgetHandler = class {
     switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_ECOTRONBOX_WIDGET: {
         if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = roomWidgetMessage;
-        let model = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel();
+        let furniMessage = roomWidgetMessage;
+        let model = this._container?.roomEngine
+          ?.getRoomObject(furniMessage.roomId, furniMessage.id, furniMessage.category)
+          ?.getModel();
         if (model == null) return null;
-        this._objectId = t.id;
+        this._objectId = furniMessage.id;
         let string = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
         if (string == null) return null;
         let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
@@ -43,7 +45,7 @@ var FurnitureEcotronBoxWidgetHandler = class {
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetEcotronBoxDataUpdateEvent(
             RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO,
-            t.id,
+            furniMessage.id,
             string,
             className,
             isRoomOwner,
@@ -53,9 +55,9 @@ var FurnitureEcotronBoxWidgetHandler = class {
       }
       case RoomWidgetEcotronBoxOpenMessage.OPEN_ECOTRONBOX: {
         if (!(roomWidgetMessage instanceof RoomWidgetEcotronBoxOpenMessage)) break;
-        let t = roomWidgetMessage;
-        if (t.objectId !== this._objectId) return null;
-        this._container?.roomSession?.sendPresentOpenMessage(t.objectId);
+        let openMessage = roomWidgetMessage;
+        if (openMessage.objectId !== this._objectId) return null;
+        this._container?.roomSession?.sendPresentOpenMessage(openMessage.objectId);
         break;
       }
     }

@@ -23,7 +23,7 @@ var ClubBuyController = class {
     return this._catalog;
   }
   reset() {
-    for (let e of this._offers) e.dispose();
+    for (let offer of this._offers) offer.dispose();
     this._offers = [];
   }
   onOffers(clubOffersMessageParser) {
@@ -31,24 +31,24 @@ var ClubBuyController = class {
     this.reset();
     let vipOfferCount = 0;
     let lastVipOffer = null;
-    for (let s of clubOffersMessageParser.offers) {
+    for (let offer of clubOffersMessageParser.offers) {
       let clubBuyOfferData = new ClubBuyOfferData(
-        s.offerId,
-        s.productCode,
-        s.priceCredits,
-        s.priceActivityPoints,
-        s.priceActivityPointType,
-        s.vip,
-        s.months,
-        s.extraDays,
-        s.daysLeftAfterPurchase,
-        s.year,
-        s.month,
-        s.day,
-        s.isGiftable,
+        offer.offerId,
+        offer.productCode,
+        offer.priceCredits,
+        offer.priceActivityPoints,
+        offer.priceActivityPointType,
+        offer.vip,
+        offer.months,
+        offer.extraDays,
+        offer.daysLeftAfterPurchase,
+        offer.year,
+        offer.month,
+        offer.day,
+        offer.isGiftable,
       );
       this._offers.push(clubBuyOfferData);
-      if (s.vip) {
+      if (offer.vip) {
         vipOfferCount++;
         lastVipOffer = clubBuyOfferData;
       }
@@ -61,9 +61,9 @@ var ClubBuyController = class {
     this._visualization.reset();
     this._visualization.initClubType(this.getClubType());
     let promotedMonths = this.getPromotedMonths(this._visualization.isGift);
-    for (let s of this._offers)
-      if (!(s.months <= 0 || (promotedMonths.length > 0 && promotedMonths.indexOf(s.months) === -1))) {
-        this._visualization.showOffer(s);
+    for (let offerData of this._offers)
+      if (!(offerData.months <= 0 || (promotedMonths.length > 0 && promotedMonths.indexOf(offerData.months) === -1))) {
+        this._visualization.showOffer(offerData);
       }
   }
   unRegisterVisualization(vipBuyCatalogWidget) {
@@ -74,8 +74,8 @@ var ClubBuyController = class {
   registerVisualization(visualization) {
     this._visualization = visualization;
   }
-  requestOffers(e) {
-    this._catalog?.getHabboClubOffers(e);
+  requestOffers(requestSource) {
+    this._catalog?.getHabboClubOffers(requestSource);
   }
   showConfirmation(clubBuyOfferData, pageId) {
     this.closeConfirmation();
@@ -114,8 +114,8 @@ var ClubBuyController = class {
   get roomEngine() {
     return this._catalog?.roomEngine ?? null;
   }
-  getProductData(e) {
-    return this._catalog?.getProductData(e) ?? null;
+  getProductData(localizationId) {
+    return this._catalog?.getProductData(localizationId) ?? null;
   }
   getPurse() {
     return this._catalog?.getPurse() ?? null;

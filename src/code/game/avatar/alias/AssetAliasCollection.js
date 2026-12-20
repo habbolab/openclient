@@ -57,11 +57,11 @@ var AssetAliasCollection = class {
   getAssetByName(name) {
     let assetName = this.getAssetName(name);
     if (this._missingAssetNames[assetName]) return null;
-    let assetByName = this._assets?.getAssetByName(assetName) ?? null;
-    if (assetByName == null && !this._missingAssetNames[assetName]) {
+    let asset = this._assets?.getAssetByName(assetName) ?? null;
+    if (asset == null && !this._missingAssetNames[assetName]) {
       this._avatarRenderManager?.events?.dispatchEvent?.(new AvatarRenderAssetErrorEvent(assetName));
       this._missingAssetNames[assetName] = true;
     }
-    return assetByName;
+    return asset;
   }
 };

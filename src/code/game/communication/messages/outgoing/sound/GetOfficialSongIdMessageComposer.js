@@ -3,8 +3,8 @@ var GetOfficialSongIdMessageComposer = class {
     __name(this, "GetOfficialSongIdMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(songId) {
+    this._array.push(songId);
   }
   getMessageArray() {
     return this._array ?? [];

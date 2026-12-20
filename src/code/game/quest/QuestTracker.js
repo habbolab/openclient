@@ -87,8 +87,8 @@ var QuestTracker = class QuestTracker {
   startDefaultCampaign(defaultCampaign) {
     let integer = this._questEngine?.getInteger("new.identity", 0) ?? 0;
     if (this._questEngine == null || integer <= 0 || defaultCampaign === "" || this._startQuestTimeout != null) return;
-    let integer2 = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
-    this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), integer2 * 1e3);
+    let startDelaySeconds = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
+    this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), startDelaySeconds * 1e3);
   }
   onRoomExit() {
     if (this._window == null || !this._window.visible) return;
@@ -147,10 +147,10 @@ var QuestTracker = class QuestTracker {
       switch ((this._progressBar?.updateView(deltaMs), this._trackerAnimationStatus)) {
         case QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_IN: {
           let defaultLocationX = this.getDefaultLocationX();
-          let r = this._window.x - defaultLocationX;
-          if (r > 0) {
-            let a = Math.max(1, Math.round(r * deltaMs * QuestTracker.TRACKER_SLIDE_IN_SPEED));
-            this._window.x -= a;
+          let distance = this._window.x - defaultLocationX;
+          if (distance > 0) {
+            let step = Math.max(1, Math.round(distance * deltaMs * QuestTracker.TRACKER_SLIDE_IN_SPEED));
+            this._window.x -= step;
           } else {
             this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
             this._window.x = defaultLocationX;
@@ -159,10 +159,10 @@ var QuestTracker = class QuestTracker {
         }
         case QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_OUT: {
           let outScreenLocationX = this.getOutScreenLocationX();
-          let r = this._window.width - this._window.x;
-          if (r > 0) {
-            let a = Math.max(1, Math.round((deltaMs * QuestTracker.TRACKER_SLIDE_OUT_SPEED) / r));
-            this._window.x += a;
+          let distance = this._window.width - this._window.x;
+          if (distance > 0) {
+            let step = Math.max(1, Math.round((deltaMs * QuestTracker.TRACKER_SLIDE_OUT_SPEED) / distance));
+            this._window.x += step;
           } else {
             this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
             this._window.x = outScreenLocationX;

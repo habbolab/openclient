@@ -39,14 +39,18 @@ var FurnitureBackgroundColorWidgetHandler = class {
     switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_BACKGROUND_COLOR: {
         if (!this.validateRights()) return;
-        let t = event;
-        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+        let requestEvent = event;
+        let roomObject = this._container?.roomEngine?.getRoomObject(
+          requestEvent.roomId,
+          requestEvent.objectId,
+          requestEvent.category,
+        );
         let model = roomObject?.getModel();
         if (roomObject == null || model == null) return;
         let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_HUE);
-        let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION);
-        let number3 = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_LIGHTNESS);
-        this._widget?.open(roomObject.getId(), number, number2, number3);
+        let saturation = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_SATURATION);
+        let lightness = model.getNumber(RoomObjectVariableEnum.FURNITURE_ROOM_BACKGROUND_COLOR_LIGHTNESS);
+        this._widget?.open(roomObject.getId(), number, saturation, lightness);
         break;
       }
     }

@@ -214,13 +214,13 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
   applyMannequinOutfit(figure, mannequinFigure) {
     let avatarRenderManager_ = this.handler.container?.avatarRenderManager_;
     let figureContainer = avatarRenderManager_?.createFigureContainer(figure) ?? null;
-    let figureContainer2 = avatarRenderManager_?.createFigureContainer(mannequinFigure) ?? null;
-    for (let o of MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES) figureContainer?.removePart(o);
-    for (let o of figureContainer2?.getPartTypeIds() ?? [])
+    let mannequinContainer = avatarRenderManager_?.createFigureContainer(mannequinFigure) ?? null;
+    for (let partType of MannequinWidget.MANNEQUIN_CLOTHING_PART_TYPES) figureContainer?.removePart(partType);
+    for (let partType of mannequinContainer?.getPartTypeIds() ?? [])
       figureContainer?.updatePart(
-        o,
-        figureContainer2?.getPartSetId(o) ?? 0,
-        figureContainer2?.getPartColorIds(o) ?? [],
+        partType,
+        mannequinContainer?.getPartSetId(partType) ?? 0,
+        mannequinContainer?.getPartColorIds(partType) ?? [],
       );
     return figureContainer;
   }
@@ -273,39 +273,39 @@ var MannequinWidget = class MannequinWidget extends RoomWidgetBase {
   }
   setOutfitNameState(nameState) {
     this._nameState = nameState;
-    let childByName = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
-    if (childByName != null)
+    let nameInput = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
+    if (nameInput != null)
       switch (nameState) {
         case MannequinWidget.NAME_STATE_HINT:
-          childByName.text =
+          nameInput.text =
             this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
-          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
-          childByName.italic = true;
+          nameInput.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
+          nameInput.italic = true;
           break;
         case MannequinWidget.NAME_STATE_WRITING:
-          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_WRITING;
-          childByName.italic = false;
+          nameInput.textColor = MannequinWidget.NAME_TEXT_COLOR_WRITING;
+          nameInput.italic = false;
           break;
         case MannequinWidget.NAME_STATE_SAVED:
-          childByName.text = this._savedOutfitName;
-          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_SAVED;
-          childByName.italic = false;
+          nameInput.text = this._savedOutfitName;
+          nameInput.textColor = MannequinWidget.NAME_TEXT_COLOR_SAVED;
+          nameInput.italic = false;
           break;
         default:
-          childByName.text =
+          nameInput.text =
             this.handler.container?.localization?.getLocalization("mannequin.widget.set_name_hint") ?? "";
-          childByName.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
+          nameInput.textColor = MannequinWidget.NAME_TEXT_COLOR_HINT;
           break;
       }
-    let childByName2 = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SHOW);
-    if (childByName2 != null && this._savedOutfitName !== "") {
-      childByName2.text = `'${this._savedOutfitName}'`;
+    let nameDisplay = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SHOW);
+    if (nameDisplay != null && this._savedOutfitName !== "") {
+      nameDisplay.text = `'${this._savedOutfitName}'`;
     }
   }
   clearNameField() {
-    let childByName = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
-    if (childByName != null) {
-      childByName.text = "";
+    let nameInput = this._window?.findChildByName(MannequinWidget.ELEM_OUTFIT_NAME_SET);
+    if (nameInput != null) {
+      nameInput.text = "";
     }
   }
   saveOutfit() {

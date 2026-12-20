@@ -17,11 +17,11 @@ var VariableFxPreviewBlockPreset = class VariableFxPreviewBlockPreset extends Wi
     this._previewPreset = previewPreset;
     let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
     textParam.textColor = this._presetWiredStyle.softTextColor;
-    let textParam2 = new TextParam(TextParam.MODE_STRETCH, false);
-    textParam2.textColor = this._presetWiredStyle.softTextColor;
+    let stretchTextParam = new TextParam(TextParam.MODE_STRETCH, false);
+    stretchTextParam.textColor = this._presetWiredStyle.softTextColor;
     this._window = this._presetManager.createLayout("growing_container_view");
     this._previewLabel = this._presetManager.createText("${wiredfurni.params.variablefx.preview}", textParam);
-    this._zoomLabel = this._presetManager.createText("", textParam2);
+    this._zoomLabel = this._presetManager.createText("", stretchTextParam);
     this._randomizeButton = this._presetManager.createAssetButtonPreset(
       "variablefx_randomize",
       "${wiredfurni.params.variablefx.preview.randomize}",

@@ -8,7 +8,7 @@ var UIClosed = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(index) {
     return "wiredfurni.params.sources.furni.title.wired_ui";
   }
   advancedAlwaysVisible() {

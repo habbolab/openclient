@@ -61,13 +61,13 @@ var FurnitureGuildCustomizedLogic = class FurnitureGuildCustomizedLogic extends 
       ?.getModelController()
       ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_GUILD_ID, Number.parseInt(guildId, 10));
   }
-  updateGuildColors(color1, color2) {
+  updateGuildColors(color1, secondColor) {
     this.object
       ?.getModelController()
       ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1, Number.parseInt(color1, 16));
     this.object
       ?.getModelController()
-      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2, Number.parseInt(color2, 16));
+      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2, Number.parseInt(secondColor, 16));
   }
   updateGuildBadge(badgeCode) {
     if (this.object != null) {

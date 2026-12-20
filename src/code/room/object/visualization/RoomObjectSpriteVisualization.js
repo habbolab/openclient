@@ -31,7 +31,7 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
       this._assetCollection.addReference();
     }
   }
-  setExternalBaseUrls(e, t, r) {}
+  setExternalBaseUrls(baseUrl, extraDataUrl, useExtraDataService) {}
   get updateId() {
     return this._updateId;
   }
@@ -74,7 +74,7 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   set object(object) {
     this._object = object;
   }
-  update(roomGeometry, t, r, a) {}
+  update(roomGeometry, time, needsUpdate, skipUpdate) {}
   increaseUpdateId() {
     this._updateId++;
   }
@@ -99,35 +99,35 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
       let spriteImageData = this.getSpriteImageData(sprite);
       if (spriteImageData == null) continue;
       let bitmapData = spriteImageData.bitmapData;
-      let u = sprite.offsetX - spriteImageData.filterPaddingX;
-      let p = sprite.offsetY - spriteImageData.filterPaddingY;
-      let m = u + bitmapData.width;
-      let v = p + bitmapData.height;
+      let left = sprite.offsetX - spriteImageData.filterPaddingX;
+      let top = sprite.offsetY - spriteImageData.filterPaddingY;
+      let right = left + bitmapData.width;
+      let bottom = top + bitmapData.height;
       spriteImages.push(spriteImageData);
       if (!hasBounds) {
-        flashRectangle.left = u;
-        flashRectangle.top = p;
-        flashRectangle.right = m;
-        flashRectangle.bottom = v;
+        flashRectangle.left = left;
+        flashRectangle.top = top;
+        flashRectangle.right = right;
+        flashRectangle.bottom = bottom;
         hasBounds = true;
         continue;
       }
-      if (u < flashRectangle.left) {
-        flashRectangle.left = u;
+      if (left < flashRectangle.left) {
+        flashRectangle.left = left;
       }
-      if (p < flashRectangle.top) {
-        flashRectangle.top = p;
+      if (top < flashRectangle.top) {
+        flashRectangle.top = top;
       }
-      if (m > flashRectangle.right) {
-        flashRectangle.right = m;
+      if (right > flashRectangle.right) {
+        flashRectangle.right = right;
       }
-      if (v > flashRectangle.bottom) {
-        flashRectangle.bottom = v;
+      if (bottom > flashRectangle.bottom) {
+        flashRectangle.bottom = bottom;
       }
     }
     if (!hasBounds || flashRectangle.width * flashRectangle.height === 0) return null;
     if (spriteImages.length > 1) {
-      spriteImages.sort((f, l) => f.sourceSprite.relativeDepth - l.sourceSprite.relativeDepth);
+      spriteImages.sort((first, second) => first.sourceSprite.relativeDepth - second.sourceSprite.relativeDepth);
       spriteImages.reverse();
     }
     let canvas;
@@ -144,25 +144,25 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
         let spriteBitmap = spriteImageData.bitmapData;
         if (spriteBitmap == null) continue;
         let color = sourceSprite.color;
-        let u = color >> 16;
-        let p = (color >> 8) & 255;
-        let m = color & 255;
-        let v = null;
-        if (u < 255 || p < 255 || m < 255) {
-          colorTransform.redMultiplier = this.normalizeColourComponent(u);
-          colorTransform.greenMultiplier = this.normalizeColourComponent(p);
-          colorTransform.blueMultiplier = this.normalizeColourComponent(m);
+        let red = color >> 16;
+        let green = (color >> 8) & 255;
+        let blue = color & 255;
+        let appliedColorTransform = null;
+        if (red < 255 || green < 255 || blue < 255) {
+          colorTransform.redMultiplier = this.normalizeColourComponent(red);
+          colorTransform.greenMultiplier = this.normalizeColourComponent(green);
+          colorTransform.blueMultiplier = this.normalizeColourComponent(blue);
           colorTransform.alphaMultiplier = spriteImageData.alphaApplied
             ? 1
             : this.normalizeColourComponent(sourceSprite.alpha);
-          v = colorTransform;
+          appliedColorTransform = colorTransform;
         } else {
           if (sourceSprite.alpha < 255 && !spriteImageData.alphaApplied) {
             colorTransform.redMultiplier = 1;
             colorTransform.greenMultiplier = 1;
             colorTransform.blueMultiplier = 1;
             colorTransform.alphaMultiplier = this.normalizeColourComponent(sourceSprite.alpha);
-            v = colorTransform;
+            appliedColorTransform = colorTransform;
           }
         }
         if (fillColor === 0 && sourceSprite.blendMode === BlendMode.ADD) {
@@ -181,7 +181,7 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
           sourceSprite.offsetX - spriteImageData.filterPaddingX - flashRectangle.left,
           sourceSprite.offsetY - spriteImageData.filterPaddingY - flashRectangle.top,
         );
-        canvas.draw(spriteBitmap, flashMatrix, v, sourceSprite.blendMode, null, false);
+        canvas.draw(spriteBitmap, flashMatrix, appliedColorTransform, sourceSprite.blendMode, null, false);
       } catch {
         continue;
       }
@@ -242,12 +242,12 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
         filterPaddingY: filtered.filterPaddingY,
         alphaApplied: false,
       };
-    let { filterPaddingX: filterPadding, filterPaddingY: filterPadding2 } = this.getFilterPadding(supportedFilters);
+    let { filterPaddingX: filterPadding, filterPaddingY } = this.getFilterPadding(supportedFilters);
     let paddedBitmap;
     try {
       paddedBitmap = new BitmapData(
         spriteBitmap.width + filterPadding * 2,
-        spriteBitmap.height + filterPadding2 * 2,
+        spriteBitmap.height + filterPaddingY * 2,
         true,
         0,
       );
@@ -261,7 +261,7 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
       };
     }
     let flashMatrix = new FlashMatrix();
-    flashMatrix.translate(filterPadding, filterPadding2);
+    flashMatrix.translate(filterPadding, filterPaddingY);
     paddedBitmap.draw(spriteBitmap, flashMatrix);
     for (let filter of supportedFilters)
       paddedBitmap.applyFilter(paddedBitmap, paddedBitmap.rect, RoomObjectSpriteVisualization.FILTER_ORIGIN, filter);
@@ -269,7 +269,7 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
       sourceSprite: sprite,
       bitmapData: paddedBitmap,
       filterPaddingX: filterPadding,
-      filterPaddingY: filterPadding2,
+      filterPaddingY,
       alphaApplied: false,
     };
   }

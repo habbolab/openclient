@@ -42,12 +42,16 @@ var AdManager = class AdManager extends Component {
     if (property !== "") {
       Security.loadPolicyFile(`http://${property}/crossdomain.xml`);
     }
-    let property2 = this.getProperty("billboard.adwarning.left.url");
-    let property3 = this.getProperty("billboard.adwarning.right.url");
+    let adWarningLeftUrl = this.getProperty("billboard.adwarning.left.url");
+    let adWarningRightUrl = this.getProperty("billboard.adwarning.right.url");
     let imageLibraryUrl = this.getProperty("image.library.url");
-    if (property2 !== "" && property3 !== "") {
-      this.loadImageAsset("adWarningL", `${imageLibraryUrl}${property2}`, this.adWarningLeftReady.bind(this));
-      this.loadImageAsset("adWarningRight", `${imageLibraryUrl}${property3}`, this.adWarningRightReady.bind(this));
+    if (adWarningLeftUrl !== "" && adWarningRightUrl !== "") {
+      this.loadImageAsset("adWarningL", `${imageLibraryUrl}${adWarningLeftUrl}`, this.adWarningLeftReady.bind(this));
+      this.loadImageAsset(
+        "adWarningRight",
+        `${imageLibraryUrl}${adWarningRightUrl}`,
+        this.adWarningRightReady.bind(this),
+      );
     }
     if (ExternalInterface.available) {
       ExternalInterface.addCallback(AdManager.INTERSTITIAL_COMPLETE_CALLBACK, (...args) => {
@@ -157,15 +161,15 @@ var AdManager = class AdManager extends Component {
   }
   emulateBackgroundTransparency(bitmapData) {
     if (bitmapData == null) return null;
-    let bitmapData2 = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
-    for (let i = 0; i < bitmapData2.height; i++)
-      for (let j = 0; j < bitmapData2.width; j++) {
+    let transparentBitmapData = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
+    for (let i = 0; i < transparentBitmapData.height; i++)
+      for (let j = 0; j < transparentBitmapData.width; j++) {
         let pixel32 = bitmapData.getPixel32(j, i);
         if (pixel32 !== 4294967295) {
-          bitmapData2.setPixel32(j, i, pixel32);
+          transparentBitmapData.setPixel32(j, i, pixel32);
         }
       }
-    return bitmapData2;
+    return transparentBitmapData;
   }
   isValidAdImage(bitmap) {
     return bitmap != null && (bitmap.width > 1 || bitmap.height > 1);

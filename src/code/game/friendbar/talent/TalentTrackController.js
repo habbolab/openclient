@@ -216,15 +216,15 @@ var TalentTrackController = class TalentTrackController {
     return taskPane;
   }
   setCaption(name, caption) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.caption = caption;
+    let child = this._window?.findChildByName(name);
+    if (child != null) {
+      child.caption = caption;
     }
   }
   setChildCaption(parent, name, caption) {
-    let childByName = parent.findChildByName(name);
-    if (childByName != null) {
-      childByName.caption = caption;
+    let child = parent.findChildByName(name);
+    if (child != null) {
+      child.caption = caption;
     }
   }
   showAvatarInContainer(container, visible) {
@@ -299,10 +299,10 @@ var TalentTrackController = class TalentTrackController {
       this._panorama.scrollH = 0;
       return;
     }
-    let listItemByName = this._panorama.getListItemByName(TalentTrackController.LEVEL_PANE_PREFIX + level);
-    if (listItemByName != null) {
+    let levelPane = this._panorama.getListItemByName(TalentTrackController.LEVEL_PANE_PREFIX + level);
+    if (levelPane != null) {
       this._panorama.scrollH = MathUtil.map(
-        listItemByName.x - 20,
+        levelPane.x - 20,
         0,
         this._panorama.scrollableRegion.width - this._panorama.visibleRegion.width,
         0,

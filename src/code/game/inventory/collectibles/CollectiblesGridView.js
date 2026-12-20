@@ -104,21 +104,21 @@ var CollectiblesGridView = class {
     this._currentPage = Math.max(0, Math.min(this._currentPage, pageCount - 1));
     if (pageCount !== this._pages.numListItems) {
       for (let i = 0; i < this._pages.numListItems; i++) {
-        let r = this._pages.getListItemAt(i);
-        r?.removeEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
-        r?.removeEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
-        r?.removeEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
+        let pageItem = this._pages.getListItemAt(i);
+        pageItem?.removeEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
+        pageItem?.removeEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
+        pageItem?.removeEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
       }
       this._pages.destroyListItems();
       for (let i = 0; i < pageCount; i++) {
-        let r = this._pageTemplate.clone();
-        if (r != null) {
-          r.addEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
-          r.addEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
-          r.addEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
-          r.id = i;
-          r.name = `page_${i}`;
-          this._pages.addListItem(r);
+        let pageItem = this._pageTemplate.clone();
+        if (pageItem != null) {
+          pageItem.addEventListener(WindowMouseEvent.CLICK, this.onPageEventProc);
+          pageItem.addEventListener(WindowMouseEvent.OVER, this.onPageEventProc);
+          pageItem.addEventListener(WindowMouseEvent.OUT, this.onPageEventProc);
+          pageItem.id = i;
+          pageItem.name = `page_${i}`;
+          this._pages.addListItem(pageItem);
         }
       }
     }

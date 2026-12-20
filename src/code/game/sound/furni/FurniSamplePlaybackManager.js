@@ -49,8 +49,8 @@ var FurniSamplePlaybackManager = class {
         this.onRoomObjectChangeSamplePitchEvent,
       );
       this._roomEvents = null;
-      for (let e of this._sampleIdByObject.getKeys()) this.removeSampleForFurni(e);
-      for (let e of this._loadingSamples.getKeys()) this.removeSampleLoadListeners(e);
+      for (let objectId of this._sampleIdByObject.getKeys()) this.removeSampleForFurni(objectId);
+      for (let sample of this._loadingSamples.getKeys()) this.removeSampleLoadListeners(sample);
       this._loadedSamples.dispose();
       this._loadingSamples.dispose();
       this._objectsAwaitingSample.dispose();
@@ -102,10 +102,10 @@ var FurniSamplePlaybackManager = class {
       this.onSampleLoadComplete(objectId, sampleId, value);
       return;
     }
-    let value2 = this._objectsAwaitingSample.getValue(sampleId);
-    if (value2 != null) {
-      if (!value2.includes(objectId)) {
-        value2.push(objectId);
+    let awaitingObjectIds = this._objectsAwaitingSample.getValue(sampleId);
+    if (awaitingObjectIds != null) {
+      if (!awaitingObjectIds.includes(objectId)) {
+        awaitingObjectIds.push(objectId);
       }
       return;
     }

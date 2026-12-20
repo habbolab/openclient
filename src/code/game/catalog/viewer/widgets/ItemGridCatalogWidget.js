@@ -1,6 +1,6 @@
 var ItemGridCatalogWidget = class extends CatalogWidget {
-  constructor(t, roomSession, catalogType) {
-    super(t);
+  constructor(window, roomSession, catalogType) {
+    super(window);
     this._roomSession = roomSession;
     this._catalogType = catalogType;
   }
@@ -113,60 +113,63 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
     }
     return true;
   }
-  onDragAndDropDone(t, r) {
-    if (!(this.disposed || !t)) {
-      this.events?.dispatchEvent?.(new CatalogWidgetInitPurchaseEvent(false, r));
+  onDragAndDropDone(success, userName) {
+    if (!(this.disposed || !success)) {
+      this.events?.dispatchEvent?.(new CatalogWidgetInitPurchaseEvent(false, userName));
     }
   }
   populateItemGrid() {
     let isColourGrouping = this.page?.layoutCode === "default_3x3_color_grouping";
     let groupIndexByName = {};
     let displayedOffers = [];
-    for (let o of this.page?.offers ?? []) {
-      if (!isColourGrouping || !o.product?.furnitureData || !o.product.isColorable) {
-        displayedOffers.push(o);
+    for (let offer of this.page?.offers ?? []) {
+      if (!isColourGrouping || !offer.product?.furnitureData || !offer.product.isColorable) {
+        displayedOffers.push(offer);
         continue;
       }
-      let [d, colourIndexText] = o.product.furnitureData.fullName.split("*");
+      let [baseName, colourIndexText] = offer.product.furnitureData.fullName.split("*");
       let colourIndex = Number(colourIndexText);
-      this._itemColors[d] ??= [];
+      this._itemColors[baseName] ??= [];
       let colour = 16777215;
-      for (let furnitureColour of o.product.furnitureData.colours)
+      for (let furnitureColour of offer.product.furnitureData.colours)
         if (furnitureColour !== 16777215) {
           colour = furnitureColour;
         }
-      if (this._itemColors[d].indexOf(colour) === -1) {
-        this._itemColors[d][colourIndex] = colour;
+      if (this._itemColors[baseName].indexOf(colour) === -1) {
+        this._itemColors[baseName][colourIndex] = colour;
       }
-      if (groupIndexByName[d] == null) {
-        groupIndexByName[d] = displayedOffers.length;
-        displayedOffers.push(o);
+      if (groupIndexByName[baseName] == null) {
+        groupIndexByName[baseName] = displayedOffers.length;
+        displayedOffers.push(offer);
       } else {
-        if (d.indexOf("bc_") === 0 && (colour === 16777215 || colour === 16777214)) {
-          displayedOffers[groupIndexByName[d]] = o;
+        if (baseName.indexOf("bc_") === 0 && (colour === 16777215 || colour === 16777214)) {
+          displayedOffers[groupIndexByName[baseName]] = offer;
         }
       }
     }
     let gridOffers = [];
-    for (let o of this.page?.offers ?? []) {
-      let d =
-        !isColourGrouping || !o.product?.furnitureData || !o.product.isColorable || displayedOffers.indexOf(o) !== -1;
-      if (d) {
-        let gridItem = this.createGridItem(o.gridItem);
-        if (gridItem != null && o.gridItem != null) {
-          o.gridItem.view = gridItem;
+    for (let offer of this.page?.offers ?? []) {
+      let isDisplayed =
+        !isColourGrouping ||
+        !offer.product?.furnitureData ||
+        !offer.product.isColorable ||
+        displayedOffers.indexOf(offer) !== -1;
+      if (isDisplayed) {
+        let gridItem = this.createGridItem(offer.gridItem);
+        if (gridItem != null && offer.gridItem != null) {
+          offer.gridItem.view = gridItem;
         }
       }
-      if (o.gridItem != null) {
-        o.gridItem.setDraggable(this.page?.allowDragging ?? false);
-        o.gridItem.grid = this;
+      if (offer.gridItem != null) {
+        offer.gridItem.setDraggable(this.page?.allowDragging ?? false);
+        offer.gridItem.grid = this;
       }
-      if (o.pricingModel === "pricing_model_bundle" && o.productContainer instanceof BundleProductContainer) {
+      if (offer.pricingModel === "pricing_model_bundle" && offer.productContainer instanceof BundleProductContainer) {
         this._bundleCounter++;
-        o.productContainer.setBundleCounter?.(this._bundleCounter);
+        offer.productContainer.setBundleCounter?.(this._bundleCounter);
       }
-      if (d) {
-        gridOffers.push(o);
+      if (isDisplayed) {
+        gridOffers.push(offer);
       }
     }
     return gridOffers;
@@ -281,9 +284,9 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
   }, "onGuildSelected");
   onColourIndex = __name((event) => {
     let selectedOffer = null;
-    for (let o of this.page?.offers ?? [])
-      if (o.gridItem === this._selectedGridItem && o.gridItem?.view != null) {
-        selectedOffer = o;
+    for (let offer of this.page?.offers ?? [])
+      if (offer.gridItem === this._selectedGridItem && offer.gridItem?.view != null) {
+        selectedOffer = offer;
         break;
       }
     if (selectedOffer?.product?.isColorable !== true || selectedOffer.product.furnitureData == null) return;
@@ -291,11 +294,11 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
     if (view == null) return;
     selectedOffer.gridItem.view = null;
     let fullName = `${selectedOffer.product.furnitureData.fullName.split("*")[0]}*${event.index + 1}`;
-    for (let o of this.page?.offers ?? [])
-      if (o.product?.furnitureData?.fullName === fullName && o.gridItem != null) {
-        o.gridItem.view = view;
-        this.select(o.gridItem, false);
-        this.loadGraphics(o);
+    for (let offer of this.page?.offers ?? [])
+      if (offer.product?.furnitureData?.fullName === fullName && offer.gridItem != null) {
+        offer.gridItem.view = view;
+        this.select(offer.gridItem, false);
+        this.loadGraphics(offer);
         break;
       }
   }, "onColourIndex");

@@ -132,14 +132,11 @@ var MusicInventoryGridItem = class MusicInventoryGridItem {
     this.assignBitmapDataToButton("button_play_pause", "image_button_play_pause", bitmapData);
   }
   assignBitmapDataToButton(buttonName, imageName, bitmapData) {
-    let childByName = this._window
-      ?.getChildByName("action_buttons")
-      ?.getChildByName(buttonName)
-      ?.getChildByName(imageName);
-    if (childByName != null) {
-      childByName.bitmap = bitmapData.clone();
-      childByName.width = bitmapData.width;
-      childByName.height = bitmapData.height;
+    let image = this._window?.getChildByName("action_buttons")?.getChildByName(buttonName)?.getChildByName(imageName);
+    if (image != null) {
+      image.bitmap = bitmapData.clone();
+      image.width = bitmapData.width;
+      image.height = bitmapData.height;
     }
   }
   assignAssetByNameToElement(assetName, bitmapWrapperController) {

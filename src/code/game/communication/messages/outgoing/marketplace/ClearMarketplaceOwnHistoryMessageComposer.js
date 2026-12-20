@@ -3,8 +3,8 @@ var ClearMarketplaceOwnHistoryMessageComposer = class {
     __name(this, "ClearMarketplaceOwnHistoryMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(pendingOfferId) {
+    this._array.push(pendingOfferId);
   }
   getMessageArray() {
     return this._array ?? [];

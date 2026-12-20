@@ -43,7 +43,7 @@ function arabicPresentationForms(range) {
       }),
       0,
     );
-    var contextParams2 = new ContextParams(
+    var charContextParams = new ContextParams(
       rangeTokens.map(function (token) {
         return token.char;
       }),
@@ -52,12 +52,12 @@ function arabicPresentationForms(range) {
     rangeTokens.forEach(function (token, index) {
       if (!isTashkeelArabicChar(token.char)) {
         contextParams.setCurrentIndex(index);
-        contextParams2.setCurrentIndex(index);
+        charContextParams.setCurrentIndex(index);
         var joinFlags = 0;
-        if (willConnectPrev(contextParams2)) {
+        if (willConnectPrev(charContextParams)) {
           joinFlags |= 1;
         }
-        if (willConnectNext(contextParams2)) {
+        if (willConnectNext(charContextParams)) {
           joinFlags |= 2;
         }
         var feature;

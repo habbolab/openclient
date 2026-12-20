@@ -10,7 +10,7 @@ var AvatarFurnitureVisualizationData = class extends FurnitureVisualizationData 
     super.dispose();
     this._avatarRenderData.dispose();
   }
-  getAvatar(e, t, r = null, unknownIHabboAvatar1 = null, s = null) {
-    return this._avatarRenderData.getAvatar(e, t, r, unknownIHabboAvatar1, s);
+  getAvatar(figure, scale, gender = null, unknownIHabboAvatar1 = null, effectListener = null) {
+    return this._avatarRenderData.getAvatar(figure, scale, gender, unknownIHabboAvatar1, effectListener);
   }
 };

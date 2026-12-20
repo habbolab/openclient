@@ -147,7 +147,7 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
       this._previewerDisposed = true;
     }
   }
-  avatarImageReady(t) {
+  avatarImageReady(figure) {
     if (!(this._previewerDisposed || this.stage == null || this.updateGrids != null)) {
       this.updateGrids = requestAnimationFrame(() => {
         this.updateGrids = null;
@@ -170,7 +170,7 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
       }
     }
   }
-  nameChangeCompleted(t = false) {
+  nameChangeCompleted(nameChangeCompleted = false) {
     this._context.editorFinished();
   }
   showHideGrid(visible = false) {
@@ -195,10 +195,10 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
       this._saveButton.visible = visible;
     }
   }
-  onRandomize = __name((t) => {
+  onRandomize = __name((event) => {
     this.setRandomFigure();
   }, "onRandomize");
-  onAddedToStage = __name((t) => {
+  onAddedToStage = __name((event) => {
     this.addFigureImage();
     this.addHeaders();
     this.addGenderButtons();
@@ -219,7 +219,7 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
       this._maleRadioButton.selected = true;
     }
   }, "onAddedToStage");
-  handleRemovedFromStage = __name((t) => {
+  handleRemovedFromStage = __name((event) => {
     this.initSelectionsForGender();
   }, "handleRemovedFromStage");
   initSelectionsForGender() {
@@ -241,12 +241,12 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     onboardingBitmap.x = this._figureContainer.x + 35;
     onboardingBitmap.y = 290;
     onboardingBitmap.blendMode = "overlay";
-    let onboardingBitmap2 = createOnboardingBitmap("avatar_glow_png");
-    onboardingBitmap2.x = this._figureContainer.x - 55;
-    onboardingBitmap2.y = 90;
-    onboardingBitmap2.blendMode = BlendMode.ADD;
+    let glowBitmap = createOnboardingBitmap("avatar_glow_png");
+    glowBitmap.x = this._figureContainer.x - 55;
+    glowBitmap.y = 90;
+    glowBitmap.blendMode = BlendMode.ADD;
     this.addChild(onboardingBitmap);
-    this.addChild(onboardingBitmap2);
+    this.addChild(glowBitmap);
     this.addChild(this._figureContainer);
     this._cloudsAnimation = new RandomAvatarCloudsAnimation();
     this._cloudsAnimation.x = this._figureContainer.x;
@@ -270,7 +270,7 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     textField.x = 35;
     textField.y = 5;
     this.addChild(textField);
-    let textField2 = LoaderUI.createTextField(
+    let colourHeader = LoaderUI.createTextField(
       "headerText",
       24,
       LoaderUI.HITCH_TEXT_BODY_COLOUR,
@@ -279,13 +279,13 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
       false,
       false,
     );
-    textField2.width = 300;
-    textField2.thickness = 50;
-    textField2.htmlText = this._context.getLocalization("onboarding.your.colour", "Choose colour");
-    textField2.x = 370;
-    textField2.y = 5;
-    this.addChild(textField2);
-    let textField3 = LoaderUI.createTextField(
+    colourHeader.width = 300;
+    colourHeader.thickness = 50;
+    colourHeader.htmlText = this._context.getLocalization("onboarding.your.colour", "Choose colour");
+    colourHeader.x = 370;
+    colourHeader.y = 5;
+    this.addChild(colourHeader);
+    let habboHeader = LoaderUI.createTextField(
       "headerText",
       24,
       LoaderUI.HITCH_TEXT_BODY_COLOUR,
@@ -294,12 +294,12 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
       false,
       false,
     );
-    textField3.width = 300;
-    textField3.thickness = 50;
-    textField3.htmlText = this._context.getLocalization("onboarding.this.is.your.habbo", "This is your Habbo");
-    textField3.x = 650;
-    textField3.y = 5;
-    this.addChild(textField3);
+    habboHeader.width = 300;
+    habboHeader.thickness = 50;
+    habboHeader.htmlText = this._context.getLocalization("onboarding.this.is.your.habbo", "This is your Habbo");
+    habboHeader.x = 650;
+    habboHeader.y = 5;
+    this.addChild(habboHeader);
   }
   addGenderButtons() {
     let nameAreaX = this._context.getNameAreaX();
@@ -493,8 +493,8 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     let selectedSetsForGender = this.getSelectedSetsForGender(this._gender);
     let selectedColorsForGender = this.getSelectedColorsForGender(this._gender);
     let hairButtonName = "";
-    for (let d of figureParts) {
-      let partFields = d.split("-");
+    for (let figurePart of figureParts) {
+      let partFields = figurePart.split("-");
       if (partFields.length < 3) continue;
       let partType = partFields[0] ?? "";
       let setId = partFields[1] ?? "";
@@ -504,7 +504,9 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
         colorIds.push(partFields[3]);
       }
       selectedColorsForGender.set(partType, colorIds);
-      let colorButton = (this._colors.get(partType) ?? []).find((p) => p.name === `${partType}_${partFields[2]}`);
+      let colorButton = (this._colors.get(partType) ?? []).find(
+        (button) => button.name === `${partType}_${partFields[2]}`,
+      );
       this.setSelectedColor(partType, colorButton);
       if (partType === AvatarFigurePartType.HAIR) {
         hairButtonName = `${partType}_${setId}`;
@@ -515,11 +517,11 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     this.rebuildGrids(true);
     this.updateFigure();
     this.renderColors();
-    for (let d of this._hairThumbButtons)
-      if (d.name === hairButtonName) {
-        d.select();
-        d.currentlyEditing();
-        this._currentlyEditedThumb = d;
+    for (let thumbButton of this._hairThumbButtons)
+      if (thumbButton.name === hairButtonName) {
+        thumbButton.select();
+        thumbButton.currentlyEditing();
+        this._currentlyEditedThumb = thumbButton;
         break;
       }
     if (this._cloudsAnimation != null) {
@@ -563,7 +565,7 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
             colorButtons.push(this.createColorButton(partColor, category));
           }
         }
-        colorButtons.sort((d, c) => d.index - c.index);
+        colorButtons.sort((first, second) => first.index - second.index);
         this._colors.set(category, colorButtons);
       }
   }
@@ -639,16 +641,16 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
   getCurrentlySelectedItems() {
     let items = [];
     let selectedSetsForGender = this.getSelectedSetsForGender(this._gender);
-    for (let a of AvatarEditor.CATEGORIES) {
-      let s = selectedSetsForGender.get(a);
-      if (s != null) {
-        items.push(s);
+    for (let category of AvatarEditor.CATEGORIES) {
+      let selectedSet = selectedSetsForGender.get(category);
+      if (selectedSet != null) {
+        items.push(selectedSet);
       }
     }
-    for (let a of AvatarEditor.EXTRA_CATEGORIES) {
-      let s = selectedSetsForGender.get(a);
-      if (s != null) {
-        items.push(s);
+    for (let category of AvatarEditor.EXTRA_CATEGORIES) {
+      let selectedSet = selectedSetsForGender.get(category);
+      if (selectedSet != null) {
+        items.push(selectedSet);
       }
     }
     return items;
@@ -691,7 +693,7 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     this.updateFigure();
     this.renderColors();
   }, "gridClick");
-  saveOutfit = __name((t) => {
+  saveOutfit = __name((event) => {
     this._context.communicationManager?.connection.send(
       new UpdateFigureDataMessageComposer(this.getFigure(), this._gender.toLowerCase()),
     );

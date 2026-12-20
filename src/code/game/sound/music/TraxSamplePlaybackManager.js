@@ -109,7 +109,7 @@ var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
   }
   updateVolume(volume) {
     this._volume = volume;
-    for (let t of this._ra1303c94968c7e) t.volume = volume;
+    for (let sampleSound of this._ra1303c94968c7e) sampleSound.volume = volume;
   }
   update() {
     for (let i = this._ra1303c94968c7e.length - 1; i >= 0; i--) {
@@ -136,10 +136,10 @@ var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
       this._disposed = true;
       this._connection.removeMessageEvent(this._r46a438c0f5069b);
       this._roomEngine.events.removeEventListener?.(RoomEngineEvent.ROOM_DISPOSED, this.onRoomDisposed);
-      for (let e of this._ra1303c94968c7e) e.stop();
-      for (let e of this._loading.getValues()) {
-        this.detach(e);
-        e.close();
+      for (let sampleSound of this._ra1303c94968c7e) sampleSound.stop();
+      for (let loadingSample of this._loading.getValues()) {
+        this.detach(loadingSample);
+        loadingSample.close();
       }
       this._samplesById.dispose();
       this._loading.dispose();

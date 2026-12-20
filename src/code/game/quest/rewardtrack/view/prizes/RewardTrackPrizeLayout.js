@@ -64,9 +64,9 @@ var RewardTrackPrizeLayout = class RewardTrackPrizeLayout {
     let fittingDistance = distancePerPoint;
     let candidateDistance = distancePerPoint;
     for (
-      let s = 0;
-      s < 32 && ((candidateDistance *= 2), !!this.pagePointSpanFits(candidateDistance, pagePointSpan));
-      s++
+      let iteration = 0;
+      iteration < 32 && ((candidateDistance *= 2), !!this.pagePointSpanFits(candidateDistance, pagePointSpan));
+      iteration++
     )
       fittingDistance = candidateDistance;
     for (let i = 0; i < 24; i++) {
@@ -86,13 +86,13 @@ var RewardTrackPrizeLayout = class RewardTrackPrizeLayout {
     );
   }
   findMinimumGap(prizes) {
-    let minimumGapForPremium = this.findMinimumGapForPremium(prizes, false);
-    let minimumGapForPremium2 = this.findMinimumGapForPremium(prizes, true);
-    return minimumGapForPremium <= 0
-      ? minimumGapForPremium2
-      : minimumGapForPremium2 <= 0
-        ? minimumGapForPremium
-        : Math.min(minimumGapForPremium, minimumGapForPremium2);
+    let freeMinimumGap = this.findMinimumGapForPremium(prizes, false);
+    let premiumMinimumGap = this.findMinimumGapForPremium(prizes, true);
+    return freeMinimumGap <= 0
+      ? premiumMinimumGap
+      : premiumMinimumGap <= 0
+        ? freeMinimumGap
+        : Math.min(freeMinimumGap, premiumMinimumGap);
   }
   findMinimumGapForPremium(prizes, premium) {
     let previousRequiredPoints = -1;

@@ -7,19 +7,19 @@ var PartSetsData = class {
   parse(xml) {
     if (xml == null) return false;
     let partSetXml = getXmlChildren(xml, "partSet")[0];
-    for (let r of getXmlChildren(partSetXml, "part"))
-      this._parts.set(getXmlAttribute(r, "set-type"), new PartDefinition(r));
-    for (let r of getXmlChildren(xml, "activePartSet"))
-      this._activePartSets.set(getXmlAttribute(r, "id"), new ActivePartSet(r));
+    for (let partXml of getXmlChildren(partSetXml, "part"))
+      this._parts.set(getXmlAttribute(partXml, "set-type"), new PartDefinition(partXml));
+    for (let activePartSetXml of getXmlChildren(xml, "activePartSet"))
+      this._activePartSets.set(getXmlAttribute(activePartSetXml, "id"), new ActivePartSet(activePartSetXml));
     return true;
   }
   appendXML(xml) {
     if (xml == null) return false;
     let partSetXml = getXmlChildren(xml, "partSet")[0];
-    for (let r of getXmlChildren(partSetXml, "part"))
-      this._parts.set(getXmlAttribute(r, "set-type"), new PartDefinition(r));
-    for (let r of getXmlChildren(xml, "activePartSet"))
-      this._activePartSets.set(getXmlAttribute(r, "id"), new ActivePartSet(r));
+    for (let partXml of getXmlChildren(partSetXml, "part"))
+      this._parts.set(getXmlAttribute(partXml, "set-type"), new PartDefinition(partXml));
+    for (let activePartSetXml of getXmlChildren(xml, "activePartSet"))
+      this._activePartSets.set(getXmlAttribute(activePartSetXml, "id"), new ActivePartSet(activePartSetXml));
     return false;
   }
   getActiveParts(actionDefinition) {

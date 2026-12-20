@@ -27,7 +27,7 @@ var BrowserFileBridge = class {
           keysToRemove.push(key);
         }
       }
-      for (let t of keysToRemove) localStorage.removeItem(t);
+      for (let key of keysToRemove) localStorage.removeItem(key);
     }
     this._memoryCacheEntries.clear();
   }
@@ -68,18 +68,18 @@ var BrowserFileBridge = class {
     let prefix = this.cacheKeyForPath(directory);
     let localStorage = getLocalStorage();
     if (localStorage != null) {
-      let i = [];
-      for (let s = 0; s < localStorage.length; s++) {
-        let key = localStorage.key(s);
+      let matchingKeys = [];
+      for (let index = 0; index < localStorage.length; index++) {
+        let key = localStorage.key(index);
         if (key != null && key.startsWith(prefix)) {
-          i.push(key);
+          matchingKeys.push(key);
         }
       }
-      for (let s of i) localStorage.removeItem(s);
+      for (let storedKey of matchingKeys) localStorage.removeItem(storedKey);
     }
-    for (let i of Array.from(this._memoryCacheEntries.keys()))
-      if (i.startsWith(prefix)) {
-        this._memoryCacheEntries.delete(i);
+    for (let memoryKey of Array.from(this._memoryCacheEntries.keys()))
+      if (memoryKey.startsWith(prefix)) {
+        this._memoryCacheEntries.delete(memoryKey);
       }
   }
   swapObjectToDisk(object) {

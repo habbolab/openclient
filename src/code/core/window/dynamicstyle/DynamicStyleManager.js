@@ -15,13 +15,13 @@ var DynamicStyleManager = class {
     dynamicStyle.defaultStyles = {};
     dynamicStyle.pressedSyles = { offsetX: 1, colorTransform: [1, 0.7, 0.7, 0.7, 0, 0, 0, 0] };
     dynamicStyle.hoverStyles = { offsetY: -1, offsetX: -1 };
-    let dynamicStyle2 = new DynamicStyle();
-    dynamicStyle2.defaultStyles = { etchingColor: 1207959552, etchingPoint: [1, 1] };
-    dynamicStyle2.hoverStyles = { etchingColor: 2147483648, etchingPoint: [2, 2] };
-    dynamicStyle2.pressedSyles = { etchingColor: 1207959552, etchingPoint: [-1, -1] };
-    dynamicStyle.childDynamicStyles.set("#icon", dynamicStyle2);
-    let dynamicStyle3 = new DynamicStyle(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER);
-    dynamicStyle3.defaultStyles = {};
+    let iconStyle = new DynamicStyle();
+    iconStyle.defaultStyles = { etchingColor: 1207959552, etchingPoint: [1, 1] };
+    iconStyle.hoverStyles = { etchingColor: 2147483648, etchingPoint: [2, 2] };
+    iconStyle.pressedSyles = { etchingColor: 1207959552, etchingPoint: [-1, -1] };
+    dynamicStyle.childDynamicStyles.set("#icon", iconStyle);
+    let shadowUnderStyle = new DynamicStyle(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER);
+    shadowUnderStyle.defaultStyles = {};
     let shadowUnderIconStyle = new DynamicStyle();
     shadowUnderIconStyle.defaultStyles = { etchingColor: 1207959552, etchingPoint: [0, 1] };
     shadowUnderIconStyle.pressedSyles = {
@@ -35,7 +35,7 @@ var DynamicStyleManager = class {
       etchingPoint: [0, 1],
       colorTransform: [1, 1, 1, 1, 77, 77, 77, 0],
     };
-    dynamicStyle3.childDynamicStyles.set("#icon", shadowUnderIconStyle);
+    shadowUnderStyle.childDynamicStyles.set("#icon", shadowUnderIconStyle);
     let shadowUnderBackgroundStyle = new DynamicStyle();
     shadowUnderBackgroundStyle.defaultStyles = { etchingColor: 1207959552, etchingPoint: [0, 1] };
     shadowUnderBackgroundStyle.pressedSyles = {
@@ -49,7 +49,7 @@ var DynamicStyleManager = class {
       colorTransform: [1, 1, 1, 1, 77, 77, 77, 0],
     };
     shadowUnderBackgroundStyle.disabledStyles = { colorTransform: [0.5, 0.5, 0.5, 0.7, 0, 0, 0, 0] };
-    dynamicStyle3.childDynamicStyles.set("#bg", shadowUnderBackgroundStyle);
+    shadowUnderStyle.childDynamicStyles.set("#bg", shadowUnderBackgroundStyle);
     let shadowUnderGentleStyle = new DynamicStyle(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER_GENTLE);
     shadowUnderGentleStyle.defaultStyles = {};
     let shadowUnderGentleIconStyle = new DynamicStyle();
@@ -100,7 +100,7 @@ var DynamicStyleManager = class {
     };
     buttonStyle.childDynamicStyles.set("#icon", buttonIconStyle);
     this._styles.set(DynamicStyle.STYLE_LIFTED_HOVER, dynamicStyle);
-    this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER, dynamicStyle3);
+    this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER, shadowUnderStyle);
     this._styles.set(DynamicStyle.BRIGHTNESS_AND_SHADOW_UNDER_GENTLE, shadowUnderGentleStyle);
     this._styles.set(DynamicStyle.REWARD_TRACK_ITEM, rewardTrackItemStyle);
     this._styles.set(DynamicStyle.BUTTON, buttonStyle);

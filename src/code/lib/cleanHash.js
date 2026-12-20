@@ -1,16 +1,16 @@
 function cleanHash(hash) {
   let hasNull = false;
-  for (let r in hash)
-    if (hash[r] == null) {
+  for (let key in hash)
+    if (hash[key] == null) {
       hasNull = true;
       break;
     }
   if (!hasNull) return hash;
   let result = Object.create(null);
-  for (let r in hash) {
-    let value = hash[r];
+  for (let key in hash) {
+    let value = hash[key];
     if (value) {
-      result[r] = value;
+      result[key] = value;
     }
   }
   return result;

@@ -38,10 +38,8 @@ var IssueBrowser = class IssueBrowser {
     }
   }
   createWindow(assetName) {
-    let assetByName = this._assets.getAssetByName(assetName);
-    return assetByName == null || assetByName.content == null
-      ? null
-      : this._windowManager.buildFromXML(assetByName.content);
+    let asset = this._assets.getAssetByName(assetName);
+    return asset == null || asset.content == null ? null : this._windowManager.buildFromXML(asset.content);
   }
   createMainFrame() {
     if (this._window == null) {

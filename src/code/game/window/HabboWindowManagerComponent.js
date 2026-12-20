@@ -59,7 +59,7 @@ var HabboWindowManagerComponent = class extends Component {
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboConfigurationManager(), (e) => {}, false, [
+      new ComponentDependency(new IIDHabboConfigurationManager(), (configurationManager) => {}, false, [
         { type: FlashEvent.COMPLETE, callback: __name((event) => this.onConfigurationComplete(event), "callback") },
       ]),
       new ComponentDependency(
@@ -122,8 +122,8 @@ var HabboWindowManagerComponent = class extends Component {
     this._windowContext = this._windowContextArray[___Rt] ?? null;
     this.addMouseEventTracker(this);
     this.registerUpdateReceiver(this, 0);
-    this.queueInterface(new IIDProfiler(), (o = null, d = null) => {
-      this.onProfilerInterface(o, d);
+    this.queueInterface(new IIDProfiler(), (profilerInterface = null, interfaceReference = null) => {
+      this.onProfilerInterface(profilerInterface, interfaceReference);
     });
     this._habbletLinkHandler = new HabbletLinkHandler(this);
     this.context.addLinkEventTracker(this._habbletLinkHandler);
@@ -201,9 +201,9 @@ var HabboWindowManagerComponent = class extends Component {
   }
   buildFromXML(xml, layer = 1, map = null) {
     let builtWindow = this.getWindowContext(layer)?.getWindowParser().parseAndConstruct(xml, null, map) ?? null;
-    let s = builtWindow;
-    if (s != null) {
-      s.helpButtonAction = (helpPage) => {
+    let windowModel = builtWindow;
+    if (windowModel != null) {
+      windowModel.helpButtonAction = (helpPage) => {
         this.openHelpPage(helpPage);
       };
     }
@@ -326,8 +326,8 @@ var HabboWindowManagerComponent = class extends Component {
       ? new AlertDialogWithLink(this, assetContent, title, summary, linkTitle, linkUrl, flags, callback)
       : null;
   }
-  registerLocalizationParameter(key, parameter, value, a = "%") {
-    this._localization?.registerParameter(key, parameter, value, a);
+  registerLocalizationParameter(key, parameter, value, separator = "%") {
+    this._localization?.registerParameter(key, parameter, value, separator);
   }
   addMouseEventTracker(inputEventTracker) {
     for (let windowContext of this._windowContextArray) windowContext.addMouseEventTracker(inputEventTracker);
@@ -444,13 +444,13 @@ var HabboWindowManagerComponent = class extends Component {
   get roomEngine() {
     return this._roomEngine;
   }
-  update(e) {
+  update(elapsedMs) {
     if (WindowContext.inputEventQueue != null && WindowContext.inputEventQueue.length > 0) {
       this.events.dispatchEvent?.(windowTrackingInputEvent);
-      for (let i = windowContextCount - 1; i >= 0; i--) this._windowContextArray[i]?.update(e);
+      for (let i = windowContextCount - 1; i >= 0; i--) this._windowContextArray[i]?.update(elapsedMs);
     }
     this.events.dispatchEvent?.(windowTrackingRenderEvent);
-    for (let i = 0; i < windowContextCount; i++) this._windowContextArray[i]?.render(e);
+    for (let i = 0; i < windowContextCount; i++) this._windowContextArray[i]?.render(elapsedMs);
     if (WindowContext.inputEventQueue != null && WindowContext.inputEventQueue.length > 0) {
       WindowContext.inputEventQueue.flush();
     }
@@ -479,14 +479,14 @@ var HabboWindowManagerComponent = class extends Component {
   setCommunicationManager(communication) {
     this._communication = communication;
   }
-  onConfigurationComplete = __name((e) => {
+  onConfigurationComplete = __name((event) => {
     if (this._communication != null) {
       this._floorPlanEditor ??= new BCFloorPlanEditor(this);
       this._elementPointerHandler = new ElementPointerHandler(this);
     }
   }, "onConfigurationComplete");
-  onProfilerInterface = __name((e = null, t = null) => {
-    t?.release(new IIDProfiler());
+  onProfilerInterface = __name((profilerInterface = null, interfaceReference = null) => {
+    interfaceReference?.release(new IIDProfiler());
   }, "onProfilerInterface");
   getAssetContent(assetName) {
     return this.assets.getAssetByName(assetName)?.content;

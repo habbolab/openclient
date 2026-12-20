@@ -218,18 +218,21 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     sourceId |= 0;
     mergedType |= 0;
     let changed = false;
-    for (let s of this._inputSourceControls ?? [])
-      if (s.id === sourceId && s.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE) {
-        s.changeMergedType(mergedType);
+    for (let inputSourceControl of this._inputSourceControls ?? [])
+      if (
+        inputSourceControl.id === sourceId &&
+        inputSourceControl.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE
+      ) {
+        inputSourceControl.changeMergedType(mergedType);
         changed = true;
         break;
       }
     if (!changed) {
       this._editedElement.setMergedType(sourceId, mergedType);
     }
-    for (let s of this._advancedInputSourceSections ?? [])
-      if (s.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE && s.id === sourceId) {
-        s.syncSourceType(
+    for (let advancedSection of this._advancedInputSourceSections ?? [])
+      if (advancedSection.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE && advancedSection.id === sourceId) {
+        advancedSection.syncSourceType(
           this._editedElement.mergedSourceOptions(sourceId),
           this._editedElement.getMergedType(sourceId),
         );
@@ -824,14 +827,18 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._conditionQuantifierOptions.selected = this._editing.quantifierCode;
       this.fixQuantifierNames();
     }
-    for (let t of this._inputSourceControls ?? []) t.refresh(this._editing, this._editedElement);
-    for (let t of this._advancedInputSourceSections ?? [])
-      if (t.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE) {
-        t.syncSourceType(this._editedElement.mergedSourceOptions(t.id), this._editedElement.getMergedType(t.id));
+    for (let inputSourceControl of this._inputSourceControls ?? [])
+      inputSourceControl.refresh(this._editing, this._editedElement);
+    for (let advancedSection of this._advancedInputSourceSections ?? [])
+      if (advancedSection.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE) {
+        advancedSection.syncSourceType(
+          this._editedElement.mergedSourceOptions(advancedSection.id),
+          this._editedElement.getMergedType(advancedSection.id),
+        );
       }
-    for (let t of this._inputSourceClaimOwners ?? []) {
-      t.syncClaimedSourceType(this._editedElement.getMergedType(t.claimedSourceId));
-      t.refreshClaimedSourceVisibility();
+    for (let claimOwner of this._inputSourceClaimOwners ?? []) {
+      claimOwner.syncClaimedSourceType(this._editedElement.getMergedType(claimOwner.claimedSourceId));
+      claimOwner.refreshClaimedSourceVisibility();
     }
     if (this._advancedSettingsWrapperPreset != null) {
       this._advancedSettingsWrapperPreset.expanded =
@@ -938,7 +945,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   }
   createUpdateComposer(wiredId) {
     let stuffIds = this.getStuffIds();
-    let stuffIds2 = this.getStuffIds2();
+    let secondaryStuffIds = this.getStuffIds2();
     return this._editing instanceof TriggerDefinition
       ? new UpdateTriggerMessageComposer(
           wiredId,
@@ -946,7 +953,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
           this.resolveVariableIds(),
           this.resolveStringParam(),
           stuffIds,
-          stuffIds2,
+          secondaryStuffIds,
           this.resolveFurniSources(),
           this.resolveUserSources(),
         )
@@ -957,7 +964,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
             this.resolveVariableIds(),
             this.resolveStringParam(),
             stuffIds,
-            stuffIds2,
+            secondaryStuffIds,
             this.getActionDelay(),
             this.resolveFurniSources(),
             this.resolveUserSources(),
@@ -969,7 +976,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
               this.resolveVariableIds(),
               this.resolveStringParam(),
               stuffIds,
-              stuffIds2,
+              secondaryStuffIds,
               this.resolveQuantifier(),
               this.resolveFurniSources(),
               this.resolveUserSources(),
@@ -981,7 +988,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
                 this.resolveVariableIds(),
                 this.resolveStringParam(),
                 stuffIds,
-                stuffIds2,
+                secondaryStuffIds,
                 this.resolveFurniSources(),
                 this.resolveUserSources(),
               )
@@ -992,7 +999,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
                   this.resolveVariableIds(),
                   this.resolveStringParam(),
                   stuffIds,
-                  stuffIds2,
+                  secondaryStuffIds,
                   this.resolveFilterField(),
                   this.resolveInverseField(),
                   this.resolveFurniSources(),
@@ -1004,7 +1011,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
                   this.resolveVariableIds(),
                   this.resolveStringParam(),
                   stuffIds,
-                  stuffIds2,
+                  secondaryStuffIds,
                   this.resolveFurniSources(),
                   this.resolveUserSources(),
                 );
@@ -1075,8 +1082,9 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       );
       this.inspectPickFurnisCaption("onStuffsChanged.afterRegisterParameter");
       if (this._editedElement != null)
-        for (let e of this._inputSourceControls ?? []) e.refresh(this._editing, this._editedElement);
-      for (let e of this._inputSourceClaimOwners ?? []) e.refreshClaimedSourceVisibility();
+        for (let inputSourceControl of this._inputSourceControls ?? [])
+          inputSourceControl.refresh(this._editing, this._editedElement);
+      for (let claimOwner of this._inputSourceClaimOwners ?? []) claimOwner.refreshClaimedSourceVisibility();
       this._frame.updateButtonDisabledStates();
     }
   }

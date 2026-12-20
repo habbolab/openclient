@@ -67,27 +67,27 @@ function addShapePathToGeometryData(shapePath, style, isStroke, batches, geometr
     }
     if (isStroke) {
       let closePath = shape.closePath ?? true;
-      let W = style;
-      if (W.pixelLine) {
+      let strokeStyle = style;
+      if (strokeStyle.pixelLine) {
         buildPixelLine(points, closePath, vertices, indices);
         topology = "line-list";
       } else {
-        buildLine(points, W, false, closePath, vertices, indices);
+        buildLine(points, strokeStyle, false, closePath, vertices, indices);
       }
     } else if (holes) {
-      let C = [];
-      let W = points.slice();
+      let holeStartIndices = [];
+      let outlinePoints = points.slice();
       getHoleArrays(holes).forEach((holePoints) => {
-        C.push(W.length / 2);
-        W.push(...holePoints);
+        holeStartIndices.push(outlinePoints.length / 2);
+        outlinePoints.push(...holePoints);
       });
-      triangulateWithHoles(W, C, vertices, 2, attributeOffset, indices, length);
+      triangulateWithHoles(outlinePoints, holeStartIndices, vertices, 2, attributeOffset, indices, length);
     } else builder.triangulate(points, vertices, 2, attributeOffset, indices, length);
     let uvOffset = uvs.length / 2;
     let texture = style.texture;
     if (texture !== Texture.WHITE) {
-      let C = generateTextureMatrix(__v_r, style, shape, transform);
-      buildUvs(vertices, 2, attributeOffset, uvs, uvOffset, 2, vertices.length / 2 - attributeOffset, C);
+      let textureMatrix = generateTextureMatrix(__v_r, style, shape, transform);
+      buildUvs(vertices, 2, attributeOffset, uvs, uvOffset, 2, vertices.length / 2 - attributeOffset, textureMatrix);
     } else buildSimpleUvs(uvs, uvOffset, 2, vertices.length / 2 - attributeOffset);
     let batch = BigPool.get(BatchableGraphics);
     batch.indexOffset = length;

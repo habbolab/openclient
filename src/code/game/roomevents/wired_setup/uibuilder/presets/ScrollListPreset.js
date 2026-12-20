@@ -42,11 +42,13 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   resizeChildrenToWidth(width) {
     let totalHeight = 0;
     totalHeight += this._container.spacing * (this._elements.length - 1);
-    for (let r of this._elements) {
-      r.resizeToWidth(width);
-      totalHeight += r.window.height;
+    for (let element of this._elements) {
+      element.resizeToWidth(width);
+      totalHeight += element.window.height;
     }
-    if (this._center) for (let r of this._elements) r.window.x = Math.trunc(width / 2) - Math.trunc(r.window.width / 2);
+    if (this._center)
+      for (let element of this._elements)
+        element.window.x = Math.trunc(width / 2) - Math.trunc(element.window.width / 2);
   }
   resizeToWidth(width) {
     this._ignoreListeners = true;
@@ -72,7 +74,7 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
       Math.max(this._scrollParams.minHeight, this._container.scrollableRegion.height),
     );
   }
-  onScrollableWindowResized = __name((...e) => {
+  onScrollableWindowResized = __name((...args) => {
     if (!(this._ignoreListeners || this.disposing || this._rfe78b61691549d !== null)) {
       this._rfe78b61691549d = setTimeout(() => {
         this._rfe78b61691549d = null;

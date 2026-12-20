@@ -59,21 +59,21 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
     return this._view == null || this._view.disposed ? null : this._view;
   }
   initCollectibles(addedItems, removedItems) {
-    for (let r of addedItems) {
-      let groupKey = this.getGroupKey(r);
-      let s = this._groupedItems.get(groupKey) ?? null;
-      if (s != null) {
-        s.addAssetId(r.assetId);
+    for (let item of addedItems) {
+      let groupKey = this.getGroupKey(item);
+      let groupedItem = this._groupedItems.get(groupKey) ?? null;
+      if (groupedItem != null) {
+        groupedItem.addAssetId(item.assetId);
       } else {
-        this._groupedItems.set(groupKey, new CollectibleGroupedItem(r, [r.assetId], this._model));
+        this._groupedItems.set(groupKey, new CollectibleGroupedItem(item, [item.assetId], this._model));
       }
     }
-    for (let r of removedItems) {
-      let groupKey = this.getGroupKey(r);
-      let s = this._groupedItems.get(groupKey) ?? null;
-      if (!(s == null || !s.removeAssetId(r.assetId))) {
-        if (s.amount === 0) {
-          s.dispose();
+    for (let item of removedItems) {
+      let groupKey = this.getGroupKey(item);
+      let groupedItem = this._groupedItems.get(groupKey) ?? null;
+      if (!(groupedItem == null || !groupedItem.removeAssetId(item.assetId))) {
+        if (groupedItem.amount === 0) {
+          groupedItem.dispose();
           this._groupedItems.delete(groupKey);
         }
       }
@@ -283,24 +283,24 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
             break;
           case "offertotrade_btn":
             if (this._model?.selected != null && this.offerAmountInput != null) {
-              let r = Number.parseInt(this.offerAmountInput.caption, 10);
-              if (!Number.isFinite(r)) {
-                r = 1;
+              let amount = Number.parseInt(this.offerAmountInput.caption, 10);
+              if (!Number.isFinite(amount)) {
+                amount = 1;
               }
-              r = Math.min(Math.max(1, r), this._model.selected.unlockedAssetCount);
-              this.offerAmountInput.caption = String(r);
-              this._model.requestAddTrading(this._model.selected, r);
+              amount = Math.min(Math.max(1, amount), this._model.selected.unlockedAssetCount);
+              this.offerAmountInput.caption = String(amount);
+              this._model.requestAddTrading(this._model.selected, amount);
             }
             break;
         }
       else if (windowEvent.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
-        let r = windowEvent;
+        let keyboardEvent = windowEvent;
         if (window.name === "filter") {
           let clearFilterButton = this._view?.findChildByName("clear_filter_button");
           if (clearFilterButton != null) {
             clearFilterButton.visible = window.caption.length > 0;
           }
-          if (r.keyCode === 13) {
+          if (keyboardEvent.keyCode === 13) {
             this.updateFilters();
           }
         }

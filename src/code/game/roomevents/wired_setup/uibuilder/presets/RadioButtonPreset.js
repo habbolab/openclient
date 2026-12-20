@@ -82,7 +82,7 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
       this._textPreset.text = text;
     }
   }
-  onSelect = __name((...e) => {
+  onSelect = __name((...args) => {
     if (!this.disabled) {
       if (this._extra1 != null) {
         this._extra1.disabled = false;

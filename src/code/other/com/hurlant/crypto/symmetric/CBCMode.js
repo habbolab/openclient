@@ -8,29 +8,29 @@ var CBCMode = class extends IVMode {
   encrypt(data) {
     this.padding?.pad(data);
     let numbers = byteArrayToNumbers(data);
-    let iv = byteArrayToNumbers(this.getIV4e());
+    let chain = byteArrayToNumbers(this.getIV4e());
     for (let i = 0; i < numbers.length; i += this.blockSize) {
-      xorBlockInPlace(numbers, i, iv, this.blockSize);
+      xorBlockInPlace(numbers, i, chain, this.blockSize);
       let block = toByteArray(numbers.slice(i, i + this.blockSize));
       this.key?.encrypt(block);
       let encrypted = byteArrayToNumbers(block);
       numbers.splice(i, encrypted.length, ...encrypted);
-      iv.splice(0, iv.length, ...encrypted);
+      chain.splice(0, chain.length, ...encrypted);
     }
     replaceBytes(data, numbers);
     data.position = 0;
   }
   decrypt(data) {
     let numbers = byteArrayToNumbers(data);
-    let iv = byteArrayToNumbers(this.getIV4d());
+    let chain = byteArrayToNumbers(this.getIV4d());
     for (let i = 0; i < numbers.length; i += this.blockSize) {
       let cipherBlock = sliceByteArray(data, i, this.blockSize);
       let block = toByteArray(numbers.slice(i, i + this.blockSize));
       this.key?.decrypt(block);
       let decrypted = byteArrayToNumbers(block);
-      xorBlockInPlace(decrypted, 0, iv, this.blockSize);
+      xorBlockInPlace(decrypted, 0, chain, this.blockSize);
       numbers.splice(i, decrypted.length, ...decrypted);
-      iv.splice(0, iv.length, ...byteArrayToNumbers(cipherBlock));
+      chain.splice(0, chain.length, ...byteArrayToNumbers(cipherBlock));
     }
     replaceBytes(data, numbers);
     this.padding?.unpad(data);

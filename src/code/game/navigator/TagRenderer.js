@@ -16,13 +16,13 @@ var TagRenderer = class {
     this._tagClickCallback = null;
   }
   refreshTags(container, tags) {
-    let tags2 = container.findChildByName("tags");
-    if (tags2 == null) return;
-    for (let i = 0; i < 4; i++) this.refreshTag(tags2, i, tags[i]);
-    let width = container.width - tags2.x;
-    NavigatorUtil.layoutChildrenInArea(tags2, width, 14);
-    tags2.height = NavigatorUtil.getLowestPoint(tags2);
-    tags2.visible = tags.length > 0;
+    let tagsContainer = container.findChildByName("tags");
+    if (tagsContainer == null) return;
+    for (let i = 0; i < 4; i++) this.refreshTag(tagsContainer, i, tags[i]);
+    let width = container.width - tagsContainer.x;
+    NavigatorUtil.layoutChildrenInArea(tagsContainer, width, 14);
+    tagsContainer.height = NavigatorUtil.getLowestPoint(tagsContainer);
+    tagsContainer.visible = tags.length > 0;
   }
   refreshTag(container, index, tag) {
     let name = `tag.${index}`;
@@ -69,13 +69,13 @@ var TagRenderer = class {
     }
   }, "tagProcedure");
   refreshBgPiece(tagWindow, piece, reactive) {
-    let childByName = tagWindow.findChildByName(`bg_${piece}`);
-    if (childByName == null || childByName.tags[0] === `${reactive}`) return;
-    childByName.tags.splice(0, childByName.tags.length);
-    childByName.tags.push(`${reactive}`);
+    let bgWindow = tagWindow.findChildByName(`bg_${piece}`);
+    if (bgWindow == null || bgWindow.tags[0] === `${reactive}`) return;
+    bgWindow.tags.splice(0, bgWindow.tags.length);
+    bgWindow.tags.push(`${reactive}`);
     let imageName = `tag_${piece}${reactive ? "_reactive" : ""}`;
-    childByName.bitmap = this._navigator?.getButtonImage(imageName) ?? null;
-    childByName.disposesBitmap = false;
-    childByName.invalidate();
+    bgWindow.bitmap = this._navigator?.getButtonImage(imageName) ?? null;
+    bgWindow.disposesBitmap = false;
+    bgWindow.invalidate();
   }
 };

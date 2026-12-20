@@ -297,12 +297,12 @@ var GraphicContext = class GraphicContext extends FlashSprite {
     return this._displayObject;
   }
   setDisplayObject(displayObject) {
-    let displayObject2 = this._displayObject;
-    if (displayObject2 != null) {
-      if (super.contains(displayObject2)) {
-        super.removeChild(displayObject2);
+    let previousDisplayObject = this._displayObject;
+    if (previousDisplayObject != null) {
+      if (super.contains(previousDisplayObject)) {
+        super.removeChild(previousDisplayObject);
       }
-      displayObject2.filters = [];
+      previousDisplayObject.filters = [];
     }
     this._displayObject = displayObject;
     let index = this._dropShadowBitmap != null ? 1 : 0;
@@ -321,7 +321,7 @@ var GraphicContext = class GraphicContext extends FlashSprite {
         ? this._contextFilters
         : this._contextFilters.filter((filter) => filter !== this._dropShadowFilter);
     this._dropShadowDirty = true;
-    return displayObject2;
+    return previousDisplayObject;
   }
   getAbsoluteMousePosition(point) {
     point.x = this.stage?.mouseX ?? 0;

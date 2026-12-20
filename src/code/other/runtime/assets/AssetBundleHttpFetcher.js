@@ -1,5 +1,5 @@
 var AssetBundleHttpFetcher = class {
-  constructor(resolveUrl = (t) => t) {
+  constructor(resolveUrl = (url) => url) {
     this._resolveUrl = resolveUrl;
   }
   static {

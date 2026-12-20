@@ -58,29 +58,29 @@ var GlowRenderFilter = class extends FilterExport {
     this._glowUniforms.uniforms.uGlow[3] = globalAlpha;
     let pooledTextures = [];
     try {
-      let d = input;
+      let glowSourceTexture = input;
       if (globalAlpha !== 1) {
-        d = TexturePool.getSameSizeTexture(input);
-        pooledTextures.push(d);
+        glowSourceTexture = TexturePool.getSameSizeTexture(input);
+        pooledTextures.push(glowSourceTexture);
         this._normalizationUniforms.uniforms.uGlow[3] = globalAlpha;
-        this._normalizationFilter.apply(filterManager, input, d, true);
+        this._normalizationFilter.apply(filterManager, input, glowSourceTexture, true);
       }
-      let blurredTexture = d;
+      let blurredTexture = glowSourceTexture;
       if (this._blurPasses.length > 0) {
-        let sameSizeTexture = TexturePool.getSameSizeTexture(input);
-        let sameSizeTexture2 = TexturePool.getSameSizeTexture(input);
-        pooledTextures.push(sameSizeTexture, sameSizeTexture2);
+        let firstBlurTexture = TexturePool.getSameSizeTexture(input);
+        let secondBlurTexture = TexturePool.getSameSizeTexture(input);
+        pooledTextures.push(firstBlurTexture, secondBlurTexture);
         for (let blurPass of this._blurPasses) {
-          let targetTexture = blurredTexture === sameSizeTexture ? sameSizeTexture2 : sameSizeTexture;
+          let targetTexture = blurredTexture === firstBlurTexture ? secondBlurTexture : firstBlurTexture;
           blurPass.apply(filterManager, blurredTexture, targetTexture, true);
           blurredTexture = targetTexture;
         }
       }
-      this.resources.uSourceTexture = d.source;
+      this.resources.uSourceTexture = glowSourceTexture.source;
       filterManager.applyFilter(this, blurredTexture, output, clearMode);
     } finally {
       this.resources.uSourceTexture = Texture.EMPTY.source;
-      for (let d of pooledTextures) TexturePool.returnTexture(d);
+      for (let pooledTexture of pooledTextures) TexturePool.returnTexture(pooledTexture);
     }
   }
   destroy(destroyOptions = false) {

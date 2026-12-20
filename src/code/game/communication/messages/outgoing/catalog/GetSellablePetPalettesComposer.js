@@ -3,8 +3,8 @@ var GetSellablePetPalettesComposer = class {
     __name(this, "GetSellablePetPalettesComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data = [e];
+  constructor(productCode) {
+    this._data = [productCode];
   }
   getMessageArray() {
     return this._data ?? [];

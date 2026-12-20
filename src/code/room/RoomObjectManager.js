@@ -9,8 +9,8 @@ var RoomObjectManager = class {
     this._objects.dispose();
     this._objectsPerType.dispose();
   }
-  createObject(objectId, t, type) {
-    return this.addObject(String(objectId), type, new RoomObject(objectId, t, type));
+  createObject(objectId, stateCount, type) {
+    return this.addObject(String(objectId), type, new RoomObject(objectId, stateCount, type));
   }
   getObject(objectId) {
     return this._objects.getValue(String(objectId)) ?? null;

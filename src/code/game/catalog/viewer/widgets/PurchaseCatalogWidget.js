@@ -166,14 +166,14 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     this.enableButton("gift_button", enabled);
   }
   enableButton(buttonName, enabled) {
-    let childByName = this._window?.findChildByName(buttonName);
-    if (childByName != null) {
+    let button = this._window?.findChildByName(buttonName);
+    if (button != null) {
       if (enabled) {
-        childByName.enable();
-        childByName.blend = 1;
+        button.enable();
+        button.blend = 1;
       } else {
-        childByName.disable();
-        childByName.blend = 0.5;
+        button.disable();
+        button.blend = 0.5;
       }
     }
   }
@@ -279,7 +279,7 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     this.enableBuyButton(this.canPurchaseSelectedOffer);
     this.enableGiftButton(this._offer != null && this.canPurchaseSelectedOffer && this._quantity === 1);
   }, "onExtraParamRequired");
-  onErrorAlertClose = __name((alertDialog, r) => {
+  onErrorAlertClose = __name((alertDialog, event) => {
     alertDialog?.dispose();
   }, "onErrorAlertClose");
 };

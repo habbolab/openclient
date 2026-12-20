@@ -60,8 +60,8 @@ var WiredEnvironment = class WiredEnvironment {
       this.applyClickSettings(this._clickUserOption, this._clickFurniOption);
     }
   }
-  _r34a86366c3aa03(e) {
-    return this._r99d7d92a62de34.includes(e);
+  _r34a86366c3aa03(inputKey) {
+    return this._r99d7d92a62de34.includes(inputKey);
   }
   clear() {
     this._r99d7d92a62de34.length = 0;

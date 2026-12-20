@@ -259,16 +259,16 @@ var GuestRoomListCtrl = class {
     return guestRoomData.flatId === (this._navigator?.data.homeRoomId ?? -1);
   }
   refreshRegion(entry, regionName, show, callback) {
-    let childByName = entry.findChildByName(regionName);
-    if (childByName != null) {
+    let region = entry.findChildByName(regionName);
+    if (region != null) {
       if (show) {
-        childByName.addEventListener(WindowMouseEvent.CLICK, callback);
-        childByName.visible = true;
-        this._navigator?.refreshButton(childByName, regionName, show, null, 0);
+        region.addEventListener(WindowMouseEvent.CLICK, callback);
+        region.visible = true;
+        this._navigator?.refreshButton(region, regionName, show, null, 0);
       } else {
-        childByName.visible = false;
-        if (childByName.hasEventListener(WindowMouseEvent.CLICK)) {
-          childByName.removeEventListener(WindowMouseEvent.CLICK, callback);
+        region.visible = false;
+        if (region.hasEventListener(WindowMouseEvent.CLICK)) {
+          region.removeEventListener(WindowMouseEvent.CLICK, callback);
         }
       }
     }

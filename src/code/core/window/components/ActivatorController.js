@@ -50,17 +50,17 @@ var ActivatorController = class extends ContainerController {
         activeChild = parent;
         if (activeChild.parent === activator) break;
       }
-    let activeChild2 = this._activeChild;
+    let previousActiveChild = this._activeChild;
     if (this._activeChild !== activeChild) {
       if (this._activeChild !== null && !this._activeChild.disposed) {
         this._activeChild.deactivate();
       }
       this._activeChild = activeChild;
-      let a = this;
-      if (a.getChildIndex(activeChild) !== a.numChildren - 1) {
-        a.setChildIndex(activeChild, a.numChildren - 1);
+      let activator = this;
+      if (activator.getChildIndex(activeChild) !== activator.numChildren - 1) {
+        activator.setChildIndex(activeChild, activator.numChildren - 1);
       }
     }
-    return activeChild2;
+    return previousActiveChild;
   }
 };

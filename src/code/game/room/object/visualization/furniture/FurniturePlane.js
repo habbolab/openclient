@@ -56,8 +56,8 @@ var FurniturePlane = class {
   get color() {
     return this._color;
   }
-  set color(e) {
-    this._color = e >>> 0;
+  set color(color) {
+    this._color = color >>> 0;
   }
   get leftSide() {
     return this._leftSide;
@@ -74,7 +74,7 @@ var FurniturePlane = class {
   dispose() {
     this._bitmapData?.dispose();
     this._bitmapData = null;
-    for (let e of this._textures.getValues()) e.dispose();
+    for (let texture of this._textures.getValues()) texture.dispose();
     this._textures.dispose();
   }
   setRotation(isRotated) {

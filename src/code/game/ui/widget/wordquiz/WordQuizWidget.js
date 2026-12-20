@@ -58,10 +58,10 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
       this._locationTimer?.reset();
       this._locationTimer = null;
       if (this.windowManager != null) {
-        for (let e of this._answerWindows) this.windowManager.removeWindow(e.name);
-        for (let e of this._likeWindowPool) e.destroy();
+        for (let answerWindow of this._answerWindows) this.windowManager.removeWindow(answerWindow.name);
+        for (let likeWindow of this._likeWindowPool) likeWindow.destroy();
         this._likeWindowPool.length = 0;
-        for (let e of this._dislikeWindowPool) e.destroy();
+        for (let dislikeWindow of this._dislikeWindowPool) dislikeWindow.destroy();
         this._dislikeWindowPool.length = 0;
       }
       super.dispose();
@@ -147,15 +147,15 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
     counter -= WordQuizWidget.UPDATE_FREQUENCY;
     this._showSignCounters[signWindow.name] = counter;
     if (counter > this._showResultTime + WordQuizWidget.SIGN_FADE_OUT_TIME) {
-      let s = (WordQuizWidget.SIGN_FADE_IN_TIME / WordQuizWidget.UPDATE_FREQUENCY) * 0.01;
-      colored.blend += s;
+      let fadeInStep = (WordQuizWidget.SIGN_FADE_IN_TIME / WordQuizWidget.UPDATE_FREQUENCY) * 0.01;
+      colored.blend += fadeInStep;
       buttonLike.blend = colored.blend;
     } else if (counter > WordQuizWidget.SIGN_FADE_OUT_TIME) {
       colored.blend = 1;
       buttonLike.blend = 1;
     } else if (counter < WordQuizWidget.SIGN_FADE_OUT_TIME && counter > 0) {
-      let s = WordQuizWidget.SIGN_FADE_OUT_TIME / WordQuizWidget.UPDATE_FREQUENCY;
-      signWindow.blend -= s * 0.01;
+      let fadeOutStep = WordQuizWidget.SIGN_FADE_OUT_TIME / WordQuizWidget.UPDATE_FREQUENCY;
+      signWindow.blend -= fadeOutStep * 0.01;
       signWindow.y -= 20 + (70 - signWindow.blend * 120);
     } else if (counter < 0) {
       signWindow.y -= 20 + (70 - signWindow.blend * 120);

@@ -136,8 +136,8 @@ var CallForHelpManager = class CallForHelpManager {
     this._reportedMessageId = reportedMessageId;
     this._habboHelp?.queryForPendingCallsForHelp(HabboHelp.REPORT_TYPE_MESSAGE);
   }
-  reportSelfie(e, message, r, a, s) {
-    this._habboHelp?.sendMessage(new CallForHelpFromSelfieMessageComposer(e, r, a, message, s));
+  reportSelfie(extraDataId, message, r, a, s) {
+    this._habboHelp?.sendMessage(new CallForHelpFromSelfieMessageComposer(extraDataId, r, a, message, s));
   }
   reportPhoto(extraDataId, topicId, roomId, reportedUserId, roomObjectId) {
     this._habboHelp?.setReportMessage(
@@ -169,9 +169,9 @@ var CallForHelpManager = class CallForHelpManager {
     if (selectableByName) {
       topicSelector?.setSelected(selectableByName);
     }
-    let selectableByName2 = topicSelector?.getSelectableByName("123");
+    let topic123Selectable = topicSelector?.getSelectableByName("123");
     switch (
-      (selectableByName2 != null && this._habboHelp?.guardiansEnabled && (selectableByName2.visible = false),
+      (topic123Selectable != null && this._habboHelp?.guardiansEnabled && (topic123Selectable.visible = false),
       reportType)
     ) {
       case HabboHelp.REPORT_TYPE_ROOM:

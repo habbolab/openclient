@@ -98,8 +98,8 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
   showInterface() {
     if (this._objectId < 0) return;
     let value = this._interfaceMapByFurniTypeName.getValue(this._furniTypeName) ?? "ecotronbox_card";
-    let assetByName = this.assets?.getAssetByName(value);
-    if (assetByName?.content == null) return;
+    let interfaceAsset = this.assets?.getAssetByName(value);
+    if (interfaceAsset?.content == null) return;
     this._window?.dispose();
     this._window = this.windowManager?.createWindow(
       "ecotronboxcardui_container",
@@ -111,7 +111,7 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
       null,
       0,
     );
-    this._window?.buildFromXML(assetByName.content);
+    this._window?.buildFromXML(interfaceAsset.content);
     let ecotronboxCardDate = this._window?.findChildByName("ecotronbox_card_date");
     if (ecotronboxCardDate != null) {
       ecotronboxCardDate.caption = this._text;

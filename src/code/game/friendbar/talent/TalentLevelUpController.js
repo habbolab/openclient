@@ -67,21 +67,21 @@ var TalentLevelUpController = class {
     this._rewardVipTemplate = rewardList.removeListItem(rewardList.getListItemByName("reward_vip_template"));
     this._rewardPerkTemplate = rewardList.removeListItem(rewardList.getListItemByName("reward_perk_template"));
     let hasReward = false;
-    for (let _ of rewardPerks) {
+    for (let perk of rewardPerks) {
       if (hasReward && plusTemplate != null) {
         rewardList.addListItem(plusTemplate.clone());
       }
-      let rewardPerk = this.createRewardPerk(_);
+      let rewardPerk = this.createRewardPerk(perk);
       if (rewardPerk != null) {
         rewardList.addListItem(rewardPerk);
       }
       hasReward = true;
     }
-    for (let _ of rewardProducts) {
+    for (let product of rewardProducts) {
       if (hasReward && plusTemplate != null) {
         rewardList.addListItem(plusTemplate.clone());
       }
-      let rewardProduct = this.createRewardProduct(_);
+      let rewardProduct = this.createRewardProduct(product);
       if (rewardProduct != null) {
         rewardList.addListItem(rewardProduct);
       }

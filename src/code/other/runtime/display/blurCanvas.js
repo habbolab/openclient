@@ -1,8 +1,8 @@
-function blurCanvas(i, blurSettings) {
-  if (blurSettings.quality === 0 || (blurSettings.blurX <= 1 && blurSettings.blurY <= 1)) return i;
+function blurCanvas(canvas, blurSettings) {
+  if (blurSettings.quality === 0 || (blurSettings.blurX <= 1 && blurSettings.blurY <= 1)) return canvas;
   let applicationRenderer = getApplicationRenderer();
   if (applicationRenderer?.render == null || applicationRenderer.extract == null) return null;
-  if (applicationRenderer.name === "canvas") return blurCanvasPixels(i, blurSettings);
+  if (applicationRenderer.name === "canvas") return blurCanvasPixels(canvas, blurSettings);
   let blurFilters = [];
   let texture = null;
   let sprite = null;
@@ -16,12 +16,12 @@ function blurCanvas(i, blurSettings) {
         blurFilters.push(new createBoxBlurFilter(blurSettings.blurY, false));
       }
     }
-    texture = createCanvasTexture(i);
+    texture = createCanvasTexture(canvas);
     texture.source.update();
     setNearestScaleMode(texture);
     sprite = new Sprite(texture);
     sprite.filters = blurFilters;
-    renderTexture = RenderTexture.create({ width: i.width, height: i.height, resolution: 1 });
+    renderTexture = RenderTexture.create({ width: canvas.width, height: canvas.height, resolution: 1 });
     applicationRenderer.render({ container: sprite, target: renderTexture, clear: true });
     return extractTextureCanvas(renderTexture);
   } finally {

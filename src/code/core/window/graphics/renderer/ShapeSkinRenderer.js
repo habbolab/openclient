@@ -225,7 +225,7 @@ var ShapeSkinRenderer = class ShapeSkinRenderer extends SkinRenderer {
         }
       }
   }
-  draw(windowModel, bitmapData, rect, a, s) {
+  draw(windowModel, bitmapData, rect, state, unused) {
     if (!(windowModel instanceof ShapeController) || rect.width <= 0 || rect.height <= 0) return;
     let strokeThickness = ShapeSkinRenderer.snappedThickness(windowModel.strokeThickness);
     let strokeColor =

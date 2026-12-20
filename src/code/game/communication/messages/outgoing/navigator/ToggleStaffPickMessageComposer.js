@@ -3,9 +3,9 @@ var ToggleStaffPickMessageComposer = class {
     __name(this, "ToggleStaffPickMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(flatId, isStaffPick) {
+    this._data.push(flatId);
+    this._data.push(isStaffPick);
   }
   get disposed() {
     return false;

@@ -1,4 +1,4 @@
-function adjustOffsetForFlip(offset, e, flipped) {
-  return flipped ? e + offset : offset;
+function adjustOffsetForFlip(offset, size, flipped) {
+  return flipped ? size + offset : offset;
 }
 __name(adjustOffsetForFlip, "adjustOffsetForFlip");

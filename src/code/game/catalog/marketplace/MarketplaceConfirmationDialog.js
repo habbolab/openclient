@@ -53,11 +53,11 @@ var MarketplaceConfirmationDialog = class {
       let priceKey = this._offer.isNft
         ? "catalog.marketplace.confirm_price.emeralds"
         : "catalog.marketplace.confirm_price";
-      let b = this._offer.isNft ? "Price: %price% Emeralds" : "Price: %price% Credits";
+      let fallbackText = this._offer.isNft ? "Price: %price% Emeralds" : "Price: %price% Credits";
       itemPrice.text = localizeWithParameter(
         this._catalog.localization,
         priceKey,
-        b,
+        fallbackText,
         "price",
         String(this._offer.price),
       );
@@ -70,10 +70,10 @@ var MarketplaceConfirmationDialog = class {
           : "catalog.marketplace.offer_details.average_price",
       );
       if (localizationRaw != null) {
-        let b = localizationRaw.raw ?? "";
-        b = b.replace("%days%", String(this._marketplace.averagePricePeriod));
-        b = b.replace("%average%", this._offer.averagePrice === 0 ? " - " : String(this._offer.averagePrice));
-        averagePriceField.text = b;
+        let text = localizationRaw.raw ?? "";
+        text = text.replace("%days%", String(this._marketplace.averagePricePeriod));
+        text = text.replace("%average%", this._offer.averagePrice === 0 ? " - " : String(this._offer.averagePrice));
+        averagePriceField.text = text;
       } else averagePriceField.visible = false;
     }
     let offerCountField = this._window.findChildByName("offer_count");
@@ -82,9 +82,9 @@ var MarketplaceConfirmationDialog = class {
         "catalog.marketplace.offer_details.offer_count",
       );
       if (localizationRaw != null) {
-        let b = localizationRaw.raw ?? "";
-        b = b.replace("%count%", String(this._offer.offerCount));
-        offerCountField.text = b;
+        let text = localizationRaw.raw ?? "";
+        text = text.replace("%count%", String(this._offer.offerCount));
+        offerCountField.text = text;
       } else offerCountField.visible = false;
     }
     if (offer.isUniqueLimitedItem) {

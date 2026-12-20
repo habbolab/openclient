@@ -238,34 +238,49 @@ var HabboNavigator = class extends Component {
     let session = this._roomSessionManager?.getSession(roomId) ?? null;
     return session?.roomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER && !session.isRoomOwner;
   }
-  goToRoomNetwork(e, t) {
+  goToRoomNetwork(roomId, useHomeRoom) {
     this._roomInfoViewCtrl?.close();
-    let homeRoomId = t && (this._data?.homeRoomId ?? 0) > 0 ? this._data.homeRoomId : 0;
-    this._roomSessionManager?.gotoRoomNetwork(e, homeRoomId);
+    let homeRoomId = useHomeRoom && (this._data?.homeRoomId ?? 0) > 0 ? this._data.homeRoomId : 0;
+    this._roomSessionManager?.gotoRoomNetwork(roomId, homeRoomId);
   }
-  goToRoom(flatId, closeMainView, password = "", a = -1, s = false) {
+  goToRoom(flatId, closeMainView, password = "", resultIndex = -1, skipOpc = false) {
     if (closeMainView) {
       this._mainViewCtrl?.close();
     }
-    this._roomSessionManager?.gotoRoom(flatId, password, "", s);
+    this._roomSessionManager?.gotoRoom(flatId, password, "", skipOpc);
     let selected = this._tabs?.getSelected() ?? null;
     if (selected == null) return;
-    let d = a > -1 ? a + 1 : 0;
+    let position = resultIndex > -1 ? resultIndex + 1 : 0;
     switch (selected.id) {
       case Tabs.TAB_OFFICIAL:
-        this.trackNavigationDataPoint(selected.tabPageDecorator.filterCategory ?? "", "go.official", String(flatId), d);
+        this.trackNavigationDataPoint(
+          selected.tabPageDecorator.filterCategory ?? "",
+          "go.official",
+          String(flatId),
+          position,
+        );
         break;
       case Tabs.TAB_ME:
-        this.trackNavigationDataPoint(selected.tabPageDecorator.filterCategory ?? "", "go.me", String(flatId), d);
+        this.trackNavigationDataPoint(
+          selected.tabPageDecorator.filterCategory ?? "",
+          "go.me",
+          String(flatId),
+          position,
+        );
         break;
       case Tabs.TAB_ROOMS:
-        this.trackNavigationDataPoint(selected.tabPageDecorator.filterCategory ?? "", "go.rooms", String(flatId), d);
+        this.trackNavigationDataPoint(
+          selected.tabPageDecorator.filterCategory ?? "",
+          "go.rooms",
+          String(flatId),
+          position,
+        );
         break;
       case Tabs.TAB_EVENTS:
-        this.trackNavigationDataPoint("Events", "go.events", String(flatId), d);
+        this.trackNavigationDataPoint("Events", "go.events", String(flatId), position);
         break;
       case Tabs.TAB_SEARCH:
-        this.trackNavigationDataPoint("Search", "go.search", String(flatId), d);
+        this.trackNavigationDataPoint("Search", "go.search", String(flatId), position);
         break;
     }
   }
@@ -288,7 +303,7 @@ var HabboNavigator = class extends Component {
   registerParameter(key, parameter, value, separator = "%") {
     return this._localization?.registerParameter(key, parameter, value, separator) ?? null;
   }
-  getButton(name, imageName, callback, x = 0, y = 0, o = 0) {
+  getButton(name, imageName, callback, x = 0, y = 0, id = 0) {
     let buttonImage = this.getButtonImage(imageName);
     if (buttonImage == null) return null;
     let window = this._windowManager?.createWindow(
@@ -299,7 +314,7 @@ var HabboNavigator = class extends Component {
       HabboWindowParam.INPUT_EVENT_PROCESSOR | HabboWindowParam.USE_PARENT_GRAPHIC_CONTEXT,
       new FlashRectangle(x, y, buttonImage.width, buttonImage.height),
       callback,
-      o,
+      id,
     );
     if (window != null) {
       window.bitmap = buttonImage;
@@ -308,21 +323,21 @@ var HabboNavigator = class extends Component {
     return window;
   }
   refreshButton(parent, name, visible, callback, id, imageName = null) {
-    let childByName = parent.findChildByName(name);
-    if (childByName != null) {
+    let button = parent.findChildByName(name);
+    if (button != null) {
       if (!visible) {
-        childByName.visible = false;
+        button.visible = false;
         return;
       }
-      childByName.id = id;
-      childByName.procedure = callback;
-      if (childByName.bitmap == null) {
-        childByName.bitmap = this.getButtonImage(imageName ?? name);
-        childByName.disposesBitmap = false;
-        childByName.width = childByName.bitmap?.width ?? childByName.width;
-        childByName.height = childByName.bitmap?.height ?? childByName.height;
+      button.id = id;
+      button.procedure = callback;
+      if (button.bitmap == null) {
+        button.bitmap = this.getButtonImage(imageName ?? name);
+        button.disposesBitmap = false;
+        button.width = button.bitmap?.width ?? button.width;
+        button.height = button.bitmap?.height ?? button.height;
       }
-      childByName.visible = true;
+      button.visible = true;
     }
   }
   getButtonImage(name, suffix = "_png") {
@@ -334,9 +349,9 @@ var HabboNavigator = class extends Component {
   openCatalogRoomAdsPage() {
     this._catalog?.openCatalogPage("room_ad");
   }
-  openCatalogRoomAdsExtendPage(e, t, r, a) {
+  openCatalogRoomAdsExtendPage(name, description, expirationTime, categoryId) {
     let roomName = this._data?.enteredGuestRoom?.roomName ?? "";
-    this._catalog?.openRoomAdsExtendPage("room_ad", e, t, roomName, r, a);
+    this._catalog?.openRoomAdsExtendPage("room_ad", name, description, roomName, expirationTime, categoryId);
   }
   performTagSearch(tag) {
     if (tag.includes(" ")) {
@@ -355,9 +370,9 @@ var HabboNavigator = class extends Component {
   performGuildBaseSearch() {
     this._mainViewCtrl?.startSearch(Tabs.TAB_SEARCH, Tabs.SEARCHTYPE_GUILD_BASES, "");
   }
-  performCompetitionRoomsSearch(e, t) {
+  performCompetitionRoomsSearch(goalId, pageIndex) {
     if (this._data != null) {
-      this._data.competitionRoomsData = new CompetitionRoomsData(null, e, t);
+      this._data.competitionRoomsData = new CompetitionRoomsData(null, goalId, pageIndex);
     }
     this._mainViewCtrl?.startSearch(Tabs.TAB_SEARCH, Tabs.SEARCHTYPE_COMPETITION_ROOMS, "");
   }
@@ -373,11 +388,11 @@ var HabboNavigator = class extends Component {
   showFrequentRooms() {
     this.showMeTab(Tabs.SEARCHTYPE_MY_FREQUENT_HISTORY);
   }
-  trackNavigationDataPoint(e, t, r = "", a = 0) {
-    this._tracking?.trackEventLog("Navigation", e, t, r, a);
+  trackNavigationDataPoint(type, action, extraString = "", extraInt = 0) {
+    this._tracking?.trackEventLog("Navigation", type, action, extraString, extraInt);
   }
-  trackGoogle(e, t) {
-    this._tracking?.trackGoogle(e, t);
+  trackGoogle(category, action) {
+    this._tracking?.trackGoogle(category, action);
   }
   openNavigator(position = null) {
     this._mainViewCtrl?.openAtPosition(position);
@@ -432,11 +447,11 @@ var HabboNavigator = class extends Component {
           break;
       }
   }
-  showToolbarHover(e) {
+  showToolbarHover(position) {
     if (this._toolbarHoverCtrl == null) {
       this._toolbarHoverCtrl = new ToolbarHoverCtrl(this);
     }
-    this._toolbarHoverCtrl.show(e);
+    this._toolbarHoverCtrl.show(position);
   }
   hideToolbarHover(delayed) {
     if (this._toolbarHoverCtrl != null) {

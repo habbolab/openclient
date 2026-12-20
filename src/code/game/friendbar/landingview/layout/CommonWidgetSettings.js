@@ -13,16 +13,16 @@ var CommonWidgetSettings = class CommonWidgetSettings {
   _etchingPosition = CommonWidgetSettings.ETCHINGPOSITION_DEFAULT;
   constructor(landingView) {
     let property = landingView.getProperty(CommonWidgetSettings.TEXT_COLOR_PROPERTY);
-    let property2 = landingView.getProperty(CommonWidgetSettings.ETCHINGCOLOR_CONFIGURATION_KEY);
-    let property3 = landingView.getProperty(CommonWidgetSettings.ETCHINGPOSITION_CONFIGURATION_KEY);
+    let etchingColor = landingView.getProperty(CommonWidgetSettings.ETCHINGCOLOR_CONFIGURATION_KEY);
+    let etchingPosition = landingView.getProperty(CommonWidgetSettings.ETCHINGPOSITION_CONFIGURATION_KEY);
     if (property !== "") {
       this._textColor = Number.parseInt(property, 16);
     }
-    if (property2 !== "") {
-      this._etchingColor = Number.parseInt(property2, 16);
+    if (etchingColor !== "") {
+      this._etchingColor = Number.parseInt(etchingColor, 16);
     }
-    if (property3 !== "") {
-      this._etchingPosition = property3;
+    if (etchingPosition !== "") {
+      this._etchingPosition = etchingPosition;
     }
   }
   get isTextColorSet() {

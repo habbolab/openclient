@@ -74,16 +74,16 @@ var PlayTraxSound = class extends DefaultActionType {
   _r471f253d773a6a() {
     this._r777db4cfe592b1.selected = 0;
   }
-  _r4bbe151824f26e(e) {
+  _r4bbe151824f26e(selected) {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
   }
   onAudienceChanged(event) {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.USER_SOURCE, 0);
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.trax_sound.custom_pack";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.trax_sound.audience";
   }
   mergedSelections() {

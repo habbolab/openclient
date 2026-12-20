@@ -111,7 +111,7 @@ var ChatBubbleFactory = class ChatBubbleFactory {
     }
     return bubble;
   }
-  getNewEmptySpace(e) {
+  getNewEmptySpace(moveUpAmount) {
     let blankStyle = new BlankStyle();
     let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
@@ -136,7 +136,7 @@ var ChatBubbleFactory = class ChatBubbleFactory {
       ) ?? null;
     let senderName = "";
     let userWebId = -1;
-    let d = false;
+    let canIgnore = false;
     if (chatItem.forcedFigure != null || chatItem.forcedUserName != null) {
       senderName = chatItem.forcedUserName ?? "";
     } else {
@@ -154,10 +154,10 @@ var ChatBubbleFactory = class ChatBubbleFactory {
       userDataByIndex.webID !== (component?.sessionDataManager?.userId ?? 0)
     ) {
       userWebId = userDataByIndex.webID;
-      d = true;
+      canIgnore = true;
     }
     if (this.isSystemNotificationChat(chatItem.chatType)) {
-      d = false;
+      canIgnore = false;
     }
     let colorValue = 0;
     let faceImage = style?.iconImage ?? null;
@@ -205,7 +205,14 @@ var ChatBubbleFactory = class ChatBubbleFactory {
     let bitmapData = new BitmapData(chatBubble.width, chatBubble.height, true, 0);
     try {
       chatBubble.drawToBitmap(bitmapData);
-      return new ChatHistoryEntryBitmapBubble(chatItem, d, userWebId, senderName, bitmapData, chatBubble.overlap);
+      return new ChatHistoryEntryBitmapBubble(
+        chatItem,
+        canIgnore,
+        userWebId,
+        senderName,
+        bitmapData,
+        chatBubble.overlap,
+      );
     } finally {
       chatBubble.dispose();
       chatBubble.getPixiContainer().destroy();
@@ -249,9 +256,9 @@ var ChatBubbleFactory = class ChatBubbleFactory {
     if (image == null) {
       let petFigureData = new PetFigureData(figure);
       let typeId = petFigureData.typeId;
-      let l = false;
+      let fullBody = false;
       if (PetTypeEnum.COW === typeId) {
-        l = true;
+        fullBody = true;
       }
       let petImage = this._component?.roomEngine?.getPetImage(
         typeId,
@@ -260,7 +267,7 @@ var ChatBubbleFactory = class ChatBubbleFactory {
         new Vector3d(direction * 45),
         size,
         this,
-        l,
+        fullBody,
         0,
         petFigureData.customParts,
         posture,
@@ -363,27 +370,27 @@ var ChatBubbleFactory = class ChatBubbleFactory {
         return;
       }
       if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_HAND_ITEM_RECEIVED) {
-        let r = "widget.chatbubble.handitem";
+        let localizationKey = "widget.chatbubble.handitem";
         let localization =
           this._component.localizations.getLocalization(
             `handitem${chatItem.extraParam}`,
             `handitem${chatItem.extraParam}`,
           ) ?? "";
-        this._component.localizations.registerParameter(r, "username", userName);
-        this._component.localizations.registerParameter(r, "handitem", localization);
-        chatItem.text = this._component.localizations.getLocalizationRaw(r)?.value ?? "";
+        this._component.localizations.registerParameter(localizationKey, "username", userName);
+        this._component.localizations.registerParameter(localizationKey, "handitem", localization);
+        chatItem.text = this._component.localizations.getLocalizationRaw(localizationKey)?.value ?? "";
         chatItem.style = SystemChatStyleEnum.GENERIC;
         return;
       }
       if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_MUTE_REMAINING) {
-        let r = "widget.chatbubble.mutetime";
+        let localizationKey = "widget.chatbubble.mutetime";
         let seconds = String(chatItem.extraParam % 60);
         let minutes = String(chatItem.extraParam > 0 ? Math.floor((chatItem.extraParam % 3600) / 60) : 0);
         let hours = String(chatItem.extraParam > 0 ? Math.floor(chatItem.extraParam / 3600) : 0);
-        this._component.localizations.registerParameter(r, "hours", hours);
-        this._component.localizations.registerParameter(r, "minutes", minutes);
-        this._component.localizations.registerParameter(r, "seconds", seconds);
-        chatItem.text = this._component.localizations.getLocalizationRaw(r)?.value ?? "";
+        this._component.localizations.registerParameter(localizationKey, "hours", hours);
+        this._component.localizations.registerParameter(localizationKey, "minutes", minutes);
+        this._component.localizations.registerParameter(localizationKey, "seconds", seconds);
+        chatItem.text = this._component.localizations.getLocalizationRaw(localizationKey)?.value ?? "";
         chatItem.style = SystemChatStyleEnum.GENERIC;
         return;
       }
@@ -392,21 +399,21 @@ var ChatBubbleFactory = class ChatBubbleFactory {
         chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_PET_REBREED_FERTILIZE ||
         chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_PET_SPEED_FERTILIZE
       ) {
-        let r = "widget.chatbubble.petrevived";
+        let localizationKey = "widget.chatbubble.petrevived";
         if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_PET_REBREED_FERTILIZE) {
-          r = "widget.chatbubble.petrefertilized";
+          localizationKey = "widget.chatbubble.petrefertilized";
         } else {
           if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_PET_SPEED_FERTILIZE) {
-            r = "widget.chatbubble.petspeedfertilized";
+            localizationKey = "widget.chatbubble.petspeedfertilized";
           }
         }
-        this._component.localizations.registerParameter(r, "petName", userName);
+        this._component.localizations.registerParameter(localizationKey, "petName", userName);
         this._component.localizations.registerParameter(
-          r,
+          localizationKey,
           "userName",
           this.resolveRoomUserName(chatItem.roomId, chatItem.extraParam),
         );
-        chatItem.text = this._component.localizations.getLocalizationRaw(r)?.value ?? "";
+        chatItem.text = this._component.localizations.getLocalizationRaw(localizationKey)?.value ?? "";
         chatItem.style = SystemChatStyleEnum.GENERIC;
       }
     }

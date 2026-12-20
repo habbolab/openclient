@@ -16,7 +16,7 @@ var MeMenuDanceView = class {
   get window() {
     return this._window;
   }
-  updateUnseenItemCount(e, t) {}
+  updateUnseenItemCount(elementType, count) {}
   createWindow(windowName) {
     let memenuDance = this._widget?.assets?.getAssetByName("memenu_dance");
     if (memenuDance != null) {

@@ -37,7 +37,7 @@ var TabletEventProcessor = class extends MouseEventProcessor {
           !this._entityUnderCursor.disposed
         ) {
           this._entityUnderCursor.getGlobalPosition(MouseEventProcessor.GLOBAL_POINT);
-          let o = this.allocateWindowTouchEvent(
+          let outEvent = this.allocateWindowTouchEvent(
             WindowTouchEvent.WINDOW_EVENT_TOUCH_OUT,
             this._entityUnderCursor,
             null,
@@ -52,20 +52,20 @@ var TabletEventProcessor = class extends MouseEventProcessor {
             touchEvent.ctrlKey,
             touchEvent.shiftKey,
           );
-          this._entityUnderCursor.update(this._entityUnderCursor, o);
+          this._entityUnderCursor.update(this._entityUnderCursor, outEvent);
           this._entityUnderCursor = this._desktopWindow;
-          o.recycle();
+          outEvent.recycle();
         } else if (touchEvent.type === FlashTouchEvent.TOUCH_BEGIN) {
           this._desktopWindow?.getActiveWindow()?.deactivate();
         }
       for (; --index > -1;) {
-        let o = this.passTouchEvent(windowsUnderPoint[index], touchEvent);
-        if (!(o == null || !o.visible)) {
+        let hitWindow = this.passTouchEvent(windowsUnderPoint[index], touchEvent);
+        if (!(hitWindow == null || !hitWindow.visible)) {
           if (touchEvent.type === FlashTouchEvent.TOUCH_MOVE) {
-            this.updateTouchOverTarget(o, touchEvent);
+            this.updateTouchOverTarget(hitWindow, touchEvent);
           }
           false;
-          if (o !== this._desktopWindow) {
+          if (hitWindow !== this._desktopWindow) {
             touchEvent.stopPropagation();
             eventQueue.remove();
           }
@@ -84,7 +84,7 @@ var TabletEventProcessor = class extends MouseEventProcessor {
     if (entityUnderCursor !== this._entityUnderCursor) {
       if (this._entityUnderCursor && !this._entityUnderCursor.disposed) {
         this._entityUnderCursor.getGlobalPosition(MouseEventProcessor.GLOBAL_POINT);
-        let r = this.allocateWindowTouchEvent(
+        let outEvent = this.allocateWindowTouchEvent(
           WindowTouchEvent.WINDOW_EVENT_TOUCH_OUT,
           this._entityUnderCursor,
           entityUnderCursor,
@@ -99,12 +99,12 @@ var TabletEventProcessor = class extends MouseEventProcessor {
           touchEvent.ctrlKey,
           touchEvent.shiftKey,
         );
-        this._entityUnderCursor.update(this._entityUnderCursor, r);
-        r.recycle();
+        this._entityUnderCursor.update(this._entityUnderCursor, outEvent);
+        outEvent.recycle();
       }
       if (!entityUnderCursor.disposed) {
         entityUnderCursor.getGlobalPosition(MouseEventProcessor.GLOBAL_POINT);
-        let r = this.allocateWindowTouchEvent(
+        let overEvent = this.allocateWindowTouchEvent(
           WindowTouchEvent.WINDOW_EVENT_TOUCH_OVER,
           entityUnderCursor,
           null,
@@ -119,8 +119,8 @@ var TabletEventProcessor = class extends MouseEventProcessor {
           touchEvent.ctrlKey,
           touchEvent.shiftKey,
         );
-        entityUnderCursor.update(entityUnderCursor, r);
-        r.recycle();
+        entityUnderCursor.update(entityUnderCursor, overEvent);
+        overEvent.recycle();
         this._entityUnderCursor = entityUnderCursor;
       }
     }
@@ -141,19 +141,19 @@ var TabletEventProcessor = class extends MouseEventProcessor {
       if (this._lastClickTarget !== lastClickTarget) return null;
       this._lastClickTarget = null;
     }
-    let flashPoint2 = new FlashPoint(touchEvent.stageX, touchEvent.stageY);
-    lastClickTarget.convertPointFromGlobalToLocalSpace(flashPoint2);
+    let localPoint = new FlashPoint(touchEvent.stageX, touchEvent.stageY);
+    lastClickTarget.convertPointFromGlobalToLocalSpace(localPoint);
     let passToParent = false;
     let windowEvent;
     if (this.isTouchAwareWindow(lastClickTarget)) {
-      let f = this.convertToWindowTouchEventType(touchEvent.type);
-      this._lastTouchEventType = f;
+      let touchEventType = this.convertToWindowTouchEventType(touchEvent.type);
+      this._lastTouchEventType = touchEventType;
       windowEvent = this.allocateWindowTouchEvent(
-        f,
+        touchEventType,
         lastClickTarget,
         null,
-        flashPoint2.x,
-        flashPoint2.y,
+        localPoint.x,
+        localPoint.y,
         touchEvent.sizeX,
         touchEvent.sizeY,
         touchEvent.stageX,
@@ -164,14 +164,17 @@ var TabletEventProcessor = class extends MouseEventProcessor {
         touchEvent.shiftKey,
       );
     } else {
-      let f = this.convertToWindowMouseEventType(touchEvent.type);
-      passToParent = f === WindowMouseEvent.MOVE || f === WindowMouseEvent.DOWN || f === WindowMouseEvent.UP;
+      let mouseEventType = this.convertToWindowMouseEventType(touchEvent.type);
+      passToParent =
+        mouseEventType === WindowMouseEvent.MOVE ||
+        mouseEventType === WindowMouseEvent.DOWN ||
+        mouseEventType === WindowMouseEvent.UP;
       windowEvent = WindowMouseEvent.allocate(
-        f,
+        mouseEventType,
         lastClickTarget,
         null,
-        flashPoint2.x,
-        flashPoint2.y,
+        localPoint.x,
+        localPoint.y,
         touchEvent.stageX,
         touchEvent.stageY,
         touchEvent.altKey,
@@ -182,13 +185,13 @@ var TabletEventProcessor = class extends MouseEventProcessor {
       );
     }
     if (passToParent) {
-      let f = lastClickTarget.parent;
-      for (passToParent = false; f;) {
-        if (this.isTouchAwareWindow(f)) {
+      let ancestor = lastClickTarget.parent;
+      for (passToParent = false; ancestor;) {
+        if (this.isTouchAwareWindow(ancestor)) {
           passToParent = true;
           break;
         }
-        f = f.parent;
+        ancestor = ancestor.parent;
       }
     }
     let result = lastClickTarget;

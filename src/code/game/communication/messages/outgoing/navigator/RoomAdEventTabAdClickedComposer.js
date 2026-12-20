@@ -3,10 +3,10 @@ var RoomAdEventTabAdClickedComposer = class {
     __name(this, "RoomAdEventTabAdClickedComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(flatId, roomAdName, roomAdExpiresInMin) {
+    this._data.push(flatId);
+    this._data.push(roomAdName);
+    this._data.push(roomAdExpiresInMin);
   }
   get disposed() {
     return false;

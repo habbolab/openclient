@@ -33,7 +33,7 @@ var HabboFaceFocuser = class HabboFaceFocuser {
   static cutCircleFromBitmap(bitmapData, radius) {
     let width = bitmapData.width;
     let height = bitmapData.height;
-    let bitmapData2 = new BitmapData(width, height, true, 0);
+    let cutBitmap = new BitmapData(width, height, true, 0);
     let centerX = width / 2;
     let centerY = height / 2;
     let radiusSquared = radius * radius;
@@ -42,9 +42,9 @@ var HabboFaceFocuser = class HabboFaceFocuser {
         let deltaX = j - centerX;
         let deltaY = i - centerY;
         if (deltaX * deltaX + deltaY * deltaY <= radiusSquared) {
-          bitmapData2.setPixel32(j, i, bitmapData.getPixel32(j, i));
+          cutBitmap.setPixel32(j, i, bitmapData.getPixel32(j, i));
         }
       }
-    return bitmapData2;
+    return cutBitmap;
   }
 };

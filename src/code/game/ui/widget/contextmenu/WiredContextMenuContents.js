@@ -16,13 +16,13 @@ var WiredContextMenuContents = class {
   }
   initialize(title, menuItems, onItemClick, onBack, backCaption) {
     this.clear();
-    let title2 = this.window.findChildByName("title");
+    let titleText = this.window.findChildByName("title");
     let border = this.window.findChildByName("border");
     let items = this._items;
-    title2.autoSize = TextFieldAutoSize.NONE;
-    title2.wordWrap = false;
-    title2.text = title;
-    let titleWidth = Math.ceil(title2.textWidth) + 4 + title2.x * 2;
+    titleText.autoSize = TextFieldAutoSize.NONE;
+    titleText.wordWrap = false;
+    titleText.text = title;
+    let titleWidth = Math.ceil(titleText.textWidth) + 4 + titleText.x * 2;
     let onClick = __name((optionId) => {
       if (optionId === 0) {
         onBack?.();
@@ -47,10 +47,10 @@ var WiredContextMenuContents = class {
       items.width = border.width - items.x * 2;
     }
     items.height = Math.min(360, this._rf4732f05d2968d(items.visibleRegion.width));
-    title2.wordWrap = true;
-    title2.autoSize = TextFieldAutoSize.CENTER;
-    title2.text = title;
-    items.y = Math.max(28, title2.y + title2.height + 5);
+    titleText.wordWrap = true;
+    titleText.autoSize = TextFieldAutoSize.CENTER;
+    titleText.text = title;
+    items.y = Math.max(28, titleText.y + titleText.height + 5);
     this.window.findChildByName("title_separator").y = items.y - 1;
     border.height = items.y + items.height + 22;
     items.scrollV = 0;

@@ -71,10 +71,10 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
       this.textElementName = "join";
       this.setText(this.amountZeroText ?? "Get");
     } else {
-      let days2 = this._window?.findChildByName("days") ?? null;
+      let daysElement = this._window?.findChildByName("days") ?? null;
       let join = this._window?.findChildByName("join") ?? null;
-      if (days2 != null) {
-        days2.visible = true;
+      if (daysElement != null) {
+        daysElement.visible = true;
       }
       if (join != null) {
         join.visible = false;

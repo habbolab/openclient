@@ -34,16 +34,16 @@ var MoveTowards = class extends DefaultActionType {
   mergedSelections() {
     return [[1, 0]];
   }
-  setMergedType(e, mergedType) {
+  setMergedType(selectionIndex, mergedType) {
     this._userSourceSelected = mergedType === WiredInputSourcePicker.USER_SOURCE;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._userSourceSelected ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.mv.0";
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.target_location";
   }
   advancedAlwaysVisible() {

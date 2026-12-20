@@ -12,8 +12,8 @@ var FriendList = class {
   onFriendListUpdate(messageEvent) {
     let parser = ClassUtils.getParserAs(messageEvent, FriendListUpdateMessageParser);
     if (parser != null && parser != null) {
-      for (let r of parser.removedFriendIds) this._friendNamesById.set(r, null);
-      for (let r of parser.addedFriends) this._friendNamesById.set(r.id, r.name);
+      for (let removedFriendId of parser.removedFriendIds) this._friendNamesById.set(removedFriendId, null);
+      for (let addedFriend of parser.addedFriends) this._friendNamesById.set(addedFriend.id, addedFriend.name);
       this._list = parser.removedFriendIds.length > 0 || parser.addedFriends.length > 0 ? null : this._list;
     }
   }

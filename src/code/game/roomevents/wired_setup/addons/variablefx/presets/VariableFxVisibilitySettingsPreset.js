@@ -127,13 +127,13 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
     this.refreshForState(this._state);
     this._messageListener.variableFxStateChanged(this._state, false);
   }, "onAudienceVariableSaved");
-  onShowModeChange = __name((e) => {
+  onShowModeChange = __name((event) => {
     this.stateChanged();
   }, "onShowModeChange");
-  onCheckboxGroupChange = __name((e, t) => {
+  onCheckboxGroupChange = __name((event, checkbox) => {
     this.stateChanged();
   }, "onCheckboxGroupChange");
-  onShowDurationChange = __name((e) => {
+  onShowDurationChange = __name((event) => {
     this.stateChanged();
   }, "onShowDurationChange");
   stateChanged() {

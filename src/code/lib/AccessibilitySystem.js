@@ -129,20 +129,20 @@ var initAccessibilitySystem = __esm(() => {
         this._isActive = false;
         globalThis.document.removeEventListener("mousemove", this._boundOnMouseMove, true);
         this._renderer.runners.postrender.remove(this);
-        for (let e of this._children) {
-          if (e._accessibleDiv?.parentNode) {
-            e._accessibleDiv.parentNode.removeChild(e._accessibleDiv);
-            e._accessibleDiv = null;
+        for (let child of this._children) {
+          if (child._accessibleDiv?.parentNode) {
+            child._accessibleDiv.parentNode.removeChild(child._accessibleDiv);
+            child._accessibleDiv = null;
           }
-          e._accessibleActive = false;
+          child._accessibleActive = false;
         }
-        for (let e in this._pools) {
-          this._pools[e].forEach((element) => {
+        for (let poolKey in this._pools) {
+          this._pools[poolKey].forEach((element) => {
             if (element.parentNode) {
               element.parentNode.removeChild(element);
             }
           });
-          delete this._pools[e];
+          delete this._pools[poolKey];
         }
         if (this._div?.parentNode) {
           this._div.parentNode.removeChild(this._div);
@@ -194,14 +194,14 @@ var initAccessibilitySystem = __esm(() => {
           }
       }
       for (let i = this._children.length - 1; i >= 0; i--) {
-        let a = this._children[i];
+        let child = this._children[i];
         if (!activeIndices.has(i)) {
-          if (a._accessibleDiv && a._accessibleDiv.parentNode) {
-            a._accessibleDiv.parentNode.removeChild(a._accessibleDiv);
-            this._getPool(a.accessibleType).push(a._accessibleDiv);
-            a._accessibleDiv = null;
+          if (child._accessibleDiv && child._accessibleDiv.parentNode) {
+            child._accessibleDiv.parentNode.removeChild(child._accessibleDiv);
+            this._getPool(child.accessibleType).push(child._accessibleDiv);
+            child._accessibleDiv = null;
           }
-          a._accessibleActive = false;
+          child._accessibleActive = false;
           removeItems(this._children, i, 1);
         }
       }
@@ -209,12 +209,12 @@ var initAccessibilitySystem = __esm(() => {
         this._canvasObserver.ensureAttached();
       }
       for (let i = 0; i < this._children.length; i++) {
-        let a = this._children[i];
-        if (!a._accessibleActive || !a._accessibleDiv) continue;
-        let accessibleDiv = a._accessibleDiv;
-        let hitArea = a.hitArea || a.getBounds().rectangle;
-        if (a.hitArea) {
-          let worldTransform = a.worldTransform;
+        let child = this._children[i];
+        if (!child._accessibleActive || !child._accessibleDiv) continue;
+        let accessibleDiv = child._accessibleDiv;
+        let hitArea = child.hitArea || child.getBounds().rectangle;
+        if (child.hitArea) {
+          let worldTransform = child.worldTransform;
           accessibleDiv.style.left = `${worldTransform.tx + hitArea.x * worldTransform.a}px`;
           accessibleDiv.style.top = `${worldTransform.ty + hitArea.y * worldTransform.d}px`;
           accessibleDiv.style.width = `${hitArea.width * worldTransform.a}px`;
@@ -241,12 +241,12 @@ var initAccessibilitySystem = __esm(() => {
         hitArea.height += hitArea.y;
         hitArea.y = 0;
       }
-      let { width: renderer, height: renderer2 } = this._renderer;
-      if (hitArea.x + hitArea.width > renderer) {
-        hitArea.width = renderer - hitArea.x;
+      let { width: rendererWidth, height: rendererHeight } = this._renderer;
+      if (hitArea.x + hitArea.width > rendererWidth) {
+        hitArea.width = rendererWidth - hitArea.x;
       }
-      if (hitArea.y + hitArea.height > renderer2) {
-        hitArea.height = renderer2 - hitArea.y;
+      if (hitArea.y + hitArea.height > rendererHeight) {
+        hitArea.height = rendererHeight - hitArea.y;
       }
     }
     _addChild(container) {

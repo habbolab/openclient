@@ -1,6 +1,6 @@
 var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends CatalogWidget {
-  constructor(t, guildMembershipsController) {
-    super(t);
+  constructor(window, guildMembershipsController) {
+    super(window);
     this._guildMembershipsController = guildMembershipsController;
   }
   static {
@@ -144,18 +144,18 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
       GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_COLOR,
     );
     let middleX = Math.floor(bitmapData.width / 2) + 1;
-    let flashRectangle = new FlashRectangle();
-    flashRectangle.left = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    flashRectangle.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    flashRectangle.right = middleX;
-    flashRectangle.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    let flashRectangle2 = new FlashRectangle();
-    flashRectangle2.left = middleX;
-    flashRectangle2.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    flashRectangle2.right = bitmapData.width - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    flashRectangle2.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    bitmapData.fillRect(flashRectangle, primaryColor);
-    bitmapData.fillRect(flashRectangle2, secondaryColor);
+    let primaryRect = new FlashRectangle();
+    primaryRect.left = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    primaryRect.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    primaryRect.right = middleX;
+    primaryRect.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    let secondaryRect = new FlashRectangle();
+    secondaryRect.left = middleX;
+    secondaryRect.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    secondaryRect.right = bitmapData.width - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    secondaryRect.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
+    bitmapData.fillRect(primaryRect, primaryColor);
+    bitmapData.fillRect(secondaryRect, secondaryColor);
     return bitmapData;
   }
   createDropmenuItemWindow(groupEntryData) {

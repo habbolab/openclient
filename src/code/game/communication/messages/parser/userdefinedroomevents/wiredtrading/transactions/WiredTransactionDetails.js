@@ -16,15 +16,15 @@ var WiredTransactionDetails = class {
     for (let i = 0; i < count; i++) this._chestIds.push(wrapper.readInteger());
     count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = ChestItemType.readFromMessage(wrapper);
-      let s = wrapper.readInteger();
-      this._depositedFurnis.add(a, s);
+      let itemType = ChestItemType.readFromMessage(wrapper);
+      let amount = wrapper.readInteger();
+      this._depositedFurnis.add(itemType, amount);
     }
     count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = ChestItemType.readFromMessage(wrapper);
-      let s = wrapper.readInteger();
-      this._withdrawnFurnis.add(a, s);
+      let itemType = ChestItemType.readFromMessage(wrapper);
+      let amount = wrapper.readInteger();
+      this._withdrawnFurnis.add(itemType, amount);
     }
     this._isIncompleteData = wrapper.readBoolean();
   }

@@ -103,34 +103,34 @@ function parseFloatOperand(parser) {
   return parseFloat(text);
 }
 __name(parseFloatOperand, "parseFloatOperand");
-function parseOperand(parser, b0) {
-  var b1;
-  var b2;
-  var b3;
-  var b4;
-  if (b0 === 28) {
-    b1 = parser.parseByte();
-    b2 = parser.parseByte();
-    return (b1 << 8) | b2;
+function parseOperand(parser, leadByte) {
+  var byte1;
+  var byte2;
+  var byte3;
+  var byte4;
+  if (leadByte === 28) {
+    byte1 = parser.parseByte();
+    byte2 = parser.parseByte();
+    return (byte1 << 8) | byte2;
   }
-  if (b0 === 29) {
-    b1 = parser.parseByte();
-    b2 = parser.parseByte();
-    b3 = parser.parseByte();
-    b4 = parser.parseByte();
-    return (b1 << 24) | (b2 << 16) | (b3 << 8) | b4;
+  if (leadByte === 29) {
+    byte1 = parser.parseByte();
+    byte2 = parser.parseByte();
+    byte3 = parser.parseByte();
+    byte4 = parser.parseByte();
+    return (byte1 << 24) | (byte2 << 16) | (byte3 << 8) | byte4;
   }
-  if (b0 === 30) return parseFloatOperand(parser);
-  if (b0 >= 32 && b0 <= 246) return b0 - 139;
-  if (b0 >= 247 && b0 <= 250) {
-    b1 = parser.parseByte();
-    return (b0 - 247) * 256 + b1 + 108;
+  if (leadByte === 30) return parseFloatOperand(parser);
+  if (leadByte >= 32 && leadByte <= 246) return leadByte - 139;
+  if (leadByte >= 247 && leadByte <= 250) {
+    byte1 = parser.parseByte();
+    return (leadByte - 247) * 256 + byte1 + 108;
   }
-  if (b0 >= 251 && b0 <= 254) {
-    b1 = parser.parseByte();
-    return -(b0 - 251) * 256 - b1 - 108;
+  if (leadByte >= 251 && leadByte <= 254) {
+    byte1 = parser.parseByte();
+    return -(leadByte - 251) * 256 - byte1 - 108;
   }
-  throw new Error("Invalid b0 " + b0);
+  throw new Error("Invalid b0 " + leadByte);
 }
 __name(parseOperand, "parseOperand");
 function entriesToObject(entries) {

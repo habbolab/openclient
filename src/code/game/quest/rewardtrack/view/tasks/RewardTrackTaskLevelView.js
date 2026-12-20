@@ -47,8 +47,8 @@ var RewardTrackTaskLevelView = class RewardTrackTaskLevelView {
     this.levelBorder.color =
       this._index === this._task.activeLevelIndex ? this._theme.activeColor : this._defaultBorderColor;
   }
-  update(e) {
-    this._progressBar.update(e);
+  update(deltaMs) {
+    this._progressBar.update(deltaMs);
   }
   recycle() {
     this._controller = null;

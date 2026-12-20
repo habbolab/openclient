@@ -148,43 +148,38 @@ var initGpuEncoderSystem = __esm(() => {
         }
       }
     }
-    draw(e) {
-      let {
-        geometry: t,
-        shader: r,
-        state: a,
-        topology: s,
-        size: o,
-        start: d,
-        baseVertex: c,
-        instanceCount: f,
-        skipSync: l,
-        firstInstance: b,
-      } = e;
-      this.setPipelineFromGeometryProgramAndState(t, r.gpuProgram, a, s, r._overrides);
-      this.setGeometry(t, r.gpuProgram);
-      this._setShaderBindGroups(r, l);
-      if (t.indexBuffer) {
+    draw(options) {
+      let { geometry, shader, state, topology, size, start, baseVertex, instanceCount, skipSync, firstInstance } =
+        options;
+      this.setPipelineFromGeometryProgramAndState(geometry, shader.gpuProgram, state, topology, shader._overrides);
+      this.setGeometry(geometry, shader.gpuProgram);
+      this._setShaderBindGroups(shader, skipSync);
+      if (geometry.indexBuffer) {
         this.renderPassEncoder.drawIndexed(
-          o || t.indexCount || t.indexBuffer.data.length,
-          f ?? t.instanceCount,
-          d || 0,
-          c || 0,
-          b || 0,
+          size || geometry.indexCount || geometry.indexBuffer.data.length,
+          instanceCount ?? geometry.instanceCount,
+          start || 0,
+          baseVertex || 0,
+          firstInstance || 0,
         );
       } else {
-        this.renderPassEncoder.draw(o || t.vertexCount, f ?? t.instanceCount, d || 0, b || 0);
+        this.renderPassEncoder.draw(
+          size || geometry.vertexCount,
+          instanceCount ?? geometry.instanceCount,
+          start || 0,
+          firstInstance || 0,
+        );
       }
     }
-    drawIndirect(e) {
-      let { geometry: t, shader: r, state: a, topology: s, skipSync: o, indirectBuffer: d, indirectOffset: c } = e;
-      this.setPipelineFromGeometryProgramAndState(t, r.gpuProgram, a, s, r._overrides);
-      this.setGeometry(t, r.gpuProgram);
-      this._setShaderBindGroups(r, o);
-      if (t.indexBuffer) {
-        this.renderPassEncoder.drawIndexedIndirect(d, c);
+    drawIndirect(options) {
+      let { geometry, shader, state, topology, skipSync, indirectBuffer, indirectOffset } = options;
+      this.setPipelineFromGeometryProgramAndState(geometry, shader.gpuProgram, state, topology, shader._overrides);
+      this.setGeometry(geometry, shader.gpuProgram);
+      this._setShaderBindGroups(shader, skipSync);
+      if (geometry.indexBuffer) {
+        this.renderPassEncoder.drawIndexedIndirect(indirectBuffer, indirectOffset);
       } else {
-        this.renderPassEncoder.drawIndirect(d, c);
+        this.renderPassEncoder.drawIndirect(indirectBuffer, indirectOffset);
       }
     }
     finishRenderPass() {

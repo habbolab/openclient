@@ -20,7 +20,7 @@ var initGpuDeviceSystem = __esm(() => {
         : ((this._options = options),
           (this._initPromise = (
             options.gpu ? Promise.resolve(options.gpu) : this._createDeviceAndAdaptor(options)
-          ).then((t) => this._setGpu(t))),
+          ).then((gpu) => this._setGpu(gpu))),
           this._initPromise);
     }
     _setGpu(gpu) {
@@ -32,7 +32,7 @@ var initGpuDeviceSystem = __esm(() => {
       if (!this._options.gpu) {
         gpu.device.lost
           .then(() => this._restoreDevice())
-          .catch((t) => warn("WebGPU device was lost and could not be restored", t));
+          .catch((error) => warn("WebGPU device was lost and could not be restored", error));
       }
       this._renderer.runners.contextChange.emit(this.gpu);
     }
@@ -64,7 +64,7 @@ var initGpuDeviceSystem = __esm(() => {
         "indirect-first-instance",
         "bgra8unorm-storage",
         "texture-formats-tier1",
-      ].filter((s) => adapter.features.has(s));
+      ].filter((feature) => adapter.features.has(feature));
       let device = await adapter.requestDevice({
         requiredFeatures,
         requiredLimits: {

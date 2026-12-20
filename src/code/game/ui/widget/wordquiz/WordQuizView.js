@@ -74,9 +74,9 @@ var WordQuizView = class WordQuizView {
     }
   }
   updateCounter(countdown) {
-    let countdown2 = this._window?.findChildByName("countdown");
-    if (countdown2 != null) {
-      countdown2.caption = countdown === "0" ? "" : countdown;
+    let countdownElement = this._window?.findChildByName("countdown");
+    if (countdownElement != null) {
+      countdownElement.caption = countdown === "0" ? "" : countdown;
     }
   }
   updateResults(map) {

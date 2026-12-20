@@ -2,13 +2,13 @@ var defaultQuadraticFlatness = 0.4;
 var defaultFlatnessMode = "second-euclidean";
 var subpixelOffsets = Object.freeze([-1 / 3, 0, 1 / 3]);
 var oneThird = Math.fround(1 / 3);
-function rasterizeAir32Imp1(i, setup) {
+function rasterizeAir32Imp1(path, setup) {
   validateSetup(setup);
   let lines =
     setup.quadraticFlatness === void 0 && setup.flatnessMode === void 0
-      ? air32FlattenedPathToLines(air32TransformAndFlattenImp1(i, setup.matrix))
+      ? air32FlattenedPathToLines(air32TransformAndFlattenImp1(path, setup.matrix))
       : transformAndFlattenImp1(
-          i,
+          path,
           setup.matrix,
           setup.quadraticFlatness ?? defaultQuadraticFlatness,
           setup.flatnessMode ?? defaultFlatnessMode,
@@ -20,7 +20,7 @@ function rasterizeAir32Imp1(i, setup) {
   let uint8Array = new Uint8Array(rowStride * setup.height);
   for (let i = 0; i < setup.height; i++)
     for (let j = 0; j < setup.width; j++) {
-      let subpixelMasks = subpixelOffsets.map((b, subpixelIndex) => {
+      let subpixelMasks = subpixelOffsets.map((subpixelOffset, subpixelIndex) => {
         let sampleColumn = j * 3 + subpixelIndex - 1;
         let distance = sampleColumn < 0 ? -1e3 : distanceField.values[i * distanceField.width + sampleColumn];
         return air32DistanceToMask(distance, setup.outsideCutoff, setup.insideCutoff);

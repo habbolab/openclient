@@ -116,8 +116,8 @@ gsubSubtableMakers[6] = __name(function (subtable) {
         .concat({ name: "sequenceIndex" + index, type: "USHORT", value: record.sequenceIndex })
         .concat({ name: "lookupListIndex" + index, type: "USHORT", value: record.lookupListIndex });
     });
-    var chainContextFormat3 = new table.Table("chainContextTable", fields);
-    return chainContextFormat3;
+    var chainContextTable = new table.Table("chainContextTable", fields);
+    return chainContextTable;
   }
   check.assert(false, "lookup type 6 format must be 1, 2 or 3.");
 }, "makeLookup6");

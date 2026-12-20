@@ -39,10 +39,10 @@ var TransactionPreviewTableObject = class {
         return null;
     }
   }
-  isPropertyUpdated(e, t) {
+  isPropertyUpdated(object, propertyName) {
     return false;
   }
-  isUpdated(e) {
+  isUpdated(object) {
     return false;
   }
   summarize(furniCount, coinsCount) {

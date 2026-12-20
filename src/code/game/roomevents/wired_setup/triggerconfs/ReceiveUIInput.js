@@ -21,7 +21,7 @@ var ReceiveUIInput = class extends DefaultTriggerConf {
   get forceHidePickFurniInstructions() {
     return true;
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(index) {
     return "wiredfurni.params.sources.furni.title.wired_ui";
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {

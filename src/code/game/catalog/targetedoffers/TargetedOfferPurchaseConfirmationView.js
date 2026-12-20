@@ -18,15 +18,15 @@ var TargetedOfferPurchaseConfirmationView = class extends OfferView {
     }
     let productName = this._window.findChildByName("product_name");
     let purchaseCostBox = this._window.findChildByName("purchase_cost_box");
-    let quantity2 = this._window.findChildByName("quantity");
+    let quantityText = this._window.findChildByName("quantity");
     if (productName != null) {
       productName.text = this.getLocalization(this._offer.title);
     }
     if (purchaseCostBox != null) {
       this._controller.catalog.utils.showPriceInContainer(purchaseCostBox, this._offer, this._quantity);
     }
-    if (quantity2 != null && this._controller.catalog.multiplePurchaseEnabled && this._quantity > 1) {
-      quantity2.text = `X ${this._quantity}`;
+    if (quantityText != null && this._controller.catalog.multiplePurchaseEnabled && this._quantity > 1) {
+      quantityText.text = `X ${this._quantity}`;
     }
     this._window.procedure = this.onInput;
     this._window.center();

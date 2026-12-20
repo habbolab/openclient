@@ -33,8 +33,8 @@ var FurniVariable = class extends NewDefaultVariableType {
       new RadioButtonParam(1, this.l("variables.availability.1")),
       new RadioButtonParam(10, this.l("variables.availability.10")),
     ]);
-    let section2 = presetManager.createSection(this.l("variables.availability"), this._availabilityGroup);
-    wiredUIBuilder.addElements(this._variableName, section, section2);
+    let availabilitySection = presetManager.createSection(this.l("variables.availability"), this._availabilityGroup);
+    wiredUIBuilder.addElements(this._variableName, section, availabilitySection);
   }
   variableType() {
     return WiredVariableTarget.FURNI;

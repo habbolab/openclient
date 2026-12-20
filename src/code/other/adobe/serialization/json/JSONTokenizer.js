@@ -40,42 +40,42 @@ var JSONTokenizer = class {
         this.nextChar();
         break;
       case "t": {
-        let t = `t${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
-        if (t === "true") {
+        let literal = `t${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
+        if (literal === "true") {
           token = JSONToken.create(JSONTokenType.TRUE, true);
           this.nextChar();
         } else {
-          this.parseError(`Expecting 'true' but found ${t}`);
+          this.parseError(`Expecting 'true' but found ${literal}`);
         }
         break;
       }
       case "f": {
-        let t = `f${this.nextChar()}${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
-        if (t === "false") {
+        let literal = `f${this.nextChar()}${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
+        if (literal === "false") {
           token = JSONToken.create(JSONTokenType.FALSE, false);
           this.nextChar();
         } else {
-          this.parseError(`Expecting 'false' but found ${t}`);
+          this.parseError(`Expecting 'false' but found ${literal}`);
         }
         break;
       }
       case "n": {
-        let t = `n${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
-        if (t === "null") {
+        let literal = `n${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
+        if (literal === "null") {
           token = JSONToken.create(JSONTokenType.NULL, null);
           this.nextChar();
         } else {
-          this.parseError(`Expecting 'null' but found ${t}`);
+          this.parseError(`Expecting 'null' but found ${literal}`);
         }
         break;
       }
       case "N": {
-        let t = `N${this.nextChar()}${this.nextChar()}`;
-        if (t === "NaN") {
+        let literal = `N${this.nextChar()}${this.nextChar()}`;
+        if (literal === "NaN") {
           token = JSONToken.create(JSONTokenType.NAN, Number.NaN);
           this.nextChar();
         } else {
-          this.parseError(`Expecting 'NaN' but found ${t}`);
+          this.parseError(`Expecting 'NaN' but found ${literal}`);
         }
         break;
       }

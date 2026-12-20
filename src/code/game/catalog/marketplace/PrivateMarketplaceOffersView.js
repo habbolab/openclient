@@ -167,46 +167,48 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
     let priceSort = this._panel.findChildByName("price_sort");
     let offers = this._offers ?? [];
     if (!isSent && priceSort instanceof DropMenuController && priceSort.selection > 0) {
-      let d = priceSort.selection === 2;
-      offers = [...offers].sort((first, second) => (d ? first.price - second.price : second.price - first.price));
+      let sortAscending = priceSort.selection === 2;
+      offers = [...offers].sort((first, second) =>
+        sortAscending ? first.price - second.price : second.price - first.price,
+      );
     }
-    for (let d of offers) {
+    for (let offer of offers) {
       let marketPlaceOfferData = new MarketPlaceOfferData(
-        d.offerId,
-        d.furniId,
-        d.furniType,
-        d.extraData,
-        d.stuffData,
-        d.price,
-        d.status,
-        d.averagePrice,
+        offer.offerId,
+        offer.furniId,
+        offer.furniType,
+        offer.extraData,
+        offer.stuffData,
+        offer.price,
+        offer.status,
+        offer.averagePrice,
         1,
-        d.isUsable,
-        d.isUsed,
+        offer.isUsable,
+        offer.isUsed,
       );
       let localization = this._catalog.localization;
-      let l =
+      let furniName =
         this.text(this._marketplace.getNameLocalizationKey(marketPlaceOfferData), "") ||
         localizeWithParameter(
           localization,
           "catalog.marketplace.private.unknown_furni",
           "Furniture #%id%",
           "id",
-          String(d.furniId),
+          String(offer.furniId),
         );
-      let b = isSent ? d.targetAvatarId : d.ownerAvatarId;
+      let avatarId = isSent ? offer.targetAvatarId : offer.ownerAvatarId;
       let name =
-        this._catalog.friendList?.getFriend(b)?.name ??
+        this._catalog.friendList?.getFriend(avatarId)?.name ??
         localizeWithParameter(
           localization,
           "catalog.marketplace.private.unknown_habbo",
           "Habbo #%id%",
           "id",
-          String(b),
+          String(avatarId),
         );
       if (this._query !== "") {
         let description = this.text(this._marketplace.getDescriptionLocalizationKey(marketPlaceOfferData), "");
-        if (!`${l} ${description} ${name}`.toLowerCase().includes(this._query)) continue;
+        if (!`${furniName} ${description} ${name}`.toLowerCase().includes(this._query)) continue;
       }
       let row = rowTemplate.clone();
       if (!(row instanceof ContainerController)) {
@@ -216,7 +218,7 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
       let offeredLabel = isSent
         ? this.text("shop.marketplace.offered_to.label", "Offered to:")
         : this.text("shop.marketplace.offered_by.label", "Offered by:");
-      this.setCaption(row, "item_name", l);
+      this.setCaption(row, "item_name", furniName);
       this.setCaption(row, "item_desc", `${offeredLabel} ${name}`);
       this.setCaption(
         row,
@@ -226,7 +228,7 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
           "catalog.marketplace.offer.price_own_item",
           "Price: %price% Credits",
           "price",
-          String(d.price),
+          String(offer.price),
         ),
       );
       let moreButton = row.findChildByName("more_button");
@@ -235,9 +237,9 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
       }
       let offerCount = row.findChildByName("offer_count");
       if (offerCount != null) {
-        offerCount.visible = d.status === PrivateMarketplaceOffersView.OPEN;
+        offerCount.visible = offer.status === PrivateMarketplaceOffersView.OPEN;
         if (offerCount.visible) {
-          offerCount.caption = formatMarketplaceOfferTimeLeft(d.timeLeftMinutes, this._catalog.localization);
+          offerCount.caption = formatMarketplaceOfferTimeLeft(offer.timeLeftMinutes, this._catalog.localization);
         }
       }
       let itemDescription = row.findChildByName("item_desc");
@@ -248,7 +250,7 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
       let usageState = row.findChildByName("item_usage_state");
       if (usageState != null) {
         usageState.y = offerCount?.visible ? offerCount.y + 12 : 42;
-        if (d.isUsable) {
+        if (offer.isUsable) {
           row.height = Math.max(row.height, usageState.bottom + 1);
         }
       }
@@ -257,23 +259,23 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
       let buyButton = row.findChildByName("buy_button");
       if (buyButton != null) {
         buyButton.width = 75;
-        if (d.status === PrivateMarketplaceOffersView.OPEN) {
+        if (offer.status === PrivateMarketplaceOffersView.OPEN) {
           buyButton.caption = isSent
             ? this.text("catalog.marketplace.offer.pick", "Take back")
             : this.text("buy", "Buy");
-          if (this._purchasePending.has(d.offerId) || (isSent && this._purchasePending.has("all"))) {
+          if (this._purchasePending.has(offer.offerId) || (isSent && this._purchasePending.has("all"))) {
             buyButton.disable();
           }
           buyButton.addEventListener(WindowMouseEvent.CLICK, () => {
             if (isSent) {
-              this.recallOffer(d.offerId, buyButton);
+              this.recallOffer(offer.offerId, buyButton);
             } else {
               this.buyPrivateOffer(marketPlaceOfferData, buyButton);
             }
           });
         } else {
           buyButton.caption =
-            d.status === PrivateMarketplaceOffersView.SOLD
+            offer.status === PrivateMarketplaceOffersView.SOLD
               ? this.text("shop.marketplace.own.offers.category.sold", "Sold")
               : this.text("shop.marketplace.own.offers.category.expired", "Expired");
           buyButton.disable();
@@ -303,15 +305,15 @@ var PrivateMarketplaceOffersView = class PrivateMarketplaceOffersView {
       item.width = rowWidth;
       let buyButton = item.findChildByName("buy_button");
       if (buyButton != null) {
-        let l = item.findChildByName("image_container")?.x ?? 0;
-        buyButton.x = item.width - buyButton.width - l;
+        let imageContainerX = item.findChildByName("image_container")?.x ?? 0;
+        buyButton.x = item.width - buyButton.width - imageContainerX;
         buyButton.y = Math.floor((item.height - buyButton.height) / 2);
-        for (let b of ["item_name", "item_desc", "item_price", "item_usage_state", "offer_count"]) {
-          let childByName2 = item.findChildByName(b);
-          if (childByName2 instanceof TextController) {
-            childByName2.autoSize = "none";
-            childByName2.width = Math.max(0, buyButton.x - childByName2.x - l);
-            childByName2.overflowReplace = "...";
+        for (let childName of ["item_name", "item_desc", "item_price", "item_usage_state", "offer_count"]) {
+          let child = item.findChildByName(childName);
+          if (child instanceof TextController) {
+            child.autoSize = "none";
+            child.width = Math.max(0, buyButton.x - child.x - imageContainerX);
+            child.overflowReplace = "...";
           }
         }
       }

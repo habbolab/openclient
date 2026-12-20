@@ -13,8 +13,8 @@ var AvatarImageDirectionCache = class AvatarImageDirectionCache {
     this._partList = partList;
   }
   dispose() {
-    for (let e of this._images.values()) e.dispose();
-    for (let e of this._nativeImages.values()) e.dispose();
+    for (let image of this._images.values()) image.dispose();
+    for (let nativeImage of this._nativeImages.values()) nativeImage.dispose();
     this._images.clear();
     this._nativeImages.clear();
     this._partList = null;

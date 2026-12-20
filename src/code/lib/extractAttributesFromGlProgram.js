@@ -16,7 +16,7 @@ function extractAttributesFromGlProgram(program, gl, sortAttributes = false) {
   }
   let attributeNames = Object.keys(attributes);
   if (sortAttributes) {
-    attributeNames.sort((o, d) => (o > d ? 1 : -1));
+    attributeNames.sort((nameA, nameB) => (nameA > nameB ? 1 : -1));
     for (let i = 0; i < attributeNames.length; i++) {
       attributes[attributeNames[i]].location = i;
       gl.bindAttribLocation(program, i, attributeNames[i]);

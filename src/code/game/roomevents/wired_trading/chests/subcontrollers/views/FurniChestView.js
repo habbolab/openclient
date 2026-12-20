@@ -67,30 +67,30 @@ var FurniChestView = class FurniChestView {
     let removedItemViews = new Set();
     let anyRemoved = false;
     let addedItemViews = [];
-    for (let o of removedStorages) {
-      let d = this.removeStorage(o);
-      if (d != null) {
-        removedItemViews.add(d);
+    for (let removedStorage of removedStorages) {
+      let itemView = this.removeStorage(removedStorage);
+      if (itemView != null) {
+        removedItemViews.add(itemView);
         anyRemoved = true;
-        if (d === this._selectedItem) {
+        if (itemView === this._selectedItem) {
           this.selectItemView(null);
         }
       }
     }
-    for (let o of addedStorages) {
-      let d = this.addStorage(o);
-      if (d != null) {
-        addedItemViews.push(d);
+    for (let addedStorage of addedStorages) {
+      let itemView = this.addStorage(addedStorage);
+      if (itemView != null) {
+        addedItemViews.push(itemView);
       }
     }
     if (anyRemoved || addedItemViews.length > 0) {
-      let o = [];
-      for (let d of this._furniChestViewItemViews)
-        if (!removedItemViews.has(d)) {
-          o.push(d);
+      let updatedItemViews = [];
+      for (let itemView of this._furniChestViewItemViews)
+        if (!removedItemViews.has(itemView)) {
+          updatedItemViews.push(itemView);
         }
-      for (let d of addedItemViews) o.push(d);
-      this._furniChestViewItemViews = o;
+      for (let addedItemView of addedItemViews) updatedItemViews.push(addedItemView);
+      this._furniChestViewItemViews = updatedItemViews;
       this.updateGrid();
       this.maybeSelectNewItemView();
     }
@@ -135,13 +135,13 @@ var FurniChestView = class FurniChestView {
     this._viewByStorage.remove(chestStorage);
     let itemTypeKey = FurniChestView.itemTypeKey(chestStorage.type);
     if (value.numItems === 0) {
-      let value2 = this._viewsByItemType.getValue(itemTypeKey);
-      if (value2 != null) {
-        let index = value2.indexOf(value);
+      let viewsOfType = this._viewsByItemType.getValue(itemTypeKey);
+      if (viewsOfType != null) {
+        let index = viewsOfType.indexOf(value);
         if (index !== -1) {
-          value2.splice(index, 1);
+          viewsOfType.splice(index, 1);
         }
-        if (value2.length === 0) {
+        if (viewsOfType.length === 0) {
           this._viewsByItemType.remove(itemTypeKey);
         }
       }

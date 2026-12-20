@@ -35,11 +35,11 @@ var BalloonPivotEnum = class BalloonPivotEnum {
   static MINIMUM = "minimum";
   static MIDDLE = "middle";
   static MAXIMUM = "maximum";
-  static directionFromPivot(e) {
-    return e.substring(0, e.indexOf(","));
+  static directionFromPivot(pivot) {
+    return pivot.substring(0, pivot.indexOf(","));
   }
-  static positionFromPivot(e) {
-    switch (e) {
+  static positionFromPivot(pivot) {
+    switch (pivot) {
       case BalloonPivotEnum.UP_LEFT:
       case BalloonPivotEnum.DOWN_LEFT:
       case BalloonPivotEnum.LEFT_TOP:

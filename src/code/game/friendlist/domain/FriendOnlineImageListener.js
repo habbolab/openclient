@@ -9,7 +9,7 @@ var FriendOnlineImageListener = class {
     this._friend = friend;
     this._friendCategories = friendCategories;
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (this._friendCategories == null || this._friend == null) return;
     let avatarImage = this._friendCategories.deps.avatarManager.createAvatarImage(
       this._friend.figure,

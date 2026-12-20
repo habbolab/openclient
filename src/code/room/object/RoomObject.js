@@ -96,17 +96,17 @@ var RoomObject = class RoomObject {
   }
   setEventHandler(eventHandler) {
     if (eventHandler === this._eventHandler) return;
-    let eventHandler2 = this._eventHandler;
+    let previousHandler = this._eventHandler;
     let typedHandler = TypeCast.as({
       value: eventHandler,
       guard: __name((candidate) => candidate != null && typeof candidate.transferStateFrom == "function", "guard"),
     });
-    if (eventHandler2 != null && typedHandler != null) {
-      typedHandler.transferStateFrom(eventHandler2);
+    if (previousHandler != null && typedHandler != null) {
+      typedHandler.transferStateFrom(previousHandler);
     }
-    if (eventHandler2 != null) {
+    if (previousHandler != null) {
       this._eventHandler = null;
-      eventHandler2.object = null;
+      previousHandler.object = null;
     }
     this._eventHandler = eventHandler;
     if (this._eventHandler != null) {

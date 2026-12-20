@@ -2,8 +2,8 @@ var CTRMode = class extends IVMode {
   static {
     __name(this, "CTRMode");
   }
-  constructor(e, t = null) {
-    super(e, t);
+  constructor(key, padding = null) {
+    super(key, padding);
   }
   encrypt(data) {
     this.padding?.pad(data);
@@ -16,15 +16,15 @@ var CTRMode = class extends IVMode {
   toString() {
     return `${this.key?.toString() ?? ""}-ctr`;
   }
-  core(data, iv) {
+  core(data, initialCounter) {
     let numbers = byteArrayToNumbers(data);
-    let counter = iv.slice();
+    let counter = initialCounter.slice();
     for (let i = 0; i < numbers.length; i += this.blockSize) {
       let block = toByteArray(counter);
       this.key?.encrypt(block);
       let keystream = byteArrayToNumbers(block);
-      for (let c = 0; c < this.blockSize && i + c < numbers.length; c++)
-        numbers[i + c] = (numbers[i + c] ?? 0) ^ (keystream[c] ?? 0);
+      for (let byteIndex = 0; byteIndex < this.blockSize && i + byteIndex < numbers.length; byteIndex++)
+        numbers[i + byteIndex] = (numbers[i + byteIndex] ?? 0) ^ (keystream[byteIndex] ?? 0);
       incrementCounterBlock(counter);
     }
     replaceBytes(data, numbers);

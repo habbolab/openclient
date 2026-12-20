@@ -41,14 +41,14 @@ var XML = class XML {
     if (!(this._node instanceof Element)) return this;
     let coercedChild = coerceToXml(child);
     if (coercedChild instanceof XML) {
-      let r = coercedChild.toDomNode();
-      if (r != null) {
-        this._node.appendChild(importDomNode(r, this._node.ownerDocument));
+      let domNode = coercedChild.toDomNode();
+      if (domNode != null) {
+        this._node.appendChild(importDomNode(domNode, this._node.ownerDocument));
       }
     } else if (typeof coercedChild == "string" && coercedChild.length > 0) {
-      let r = parseXmlElement(coercedChild);
-      if (r != null) {
-        this._node.appendChild(importDomNode(r, this._node.ownerDocument));
+      let domNode = parseXmlElement(coercedChild);
+      if (domNode != null) {
+        this._node.appendChild(importDomNode(domNode, this._node.ownerDocument));
       } else {
         this._node.appendChild(this._node.ownerDocument.createTextNode(coercedChild));
       }

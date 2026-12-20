@@ -182,8 +182,8 @@ var PlatformData = class PlatformData {
         "iPad2,7",
         "iPod5,1",
       ];
-      let os = Capabilities.os;
-      PlatformData._isLowMemoryDevice = lowMemoryModels.some((model) => os.includes(model));
+      let operatingSystem = Capabilities.os;
+      PlatformData._isLowMemoryDevice = lowMemoryModels.some((model) => operatingSystem.includes(model));
       return;
     }
     PlatformData._isLowMemoryDevice = !(

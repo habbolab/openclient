@@ -91,10 +91,10 @@ var TableView = class TableView {
     let changed = false;
     let matchedRows = new Set();
     let orderedRows = [];
-    for (let f of objects) {
-      let rowForObject = this.getRowForObject(f);
+    for (let object of objects) {
+      let rowForObject = this.getRowForObject(object);
       if (rowForObject != null) {
-        rowForObject.update(f);
+        rowForObject.update(object);
         matchedRows.add(rowForObject);
         orderedRows.push(rowForObject);
       } else {
@@ -103,23 +103,23 @@ var TableView = class TableView {
     }
     let selectionRemoved = false;
     let hoverRemoved = false;
-    for (let f of this._rowModels)
-      if (!matchedRows.has(f)) {
-        if (this._selectedRow === f) {
+    for (let rowModel of this._rowModels)
+      if (!matchedRows.has(rowModel)) {
+        if (this._selectedRow === rowModel) {
           this._selectedRow = null;
           selectionRemoved = true;
         }
-        if (this._hoveredRow === f) {
+        if (this._hoveredRow === rowModel) {
           this._hoveredRow = null;
           hoverRemoved = true;
         }
-        if (f.view != null) {
-          this.recycleRowView(f.view);
-          f.view = null;
+        if (rowModel.view != null) {
+          this.recycleRowView(rowModel.view);
+          rowModel.view = null;
           this._forceUpdate = true;
         }
         changed = true;
-        f.dispose();
+        rowModel.dispose();
       }
     this._rowModelsByIdentifier = new Map();
     for (let i = 0; i < objects.length; i += 1) {

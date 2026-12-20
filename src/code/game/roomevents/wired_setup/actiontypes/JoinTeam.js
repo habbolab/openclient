@@ -27,8 +27,8 @@ var JoinTeam = class extends DefaultActionType {
       new RadioButtonParam(1, this.l("team_type.1")),
       new RadioButtonParam(2, this.l("team_type.2")),
     ]);
-    let section2 = presetManager.createSection(this.l("choose_type"), this.previewBubbleWidth);
-    wiredUIBuilder.addElements(section, section2);
+    let typeSection = presetManager.createSection(this.l("choose_type"), this.previewBubbleWidth);
+    wiredUIBuilder.addElements(section, typeSection);
   }
   onEditStart(triggerable) {
     this._teamSelection.selected = triggerable.intParams[0] ?? 1;

@@ -272,15 +272,15 @@ var Calendar = class Calendar {
     this.cleanUpEntityWindows();
     this._entityWindows = [];
     let missingEntityIndexes = [];
-    for (let o of this._graphicEntityCache) {
+    for (let cachedImage of this._graphicEntityCache) {
       let entityWindow = this._entityTemplate.clone();
       let length = this._entityWindows.length;
-      if (o != null) {
+      if (cachedImage != null) {
         let entityBitmap = entityWindow.findChildByName("entity_bitmap");
         if (entityBitmap != null) {
-          entityBitmap.width = o.width;
-          entityBitmap.height = o.height;
-          entityBitmap.bitmap = o.clone();
+          entityBitmap.width = cachedImage.width;
+          entityBitmap.height = cachedImage.height;
+          entityBitmap.bitmap = cachedImage.clone();
         }
       } else missingEntityIndexes.push(length);
       let entityMouseRegion = entityWindow.findChildByName("entity_mouse_region");
@@ -318,8 +318,11 @@ var Calendar = class Calendar {
     if (buttonRightWindow) {
       this._calendarCont.setChildIndex(buttonRightWindow, this._calendarCont.numChildren - 1);
     }
-    for (let o of missingEntityIndexes)
-      this.retrieveEntityImageAsset(o + 1, this._states?.[o] ?? CalendarEntityStateEnums.UNKNOWN_STATE);
+    for (let missingIndex of missingEntityIndexes)
+      this.retrieveEntityImageAsset(
+        missingIndex + 1,
+        this._states?.[missingIndex] ?? CalendarEntityStateEnums.UNKNOWN_STATE,
+      );
     if (this._states?.[this._mainWindow.currentDay - 1] === CalendarEntityStateEnums.ACTIVE) {
       this.startFlashingAtIndex(this._mainWindow.currentDay - 1);
     }
@@ -449,14 +452,14 @@ var Calendar = class Calendar {
   assignBackgroundBitmapToCacheByAssetName(assetName) {
     let index = this._bgAssetNameArray?.indexOf(assetName) ?? -1;
     if (index === -1 || this._backgroundImageCache == null) return;
-    let assetByName = this.getQuestEngineAssets().getAssetByName(assetName);
-    this._backgroundImageCache[index] = assetByName?.content ?? new BitmapData(640, 320);
+    let asset = this.getQuestEngineAssets().getAssetByName(assetName);
+    this._backgroundImageCache[index] = asset?.content ?? new BitmapData(640, 320);
   }
   assignEntityBitmapToCacheByAssetName(assetName) {
-    let assetByName = this.getQuestEngineAssets().getAssetByName(assetName);
+    let asset = this.getQuestEngineAssets().getAssetByName(assetName);
     let value = this._entityIndexByAssetName?.getValue(assetName) ?? -1;
     if (!(value === -1 || this._graphicEntityCache == null || value >= this._graphicEntityCache.length)) {
-      this._graphicEntityCache[value] = assetByName?.content ?? new BitmapData(1, 1, true, 0);
+      this._graphicEntityCache[value] = asset?.content ?? new BitmapData(1, 1, true, 0);
     }
   }
   repositionEntityWrappers() {
@@ -485,16 +488,16 @@ var Calendar = class Calendar {
     if (this._backgroundRenderer == null || this._calendarCont == null || this._backgroundSlice == null) return;
     let slice = null;
     if (targetViewIndex < this._viewIndex) {
-      let r = this._viewIndex - targetViewIndex;
+      let indexDelta = this._viewIndex - targetViewIndex;
       let backgroundSliceOffset = this.getBackgroundSliceOffset(targetViewIndex);
       slice = this._backgroundRenderer.getSlice(
         backgroundSliceOffset,
-        this._calendarCont.width + Calendar.ENTITY_SPACING * r,
+        this._calendarCont.width + Calendar.ENTITY_SPACING * indexDelta,
       );
-      this._backgroundSliceBaseX = -(Calendar.ENTITY_SPACING * r);
+      this._backgroundSliceBaseX = -(Calendar.ENTITY_SPACING * indexDelta);
     } else {
-      let r = targetViewIndex - this._viewIndex;
-      let sliceWidth = Calendar.ENTITY_SPACING * r + this._calendarCont.width;
+      let indexDelta = targetViewIndex - this._viewIndex;
+      let sliceWidth = Calendar.ENTITY_SPACING * indexDelta + this._calendarCont.width;
       slice = this._backgroundRenderer.getSlice(this.getBackgroundSliceOffset(this._viewIndex), sliceWidth);
       this._backgroundSliceBaseX = 0;
     }
@@ -522,10 +525,10 @@ var Calendar = class Calendar {
       this.enableScrollArrowsByViewIndex();
       return;
     }
-    let viewIndex2 = this._viewIndex;
+    let previousViewIndex = this._viewIndex;
     this._viewIndex = viewIndex;
     if (this.areViewableBackgroundBitmapsInitialized()) {
-      this._viewIndex = viewIndex2;
+      this._viewIndex = previousViewIndex;
       this.assignScrollableBackgroundSlice(viewIndex);
       this.updateEntityVisibilities(true, viewIndex - this._viewIndex);
       this._scrollStepPerTick = -(Calendar.ENTITY_SPACING * (viewIndex - this._viewIndex)) / 10;
@@ -534,7 +537,7 @@ var Calendar = class Calendar {
       this._scrollAnimationTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAnimateScroll);
       this._scrollAnimationTimer.start();
     } else {
-      this._viewIndex = viewIndex2;
+      this._viewIndex = previousViewIndex;
     }
   }
   get maxScrollRightIndex() {

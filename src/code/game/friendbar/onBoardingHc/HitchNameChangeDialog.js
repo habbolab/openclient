@@ -27,7 +27,7 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
       false,
       true,
     );
-    let textField2 = LoaderUI.createTextField(
+    let creativeTipField = LoaderUI.createTextField(
       this._context?.getLocalization(
         "onboarding.creative.tip",
         "be creative! You can also use these special characters",
@@ -38,19 +38,19 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
       true,
     );
     textField.width = inputWidth - 32;
-    textField2.width = inputWidth - 32;
+    creativeTipField.width = inputWidth - 32;
     this._errorContainer = new FlashSprite();
     let balloon = LoaderUI.createBalloon(295, 230, 45, false, 995918, "down");
     balloon.y = 90;
     this._errorContainer.addChild(balloon);
     this._errorContainer.addChild(textField);
-    this._errorContainer.addChild(textField2);
+    this._errorContainer.addChild(creativeTipField);
     textField.x = 16;
-    textField.y = balloon.y + (balloon.height - (textField.height + textField2.height)) / 2;
+    textField.y = balloon.y + (balloon.height - (textField.height + creativeTipField.height)) / 2;
     textField.width = 250;
-    textField2.x = 16;
-    textField2.y = textField.y + textField.height + 20;
-    textField2.width = 250;
+    creativeTipField.x = 16;
+    creativeTipField.y = textField.y + textField.height + 20;
+    creativeTipField.width = 250;
     this._errorContainer.visible = false;
     this._dialogFrame.addChild(this._errorContainer);
     this._inputDefaultString = this._context?.getLocalization("name", "Enter name here") ?? "Enter name here";

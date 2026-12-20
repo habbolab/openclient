@@ -499,14 +499,14 @@ var MainView = class MainView {
   createChatEntryWindow(chatEntry, prepend = false) {
     switch (chatEntry.type) {
       case ChatEntry.TYPE_INFO: {
-        let r = this._msgInfoTemplate?.clone();
-        let content = r?.findChildByName("content");
+        let infoWindow = this._msgInfoTemplate?.clone();
+        let content = infoWindow?.findChildByName("content");
         if (content != null) {
           content.limits.minWidth = this.conversationItemWidth;
           content.limits.maxWidth = this.conversationItemWidth;
           content.caption = chatEntry.messageText;
         }
-        return r;
+        return infoWindow;
       }
       case ChatEntry.TYPE_NOTIFICATION:
       case ChatEntry.TYPE_INVITATION: {
@@ -522,11 +522,11 @@ var MainView = class MainView {
       }
       case ChatEntry.TYPE_OTHER_CHAT:
       case ChatEntry.TYPE_OWN_CHAT: {
-        let r = this._msgNormalTemplate?.clone();
-        if (r == null) return null;
-        r.width = this.conversationItemWidth;
-        let widget = r.widget;
-        if (widget == null) return r;
+        let messageWindow = this._msgNormalTemplate?.clone();
+        if (messageWindow == null) return null;
+        messageWindow.width = this.conversationItemWidth;
+        let widget = messageWindow.widget;
+        if (widget == null) return messageWindow;
         if (chatEntry.type === ChatEntry.TYPE_OTHER_CHAT) {
           widget.flipped = true;
           widget.appendMessage(chatEntry.message);
@@ -545,7 +545,7 @@ var MainView = class MainView {
             widget.friendOnlineStatus = false;
           }
         }
-        return r;
+        return messageWindow;
       }
       default:
         return null;
@@ -646,10 +646,10 @@ var MainView = class MainView {
     let height = this._conversationList.scrollableRegion.height;
     this.scrollBack();
     this._conversationList.arrangeListItems();
-    let height2 = this._conversationList.scrollableRegion.height;
-    if (height2 > 0) {
+    let newHeight = this._conversationList.scrollableRegion.height;
+    if (newHeight > 0) {
       this._conversationList.scrollV =
-        height <= this._conversationList.height ? 1 : 1 - (height * (1 - scrollV)) / height2;
+        height <= this._conversationList.height ? 1 : 1 - (height * (1 - scrollV)) / newHeight;
     }
     this._updatingConversationList = false;
   }
@@ -877,14 +877,14 @@ var MainView = class MainView {
   positionHabbiconPicker() {
     if (this._habbiconPicker == null || this._messengerWindow == null) return;
     let flashRectangle = new FlashRectangle();
-    let flashRectangle2 = new FlashRectangle();
+    let inputRectangle = new FlashRectangle();
     let flashPoint = new FlashPoint();
     this.habbiconButton.getGlobalRectangle(flashRectangle);
-    this.inputWidget.getGlobalRectangle(flashRectangle2);
+    this.inputWidget.getGlobalRectangle(inputRectangle);
     this._messengerWindow.getGlobalPosition(flashPoint);
     this._habbiconPicker.setPosition(
       flashRectangle.x - flashPoint.x,
-      flashRectangle2.y - flashPoint.y - this._habbiconPicker.window.height - MainView.HABBICON_PICKER_MARGIN,
+      inputRectangle.y - flashPoint.y - this._habbiconPicker.window.height - MainView.HABBICON_PICKER_MARGIN,
     );
   }
   hideHabbiconPicker() {

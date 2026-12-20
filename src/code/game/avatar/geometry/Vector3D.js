@@ -1,8 +1,8 @@
 var Vector3D = class Vector3D {
-  constructor(e = 0, t = 0, r = 0) {
-    this._x = e;
-    this._y = t;
-    this._z = r;
+  constructor(x = 0, y = 0, z = 0) {
+    this._x = x;
+    this._y = y;
+    this._z = z;
   }
   static {
     __name(this, "Vector3D");
@@ -38,14 +38,18 @@ var Vector3D = class Vector3D {
   length() {
     return Math.sqrt(this._x * this._x + this._y * this._y + this._z * this._z);
   }
-  static dot(e, t) {
-    return e.x * t.x + e.y * t.y + e.z * t.z;
+  static dot(left, right) {
+    return left.x * right.x + left.y * right.y + left.z * right.z;
   }
-  static cross(e, t) {
-    return new Vector3D(e.y * t.z - e.z * t.y, e.z * t.x - e.x * t.z, e.x * t.y - e.y * t.x);
+  static cross(left, right) {
+    return new Vector3D(
+      left.y * right.z - left.z * right.y,
+      left.z * right.x - left.x * right.z,
+      left.x * right.y - left.y * right.x,
+    );
   }
-  static subtract(e, t) {
-    return new Vector3D(e.x - t.x, e.y - t.y, e.z - t.z);
+  static subtract(left, right) {
+    return new Vector3D(left.x - right.x, left.y - right.y, left.z - right.z);
   }
   toString() {
     return `Vector3D: (${this._x},${this._y},${this._z})`;

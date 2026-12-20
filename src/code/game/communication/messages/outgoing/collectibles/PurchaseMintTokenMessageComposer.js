@@ -3,9 +3,9 @@ var PurchaseMintTokenMessageComposer = class {
     __name(this, "PurchaseMintTokenMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(offerId, extraParameter) {
+    this._data.push(offerId);
+    this._data.push(extraParameter);
   }
   getMessageArray() {
     return this._data;

@@ -278,12 +278,12 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   addMessageFragment(map, totalFragments, fragmentNo, fragments) {
     if (totalFragments === 1) return map;
     fragments[fragmentNo] = map;
-    for (let o of fragments) if (o == null) return null;
+    for (let fragment of fragments) if (fragment == null) return null;
     let habboMap = new HabboMap();
-    for (let o of fragments)
-      if (o != null) {
-        habboMap.concatenate(o);
-        o.dispose();
+    for (let fragment of fragments)
+      if (fragment != null) {
+        habboMap.concatenate(fragment);
+        fragment.dispose();
       }
     return habboMap;
   }

@@ -28,18 +28,18 @@ var initPolygon = __esm(() => {
       let points = this.points;
       let length = points.length;
       for (let i = 0; i < length; i += 2) {
-        let x1 = points[i];
-        let y1 = points[i + 1];
-        let x2 = points[(i + 2) % length];
-        let y2 = points[(i + 3) % length];
-        sum += (x2 - x1) * (y2 + y1);
+        let startX = points[i];
+        let startY = points[i + 1];
+        let endX = points[(i + 2) % length];
+        let endY = points[(i + 3) % length];
+        sum += (endX - startX) * (endY + startY);
       }
       return sum < 0;
     }
     containsPolygon(polygon) {
       let bounds = this.getBounds(polygonTempRect);
-      let bounds2 = polygon.getBounds(polygonTempRect2);
-      if (!bounds.containsRect(bounds2)) return false;
+      let otherBounds = polygon.getBounds(polygonTempRect2);
+      if (!bounds.containsRect(otherBounds)) return false;
       let points = polygon.points;
       for (let i = 0; i < points.length; i += 2) {
         let x = points[i];
@@ -58,11 +58,14 @@ var initPolygon = __esm(() => {
       let inside = false;
       let pointCount = this.points.length / 2;
       for (let i = 0, j = pointCount - 1; i < pointCount; j = i++) {
-        let xi = this.points[i * 2];
-        let yi = this.points[i * 2 + 1];
-        let xj = this.points[j * 2];
-        let yj = this.points[j * 2 + 1];
-        if (yi > y != yj > y && x < (xj - xi) * ((y - yi) / (yj - yi)) + xi) {
+        let currentX = this.points[i * 2];
+        let currentY = this.points[i * 2 + 1];
+        let previousX = this.points[j * 2];
+        let previousY = this.points[j * 2 + 1];
+        if (
+          currentY > y != previousY > y &&
+          x < (previousX - currentX) * ((y - currentY) / (previousY - currentY)) + currentX
+        ) {
           inside = !inside;
         }
       }
@@ -77,12 +80,12 @@ var initPolygon = __esm(() => {
       let outerWidthSquared = outerWidth * outerWidth;
       let end = points.length - (this.closePath ? 0 : 2);
       for (let i = 0; i < end; i += 2) {
-        let x1 = points[i];
-        let y1 = points[i + 1];
-        let x2 = points[(i + 2) % points.length];
-        let y2 = points[(i + 3) % points.length];
-        let distanceSquared = squaredDistanceToLineSegment(x, y, x1, y1, x2, y2);
-        let side = Math.sign((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1));
+        let startX = points[i];
+        let startY = points[i + 1];
+        let endX = points[(i + 2) % points.length];
+        let endY = points[(i + 3) % points.length];
+        let distanceSquared = squaredDistanceToLineSegment(x, y, startX, startY, endX, endY);
+        let side = Math.sign((endX - startX) * (y - startY) - (endY - startY) * (x - startX));
         if (distanceSquared <= (side < 0 ? innerWidthSquared : outerWidthSquared)) return true;
       }
       return false;

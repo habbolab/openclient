@@ -3,11 +3,11 @@ var HtmlPreset = class extends TextPreset {
     __name(this, "HtmlPreset");
   }
   _htmlTextParam;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, htmlTextParam) {
-    super.setupPreset(e, htmlTextParam);
+  setupPreset(text, htmlTextParam) {
+    super.setupPreset(text, htmlTextParam);
     this._htmlTextParam = htmlTextParam;
     this.window.selectable = this._htmlTextParam.selectable;
   }

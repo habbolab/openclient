@@ -96,8 +96,8 @@ var MessageListView = class MessageListView {
     let messageColor = MessageListView.getMessageColor(state);
     messageContainer.color = messageColor[0];
     let avatarImage = listItem.findChildByName("avatar_image");
-    let messageColor2 = MessageListView.getMessageColor(state);
-    avatarImage.color = messageColor2[1];
+    let avatarColor = MessageListView.getMessageColor(state);
+    avatarImage.color = avatarColor[1];
     avatarImage.id = messageData.authorId;
     avatarImage.removeEventListener(WindowMouseEvent.CLICK, this.onSelectAuthor);
     avatarImage.addEventListener(WindowMouseEvent.CLICK, this.onSelectAuthor);
@@ -112,9 +112,9 @@ var MessageListView = class MessageListView {
   }
   updateElement(messageData) {
     let messageId = messageData.messageId;
-    let listItemByName = this._list.getListItemByName("message_" + messageId);
-    if (listItemByName == null) return;
-    let listItemIndex = this._list.getListItemIndex(listItemByName);
+    let listItem = this._list.getListItemByName("message_" + messageId);
+    if (listItem == null) return;
+    let listItemIndex = this._list.getListItemIndex(listItem);
     this._populatingList = true;
     this._list.autoArrangeItems = false;
     this._list.removeListItemAt(listItemIndex);
@@ -205,12 +205,12 @@ var MessageListView = class MessageListView {
         return null;
     }
   }
-  scrollToSpecificElement(e, byIndex = false) {
+  scrollToSpecificElement(messageIdOrIndex, byIndex = false) {
     let listItem;
     if (byIndex) {
-      listItem = this._list.getListItemAt(e - 1);
+      listItem = this._list.getListItemAt(messageIdOrIndex - 1);
     } else {
-      listItem = this._list.getListItemByName("message_" + e);
+      listItem = this._list.getListItemByName("message_" + messageIdOrIndex);
     }
     if (listItem != null) {
       this._list.scrollV = listItem.bottom / this._list.maxScrollV;

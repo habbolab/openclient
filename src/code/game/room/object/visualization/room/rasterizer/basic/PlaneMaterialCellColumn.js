@@ -27,8 +27,8 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
   get width() {
     return this._width;
   }
-  static isDestroyedTexture(e) {
-    return e != null && e.source == null;
+  static isDestroyedTexture(texture) {
+    return texture != null && texture.source == null;
   }
   constructor(width, cells, repeatMode = PlaneMaterialCellColumn.REPEAT_MODE_ALL) {
     this._width = width < 1 ? 1 : width;
@@ -167,7 +167,7 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
     let lastCell = this._cells[this._cells.length - 1] ?? null;
     let middleCells = this._cells.slice();
     let cellHeight = firstCell?.getCellHeight(vector3d) ?? 0;
-    let cellHeight2 = lastCell?.getCellHeight(vector3d) ?? 0;
+    let lastCellHeight = lastCell?.getCellHeight(vector3d) ?? 0;
     if (middleCells.length > 1) {
       middleCells = middleCells.slice(1, middleCells.length - 1);
     } else {
@@ -176,11 +176,11 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
     let positionY = 0;
     for (
       positionY = this.renderCells(middleCells, positionY, true, vector3d);
-      positionY < this._cachedRenderTexture.height - cellHeight2;
+      positionY < this._cachedRenderTexture.height - lastCellHeight;
     )
       positionY = this.renderCells([firstCell], positionY, true, vector3d);
-    if (cellHeight2 > 0) {
-      this.renderCells([lastCell], this._cachedRenderTexture.height - cellHeight2, true, vector3d);
+    if (lastCellHeight > 0) {
+      this.renderCells([lastCell], this._cachedRenderTexture.height - lastCellHeight, true, vector3d);
     }
   }
   renderRepeatCenter(vector3d) {
@@ -215,10 +215,10 @@ var PlaneMaterialCellColumn = class PlaneMaterialCellColumn {
     let positionY = this.renderCells(this._cells, this._cachedRenderTexture.height, false, vector3d);
     for (; lastCell != null && positionY > 0;) positionY = this.renderCells([lastCell], positionY, false, vector3d);
   }
-  static getRoundedHeight(e) {
-    return Math.round(e.height);
+  static getRoundedHeight(displayObject) {
+    return Math.round(displayObject.height);
   }
-  static destroyContainer(e) {
-    e.destroy({ children: true });
+  static destroyContainer(container) {
+    container.destroy({ children: true });
   }
 };

@@ -71,7 +71,7 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
   setMode(drawMode) {
     this._drawMode = drawMode;
   }
-  editorWindowProcedure = __name((event, t) => {
+  editorWindowProcedure = __name((event, targetWindow) => {
     if (
       this.bitmapWindow == null ||
       this._floor == null ||
@@ -110,12 +110,12 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
     }
     if (this._drawing && event.type === WindowMouseEvent.MOVE) {
       if (this._isRectSelect && this._drawMode !== "set_root_tile") {
-        let f = Math.min(this._selectionStartPoint.x, tile.x);
+        let minX = Math.min(this._selectionStartPoint.x, tile.x);
         let maxX = Math.max(this._selectionStartPoint.x, tile.x);
         let minY = Math.min(this._selectionStartPoint.y, tile.y);
         let maxY = Math.max(this._selectionStartPoint.y, tile.y);
         this._floor.clearTemporaryCache();
-        for (let i = f; i <= maxX; i += 1)
+        for (let i = minX; i <= maxX; i += 1)
           for (let j = minY; j <= maxY; j += 1) {
             this.applyDraw(i, j);
             changed = true;
@@ -124,8 +124,8 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
       } else if (this._lastDrawAddress.x !== tile.x || this._lastDrawAddress.y !== tile.y) {
         this.applyDraw(tile.x, tile.y);
         changed = true;
-        let f = this.interpolateBetweenLastPointAndDrawPoint(tile);
-        if (Math.abs(f.x) > 0 || Math.abs(f.y) > 0) {
+        let interpolatedOffset = this.interpolateBetweenLastPointAndDrawPoint(tile);
+        if (Math.abs(interpolatedOffset.x) > 0 || Math.abs(interpolatedOffset.y) > 0) {
           this.updateView();
         }
       }
@@ -251,15 +251,15 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
     let minY = Number.MAX_SAFE_INTEGER;
     let maxX = Number.MIN_SAFE_INTEGER;
     let maxY = Number.MIN_SAFE_INTEGER;
-    for (let l of entries) {
-      minX = Math.min(minX, l.point.x);
-      minY = Math.min(minY, l.point.y);
-      maxX = Math.max(maxX, l.point.x + l.image.rect.width);
-      maxY = Math.max(maxY, l.point.y + l.image.rect.height);
+    for (let entry of entries) {
+      minX = Math.min(minX, entry.point.x);
+      minY = Math.min(minY, entry.point.y);
+      maxX = Math.max(maxX, entry.point.x + entry.image.rect.width);
+      maxY = Math.max(maxY, entry.point.y + entry.image.rect.height);
     }
     let bitmapData = new BitmapData(maxX - minX, maxY - minY, false, this._presetWiredStyle.advancedBackgroundColor);
     let flashPoint = new FlashPoint(-minX, -minY);
-    for (let l of entries) bitmapData.copyPixels(l.image, l.image.rect, l.point.add(flashPoint));
+    for (let entry of entries) bitmapData.copyPixels(entry.image, entry.image.rect, entry.point.add(flashPoint));
     this.bitmapWindow.bitmap = bitmapData;
     this._bitmapViewPreset.setBitmapSize(bitmapData.width, bitmapData.height);
     this.resize();

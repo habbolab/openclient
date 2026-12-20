@@ -106,7 +106,7 @@ var initGCSystem = __esm(() => {
     }
     addResourceHash(context, hash, type, priority = 0) {
       this._managedResourceHashes.push({ context, hash, type, priority });
-      this._managedResourceHashes.sort((s, o) => s.priority - o.priority);
+      this._managedResourceHashes.sort((a, b) => a.priority - b.priority);
     }
     run() {
       if (this._running) return;
@@ -115,22 +115,22 @@ var initGCSystem = __esm(() => {
       let managedResources = this._managedResources;
       this._running = true;
       try {
-        for (let s of managedResourceHashes) this.runOnHash(s, now);
+        for (let resourceHash of managedResourceHashes) this.runOnHash(resourceHash, now);
         let length = managedResources.length;
         for (let i = 0; i < length; i++) {
-          let o = managedResources[i];
-          if (o) {
-            this.runOnResource(o, now);
+          let resource = managedResources[i];
+          if (resource) {
+            this.runOnResource(resource, now);
           }
         }
       } finally {
         let writeIndex = 0;
         for (let i = 0; i < managedResources.length; i++) {
-          let o = managedResources[i];
-          if (o) {
+          let resource = managedResources[i];
+          if (resource) {
             if (writeIndex !== i) {
-              managedResources[writeIndex] = o;
-              o._gcData.index = writeIndex;
+              managedResources[writeIndex] = resource;
+              resource._gcData.index = writeIndex;
             }
             writeIndex++;
           }

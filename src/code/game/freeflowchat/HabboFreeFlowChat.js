@@ -254,8 +254,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
         return;
       throw error;
     }
-    let a = this._chatFlowStage.insertBubble(chatBubble);
-    this._chatFlowViewer?.insertBubble(chatBubble, a);
+    let position = this._chatFlowStage.insertBubble(chatBubble);
+    this._chatFlowViewer?.insertBubble(chatBubble, position);
   }
   getScreenPointFromRoomLocation(roomId, vector3d) {
     let stage = this._chatFlowViewer?.rootDisplayObject?.stage ?? null;
@@ -318,9 +318,9 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     let session = this._roomSessionManager?.getSession(roomId) ?? null;
     let userDataByIndex = session?.userDataManager.getUserDataByIndex(userId) ?? null;
     if (session != null && userDataByIndex != null) {
-      let userDataByIndex2 = session.userDataManager.getUserDataByIndex(userId);
-      if (userDataByIndex2 != null && this._moderation != null) {
-        this._moderation.userSelected(userDataByIndex.webID, userDataByIndex2.name);
+      let userData = session.userDataManager.getUserDataByIndex(userId);
+      if (userData != null && this._moderation != null) {
+        this._moderation.userSelected(userDataByIndex.webID, userData.name);
       }
     }
   }
@@ -467,11 +467,11 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   clear() {
     this._chatFlowStage?.clear();
   }
-  static createNineSliceSprite(e, t) {
-    return create9SliceSprite(e, t);
+  static createNineSliceSprite(scale9Grid, bitmapData) {
+    return create9SliceSprite(scale9Grid, bitmapData);
   }
-  static createManualNineSliceSprite(e, t) {
-    return new ManualNineSliceSprite(e, t);
+  static createManualNineSliceSprite(scale9Grid, bitmapData) {
+    return new ManualNineSliceSprite(scale9Grid, bitmapData);
   }
   toggleVisibility() {
     if (!(!this._perkAllowancesReceived || this._chatHistoryPulldown == null)) {
@@ -545,7 +545,7 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       newChatBubble.dispose();
     }
   }
-  createChatMessagePreviewBitmap(text, userName, styleId, chatType, s) {
+  createChatMessagePreviewBitmap(text, userName, styleId, chatType, chatBubbleWidthOverride) {
     let style = this.chatStyleLibrary?.getStyle(styleId);
     if (style == null) return null;
     let roomSessionChatEvent = new RoomSessionChatEvent(
@@ -557,7 +557,7 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       styleId,
       null,
       -1,
-      s,
+      chatBubbleWidthOverride,
       userName == null,
     );
     let chatItem = new ChatItem(roomSessionChatEvent, getTimer(), null, 0, null, null, null, userName);
@@ -567,14 +567,14 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       bitmapData.draw(bubble);
     });
   }
-  renderPreviewBubble(chatItem, style, r, face, drawBubble) {
+  renderPreviewBubble(chatItem, style, userName, face, drawBubble) {
     let freeFlowPooledChatBubble = new FreeFlowPooledChatBubble(this);
     freeFlowPooledChatBubble.chatItem = chatItem;
     freeFlowPooledChatBubble.face = face;
     freeFlowPooledChatBubble.style = style;
     let bitmapData = null;
     try {
-      freeFlowPooledChatBubble.recreate(r, 0, false);
+      freeFlowPooledChatBubble.recreate(userName, 0, false);
       bitmapData = new BitmapData(freeFlowPooledChatBubble.width, freeFlowPooledChatBubble.height, true, 0);
       drawBubble(freeFlowPooledChatBubble, bitmapData);
       return bitmapData;

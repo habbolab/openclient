@@ -58,9 +58,9 @@ var QuestAnimation = class {
       for (let sprite of this._sprites ?? [])
         if (!sprite.isFinished(this._elapsedAnimationMsecs)) {
           stillPlaying = true;
-          let bitmap2 = sprite.getBitmap(this._elapsedAnimationMsecs);
-          if (bitmap2 != null) {
-            bitmap.copyPixels(bitmap2, bitmap2.rect, sprite.getPosition(this._elapsedAnimationMsecs));
+          let spriteBitmap = sprite.getBitmap(this._elapsedAnimationMsecs);
+          if (spriteBitmap != null) {
+            bitmap.copyPixels(spriteBitmap, spriteBitmap.rect, sprite.getPosition(this._elapsedAnimationMsecs));
           }
         }
     }

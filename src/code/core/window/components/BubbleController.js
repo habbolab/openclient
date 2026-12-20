@@ -46,13 +46,13 @@ var BubbleController = class extends FrameController {
   }
   set direction(direction) {
     if (direction !== this._resolvedDirection) {
-      let childByName = this.getChildByName(direction);
-      if (childByName === null) throw new Error(`Invalid pointer direction: "${direction}"!`);
-      let childByName2 = this.getChildByName(this._resolvedDirection);
-      if (childByName2 !== null) {
-        childByName2.visible = false;
+      let pointer = this.getChildByName(direction);
+      if (pointer === null) throw new Error(`Invalid pointer direction: "${direction}"!`);
+      let previousPointer = this.getChildByName(this._resolvedDirection);
+      if (previousPointer !== null) {
+        previousPointer.visible = false;
       }
-      childByName.visible = true;
+      pointer.visible = true;
       this._direction = direction;
       this.pointerOffset = this._pointerOffset;
     }
@@ -62,17 +62,17 @@ var BubbleController = class extends FrameController {
   }
   set pointerOffset(pointerOffset) {
     let resolvedDirection = this._resolvedDirection;
-    let childByName = this.getChildByName(resolvedDirection);
-    if (childByName === null && this._direction == null) {
+    let pointer = this.getChildByName(resolvedDirection);
+    if (pointer === null && this._direction == null) {
       this._direction = resolvedDirection;
       this._pointerOffset = pointerOffset ?? 0;
       return;
     }
-    if (childByName === null) throw new Error(`Invalid pointer direction: "${resolvedDirection}"!`);
+    if (pointer === null) throw new Error(`Invalid pointer direction: "${resolvedDirection}"!`);
     if (resolvedDirection === Direction.UP || resolvedDirection === Direction.DOWN) {
-      childByName.x = this.width / 2 + pointerOffset;
+      pointer.x = this.width / 2 + pointerOffset;
     } else {
-      childByName.y = this.height / 2 + pointerOffset;
+      pointer.y = this.height / 2 + pointerOffset;
     }
     this._pointerOffset = pointerOffset;
   }

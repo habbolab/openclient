@@ -1,12 +1,12 @@
-var PaidNameChangeResult = ((i) => {
-  i[(i.SUCCESS = 1)] = "SUCCESS";
-  i[(i.INVALID_NAME = 2)] = "INVALID_NAME";
-  i[(i.NAME_IN_USE = 3)] = "NAME_IN_USE";
-  i[(i.NAME_RESERVED = 4)] = "NAME_RESERVED";
-  i[(i.NOT_ALLOWED = 5)] = "NOT_ALLOWED";
-  i[(i.NO_HC = 6)] = "NO_HC";
-  i[(i.BANNED = 9)] = "BANNED";
-  return i;
+var PaidNameChangeResult = ((enumObject) => {
+  enumObject[(enumObject.SUCCESS = 1)] = "SUCCESS";
+  enumObject[(enumObject.INVALID_NAME = 2)] = "INVALID_NAME";
+  enumObject[(enumObject.NAME_IN_USE = 3)] = "NAME_IN_USE";
+  enumObject[(enumObject.NAME_RESERVED = 4)] = "NAME_RESERVED";
+  enumObject[(enumObject.NOT_ALLOWED = 5)] = "NOT_ALLOWED";
+  enumObject[(enumObject.NO_HC = 6)] = "NO_HC";
+  enumObject[(enumObject.BANNED = 9)] = "BANNED";
+  return enumObject;
 })(PaidNameChangeResult || {});
 var PaidNameChangeOfferMessageParser = class {
   static {

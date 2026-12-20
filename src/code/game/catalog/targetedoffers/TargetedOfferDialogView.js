@@ -75,13 +75,13 @@ var TargetedOfferDialogView = class TargetedOfferDialogView extends OfferView {
     let textTimeLeft = this._window?.findChildByName("txt_time_left");
     if (textTimeLeft == null || ((textTimeLeft.text = timeLeft), this._timeLeftText === "")) return;
     let placeholderIndex = Math.max(this._timeLeftText.indexOf("%timeleft%"), 0);
-    let timeLeftLabel1 = this._window?.findChildByName("txt_time_left_label_1");
-    let timeLeftLabel2 = this._window?.findChildByName("txt_time_left_label_2");
-    if (timeLeftLabel1 != null) {
-      timeLeftLabel1.text = this._timeLeftText.substring(0, Math.max(0, placeholderIndex - 1));
+    let timeLeftPrefix = this._window?.findChildByName("txt_time_left_label_1");
+    let timeLeftSuffix = this._window?.findChildByName("txt_time_left_label_2");
+    if (timeLeftPrefix != null) {
+      timeLeftPrefix.text = this._timeLeftText.substring(0, Math.max(0, placeholderIndex - 1));
     }
-    if (timeLeftLabel2 != null) {
-      timeLeftLabel2.text = this._timeLeftText.substring(placeholderIndex + 10);
+    if (timeLeftSuffix != null) {
+      timeLeftSuffix.text = this._timeLeftText.substring(placeholderIndex + 10);
     }
   }
   updateButtonStates() {

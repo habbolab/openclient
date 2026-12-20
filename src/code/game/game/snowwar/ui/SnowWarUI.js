@@ -164,7 +164,7 @@ var SnowWarUI = class SnowWarUI {
     }
     this._displayedHitPoints = SnowWarUI.MAX_ENERGY;
   }
-  avatarImageReady(e) {
+  avatarImageReady(event) {
     this.updateUserImage();
   }
   updateSnowmanObjective(snowmanObjective) {
@@ -236,16 +236,16 @@ var SnowWarUI = class SnowWarUI {
   }
   set snowballs(displayedSnowballCount) {
     for (let i = 0; i < SnowWarUI.MAX_SNOWBALLS; i++) {
-      let childByName = this._snowballs?.findChildByName(`ball_${String(i)}`) ?? null;
-      if (childByName != null) {
-        childByName.visible = i < displayedSnowballCount;
+      let snowballIcon = this._snowballs?.findChildByName(`ball_${String(i)}`) ?? null;
+      if (snowballIcon != null) {
+        snowballIcon.visible = i < displayedSnowballCount;
       }
     }
     this._displayedSnowballCount = displayedSnowballCount;
-    let childByName = this._snowballs?.findChildByName(`ball_${String(displayedSnowballCount)}`) ?? null;
-    if (childByName != null && this._ballProgress != null) {
-      this._ballProgress.x = childByName.x;
-      this._ballProgress.y = childByName.y;
+    let currentSnowball = this._snowballs?.findChildByName(`ball_${String(displayedSnowballCount)}`) ?? null;
+    if (currentSnowball != null && this._ballProgress != null) {
+      this._ballProgress.x = currentSnowball.x;
+      this._ballProgress.y = currentSnowball.y;
     }
   }
   set ownScore(score) {
@@ -516,8 +516,8 @@ var SnowWarUI = class SnowWarUI {
       }
     }
     if (!shouldAdvance || this._previewerDisposed || this._countDownWindow == null) return;
-    let assetByName = this._gameEngine.assets?.getAssetByName(this.padName("explosion", this._countDown));
-    let content = assetByName?.content;
+    let countDownAsset = this._gameEngine.assets?.getAssetByName(this.padName("explosion", this._countDown));
+    let content = countDownAsset?.content;
     if (content != null) {
       if (this._countDownWindow.bitmap == null) {
         this._countDownWindow.bitmap = new BitmapData(
@@ -529,7 +529,9 @@ var SnowWarUI = class SnowWarUI {
       }
       this._countDownWindow.bitmap.fillRect(this._countDownWindow.bitmap.rect, 16777215);
       let offset =
-        assetByName?.offset != null ? new FlashPoint(-assetByName.offset.x, -assetByName.offset.y) : new FlashPoint();
+        countDownAsset?.offset != null
+          ? new FlashPoint(-countDownAsset.offset.x, -countDownAsset.offset.y)
+          : new FlashPoint();
       this._countDownWindow.bitmap.copyPixels(content, content.rect, offset, null, null, true);
       this._countDownWindow.invalidate();
     }

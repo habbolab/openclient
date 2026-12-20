@@ -21,10 +21,10 @@ var UsersChooserTableObject = class {
         return new TableCell(TableCell.TYPE_TEXT, "");
     }
   }
-  isPropertyUpdated(e, t) {
+  isPropertyUpdated(columnIndex, value) {
     return false;
   }
-  isUpdated(e) {
+  isUpdated(other) {
     return false;
   }
 };

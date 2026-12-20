@@ -17,10 +17,10 @@ var WiredUIInputListPreset = class WiredUIInputListPreset extends WiredUIPreset 
     this._r9ae7b73cff2da1 = this._presetManager.createButton("${wired.ui.input.add}", () => this._r87acba90fa1247());
     this._content = this._presetManager.createSimpleListView(true, [...this._rows, this._r9ae7b73cff2da1]);
   }
-  initialize(e) {
+  initialize(event) {
     this.close();
-    let options = this.buildOptions(e.wiredContext._furniVariableInfo?.paths ?? []);
-    let values = e.stringParam ? e.stringParam.split("	") : [];
+    let options = this.buildOptions(event.wiredContext._furniVariableInfo?.paths ?? []);
+    let values = event.stringParam ? event.stringParam.split("	") : [];
     this._count = Math.max(1, Math.min(this._rows.length, values.length));
     this._rows.forEach((row, index) => row.initialize(options, values[index] ?? ""));
     this._r232e852804ab17();
@@ -42,10 +42,10 @@ var WiredUIInputListPreset = class WiredUIInputListPreset extends WiredUIPreset 
     options
       .find((option) => option.label === "keyboard")
       ?.children.sort((first, second) => {
-        let index = WiredUIInputListPreset._r65ee976de4d2e3.indexOf(first.label);
-        let index2 = WiredUIInputListPreset._r65ee976de4d2e3.indexOf(second.label);
-        return index >= 0 || index2 >= 0
-          ? index - index2
+        let firstIndex = WiredUIInputListPreset._r65ee976de4d2e3.indexOf(first.label);
+        let secondIndex = WiredUIInputListPreset._r65ee976de4d2e3.indexOf(second.label);
+        return firstIndex >= 0 || secondIndex >= 0
+          ? firstIndex - secondIndex
           : first.label < second.label
             ? -1
             : first.label > second.label

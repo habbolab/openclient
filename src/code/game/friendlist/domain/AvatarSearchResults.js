@@ -10,8 +10,8 @@ var AvatarSearchResults = class {
     this._deps = deps;
   }
   getResult(avatarId) {
-    for (let t of this._friends) if (t.avatarId === avatarId) return t;
-    for (let t of this._others_) if (t.avatarId === avatarId) return t;
+    for (let result of this._friends) if (result.avatarId === avatarId) return result;
+    for (let result of this._others_) if (result.avatarId === avatarId) return result;
     return null;
   }
   searchReceived(friends, others_) {

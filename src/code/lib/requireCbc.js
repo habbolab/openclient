@@ -4,10 +4,10 @@ var requireCbc = __commonJS((wbt) => {
   var Syt = requireMinimalisticAssert();
   var Pyt = requireInherits();
   var ale = {};
-  function Lyt(iv) {
-    Syt.equal(iv.length, 8, "Invalid IV length");
+  function Lyt(initialVector) {
+    Syt.equal(initialVector.length, 8, "Invalid IV length");
     this.iv = new Array(8);
-    for (var index = 0; index < this.iv.length; index++) this.iv[index] = iv[index];
+    for (var index = 0; index < this.iv.length; index++) this.iv[index] = initialVector[index];
   }
   __name(Lyt, "CBCState");
   function Dyt(Base) {
@@ -35,15 +35,15 @@ var requireCbc = __commonJS((wbt) => {
   ale._update = __name(function (input, inputOffset, output, outputOffset) {
     var cbcState = this._cbcState;
     var prototype = this.constructor.super_.prototype;
-    var iv = cbcState.iv;
+    var chainVector = cbcState.iv;
     if (this.type === "encrypt") {
-      for (var index = 0; index < this.blockSize; index++) iv[index] ^= input[inputOffset + index];
-      prototype._update.call(this, iv, 0, output, outputOffset);
-      for (var index = 0; index < this.blockSize; index++) iv[index] = output[outputOffset + index];
+      for (var index = 0; index < this.blockSize; index++) chainVector[index] ^= input[inputOffset + index];
+      prototype._update.call(this, chainVector, 0, output, outputOffset);
+      for (var index = 0; index < this.blockSize; index++) chainVector[index] = output[outputOffset + index];
     } else {
       prototype._update.call(this, input, inputOffset, output, outputOffset);
-      for (var index = 0; index < this.blockSize; index++) output[outputOffset + index] ^= iv[index];
-      for (var index = 0; index < this.blockSize; index++) iv[index] = input[inputOffset + index];
+      for (var index = 0; index < this.blockSize; index++) output[outputOffset + index] ^= chainVector[index];
+      for (var index = 0; index < this.blockSize; index++) chainVector[index] = input[inputOffset + index];
     }
   }, "_update");
 });

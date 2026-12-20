@@ -30,22 +30,22 @@ var ExtendedProfileIcon = class ExtendedProfileIcon {
       }
     }
   }
-  static onUserInfoMouseOver = __name((e) => {
-    let target = e.target;
+  static onUserInfoMouseOver = __name((event) => {
+    let target = event.target;
     if (target != null) {
       ExtendedProfileIcon.setUserInfoState(true, target);
     }
   }, "onUserInfoMouseOver");
-  static onUserInfoMouseOut = __name((e) => {
-    let target = e.target;
+  static onUserInfoMouseOut = __name((event) => {
+    let target = event.target;
     if (target != null) {
       ExtendedProfileIcon.setUserInfoState(false, target);
     }
   }, "onUserInfoMouseOut");
-  static onUserInfoMouseOverBound = __name((...e) => {
-    ExtendedProfileIcon.onUserInfoMouseOver(e[0]);
+  static onUserInfoMouseOverBound = __name((...args) => {
+    ExtendedProfileIcon.onUserInfoMouseOver(args[0]);
   }, "onUserInfoMouseOverBound");
-  static onUserInfoMouseOutBound = __name((...e) => {
-    ExtendedProfileIcon.onUserInfoMouseOut(e[0]);
+  static onUserInfoMouseOutBound = __name((...args) => {
+    ExtendedProfileIcon.onUserInfoMouseOut(args[0]);
   }, "onUserInfoMouseOutBound");
 };

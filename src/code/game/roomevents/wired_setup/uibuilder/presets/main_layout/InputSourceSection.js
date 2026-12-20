@@ -4,11 +4,11 @@ var InputSourceSection = class extends AbstractSectionPreset {
   }
   _control;
   _syncingSourceType = false;
-  setupPreset(e, control, r = null, a = false) {
+  setupPreset(title, control, sourceOptions = null, hasCustomTypePicker = false) {
     this._control = control;
     let sectionParam = null;
-    if (control.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE && !a) {
-      sectionParam = new SectionParam(new SourceTypeSelectorParam(r, this));
+    if (control.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE && !hasCustomTypePicker) {
+      sectionParam = new SectionParam(new SourceTypeSelectorParam(sourceOptions, this));
     }
     for (let headerOption of control.dualPickHeaderOptions) {
       sectionParam ??= new SectionParam();
@@ -16,7 +16,7 @@ var InputSourceSection = class extends AbstractSectionPreset {
     }
     this._syncingSourceType = true;
     try {
-      this.initializeSection(e, control, sectionParam);
+      this.initializeSection(title, control, sectionParam);
     } finally {
       this._syncingSourceType = false;
     }

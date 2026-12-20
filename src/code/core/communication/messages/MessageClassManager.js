@@ -15,10 +15,10 @@ var MessageClassManager = class {
     this.#messageEventsById.clear();
   }
   registerMessages(messageConfiguration) {
-    for (let [t, r] of Object.entries(messageConfiguration.events))
-      this.#registerMessageEventClass(Number.parseInt(t, 10), r);
-    for (let [t, r] of Object.entries(messageConfiguration.composers))
-      this.#registerMessageComposerClass(Number.parseInt(t, 10), r);
+    for (let [messageId, messageClass] of Object.entries(messageConfiguration.events))
+      this.#registerMessageEventClass(Number.parseInt(messageId, 10), messageClass);
+    for (let [messageId, messageClass] of Object.entries(messageConfiguration.composers))
+      this.#registerMessageComposerClass(Number.parseInt(messageId, 10), messageClass);
   }
   registerMessageEvent(messageEvent) {
     let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(messageEvent);

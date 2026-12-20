@@ -27,7 +27,7 @@ var PaddedContainerPreset = class extends WiredUIPreset {
     this._child.window.y = this._top;
     this._child.window.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onResizeListener);
   }
-  onResizeListener = __name((...e) => {
+  onResizeListener = __name((...args) => {
     if (!this._ignoreListeners) {
       this.resizeToWidth(this._cachedWidth);
     }

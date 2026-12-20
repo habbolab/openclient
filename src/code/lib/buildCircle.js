@@ -7,37 +7,37 @@ var initBuildCircle = __esm(() => {
   initExtensions();
   buildCircle = {
     extension: { type: ExtensionType.ShapeBuilder, name: "circle" },
-    build(i, points) {
+    build(shape, points) {
       let centerX;
       let centerY;
       let innerHalfWidth;
       let innerHalfHeight;
       let radiusX;
       let radiusY;
-      if (i.type === "circle") {
-        let W = i;
-        radiusX = radiusY = W.radius;
+      if (shape.type === "circle") {
+        let circle = shape;
+        radiusX = radiusY = circle.radius;
         if (radiusX <= 0) return false;
-        centerX = W.x;
-        centerY = W.y;
+        centerX = circle.x;
+        centerY = circle.y;
         innerHalfWidth = innerHalfHeight = 0;
-      } else if (i.type === "ellipse") {
-        let W = i;
-        radiusX = W.halfWidth;
-        radiusY = W.halfHeight;
+      } else if (shape.type === "ellipse") {
+        let ellipse = shape;
+        radiusX = ellipse.halfWidth;
+        radiusY = ellipse.halfHeight;
         if (radiusX <= 0 || radiusY <= 0) return false;
-        centerX = W.x;
-        centerY = W.y;
+        centerX = ellipse.x;
+        centerY = ellipse.y;
         innerHalfWidth = innerHalfHeight = 0;
       } else {
-        let W = i;
-        let T = W.width / 2;
-        let k = W.height / 2;
-        centerX = W.x + T;
-        centerY = W.y + k;
-        radiusX = radiusY = Math.max(0, Math.min(W.radius, Math.min(T, k)));
-        innerHalfWidth = T - radiusX;
-        innerHalfHeight = k - radiusY;
+        let roundedRect = shape;
+        let halfWidth = roundedRect.width / 2;
+        let halfHeight = roundedRect.height / 2;
+        centerX = roundedRect.x + halfWidth;
+        centerY = roundedRect.y + halfHeight;
+        radiusX = radiusY = Math.max(0, Math.min(roundedRect.radius, Math.min(halfWidth, halfHeight)));
+        innerHalfWidth = halfWidth - radiusX;
+        innerHalfHeight = halfHeight - radiusY;
       }
       if (innerHalfWidth < 0 || innerHalfHeight < 0) return false;
       let segments = Math.ceil(2.3 * Math.sqrt(radiusX + radiusY));
@@ -64,18 +64,18 @@ var initBuildCircle = __esm(() => {
       points[--lowerLeftIndex] = lowerY;
       points[--lowerLeftIndex] = leftX;
       if (innerHalfHeight) {
-        let W = centerY - offsetY;
+        let innerUpperY = centerY - offsetY;
         points[upperLeftIndex++] = leftX;
-        points[upperLeftIndex++] = W;
-        points[--upperRightIndex] = W;
+        points[upperLeftIndex++] = innerUpperY;
+        points[--upperRightIndex] = innerUpperY;
         points[--upperRightIndex] = rightX;
       }
       for (let i = 1; i < segments; i++) {
-        let T = (Math.PI / 2) * (i / segments);
-        let k = innerHalfWidth + Math.cos(T) * radiusX;
-        let cornerY = innerHalfHeight + Math.sin(T) * radiusY;
-        let loopRightX = centerX + k;
-        let loopLeftX = centerX - k;
+        let angle = (Math.PI / 2) * (i / segments);
+        let cornerX = innerHalfWidth + Math.cos(angle) * radiusX;
+        let cornerY = innerHalfHeight + Math.sin(angle) * radiusY;
+        let loopRightX = centerX + cornerX;
+        let loopLeftX = centerX - cornerX;
         let loopLowerY = centerY + cornerY;
         let loopUpperY = centerY - cornerY;
         points[lowerRightIndex++] = loopRightX;

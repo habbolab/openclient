@@ -3,8 +3,8 @@ var SetGroupInvitationSettingsMessageComposer = class {
     __name(this, "SetGroupInvitationSettingsMessageComposer");
   }
   _data;
-  constructor(e) {
-    this._data = [e | 0];
+  constructor(mode) {
+    this._data = [mode | 0];
   }
   getMessageArray() {
     return this._data;

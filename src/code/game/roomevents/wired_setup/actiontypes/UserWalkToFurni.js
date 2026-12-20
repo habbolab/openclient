@@ -13,10 +13,10 @@ var UserWalkToFurni = class extends DefaultActionType {
       presetManager.createUsageInfoSection("${wiredfurni.params.user_walk_to_furni.usage_info}"),
     );
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.mv.1";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.mv_user2";
   }
   advancedAlwaysVisible() {

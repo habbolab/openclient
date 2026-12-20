@@ -8,9 +8,9 @@ var NamedNumberInputPreset = class extends WiredUIPreset {
   constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
     super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(numberInputParam, text, r = false) {
+  setupPreset(numberInputParam, text, bold = false) {
     this._container = this._presetManager.createLayout("horizontal_list_view");
-    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, r));
+    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, bold));
     this._textPreset.window.y = this._presetWiredStyle.namedTextYOffset;
     this._numberInput = this._presetManager.createNumberInput(numberInputParam);
     this._textPreset.window.y = this._presetWiredStyle.namedInputOffset;

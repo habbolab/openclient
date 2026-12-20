@@ -56,7 +56,7 @@ function tokenize(text) {
   }
   return tokens;
 }
-function getCharacterGroups(text, e, splitText, shouldBreak) {
+function getCharacterGroups(text, breakWords, splitText, shouldBreak) {
   let characters = splitText(text);
   let groups = [];
   for (let index = 0; index < characters.length; index++) {
@@ -65,7 +65,7 @@ function getCharacterGroups(text, e, splitText, shouldBreak) {
     let offset = 1;
     for (; characters[index + offset];) {
       let next = characters[index + offset];
-      if (!shouldBreak(previous, next, text, index, e)) {
+      if (!shouldBreak(previous, next, text, index, breakWords)) {
         group += next;
         previous = next;
         offset++;

@@ -33,8 +33,8 @@ var CategoryListCtrl = class CategoryListCtrl {
           listItem.addChild(container);
         }
         let value = categoryToCurrentUserCountMap.getValue(category.nodeId) ?? 0;
-        let value2 = categoryToMaxUserCountMap.getValue(category.nodeId) ?? 0;
-        this.refreshEntry(container, category, value, value2);
+        let maxUserCount = categoryToMaxUserCountMap.getValue(category.nodeId) ?? 0;
+        this.refreshEntry(container, category, value, maxUserCount);
         container.y = offsetY;
         offsetY += container.height + CategoryListCtrl.CATEGORY_SPACING;
         container.visible = true;
@@ -83,10 +83,10 @@ var CategoryListCtrl = class CategoryListCtrl {
     return list.getChildByID(index);
   }
   setProcedureAndId(window, id, childName, callback) {
-    let childByName = window.findChildByName(childName);
-    if (childByName != null) {
-      childByName.procedure = callback;
-      childByName.id = id;
+    let child = window.findChildByName(childName);
+    if (child != null) {
+      child.procedure = callback;
+      child.id = id;
     }
   }
 };

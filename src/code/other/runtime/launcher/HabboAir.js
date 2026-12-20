@@ -290,14 +290,14 @@ var HabboAir = class HabboAir extends FlashSprite {
       this._preparingCore = true;
       try {
         let habboCoreErrorReporter = new HabboCoreErrorReporter();
-        let r = Core.instantiate(
+        let core = Core.instantiate(
           this.stage,
           Capabilities.isDebugger ? Core.CORE_SETUP_DEBUG : Core.CORE_SETUP_FRAME_UPDATE_COMPLEX,
           habboCoreErrorReporter,
           cloneArgumentMap(this._arguments),
         );
-        if (r == null) throw new Error("Core.instantiate returned null.");
-        this._core = r;
+        if (core == null) throw new Error("Core.instantiate returned null.");
+        this._core = core;
         let coreEventDispatcher = this.getCoreEventDispatcher();
         coreEventDispatcher?.addEventListener?.(Component.COMPONENT_EVENT_ERROR, this.onCoreError);
         coreEventDispatcher?.addEventListener?.(Component.COMPONENT_EVENT_REBOOT, this.onCoreReboot);
@@ -308,15 +308,20 @@ var HabboAir = class HabboAir extends FlashSprite {
         this._totalSteps = componentStepCount + HabboAir.INIT_STEPS;
         this._loadedFiles = 0;
         this._completedInitSteps = 0;
-        await installComponents(r, this.onComponentInstallProgress);
+        await installComponents(core, this.onComponentInstallProgress);
         this.addInitializationProgressListeners();
         this.startLockedComponentLogging();
         this.initializeCore();
       } catch (error) {
-        let r = error instanceof Error ? error : new Error(String(error));
+        let coreError = error instanceof Error ? error : new Error(String(error));
         HabboAir.trackLoginStep(ClientEnum.CORE_ERROR);
-        HabboAir.reportCrash(`Failed to prepare the core: ${r.message}`, Core.ERROR_CATEGORY_INITIALIZE_CORE, true, r);
-        this.showLoadingError(`Failed to prepare the core: ${r.message}`, Core.ERROR_CATEGORY_INITIALIZE_CORE);
+        HabboAir.reportCrash(
+          `Failed to prepare the core: ${coreError.message}`,
+          Core.ERROR_CATEGORY_INITIALIZE_CORE,
+          true,
+          coreError,
+        );
+        this.showLoadingError(`Failed to prepare the core: ${coreError.message}`, Core.ERROR_CATEGORY_INITIALIZE_CORE);
         Core.dispose();
         this._core = null;
       } finally {
@@ -502,11 +507,11 @@ Details: ${details}`;
     }
     let timer = getTimer();
     let lockedClassNames = new Set();
-    for (let i of lockedComponents) {
-      let qualifiedClassName = getQualifiedClassName(i);
+    for (let lockedComponent of lockedComponents) {
+      let qualifiedClassName = getQualifiedClassName(lockedComponent);
       let description =
-        i.requiredDependencyIdentifiers.length > 0
-          ? i.requiredDependencyIdentifiers.join(", ")
+        lockedComponent.requiredDependencyIdentifiers.length > 0
+          ? lockedComponent.requiredDependencyIdentifiers.join(", ")
           : "dependencies to finish";
       let state = this._lockedComponentLogStates.get(qualifiedClassName);
       if (state == null) {
@@ -530,9 +535,9 @@ Details: ${details}`;
         currentState.lastWarningTime = timer;
       }
     }
-    for (let i of Array.from(this._lockedComponentLogStates.keys()))
-      if (!lockedClassNames.has(i)) {
-        this._lockedComponentLogStates.delete(i);
+    for (let className of Array.from(this._lockedComponentLogStates.keys()))
+      if (!lockedClassNames.has(className)) {
+        this._lockedComponentLogStates.delete(className);
       }
   }, "logLockedComponents");
   onLocalizationComplete = __name(() => {

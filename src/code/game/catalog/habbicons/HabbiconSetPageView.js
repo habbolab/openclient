@@ -111,9 +111,9 @@ var HabbiconSetPageView = class HabbiconSetPageView {
   }
   recycleTiles() {
     this.setGrid.removeGridItems();
-    for (let e of this._tiles) HabbiconTileView.release(e);
+    for (let tile of this._tiles) HabbiconTileView.release(tile);
     this._tiles.length = 0;
-    for (let e of this._emptySlots) e.dispose();
+    for (let emptySlot of this._emptySlots) emptySlot.dispose();
     this._emptySlots.length = 0;
   }
   addEmptySlots(usedSlotCount) {

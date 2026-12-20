@@ -36,11 +36,11 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       this._disposed = true;
     }
   }
-  createWindow(assetName, t = 1, map = null) {
+  createWindow(assetName, layer = 1, map = null) {
     if (this._catalog?.windowManager == null || this._catalog.assets == null) return null;
-    let assetByName = this._catalog.assets.getAssetByName(assetName);
-    if (assetByName?.content == null) return null;
-    let builtWindow = this._catalog.windowManager.buildFromXML(assetByName.content, t, map);
+    let windowAsset = this._catalog.assets.getAssetByName(assetName);
+    if (windowAsset?.content == null) return null;
+    let builtWindow = this._catalog.windowManager.buildFromXML(windowAsset.content, layer, map);
     let windowContainer = builtWindow;
     if (windowContainer != null) {
       let bitmapWindows = [];
@@ -55,10 +55,10 @@ var HabboCatalogUtils = class HabboCatalogUtils {
     }
     return builtWindow;
   }
-  showPriceInContainer(container, unknownIHabboCatalog1, quantity = 1, useSeasonalCurrency = false, s = false) {
+  showPriceInContainer(container, unknownIHabboCatalog1, quantity = 1, useSeasonalCurrency = false, isCombo = false) {
     if (unknownIHabboCatalog1 == null) return;
     let priceArray = this.getPriceArray(unknownIHabboCatalog1, quantity, useSeasonalCurrency);
-    this.renderPriceInContainer(container, priceArray, useSeasonalCurrency, s, false);
+    this.renderPriceInContainer(container, priceArray, useSeasonalCurrency, isCombo, false);
   }
   showPriceOnProduct(
     unknownIHabboCatalog1,
@@ -69,7 +69,7 @@ var HabboCatalogUtils = class HabboCatalogUtils {
     alignTop,
     offsetY,
     useSeasonalCurrency = false,
-    f = false,
+    isCombo = false,
   ) {
     if (priceWindow != null) {
       productContainer.removeChild(priceWindow);
@@ -83,7 +83,7 @@ var HabboCatalogUtils = class HabboCatalogUtils {
     productContainer.addChild(priceWindow);
     let priceBoxNew = productContainer.findChildByName("price_box_new");
     if (priceBoxNew != null) {
-      this.showPriceInContainer(priceBoxNew, unknownIHabboCatalog1, 1, useSeasonalCurrency, f);
+      this.showPriceInContainer(priceBoxNew, unknownIHabboCatalog1, 1, useSeasonalCurrency, isCombo);
       let anchorWindow = productContainer.findChildByName("room_canvas_container");
       if (anchorWindow == null) {
         anchorWindow = fallbackAnchor;
@@ -121,10 +121,10 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       return HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR;
     let property = this._catalog?.getProperty(`seasonalcurrency.id.${activityPointType}`) ?? "";
     if (property === "") return HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR;
-    let property2 = this._catalog?.getProperty(`seasonalcurrency.${property}.color`) ?? "";
-    return property2 === ""
+    let colorPreset = this._catalog?.getProperty(`seasonalcurrency.${property}.color`) ?? "";
+    return colorPreset === ""
       ? HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR
-      : ColorConverter.hexToUint(this._catalog?.getProperty(`seasonalcurrency.preset.${property2}.border`) ?? "");
+      : ColorConverter.hexToUint(this._catalog?.getProperty(`seasonalcurrency.preset.${colorPreset}.border`) ?? "");
   }
   showExtraOnProduct(productCategory, extraId, productWindow, offsetX, offsetY, alignTop = true, alignLeft = true) {
     let badgeWindow = productWindow.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
@@ -177,9 +177,9 @@ var HabboCatalogUtils = class HabboCatalogUtils {
     badgeWindow.y = alignTop ? offsetY : productWindow.height - badgeWindow.height - offsetY;
   }
   hideExtraFromProduct(productWindow) {
-    let childByName = productWindow.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
-    if (childByName != null) {
-      productWindow.removeChild(childByName)?.dispose();
+    let badgeWindow = productWindow.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
+    if (badgeWindow != null) {
+      productWindow.removeChild(badgeWindow)?.dispose();
     }
   }
   showAssetImageAsBadgeOnProduct(assetUri, productWindow, offsetX, offsetY, alignTop = true, alignLeft = true) {
@@ -197,11 +197,11 @@ var HabboCatalogUtils = class HabboCatalogUtils {
     if (badgeImage != null) {
       badgeImage.visible = false;
     }
-    let badgeImage2 = badgeWindow.findChildByName("badge_image");
-    if (badgeImage2 != null) {
-      badgeImage2.assetUri = assetUri;
-      badgeWindow.width = badgeImage2.width;
-      badgeWindow.height = badgeImage2.height;
+    let badgeImageElement = badgeWindow.findChildByName("badge_image");
+    if (badgeImageElement != null) {
+      badgeImageElement.assetUri = assetUri;
+      badgeWindow.width = badgeImageElement.width;
+      badgeWindow.height = badgeImageElement.height;
     }
     if (!productWindow.windowIsChild(badgeWindow)) {
       productWindow.addChild(badgeWindow);
@@ -220,7 +220,7 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       HabboWebTools.openWebPage(url, "habboMain");
     }
   }
-  calculateBundlePrice(e, unitPrice, quantity) {
+  calculateBundlePrice(isBundle, unitPrice, quantity) {
     return unitPrice * quantity;
   }
   resolveBundleDiscountFlatPriceSteps() {
@@ -390,23 +390,24 @@ var HabboCatalogUtils = class HabboCatalogUtils {
   onExternalLinkAlertClose = __name((...args) => {
     (args[0] ?? null)?.dispose?.();
   }, "onExternalLinkAlertClose");
-  renderPriceInContainer(container, prices, r, a, s) {
+  renderPriceInContainer(container, prices, useSeasonalCurrency, isCombo, hideAmount) {
     let priceContainer = this.createPriceContainer(container);
     if (priceContainer == null) return;
     let index = 0;
-    for (; index < prices.length; index++) this.renderPriceItem(priceContainer, index, prices[index], r, a, s);
+    for (; index < prices.length; index++)
+      this.renderPriceItem(priceContainer, index, prices[index], useSeasonalCurrency, isCombo, hideAmount);
     let keptListItems = index * 2 + 2;
     for (; priceContainer.numListItems > keptListItems;) priceContainer.removeListItemAt(keptListItems - 1)?.dispose();
     container.addChild(priceContainer);
   }
   renderPriceItem(itemListWindow, index, price, unit, prices, hideAmount) {
-    let listItemByName = itemListWindow.getListItemByName(`amount_${index}`);
-    let listItemByName2 = itemListWindow.getListItemByName(`unit_${index}`);
-    if (!(listItemByName == null || listItemByName2 == null)) {
-      listItemByName.text = hideAmount ? "" : `${index > 0 ? "+ " : ""}${price.amount}`;
-      listItemByName2.style = ActivityPointTypeEnum.getIconStyleFor(price.unit, this._catalog, true, prices);
-      listItemByName2.width = unit && prices ? 53 : 22;
-      listItemByName2.fitToSize();
+    let amountItem = itemListWindow.getListItemByName(`amount_${index}`);
+    let unitItem = itemListWindow.getListItemByName(`unit_${index}`);
+    if (!(amountItem == null || unitItem == null)) {
+      amountItem.text = hideAmount ? "" : `${index > 0 ? "+ " : ""}${price.amount}`;
+      unitItem.style = ActivityPointTypeEnum.getIconStyleFor(price.unit, this._catalog, true, prices);
+      unitItem.width = unit && prices ? 53 : 22;
+      unitItem.fitToSize();
     }
   }
   createPriceContainer(parent) {

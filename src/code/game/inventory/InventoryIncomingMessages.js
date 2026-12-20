@@ -1,6 +1,6 @@
 var inventoryIncomingMessagesDefineProperty = Object.defineProperty;
 var inventoryIncomingMessagesSetName = __name(
-  (i, value) => inventoryIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => inventoryIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var creditGroupItemTypeIdKey = "credit_groupitem_type_id";
@@ -360,11 +360,11 @@ var InventoryIncomingMessages = class {
     let ownUserName = userData.name;
     let ownUserCanTrade = tradingOpenEvent.userCanTrade;
     let otherUserId = tradingOpenEvent.otherUserID;
-    let userData2 = roomSession.userDataManager.getUserData(otherUserId);
-    if (userData2 == null) return;
-    let otherUserName = userData2.name;
+    let otherUserData = roomSession.userDataManager.getUserData(otherUserId);
+    if (otherUserData == null) return;
+    let otherUserName = otherUserData.name;
     let otherUserCanTrade = tradingOpenEvent.otherUserCanTrade;
-    let u = otherUserId === sessionData.userId;
+    let isIncomingTrade = otherUserId === sessionData.userId;
     if (otherUserId === sessionData.userId) {
       let tempUserId = ownUserId;
       let tempUserName = ownUserName;
@@ -383,7 +383,7 @@ var InventoryIncomingMessages = class {
       otherUserId,
       otherUserName,
       otherUserCanTrade,
-      u,
+      isIncomingTrade,
     );
   }, "onTradingOpen");
   onTradeOpenFailed = inventoryIncomingMessagesSetName((event) => {
@@ -410,21 +410,21 @@ var InventoryIncomingMessages = class {
   onTradingItemList = inventoryIncomingMessagesSetName((event) => {
     let itemListEvent = event;
     let habboMap = new HabboMap();
-    let habboMap2 = new HabboMap();
+    let secondUserItems = new HabboMap();
     let userId = this._inventory.sessionData?.userId ?? -1;
     let furniModel = this._inventory.furniModel;
     if (furniModel != null) {
       if (this._inventory.getBoolean("trading.warning.enabled") && itemListEvent.secondUserNumCredits > 0) {
         let creditGroupItem = furniModel.createCreditGroupItem(itemListEvent.secondUserNumCredits);
-        habboMap2.add(creditGroupItemTypeIdKey, creditGroupItem);
+        secondUserItems.add(creditGroupItemTypeIdKey, creditGroupItem);
       }
       this.populateItemGroups(itemListEvent.firstUserItemArray ?? [], habboMap, itemListEvent.firstUserID === userId);
       this.populateItemGroups(
         itemListEvent.secondUserItemArray ?? [],
-        habboMap2,
+        secondUserItems,
         itemListEvent.secondUserID === userId,
       );
-      this._inventory.tradingModel?.updateItemGroupMaps(itemListEvent, habboMap, habboMap2);
+      this._inventory.tradingModel?.updateItemGroupMaps(itemListEvent, habboMap, secondUserItems);
     }
   }, "onTradingItemList");
   populateItemGroups(items, groupMap, isOwnItems) {
@@ -491,21 +491,21 @@ var InventoryIncomingMessages = class {
   }, "onWiredTradeCompleted");
   onWiredTradeItemsUpdate = inventoryIncomingMessagesSetName((event) => {
     let habboMap = new HabboMap();
-    let habboMap2 = new HabboMap();
+    let secondUserItems = new HabboMap();
     let furniModel = this._inventory.furniModel;
     let parser = ClassUtils.getParserAs(event, WiredTradeItemsUpdateMessageParser);
     if (parser == null || furniModel == null || parser == null) return;
     let tradingItems = parser.tradingItems;
     if (tradingItems.secondUserNumCredits > 0) {
       let creditGroupItem = furniModel.createCreditGroupItem(tradingItems.secondUserNumCredits);
-      habboMap2.add(creditGroupItemTypeIdKey, creditGroupItem);
+      secondUserItems.add(creditGroupItemTypeIdKey, creditGroupItem);
     }
     this.populateItemGroups(tradingItems.firstUserItemArray ?? [], habboMap, true);
-    this.populateItemGroups(tradingItems.secondUserItemArray ?? [], habboMap2, false);
+    this.populateItemGroups(tradingItems.secondUserItemArray ?? [], secondUserItems, false);
     this._inventory.wiredTradingModel?.updateItemGroupMaps(
       tradingItems,
       habboMap,
-      habboMap2,
+      secondUserItems,
       parser.canAccept,
       parser.extra,
     );
@@ -683,12 +683,12 @@ var InventoryIncomingMessages = class {
   addMessageFragment(fragment, totalFragments, fragmentNo, fragments) {
     if (totalFragments === 1) return fragment;
     fragments[fragmentNo] = fragment;
-    for (let o of fragments) if (o == null) return null;
+    for (let fragmentPart of fragments) if (fragmentPart == null) return null;
     let habboMap = new HabboMap();
-    for (let o of fragments)
-      if (o != null) {
-        habboMap.concatenate(o);
-        o.dispose();
+    for (let fragmentPart of fragments)
+      if (fragmentPart != null) {
+        habboMap.concatenate(fragmentPart);
+        fragmentPart.dispose();
       }
     return habboMap;
   }

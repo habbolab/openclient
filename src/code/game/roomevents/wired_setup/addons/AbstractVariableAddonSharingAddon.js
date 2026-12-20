@@ -25,6 +25,6 @@ var AbstractVariableAddonSharingAddon = class extends DefaultAddonType {
     for (let i = 0; i < 3; i++) this._categories.get(i).selected = triggerable.getBoolean(i);
   }
   readIntParamsFromForm() {
-    return [0, 1, 2].map((e) => (this._categories.get(e).selected ? 1 : 0));
+    return [0, 1, 2].map((categoryIndex) => (this._categories.get(categoryIndex).selected ? 1 : 0));
   }
 };

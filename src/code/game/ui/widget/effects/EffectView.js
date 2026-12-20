@@ -118,8 +118,8 @@ var EffectView = class EffectView {
         assetName = "memenu_effect_inactive";
       }
     }
-    let assetByName = this._widget.assets?.getAssetByName(assetName);
-    let effectWindow = this._widget.windowManager?.buildFromXML(assetByName?.content);
+    let effectAsset = this._widget.assets?.getAssetByName(assetName);
+    let effectWindow = this._widget.windowManager?.buildFromXML(effectAsset?.content);
     if (effectWindow == null) return;
     this._window.addChild(effectWindow);
     let effectName = this._window.findChildByName("effect_name");
@@ -162,11 +162,11 @@ var EffectView = class EffectView {
   }
   setElementBitmap(elementName, bitmapData) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName(elementName);
-    if (childByName != null) {
-      childByName.bitmap?.dispose();
-      childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-      childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
+    let element = this._window.findChildByName(elementName);
+    if (element != null) {
+      element.bitmap?.dispose();
+      element.bitmap = new BitmapData(element.width, element.height, true, 0);
+      element.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
     }
   }
   onMouseEvent = __name((event) => {

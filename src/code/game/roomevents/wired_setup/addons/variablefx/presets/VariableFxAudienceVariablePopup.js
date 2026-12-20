@@ -99,12 +99,12 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
       this.hide();
     }
   }, "onSaveClicked");
-  onVariableSelected = __name((e) => {
+  onVariableSelected = __name((event) => {
     if (!this._refreshing) {
       this.refreshValueControls();
     }
   }, "onVariableSelected");
-  onSelectValueChange = __name((e, t) => {
+  onSelectValueChange = __name((checkboxId, selected) => {
     if (!this._refreshing) {
       this.refreshValueControls();
     }

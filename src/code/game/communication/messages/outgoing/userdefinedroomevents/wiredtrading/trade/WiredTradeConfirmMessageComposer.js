@@ -3,8 +3,8 @@ var WiredTradeConfirmMessageComposer = class {
     __name(this, "WiredTradeConfirmMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(isFinalConfirmation) {
+    this._data.push(isFinalConfirmation);
   }
   get disposed() {
     return false;

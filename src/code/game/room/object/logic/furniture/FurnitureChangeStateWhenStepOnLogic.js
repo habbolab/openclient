@@ -2,18 +2,18 @@ var FurnitureChangeStateWhenStepOnLogic = class extends FurnitureLogic {
   static {
     __name(this, "FurnitureChangeStateWhenStepOnLogic");
   }
-  initialize(e) {
-    super.initialize(e);
+  initialize(xml) {
+    super.initialize(xml);
     this.eventDispatcher?.addEventListener?.(RoomToObjectOwnAvatarMoveEvent.MOVE_TO, this.onOwnAvatarMove);
   }
   tearDown() {
     this.eventDispatcher?.removeEventListener?.(RoomToObjectOwnAvatarMoveEvent.MOVE_TO, this.onOwnAvatarMove);
     super.tearDown();
   }
-  onOwnAvatarMove = __name((...e) => {
-    let [t] = e;
-    if (t instanceof RoomToObjectOwnAvatarMoveEvent) {
-      this.processOwnAvatarMove(t);
+  onOwnAvatarMove = __name((...args) => {
+    let [moveEvent] = args;
+    if (moveEvent instanceof RoomToObjectOwnAvatarMoveEvent) {
+      this.processOwnAvatarMove(moveEvent);
     }
   }, "onOwnAvatarMove");
   processOwnAvatarMove(moveEvent) {

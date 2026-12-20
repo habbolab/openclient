@@ -93,7 +93,7 @@ var MouseEventProcessor = class MouseEventProcessor {
           !this._entityUnderCursor.disposed
         ) {
           this._entityUnderCursor.getGlobalPosition(MouseEventProcessor.GLOBAL_POINT);
-          let c = WindowMouseEvent.allocate(
+          let outEvent = WindowMouseEvent.allocate(
             WindowMouseEvent.OUT,
             this._entityUnderCursor,
             null,
@@ -107,9 +107,9 @@ var MouseEventProcessor = class MouseEventProcessor {
             mouseEvent.buttonDown,
             mouseEvent.delta,
           );
-          this._entityUnderCursor.update(this._entityUnderCursor, c);
+          this._entityUnderCursor.update(this._entityUnderCursor, outEvent);
           this._entityUnderCursor = this._desktopWindow;
-          c.recycle();
+          outEvent.recycle();
         } else if (mouseEvent.type === FlashMouseEvent.MOUSE_DOWN) {
           this._desktopWindow.getActiveWindow()?.deactivate();
         }
@@ -124,20 +124,20 @@ var MouseEventProcessor = class MouseEventProcessor {
       }
       let handled = false;
       for (; --count > -1;) {
-        let c = this.passMouseEvent(windowsUnderPoint[count], mouseEvent);
-        if (!(c == null || !c.visible)) {
+        let hitWindow = this.passMouseEvent(windowsUnderPoint[count], mouseEvent);
+        if (!(hitWindow == null || !hitWindow.visible)) {
           if (mouseEvent.type === FlashMouseEvent.MOUSE_MOVE) {
-            this.handleEntityUnderCursorChange(c, mouseEvent);
+            this.handleEntityUnderCursorChange(hitWindow, mouseEvent);
           }
           if (mouseEvent.type === FlashMouseEvent.MOUSE_DOWN) {
-            this.dispatchClickAway(c, mouseEvent);
-            this._clickAwayTarget = c;
+            this.dispatchClickAway(hitWindow, mouseEvent);
+            this._clickAwayTarget = hitWindow;
           }
-          if (!handled && !this.isEventProcessorWindow(c) && !WindowTypeGuards.isFrameController(c)) {
-            let parent = c.parent;
+          if (!handled && !this.isEventProcessorWindow(hitWindow) && !WindowTypeGuards.isFrameController(hitWindow)) {
+            let parent = hitWindow.parent;
             for (; !handled && parent && !parent.disposed && !WindowTypeGuards.isFrameController(parent);) {
               if (this.isEventProcessorWindow(parent)) {
-                let convertedEvent = MouseEventProcessor.convertMouseEventType(mouseEvent, parent, c);
+                let convertedEvent = MouseEventProcessor.convertMouseEventType(mouseEvent, parent, hitWindow);
                 handled = parent.process(convertedEvent);
                 convertedEvent.recycle();
               }
@@ -158,7 +158,7 @@ var MouseEventProcessor = class MouseEventProcessor {
             } catch {
               cursorType = MouseCursorType.DEFAULT;
             }
-          if (c !== this._desktopWindow) {
+          if (hitWindow !== this._desktopWindow) {
             mouseEvent.stopPropagation();
             eventQueue.remove();
           }
@@ -180,7 +180,7 @@ var MouseEventProcessor = class MouseEventProcessor {
     if (entityUnderCursor !== this._entityUnderCursor) {
       if (this._entityUnderCursor && !this._entityUnderCursor.disposed) {
         this._entityUnderCursor.getGlobalPosition(MouseEventProcessor.GLOBAL_POINT);
-        let r = WindowMouseEvent.allocate(
+        let outEvent = WindowMouseEvent.allocate(
           WindowMouseEvent.OUT,
           this._entityUnderCursor,
           entityUnderCursor,
@@ -194,12 +194,12 @@ var MouseEventProcessor = class MouseEventProcessor {
           mouseEvent.buttonDown,
           mouseEvent.delta,
         );
-        this._entityUnderCursor.update(this._entityUnderCursor, r);
-        r.recycle();
+        this._entityUnderCursor.update(this._entityUnderCursor, outEvent);
+        outEvent.recycle();
       }
       if (!entityUnderCursor.disposed) {
         entityUnderCursor.getGlobalPosition(MouseEventProcessor.GLOBAL_POINT);
-        let r = WindowMouseEvent.allocate(
+        let overEvent = WindowMouseEvent.allocate(
           WindowMouseEvent.OVER,
           entityUnderCursor,
           null,
@@ -213,8 +213,8 @@ var MouseEventProcessor = class MouseEventProcessor {
           mouseEvent.buttonDown,
           mouseEvent.delta,
         );
-        entityUnderCursor.update(entityUnderCursor, r);
-        r.recycle();
+        entityUnderCursor.update(entityUnderCursor, overEvent);
+        overEvent.recycle();
         this._entityUnderCursor = entityUnderCursor;
       }
     }
@@ -238,7 +238,7 @@ var MouseEventProcessor = class MouseEventProcessor {
     this._clickAwayTarget.update(this._clickAwayTarget, clickAwayEvent);
     clickAwayEvent.recycle();
   }
-  passMouseEvent(windowController, mouseEvent, r = false) {
+  passMouseEvent(windowController, mouseEvent, stopAtTarget = false) {
     if (windowController.disposed) return null;
     if (
       windowController.testStateFlag(WindowState.WINDOW_STATE_DISABLED) &&
@@ -247,7 +247,7 @@ var MouseEventProcessor = class MouseEventProcessor {
     )
       return windowController;
     if (windowController.testStateFlag(WindowState.WINDOW_STATE_DISABLED)) return null;
-    let a = false;
+    let skipIntersectionTest = false;
     let flashPoint = new FlashPoint(mouseEvent.stageX, mouseEvent.stageY);
     windowController.convertPointFromGlobalToLocalSpace(flashPoint);
     windowController.debug = false;
@@ -260,7 +260,7 @@ var MouseEventProcessor = class MouseEventProcessor {
       }
       if (windowController !== this._lastMouseDownTarget) {
         if (this._lastMouseDownTarget && !this._lastMouseDownTarget.disposed) {
-          let f = MouseEventProcessor.convertMouseEventType(
+          let mouseUpEvent = MouseEventProcessor.convertMouseEventType(
             new FlashMouseEvent(
               FlashMouseEvent.MOUSE_UP,
               false,
@@ -280,14 +280,14 @@ var MouseEventProcessor = class MouseEventProcessor {
             this._lastMouseDownTarget,
             windowController,
           );
-          this._lastMouseDownTarget.update(this._lastMouseDownTarget, f);
+          this._lastMouseDownTarget.update(this._lastMouseDownTarget, mouseUpEvent);
           this._lastClickTarget = null;
           if (windowController.disposed) return null;
         }
-      } else a = !windowController.hitTestLocalPoint(flashPoint);
+      } else skipIntersectionTest = !windowController.hitTestLocalPoint(flashPoint);
       this._lastMouseDownTarget = null;
     }
-    if (!a) {
+    if (!skipIntersectionTest) {
       if (windowController.ignoreMouseEvents) return null;
       let drawBufferForRenderable = this._renderer.getDrawBufferForRenderable(windowController);
       if (!windowController.validateLocalPointIntersection(flashPoint, drawBufferForRenderable)) return null;
@@ -297,7 +297,7 @@ var MouseEventProcessor = class MouseEventProcessor {
       windowController.parent != null
     )
       return this.passMouseEvent(windowController.parent, mouseEvent);
-    if (!r)
+    if (!stopAtTarget)
       switch (mouseEvent.type) {
         case FlashMouseEvent.MOUSE_DOWN:
           this._lastClickTarget = windowController;
@@ -324,8 +324,8 @@ var MouseEventProcessor = class MouseEventProcessor {
     }
     eventTypes.push(mouseEvent.type);
     let handled = false;
-    for (let f of eventTypes) {
-      let windowEvent = MouseEventProcessor.convertMouseEventType(mouseEvent, windowController, null, f);
+    for (let eventType of eventTypes) {
+      let windowEvent = MouseEventProcessor.convertMouseEventType(mouseEvent, windowController, null, eventType);
       if (windowController.update(windowController, windowEvent)) {
         handled = true;
       }
@@ -335,7 +335,7 @@ var MouseEventProcessor = class MouseEventProcessor {
     let isWheel =
       mouseEvent.type === FlashMouseEvent.MOUSE_WHEEL || mouseEvent.type === FlashMouseEvent.MOUSE_WHEEL_HORIZONTAL;
     return !handled &&
-      !r &&
+      !stopAtTarget &&
       windowController.parent &&
       (!isWheel || !WindowTypeGuards.isFrameController(windowController))
       ? this.passMouseEvent(windowController.parent, mouseEvent)

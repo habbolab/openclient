@@ -10,14 +10,14 @@ function buildEffectFramePartXml(tagName, part, indent) {
     ["dd", part.dd],
   ]);
   let itemLines = (part.items ?? [])
-    .map((s) => {
-      let o = joinXmlAttributes([
-        ["id", s.id],
-        ["base", s.base],
+    .map((item) => {
+      let itemAttributes = joinXmlAttributes([
+        ["id", item.id],
+        ["base", item.base],
       ]);
-      return o !== "" ? `${indent}   <item ${o} />` : "";
+      return itemAttributes !== "" ? `${indent}   <item ${itemAttributes} />` : "";
     })
-    .filter((s) => s !== "");
+    .filter((line) => line !== "");
   return itemLines.length === 0
     ? attributes !== ""
       ? `${indent}<${tagName} ${attributes} />`

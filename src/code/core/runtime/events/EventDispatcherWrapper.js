@@ -84,7 +84,7 @@ var EventDispatcherWrapper = class EventDispatcherWrapper {
   eventProcessor = __name((event) => {
     let listeners = this._eventListenerTable.get(event.type);
     if (listeners) {
-      let callbacks = listeners.map((a) => a.callback).filter((a) => a != null);
+      let callbacks = listeners.map((listener) => listener.callback).filter((callback) => callback != null);
       for (; callbacks.length > 0;)
         try {
           callbacks.shift()(event);

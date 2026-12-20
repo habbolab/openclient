@@ -48,8 +48,8 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
     }
   }
   addClickListener(elementName) {
-    let childByName = this._window?.findChildByName(elementName);
-    childByName?.addEventListener(WindowMouseEvent.CLICK, (...args) => this.onMouseClick(args[0]));
+    let element = this._window?.findChildByName(elementName);
+    element?.addEventListener(WindowMouseEvent.CLICK, (...args) => this.onMouseClick(args[0]));
   }
   onMouseClick(windowMouseEvent) {
     switch (windowMouseEvent.target?.name) {

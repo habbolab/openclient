@@ -2,8 +2,8 @@ var AnimatedFurnitureVisualizationData = class extends FurnitureVisualizationDat
   static {
     __name(this, "AnimatedFurnitureVisualizationData");
   }
-  createSizeData(e, t, r) {
-    return new AnimationSizeData(t, r);
+  createSizeData(size, layerCount, angle) {
+    return new AnimationSizeData(layerCount, angle);
   }
   processVisualizationElement(sizeData, element) {
     if (sizeData == null || element == null) return false;
@@ -21,9 +21,9 @@ var AnimatedFurnitureVisualizationData = class extends FurnitureVisualizationDat
     let sizeData = this.getSizeData(scale);
     return sizeData instanceof AnimationSizeData ? sizeData.getAnimationCount() : 0;
   }
-  getAnimationId(scale, t) {
+  getAnimationId(scale, index) {
     let sizeData = this.getSizeData(scale);
-    return sizeData instanceof AnimationSizeData ? sizeData.getAnimationId(t) : 0;
+    return sizeData instanceof AnimationSizeData ? sizeData.getAnimationId(index) : 0;
   }
   isImmediateChange(scale, animationId, currentAnimationId) {
     let sizeData = this.getSizeData(scale);

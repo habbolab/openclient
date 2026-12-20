@@ -130,29 +130,29 @@ Glyph.prototype.getContours = function () {
 };
 Glyph.prototype.getMetrics = function () {
   for (
-    var commands = this.path.commands, xs = [], ys = [], commandIndex = 0;
+    var commands = this.path.commands, xCoordinates = [], yCoordinates = [], commandIndex = 0;
     commandIndex < commands.length;
     commandIndex += 1
   ) {
     var command = commands[commandIndex];
     if (command.type !== "Z") {
-      xs.push(command.x);
-      ys.push(command.y);
+      xCoordinates.push(command.x);
+      yCoordinates.push(command.y);
     }
     if (command.type === "Q" || command.type === "C") {
-      xs.push(command.x1);
-      ys.push(command.y1);
+      xCoordinates.push(command.x1);
+      yCoordinates.push(command.y1);
     }
     if (command.type === "C") {
-      xs.push(command.x2);
-      ys.push(command.y2);
+      xCoordinates.push(command.x2);
+      yCoordinates.push(command.y2);
     }
   }
   var metrics = {
-    xMin: Math.min.apply(null, xs),
-    yMin: Math.min.apply(null, ys),
-    xMax: Math.max.apply(null, xs),
-    yMax: Math.max.apply(null, ys),
+    xMin: Math.min.apply(null, xCoordinates),
+    yMin: Math.min.apply(null, yCoordinates),
+    xMax: Math.max.apply(null, xCoordinates),
+    yMax: Math.max.apply(null, yCoordinates),
     leftSideBearing: this.leftSideBearing,
   };
   if (!isFinite(metrics.xMin)) {

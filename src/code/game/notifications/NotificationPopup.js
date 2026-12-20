@@ -13,11 +13,11 @@ var NotificationPopup = class NotificationPopup {
     this._parameters = parameters;
     let notificationPart = this.getNotificationPart("title", true);
     let message = this.getNotificationPart("message", true).replace(/\\r/g, "\r");
-    let notificationPart2 = this.getNotificationPart("linkUrl", false);
-    let isEventLink = notificationPart2 != null && notificationPart2.substring(0, 6) === "event:";
+    let linkUrl = this.getNotificationPart("linkUrl", false);
+    let isEventLink = linkUrl != null && linkUrl.substring(0, 6) === "event:";
     let linkTitle = null;
-    if (notificationPart2 != null) {
-      linkTitle = this.getNotificationPart("linkTitle", false) ?? notificationPart2;
+    if (linkUrl != null) {
+      linkTitle = this.getNotificationPart("linkTitle", false) ?? linkUrl;
     }
     let layoutNotificationPopupXml = notifications.assets.getAssetByName("layout_notification_popup_xml");
     let modalDialog =
@@ -32,7 +32,7 @@ var NotificationPopup = class NotificationPopup {
     }
     rootWindow.procedure = this.windowProcedure;
     rootWindow.caption = notificationPart;
-    if (notificationPart2 != null)
+    if (linkUrl != null)
       if (isEventLink) {
         let action = rootWindow.findChildByName("action");
         if (action != null) {
@@ -46,9 +46,9 @@ var NotificationPopup = class NotificationPopup {
           link.caption = linkTitle ?? "";
         }
       }
-    let message2 = rootWindow.findChildByName("message");
-    if (message2 != null) {
-      message2.caption = message;
+    let messageWindow = rootWindow.findChildByName("message");
+    if (messageWindow != null) {
+      messageWindow.caption = message;
     }
     let illustration = rootWindow.findChildByName("illustration");
     if (illustration != null) {

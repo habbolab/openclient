@@ -22,7 +22,7 @@ var FlashFont = class FlashFont {
       ? this._registeredFonts.slice()
       : this._registeredFonts.filter((font) => font.fontType !== FlashFont.DEVICE);
   }
-  hasGlyphs(e) {
+  hasGlyphs(text) {
     return true;
   }
 };

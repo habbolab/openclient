@@ -14,8 +14,8 @@ var initCanvasUtils = __esm(() => {
     tintMethod: null,
     _canvasSourceCache: new WeakMap(),
     _unpremultipliedCache: new WeakMap(),
-    getCanvasSource: __name((i) => {
-      let source = i.source;
+    getCanvasSource: __name((texture) => {
+      let source = texture.source;
       let resource = source?.resource;
       if (!resource) return null;
       let isPremultiplied = source.alphaMode === "premultiplied-alpha";
@@ -29,8 +29,8 @@ var initCanvasUtils = __esm(() => {
           !hasResourceSizeMismatch
         )
           return resource;
-        let d = canvasUtils._unpremultipliedCache.get(source);
-        if (d?.resourceId === source._resourceId) return d.canvas;
+        let cachedUnpremultiplied = canvasUtils._unpremultipliedCache.get(source);
+        if (cachedUnpremultiplied?.resourceId === source._resourceId) return cachedUnpremultiplied.canvas;
       }
       if (
         resource instanceof Uint8Array ||
@@ -43,24 +43,24 @@ var initCanvasUtils = __esm(() => {
         resource instanceof Float32Array ||
         resource instanceof ArrayBuffer
       ) {
-        let d = canvasUtils._canvasSourceCache.get(source);
-        if (d?.resourceId === source._resourceId) return d.canvas;
+        let cachedSource = canvasUtils._canvasSourceCache.get(source);
+        if (cachedSource?.resourceId === source._resourceId) return cachedSource.canvas;
         let canvas = DOMAdapter.get().createCanvas(source.pixelWidth, source.pixelHeight);
         let context = canvas.getContext("2d");
         let imageData = context.createImageData(source.pixelWidth, source.pixelHeight);
         let data = imageData.data;
-        let _ =
+        let sourceBytes =
           resource instanceof ArrayBuffer
             ? new Uint8Array(resource)
             : new Uint8Array(resource.buffer, resource.byteOffset, resource.byteLength);
         if (source.format === "bgra8unorm")
-          for (let u = 0; u < data.length && u + 3 < _.length; u += 4) {
-            data[u] = _[u + 2];
-            data[u + 1] = _[u + 1];
-            data[u + 2] = _[u];
-            data[u + 3] = _[u + 3];
+          for (let byteIndex = 0; byteIndex < data.length && byteIndex + 3 < sourceBytes.length; byteIndex += 4) {
+            data[byteIndex] = sourceBytes[byteIndex + 2];
+            data[byteIndex + 1] = sourceBytes[byteIndex + 1];
+            data[byteIndex + 2] = sourceBytes[byteIndex];
+            data[byteIndex + 3] = sourceBytes[byteIndex + 3];
           }
-        else data.set(_.subarray(0, data.length));
+        else data.set(sourceBytes.subarray(0, data.length));
         context.putImageData(imageData, 0, 0);
         canvasUtils._canvasSourceCache.set(source, { canvas, resourceId: source._resourceId });
         return canvas;
@@ -74,12 +74,12 @@ var initCanvasUtils = __esm(() => {
         let imageData = context.getImageData(0, 0, canvas.width, canvas.height);
         let data = imageData.data;
         for (let i = 0; i < data.length; i += 4) {
-          let _ = data[i + 3];
-          if (_ > 0) {
-            let u = 255 / _;
-            data[i] = Math.min(255, data[i] * u + 0.5);
-            data[i + 1] = Math.min(255, data[i + 1] * u + 0.5);
-            data[i + 2] = Math.min(255, data[i + 2] * u + 0.5);
+          let alpha = data[i + 3];
+          if (alpha > 0) {
+            let alphaScale = 255 / alpha;
+            data[i] = Math.min(255, data[i] * alphaScale + 0.5);
+            data[i + 1] = Math.min(255, data[i + 1] * alphaScale + 0.5);
+            data[i + 2] = Math.min(255, data[i + 2] * alphaScale + 0.5);
           }
         }
         context.putImageData(imageData, 0, 0);
@@ -87,8 +87,8 @@ var initCanvasUtils = __esm(() => {
         return canvas;
       }
       if (hasResourceSizeMismatch) {
-        let d = canvasUtils._canvasSourceCache.get(source);
-        if (d?.resourceId === source._resourceId) return d.canvas;
+        let cachedSource = canvasUtils._canvasSourceCache.get(source);
+        if (cachedSource?.resourceId === source._resourceId) return cachedSource.canvas;
         let canvas = DOMAdapter.get().createCanvas(source.pixelWidth, source.pixelHeight);
         let context = canvas.getContext("2d");
         canvas.width = source.pixelWidth;
@@ -99,8 +99,8 @@ var initCanvasUtils = __esm(() => {
       }
       return resource;
     }, "getCanvasSource"),
-    getTintedCanvas: __name((i, tint) => {
-      let texture = i.texture;
+    getTintedCanvas: __name((textureHolder, tint) => {
+      let texture = textureHolder.texture;
       let tintHex = ___a.shared.setValue(tint).toHex();
       let tintCache = texture.tintCache || (texture.tintCache = {});
       let cachedTint = tintCache[tintHex];
@@ -132,12 +132,12 @@ var initCanvasUtils = __esm(() => {
     }, "getTintedPattern"),
     applyPatternTransform: __name((context, matrix, invert = true) => {
       if (!matrix) return;
-      let r = context;
-      if (!r.setTransform) return;
+      let patternContext = context;
+      if (!patternContext.setTransform) return;
       let DOMMatrix = globalThis.DOMMatrix;
       if (!DOMMatrix) return;
       let patternMatrix = new DOMMatrix([matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty]);
-      r.setTransform(invert ? patternMatrix.inverse() : patternMatrix);
+      patternContext.setTransform(invert ? patternMatrix.inverse() : patternMatrix);
     }, "applyPatternTransform"),
     tintWithMultiply: __name((texture, tint, canvas) => {
       let context = canvas.getContext("2d");
@@ -204,11 +204,11 @@ var initCanvasUtils = __esm(() => {
       context.drawImage(canvasSource, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
       context.restore();
     }, "tintWithOverlay"),
-    tintWithPerPixel: __name((i, tint, canvas) => {
+    tintWithPerPixel: __name((texture, tint, canvas) => {
       let context = canvas.getContext("2d");
-      let frame = i.frame.clone();
-      let resolution = i.source._resolution ?? i.source.resolution ?? 1;
-      let rotate = i.rotate;
+      let frame = texture.frame.clone();
+      let resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+      let rotate = texture.rotate;
       frame.x *= resolution;
       frame.y *= resolution;
       frame.width *= resolution;
@@ -220,7 +220,7 @@ var initCanvasUtils = __esm(() => {
       canvas.height = Math.ceil(targetHeight);
       context.save();
       context.globalCompositeOperation = "copy";
-      let canvasSource = canvasUtils.getCanvasSource(i);
+      let canvasSource = canvasUtils.getCanvasSource(texture);
       if (!canvasSource) {
         context.restore();
         return;

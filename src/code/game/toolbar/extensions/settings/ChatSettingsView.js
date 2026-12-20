@@ -129,9 +129,9 @@ var ChatSettingsView = class {
     }
   }, "onWindowEvent");
   getTextWindow(name) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName == null) throw new Error(`Missing chat settings text window: ${name}`);
-    return childByName;
+    let textWindow = this._window?.findChildByName(name);
+    if (textWindow == null) throw new Error(`Missing chat settings text window: ${name}`);
+    return textWindow;
   }
   localize(key, defaultValue) {
     return this._toolbar?.localization?.getLocalization(key, defaultValue) ?? defaultValue;

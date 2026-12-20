@@ -183,9 +183,9 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
       if (this._totalRight) {
         this._totalRight.visible = false;
       }
-      let childByName = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
-      if (childByName != null) {
-        childByName.style = ActivityPointTypeEnum.getIconStyleFor(
+      let currencyIndicator = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
+      if (currencyIndicator != null) {
+        currencyIndicator.style = ActivityPointTypeEnum.getIconStyleFor(
           this._offerPriceInSilver > 0 ? ActivityPointTypeEnum.SILVER : this._offerActivityPointType,
           this._catalog,
           true,

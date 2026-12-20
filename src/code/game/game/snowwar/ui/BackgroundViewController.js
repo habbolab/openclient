@@ -35,19 +35,19 @@ var BackgroundViewController = class {
       this.setBitmap("bg_vista_3", "vista_3", this._background, true));
   }
   setBitmap(assetName, childName, parentWindow, tiled = false) {
-    let assetByName = this._gameEngine.assets?.getAssetByName(assetName);
-    let childByName = parentWindow.findChildByName(childName);
-    let content = assetByName?.content;
-    if (!(childByName == null || content == null)) {
+    let asset = this._gameEngine.assets?.getAssetByName(assetName);
+    let child = parentWindow.findChildByName(childName);
+    let content = asset?.content;
+    if (!(child == null || content == null)) {
       if (tiled) {
         let bitmapData = new BitmapData(parentWindow.width, content.height, true, 0);
         for (let i = 0; i < Math.floor(parentWindow.width / content.width) + 1; i++)
           bitmapData.copyPixels(content, content.rect, new FlashPoint(i * content.width, 0));
-        childByName.bitmap = bitmapData;
+        child.bitmap = bitmapData;
         return;
       }
-      childByName.bitmap = content;
-      childByName.disposesBitmap = false;
+      child.bitmap = content;
+      child.disposesBitmap = false;
     }
   }
 };

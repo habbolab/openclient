@@ -3,9 +3,9 @@ var LockAllChestsMessageComposer = class {
     __name(this, "LockAllChestsMessageComposer");
   }
   _data = [];
-  constructor(locked, t) {
+  constructor(locked, lockAll) {
     this._data.push(locked);
-    this._data.push(t);
+    this._data.push(lockAll);
   }
   get disposed() {
     return false;

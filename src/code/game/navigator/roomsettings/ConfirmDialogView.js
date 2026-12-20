@@ -6,9 +6,9 @@ var ConfirmDialogView = class {
     this._window?.findChildByName("ok")?.addEventListener(WindowMouseEvent.CLICK, this.onOk);
     if (this._window != null) {
       this._window.caption = caption;
-      let message2 = this._window.findChildByName("message");
-      if (message2 != null) {
-        message2.caption = message;
+      let messageField = this._window.findChildByName("message");
+      if (messageField != null) {
+        messageField.caption = message;
       }
       let location = NavigatorUtil.getLocationRelativeTo(this._window.desktop, this._window.width, this._window.height);
       this._window.x = location.x;

@@ -90,7 +90,7 @@ var HintManager = class HintManager {
       this.hideHint();
     }
   }
-  update(e) {
+  update(elapsedMs) {
     if (this._activeHint == null || this._hint == null) return;
     let flashPoint = new FlashPoint();
     this._activeHint.window.getGlobalPosition(flashPoint);
@@ -100,18 +100,18 @@ var HintManager = class HintManager {
     switch (this._activeHint.style) {
       case HintArrowOrientationEnum.ARROW_VERTICAL: {
         if (flashPoint.y - this._hint.height - HintManager.HINT_TARGET_GAP > 0) {
-          let s = flashPoint.y - this._hint.height;
+          let targetY = flashPoint.y - this._hint.height;
           if (this._hint.y === 0) {
-            this._hint.y = Math.max(s - HintManager.HINT_START_DISTANCE, HintManager.HINT_MOVE_STEP);
+            this._hint.y = Math.max(targetY - HintManager.HINT_START_DISTANCE, HintManager.HINT_MOVE_STEP);
           }
-          if (s - this._hint.y > HintManager.HINT_MOVE_STEP + HintManager.HINT_TARGET_GAP) {
+          if (targetY - this._hint.y > HintManager.HINT_MOVE_STEP + HintManager.HINT_TARGET_GAP) {
             this._hint.y += HintManager.HINT_MOVE_STEP;
           } else {
-            this._hint.y = s - HintManager.HINT_TARGET_GAP - 5 * Math.abs(Math.sin(getTimer() * 0.003));
+            this._hint.y = targetY - HintManager.HINT_TARGET_GAP - 5 * Math.abs(Math.sin(getTimer() * 0.003));
           }
           this._hint.zoomY = 1;
         } else {
-          let s = flashPoint.y + this._activeHint.window.height;
+          let targetY = flashPoint.y + this._activeHint.window.height;
           if (this._hint.y === 0) {
             let stageHeight =
               this._windowManager?.context.displayObjectContainer_?.stage?.stageHeight ??
@@ -119,10 +119,10 @@ var HintManager = class HintManager {
               this._hint.height;
             this._hint.y = Math.min(stageHeight - this._hint.height, this._hint.y + HintManager.HINT_START_DISTANCE);
           }
-          if (s - this._hint.y > HintManager.HINT_MOVE_STEP + HintManager.HINT_TARGET_GAP) {
+          if (targetY - this._hint.y > HintManager.HINT_MOVE_STEP + HintManager.HINT_TARGET_GAP) {
             this._hint.y -= HintManager.HINT_MOVE_STEP;
           } else {
-            this._hint.y = s + HintManager.HINT_TARGET_GAP + 5 * Math.abs(Math.sin(getTimer() * 0.003));
+            this._hint.y = targetY + HintManager.HINT_TARGET_GAP + 5 * Math.abs(Math.sin(getTimer() * 0.003));
           }
           this._hint.zoomY = -1;
         }

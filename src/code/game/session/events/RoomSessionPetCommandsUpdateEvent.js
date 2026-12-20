@@ -1,6 +1,6 @@
 var RoomSessionPetCommandsUpdateEvent = class RoomSessionPetCommandsUpdateEvent extends RoomSessionEvent {
-  constructor(roomSession, petId, allCommandIds, enabledPetCommands, o = false, d = false) {
-    super(RoomSessionPetCommandsUpdateEvent.PET_COMMANDS, roomSession, o, d);
+  constructor(roomSession, petId, allCommandIds, enabledPetCommands, openLandingPage = false, bubbles = false) {
+    super(RoomSessionPetCommandsUpdateEvent.PET_COMMANDS, roomSession, openLandingPage, bubbles);
     this._petId = petId;
     this._allCommandIds = allCommandIds;
     this._enabledPetCommands = enabledPetCommands;

@@ -282,8 +282,8 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     if (this.getIconWrapper() == null) return;
     let imageSet = false;
     if (ProductImageConfiguration.hasProductImage(unknownIHabboCatalog1.localizationId)) {
-      let b = ProductImageConfiguration.PRODUCT_IMAGES[unknownIHabboCatalog1.localizationId];
-      let assetByName = this._assets.getAssetByName(b);
+      let imageName = ProductImageConfiguration.PRODUCT_IMAGES[unknownIHabboCatalog1.localizationId];
+      let assetByName = this._assets.getAssetByName(imageName);
       if (assetByName != null) {
         this.setImage(assetByName.content, false);
         imageSet = true;
@@ -293,7 +293,7 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       !imageSet &&
       (unknownIHabboCatalog1.product != null || unknownIHabboCatalog1 instanceof MintTokenPurchaseOffer)
     ) {
-      let b = null;
+      let furnitureImage = null;
       let previewBitmap = null;
       let productClassId = 0;
       let extraParam = "";
@@ -304,7 +304,7 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
       if (bitmapData == null) {
         switch (this.productType) {
           case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-            b =
+            furnitureImage =
               this._roomEngine?.getFurnitureImage(
                 productClassId,
                 new Vector3d(90, 0, 0),
@@ -318,7 +318,7 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
               ) ?? null;
             break;
           case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-            b =
+            furnitureImage =
               this._roomEngine?.getWallItemImage(productClassId, new Vector3d(90, 0, 0), 64, this, 0, extraParam) ??
               null;
             break;
@@ -347,9 +347,9 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
             }
             break;
         }
-        if (b != null) {
-          previewBitmap = b.data;
-          this._pendingImageId = b.id;
+        if (furnitureImage != null) {
+          previewBitmap = furnitureImage.data;
+          this._pendingImageId = furnitureImage.id;
         }
       } else previewBitmap = bitmapData;
       this.setImage(previewBitmap, true);
@@ -375,9 +375,9 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
         this.updateUnknownSenderAvatarImage();
       }
     }
-    let childByName = this._window?.findChildByName("message_from");
-    if (childByName != null) {
-      childByName.visible = visible;
+    let messageFrom = this._window?.findChildByName("message_from");
+    if (messageFrom != null) {
+      messageFrom.visible = visible;
     }
   }
   updateGiftDialogAvatarImage() {
@@ -510,15 +510,17 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     let defaultBoxSelected = this.isDefaultBoxSelected();
     let pickBoxTitle = this._window.findChildByName("pick_box_title");
     if (pickBoxTitle != null) {
-      let d = defaultBoxSelected
+      let localizationKey = defaultBoxSelected
         ? "catalog.gift_wrapping_new.box.default"
         : `catalog.gift_wrapping_new.box.${this._boxTypes[this._boxIndex]}`;
-      pickBoxTitle.text = this._localization.getLocalizationRaw(d)?.value ?? d;
+      pickBoxTitle.text = this._localization.getLocalizationRaw(localizationKey)?.value ?? localizationKey;
     }
     let pickBoxPriceTitle = this._window.findChildByName("pick_box_price_title");
     if (pickBoxPriceTitle != null) {
-      let d = defaultBoxSelected ? "catalog.gift_wrapping_new.freeprice" : "catalog.gift_wrapping_new.price";
-      pickBoxPriceTitle.text = this._localization.getLocalizationRaw(d)?.value ?? d;
+      let localizationKey = defaultBoxSelected
+        ? "catalog.gift_wrapping_new.freeprice"
+        : "catalog.gift_wrapping_new.price";
+      pickBoxPriceTitle.text = this._localization.getLocalizationRaw(localizationKey)?.value ?? localizationKey;
     }
     let priceBoxContainer = this._window.findChildByName("price_box_container");
     let smallCoin = priceBoxContainer?.getListItemByName("small_coin") ?? null;
@@ -528,8 +530,8 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     }
     let ribbonTitle = this._window.findChildByName("pick_ribbon_title");
     if (ribbonTitle != null) {
-      let d = `catalog.gift_wrapping_new.ribbon.${this._selectedRibbonType}`;
-      ribbonTitle.text = this._localization.getLocalizationRaw(d)?.value ?? d;
+      let localizationKey = `catalog.gift_wrapping_new.ribbon.${this._selectedRibbonType}`;
+      ribbonTitle.text = this._localization.getLocalizationRaw(localizationKey)?.value ?? localizationKey;
     }
   }
   updatePreview() {
@@ -851,10 +853,10 @@ var PurchaseConfirmationDialog = class PurchaseConfirmationDialog {
     }
   }
   enableHint(visible, windowName, localizationKey) {
-    let childByName = this._window?.findChildByName(windowName);
-    if (childByName != null) {
-      childByName.text = this._localization.getLocalization(localizationKey);
-      childByName.visible = visible;
+    let hintWindow = this._window?.findChildByName(windowName);
+    if (hintWindow != null) {
+      hintWindow.text = this._localization.getLocalization(localizationKey);
+      hintWindow.visible = visible;
     }
   }
   enableRibbonSelectors(enabled) {

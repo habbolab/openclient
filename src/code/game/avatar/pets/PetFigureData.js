@@ -10,12 +10,12 @@ var PetFigureData = class {
   _customPartIds;
   _customPaletteIds;
   _headOnly;
-  constructor(e) {
-    this._typeId = this.getTypeId(e);
-    this._paletteId = this.getPaletteId(e);
-    this._color = this.getColor(e);
-    this._headOnly = this.getHeadOnly(e);
-    let customData = this.getCustomData(e);
+  constructor(figureString) {
+    this._typeId = this.getTypeId(figureString);
+    this._paletteId = this.getPaletteId(figureString);
+    this._color = this.getColor(figureString);
+    this._headOnly = this.getHeadOnly(figureString);
+    let customData = this.getCustomData(figureString);
     this._customLayerIds = this.getCustomLayerIds(customData);
     this._customPartIds = this.getCustomPartIds(customData);
     this._customPaletteIds = this.getCustomPaletteIds(customData);
@@ -52,8 +52,8 @@ var PetFigureData = class {
   get headOnly() {
     return this._headOnly;
   }
-  getCustomPart(e) {
-    for (let customPart of this._customParts) if (customPart.layerId === e) return customPart;
+  getCustomPart(layerId) {
+    for (let customPart of this._customParts) if (customPart.layerId === layerId) return customPart;
     return null;
   }
   get figureString() {
@@ -63,9 +63,9 @@ var PetFigureData = class {
       figureString += ` ${customPart.layerId} ${customPart.partId} ${customPart.paletteId}`;
     return figureString;
   }
-  getCustomData(e) {
-    if (e == null) return [];
-    let parts = e.split(" ");
+  getCustomData(figureString) {
+    if (figureString == null) return [];
+    let parts = figureString.split(" ");
     let headOnlyOffset = this._headOnly ? 1 : 0;
     let customDataStart = 4 + headOnlyOffset;
     if (parts.length > customDataStart) {
@@ -75,35 +75,35 @@ var PetFigureData = class {
     }
     return [];
   }
-  getCustomLayerIds(e) {
+  getCustomLayerIds(customData) {
     let layerIds = [];
-    for (let i = 0; i < e.length; i += 3) layerIds.push(parseInt(e[i] ?? "0", 10));
+    for (let i = 0; i < customData.length; i += 3) layerIds.push(parseInt(customData[i] ?? "0", 10));
     return layerIds;
   }
-  getCustomPartIds(e) {
+  getCustomPartIds(customData) {
     let partIds = [];
-    for (let i = 0; i < e.length; i += 3) partIds.push(parseInt(e[i + 1] ?? "0", 10));
+    for (let i = 0; i < customData.length; i += 3) partIds.push(parseInt(customData[i + 1] ?? "0", 10));
     return partIds;
   }
-  getCustomPaletteIds(e) {
+  getCustomPaletteIds(customData) {
     let paletteIds = [];
-    for (let i = 0; i < e.length; i += 3) paletteIds.push(parseInt(e[i + 2] ?? "0", 10));
+    for (let i = 0; i < customData.length; i += 3) paletteIds.push(parseInt(customData[i + 2] ?? "0", 10));
     return paletteIds;
   }
-  getTypeId(e) {
-    let parts = e?.split(" ") ?? [];
+  getTypeId(figureString) {
+    let parts = figureString?.split(" ") ?? [];
     return parts.length >= 1 ? parseInt(parts[0] ?? "0", 10) : 0;
   }
-  getPaletteId(e) {
-    let parts = e?.split(" ") ?? [];
+  getPaletteId(figureString) {
+    let parts = figureString?.split(" ") ?? [];
     return parts.length >= 2 ? parseInt(parts[1] ?? "0", 10) : 0;
   }
-  getColor(e) {
-    let parts = e?.split(" ") ?? [];
+  getColor(figureString) {
+    let parts = figureString?.split(" ") ?? [];
     return parts.length >= 3 ? parseInt(parts[2] ?? "ffffff", 16) : 16777215;
   }
-  getHeadOnly(e) {
-    let parts = e?.split(" ") ?? [];
+  getHeadOnly(figureString) {
+    let parts = figureString?.split(" ") ?? [];
     return parts.length >= 4 ? parts[3] === "head" : false;
   }
 };

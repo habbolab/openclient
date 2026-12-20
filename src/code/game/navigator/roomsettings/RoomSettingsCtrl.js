@@ -299,7 +299,7 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
     if (this._window != null || this._navigator == null) return;
     this._window = this._navigator.getXmlWindow("ros_room_settings");
     if (this._window == null) throw new Error("Failed to build ros_room_settings");
-    for (let c of [1, 2, 3, 4, 5]) this._window.findChildByName(`tab_${c}`).procedure = this.onTab;
+    for (let tabNumber of [1, 2, 3, 4, 5]) this._window.findChildByName(`tab_${tabNumber}`).procedure = this.onTab;
     this._window.findChildByName("builders_faq_button").procedure = this.onBuildersClubFaqButtonClick;
     this.showDeleteButton();
     let doormodePassword = this._window.findChildByName("doormode_password");
@@ -373,7 +373,8 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       this._idleSleepTimeoutInput,
       this._idleAutokickTimeoutInput,
     ];
-    for (let c of textFieldManagers) c?.input?.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this.onUnfocus);
+    for (let textFieldManager of textFieldManagers)
+      textFieldManager?.input?.addEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this.onUnfocus);
     let selectableWindows = [
       this._window.findChildByName("categories"),
       this._window.findChildByName("maxvisitors"),
@@ -387,24 +388,30 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       this._floorThicknessDropMenu,
       this._floodFilterDropMenu,
     ];
-    for (let c of selectableWindows) {
-      c?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
-      c?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onUnfocus);
+    for (let selectableWindow of selectableWindows) {
+      selectableWindow?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
+      selectableWindow?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onUnfocus);
     }
     let behaviorCheckBoxes = [this._doNotLeaveOnDoorTileCheckBox, this._idleSleepCheckBox, this._idleAutokickCheckBox];
-    for (let c of behaviorCheckBoxes) {
-      c?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRoomBehaviorSettingsChanged);
-      c?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onRoomBehaviorSettingsChanged);
+    for (let behaviorCheckBox of behaviorCheckBoxes) {
+      behaviorCheckBox?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onRoomBehaviorSettingsChanged);
+      behaviorCheckBox?.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onRoomBehaviorSettingsChanged);
     }
     let doormodeFriendsLabel = this._window.findChildByName("doormode_friends_label");
     if (doormodeFriendsLabel != null) {
-      let c = "roomsettings.access_rights.friends";
-      let text = this._navigator.getText(c);
-      doormodeFriendsLabel.caption = text === c ? "Friends Only" : text;
+      let accessRightsKey = "roomsettings.access_rights.friends";
+      let text = this._navigator.getText(accessRightsKey);
+      doormodeFriendsLabel.caption = text === accessRightsKey ? "Friends Only" : text;
     }
-    for (let c of ["doormode_open", "doormode_doorbell", "doormode_password", "doormode_invisible", "doormode_friends"])
-      this._window.findChildByName(c)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
-    for (let c of [
+    for (let doormodeName of [
+      "doormode_open",
+      "doormode_doorbell",
+      "doormode_password",
+      "doormode_invisible",
+      "doormode_friends",
+    ])
+      this._window.findChildByName(doormodeName)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onUnfocus);
+    for (let moderationSettingName of [
       "moderation_mute_none",
       "moderation_mute_rights",
       "moderation_kick_none",
@@ -413,7 +420,9 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       "moderation_ban_none",
       "moderation_ban_rights",
     ])
-      this._window.findChildByName(c)?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onUnfocus);
+      this._window
+        .findChildByName(moderationSettingName)
+        ?.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onUnfocus);
     this.changePasswordField(false);
     let removeLink = this._window.findChildByName("remove_link");
     let removeIcon = this._window.findChildByName("remove_icon");
@@ -719,8 +728,8 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       }
     if (saveableRoomSettingsData.doorMode === RoomSettingsFlatInfo.DOORMODE_PASSWORD) {
       let text = this._passwordInput?.getText() ?? "";
-      let text2 = this._passwordConfirmInput?.getText() ?? "";
-      if (text !== text2) {
+      let confirmPassword = this._passwordConfirmInput?.getText() ?? "";
+      if (text !== confirmPassword) {
         this._passwordInput?.clearErrors();
         this.switchToTab(RoomSettingsCtrl.TAB_ACCESS_RIGHTS);
         this._passwordConfirmInput?.displayError("${navigator.roomsettings.invalidconfirm}");
@@ -831,15 +840,15 @@ var RoomSettingsCtrl = class RoomSettingsCtrl {
       vipAllowed,
     );
   }
-  refreshTimeoutFieldState(unknownICoreWindowComponents2, checkBoxText, textFieldManager, timeoutLabel, vipAllowed) {
+  refreshTimeoutFieldState(checkBox, checkBoxText, textFieldManager, timeoutLabel, vipAllowed) {
     if (vipAllowed) {
-      this.enableWindow(unknownICoreWindowComponents2);
+      this.enableWindow(checkBox);
       this.enableWindow(checkBoxText);
     } else {
-      this.disableWindow(unknownICoreWindowComponents2);
+      this.disableWindow(checkBox);
       this.disableWindow(checkBoxText);
     }
-    if (vipAllowed && (unknownICoreWindowComponents2?.isSelected ?? false)) {
+    if (vipAllowed && (checkBox?.isSelected ?? false)) {
       this.enableWindow(textFieldManager?.input ?? null);
       this.enableWindow(timeoutLabel);
     } else {

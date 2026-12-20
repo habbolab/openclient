@@ -162,13 +162,13 @@ var DailyTasksController = class DailyTasksController extends Component {
     let parser = ClassUtils.getParserAs(event, DailyTasksActiveListMessageParser);
     if (parser != null) {
       this.clearTasks();
-      for (let a of parser.tasks ?? [])
-        if (!a.isBonus) {
-          this.addTask(a);
+      for (let task of parser.tasks ?? [])
+        if (!task.isBonus) {
+          this.addTask(task);
         }
-      for (let a of parser.tasks ?? [])
-        if (a.isBonus) {
-          this.addTask(a);
+      for (let bonusTask of parser.tasks ?? [])
+        if (bonusTask.isBonus) {
+          this.addTask(bonusTask);
         }
       this.updateWindowDimensions();
       this.updateUnseenTasks();

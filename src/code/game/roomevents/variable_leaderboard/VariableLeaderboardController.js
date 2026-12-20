@@ -88,14 +88,14 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     this._snapshotReceived = true;
     let receivedOverlayIds = new Set();
     let changed = false;
-    for (let d of parser.descriptors) {
-      receivedOverlayIds.add(String(d.overlayInstanceId));
-      changed = this.applyDescriptor(d) || changed;
+    for (let descriptor of parser.descriptors) {
+      receivedOverlayIds.add(String(descriptor.overlayInstanceId));
+      changed = this.applyDescriptor(descriptor) || changed;
     }
     let knownOverlayIds = this._overlayOrder.concat();
-    for (let d of knownOverlayIds)
-      if (!receivedOverlayIds.has(String(d))) {
-        changed = this.applyRemoval(d) || changed;
+    for (let overlayId of knownOverlayIds)
+      if (!receivedOverlayIds.has(String(overlayId))) {
+        changed = this.applyRemoval(overlayId) || changed;
       }
     if (changed || !snapshotReceived) {
       this.synchronizeViews();
@@ -792,11 +792,12 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     )
       return false;
     let variableIds = new Set();
-    for (let r of variableLeaderboardDescriptorData.columns)
-      if (!VariableLeaderboardColumnData.isValidWidth(r.width)) return false;
-    for (let r of variableLeaderboardDescriptorData.choices) {
-      if (r.variableId == null || r.variableId.length === 0 || variableIds.has(r.variableId)) return false;
-      variableIds.add(r.variableId);
+    for (let column of variableLeaderboardDescriptorData.columns)
+      if (!VariableLeaderboardColumnData.isValidWidth(column.width)) return false;
+    for (let choice of variableLeaderboardDescriptorData.choices) {
+      if (choice.variableId == null || choice.variableId.length === 0 || variableIds.has(choice.variableId))
+        return false;
+      variableIds.add(choice.variableId);
     }
     return variableLeaderboardDescriptorData.choices.length === 0
       ? variableLeaderboardDescriptorData.defaultVariableId === this.NULL_VARIABLE_ID

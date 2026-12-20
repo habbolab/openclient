@@ -233,17 +233,17 @@ var SnowWarIncomingMessages = class {
     for (let gameObjectData of gameObjectsData.gameObjects)
       switch (gameObjectData.type) {
         case SnowWarGameObjectData.OBJECT_TYPE_HUMAN: {
-          let s = gameObjectData;
+          let humanData = gameObjectData;
           let sessionDataManager = this._snowWarEngine?.sessionDataManager;
           let isOwnPlayer =
-            s.isBot === 0 &&
+            humanData.isBot === 0 &&
             (sessionDataManager?.userId != null
-              ? s.userId === sessionDataManager.userId
-              : s.name === sessionDataManager?.userName);
+              ? humanData.userId === sessionDataManager.userId
+              : humanData.name === sessionDataManager?.userName);
           if (isOwnPlayer) {
-            this._snowWarEngine.ownId = s.id;
+            this._snowWarEngine.ownId = humanData.id;
           }
-          let humanGameObject = new HumanGameObject(currentStage, s, false, this._snowWarEngine);
+          let humanGameObject = new HumanGameObject(currentStage, humanData, false, this._snowWarEngine);
           currentStage.addGameObject(humanGameObject.gameObjectId, humanGameObject);
           humanGameObject.visualizationMode = SnowWarViewMode.DEFAULT;
           if (
@@ -254,35 +254,35 @@ var SnowWarIncomingMessages = class {
               : SnowWarViewMode.INVISIBLE),
             this._snowWarEngine.gameArena?.getCurrentStage().getGameObject(humanGameObject.ghostObjectId) == null)
           ) {
-            let humanGameObject2 = new HumanGameObject(currentStage, s, true, this._snowWarEngine);
-            humanGameObject2.gameObjectId = humanGameObject.ghostObjectId;
-            currentStage.addGameObject(humanGameObject2.gameObjectId, humanGameObject2);
+            let ghostHumanGameObject = new HumanGameObject(currentStage, humanData, true, this._snowWarEngine);
+            ghostHumanGameObject.gameObjectId = humanGameObject.ghostObjectId;
+            currentStage.addGameObject(ghostHumanGameObject.gameObjectId, ghostHumanGameObject);
           }
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL: {
-          let s = gameObjectData;
-          let snowBallGameObject = new SnowBallGameObject(s.id);
-          let gameObject = currentStage.getGameObject(s.throwingHuman);
-          snowBallGameObject.initializeFromData(s, gameObject);
+          let snowBallData = gameObjectData;
+          let snowBallGameObject = new SnowBallGameObject(snowBallData.id);
+          let gameObject = currentStage.getGameObject(snowBallData.throwingHuman);
+          snowBallGameObject.initializeFromData(snowBallData, gameObject);
           currentStage.addGameObject(snowBallGameObject.gameObjectId, snowBallGameObject);
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL_MACHINE: {
-          let s = gameObjectData;
-          let snowballMachineGameObject = new SnowballMachineGameObject(s, currentStage);
-          currentStage.addGameObject(s.id, snowballMachineGameObject);
+          let machineData = gameObjectData;
+          let snowballMachineGameObject = new SnowballMachineGameObject(machineData, currentStage);
+          currentStage.addGameObject(machineData.id, snowballMachineGameObject);
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL_PILE: {
-          let s = gameObjectData;
-          let snowballPileGameObject = new SnowballPileGameObject(s, currentStage);
-          currentStage.addGameObject(s.id, snowballPileGameObject);
+          let pileData = gameObjectData;
+          let snowballPileGameObject = new SnowballPileGameObject(pileData, currentStage);
+          currentStage.addGameObject(pileData.id, snowballPileGameObject);
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_TREE: {
-          let s = gameObjectData;
-          let treeGameObject = new TreeGameObject(s, currentStage);
+          let treeData = gameObjectData;
+          let treeGameObject = new TreeGameObject(treeData, currentStage);
           currentStage.addGameObject(treeGameObject.gameObjectId, treeGameObject);
           break;
         }
@@ -382,8 +382,8 @@ var SnowWarIncomingMessages = class {
   handleHumanGetsSnowballFromMachineEvent(event) {
     let currentStage = this._snowWarEngine?.gameArena?.getCurrentStage();
     let gameObject = currentStage?.getGameObject(event.humanGameObjectId);
-    let gameObject2 = currentStage?.getGameObject(event.snowBallMachineReference);
-    return new HumanGetsSnowballsFromMachineEvent(gameObject, gameObject2);
+    let machineGameObject = currentStage?.getGameObject(event.snowBallMachineReference);
+    return new HumanGetsSnowballsFromMachineEvent(gameObject, machineGameObject);
   }
   handleMachineCreatesSnowballEvent(event) {
     let gameObject = this._snowWarEngine?.gameArena?.getCurrentStage()?.getGameObject(event.snowBallMachineReference);
@@ -396,8 +396,8 @@ var SnowWarIncomingMessages = class {
   handleThrowSnowballAtHuman(event) {
     let currentStage = this._snowWarEngine?.gameArena?.getCurrentStage();
     let gameObject = currentStage?.getGameObject(event.humanGameObjectId);
-    let gameObject2 = currentStage?.getGameObject(event.targetHumanGameObjectId);
-    return new HumanThrowsSnowballAtHumanEvent(gameObject, gameObject2, event.trajectory);
+    let targetGameObject = currentStage?.getGameObject(event.targetHumanGameObjectId);
+    return new HumanThrowsSnowballAtHumanEvent(gameObject, targetGameObject, event.trajectory);
   }
   handleHumanStartsToMakeASnowball(event) {
     let gameObject = this._snowWarEngine?.gameArena?.getCurrentStage()?.getGameObject(event.humanGameObjectId);

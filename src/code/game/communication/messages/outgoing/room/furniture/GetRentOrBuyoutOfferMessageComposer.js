@@ -3,8 +3,8 @@ var GetRentOrBuyoutOfferMessageComposer = class {
     __name(this, "GetRentOrBuyoutOfferMessageComposer");
   }
   _data;
-  constructor(isItem, offerName, r) {
-    this._data = [isItem, offerName, r];
+  constructor(isItem, offerName, isBuyout) {
+    this._data = [isItem, offerName, isBuyout];
   }
   getMessageArray() {
     return this._data ?? [];

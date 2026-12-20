@@ -11,8 +11,8 @@ var ColorPalettePreset = class ColorPalettePreset extends WiredUIPreset {
   _rows = 0;
   _palette;
   _onColorSelected = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(colors, onColorSelected = null) {
     this._colors = colors;

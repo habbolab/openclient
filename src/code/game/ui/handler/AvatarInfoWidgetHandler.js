@@ -164,10 +164,10 @@ var AvatarInfoWidgetHandler = class {
         let localization =
           this._container.localization?.getLocalization("monsterplant.confirm.title.compost") ??
           "${monsterplant.confirm.title.compost}";
-        let localization2 =
+        let confirmMessage =
           this._container.localization?.getLocalization("monsterplant.confirm.desc.compost") ??
           "${monsterplant.confirm.desc.compost}";
-        this._widget?.windowManager?.confirm(localization, localization2, 0, (confirmWindow, windowEvent) => {
+        this._widget?.windowManager?.confirm(localization, confirmMessage, 0, (confirmWindow, windowEvent) => {
           confirmWindow.dispose();
           if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK) {
             this._container?.roomSession?.compostPlant(userId);
@@ -184,32 +184,35 @@ var AvatarInfoWidgetHandler = class {
   processEvent(event) {
     switch (event.type) {
       case RoomSessionUserDataUpdateEvent.USER_DATA_UPDATED: {
-        let t = event;
-        for (let r of t.addedUsers)
-          if (this._container?.sessionDataManager?.isBlocked?.(r.webID)) {
-            this._container.roomSession?.userDataManager.markAsBlocked(r.roomObjectId);
+        let dataUpdateEvent = event;
+        for (let addedUser of dataUpdateEvent.addedUsers)
+          if (this._container?.sessionDataManager?.isBlocked?.(addedUser.webID)) {
+            this._container.roomSession?.userDataManager.markAsBlocked(addedUser.roomObjectId);
           }
         this._container?.events?.dispatchEvent?.(new RoomWidgetUserDataUpdateEvent());
-        for (let r of t.addedUsers)
-          if ((this.friendList?.getFriendNames().indexOf(r.name) ?? -1) > -1) {
-            this._widget?.showUserName(r, r.roomObjectId);
+        for (let addedUser of dataUpdateEvent.addedUsers)
+          if ((this.friendList?.getFriendNames().indexOf(addedUser.name) ?? -1) > -1) {
+            this._widget?.showUserName(addedUser, addedUser.roomObjectId);
           }
         break;
       }
       case RoomSessionDanceEvent.DANCE: {
-        let t = event;
+        let danceEvent = event;
         let userData =
           this._container?.roomSession?.userDataManager.getUserData(
             this._container?.sessionDataManager?.userId ?? -1,
           ) ?? null;
-        if (userData != null && t.userId === userData.roomObjectId && this._widget != null) {
-          this._widget.isAvatarDancing = t.danceStyle !== 0;
+        if (userData != null && danceEvent.userId === userData.roomObjectId && this._widget != null) {
+          this._widget.isAvatarDancing = danceEvent.danceStyle !== 0;
         }
         break;
       }
       case RoomEngineUseProductEvent.USE_PRODUCT_FROM_INVENTORY: {
-        let t = event;
-        this.handleUseProductMenuRequestInventoryItem(t.inventoryStripId, t.furnitureTypeId);
+        let useProductEvent = event;
+        this.handleUseProductMenuRequestInventoryItem(
+          useProductEvent.inventoryStripId,
+          useProductEvent.furnitureTypeId,
+        );
         break;
       }
       case RoomEngineUseProductEvent.USE_PRODUCT_FROM_ROOM:

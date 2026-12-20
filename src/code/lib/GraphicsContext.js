@@ -122,9 +122,9 @@ var initGraphicsContext = __esm(() => {
         : this;
     }
     _initNextPathLocation() {
-      let { x: lastPoint, y: lastPoint2 } = this._activePath.getLastPoint(Point.shared);
+      let { x: lastPointX, y: lastPointY } = this._activePath.getLastPoint(Point.shared);
       this._activePath.clear();
-      this._activePath.moveTo(lastPoint, lastPoint2);
+      this._activePath.moveTo(lastPointX, lastPointY);
     }
     stroke(style) {
       let path;
@@ -393,12 +393,12 @@ var initGraphicsContext = __esm(() => {
           if (data.style.join === "miter") {
             padding *= getMaxMiterRatio(data.path, data.style.miterLimit);
           }
-          let bounds2 = data.path.bounds;
+          let pathBounds = data.path.bounds;
           bounds.addFrame(
-            bounds2.minX - padding,
-            bounds2.minY - padding,
-            bounds2.maxX + padding,
-            bounds2.maxY + padding,
+            pathBounds.minX - padding,
+            pathBounds.minY - padding,
+            pathBounds.maxX + padding,
+            pathBounds.maxY + padding,
           );
         }
       }

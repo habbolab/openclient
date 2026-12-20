@@ -75,7 +75,7 @@ var FurniModel = class {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
-      for (let e of this._furniData) e.dispose();
+      for (let furniItem of this._furniData) furniItem.dispose();
       this._furniData = [];
       this._view?.dispose();
       this._view = null;
@@ -88,7 +88,7 @@ var FurniModel = class {
       this._soundManager = null;
       this._localization = null;
       this._controller = null;
-      for (let e of this._thumbWindowTemplates.values()) e.dispose();
+      for (let template of this._thumbWindowTemplates.values()) template.dispose();
       this._thumbWindowTemplates.clear();
     }
   }
@@ -101,15 +101,15 @@ var FurniModel = class {
     return itemWindow == null ? null : (this._thumbWindowTemplates.set(layoutName, itemWindow), itemWindow.clone());
   }
   insertFurniture(map) {
-    let t = this._controller?.setInventoryCategoryInit(InventoryCategory.FURNITURE) ?? false;
+    let categoryInitialized = this._controller?.setInventoryCategoryInit(InventoryCategory.FURNITURE) ?? false;
     let knownIds = new Set(this.addItemToBottom());
     let keys = map.getKeys();
     let newIds = keys.filter((furniId) => !knownIds.has(furniId));
     let removedIds = Array.from(knownIds.values()).filter((furniId) => !keys.includes(furniId));
     let wasEmpty = knownIds.size === 0;
-    for (let c of removedIds) this.removeFurni(c);
-    for (let c of newIds) {
-      let value = map.getValue(c);
+    for (let removedId of removedIds) this.removeFurni(removedId);
+    for (let newId of newIds) {
+      let value = map.getValue(newId);
       if (value != null) {
         this.addOrUpdateItem(new FurnitureItem(value), true);
       }
@@ -123,7 +123,7 @@ var FurniModel = class {
       this.selectFirstItem();
     }
     this.setViewToState();
-    if (t) {
+    if (categoryInitialized) {
       this._controller?.updateUnseenItemCounts();
       this._controller?.events.dispatchEvent?.(new HabboInventoryCategoryInitializedEvent(InventoryCategory.FURNITURE));
     }
@@ -267,15 +267,15 @@ var FurniModel = class {
       this._furniData.find((groupItem) => groupItem.type === itemTypeId && isWallItem === groupItem.isWallItem) ?? null
     );
   }
-  addOrUpdateItem(furnitureItem, t) {
+  addOrUpdateItem(furnitureItem, isInitialLoad) {
     let groupItem =
       !furnitureItem.groupable &&
       furnitureItem.category !== FurniCategory.MONSTERPLANT_SEED &&
       furnitureItem.category !== FurniCategory.FURNI_CHEST &&
       furnitureItem.category !== FurniCategory.COINS_CHEST
-        ? this.addOrUpdateNonGroupableItem(furnitureItem, t)
-        : this.addOrUpdateGroupableItem(furnitureItem, t);
-    if (!t) {
+        ? this.addOrUpdateNonGroupableItem(furnitureItem, isInitialLoad)
+        : this.addOrUpdateGroupableItem(furnitureItem, isInitialLoad);
+    if (!isInitialLoad) {
       groupItem.hasUnseenItems = true;
     }
     if (groupItem.isSelected) {
@@ -533,15 +533,15 @@ var FurniModel = class {
     let ids_ = this._controller?.unseenItemTracker.getIds_(UnseenItemCategoryEnum.OWNED_FURNI) ?? [];
     let ids_2 = this._controller?.unseenItemTracker.getIds_(UnseenItemCategoryEnum.RENTED_FURNI) ?? [];
     let unseenIds = new Set();
-    for (let c of ids_) unseenIds.add(c);
-    for (let c of ids_2) unseenIds.add(c);
+    for (let ownedId of ids_) unseenIds.add(ownedId);
+    for (let rentedId of ids_2) unseenIds.add(rentedId);
     if (unseenIds.size === 0) return;
     let updatedItems = [];
     let candidates = groupItems ?? this._furniData;
-    for (let c of candidates) {
+    for (let groupItem of candidates) {
       let ownedIdsToMove = [];
       let rentedIdsToMove = [];
-      let furniIds = c.getFurniIds();
+      let furniIds = groupItem.getFurniIds();
       let hasUnseenId = false;
       let needsMoveToTop = false;
       for (let furniId of furniIds)
@@ -563,11 +563,11 @@ var FurniModel = class {
           }
           break;
         }
-      if (!(!hasUnseenId || (c.hasUnseenItems && !needsMoveToTop))) {
-        c.hasUnseenItems = true;
-        updatedItems.push(c);
+      if (!(!hasUnseenId || (groupItem.hasUnseenItems && !needsMoveToTop))) {
+        groupItem.hasUnseenItems = true;
+        updatedItems.push(groupItem);
         if (needsMoveToTop) {
-          this.moveItemToTop(c);
+          this.moveItemToTop(groupItem);
           this._controller?.unseenItemTracker.setUnseenItemMovedToTop(
             UnseenItemCategoryEnum.OWNED_FURNI,
             ownedIdsToMove,

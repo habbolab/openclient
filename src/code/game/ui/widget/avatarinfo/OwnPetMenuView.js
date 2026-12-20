@@ -72,9 +72,9 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
     if (!(this._window == null || data == null || this._buttons == null || widget == null)) {
       this._buttons.autoArrangeItems = false;
       for (let i = 0; i < this._buttons.numListItems; i++) {
-        let a = this._buttons.getListItemAt(i);
-        if (a != null) {
-          a.visible = false;
+        let listItem = this._buttons.getListItemAt(i);
+        if (listItem != null) {
+          listItem.visible = false;
         }
       }
       switch (((this._saddleFurnitureData = null), this._mode)) {
@@ -153,8 +153,8 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
             }
           } else {
             let energy = Number(data.energy);
-            let a = Number(data.energyMax);
-            this.showButton("treat", true, a > 0 ? energy / a < 0.98 : false);
+            let energyMax = Number(data.energyMax);
+            this.showButton("treat", true, energyMax > 0 ? energy / energyMax < 0.98 : false);
             if (data.level === data.levelMax && data.canBreed) {
               this.showButton("toggle_breeding_permission");
               this.enableCheckbox("toggle_breeding_permission", data.hasBreedingPermission);
@@ -333,8 +333,8 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
   }
   getCheckbox(buttonName) {
     if (this._buttons == null) return null;
-    let listItemByName = this._buttons.getListItemByName(buttonName);
-    return listItemByName == null ? null : listItemByName.findChildByName(`${buttonName}_checkbox`);
+    let listItem = this._buttons.getListItemByName(buttonName);
+    return listItem == null ? null : listItem.findChildByName(`${buttonName}_checkbox`);
   }
   get widget() {
     return this._widget;

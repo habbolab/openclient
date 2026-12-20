@@ -14,8 +14,8 @@ var LibraryLoaderQueue = class LibraryLoaderQueue extends EventDispatcherWrapper
   }
   dispose() {
     if (!this.disposed) {
-      for (let t of this._loaders) t.dispose();
-      for (let t of this._queue) t.dispose();
+      for (let loader of this._loaders) loader.dispose();
+      for (let queuedLoader of this._queue) queuedLoader.dispose();
       this._loaders = [];
       this._queue = [];
       super.dispose();
@@ -74,9 +74,9 @@ var LibraryLoaderQueue = class LibraryLoaderQueue extends EventDispatcherWrapper
     if (index >= 0) {
       this._queue.splice(index, 1);
     }
-    let index2 = this._loaders.indexOf(libraryLoader);
-    if (index2 >= 0) {
-      this._loaders.splice(index2, 1);
+    let loaderIndex = this._loaders.indexOf(libraryLoader);
+    if (loaderIndex >= 0) {
+      this._loaders.splice(loaderIndex, 1);
     }
   }
   libraryLoadedHandler = __name((event) => {

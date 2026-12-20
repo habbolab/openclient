@@ -33,12 +33,12 @@ var SimpleIVMode = class {
     if (this.mode != null) {
       this.mode.IV = byteArray;
     }
-    let byteArray2 = new ByteArray();
-    byteArray2.writeBytes(bytes, this.getBlockSize());
-    byteArray2.position = 0;
-    this.cipher?.decrypt(byteArray2);
+    let payload = new ByteArray();
+    payload.writeBytes(bytes, this.getBlockSize());
+    payload.position = 0;
+    this.cipher?.decrypt(payload);
     bytes.clear();
-    bytes.writeBytes(byteArray2);
+    bytes.writeBytes(payload);
     bytes.position = 0;
   }
   toString() {

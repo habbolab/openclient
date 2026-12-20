@@ -64,10 +64,10 @@ var WindowParser = class WindowParser {
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of Object.keys(this._typeCodesByName)) delete this._typeCodesByName[e];
-      for (let e of Object.keys(this._typeNamesByCode)) delete this._typeNamesByCode[Number(e)];
-      for (let e of Object.keys(this._paramCodesByName)) delete this._paramCodesByName[e];
-      for (let e of Object.keys(this._paramNamesByCode)) delete this._paramNamesByCode[Number(e)];
+      for (let key of Object.keys(this._typeCodesByName)) delete this._typeCodesByName[key];
+      for (let key of Object.keys(this._typeNamesByCode)) delete this._typeNamesByCode[Number(key)];
+      for (let key of Object.keys(this._paramCodesByName)) delete this._paramCodesByName[key];
+      for (let key of Object.keys(this._paramNamesByCode)) delete this._paramNamesByCode[Number(key)];
       this._parsedLayoutCache.dispose();
       this._context = null;
       this._disposed = true;
@@ -80,28 +80,31 @@ var WindowParser = class WindowParser {
     let element = layoutElement;
     if (getXmlNodeName(element) === WindowParser.LAYOUT) {
       if (layoutXml.child(WindowParser.VARIABLES).length() > 0) {
-        let b = this.firstChildByTag(element, WindowParser.VARIABLES);
-        let _ = b != null ? this.firstChildElement(b) : null;
-        let u = _ != null ? new XMLList(this.childElements(_).map((child) => new XML(child))) : xmlFactory().children();
-        if (u.length() > 0) {
+        let variablesElement = this.firstChildByTag(element, WindowParser.VARIABLES);
+        let variableListElement = variablesElement != null ? this.firstChildElement(variablesElement) : null;
+        let variableList =
+          variableListElement != null
+            ? new XMLList(this.childElements(variableListElement).map((child) => new XML(child)))
+            : xmlFactory().children();
+        if (variableList.length() > 0) {
           if (map == null) {
             map = new HabboMap();
           }
-          XMLVariableParser.parseVariableList(u, map);
+          XMLVariableParser.parseVariableList(variableList, map);
         }
       }
-      let c = this.firstChildByTag(element, WindowParser.FILTERS);
-      let filterElements = c != null ? this.childElements(c) : [];
+      let filtersElement = this.firstChildByTag(element, WindowParser.FILTERS);
+      let filterElements = filtersElement != null ? this.childElements(filtersElement) : [];
       if (filterElements.length > 0) {
-        let b = [];
-        for (let _ of filterElements) {
-          let u = this.buildBitmapFilter(_);
-          if (u != null) {
-            b.push(u);
+        let filters = [];
+        for (let filterElement of filterElements) {
+          let filter = this.buildBitmapFilter(filterElement);
+          if (filter != null) {
+            filters.push(filter);
           }
         }
         if (windowModel != null) {
-          windowModel.filters = b;
+          windowModel.filters = filters;
         }
       }
       let windowElements = this.childrenByTag(element, WindowParser.WINDOW);
@@ -112,14 +115,16 @@ var WindowParser = class WindowParser {
           element = windowElements[0] ?? element;
           break;
         default:
-          for (let b of windowElements) lastWindow = this.parseSingleWindowEntity(b, windowModel, map);
+          for (let windowElement of windowElements)
+            lastWindow = this.parseSingleWindowEntity(windowElement, windowModel, map);
           return lastWindow;
       }
     }
     if (getXmlNodeName(element) === WindowParser.WINDOW) {
       let childElements = this.childElements(element);
       if (childElements.length > 1) {
-        for (let c of childElements) lastWindow = this.parseSingleWindowEntity(c, windowModel, map);
+        for (let childElement of childElements)
+          lastWindow = this.parseSingleWindowEntity(childElement, windowModel, map);
         return lastWindow;
       }
       element = childElements[0] ?? element;
@@ -159,11 +164,14 @@ var WindowParser = class WindowParser {
     id = Number(this.parseAttribute(element, WindowParser.ID, map, String(id)));
     let paramsElement = this.firstChildByTag(element, WindowParser.PARAMS);
     let paramElements = paramsElement != null ? this.childElements(paramsElement) : [];
-    for (let te of paramElements) {
-      let J = String(this.parseAttribute(te, WindowParser.NAME, map, WindowParser.EMPTY));
-      let ce = this._paramCodesByName[J];
-      if (ce != null) param |= ce;
-      else throw new Error(`Unknown window parameter "${te.getAttribute(WindowParser.NAME) ?? WindowParser.EMPTY}"!`);
+    for (let paramElement of paramElements) {
+      let paramName = String(this.parseAttribute(paramElement, WindowParser.NAME, map, WindowParser.EMPTY));
+      let paramCode = this._paramCodesByName[paramName];
+      if (paramCode != null) param |= paramCode;
+      else
+        throw new Error(
+          `Unknown window parameter "${paramElement.getAttribute(WindowParser.NAME) ?? WindowParser.EMPTY}"!`,
+        );
     }
     caption =
       (param & WindowParam.WINDOW_PARAM_INHERIT_CAPTION) !== 0
@@ -172,7 +180,7 @@ var WindowParser = class WindowParser {
     caption = unescape(String(this.parseAttribute(element, WindowParser.CAPTION, map, caption)));
     let tags = null;
     if (tagString !== WindowParser.EMPTY) {
-      tags = tagString.split(WindowParser.COMMA).map((te) => WindowParser.trimWhiteSpace(te ?? WindowParser.EMPTY));
+      tags = tagString.split(WindowParser.COMMA).map((tag) => WindowParser.trimWhiteSpace(tag ?? WindowParser.EMPTY));
     }
     let variablesElement = this.firstChildByTag(element, WindowParser.VARIABLES);
     let createdWindow = this._context.create(
@@ -246,14 +254,14 @@ var WindowParser = class WindowParser {
     let filtersElement = this.firstChildByTag(element, WindowParser.FILTERS);
     let filterElements = filtersElement != null ? this.childElements(filtersElement) : [];
     if (filterElements.length > 0) {
-      let te = [];
-      for (let J of filterElements) {
-        let ce = this.buildBitmapFilter(J);
-        if (ce != null) {
-          te.push(ce);
+      let filters = [];
+      for (let filterElement of filterElements) {
+        let filter = this.buildBitmapFilter(filterElement);
+        if (filter != null) {
+          filters.push(filter);
         }
       }
-      createdWindow.filters = te;
+      createdWindow.filters = filters;
     }
     if (windowController != null && isIterableWindow(windowController)) {
       if (
@@ -275,25 +283,25 @@ var WindowParser = class WindowParser {
           createdWindow.y = flashRectangle.y;
         }
       }
-      let te = null;
+      let iterator = null;
       try {
-        te = windowController.iterator;
+        iterator = windowController.iterator;
       } catch {
-        te = null;
+        iterator = null;
       }
-      if (te != null) {
-        writeWindowProperty(te, te.length, createdWindow);
+      if (iterator != null) {
+        writeWindowProperty(iterator, iterator.length, createdWindow);
       } else {
         windowController.addChild(createdWindow);
       }
     }
     let childrenElement = this.firstChildByTag(element, WindowParser.CHILDREN);
     if (childrenElement != null) {
-      let te = this.childElements(childrenElement);
+      let childElements = this.childElements(childrenElement);
       if (isAutoRearrangeWindow(createdWindow)) {
         createdWindow.setAutoRearrange(false);
       }
-      for (let J of te) this.parseSingleWindowEntity(J, createdWindow, map);
+      for (let childElement of childElements) this.parseSingleWindowEntity(childElement, createdWindow, map);
     }
     if (isAutoRearrangeWindow(createdWindow)) {
       createdWindow.setAutoRearrange(true);
@@ -365,23 +373,23 @@ var WindowParser = class WindowParser {
       ">\r";
     if (windowModel.filters && windowModel.filters.length > 0) {
       xml += "	<filters>\r";
-      for (let c of windowModel.filters) xml += `		${this.filterToXmlString(c)}\r`;
+      for (let filter of windowModel.filters) xml += `		${this.filterToXmlString(filter)}\r`;
       xml += "	</filters>\r";
     }
     let childrenXml = WindowParser.EMPTY;
     if (isIterableWindow(container)) {
       let iterator = container.iterator;
       for (let i = 0; i < iterator.length; i++) {
-        let l = readWindowProperty(iterator, i);
-        if (l != null && l.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
-          childrenXml += this.windowToXMLString(l);
+        let child = readWindowProperty(iterator, i);
+        if (child != null && child.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
+          childrenXml += this.windowToXMLString(child);
         }
       }
     } else
       for (let i = 0; i < container.numChildren; i++) {
-        let f = container.getChildAt(i);
-        if (f != null && f.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
-          childrenXml += this.windowToXMLString(f);
+        let child = container.getChildAt(i);
+        if (child != null && child.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
+          childrenXml += this.windowToXMLString(child);
         }
       }
     if (childrenXml.length > 0) {
@@ -389,16 +397,16 @@ var WindowParser = class WindowParser {
     }
     let properties = windowModel.properties;
     if (properties != null && properties.length > 0) {
-      let c = "	<variables>\r";
-      let f = false;
-      for (let l of properties)
-        if (l.valid) {
-          c += `		${l.toXMLString()}\r`;
-          f = true;
+      let variablesXml = "	<variables>\r";
+      let hasValidProperty = false;
+      for (let property of properties)
+        if (property.valid) {
+          variablesXml += `		${property.toXMLString()}\r`;
+          hasValidProperty = true;
         }
-      c += "	</variables>\r";
-      if (f) {
-        xml += c;
+      variablesXml += "	</variables>\r";
+      if (hasValidProperty) {
+        xml += variablesXml;
       }
     }
     xml += `</${typeName}>\r`;

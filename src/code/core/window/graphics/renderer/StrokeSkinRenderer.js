@@ -4,7 +4,7 @@ var StrokeSkinRenderer = class StrokeSkinRenderer extends SkinRenderer {
   }
   static SIDE_MASK_ALL =
     StrokeController.SIDE_TOP | StrokeController.SIDE_RIGHT | StrokeController.SIDE_BOTTOM | StrokeController.SIDE_LEFT;
-  draw(windowModel, bitmapData, rect, a, s) {
+  draw(windowModel, bitmapData, rect, state, unused) {
     if (
       !(windowModel instanceof StrokeController) ||
       rect.width <= 0 ||

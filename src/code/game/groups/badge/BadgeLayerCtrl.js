@@ -30,9 +30,9 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
   }
   createWindow() {
     if (this._layerWindow != null || this._parentCtrl == null || this._manager == null) return;
-    let childByName = this._parentCtrl.partEditContainer?.findChildByName(BadgeLayerCtrl.PARENT_CONTAINER_NAME);
+    let parentContainer = this._parentCtrl.partEditContainer?.findChildByName(BadgeLayerCtrl.PARENT_CONTAINER_NAME);
     this._layerWindow = this._manager.getXmlWindow("badge_layer");
-    if (childByName == null || this._layerWindow == null) return;
+    if (parentContainer == null || this._layerWindow == null) return;
     let previewContainer = this._layerWindow.findChildByName("preview_container");
     this._partPreview = previewContainer?.findChildByName("part_preview");
     if (this._partPreview != null) {
@@ -62,8 +62,8 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
       }
     } else {
       if (this._positionGrid != null) {
-        this._positionGrid.procedure = (a, s) => {
-          this.onPositionGridClick(a, s);
+        this._positionGrid.procedure = (windowEvent, windowModel) => {
+          this.onPositionGridClick(windowEvent, windowModel);
         };
       }
     }
@@ -73,9 +73,9 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
     });
     this._colorGridCtrl.createAndAttach(this._layerWindow, "color_selector", badgeColors);
     if (this._layerOptions.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX) {
-      childByName.addListItem(this._layerWindow);
+      parentContainer.addListItem(this._layerWindow);
     } else {
-      childByName.addListItemAt(this._layerWindow, 0);
+      parentContainer.addListItemAt(this._layerWindow, 0);
     }
   }
   dispose() {

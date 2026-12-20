@@ -11,7 +11,7 @@ var ClubGiftNotification = class ClubGiftNotification {
   _toolbar;
   _linkText = null;
   _isCancelled = false;
-  constructor(e, assetLibraryCollection, windowManagerComponent, catalog, toolbar) {
+  constructor(numGifts, assetLibraryCollection, windowManagerComponent, catalog, toolbar) {
     if (assetLibraryCollection == null || windowManagerComponent == null || catalog == null) {
       this._catalog = null;
       this._toolbar = null;

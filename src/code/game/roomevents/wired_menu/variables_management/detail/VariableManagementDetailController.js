@@ -8,8 +8,8 @@ var VariableManagementDetailController = class extends Component {
   _view = null;
   _data = null;
   _variablesById = Object.create(null);
-  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
-    super(t, r, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._messageEvents = [
       new WiredUserPermanentVariablesEvent((event) => this.onUserPermanentVariables(event)),

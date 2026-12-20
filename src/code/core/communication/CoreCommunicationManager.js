@@ -3,8 +3,8 @@ var CoreCommunicationManager = class extends Component {
     __name(this, "CoreCommunicationManager");
   }
   _connections = [];
-  constructor(e, t = 0) {
-    super(e, t);
+  constructor(context, flags = 0) {
+    super(context, flags);
     this.registerUpdateReceiver(this, 0);
   }
   dispose() {
@@ -18,15 +18,15 @@ var CoreCommunicationManager = class extends Component {
     this._connections.push(socketConnection);
     return socketConnection;
   }
-  update(e) {
-    for (let t = 0; t < this._connections.length;) {
-      let connection = this._connections[t];
+  update(time) {
+    for (let index = 0; index < this._connections.length;) {
+      let connection = this._connections[index];
       connection.processReceivedData();
       if (this.disposed) return;
       if (connection.disposed) {
-        this._connections.splice(t, 1);
+        this._connections.splice(index, 1);
       } else {
-        t += 1;
+        index += 1;
       }
     }
   }

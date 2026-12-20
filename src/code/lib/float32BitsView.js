@@ -5,9 +5,9 @@ function float32Bits(value) {
   return float32BitsView.getUint32(0, true);
 }
 __name(float32Bits, "float32Bits");
-function air32TransformAndFlattenImp1(i, matrix) {
-  if (!i || !Array.isArray(i.commands)) throw new TypeError("imp1 must be a parsed IMP1 glyph");
-  if (i.pathType !== 0) throw new RangeError("only filled IMP1 paths are currently supported");
+function air32TransformAndFlattenImp1(imp1, matrix) {
+  if (!imp1 || !Array.isArray(imp1.commands)) throw new TypeError("imp1 must be a parsed IMP1 glyph");
+  if (imp1.pathType !== 0) throw new RangeError("only filled IMP1 paths are currently supported");
   if (
     !Array.isArray(matrix) ||
     matrix.length < 6 ||
@@ -19,7 +19,7 @@ function air32TransformAndFlattenImp1(i, matrix) {
   let transform = __name((x, y) => ({ x: fround(x * xx + y * xy + tx), y: fround(x * yx + y * yy + ty) }), "transform");
   let flattened = [];
   let previous = { x: 0, y: 0 };
-  for (let command of i.commands) {
+  for (let command of imp1.commands) {
     let point = transform(command.x, command.y);
     if (command.opcode === 0) {
       flattened.push({ opcode: 0, type: "move", ...point });
@@ -38,24 +38,24 @@ function air32TransformAndFlattenImp1(i, matrix) {
     let deviation = fround(Math.sqrt(deviationX * deviationX + deviationY * deviationY));
     let segmentCount = Math.trunc(Math.sqrt(deviation * 5)) + 1;
     let step = fround(1 / segmentCount);
-    let t = step;
+    let curveT = step;
     for (let i = 1; i < segmentCount; ++i) {
-      let inverseT = fround(1 - t);
+      let inverseT = fround(1 - curveT);
       let inverseSquared = fround(inverseT * inverseT);
-      let cross = fround((t + t) * inverseT);
-      let tSquared = fround(t * t);
+      let cross = fround((curveT + curveT) * inverseT);
+      let tSquared = fround(curveT * curveT);
       flattened.push({
         opcode: 1,
         type: "line",
         x: fround(previous.x * inverseSquared + control.x * cross + point.x * tSquared),
         y: fround(previous.y * inverseSquared + control.y * cross + point.y * tSquared),
       });
-      t = fround(t + step);
+      curveT = fround(curveT + step);
     }
     flattened.push({ opcode: 1, type: "line", ...point });
     previous = point;
   }
-  return { pathType: i.pathType, strokeWidth: 0, commandCount: flattened.length, commands: flattened };
+  return { pathType: imp1.pathType, strokeWidth: 0, commandCount: flattened.length, commands: flattened };
 }
 __name(air32TransformAndFlattenImp1, "air32TransformAndFlattenImp1");
 function air32FlattenedPathToLines(path) {

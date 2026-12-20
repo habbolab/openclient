@@ -257,11 +257,11 @@ var ByteStringBuffer = class ByteStringBuffer {
     }
   }
   replace(position, text) {
-    let position2 = this._position;
+    let previousPosition = this._position;
     this._position = position;
     this.writeStringBytes(text);
-    if (this._position < position2) {
-      this._position = position2;
+    if (this._position < previousPosition) {
+      this._position = previousPosition;
     }
     return this;
   }

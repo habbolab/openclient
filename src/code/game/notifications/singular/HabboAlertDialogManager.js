@@ -86,8 +86,8 @@ var HabboAlertDialogManager = class HabboAlertDialogManager {
     let banMessage = (() => {
       if (messageTemplate.length > 0) return messageTemplate.replace("{expiryDate}", expiryDate);
       let localization = this._localization?.getLocalization("login.banned.until") ?? "";
-      let localization2 = this._localization?.getLocalization("login.banned.reason") ?? "";
-      return `<b>${localization}</b><br>${expiryDate}<br><b>${localization2}</b><br>${reason}`;
+      let reasonLabel = this._localization?.getLocalization("login.banned.reason") ?? "";
+      return `<b>${localization}</b><br>${expiryDate}<br><b>${reasonLabel}</b><br>${reason}`;
     })();
     this._windowManager?.simpleAlert("", "", banMessage);
   }

@@ -11,12 +11,12 @@ var ExternalIsometricImageFurniVisualization = class extends IsometricImageFurni
         if (((this._thumbnailUrl = thumbnailURL), this._thumbnailUrl != null && this._thumbnailUrl !== "")) {
           let requestId = ++this._thumbnailRequestId;
           loadThumbnailBitmapData(this._thumbnailUrl)
-            .then((a) => {
+            .then((image) => {
               if (requestId === this._thumbnailRequestId) {
-                this.setThumbnailImages(a);
+                this.setThumbnailImages(image);
               }
             })
-            .catch((a) => {});
+            .catch((error) => {});
         } else this.setThumbnailImages(null);
     }
     return super.updateModel(scale);

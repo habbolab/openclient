@@ -75,14 +75,14 @@ var TalentProgressMeter = class TalentProgressMeter {
         this._progressNeedle.x + Math.floor(this._progressNeedle.width / 2) - Math.floor(progressBalloon.width / 2) + 5;
     }
     for (let i = 1; i < this._talentTrack.levels.length; i++) {
-      let childByName = this._meterWindow.findChildByName(TalentProgressMeter.DIVIDER_NAME_PREFIX + i);
-      if (childByName != null) {
-        childByName.x = i * this.progressPerLevelWidth;
-        childByName.assetUri =
-          childByName.x < achievedWidth
+      let divider = this._meterWindow.findChildByName(TalentProgressMeter.DIVIDER_NAME_PREFIX + i);
+      if (divider != null) {
+        divider.x = i * this.progressPerLevelWidth;
+        divider.assetUri =
+          divider.x < achievedWidth
             ? TalentProgressMeter.ACHIEVED_DIVIDER_ASSET
             : TalentProgressMeter.UNACHIEVED_DIVIDER_ASSET;
-        childByName.visible = true;
+        divider.visible = true;
       }
     }
     this._meterWindow.invalidate();

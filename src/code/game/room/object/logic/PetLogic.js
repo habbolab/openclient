@@ -55,7 +55,7 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
       )) {
         this._directions.push(Number.parseInt(String(directionNode.attribute("id")), 10));
       }
-    this._directions.sort((a, s) => a - s);
+    this._directions.sort((directionA, directionB) => directionA - directionB);
     this.object
       .getModelController()
       .setNumberArray(RoomObjectVariableEnum.PET_ALLOWED_DIRECTIONS, this._directions, true);

@@ -1,5 +1,5 @@
-function booleanArray(i) {
-  let values = new Array(i);
+function booleanArray(length) {
+  let values = new Array(length);
   for (let i = 0; i < values.length; i++) values[i] = false;
   return values;
 }

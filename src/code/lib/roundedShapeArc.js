@@ -95,15 +95,15 @@ function roundedShapeQuadraticCurve(path, points, defaultRadius, smoothing) {
     let startPoint;
     if (previousDistance < 1e-4) startPoint = corner;
     else {
-      let v = Math.min(previousDistance / 2, radius);
-      startPoint = pointLerp(corner, previous, v / previousDistance);
+      let startOffset = Math.min(previousDistance / 2, radius);
+      startPoint = pointLerp(corner, previous, startOffset / previousDistance);
     }
     let nextDistance = distance(next, corner);
     let endPoint;
     if (nextDistance < 1e-4) endPoint = corner;
     else {
-      let v = Math.min(nextDistance / 2, radius);
-      endPoint = pointLerp(corner, next, v / nextDistance);
+      let endOffset = Math.min(nextDistance / 2, radius);
+      endPoint = pointLerp(corner, next, endOffset / nextDistance);
     }
     if (index === 0) {
       path.moveTo(startPoint.x, startPoint.y);

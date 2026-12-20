@@ -3,9 +3,9 @@ var CustomizePetWithFurniComposer = class {
     __name(this, "CustomizePetWithFurniComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(roomObjectId, petId) {
+    this._data.push(roomObjectId);
+    this._data.push(petId);
   }
   getMessageArray() {
     return this._data ?? [];

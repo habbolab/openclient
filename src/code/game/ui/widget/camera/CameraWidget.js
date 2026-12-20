@@ -1,5 +1,5 @@
 var CameraWidget = class extends RoomWidgetBase {
-  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, s, localizationManager, component) {
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, host, localizationManager, component) {
     super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this._component = component;
     this.handler.widget = this;
@@ -69,12 +69,12 @@ var CameraWidget = class extends RoomWidgetBase {
     this._photoLab = null;
     this._viewFinder?.toggleVisible(trigger);
   }
-  getXmlWindow(assetName, r = 1) {
+  getXmlWindow(assetName, layer = 1) {
     let asset = null;
     try {
       asset = this.assets?.getAssetByName(`${assetName}_xml`) ?? this.assets?.getAssetByName(assetName) ?? null;
-      let s = asset;
-      return this.windowManager?.buildFromXML(s?.content, r) ?? null;
+      let xmlAsset = asset;
+      return this.windowManager?.buildFromXML(xmlAsset?.content, layer) ?? null;
     } catch (error) {
       throw (
         ErrorReportStorage.addDebugData("HabboRoomUI", `Failed to build window ${assetName}_xml, ${String(asset)}`),
@@ -82,7 +82,7 @@ var CameraWidget = class extends RoomWidgetBase {
       );
     }
   }
-  snapShotRoomCanvas(bitmapData, matrix, a) {
+  snapShotRoomCanvas(bitmapData, matrix, smoothing) {
     let roomSession = this.container?.roomSession;
     return roomSession == null
       ? false
@@ -91,7 +91,7 @@ var CameraWidget = class extends RoomWidgetBase {
           this.container?.getFirstCanvasId() ?? 0,
           bitmapData,
           matrix,
-          a,
+          smoothing,
         ) ?? false);
   }
   triggetCameraShutterSound() {
@@ -101,9 +101,9 @@ var CameraWidget = class extends RoomWidgetBase {
     this._photoLab = new CameraPhotoLab(this);
     this._photoLab.openPhotoLab(bitmapData);
   }
-  changeCaptionFieldText(t, r = false) {
-    this._photoLab?.setCaptionText(t);
-    if (r) {
+  changeCaptionFieldText(caption, showPhotoLab = false) {
+    this._photoLab?.setCaptionText(caption);
+    if (showPhotoLab) {
       this._photoLab?.show();
       this._photoLab?.closePurchaseConfirmation();
     }

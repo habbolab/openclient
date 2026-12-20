@@ -334,24 +334,29 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
         "room_name",
         guestRoomData.roomName,
       );
-      this.windowManager.confirm("${navigator.forward_confirmation.title}", localizationWithParams, 0, (r, a) => {
-        r.dispose();
-        if (a.type === WindowEvent.WINDOW_EVENT_OK) {
-          this.getLegacyNavigator().goToPrivateRoom(guestRoomData.flatId);
-        }
-      });
+      this.windowManager.confirm(
+        "${navigator.forward_confirmation.title}",
+        localizationWithParams,
+        0,
+        (dialog, windowEvent) => {
+          dialog.dispose();
+          if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK) {
+            this.getLegacyNavigator().goToPrivateRoom(guestRoomData.flatId);
+          }
+        },
+      );
     }
   }
   showOwnRooms() {}
-  showToolbarHover(e) {}
-  hideToolbarHover(e) {}
-  goToRoom(flatId, t = "mainview") {
+  showToolbarHover(position) {}
+  hideToolbarHover(delayed) {}
+  goToRoom(flatId, source = "mainview") {
     this.communication.connection.send(new GetGuestRoomMessageComposer(flatId, false, true));
     if (this._navigatorView) {
       this._navigatorView.visible = false;
     }
     let value = this._roomNamesByFlatId.getValue(flatId);
-    this.trackEventLog("go", t, value ?? "", flatId);
+    this.trackEventLog("go", source, value ?? "", flatId);
   }
   getExtendedProfile(userId) {
     this.communication.connection.send(new GetExtendedProfileMessageComposer(userId));
@@ -396,8 +401,8 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
       new SetNewNavigatorWindowPreferencesMessageComposer(x, y, width, height, leftPaneHidden, resultsMode),
     );
   }
-  getGuildInfo(groupId, t = true) {
-    this.communication.connection.send(new GetHabboGroupDetailsMessageComposer(groupId, t));
+  getGuildInfo(groupId, openWindow = true) {
+    this.communication.connection.send(new GetHabboGroupDetailsMessageComposer(groupId, openWindow));
   }
   sendAddCollapsedCategory(categoryName) {
     this.communication.connection.send(new NavigatorAddCollapsedCategoryMessageComposer(categoryName));
@@ -408,16 +413,16 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
   goToHomeRoom() {
     this.goToRoom(this.getLegacyNavigator().data.homeRoomId, "external");
   }
-  trackEventLog(e, t, r = "", a = 0) {
-    this._tracking?.trackEventLog("NewNavigator", t, e, r, a);
+  trackEventLog(action, type, extraString = "", extraInt = 0) {
+    this._tracking?.trackEventLog("NewNavigator", type, action, extraString, extraInt);
   }
   toggleSearchCodeViewMode(searchCode, viewMode) {
     this.communication.connection.send(new NavigatorSetSearchCodeViewModeMessageComposer(searchCode, viewMode));
     this.trackEventLog("browse.toggleviewmode", "ViewMode", "", viewMode);
   }
-  performTextSearch(e) {}
+  performTextSearch(text) {}
   performGuildBaseSearch() {}
-  performCompetitionRoomsSearch(e, t) {}
+  performCompetitionRoomsSearch(goalId, pageIndex) {}
   onHabboToolbarEvent(toolbarEvent) {
     if (
       toolbarEvent.type === HabboToolbarEvent.TOOLBAR_CLICK &&

@@ -3,9 +3,9 @@ var UpdateFigureDataMessageComposer = class {
     __name(this, "UpdateFigureDataMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(t);
-    this._data.push(e);
+  constructor(figure, gender) {
+    this._data.push(gender);
+    this._data.push(figure);
   }
   getMessageArray() {
     return this._data ?? [];

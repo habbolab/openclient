@@ -8,11 +8,11 @@ var FurnitureBuilderPlaceholderVisualization = class extends FurnitureVisualizat
     let changed = super.updateModel(scale);
     let model = this.object?.getModel();
     if (model == null) return changed;
-    let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
-    let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
-    if (number !== this._sizeX || number2 !== this._sizeY) {
-      this._sizeX = number;
-      this._sizeY = number2;
+    let sizeX = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
+    let sizeY = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
+    if (sizeX !== this._sizeX || sizeY !== this._sizeY) {
+      this._sizeX = sizeX;
+      this._sizeY = sizeY;
       this.instantiateSprites(scale);
     }
     return changed;
@@ -34,8 +34,8 @@ var FurnitureBuilderPlaceholderVisualization = class extends FurnitureVisualizat
   getSpriteAlpha(scale, direction, layerId) {
     return super.getSpriteAlpha(scale, direction, this.getIndex(scale, layerId));
   }
-  getSpriteColor(scale, layerId, r) {
-    return super.getSpriteColor(scale, this.getIndex(scale, layerId), r);
+  getSpriteColor(scale, layerId, selectedColor) {
+    return super.getSpriteColor(scale, this.getIndex(scale, layerId), selectedColor);
   }
   getSpriteAssetName(scale, layerId) {
     return super.getSpriteAssetName(scale, this.getIndex(scale, layerId));

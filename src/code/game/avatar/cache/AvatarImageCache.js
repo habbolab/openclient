@@ -148,9 +148,9 @@ var AvatarImageCache = class AvatarImageCache {
       let animation = this._avatarStructure?.getAnimation(
         `${activeAction.definition.state}${AvatarImageCache.DEF_SEPARATOR}${activeAction.actionParameter}`,
       );
-      let W = frame - activeAction.startFrame;
+      let animationFrame = frame - activeAction.startFrame;
       if (animation != null) {
-        let layerData = animation.getLayerData(W, bodyPartId, activeAction.overridingAction);
+        let layerData = animation.getLayerData(animationFrame, bodyPartId, activeAction.overridingAction);
         if (layerData != null) {
           animationDirection = direction + layerData.directionOffset;
           if (layerData.directionOffset < 0) {
@@ -241,9 +241,9 @@ var AvatarImageCache = class AvatarImageCache {
       );
       if (isServerRender)
         for (let i = length; i < this._serverRenderData.length; i++) {
-          let W = this._serverRenderData[i];
-          W.x += offset.x;
-          W.y += offset.y;
+          let renderEntry = this._serverRenderData[i];
+          renderEntry.x += offset.x;
+          renderEntry.y += offset.y;
         }
       if (container != null && !isServerRender && container.isCacheable)
         directionCache.updateImageContainer(container, resolvedFrame);
@@ -743,37 +743,37 @@ var AvatarImageCache = class AvatarImageCache {
   }
   renderPartsToTexture(layers, isFlipped) {
     let bounds = new FlashRectangle();
-    for (let l of layers) bounds = bounds.union(l.offsetRect);
+    for (let layer of layers) bounds = bounds.union(layer.offsetRect);
     let width = Math.max(1, Math.ceil(bounds.width));
     let height = Math.max(1, Math.ceil(bounds.height));
     let flashPoint = new FlashPoint(-bounds.left, -bounds.top);
     let container = new Container();
     let hitParts = [];
-    for (let l of layers) {
-      let position = flashPoint.subtract(l.regPoint);
+    for (let layer of layers) {
+      let position = flashPoint.subtract(layer.regPoint);
       if (isFlipped) {
-        position.x = width - (position.x + Math.round(l.rect.width));
+        position.x = width - (position.x + Math.round(layer.rect.width));
       }
-      let mirrored = !(isFlipped && l.flipH) && (isFlipped || l.flipH);
-      let sprite = new Sprite(l.texture);
+      let mirrored = !(isFlipped && layer.flipH) && (isFlipped || layer.flipH);
+      let sprite = new Sprite(layer.texture);
       let x = Math.round(position.x);
       let y = Math.round(position.y);
       if (mirrored) {
         sprite.scale.x = -1;
-        sprite.x = x + Math.round(l.rect.width);
+        sprite.x = x + Math.round(layer.rect.width);
       } else {
         sprite.x = x;
       }
       sprite.y = y;
-      sprite.tint = l.tint;
-      sprite.alpha = l.alpha;
+      sprite.tint = layer.tint;
+      sprite.alpha = layer.alpha;
       container.addChild(sprite);
       hitParts.push({
-        texture: l.texture,
+        texture: layer.texture,
         x,
         y,
-        width: Math.max(1, Math.round(l.rect.width)),
-        height: Math.max(1, Math.round(l.rect.height)),
+        width: Math.max(1, Math.round(layer.rect.width)),
+        height: Math.max(1, Math.round(layer.rect.height)),
         flipH: mirrored,
       });
     }
@@ -785,37 +785,37 @@ var AvatarImageCache = class AvatarImageCache {
   }
   createUnionImage(images, isFlipped) {
     let bounds = new FlashRectangle();
-    for (let o of images) bounds = bounds.union(o.offsetRect);
+    for (let image of images) bounds = bounds.union(image.offsetRect);
     let flashPoint = new FlashPoint(-bounds.left, -bounds.top);
     let bitmapData = new BitmapData(bounds.width, bounds.height, true, 16777215);
-    for (let o of images) {
-      let bitmap = o.bitmap;
+    for (let image of images) {
+      let bitmap = image.bitmap;
       if (bitmap == null) continue;
-      let position = flashPoint.subtract(o.regPoint);
+      let position = flashPoint.subtract(image.regPoint);
       if (isFlipped) {
-        position.x = bitmapData.width - (position.x + o.rect.width);
+        position.x = bitmapData.width - (position.x + image.rect.width);
       }
-      if (!(isFlipped && o.flipH) && (isFlipped || o.flipH)) {
+      if (!(isFlipped && image.flipH) && (isFlipped || image.flipH)) {
         this._matrix.a = -1;
-        this._matrix.tx = o.rect.x + o.rect.width + position.x;
-        this._matrix.ty = position.y - o.rect.y;
+        this._matrix.tx = image.rect.x + image.rect.width + position.x;
+        this._matrix.ty = position.y - image.rect.y;
         bounds.x = position.x;
         bounds.y = position.y;
-        bounds.width = o.rect.width;
-        bounds.height = o.rect.height;
-        bitmapData.draw(bitmap, this._matrix, o.colorTransform, null, bounds);
+        bounds.width = image.rect.width;
+        bounds.height = image.rect.height;
+        bitmapData.draw(bitmap, this._matrix, image.colorTransform, null, bounds);
       } else {
-        if (o.colorTransform != null) {
+        if (image.colorTransform != null) {
           this._matrix.a = 1;
-          this._matrix.tx = position.x - o.rect.x;
-          this._matrix.ty = position.y - o.rect.y;
+          this._matrix.tx = position.x - image.rect.x;
+          this._matrix.ty = position.y - image.rect.y;
           bounds.x = position.x;
           bounds.y = position.y;
-          bounds.width = o.rect.width;
-          bounds.height = o.rect.height;
-          bitmapData.draw(bitmap, this._matrix, o.colorTransform, null, bounds);
+          bounds.width = image.rect.width;
+          bounds.height = image.rect.height;
+          bitmapData.draw(bitmap, this._matrix, image.colorTransform, null, bounds);
         } else {
-          bitmapData.copyPixels(bitmap, o.rect, position, null, null, true);
+          bitmapData.copyPixels(bitmap, image.rect, position, null, null, true);
         }
       }
     }

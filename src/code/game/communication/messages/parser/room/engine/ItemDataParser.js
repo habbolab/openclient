@@ -17,15 +17,15 @@ var ItemDataParser = class {
     let itemData;
     if (location.indexOf(":") === 0) {
       itemData = new ItemMessageData(id, type, false);
-      let b = location.split(" ");
-      if (b.length >= 3) {
-        let _ = String(b[0]);
-        let localPart = String(b[1]);
-        let p = String(b[2]);
-        if (_.length > 3 && localPart.length > 2) {
-          _ = _.substring(3);
+      let locationParts = location.split(" ");
+      if (locationParts.length >= 3) {
+        let wallPart = String(locationParts[0]);
+        let localPart = String(locationParts[1]);
+        let direction = String(locationParts[2]);
+        if (wallPart.length > 3 && localPart.length > 2) {
+          wallPart = wallPart.substring(3);
           localPart = localPart.substring(2);
-          let wallCoords = _.split(",");
+          let wallCoords = wallPart.split(",");
           if (wallCoords.length >= 2) {
             let localCoords = localPart.split(",");
             if (localCoords.length >= 2) {
@@ -33,7 +33,7 @@ var ItemDataParser = class {
               itemData.wallY = Number.parseInt(wallCoords[1] ?? "0", 10);
               itemData.localX = Number.parseInt(localCoords[0] ?? "0", 10);
               itemData.localY = Number.parseInt(localCoords[1] ?? "0", 10);
-              itemData.dir = p;
+              itemData.dir = direction;
               itemData.data = data;
               itemData.state = state;
             }
@@ -42,15 +42,15 @@ var ItemDataParser = class {
       }
     } else {
       itemData = new ItemMessageData(id, type, true);
-      let b = location.split(" ");
-      if (b.length >= 2) {
-        let _ = String(b[0]);
-        _ = _ === "rightwall" || _ === "frontwall" ? "r" : "l";
-        let p = String(b[1]).split(",");
-        if (p.length >= 3) {
-          itemData.y = Number.parseFloat(p[0] ?? "0");
-          itemData.z = Number.parseFloat(p[1] ?? "0");
-          itemData.dir = _;
+      let locationParts = location.split(" ");
+      if (locationParts.length >= 2) {
+        let wallDirection = String(locationParts[0]);
+        wallDirection = wallDirection === "rightwall" || wallDirection === "frontwall" ? "r" : "l";
+        let positionParts = String(locationParts[1]).split(",");
+        if (positionParts.length >= 3) {
+          itemData.y = Number.parseFloat(positionParts[0] ?? "0");
+          itemData.z = Number.parseFloat(positionParts[1] ?? "0");
+          itemData.dir = wallDirection;
           itemData.data = data;
           itemData.state = state;
         }

@@ -45,23 +45,23 @@ var HasVariable = class HasVariable extends DefaultConditionType {
     );
     wiredUIBuilder.addElements(this._section1);
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables";
   }
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, variableTarget) {
+  setMergedType(selectionIndex, variableTarget) {
     this._variableTarget = variableTarget;
     this._picker.variableTarget = this._variableTarget;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._variableTarget;
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
   advancedAlwaysVisible() {

@@ -32,13 +32,25 @@ var PlaneVisualizationAnimationLayer = class {
     this._items = [];
   }
   clearCache() {}
-  render(bitmapData, width, height, vector3d, offsetX, offsetY, tileWidth, tileHeight, f, l, time) {
+  render(
+    bitmapData,
+    width,
+    height,
+    vector3d,
+    offsetX,
+    offsetY,
+    tileWidth,
+    tileHeight,
+    unscaledMaxX,
+    unscaledMaxY,
+    time,
+  ) {
     if (bitmapData == null) return null;
     if (tileWidth > 0 && tileHeight > 0)
       for (let item of this._items) {
         let texture = item.texture;
         if (texture == null) continue;
-        let position = item.getPosition(tileWidth, tileHeight, f, l, time);
+        let position = item.getPosition(tileWidth, tileHeight, unscaledMaxX, unscaledMaxY, time);
         position.x = Math.trunc(position.x - offsetX);
         position.y = Math.trunc(position.y - offsetY);
         let tilePositions = [

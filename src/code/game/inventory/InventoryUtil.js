@@ -15,23 +15,23 @@ var InventoryUtil = class InventoryUtil {
     if (!(window instanceof ButtonController || window instanceof DropListItemController))
       if (InventoryUtil.isWindowContainer(window))
         for (let i = 0; i < window.numChildren; i++) {
-          let s = window.getChildAt(i);
-          if (s != null) {
-            InventoryUtil.disableSection(s, disabled);
+          let child = window.getChildAt(i);
+          if (child != null) {
+            InventoryUtil.disableSection(child, disabled);
           }
         }
       else if (InventoryUtil.isItemListWindow(window))
         for (let i = 0; i < window.numListItems; i++) {
-          let s = window.getListItemAt(i);
-          if (s != null) {
-            InventoryUtil.disableSection(s, disabled);
+          let listItem = window.getListItemAt(i);
+          if (listItem != null) {
+            InventoryUtil.disableSection(listItem, disabled);
           }
         }
       else if (InventoryUtil.isSelectorWindow(window))
         for (let i = 0; i < window.numSelectables; i++) {
-          let s = window.getSelectableAt(i);
-          if (s != null) {
-            InventoryUtil.disableSection(s, disabled);
+          let selectable = window.getSelectableAt(i);
+          if (selectable != null) {
+            InventoryUtil.disableSection(selectable, disabled);
           }
         }
       else window.blend = blend;
@@ -41,11 +41,11 @@ var InventoryUtil = class InventoryUtil {
       window.enable();
     }
   }
-  static moveAllChildrenToColumn(container, spacing, r = false, nextY = 0) {
+  static moveAllChildrenToColumn(container, spacing, keepLowerChildren = false, nextY = 0) {
     for (let i = 0; i < container.numChildren; i++) {
       let child = container.getChildAt(i);
       if (child != null && child.visible && child.height > 0) {
-        if (nextY < child.y && r) {
+        if (nextY < child.y && keepLowerChildren) {
           nextY = child.y;
         } else {
           child.y = nextY;

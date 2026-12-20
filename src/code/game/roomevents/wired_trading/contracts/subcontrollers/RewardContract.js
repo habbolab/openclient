@@ -24,7 +24,10 @@ var RewardContract = class extends AbstractContract {
       new CheckboxOptionParam("${wiredcontracts.reward_contract.reward_popup.show_by_default}"),
     ]);
     let simpleListView = presetManager.createSimpleListView(true, [this._rewardText, this._showByDefault]);
-    let section2 = presetManager.createSection("${wiredcontracts.reward_contract.reward_popup}", simpleListView);
+    let rewardPopupSection = presetManager.createSection(
+      "${wiredcontracts.reward_contract.reward_popup}",
+      simpleListView,
+    );
     let categoryOptions = [
       new ExpandableDropdownOption(11, "${wiredfurni.params.earnings_category.11}"),
       new ExpandableDropdownOption(13, "${wiredfurni.params.earnings_category.13}"),
@@ -38,7 +41,7 @@ var RewardContract = class extends AbstractContract {
       SectionParam.COLLAPSED,
     );
     this.framePreset = presetManager.createFramePreset(
-      [section, section2, this._earningsCategorySection, this.footerPreset],
+      [section, rewardPopupSection, this._earningsCategorySection, this.footerPreset],
       this.onCloseClicked,
     );
     this.framePreset.resizeToWidth(262);

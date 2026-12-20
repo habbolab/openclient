@@ -220,9 +220,9 @@ var WiredChestController = class WiredChestController extends Component {
   dispose() {
     if (!this._previewerDisposed) {
       this._previewerDisposed = true;
-      for (let e of this._subControllers ?? []) e.dispose();
+      for (let subController of this._subControllers ?? []) subController.dispose();
       this._subControllers = null;
-      for (let e of this._messageEvents ?? []) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._requestedChestId = 0;
       this._activeChestId = 0;

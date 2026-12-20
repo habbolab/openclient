@@ -1,30 +1,40 @@
-function measureTaggedText(i, style, wordWrap, context, a, s, getFontProperties, d, c) {
-  let taggedRuns = parseTaggedText(i, style);
+function measureTaggedText(
+  text,
+  style,
+  wordWrap,
+  context,
+  measureText,
+  measureTextAdvance,
+  getFontProperties,
+  canBreakChars,
+  wordWrapSplit,
+) {
+  let taggedRuns = parseTaggedText(text, style);
   if (collapseNewlines(style.whiteSpace))
     for (let i = 0; i < taggedRuns.length; i++) {
-      let Ue = taggedRuns[i];
-      taggedRuns[i] = { text: Ue.text.replace(lineBreakRegex, " "), style: Ue.style };
+      let run = taggedRuns[i];
+      taggedRuns[i] = { text: run.text.replace(lineBreakRegex, " "), style: run.style };
     }
   let runLines = [];
   let currentLine = [];
-  for (let ce of taggedRuns) {
-    let Ue = ce.text.split(newlineSplitRegex);
-    for (let i = 0; i < Ue.length; i++) {
-      let Ye = Ue[i];
+  for (let taggedRun of taggedRuns) {
+    let segments = taggedRun.text.split(newlineSplitRegex);
+    for (let i = 0; i < segments.length; i++) {
+      let segment = segments[i];
       if (
-        Ye ===
+        segment ===
           `\r
 ` ||
-        Ye === "\r" ||
-        Ye ===
+        segment === "\r" ||
+        segment ===
           `
 `
       ) {
         runLines.push(currentLine);
         currentLine = [];
       } else {
-        if (Ye.length > 0) {
-          currentLine.push({ text: Ye, style: ce.style });
+        if (segment.length > 0) {
+          currentLine.push({ text: segment, style: taggedRun.style });
         }
       }
     }
@@ -32,7 +42,9 @@ function measureTaggedText(i, style, wordWrap, context, a, s, getFontProperties,
   if (currentLine.length > 0 || runLines.length === 0) {
     runLines.push(currentLine);
   }
-  let wrappedLines = wordWrap ? wordWrapTaggedLines(runLines, style, context, s, d, c) : runLines;
+  let wrappedLines = wordWrap
+    ? wordWrapTaggedLines(runLines, style, context, measureTextAdvance, canBreakChars, wordWrapSplit)
+    : runLines;
   let lineWidths = [];
   let lineAscents = [];
   let lineDescents = [];
@@ -48,22 +60,22 @@ function measureTaggedText(i, style, wordWrap, context, a, s, getFontProperties,
   let currentFont = "";
   let hasDropShadow = !!style.dropShadow;
   let strokeWidth = style._stroke?.width || 0;
-  for (let ce of wrappedLines) {
-    let Ue = 0;
+  for (let line of wrappedLines) {
+    let lineWidth = 0;
     let lineAscent = fontProperties.ascent;
-    let Ye = fontProperties.descent;
+    let lineDescent = fontProperties.descent;
     let lineText = "";
-    for (let run of ce) {
+    for (let run of line) {
       let fontString = run.style._fontString;
       let runFontProperties = getFontProperties(fontString);
       if (fontString !== currentFont) {
         context.font = fontString;
         currentFont = fontString;
       }
-      let runWidth = a(run.text, run.style.letterSpacing, context);
-      Ue += runWidth;
+      let runWidth = measureText(run.text, run.style.letterSpacing, context);
+      lineWidth += runWidth;
       lineAscent = Math.max(lineAscent, runFontProperties.ascent);
-      Ye = Math.max(Ye, runFontProperties.descent);
+      lineDescent = Math.max(lineDescent, runFontProperties.descent);
       lineText += run.text;
       let width = run.style._stroke?.width || 0;
       if (width > strokeWidth) {
@@ -73,17 +85,17 @@ function measureTaggedText(i, style, wordWrap, context, a, s, getFontProperties,
         hasDropShadow = true;
       }
     }
-    if (ce.length === 0) {
+    if (line.length === 0) {
       lineAscent = fontProperties.ascent;
-      Ye = fontProperties.descent;
+      lineDescent = fontProperties.descent;
     }
-    lineWidths.push(Ue);
+    lineWidths.push(lineWidth);
     lineAscents.push(lineAscent);
-    lineDescents.push(Ye);
+    lineDescents.push(lineDescent);
     lineTexts.push(lineText);
-    let lineHeight = style.lineHeight || lineAscent + Ye;
+    let lineHeight = style.lineHeight || lineAscent + lineDescent;
     lineHeights.push(lineHeight + style.leading);
-    maxLineWidth = Math.max(maxLineWidth, Ue);
+    maxLineWidth = Math.max(maxLineWidth, lineWidth);
   }
   let strokePadding = strokeWidth;
   let contentWidth = maxLineWidth + strokePadding + (style.dropShadow ? style.dropShadow.distance : 0);
@@ -107,52 +119,52 @@ function measureTaggedText(i, style, wordWrap, context, a, s, getFontProperties,
     hasDropShadow,
   };
 }
-function wordWrapTaggedLines(lines, style, context, measureWidth, a, s) {
+function wordWrapTaggedLines(lines, style, context, measureWidth, canBreakChars, wordWrapSplit) {
   let { letterSpacing, whiteSpace, wordWrapWidth, breakWords } = style;
   let collapse = collapseSpaces(whiteSpace);
   let maxWidth = wordWrapWidth + letterSpacing;
   let widthCache = {};
   let currentFont = "";
-  let measureTokenWidth = __name((v, w) => {
-    let I = `${v}|${w.styleKey}`;
-    let C = widthCache[I];
-    if (C === void 0) {
-      let fontString = w._fontString;
+  let measureTokenWidth = __name((text, tokenStyle) => {
+    let cacheKey = `${text}|${tokenStyle.styleKey}`;
+    let width = widthCache[cacheKey];
+    if (width === void 0) {
+      let fontString = tokenStyle._fontString;
       if (fontString !== currentFont) {
         context.font = fontString;
         currentFont = fontString;
       }
-      C = measureWidth(v, w.letterSpacing, context) + w.letterSpacing;
-      widthCache[I] = C;
+      width = measureWidth(text, tokenStyle.letterSpacing, context) + tokenStyle.letterSpacing;
+      widthCache[cacheKey] = width;
     }
-    return C;
+    return width;
   }, "measureTokenWidth");
   let wrappedLines = [];
   for (let line of lines) {
     let tokens = tokenizeTaggedRuns(line);
     let length = wrappedLines.length;
-    let getWordGroupWidth = __name((Y) => {
-      let te = 0;
-      let J = Y;
+    let getWordGroupWidth = __name((startIndex) => {
+      let totalWidth = 0;
+      let index = startIndex;
       do {
-        let { token: ce, style: Ue } = tokens[J];
-        te += measureTokenWidth(ce, Ue);
-        J++;
-      } while (J < tokens.length && tokens[J].continuesFromPrevious);
-      return te;
+        let { token: tokenText, style: tokenStyle } = tokens[index];
+        totalWidth += measureTokenWidth(tokenText, tokenStyle);
+        index++;
+      } while (index < tokens.length && tokens[index].continuesFromPrevious);
+      return totalWidth;
     }, "getWordGroupWidth");
-    let getWordGroupTokens = __name((Y) => {
-      let te = [];
-      let J = Y;
+    let getWordGroupTokens = __name((startIndex) => {
+      let groupTokens = [];
+      let index = startIndex;
       do {
-        te.push({ token: tokens[J].token, style: tokens[J].style });
-        J++;
-      } while (J < tokens.length && tokens[J].continuesFromPrevious);
-      return te;
+        groupTokens.push({ token: tokens[index].token, style: tokens[index].style });
+        index++;
+      } while (index < tokens.length && tokens[index].continuesFromPrevious);
+      return groupTokens;
     }, "getWordGroupTokens");
     let currentRuns = [];
     let lineWidth = 0;
-    let S = !collapse;
+    let allowLeadingSpace = !collapse;
     let buildingRun = null;
     let flushBuildingRun = __name(() => {
       if (buildingRun && buildingRun.text.length > 0) {
@@ -163,91 +175,91 @@ function wordWrapTaggedLines(lines, style, context, measureWidth, a, s) {
     let startNewLine = __name(() => {
       flushBuildingRun();
       if (currentRuns.length > 0) {
-        let Y = currentRuns[currentRuns.length - 1];
-        Y.text = trimRight(Y.text);
-        if (Y.text.length === 0) {
+        let lastRun = currentRuns[currentRuns.length - 1];
+        lastRun.text = trimRight(lastRun.text);
+        if (lastRun.text.length === 0) {
           currentRuns.pop();
         }
       }
       wrappedLines.push(currentRuns);
       currentRuns = [];
       lineWidth = 0;
-      S = false;
+      allowLeadingSpace = false;
     }, "startNewLine");
-    for (let Y = 0; Y < tokens.length; Y++) {
-      let { token: te, style: J, continuesFromPrevious: ce } = tokens[Y];
-      let Ue = measureTokenWidth(te, J);
+    for (let tokenIndex = 0; tokenIndex < tokens.length; tokenIndex++) {
+      let { token: tokenText, style: tokenStyle, continuesFromPrevious } = tokens[tokenIndex];
+      let tokenWidth = measureTokenWidth(tokenText, tokenStyle);
       if (collapse) {
-        let Ct = isBreakingSpace(te);
-        let q =
+        let isSpace = isBreakingSpace(tokenText);
+        let lastChar =
           buildingRun?.text[buildingRun.text.length - 1] ?? currentRuns[currentRuns.length - 1]?.text.slice(-1) ?? "";
-        let pe = q ? isBreakingSpace(q) : false;
-        if (Ct && pe) continue;
+        let lastIsSpace = lastChar ? isBreakingSpace(lastChar) : false;
+        if (isSpace && lastIsSpace) continue;
       }
-      let me = !ce;
-      let Ye = me ? getWordGroupWidth(Y) : Ue;
-      if (Ye > maxWidth && me) {
+      let startsWord = !continuesFromPrevious;
+      let wordGroupWidth = startsWord ? getWordGroupWidth(tokenIndex) : tokenWidth;
+      if (wordGroupWidth > maxWidth && startsWord) {
         if ((lineWidth > 0 && startNewLine(), breakWords)) {
-          let wordGroupTokens = getWordGroupTokens(Y);
+          let wordGroupTokens = getWordGroupTokens(tokenIndex);
           for (let j = 0; j < wordGroupTokens.length; j++) {
             let token = wordGroupTokens[j].token;
             let style = wordGroupTokens[j].style;
-            let characterGroups = getCharacterGroups(token, breakWords, s, a);
-            for (let Ae of characterGroups) {
-              let wr = measureTokenWidth(Ae, style);
-              if (wr + lineWidth > maxWidth) {
+            let characterGroups = getCharacterGroups(token, breakWords, wordWrapSplit, canBreakChars);
+            for (let characterGroup of characterGroups) {
+              let groupWidth = measureTokenWidth(characterGroup, style);
+              if (groupWidth + lineWidth > maxWidth) {
                 startNewLine();
               }
               if (!buildingRun || buildingRun.style !== style) {
                 flushBuildingRun();
-                buildingRun = { text: Ae, style };
+                buildingRun = { text: characterGroup, style };
               } else {
-                buildingRun.text += Ae;
+                buildingRun.text += characterGroup;
               }
-              lineWidth += wr;
+              lineWidth += groupWidth;
             }
           }
-          Y += wordGroupTokens.length - 1;
+          tokenIndex += wordGroupTokens.length - 1;
         } else {
-          let wordGroupTokens = getWordGroupTokens(Y);
+          let wordGroupTokens = getWordGroupTokens(tokenIndex);
           flushBuildingRun();
-          wrappedLines.push(wordGroupTokens.map((q) => ({ text: q.token, style: q.style })));
-          S = false;
-          Y += wordGroupTokens.length - 1;
+          wrappedLines.push(wordGroupTokens.map((groupToken) => ({ text: groupToken.token, style: groupToken.style })));
+          allowLeadingSpace = false;
+          tokenIndex += wordGroupTokens.length - 1;
         }
-      } else if (Ye + lineWidth > maxWidth && me) {
-        if (isBreakingSpace(te)) {
-          S = false;
+      } else if (wordGroupWidth + lineWidth > maxWidth && startsWord) {
+        if (isBreakingSpace(tokenText)) {
+          allowLeadingSpace = false;
           continue;
         }
         startNewLine();
-        buildingRun = { text: te, style: J };
-        lineWidth = Ue;
-      } else if (ce && !breakWords) {
-        if (!buildingRun || buildingRun.style !== J) {
+        buildingRun = { text: tokenText, style: tokenStyle };
+        lineWidth = tokenWidth;
+      } else if (continuesFromPrevious && !breakWords) {
+        if (!buildingRun || buildingRun.style !== tokenStyle) {
           flushBuildingRun();
-          buildingRun = { text: te, style: J };
+          buildingRun = { text: tokenText, style: tokenStyle };
         } else {
-          buildingRun.text += te;
+          buildingRun.text += tokenText;
         }
-        lineWidth += Ue;
+        lineWidth += tokenWidth;
       } else {
-        let Ct = isBreakingSpace(te);
-        if (lineWidth === 0 && Ct && !S) continue;
-        if (!buildingRun || buildingRun.style !== J) {
+        let isSpace = isBreakingSpace(tokenText);
+        if (lineWidth === 0 && isSpace && !allowLeadingSpace) continue;
+        if (!buildingRun || buildingRun.style !== tokenStyle) {
           flushBuildingRun();
-          buildingRun = { text: te, style: J };
+          buildingRun = { text: tokenText, style: tokenStyle };
         } else {
-          buildingRun.text += te;
+          buildingRun.text += tokenText;
         }
-        lineWidth += Ue;
+        lineWidth += tokenWidth;
       }
     }
     flushBuildingRun();
     if (currentRuns.length > 0) {
-      let Y = currentRuns[currentRuns.length - 1];
-      Y.text = trimRight(Y.text);
-      if (Y.text.length === 0) {
+      let lastRun = currentRuns[currentRuns.length - 1];
+      lastRun.text = trimRight(lastRun.text);
+      if (lastRun.text.length === 0) {
         currentRuns.pop();
       }
     }

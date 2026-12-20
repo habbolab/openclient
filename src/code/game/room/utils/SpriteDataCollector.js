@@ -11,24 +11,25 @@ var SpriteDataCollector = class SpriteDataCollector {
   externalImageCount = 0;
   getFurniData(viewPort, roomRenderingCanvas, roomEngine, excludedObjectId) {
     let spriteDataObjects = [];
-    let o = roomEngine;
+    let engine = roomEngine;
     let sortableSprites = roomRenderingCanvas.getSortableSpriteList();
-    let roomObjects = o.getRoomObjects?.(roomEngine.activeRoomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? [];
-    for (let f of roomObjects) {
-      if (f.getId() === excludedObjectId) continue;
-      let spriteList = f.getVisualization()?.getSpriteList() ?? null;
+    let roomObjects =
+      engine.getRoomObjects?.(roomEngine.activeRoomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? [];
+    for (let roomObject of roomObjects) {
+      if (roomObject.getId() === excludedObjectId) continue;
+      let spriteList = roomObject.getVisualization()?.getSpriteList() ?? null;
       if (spriteList == null) continue;
       let avatarZ = 0;
       let avatarY = 0;
-      for (let m of sortableSprites)
-        if (m.name === `avatar_${f.getId()}`) {
-          avatarZ = m.z;
-          avatarY = (m.y + m.height - roomRenderingCanvas.geometry.scale / 4) | 0;
+      for (let sortableSprite of sortableSprites)
+        if (sortableSprite.name === `avatar_${roomObject.getId()}`) {
+          avatarZ = sortableSprite.z;
+          avatarY = (sortableSprite.y + sortableSprite.height - roomRenderingCanvas.geometry.scale / 4) | 0;
           break;
         }
       let roomObjectScreenLocation = roomEngine.getRoomObjectScreenLocation(
         roomEngine.activeRoomId,
-        f.getId(),
+        roomObject.getId(),
         RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
         roomRenderingCanvas.getId(),
       );
@@ -36,30 +37,30 @@ var SpriteDataCollector = class SpriteDataCollector {
         if (avatarY === 0) {
           avatarY = roomObjectScreenLocation.y | 0;
         }
-        for (let m of spriteList) {
-          m.x += roomObjectScreenLocation.x - roomRenderingCanvas.screenOffsetX;
-          m.y += avatarY;
-          m.z += avatarZ;
-          if (m.name.indexOf("h_std_fx29_") === 0 || m.name.indexOf("h_std_fx185_") === 0) {
-            m.y += SpriteDataCollector.AVATAR_WATER_EFFECT_MAGIC_Y_OFFSET;
+        for (let sprite of spriteList) {
+          sprite.x += roomObjectScreenLocation.x - roomRenderingCanvas.screenOffsetX;
+          sprite.y += avatarY;
+          sprite.z += avatarZ;
+          if (sprite.name.indexOf("h_std_fx29_") === 0 || sprite.name.indexOf("h_std_fx185_") === 0) {
+            sprite.y += SpriteDataCollector.AVATAR_WATER_EFFECT_MAGIC_Y_OFFSET;
           }
-          sortableSprites.push(m);
+          sortableSprites.push(sprite);
         }
       }
     }
-    sortableSprites = this.addMannequinSprites(sortableSprites, o);
+    sortableSprites = this.addMannequinSprites(sortableSprites, engine);
     sortableSprites.sort(SpriteDataCollector.sortSpriteDataObjects);
-    for (let f of sortableSprites)
+    for (let sortableSprite of sortableSprites)
       if (
-        f.name != null &&
-        f.name.length > 0 &&
-        f.name.indexOf("tile_cursor_") !== 0 &&
-        SpriteDataCollector.isSpriteInViewPort(f, viewPort, roomRenderingCanvas) &&
-        (excludedObjectId < 0 || f.objectId !== excludedObjectId)
+        sortableSprite.name != null &&
+        sortableSprite.name.length > 0 &&
+        sortableSprite.name.indexOf("tile_cursor_") !== 0 &&
+        SpriteDataCollector.isSpriteInViewPort(sortableSprite, viewPort, roomRenderingCanvas) &&
+        (excludedObjectId < 0 || sortableSprite.objectId !== excludedObjectId)
       ) {
-        spriteDataObjects.push(this.getSpriteDataObject(f, viewPort, roomRenderingCanvas, o));
+        spriteDataObjects.push(this.getSpriteDataObject(sortableSprite, viewPort, roomRenderingCanvas, engine));
         if (!this._firstSpriteZ) {
-          this._firstSpriteZ = f.z;
+          this._firstSpriteZ = sortableSprite.z;
         }
         this._spriteCount++;
       }
@@ -87,7 +88,7 @@ var SpriteDataCollector = class SpriteDataCollector {
       } else resultSprites.push(sprite);
     return resultSprites;
   }
-  getRenderingModifiersJson(e) {
+  getRenderingModifiersJson(roomEngine) {
     return JSON.stringify({});
   }
   getSpriteDataObject(roomObjectSpriteData, viewPort, roomRenderingCanvas, roomEngine) {
@@ -167,7 +168,7 @@ var SpriteDataCollector = class SpriteDataCollector {
       roomObjectSpriteData.height,
     ).intersects(viewPort);
   }
-  makeBackgroundPlane(viewPort, t, planeDrawingDatas) {
+  makeBackgroundPlane(viewPort, backgroundColor, planeDrawingDatas) {
     let cornerPoints = SpriteDataCollector.sortQuadPoints(
       new FlashPoint(0, 0),
       new FlashPoint(viewPort.width, 0),
@@ -184,7 +185,7 @@ var SpriteDataCollector = class SpriteDataCollector {
       z = this._firstSpriteZ ? this._firstSpriteZ : 0;
     }
     z += this._spriteCount * 1.776104 + planeDrawingDatas.length * 2.31743;
-    let planeDrawingData = new PlaneDrawingData(null, t);
+    let planeDrawingData = new PlaneDrawingData(null, backgroundColor);
     planeDrawingData.cornerPoints = cornerPoints;
     planeDrawingData.z = z;
     return planeDrawingData;
@@ -195,21 +196,21 @@ var SpriteDataCollector = class SpriteDataCollector {
     if (this._firstSpriteZ) {
       baseZ += this._firstSpriteZ;
     }
-    for (let d of planes) habboMap.add(d.uniqueId, { plane: d, z: baseZ });
+    for (let plane of planes) habboMap.add(plane.uniqueId, { plane, z: baseZ });
     let sortableSprites = [...roomRenderingCanvas.getPlaneSortableSprites()];
-    sortableSprites.sort((d, c) => d.z - c.z);
+    sortableSprites.sort((spriteA, spriteB) => spriteA.z - spriteB.z);
     sortableSprites.reverse();
     let sortedPlanes = [];
-    for (let d of sortableSprites) {
-      let planeEntry = habboMap.remove(d.sprite?.planeId ?? -1) ?? null;
+    for (let sortableSprite of sortableSprites) {
+      let planeEntry = habboMap.remove(sortableSprite.sprite?.planeId ?? -1) ?? null;
       if (planeEntry != null) {
-        planeEntry.z = d.z;
+        planeEntry.z = sortableSprite.z;
         sortedPlanes.push(planeEntry);
       }
     }
     return sortedPlanes.concat(habboMap.getValues());
   }
-  getRoomPlanes(viewPort, roomRenderingCanvas, roomEngine, a) {
+  getRoomPlanes(viewPort, roomRenderingCanvas, roomEngine, backgroundColor) {
     let planeDrawingDatas = [];
     let visualization = roomEngine
       .getRoomObject(roomEngine.activeRoomId, -1, RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM)
@@ -227,36 +228,37 @@ var SpriteDataCollector = class SpriteDataCollector {
         let leftSide = plane.leftSide;
         let rightSide = plane.rightSide;
         if (location == null || leftSide == null || rightSide == null) continue;
-        let C = location;
-        let W = leftSide;
-        let T = rightSide;
-        let leftCorner = Vector3d.sum(C, W);
-        let rightCorner = Vector3d.sum(C, T);
-        let oppositeCorner = leftCorner != null ? Vector3d.sum(leftCorner, T) : null;
+        let origin = location;
+        let leftEdge = leftSide;
+        let rightEdge = rightSide;
+        let leftCorner = Vector3d.sum(origin, leftEdge);
+        let rightCorner = Vector3d.sum(origin, rightEdge);
+        let oppositeCorner = leftCorner != null ? Vector3d.sum(leftCorner, rightEdge) : null;
         if (leftCorner == null || rightCorner == null || oppositeCorner == null) continue;
-        let screenPoint = geometry.getScreenPoint(C);
-        let screenPoint2 = geometry.getScreenPoint(leftCorner);
-        let screenPoint3 = geometry.getScreenPoint(rightCorner);
-        let screenPoint4 = geometry.getScreenPoint(oppositeCorner);
-        if (screenPoint == null || screenPoint2 == null || screenPoint3 == null || screenPoint4 == null) continue;
-        screenPoints.push(screenPoint, screenPoint2, screenPoint3, screenPoint4);
+        let screenPoint = geometry.getScreenPoint(origin);
+        let leftScreenPoint = geometry.getScreenPoint(leftCorner);
+        let rightScreenPoint = geometry.getScreenPoint(rightCorner);
+        let oppositeScreenPoint = geometry.getScreenPoint(oppositeCorner);
+        if (screenPoint == null || leftScreenPoint == null || rightScreenPoint == null || oppositeScreenPoint == null)
+          continue;
+        screenPoints.push(screenPoint, leftScreenPoint, rightScreenPoint, oppositeScreenPoint);
         let horizontalOutside = 0;
         let verticalOutside = 0;
-        for (let me of screenPoints) {
-          me.offset(halfStageWidth, halfStageHeight);
-          me.offset(roomRenderingCanvas.screenOffsetX, roomRenderingCanvas.screenOffsetY);
-          me.offset(-viewPort.x, -viewPort.y);
-          if (me.x < 0) {
+        for (let point of screenPoints) {
+          point.offset(halfStageWidth, halfStageHeight);
+          point.offset(roomRenderingCanvas.screenOffsetX, roomRenderingCanvas.screenOffsetY);
+          point.offset(-viewPort.x, -viewPort.y);
+          if (point.x < 0) {
             horizontalOutside--;
           } else {
-            if (me.x >= viewPort.width) {
+            if (point.x >= viewPort.width) {
               horizontalOutside++;
             }
           }
-          if (me.y < 0) {
+          if (point.y < 0) {
             verticalOutside--;
           } else {
-            if (me.y >= viewPort.height) {
+            if (point.y >= viewPort.height) {
               verticalOutside++;
             }
           }
@@ -264,17 +266,17 @@ var SpriteDataCollector = class SpriteDataCollector {
         if (Math.abs(horizontalOutside) === 4 || Math.abs(verticalOutside) === 4) continue;
         let sortedCornerPoints = SpriteDataCollector.sortQuadPoints(
           screenPoint,
-          screenPoint2,
-          screenPoint3,
-          screenPoint4,
+          leftScreenPoint,
+          rightScreenPoint,
+          oppositeScreenPoint,
         );
-        for (let me of plane.getDrawingDatas(geometry)) {
-          me.cornerPoints = sortedCornerPoints;
-          me.z = sortedPlane.z;
-          planeDrawingDatas.push(me);
+        for (let drawingData of plane.getDrawingDatas(geometry)) {
+          drawingData.cornerPoints = sortedCornerPoints;
+          drawingData.z = sortedPlane.z;
+          planeDrawingDatas.push(drawingData);
         }
       }
-      planeDrawingDatas.unshift(this.makeBackgroundPlane(viewPort, a, planeDrawingDatas));
+      planeDrawingDatas.unshift(this.makeBackgroundPlane(viewPort, backgroundColor, planeDrawingDatas));
     }
     return planeDrawingDatas;
   }

@@ -15,7 +15,7 @@ var ConcurrentUsersMeterElementHandler = class {
     );
   }
   refresh() {}
-  isFloating(e) {
+  isFloating(isWideSlot) {
     return true;
   }
   onConcurrentUsersGoalProgress(concurrentUsersGoalProgressMessageEvent) {

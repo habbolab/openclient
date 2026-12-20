@@ -3,14 +3,22 @@ var UpdateFloorPropertiesMessageComposer = class {
     __name(this, "UpdateFloorPropertiesMessageComposer");
   }
   _data;
-  constructor(e, t = -1, r = -1, a = -1, s = -1, o = -1, d = -1) {
-    if (t === -1 && r === -1 && a === -1 && s === -1 && o === -1) {
-      this._data = [e];
+  constructor(
+    heightMap,
+    entryX = -1,
+    entryY = -1,
+    entryDirection = -1,
+    wallThickness = -1,
+    floorThickness = -1,
+    wallHeight = -1,
+  ) {
+    if (entryX === -1 && entryY === -1 && entryDirection === -1 && wallThickness === -1 && floorThickness === -1) {
+      this._data = [heightMap];
     } else {
-      if (d === -1) {
-        this._data = [e, t, r, a, s, o];
+      if (wallHeight === -1) {
+        this._data = [heightMap, entryX, entryY, entryDirection, wallThickness, floorThickness];
       } else {
-        this._data = [e, t, r, a, s, o, d];
+        this._data = [heightMap, entryX, entryY, entryDirection, wallThickness, floorThickness, wallHeight];
       }
     }
   }

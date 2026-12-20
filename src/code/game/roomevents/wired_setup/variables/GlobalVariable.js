@@ -37,8 +37,8 @@ var GlobalVariable = class extends NewDefaultVariableType {
       new RadioButtonParam(10, this.l("variables.availability.10")),
       new RadioButtonParam(11, this.l("variables.availability.11")),
     ]);
-    let section2 = presetManager.createSection(this.l("variables.availability"), this._availabilityGroup);
-    wiredUIBuilder.addElements(this._variableName, section, section2);
+    let availabilitySection = presetManager.createSection(this.l("variables.availability"), this._availabilityGroup);
+    wiredUIBuilder.addElements(this._variableName, section, availabilitySection);
   }
   variableType() {
     return WiredVariableTarget.GLOBAL;

@@ -40,14 +40,13 @@ var initGlGraphicsAdaptor = __esm(() => {
       let customShader = context.customShader || this.shader;
       let renderer = graphicsPipe.renderer;
       let graphicsContext = renderer.graphicsContext;
-      let { batcher: contextRenderData, instructions: contextRenderData2 } =
-        graphicsContext.getContextRenderData(context);
+      let { batcher: contextRenderData, instructions: instructionSet } = graphicsContext.getContextRenderData(context);
       customShader.groups[0] = renderer.globalUniforms.bindGroup;
       renderer.state.set(graphicsPipe.state);
       renderer.shader.bind(customShader);
       renderer.geometry.bind(contextRenderData.geometry, customShader.glProgram);
-      let instructions = contextRenderData2.instructions;
-      for (let i = 0; i < contextRenderData2.instructionSize; i++) {
+      let instructions = instructionSet.instructions;
+      for (let i = 0; i < instructionSet.instructionSize; i++) {
         let instruction = instructions[i];
         if (instruction.size) {
           for (let j = 0; j < instruction.textures.count; j++)

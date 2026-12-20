@@ -21,12 +21,12 @@ function generateShaderSyncCode(shader, shaderSystem) {
       let resource = group.resources[resourceIndex];
       if (resource instanceof UniformGroupExport) {
         if (resource.ubo) {
-          let _ = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
+          let blockName = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
           groupCode.push(`
                         sS.bindUniformBlock(
                             resources[${resourceIndex}],
-                            '${_}',
-                            ${shader.glProgram._uniformBlockData[_].index}
+                            '${blockName}',
+                            ${shader.glProgram._uniformBlockData[blockName].index}
                         );
                     `);
         } else
@@ -34,17 +34,17 @@ function generateShaderSyncCode(shader, shaderSystem) {
                         ugS.updateUniformGroup(resources[${resourceIndex}], p, sD);
                     `);
       } else if (resource instanceof BufferResource) {
-        let _ = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
+        let blockName = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
         groupCode.push(`
                     sS.bindUniformBlock(
                         resources[${resourceIndex}],
-                        '${_}',
-                        ${shader.glProgram._uniformBlockData[_].index}
+                        '${blockName}',
+                        ${shader.glProgram._uniformBlockData[blockName].index}
                     );
                 `);
       } else if (resource instanceof TextureSourceRef || resource instanceof TextureView) {
-        let _ = shader._uniformBindMap[groupIndex][resourceIndex];
-        let uniformData = programData.uniformData[_];
+        let uniformName = shader._uniformBindMap[groupIndex][resourceIndex];
+        let uniformData = programData.uniformData[uniformName];
         if (uniformData) {
           if (!textureBound) {
             textureBound = true;

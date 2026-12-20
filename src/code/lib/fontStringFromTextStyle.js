@@ -1,8 +1,8 @@
-function fontStringFromTextStyle(i) {
-  let fontSize = typeof i.fontSize == "number" ? `${i.fontSize}px` : i.fontSize;
-  let fontFamilies = i.fontFamily;
-  if (!Array.isArray(i.fontFamily)) {
-    fontFamilies = i.fontFamily.split(",");
+function fontStringFromTextStyle(style) {
+  let fontSize = typeof style.fontSize == "number" ? `${style.fontSize}px` : style.fontSize;
+  let fontFamilies = style.fontFamily;
+  if (!Array.isArray(style.fontFamily)) {
+    fontFamilies = style.fontFamily.split(",");
   }
   for (let i = fontFamilies.length - 1; i >= 0; i--) {
     let family = fontFamilies[i].trim();
@@ -11,7 +11,7 @@ function fontStringFromTextStyle(i) {
     }
     fontFamilies[i] = family;
   }
-  return `${i.fontStyle} ${i.fontVariant} ${i.fontWeight} ${fontSize} ${fontFamilies.join(",")}`;
+  return `${style.fontStyle} ${style.fontVariant} ${style.fontWeight} ${fontSize} ${fontFamilies.join(",")}`;
 }
 var genericFontFamilies;
 var initFontStringFromTextStyle = __esm(() => {

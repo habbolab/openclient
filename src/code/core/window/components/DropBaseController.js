@@ -97,26 +97,26 @@ var DropBaseController = class DropBaseController extends InteractiveController 
     return this._menuIsOpen ? true : super.activate();
   }
   getTitleLabel() {
-    let childByName = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
-    return isLabelWindow(childByName) ? childByName : null;
+    let titleLabel = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
+    return isLabelWindow(titleLabel) ? titleLabel : null;
   }
   getItemList() {
-    let childByName = this.getChildByName(DropBaseController.ITEM_LIST_NAME);
-    return isItemListWindow(childByName) ? childByName : null;
+    let itemList = this.getChildByName(DropBaseController.ITEM_LIST_NAME);
+    return isItemListWindow(itemList) ? itemList : null;
   }
   getRegion() {
-    let childByName = this.getChildByName(DropBaseController.REGION_NAME);
-    return isRegionWindow(childByName) ? childByName : null;
+    let region = this.getChildByName(DropBaseController.REGION_NAME);
+    return isRegionWindow(region) ? region : null;
   }
   populate(menuItems) {
     let itemArray = this._itemArray();
     for (this._menuIsOpen = true, this.closeExpandedMenuView(), this._dropSelectedIndex = -1; itemArray.length > 0;) {
-      let r = itemArray.pop();
-      if (r !== void 0 && menuItems.indexOf(r) === -1) {
-        r.dispose();
+      let item = itemArray.pop();
+      if (item !== void 0 && menuItems.indexOf(item) === -1) {
+        item.dispose();
       }
     }
-    for (let r of menuItems) itemArray.push(r);
+    for (let item of menuItems) itemArray.push(item);
   }
   openExpandedMenuView() {
     if (!this._menuIsOpen && this.open()) {
@@ -138,11 +138,11 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         if (itemList !== null) {
           itemList.autoArrangeItems = false;
           for (let i = 0; i < itemList.numListItems; i++) {
-            let r = itemList.getListItemAt(i);
-            if (isDropListItemController(r)) {
-              let value = r.value;
+            let menuItem = itemList.getListItemAt(i);
+            if (isDropListItemController(menuItem)) {
+              let value = menuItem.value;
               if (value !== null && this._itemArray().indexOf(value) > -1) {
-                r.value = null;
+                menuItem.value = null;
                 value.setParamFlag(WindowParam.WINDOW_PARAM_ROUTE_INPUT_EVENTS_TO_PARENT, false);
               }
             }
@@ -163,11 +163,11 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         if (itemList !== null) {
           for (; itemList.numListItems > 0;) itemList.removeListItemAt(0);
           if (this._dropSelectedIndex < this.numMenuItems && this._dropSelectedIndex > -1) {
-            let r = this._itemArray()[this._dropSelectedIndex];
-            r.x = 0;
-            r.y = 0;
-            itemList.addListItem(r);
-            itemList.height = r.height;
+            let selectedItem = this._itemArray()[this._dropSelectedIndex];
+            selectedItem.x = 0;
+            selectedItem.y = 0;
+            itemList.addListItem(selectedItem);
+            itemList.height = selectedItem.height;
             if (titleLabel !== null) {
               titleLabel.visible = false;
             }
@@ -215,10 +215,10 @@ var DropBaseController = class DropBaseController extends InteractiveController 
     let maxWidth = width;
     let totalHeight = 0;
     for (let i = 0; i < length; i++) {
-      let _ = menuItems[i];
+      let menuItem = menuItems[i];
       let listItem = this.context.create(
         `${this.name}::menuItem[${i}]`,
-        _.caption,
+        menuItem.caption,
         WindowType.WINDOW_TYPE_DROPLIST_ITEM,
         this._style,
         WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_FIXED |
@@ -235,10 +235,10 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         [WindowController.TAG_EXCLUDE],
       );
       if (listItem !== null) {
-        _.x = 0;
-        _.y = 0;
-        _.setParamFlag(WindowParam.WINDOW_PARAM_ROUTE_INPUT_EVENTS_TO_PARENT, true);
-        listItem.value = _;
+        menuItem.x = 0;
+        menuItem.y = 0;
+        menuItem.setParamFlag(WindowParam.WINDOW_PARAM_ROUTE_INPUT_EVENTS_TO_PARENT, true);
+        listItem.value = menuItem;
         listItem.width = listItem.value.width;
         listItem.height = listItem.value.height;
         listItem.limits.minWidth = width;
@@ -250,9 +250,9 @@ var DropBaseController = class DropBaseController extends InteractiveController 
     if (maxWidth > width) {
       dropBaseController.width += maxWidth - itemList.width;
       for (let i = 0; i < length; i++) {
-        let _ = itemList.getListItemAt(i);
-        if (_ !== null) {
-          _.limits.minWidth = maxWidth;
+        let listItem = itemList.getListItemAt(i);
+        if (listItem !== null) {
+          listItem.limits.minWidth = maxWidth;
         }
       }
     }
@@ -294,25 +294,25 @@ var DropBaseController = class DropBaseController extends InteractiveController 
   fitToParent(windowModel) {
     let flashRectangle = new FlashRectangle();
     windowModel.getGlobalRectangle(flashRectangle);
-    let flashRectangle2 = new FlashRectangle();
-    this.parent?.getGlobalRectangle(flashRectangle2);
-    if (flashRectangle.height > flashRectangle2.height) {
-      windowModel.offset(0, flashRectangle2.top - flashRectangle.top);
-      windowModel.scale(0, flashRectangle2.height - flashRectangle.height);
+    let parentRectangle = new FlashRectangle();
+    this.parent?.getGlobalRectangle(parentRectangle);
+    if (flashRectangle.height > parentRectangle.height) {
+      windowModel.offset(0, parentRectangle.top - flashRectangle.top);
+      windowModel.scale(0, parentRectangle.height - flashRectangle.height);
       windowModel.getGlobalRectangle(flashRectangle);
     }
-    if (flashRectangle.bottom > flashRectangle2.bottom) {
-      windowModel.offset(0, flashRectangle2.bottom - flashRectangle.bottom);
+    if (flashRectangle.bottom > parentRectangle.bottom) {
+      windowModel.offset(0, parentRectangle.bottom - flashRectangle.bottom);
     } else {
-      if (flashRectangle.top < flashRectangle2.top) {
-        windowModel.offset(0, flashRectangle.top - flashRectangle2.top);
+      if (flashRectangle.top < parentRectangle.top) {
+        windowModel.offset(0, flashRectangle.top - parentRectangle.top);
       }
     }
-    if (flashRectangle.left < flashRectangle2.left) {
-      windowModel.offset(flashRectangle.left - flashRectangle2.left, 0);
+    if (flashRectangle.left < parentRectangle.left) {
+      windowModel.offset(flashRectangle.left - parentRectangle.left, 0);
     } else {
-      if (flashRectangle.right > flashRectangle2.right) {
-        windowModel.offset(flashRectangle2.right - flashRectangle.right, 0);
+      if (flashRectangle.right > parentRectangle.right) {
+        windowModel.offset(parentRectangle.right - flashRectangle.right, 0);
       }
     }
   }
@@ -391,25 +391,25 @@ var DropBaseController = class DropBaseController extends InteractiveController 
         break;
       case WindowEvent.WINDOW_EVENT_ENABLED:
         try {
-          let childByName = this.getChildByName(DropBaseController.REGION_NAME);
-          let childByName2 = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
-          if (childByName !== null) {
-            childByName.visible = true;
+          let region = this.getChildByName(DropBaseController.REGION_NAME);
+          let textField = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
+          if (region !== null) {
+            region.visible = true;
           }
-          if (childByName2 !== null) {
-            childByName2.blend += DropBaseController.CAPTION_BLEND_CHANGE;
+          if (textField !== null) {
+            textField.blend += DropBaseController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;
       case WindowEvent.WINDOW_EVENT_DISABLED:
         try {
-          let childByName = this.getChildByName(DropBaseController.REGION_NAME);
-          let childByName2 = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
-          if (childByName !== null) {
-            childByName.visible = false;
+          let region = this.getChildByName(DropBaseController.REGION_NAME);
+          let textField = this.getChildByName(DropBaseController.TEXT_FIELD_NAME);
+          if (region !== null) {
+            region.visible = false;
           }
-          if (childByName2 !== null) {
-            childByName2.blend -= DropBaseController.CAPTION_BLEND_CHANGE;
+          if (textField !== null) {
+            textField.blend -= DropBaseController.CAPTION_BLEND_CHANGE;
           }
         } catch {}
         break;

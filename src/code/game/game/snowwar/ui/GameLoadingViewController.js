@@ -51,9 +51,9 @@ var GameLoadingViewController = class {
   show(lobbyData) {
     this._lobbyData = lobbyData;
     let arenaPreview = this._window?.findChildByName("arenaPreview");
-    let assetByName = this._gameEngine.assets?.getAssetByName(`arena_${lobbyData.fieldType}_preview`);
-    if (arenaPreview != null && assetByName?.content instanceof BitmapData) {
-      arenaPreview.bitmap = assetByName.content;
+    let previewAsset = this._gameEngine.assets?.getAssetByName(`arena_${lobbyData.fieldType}_preview`);
+    if (arenaPreview != null && previewAsset?.content instanceof BitmapData) {
+      arenaPreview.bitmap = previewAsset.content;
       arenaPreview.disposesBitmap = false;
     }
     SnowWarWindowUtils.setCaption(
@@ -114,9 +114,9 @@ var GameLoadingViewController = class {
   }
   addPlayer(gameLobbyPlayerData) {
     let teamId = gameLobbyPlayerData.teamId;
-    let childByName = this._window?.findChildByName(`team${teamId}PlayersList`);
+    let playerList = this._window?.findChildByName(`team${teamId}PlayersList`);
     let window = SnowWarWindowUtils.createWindow(`snowwar_results_player_team_${teamId}`);
-    if (childByName == null || window == null) return;
+    if (playerList == null || window == null) return;
     let playerImageContainer = window.getListItemByName("playerImageContainer");
     let playerDataContainer = window.getListItemByName("playerDataContainer");
     let playerScoreContainer = window.getListItemByName("playerScoreContainer");
@@ -151,7 +151,7 @@ var GameLoadingViewController = class {
       scoreTooltip.toolTipCaption = `${gameLobbyPlayerData.totalScore}/${gameLobbyPlayerData.scoreToNextLevel}`;
       scoreTooltip.visible = true;
     }
-    childByName.addListItem(window);
+    playerList.addListItem(window);
     let loadingIcon = playerScoreContainer.findChildByName("loadingIcon");
     (this._loadingAnimations.get(gameLobbyPlayerData.userId) ?? null)?.dispose();
     if (loadingIcon != null && this._gameEngine.assets != null) {
@@ -165,8 +165,8 @@ var GameLoadingViewController = class {
   getSkillLevelImage(skillLevel, teamId) {
     skillLevel = Math.min(skillLevel, 30);
     let bitmap = this.getBitmap("star_empty") ?? new BitmapData(1, 1, true, 0);
-    let bitmap2 = this.getBitmap("star_filled_bronze") ?? bitmap;
-    let bitmap3 = this.getBitmap("star_filled_silver") ?? bitmap;
+    let bronzeBitmap = this.getBitmap("star_filled_bronze") ?? bitmap;
+    let silverBitmap = this.getBitmap("star_filled_silver") ?? bitmap;
     let goldBitmap = this.getBitmap("star_filled_gold") ?? bitmap;
     let filledStars = skillLevel > 0 ? ((skillLevel - 1) % 10) + 1 : 0;
     let bitmapData = new BitmapData(150, 13, true, 0);
@@ -179,10 +179,10 @@ var GameLoadingViewController = class {
             : bitmap
           : skillLevel > 10
             ? filledStars-- > 0
-              ? bitmap3
+              ? silverBitmap
               : bitmap
             : filledStars-- > 0
-              ? bitmap2
+              ? bronzeBitmap
               : bitmap;
       bitmapData.copyPixels(starBitmap, starBitmap.rect, position);
     }

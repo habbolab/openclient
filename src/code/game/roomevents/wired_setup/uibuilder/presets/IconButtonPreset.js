@@ -7,20 +7,20 @@ var IconButtonPreset = class extends WiredUIPreset {
   constructor(roomEvents, presetManager, presetWiredStyle) {
     super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, onClick) {
-    this._container = this._presetWiredStyle.createIconButton(e);
+  setupPreset(iconName, onClick) {
+    this._container = this._presetWiredStyle.createIconButton(iconName);
     this._onClick = onClick;
     this._container.addEventListener(WindowMouseEvent.CLICK, this.iconClicked);
   }
-  iconClicked = __name((...e) => {
+  iconClicked = __name((...eventArgs) => {
     this._onClick?.();
   }, "iconClicked");
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
   }
   hasStaticWidth() {
     return true;

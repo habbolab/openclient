@@ -8,9 +8,9 @@ var NewIncomingMessages = class {
     this._navigator = navigator;
     this.addMessageListeners(true);
   }
-  addMessageListeners(e = false) {
+  addMessageListeners(registerConnectionEvents = false) {
     let communication = this._navigator.communication;
-    if (e) {
+    if (registerConnectionEvents) {
       communication.connection.addMessageEvent(
         new NavigatorMetaDataEvent(this.wrapCallback(this.onNavigatorMetaData.bind(this))),
       );

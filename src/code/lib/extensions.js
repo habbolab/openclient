@@ -5,34 +5,34 @@ var extensions;
 var initExtensions = __esm(() => {
   "use strict";
 
-  ExtensionType = ((i) => {
-    i.Application = "application";
-    i.WebGLPipes = "webgl-pipes";
-    i.WebGLPipesAdaptor = "webgl-pipes-adaptor";
-    i.WebGLSystem = "webgl-system";
-    i.WebGLLoader = "webgl-loader";
-    i.WebGPUPipes = "webgpu-pipes";
-    i.WebGPUPipesAdaptor = "webgpu-pipes-adaptor";
-    i.WebGPUSystem = "webgpu-system";
-    i.WebGPULoader = "webgpu-loader";
-    i.CanvasSystem = "canvas-system";
-    i.CanvasPipesAdaptor = "canvas-pipes-adaptor";
-    i.CanvasPipes = "canvas-pipes";
-    i.CanvasLoader = "canvas-loader";
-    i.Asset = "asset";
-    i.LoadParser = "load-parser";
-    i.ResolveParser = "resolve-parser";
-    i.CacheParser = "cache-parser";
-    i.DetectionParser = "detection-parser";
-    i.MaskEffect = "mask-effect";
-    i.BlendMode = "blend-mode";
-    i.TextureSource = "texture-source";
-    i.TextureUploaderWebGL = "texture-uploader-webgl";
-    i.TextureUploaderWebGPU = "texture-uploader-webgpu";
-    i.Environment = "environment";
-    i.ShapeBuilder = "shape-builder";
-    i.Batcher = "batcher";
-    return i;
+  ExtensionType = ((extensionType) => {
+    extensionType.Application = "application";
+    extensionType.WebGLPipes = "webgl-pipes";
+    extensionType.WebGLPipesAdaptor = "webgl-pipes-adaptor";
+    extensionType.WebGLSystem = "webgl-system";
+    extensionType.WebGLLoader = "webgl-loader";
+    extensionType.WebGPUPipes = "webgpu-pipes";
+    extensionType.WebGPUPipesAdaptor = "webgpu-pipes-adaptor";
+    extensionType.WebGPUSystem = "webgpu-system";
+    extensionType.WebGPULoader = "webgpu-loader";
+    extensionType.CanvasSystem = "canvas-system";
+    extensionType.CanvasPipesAdaptor = "canvas-pipes-adaptor";
+    extensionType.CanvasPipes = "canvas-pipes";
+    extensionType.CanvasLoader = "canvas-loader";
+    extensionType.Asset = "asset";
+    extensionType.LoadParser = "load-parser";
+    extensionType.ResolveParser = "resolve-parser";
+    extensionType.CacheParser = "cache-parser";
+    extensionType.DetectionParser = "detection-parser";
+    extensionType.MaskEffect = "mask-effect";
+    extensionType.BlendMode = "blend-mode";
+    extensionType.TextureSource = "texture-source";
+    extensionType.TextureUploaderWebGL = "texture-uploader-webgl";
+    extensionType.TextureUploaderWebGPU = "texture-uploader-webgpu";
+    extensionType.Environment = "environment";
+    extensionType.ShapeBuilder = "shape-builder";
+    extensionType.Batcher = "batcher";
+    return extensionType;
   })(ExtensionType || {});
   normalizeExtension = __name((extension) => {
     if (typeof extension == "function" || (typeof extension == "object" && extension.extension)) {

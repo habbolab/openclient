@@ -3,8 +3,8 @@ var BundleProductContainer = class extends ProductContainer {
     __name(this, "BundleProductContainer");
   }
   _dealIconBitmap;
-  constructor(unknownIHabboCatalog1, t, catalog) {
-    super(unknownIHabboCatalog1, t, catalog);
+  constructor(unknownIHabboCatalog1, products, catalog) {
+    super(unknownIHabboCatalog1, products, catalog);
     let picDealIconNarrow = catalog.assets.getAssetByName("ctlg_pic_deal_icon_narrow");
     this._dealIconBitmap = picDealIconNarrow?.content?.clone() ?? new BitmapData(1, 1, true, 16777215);
   }
@@ -39,12 +39,12 @@ var BundleProductContainer = class extends ProductContainer {
       bundleCounter.caption = count.toString();
     }
   }
-  select(productGridItem, t) {}
+  select(productGridItem, selected) {}
   startDragAndDrop(productGridItem) {
     return false;
   }
-  set view(e) {
-    super.view = e;
+  set view(view) {
+    super.view = view;
     this.setBundleCounter(999);
   }
   get view() {

@@ -39,11 +39,11 @@ var HcOnboardingBackground = class extends FlashSprite {
       this._lines.graphics.endFill();
     }
   }
-  onAddedToStage = __name((e) => {
+  onAddedToStage = __name((event) => {
     this._lines = new FlashSprite();
     this._backgroundTileBitmap = getOnboardingBitmapData("hitchTile_png");
     this.addChild(this._lines);
     this.resize();
   }, "onAddedToStage");
-  handleRemovedFromStage = __name((e) => {}, "handleRemovedFromStage");
+  handleRemovedFromStage = __name((event) => {}, "handleRemovedFromStage");
 };

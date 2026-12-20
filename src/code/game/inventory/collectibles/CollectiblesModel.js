@@ -59,21 +59,21 @@ var CollectiblesModel = class {
   }
   initCollectibles(map) {
     let keys = map.getKeys();
-    let keys2 = this._items.getKeys();
+    let currentKeys = this._items.getKeys();
     let removedItems = [];
     let addedItems = [];
-    for (let o of keys2)
-      if (!keys.includes(o)) {
-        let removed = this._items.remove(o);
+    for (let key of currentKeys)
+      if (!keys.includes(key)) {
+        let removed = this._items.remove(key);
         if (removed != null) {
           removedItems.push(removed);
         }
       }
-    for (let o of keys)
-      if (!keys2.includes(o)) {
-        let value = map.getValue(o);
+    for (let key of keys)
+      if (!currentKeys.includes(key)) {
+        let value = map.getValue(key);
         if (value != null) {
-          this._items.add(o, value);
+          this._items.add(key, value);
           addedItems.push(value);
         }
       }

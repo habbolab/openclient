@@ -155,12 +155,12 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
       this.openGroupInfo(groupId);
     }
   }
-  showGroupBadgeInfo(e, groupId) {
+  showGroupBadgeInfo(isOwn, groupId) {
     this.openGroupInfo(groupId);
     this.send(new EventLogMessageComposer(HabboGroupsManager.GROUPS_TRACKING_CATEGORY, `${groupId}`, "badge clicked"));
   }
-  showBadgeLeaderboard(e, t = -1, r = 0) {
-    this._badgeLeaderboardController?.showBadgeLeaderboard(e, t, r);
+  showBadgeLeaderboard(type, rarity = -1, page = 0) {
+    this._badgeLeaderboardController?.showBadgeLeaderboard(type, rarity, page);
   }
   openGroupInfo(groupId) {
     this.send(new GetHabboGroupDetailsMessageComposer(groupId, true));
@@ -186,8 +186,8 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   openGroupForum(groupId) {
     this.createLinkEvent(`groupforum/${groupId}`);
   }
-  updateVisibleExtendedProfile(e) {
-    this._extendedProfileWindowCtrl?.updateVisibleExtendedProfile(e);
+  updateVisibleExtendedProfile(userId) {
+    this._extendedProfileWindowCtrl?.updateVisibleExtendedProfile(userId);
   }
   showExtendedProfile(userId) {
     this.send(new GetExtendedProfileMessageComposer(userId));
@@ -195,7 +195,7 @@ var HabboGroupsManager = class HabboGroupsManager extends Component {
   openCatalog(pageName) {
     this._catalog?.openCatalogPage(pageName);
   }
-  openVipPurchase(e) {
+  openVipPurchase(source) {
     this._catalog?.openClubCenter();
   }
   trackGoogle(category, action, value = -1) {

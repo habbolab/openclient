@@ -13,14 +13,14 @@ var FriendRequests = class {
   }
   clearAndUpdateView(keepOpen) {
     let toRemove = [];
-    for (let r of this._requests)
-      if (!keepOpen || r.state !== FriendListFriendRequest.STATE_OPEN) {
-        toRemove.push(r);
+    for (let request of this._requests)
+      if (!keepOpen || request.state !== FriendListFriendRequest.STATE_OPEN) {
+        toRemove.push(request);
       }
-    for (let r of toRemove) {
-      Util.remove(this._requests, r);
-      this._deps.view?.removeRequest(r);
-      r.dispose();
+    for (let request of toRemove) {
+      Util.remove(this._requests, request);
+      this._deps.view?.removeRequest(request);
+      request.dispose();
     }
     this.refreshShading();
   }

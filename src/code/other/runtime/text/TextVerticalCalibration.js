@@ -84,10 +84,10 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     });
     return averagedScaleY;
   }
-  createDownscaleTransform(e, t, renderScale, scaleY) {
+  createDownscaleTransform(baselineY, baselineShift, renderScale, scaleY) {
     let clampedScale = Math.max(1, renderScale);
     let inverseScale = 1 / clampedScale;
-    let difference = TextVerticalCalibration.positiveDifference(e, t);
+    let difference = TextVerticalCalibration.positiveDifference(baselineY, baselineShift);
     return {
       scaleX: inverseScale,
       scaleY,
@@ -150,9 +150,9 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     let clampedSubtrahend = Math.max(0, subtrahend);
     return Math.max(0, clampedMinuend - clampedSubtrahend);
   }
-  static computeProbeOffsetY(e, renderScale, scaleY) {
+  static computeProbeOffsetY(difference, renderScale, scaleY) {
     let scale = Math.max(1, renderScale);
-    let offset = Math.max(0, (e * scale) / scale);
+    let offset = Math.max(0, (difference * scale) / scale);
     return offset - offset * scale * scaleY;
   }
   static inverseScale(renderScale) {
@@ -182,19 +182,19 @@ var TextVerticalCalibration = class TextVerticalCalibration {
       Math.max(1, Math.ceil(height * supersampleScale)),
     );
     let canvasContext2d = getCanvasContext2d(canvasSurface);
-    let canvasSurface2 = createCanvasSurface(
+    let renderSurface = createCanvasSurface(
       Math.max(1, Math.ceil(width * renderScale)),
       Math.max(1, Math.ceil(height * renderScale)),
     );
-    let canvasContext2d2 = getCanvasContext2d(canvasSurface2);
-    let canvasSurface3 = createCanvasSurface(width, height);
-    let canvasContext2d3 = getCanvasContext2d(canvasSurface3);
+    let canvasContext2d2 = getCanvasContext2d(renderSurface);
+    let baseSurface = createCanvasSurface(width, height);
+    let canvasContext2d3 = getCanvasContext2d(baseSurface);
     if (
       canvasSurface == null ||
       canvasContext2d == null ||
-      canvasSurface2 == null ||
+      renderSurface == null ||
       canvasContext2d2 == null ||
-      canvasSurface3 == null ||
+      baseSurface == null ||
       canvasContext2d3 == null
     )
       return null;
@@ -205,7 +205,7 @@ var TextVerticalCalibration = class TextVerticalCalibration {
       baselineShiftOverride ?? this._baselineShiftByKey.get(this.getCacheKey(options)) ?? 0,
     );
     let difference = TextVerticalCalibration.positiveDifference(baselineY, baselineShift);
-    let scaledHeight = canvasSurface2.height * scaleY;
+    let scaledHeight = renderSurface.height * scaleY;
     let offsetY = TextVerticalCalibration.computeProbeOffsetY(difference, renderScale, scaleY);
     canvasContext2d.setTransform(1, 0, 0, 1, 0, 0);
     canvasContext2d.clearRect(0, 0, canvasSurface.width, canvasSurface.height);
@@ -217,19 +217,19 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     canvasContext2d.fillStyle = "#ffffff";
     canvasContext2d.fillText(TextVerticalCalibration.PROBE_GLYPH, glyphX, baselineY);
     canvasContext2d2.setTransform(1, 0, 0, 1, 0, 0);
-    canvasContext2d2.clearRect(0, 0, canvasSurface2.width, canvasSurface2.height);
+    canvasContext2d2.clearRect(0, 0, renderSurface.width, renderSurface.height);
     canvasContext2d2.fillStyle = "#000000";
-    canvasContext2d2.fillRect(0, 0, canvasSurface2.width, canvasSurface2.height);
+    canvasContext2d2.fillRect(0, 0, renderSurface.width, renderSurface.height);
     canvasContext2d2.imageSmoothingEnabled = true;
     canvasContext2d2.imageSmoothingQuality = "high";
-    canvasContext2d2.drawImage(canvasSurface, 0, 0, canvasSurface2.width, canvasSurface2.height);
+    canvasContext2d2.drawImage(canvasSurface, 0, 0, renderSurface.width, renderSurface.height);
     canvasContext2d3.setTransform(1, 0, 0, 1, 0, 0);
     canvasContext2d3.clearRect(0, 0, width, height);
     canvasContext2d3.fillStyle = "#000000";
     canvasContext2d3.fillRect(0, 0, width, height);
     canvasContext2d3.imageSmoothingEnabled = true;
     canvasContext2d3.imageSmoothingQuality = "high";
-    canvasContext2d3.drawImage(canvasSurface2, 0, offsetY, width, scaledHeight);
+    canvasContext2d3.drawImage(renderSurface, 0, offsetY, width, scaledHeight);
     return canvasContext2d3.getImageData(0, 0, width, height);
   }
   static measureProbeGlyph(font) {
@@ -292,8 +292,8 @@ var TextVerticalCalibration = class TextVerticalCalibration {
     return strongest;
   }
   static scanColumnForInk(image, column, startRow, step, threshold) {
-    for (let o = startRow; o >= 0 && o < image.height; o += step)
-      if (TextVerticalCalibration.luminanceAt(image, column, o) > threshold) return o;
+    for (let row = startRow; row >= 0 && row < image.height; row += step)
+      if (TextVerticalCalibration.luminanceAt(image, column, row) > threshold) return row;
     return -1;
   }
   static luminanceAt(image, x, y) {
@@ -380,9 +380,9 @@ var TextVerticalCalibration = class TextVerticalCalibration {
   static roundScaleKey(scale) {
     return Math.round(scale * 1e12) / 1e12;
   }
-  logCalibration(cacheKey, scaleY, fromCache, a) {
+  logCalibration(cacheKey, scaleY, fromCache, details) {
     if (!(!TextVerticalCalibration.LOG_CALIBRATION || typeof console > "u")) {
-      console.info("[FlashTextVerticalCalibration]", { cacheKey, scaleY, fromCache, ...a });
+      console.info("[FlashTextVerticalCalibration]", { cacheKey, scaleY, fromCache, ...details });
     }
   }
 };

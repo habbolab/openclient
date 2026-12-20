@@ -89,20 +89,20 @@ var WindowRendererItem = class WindowRendererItem {
       if (!graphicContext.visible) {
         graphicContext.visible = true;
       }
-      let T = windowModel.testParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING);
-      let k = measureResizeProfile(
+      let forceClipping = windowModel.testParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING);
+      let resizedBitmapData = measureResizeProfile(
         "WindowRendererItem.render.setDrawRegion",
         () =>
           graphicContext.setDrawRegion(
             windowModel.renderingRectangle,
             !windowModel.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT),
-            T ? maskRect : null,
+            forceClipping ? maskRect : null,
           ),
         "byPhaseWindow",
         withNameSuffix("WindowRendererItem.render.setDrawRegion"),
       );
-      if (k != null) {
-        bitmapData = k;
+      if (resizedBitmapData != null) {
+        bitmapData = resizedBitmapData;
         this._refresh = true;
         concreteContext?.invalidateDropShadow();
       } else if (ownsGraphicContext) {
@@ -218,13 +218,13 @@ var WindowRendererItem = class WindowRendererItem {
             withNameSuffix("WindowRendererItem.render.skinDraw"),
           );
         }
-        let T = BlendMode.NORMAL;
+        let blendMode = BlendMode.NORMAL;
         if (windowModel.tags != null)
-          for (let k of windowModel.tags)
-            if (k.indexOf("BLEND_") === 0) {
-              T = k.substring(6).toLowerCase();
+          for (let tag of windowModel.tags)
+            if (tag.indexOf("BLEND_") === 0) {
+              blendMode = tag.substring(6).toLowerCase();
             }
-        if ((windowModel.blend < 1 || T !== BlendMode.NORMAL) && !ownsGraphicContext) {
+        if ((windowModel.blend < 1 || blendMode !== BlendMode.NORMAL) && !ownsGraphicContext) {
           WindowRendererItem.MATRIX.tx = drawLocation.x - clipRegion.x;
           WindowRendererItem.MATRIX.ty = drawLocation.y - clipRegion.y;
           WindowRendererItem.COLOR_TRANSFORM.redMultiplier = 1;
@@ -243,7 +243,7 @@ var WindowRendererItem = class WindowRendererItem {
                 this._buffer,
                 WindowRendererItem.MATRIX,
                 WindowRendererItem.COLOR_TRANSFORM,
-                T,
+                blendMode,
                 clipRegion,
                 false,
               );
@@ -495,14 +495,14 @@ var WindowRendererItem = class WindowRendererItem {
       WindowRendererItem._liveResizeSettleTimer = null;
       let rootWindows = Array.from(WindowRendererItem._liveResizeRootWindows);
       WindowRendererItem._liveResizeRootWindows.clear();
-      for (let t of WindowRendererItem._liveResizeItems) {
-        t._liveResizeActive = false;
-        t._liveResizeSettling = true;
+      for (let item of WindowRendererItem._liveResizeItems) {
+        item._liveResizeActive = false;
+        item._liveResizeSettling = true;
       }
       WindowRendererItem._liveResizeItems.clear();
-      for (let t of rootWindows)
-        if (!t.disposed) {
-          t.context?.invalidate(t, null, WindowRedrawFlag.REDRAW);
+      for (let rootWindow of rootWindows)
+        if (!rootWindow.disposed) {
+          rootWindow.context?.invalidate(rootWindow, null, WindowRedrawFlag.REDRAW);
         }
     }, WindowRendererItem.LIVE_RESIZE_SETTLE_MS);
   }

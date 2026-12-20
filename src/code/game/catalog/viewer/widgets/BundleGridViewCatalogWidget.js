@@ -22,7 +22,7 @@ var BundleGridViewCatalogWidget = class extends CatalogWidget {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
     super.dispose();
   }
-  select(productGridItem, t) {}
+  select(productGridItem, updateColours) {}
   startDragAndDrop(productGridItem) {
     return false;
   }

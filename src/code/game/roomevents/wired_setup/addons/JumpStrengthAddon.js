@@ -45,7 +45,7 @@ var JumpStrengthAddon = class extends DefaultAddonType {
     );
     wiredUIBuilder.addElements(this._section1);
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
   mergedSelections() {
@@ -54,13 +54,13 @@ var JumpStrengthAddon = class extends DefaultAddonType {
   setMergedType(index, target) {
     this._section1.target = target;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._section1.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   get forceHidePickFurniInstructions() {

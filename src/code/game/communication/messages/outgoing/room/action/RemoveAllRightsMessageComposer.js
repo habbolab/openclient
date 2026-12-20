@@ -3,8 +3,8 @@ var RemoveAllRightsMessageComposer = class {
     __name(this, "RemoveAllRightsMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(flatId) {
+    this._data.push(flatId);
   }
   get disposed() {
     return false;

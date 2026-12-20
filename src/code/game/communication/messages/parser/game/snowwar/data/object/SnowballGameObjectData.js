@@ -6,8 +6,8 @@ var SnowballGameObjectData = class SnowballGameObjectData extends SnowWarGameObj
   static TRAJECTORY_LONG_LOB = 2;
   static TRAJECTORY_QUICK_THROW = 0;
   static TRAJECTORY_SHORT_LOB = 1;
-  constructor(e, t) {
-    super(e, t);
+  constructor(objectType, objectId) {
+    super(objectType, objectId);
   }
   parse(wrapper) {
     this.parseVariables(wrapper, SnowballGameObjectData.NUMBER_OF_VARIABLES);

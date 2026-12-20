@@ -2,8 +2,8 @@ var FirstProductSelectorCatalogWidget = class extends CatalogWidget {
   static {
     __name(this, "FirstProductSelectorCatalogWidget");
   }
-  constructor(e) {
-    super(e);
+  constructor(window) {
+    super(window);
   }
   init() {
     return super.init()

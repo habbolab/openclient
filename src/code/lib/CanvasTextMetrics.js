@@ -91,9 +91,9 @@ var initCanvasTextMetrics = __esm(() => {
       let lineWidths = new Array(lines.length);
       let maxLineWidth = 0;
       for (let i = 0; i < lines.length; i++) {
-        let T = CanvasTextMetrics._measureText(lines[i], style.letterSpacing, context);
-        lineWidths[i] = T;
-        maxLineWidth = Math.max(maxLineWidth, T);
+        let lineWidth = CanvasTextMetrics._measureText(lines[i], style.letterSpacing, context);
+        lineWidths[i] = lineWidth;
+        maxLineWidth = Math.max(maxLineWidth, lineWidth);
       }
       let width = style._stroke?.width ?? 0;
       let lineHeight = style.lineHeight || fontProperties.fontSize;
@@ -247,12 +247,12 @@ var initCanvasTextMetrics = __esm(() => {
       return (text) => {
         let segments = segmenter.segment(text);
         let graphemes = [];
-        let a = 0;
-        for (let segmentData of segments) graphemes[a++] = segmentData.segment;
+        let index = 0;
+        for (let segmentData of segments) graphemes[index++] = segmentData.segment;
         return graphemes;
       };
     }
-    return (i) => [...i];
+    return (text) => [...text];
   })();
   CanvasTextMetrics.experimentalLetterSpacing = false;
   CanvasTextMetrics._fonts = {};

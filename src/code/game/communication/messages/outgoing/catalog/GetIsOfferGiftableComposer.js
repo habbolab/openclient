@@ -3,8 +3,8 @@ var GetIsOfferGiftableComposer = class {
     __name(this, "GetIsOfferGiftableComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(offerId) {
+    this._data.push(offerId);
   }
   getMessageArray() {
     return this._data ?? [];

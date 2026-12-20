@@ -59,11 +59,13 @@ var VariableValue = class VariableValue extends DefaultConditionType {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
     this._section3.onEditInitialized();
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE && e === 1 ? this._section3.referenceVariableOnTarget : false;
+  isInputSourceDisabled(selectionIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && selectionIndex === 1
+      ? this._section3.referenceVariableOnTarget
+      : false;
   }
-  static variableSelectionFilter(e) {
-    return e.hasValue;
+  static variableSelectionFilter(variable) {
+    return variable.hasValue;
   }
   get inputMode() {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
@@ -102,8 +104,8 @@ var VariableValue = class VariableValue extends DefaultConditionType {
     );
     wiredUIBuilder.addElements(this._section1, this._section2, this._section3);
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.sources.merged.title.variables"
       : "wiredfurni.params.sources.merged.title.variables_reference";
   }
@@ -113,8 +115,8 @@ var VariableValue = class VariableValue extends DefaultConditionType {
       [1, 1],
     ];
   }
-  setMergedType(e, variableTarget) {
-    if (e === 0) {
+  setMergedType(selectionIndex, variableTarget) {
+    if (selectionIndex === 0) {
       this._variableTarget = variableTarget;
       this._picker.variableTarget = this._variableTarget;
       this._section3.primaryTarget = this._variableTarget;
@@ -122,13 +124,13 @@ var VariableValue = class VariableValue extends DefaultConditionType {
       this._section3.target = variableTarget;
     }
   }
-  getMergedType(e) {
-    return e === 0 ? this._variableTarget : this._section3.target;
+  getMergedType(selectionIndex) {
+    return selectionIndex === 0 ? this._variableTarget : this._section3.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   advancedAlwaysVisible() {

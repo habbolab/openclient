@@ -310,23 +310,23 @@ var VariableManagementDetailView = class VariableManagementDetailView {
     let data = this._controller.data;
     let variables = [];
     let habboMap = new HabboMap();
-    for (let s of data.variableStorage) {
-      let o = this._controller.variablesById[s.variableId];
-      if (o != null) {
-        variables.push(o);
-        habboMap.add(o.variableId, s.value);
+    for (let storageEntry of data.variableStorage) {
+      let variable = this._controller.variablesById[storageEntry.variableId];
+      if (variable != null) {
+        variables.push(variable);
+        habboMap.add(variable.variableId, storageEntry.value);
       }
     }
     RoomEventsUtil.sortVariables(variables);
     let tableObjects = [];
-    for (let s of variables) {
-      if (s.isInvisible) continue;
-      let o = this.hasWritePermission && s.hasValue && s.canWriteValue;
+    for (let variable of variables) {
+      if (variable.isInvisible) continue;
+      let canModify = this.hasWritePermission && variable.hasValue && variable.canWriteValue;
       tableObjects.push(
         new VariableValueTableObject(
-          s,
-          habboMap.getValue(s.variableId),
-          o,
+          variable,
+          habboMap.getValue(variable.variableId),
+          canModify,
           false,
           this._controller.localizationManager,
         ),

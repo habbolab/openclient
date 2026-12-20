@@ -70,9 +70,9 @@ var ProductGridItem = class ProductGridItem {
       itemHilight.visible = true;
       return;
     }
-    let childByName = this._view.getChildByName(ProductGridItem.GRID_ITEM_BORDER);
-    if (childByName != null) {
-      childByName.style = HabboWindowStyle.DEFAULT;
+    let border = this._view.getChildByName(ProductGridItem.GRID_ITEM_BORDER);
+    if (border != null) {
+      border.style = HabboWindowStyle.DEFAULT;
     }
   }
   deactivate() {
@@ -82,9 +82,9 @@ var ProductGridItem = class ProductGridItem {
       itemHilight.visible = false;
       return;
     }
-    let childByName = this._view.getChildByName(ProductGridItem.GRID_ITEM_BORDER);
-    if (childByName != null) {
-      childByName.style = HabboWindowStyle.SHINY;
+    let border = this._view.getChildByName(ProductGridItem.GRID_ITEM_BORDER);
+    if (border != null) {
+      border.style = HabboWindowStyle.SHINY;
     }
   }
   get useWideView() {

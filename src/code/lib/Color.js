@@ -75,28 +75,28 @@ var initColor = __esm(() => {
       return sourceA === sourceB;
     }
     toRgba() {
-      let [components, components2, components3, alpha] = this._components;
-      return { r: components, g: components2, b: components3, a: alpha };
+      let [red, green, blue, alpha] = this._components;
+      return { r: red, g: green, b: blue, a: alpha };
     }
     toRgb() {
-      let [components, components2, components3] = this._components;
-      return { r: components, g: components2, b: components3 };
+      let [red, green, blue] = this._components;
+      return { r: red, g: green, b: blue };
     }
     toRgbaString() {
       let [red, green, blue] = this.toUint8RgbArray();
       return `rgba(${red},${green},${blue},${this.alpha})`;
     }
     toUint8RgbArray(out) {
-      let [components, components2, components3] = this._components;
+      let [red, green, blue] = this._components;
       if (!this._arrayRgb) {
         this._arrayRgb = [];
       }
       if (!out) {
         out = this._arrayRgb;
       }
-      out[0] = Math.round(components * 255);
-      out[1] = Math.round(components2 * 255);
-      out[2] = Math.round(components3 * 255);
+      out[0] = Math.round(red * 255);
+      out[1] = Math.round(green * 255);
+      out[2] = Math.round(blue * 255);
       return out;
     }
     toArray(out) {
@@ -106,10 +106,10 @@ var initColor = __esm(() => {
       if (!out) {
         out = this._arrayRgba;
       }
-      let [components, components2, components3, alpha] = this._components;
-      out[0] = components;
-      out[1] = components2;
-      out[2] = components3;
+      let [red, green, blue, alpha] = this._components;
+      out[0] = red;
+      out[1] = green;
+      out[2] = blue;
       out[3] = alpha;
       return out;
     }
@@ -120,10 +120,10 @@ var initColor = __esm(() => {
       if (!out) {
         out = this._arrayRgb;
       }
-      let [components, components2, components3] = this._components;
-      out[0] = components;
-      out[1] = components2;
-      out[2] = components3;
+      let [red, green, blue] = this._components;
+      out[0] = red;
+      out[1] = green;
+      out[2] = blue;
       return out;
     }
     toNumber() {
@@ -138,10 +138,10 @@ var initColor = __esm(() => {
       return (int >> 16) + (int & 65280) + ((int & 255) << 16);
     }
     multiply(value) {
-      let [components, components2, components3, alpha] = Color._temp.setValue(value)._components;
-      this._components[0] *= components;
-      this._components[1] *= components2;
-      this._components[2] *= components3;
+      let [red, green, blue, alpha] = Color._temp.setValue(value)._components;
+      this._components[0] *= red;
+      this._components[1] *= green;
+      this._components[2] *= blue;
       this._components[3] *= alpha;
       this._refreshInt();
       this._value = null;
@@ -190,10 +190,10 @@ var initColor = __esm(() => {
       let blue;
       let alpha;
       if ((typeof value == "number" || value instanceof Number) && value >= 0 && value <= 16777215) {
-        let o = value;
-        red = ((o >> 16) & 255) / 255;
-        green = ((o >> 8) & 255) / 255;
-        blue = (o & 255) / 255;
+        let rgb = value;
+        red = ((rgb >> 16) & 255) / 255;
+        green = ((rgb >> 8) & 255) / 255;
+        blue = (rgb & 255) / 255;
         alpha = 1;
       } else if ((Array.isArray(value) || value instanceof Float32Array) && value.length >= 3 && value.length <= 4) {
         value = this._clamp(value);
@@ -216,9 +216,9 @@ var initColor = __esm(() => {
             value = `#${match[2]}`;
           }
         }
-        let o = colord(value);
-        if (o.isValid()) {
-          ({ r: red, g: green, b: blue, a: alpha } = o.rgba);
+        let parsedColor = colord(value);
+        if (parsedColor.isValid()) {
+          ({ r: red, g: green, b: blue, a: alpha } = parsedColor.rgba);
           red /= 255;
           green /= 255;
           blue /= 255;
@@ -234,8 +234,8 @@ var initColor = __esm(() => {
     }
     _refreshInt() {
       this._clamp(this._components);
-      let [components, components2, components3] = this._components;
-      this._int = ((components * 255) << 16) + ((components2 * 255) << 8) + ((components3 * 255) | 0);
+      let [red, green, blue] = this._components;
+      this._int = ((red * 255) << 16) + ((green * 255) << 8) + ((blue * 255) | 0);
     }
     _clamp(value, min = 0, max = 1) {
       return typeof value == "number"

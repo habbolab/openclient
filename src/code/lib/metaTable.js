@@ -57,8 +57,8 @@ function makeSfntTable(tables) {
       tableFields.push({ name: "padding", type: "BYTE", value: 0 });
     }
   }
-  tableRecords.sort(function (l, b) {
-    return l.value.tag > b.value.tag ? 1 : -1;
+  tableRecords.sort(function (recordA, recordB) {
+    return recordA.value.tag > recordB.value.tag ? 1 : -1;
   });
   sfnt.fields = sfnt.fields.concat(tableRecords);
   sfnt.fields = sfnt.fields.concat(tableFields);
@@ -187,11 +187,11 @@ function fontToSfntTable(font) {
   var hmtx = hmtxTable.make(font.glyphs);
   var cmapTable = cmap.make(font.glyphs);
   var englishName = font.getEnglishName("fontFamily");
-  var englishName2 = font.getEnglishName("fontSubfamily");
-  var fullName = englishName + " " + englishName2;
+  var subfamilyName = font.getEnglishName("fontSubfamily");
+  var fullName = englishName + " " + subfamilyName;
   var postScriptName = font.getEnglishName("postScriptName");
   if (!postScriptName) {
-    postScriptName = englishName.replace(/\s/g, "") + "-" + englishName2;
+    postScriptName = englishName.replace(/\s/g, "") + "-" + subfamilyName;
   }
   var names = {};
   for (var nameKey in font.names) names[nameKey] = font.names[nameKey];
@@ -215,7 +215,7 @@ function fontToSfntTable(font) {
     version: font.getEnglishName("version"),
     fullName,
     familyName: englishName,
-    weightName: englishName2,
+    weightName: subfamilyName,
     postScriptName,
     unitsPerEm: font.unitsPerEm,
     fontBBox: [0, fontMetrics.yMin, fontMetrics.ascender, fontMetrics.advanceWidthMax],

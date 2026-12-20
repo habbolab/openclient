@@ -320,8 +320,8 @@ var GroupForumController = class GroupForumController extends Component {
   getThreadLastReadMessageIndex(threadId) {
     let value = this._lastReadMessageIndexByThread.getValue(threadId);
     if (value != null) return Number(value);
-    let value2 = this._threadsListData?.threadsById.getValue(threadId) ?? null;
-    return value2 != null ? value2.nMessages - value2.nUnreadMessages - 1 : -1;
+    let threadData = this._threadsListData?.threadsById.getValue(threadId) ?? null;
+    return threadData != null ? threadData.nMessages - threadData.nUnreadMessages - 1 : -1;
   }
   updateUnreadMessageCounts(latestReadMessageId, threadId, messageIndex) {
     if (latestReadMessageId > this._latestReadMessageId) {

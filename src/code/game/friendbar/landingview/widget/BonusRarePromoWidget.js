@@ -49,17 +49,17 @@ var BonusRarePromoWidget = class {
   productDataReady() {
     this.refreshContent();
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     this.refreshContent();
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   set settings(commonWidgetSettings) {
     WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
   requestBonusRareInfo() {
     this._landingView?.communicationManager?.connection?.send(new GetBonusRareInfoMessageComposer());
   }
-  onRoomEngineInitialized = __name((e) => {
+  onRoomEngineInitialized = __name((event) => {
     this.refreshContent();
   }, "onRoomEngineInitialized");
   refreshContent() {

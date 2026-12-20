@@ -3,8 +3,8 @@ function transformVertices(vertices, matrix, offset, stride, size) {
   let matrixB = matrix.b;
   let matrixC = matrix.c;
   let matrixD = matrix.d;
-  let tx = matrix.tx;
-  let ty = matrix.ty;
+  let matrixTx = matrix.tx;
+  let matrixTy = matrix.ty;
   if (!offset) {
     offset = 0;
   }
@@ -18,8 +18,8 @@ function transformVertices(vertices, matrix, offset, stride, size) {
   for (let i = 0; i < size; i++) {
     let x = vertices[index];
     let y = vertices[index + 1];
-    vertices[index] = matrixA * x + matrixC * y + tx;
-    vertices[index + 1] = matrixB * x + matrixD * y + ty;
+    vertices[index] = matrixA * x + matrixC * y + matrixTx;
+    vertices[index + 1] = matrixB * x + matrixD * y + matrixTy;
     index += stride;
   }
 }

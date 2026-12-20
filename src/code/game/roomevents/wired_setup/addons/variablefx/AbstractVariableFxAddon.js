@@ -171,12 +171,12 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
       this._visualizationSettingsPreset?.refreshPreview();
     }
   }
-  currentState(e = false) {
+  currentState(finalize = false) {
     if (this._visualizationSettingsPreset != null) {
       this._visualizationSettingsPreset.applyToState(this._state);
       this._valueRangePreset.applyToState(this._state);
       this._visibilitySettingsPreset.applyToState(this._state);
-      this._advancedRangePreset.applyToState(this._state, e);
+      this._advancedRangePreset.applyToState(this._state, finalize);
       this._state.stackOrder = this._stackOrderInput.value;
       this._state.sanitize();
     }

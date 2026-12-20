@@ -100,9 +100,9 @@ var ForumSettingsView = class ForumSettingsView {
       if (selectableByName != null) {
         selectableByName.disable();
         selectableByName.blend = ForumSettingsView.DISABLED_BLEND;
-        let childByName = selectorWindow.parent?.findChildByName(`label${i}`);
-        if (childByName != null) {
-          childByName.blend = ForumSettingsView.DISABLED_BLEND;
+        let label = selectorWindow.parent?.findChildByName(`label${i}`);
+        if (label != null) {
+          label.blend = ForumSettingsView.DISABLED_BLEND;
         }
       }
     }
@@ -111,9 +111,9 @@ var ForumSettingsView = class ForumSettingsView {
       if (selectableByName != null) {
         selectableByName.enable();
         selectableByName.blend = 1;
-        let childByName = selectorWindow.parent?.findChildByName(`label${i}`);
-        if (childByName != null) {
-          childByName.blend = 1;
+        let label = selectorWindow.parent?.findChildByName(`label${i}`);
+        if (label != null) {
+          label.blend = 1;
         }
         if (i === state) {
           selectorWindow.setSelected(selectableByName);

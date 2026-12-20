@@ -19,8 +19,8 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
   _highlightHeight = 0;
   _callback = null;
   _highlightType = RoomAreaHighlightType.HIGHLIGHT_BRIGHTEN;
-  onRoomObjectAddedEvent = __name((e) => {
-    this.onRoomObjectAdded(e);
+  onRoomObjectAddedEvent = __name((roomEngineObjectEvent) => {
+    this.onRoomObjectAdded(roomEngineObjectEvent);
   }, "onRoomObjectAddedEvent");
   constructor(roomEngine) {
     this._roomEngine = roomEngine;

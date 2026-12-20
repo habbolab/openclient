@@ -12,8 +12,8 @@ var CategoryData = class CategoryData {
     this._paletteIndexes = [];
   }
   dispose() {
-    for (let e of this._parts) e.dispose();
-    for (let e of this._palettes) for (let colorItem of e) colorItem.dispose();
+    for (let part of this._parts) part.dispose();
+    for (let palette of this._palettes) for (let colorItem of palette) colorItem.dispose();
     this._parts = [];
     this._palettes = [];
     this._selectedPartIndex = -1;

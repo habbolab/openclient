@@ -121,8 +121,8 @@ var CinematicSpeechView = class CinematicSpeechView {
     this.avatar.widget.direction = r2b1c7a1717e3fb ? ImageDirectionEnum.SOUTH_WEST : ImageDirectionEnum.SOUTH_EAST;
     this._r9aefcbb5a25840 = -1;
   }
-  set _r7482004aecf242(e) {
-    this.nextButton.visible = this._r40e51d74e4b664 && e;
+  set _r7482004aecf242(canAdvance) {
+    this.nextButton.visible = this._r40e51d74e4b664 && canAdvance;
     this._window.interactiveCursorDisabled = !this.nextButton.visible;
   }
   get text() {
@@ -163,12 +163,16 @@ var CinematicSpeechView = class CinematicSpeechView {
       this._r3e7a72a697656e.width = windowWidth - 110;
       this._rbbb391cb83d563(20);
     }
-    for (let a = 19; a >= 14 && this._r3e7a72a697656e.textHeight + 76 + buttonRowHeight > viewport.height; a--)
-      this._rbbb391cb83d563(a);
+    for (
+      let fontSize = 19;
+      fontSize >= 14 && this._r3e7a72a697656e.textHeight + 76 + buttonRowHeight > viewport.height;
+      fontSize--
+    )
+      this._rbbb391cb83d563(fontSize);
     this._rd26cdeb6cd7d21 = [0];
-    for (let a of this._r13014e74706b6a.matchAll(/<[^>]+>|&(?:amp|lt|gt);|[\s\S]/g))
-      if (!a[0].startsWith("<")) {
-        this._rd26cdeb6cd7d21.push(a.index + a[0].length);
+    for (let token of this._r13014e74706b6a.matchAll(/<[^>]+>|&(?:amp|lt|gt);|[\s\S]/g))
+      if (!token[0].startsWith("<")) {
+        this._rd26cdeb6cd7d21.push(token.index + token[0].length);
       }
     this._r3e7a72a697656e.height = Math.ceil(this._r3e7a72a697656e.textHeight) + 6;
     this._r836348acd2ae72 =

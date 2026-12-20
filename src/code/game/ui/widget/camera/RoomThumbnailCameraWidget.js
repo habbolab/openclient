@@ -1,5 +1,5 @@
 var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
-  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, s, localizationManager, component) {
+  constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, host, localizationManager, component) {
     super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this._component = component;
     this.handler.widget = this;
@@ -43,7 +43,7 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
       this._imageWrapper?.height ?? 0,
     );
   }
-  update(t) {
+  update(deltaTime) {
     if (this._window == null || this._imageWrapper == null) return;
     if (this._imageWrapper.bitmap == null) {
       this._imageWrapper.bitmap = new BitmapData(this._imageWrapper.width, this._imageWrapper.height, false, 0);

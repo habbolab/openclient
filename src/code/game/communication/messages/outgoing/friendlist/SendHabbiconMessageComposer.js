@@ -3,10 +3,10 @@ var SendHabbiconMessageComposer = class {
     __name(this, "SendHabbiconMessageComposer");
   }
   _array = [];
-  constructor(e, t, r) {
-    this._array.push(e);
-    this._array.push(t);
-    this._array.push(r);
+  constructor(conversationId, habbiconId, confirmationId) {
+    this._array.push(conversationId);
+    this._array.push(habbiconId);
+    this._array.push(confirmationId);
   }
   getMessageArray() {
     return this._array;

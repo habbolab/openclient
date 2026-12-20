@@ -336,19 +336,19 @@ var RoomInfoViewCtrl = class {
   }
   setupLabelAndValue(containerName, captionName, valueName) {
     let container = this.find(containerName);
-    let childByName = container?.findChildByName(captionName);
-    if (!(container == null || childByName == null)) {
-      childByName.width = childByName.textWidth;
-      NavigatorUtil.moveChildrenToRow(container, [captionName, valueName], childByName.x, childByName.y, 3);
+    let captionWindow = container?.findChildByName(captionName);
+    if (!(container == null || captionWindow == null)) {
+      captionWindow.width = captionWindow.textWidth;
+      NavigatorUtil.moveChildrenToRow(container, [captionName, valueName], captionWindow.x, captionWindow.y, 3);
     }
   }
   addMouseClickListener(windowModel, callback) {
     windowModel?.addEventListener(WindowMouseEvent.CLICK, callback);
   }
   find(name) {
-    let childByName = this._window?.findChildByName(name) ?? null;
-    if (childByName == null) throw new Error(`Window element with name: ${name} cannot be found!`);
-    return childByName;
+    let element = this._window?.findChildByName(name) ?? null;
+    if (element == null) throw new Error(`Window element with name: ${name} cannot be found!`);
+    return element;
   }
   onAddFavouriteClick = __name((event) => {
     if (this._navigator?.data.enteredGuestRoom != null) {
@@ -468,14 +468,14 @@ var RoomInfoViewCtrl = class {
     this._navigator?.registerParameter("navigator.embed.src", "roomId", roomId);
     return this._navigator?.getText("navigator.embed.src") ?? "";
   }
-  onEmbedInfo = __name((event, t) => {
+  onEmbedInfo = __name((event, target) => {
     if (event.type === WindowMouseEvent.CLICK) {
       this._embedExpanded = !this._embedExpanded;
       this.refresh();
     }
   }, "onEmbedInfo");
-  onOwnerName = __name((event, t) => {
-    ExtendedProfileIcon.onEntry(event, t);
+  onOwnerName = __name((event, target) => {
+    ExtendedProfileIcon.onEntry(event, target);
     !(event.type !== WindowMouseEvent.CLICK || this._navigator?.data.enteredGuestRoom == null) &&
       (this._navigator.trackGoogle("roomInfo", "extendedProfile"),
       this._navigator.trackGoogle("extendedProfile", "navigator_roomInfo"),

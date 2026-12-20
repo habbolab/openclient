@@ -82,14 +82,17 @@ var PetsGridItem = class PetsGridItem {
   setPetImage(bitmapData) {
     let bitmap = this._window?.findChildByName("bitmap");
     if (bitmap == null || bitmapData == null) return;
-    let bitmapData2 = new BitmapData(bitmap.width, bitmap.height, true, 0);
-    bitmapData2.copyPixels(
+    let centeredBitmapData = new BitmapData(bitmap.width, bitmap.height, true, 0);
+    centeredBitmapData.copyPixels(
       bitmapData,
       bitmapData.rect,
-      new FlashPoint(bitmapData2.width / 2 - bitmapData.width / 2, bitmapData2.height / 2 - bitmapData.height / 2),
+      new FlashPoint(
+        centeredBitmapData.width / 2 - bitmapData.width / 2,
+        centeredBitmapData.height / 2 - bitmapData.height / 2,
+      ),
     );
     bitmap.bitmap?.dispose();
-    bitmap.bitmap = bitmapData2;
+    bitmap.bitmap = centeredBitmapData;
   }
   setUnseen(isUnseen) {
     if (this._isUnseen !== isUnseen) {

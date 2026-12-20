@@ -9,15 +9,15 @@ var WallPlane = class extends Plane {
     let planeVisualization = this.getPlaneVisualization(size);
     if (planeVisualization?.geometry == null) return null;
     let screenPoint = planeVisualization.geometry.getScreenPoint(new Vector3d(0, 0, 0));
-    let screenPoint2 = planeVisualization.geometry.getScreenPoint(
+    let heightScreenPoint = planeVisualization.geometry.getScreenPoint(
       new Vector3d(0, 0, height / planeVisualization.geometry.scale),
     );
-    let screenPoint3 = planeVisualization.geometry.getScreenPoint(
+    let widthScreenPoint = planeVisualization.geometry.getScreenPoint(
       new Vector3d(0, width / planeVisualization.geometry.scale, 0),
     );
-    if (screenPoint != null && screenPoint2 != null && screenPoint3 != null) {
-      width = Math.round(Math.abs(screenPoint.x - screenPoint3.x));
-      height = Math.round(Math.abs(screenPoint.y - screenPoint2.y));
+    if (screenPoint != null && heightScreenPoint != null && widthScreenPoint != null) {
+      width = Math.round(Math.abs(screenPoint.x - widthScreenPoint.x));
+      height = Math.round(Math.abs(screenPoint.y - heightScreenPoint.y));
     }
     return planeVisualization.render(bitmapData, width, height, normal, useTexture);
   }

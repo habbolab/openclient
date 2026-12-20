@@ -15,8 +15,8 @@ var URLLoader = class extends EventDispatcher {
     try {
       signal?.throwIfAborted();
       let headers = new Headers();
-      for (let f of request.requestHeaders) headers.set(f.name, f.value);
-      let a = {
+      for (let header of request.requestHeaders) headers.set(header.name, header.value);
+      let fetchOptions = {
         method: request.method,
         headers,
         signal,
@@ -24,26 +24,26 @@ var URLLoader = class extends EventDispatcher {
       };
       if (request.method !== URLRequestMethod.GET && request.data != null) {
         if (typeof request.data == "string") {
-          a.body = request.data;
+          fetchOptions.body = request.data;
         } else {
           if (request.data instanceof URLVariables) {
-            a.body = request.data.toString();
+            fetchOptions.body = request.data.toString();
           } else {
-            a.body = JSON.stringify(request.data);
+            fetchOptions.body = JSON.stringify(request.data);
           }
         }
       }
       let isGet = request.method === URLRequestMethod.GET;
       let url = request.url;
       if (isGet && request.data != null) {
-        let f =
+        let queryString =
           request.data instanceof URLVariables ? request.data.toString() : new URLSearchParams(request.data).toString();
-        if (f.length > 0) {
-          url += url.includes("?") ? `&${f}` : `?${f}`;
+        if (queryString.length > 0) {
+          url += url.includes("?") ? `&${queryString}` : `?${queryString}`;
         }
       }
       let resolvedUrl = resolveHttpRequestUrl(url, isGet && !request.manageCookies);
-      let response = await fetch(resolvedUrl, a);
+      let response = await fetch(resolvedUrl, fetchOptions);
       signal?.throwIfAborted();
       this.dispatchEvent(new HTTPStatusEvent(HTTPStatusEvent.HTTP_STATUS, false, false, response.status));
       this.dispatchEvent(new FlashProgressEvent(FlashProgressEvent.PROGRESS, false, false, 0, 0));
@@ -62,7 +62,7 @@ var URLLoader = class extends EventDispatcher {
       this.dispatchEvent(new FlashProgressEvent(FlashProgressEvent.PROGRESS, false, false, 1, 1));
       this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
     } catch (error) {
-      let a =
+      let errorEvent =
         error instanceof IOErrorEvent
           ? error
           : new IOErrorEvent(
@@ -71,8 +71,8 @@ var URLLoader = class extends EventDispatcher {
               false,
               error instanceof Error ? error.message : String(error),
             );
-      this.dispatchEvent(a);
-      this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, a.text));
+      this.dispatchEvent(errorEvent);
+      this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, errorEvent.text));
     }
   }
 };

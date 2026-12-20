@@ -59,14 +59,14 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
   showPage() {
     this.clear();
     let start = this._page * GroupInviteFriendsView.PAGE_SIZE;
-    for (let r of this._filteredFriends.slice(start, start + GroupInviteFriendsView.PAGE_SIZE)) {
+    for (let friend of this._filteredFriends.slice(start, start + GroupInviteFriendsView.PAGE_SIZE)) {
       let row = GroupInviteFriendsView._r88860856850bc9.pop() ?? new GroupInviteFriendView(this._template);
-      row.initialize(this._controller, this._groupId, r);
+      row.initialize(this._controller, this._groupId, friend);
       this._rows.push(row);
       this.list.addListItem(row.window);
     }
     let rowWidth = this._template.width + (this.list.isScrollBarVisible ? 0 : 10);
-    for (let r of this._rows) r.window.width = rowWidth;
+    for (let row of this._rows) row.window.width = rowWidth;
     this.list.scrollV = 0;
     this.emptyText.visible = this._rows.length === 0;
     WindowUtils.disableSection(this.previousButton, this._page === 0);

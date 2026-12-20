@@ -1,11 +1,11 @@
 var ItemTypeTableObject = class ItemTypeTableObject {
-  constructor(chestItemType, localizedName, displayCode, a = "", rbfe288ce7df3d7) {
+  constructor(chestItemType, localizedName, displayCode, alternateName = "", rbfe288ce7df3d7) {
     this._chestItemType = chestItemType;
     this._localizedName = localizedName;
     this._displayCode = displayCode;
     this._rbfe288ce7df3d7 = rbfe288ce7df3d7;
     this._localizedNameLower = StringUtil.toAlphaNumericLow(localizedName, rbfe288ce7df3d7);
-    this._r519b79e83cbbe3 = a.toLowerCase();
+    this._r519b79e83cbbe3 = alternateName.toLowerCase();
   }
   static {
     __name(this, "ItemTypeTableObject");

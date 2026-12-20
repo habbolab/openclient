@@ -51,7 +51,7 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
   get object() {
     return super.object;
   }
-  initialize(e) {}
+  initialize(xml) {}
   transferStateFrom(roomObjectEventHandler) {
     if (!(!(roomObjectEventHandler instanceof MovingObjectLogic) || roomObjectEventHandler === this)) {
       this._variableFxStatuses = roomObjectEventHandler._variableFxStatuses;
@@ -292,24 +292,24 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
       let value = this._variableFxStatuses.getValue(configId);
       if (!(variableFxConfig == null || value == null))
         for (let variableId of value.getKeys()) {
-          let value2 = value.getValue(variableId);
-          if (value2 == null) continue;
-          let visible = this.isVariableFxStatusVisible(value2, variableFxConfig, time);
+          let variableFxStatus = value.getValue(variableId);
+          if (variableFxStatus == null) continue;
+          let visible = this.isVariableFxStatusVisible(variableFxStatus, variableFxConfig, time);
           let variableEntries = habboMap.getValue(configId);
           if (variableEntries == null) {
             variableEntries = new HabboMap();
             habboMap.add(configId, variableEntries);
           }
           let variableFxStatusModelEntry = new VariableFxStatusModelEntry(
-            value2.configId,
-            value2.variableId,
-            value2.createdAt,
-            value2.updateId,
-            value2.value,
-            value2.overrideMinValue,
-            value2.overrideMaxValue,
-            value2.extra.clone(),
-            value2.isInitialize || !visible,
+            variableFxStatus.configId,
+            variableFxStatus.variableId,
+            variableFxStatus.createdAt,
+            variableFxStatus.updateId,
+            variableFxStatus.value,
+            variableFxStatus.overrideMinValue,
+            variableFxStatus.overrideMaxValue,
+            variableFxStatus.extra.clone(),
+            variableFxStatus.isInitialize || !visible,
             !visible,
           );
           variableEntries.add(variableId, variableFxStatusModelEntry);
@@ -317,10 +317,10 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
             visible &&
             variableFxConfig.showMode === MovingObjectLogic.VARIABLE_FX_SHOW_ON_CHANGE &&
             (!this._variableFxHolderHovered || !variableFxConfig.showOnMouseHover) &&
-            value2.visibleUntilTime > time &&
-            (nextVisibilityChangeTime <= 0 || value2.visibleUntilTime < nextVisibilityChangeTime)
+            variableFxStatus.visibleUntilTime > time &&
+            (nextVisibilityChangeTime <= 0 || variableFxStatus.visibleUntilTime < nextVisibilityChangeTime)
           ) {
-            nextVisibilityChangeTime = value2.visibleUntilTime;
+            nextVisibilityChangeTime = variableFxStatus.visibleUntilTime;
           }
         }
     }

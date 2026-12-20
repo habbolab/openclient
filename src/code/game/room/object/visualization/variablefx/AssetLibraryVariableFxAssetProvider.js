@@ -6,13 +6,11 @@ var AssetLibraryVariableFxAssetProvider = class {
     __name(this, "AssetLibraryVariableFxAssetProvider");
   }
   getBitmapData(assetName) {
-    let assetByName = this._assets.getAssetByName(assetName);
-    return assetByName instanceof BitmapDataAsset && assetByName.content instanceof BitmapData
-      ? assetByName.content
-      : null;
+    let asset = this._assets.getAssetByName(assetName);
+    return asset instanceof BitmapDataAsset && asset.content instanceof BitmapData ? asset.content : null;
   }
   getXml(assetName) {
-    let assetByName = this._assets.getAssetByName(assetName);
-    return assetByName instanceof XmlAsset && assetByName.content instanceof XML ? assetByName.content : null;
+    let asset = this._assets.getAssetByName(assetName);
+    return asset instanceof XmlAsset && asset.content instanceof XML ? asset.content : null;
   }
 };

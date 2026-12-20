@@ -109,9 +109,9 @@ var RewardTrackTaskListView = class {
   premiumUpdated() {
     this.refreshPremiumInfo();
   }
-  update(e) {
-    for (let rowView of this._rowViews) rowView.update(e);
-    this.attachWindow.update(e);
+  update(deltaMs) {
+    for (let rowView of this._rowViews) rowView.update(deltaMs);
+    this.attachWindow.update(deltaMs);
   }
   applyFilter() {
     this.tasksList.removeListItems();
@@ -185,8 +185,8 @@ var RewardTrackTaskListView = class {
       this._disposed = true;
       this.getPremiumButton.removeEventListener(WindowMouseEvent.CLICK, this.onGetPremiumClicked);
       this.tasksList.removeListItems();
-      for (let e of this._rowViews) e.dispose();
-      for (let e of this._filterButtons) e.dispose();
+      for (let rowView of this._rowViews) rowView.dispose();
+      for (let filterButton of this._filterButtons) filterButton.dispose();
       this._rowViews = null;
       this._filterButtons = null;
       this._controller = null;

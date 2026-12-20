@@ -21,11 +21,11 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
     super.dispose();
   }
   showButtonGrid(name, visible = true) {
-    let listItemByName = this._buttons?.getListItemByName(name);
-    if (listItemByName != null) {
-      listItemByName.visible = visible;
-      for (let i = 0; i < listItemByName.numGridItems; i++) {
-        let icon = listItemByName.getGridItemAt(i)?.findChildByTag("icon");
+    let gridItem = this._buttons?.getListItemByName(name);
+    if (gridItem != null) {
+      gridItem.visible = visible;
+      for (let i = 0; i < gridItem.numGridItems; i++) {
+        let icon = gridItem.getGridItemAt(i)?.findChildByTag("icon");
         if (icon != null) {
           this.setImageAsset(icon, icon.name, true);
         }
@@ -33,10 +33,10 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
     }
   }
   showButton(name, visible = true, enabled = true, showVipIcon = false, showDucketIcon = false) {
-    let listItemByName = this._buttons?.getListItemByName(name);
-    if (listItemByName == null) return;
-    listItemByName.visible = visible;
-    let button = listItemByName.getChildByName("button");
+    let listItem = this._buttons?.getListItemByName(name);
+    if (listItem == null) return;
+    listItem.visible = visible;
+    let button = listItem.getChildByName("button");
     let isEnabled = enabled || showVipIcon;
     if (isEnabled) {
       button?.enable();
@@ -60,9 +60,9 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
       icon.visible = showVipIcon || showDucketIcon;
     }
     if (showVipIcon) {
-      let childByName2 = button?.getChildByName(ButtonMenuView.ICON_VIP);
-      if (childByName2 != null) {
-        childByName2.visible = true;
+      let vipIcon = button?.getChildByName(ButtonMenuView.ICON_VIP);
+      if (vipIcon != null) {
+        vipIcon.visible = true;
       }
     }
     let ducketIcon = button?.getChildByName(ButtonMenuView.ICON_DUCKET);

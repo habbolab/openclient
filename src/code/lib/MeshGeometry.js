@@ -26,13 +26,13 @@ var MeshGeometry = class MeshGeometry extends Geometry {
       shrinkToFit: shrinkBuffersToFit,
       usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
     });
-    let pixiBuffer2 = new PixiBuffer({
+    let uvBuffer = new PixiBuffer({
       data: uvs,
       label: "attribute-mesh-uvs",
       shrinkToFit: shrinkBuffersToFit,
       usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
     });
-    let pixiBuffer3 = new PixiBuffer({
+    let indexBuffer = new PixiBuffer({
       data: indices,
       label: "index-mesh-buffer",
       shrinkToFit: shrinkBuffersToFit,
@@ -41,9 +41,9 @@ var MeshGeometry = class MeshGeometry extends Geometry {
     super({
       attributes: {
         aPosition: { buffer: pixiBuffer, format: "float32x2", stride: 8, offset: 0 },
-        aUV: { buffer: pixiBuffer2, format: "float32x2", stride: 8, offset: 0 },
+        aUV: { buffer: uvBuffer, format: "float32x2", stride: 8, offset: 0 },
       },
-      indexBuffer: pixiBuffer3,
+      indexBuffer,
       topology: options.topology,
     });
     this.batchMode = "auto";

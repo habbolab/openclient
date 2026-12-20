@@ -98,10 +98,11 @@ var DisplayObjectContainer = class extends DisplayObject {
   }
   swapChildren(firstChild, secondChild) {
     let childIndex = this.getChildIndex(firstChild);
-    let childIndex2 = this.getChildIndex(secondChild);
-    if (childIndex < 0 || childIndex2 < 0) throw new Error("Provided display object is not a child of this container");
+    let secondChildIndex = this.getChildIndex(secondChild);
+    if (childIndex < 0 || secondChildIndex < 0)
+      throw new Error("Provided display object is not a child of this container");
     this.children[childIndex] = secondChild;
-    this.children[childIndex2] = firstChild;
+    this.children[secondChildIndex] = firstChild;
     this.getContentContainer().swapChildren(firstChild.getPixiContainer(), secondChild.getPixiContainer());
   }
   swapChildrenAt(firstIndex, secondIndex) {

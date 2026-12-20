@@ -43,7 +43,7 @@ var Chat = class Chat extends DefaultActionType {
       new RadioButtonParam(0, "${wiredfurni.params.show_message.visibility_selection.0}"),
       new RadioButtonParam(1, "${wiredfurni.params.show_message.visibility_selection.1}"),
     ]);
-    let section2 = presetManager.createSection(
+    let visibilitySection = presetManager.createSection(
       "${wiredfurni.params.show_message.visibility_selection.title}",
       this._visibilitySelection,
       SectionParam.COLLAPSED,
@@ -60,7 +60,7 @@ var Chat = class Chat extends DefaultActionType {
         this.onPreviewSettingsChanged,
       ),
     );
-    let section3 = presetManager.createSection(
+    let styleSection = presetManager.createSection(
       "${wiredfurni.params.show_message.style_selection.title}",
       this._styleDropdown,
       SectionParam.COLLAPSED,
@@ -83,13 +83,13 @@ var Chat = class Chat extends DefaultActionType {
       this._bubbleWidthDropdown,
       SectionParam.COLLAPSED,
     );
-    wiredUIBuilder.addElements(usageInfoSection, section, section2, section3, bubbleWidthSection);
+    wiredUIBuilder.addElements(usageInfoSection, section, visibilitySection, styleSection, bubbleWidthSection);
   }
   onEditEnd() {
     super.onEditEnd();
     this._messageEditor.hideEditor();
   }
-  onPreviewSettingsChanged = __name((...e) => {
+  onPreviewSettingsChanged = __name((...args) => {
     this._messageEditor.refreshPreview();
   }, "onPreviewSettingsChanged");
 };

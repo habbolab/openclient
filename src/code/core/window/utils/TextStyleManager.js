@@ -37,18 +37,18 @@ var TextStyleManager = class {
   }
   static setStyles(styles, keepDefaultStyles = false) {
     if (keepDefaultStyles) {
-      let value = this._textStyles.getValue(this.REGULAR) ?? null;
-      let value2 = this._textStyles.getValue(this.ITALIC) ?? null;
-      let value3 = this._textStyles.getValue(this.BOLD) ?? null;
+      let regularStyle = this._textStyles.getValue(this.REGULAR) ?? null;
+      let italicStyle = this._textStyles.getValue(this.ITALIC) ?? null;
+      let boldStyle = this._textStyles.getValue(this.BOLD) ?? null;
       this._textStyles.reset();
-      if (value != null) {
-        this._textStyles.setProperty(this.REGULAR, value);
+      if (regularStyle != null) {
+        this._textStyles.setProperty(this.REGULAR, regularStyle);
       }
-      if (value2 != null) {
-        this._textStyles.setProperty(this.ITALIC, value2);
+      if (italicStyle != null) {
+        this._textStyles.setProperty(this.ITALIC, italicStyle);
       }
-      if (value3 != null) {
-        this._textStyles.setProperty(this.BOLD, value3);
+      if (boldStyle != null) {
+        this._textStyles.setProperty(this.BOLD, boldStyle);
       }
     }
     let length = this._textStyles.length;

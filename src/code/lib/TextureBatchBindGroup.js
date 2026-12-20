@@ -73,18 +73,18 @@ var initTextureBatchBindGroup = __esm(() => {
       if (resource === previous) return;
       let resourceCounts = this._resourceCounts;
       if (previous) {
-        let s = resourceCounts.get(previous);
-        if (s > 1) {
-          resourceCounts.set(previous, s - 1);
+        let previousCount = resourceCounts.get(previous);
+        if (previousCount > 1) {
+          resourceCounts.set(previous, previousCount - 1);
         } else {
           resourceCounts.delete(previous);
           detachResource(previous, this);
         }
       }
       if (resource) {
-        let s = resourceCounts.get(resource) || 0;
-        resourceCounts.set(resource, s + 1);
-        if (s === 0) {
+        let currentCount = resourceCounts.get(resource) || 0;
+        resourceCounts.set(resource, currentCount + 1);
+        if (currentCount === 0) {
           attachResource(resource, this);
         }
       }

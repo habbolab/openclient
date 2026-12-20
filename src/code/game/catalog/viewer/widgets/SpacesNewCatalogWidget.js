@@ -8,8 +8,8 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
   _selectedOfferIndexes = [0, 0, 0];
   _tabs = null;
   _categories = ["group.walls", "group.floors", "group.views"];
-  constructor(e, sessionDataManager, r) {
-    super(e, sessionDataManager, r);
+  constructor(window, sessionDataManager, catalogType) {
+    super(window, sessionDataManager, catalogType);
   }
   dispose() {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
@@ -33,7 +33,7 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
     this.updateRoomPreview();
     return true;
   }
-  select(productGridItem, t) {
+  select(productGridItem, updateColours) {
     if (productGridItem == null) return;
     super.select(productGridItem, false);
     let offer = productGridItem.offer;
@@ -113,8 +113,8 @@ var SpacesNewCatalogWidget = class extends ItemGridCatalogWidget {
     let offers = this._offerGroups[this._selectedGroup] ?? [];
     this.page?.replaceOffers(offers, false);
     this.resetTimer();
-    let s = this.populateItemGrid();
-    this.loadItemGridGraphics(null, s);
+    let offersToLoad = this.populateItemGrid();
+    this.loadItemGridGraphics(null, offersToLoad);
     if (this._timer != null) {
       this._timer.start();
     }

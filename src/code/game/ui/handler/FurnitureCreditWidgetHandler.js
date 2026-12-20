@@ -27,8 +27,12 @@ var FurnitureCreditWidgetHandler = class {
     switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_CREDITFURNI_WIDGET: {
         if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = roomWidgetMessage;
-        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
+        let furniMessage = roomWidgetMessage;
+        let roomObject = this._container?.roomEngine?.getRoomObject(
+          furniMessage.roomId,
+          furniMessage.id,
+          furniMessage.category,
+        );
         if (roomObject == null || !this._container?.isOwnerOfFurniture(roomObject)) return null;
         let model = roomObject.getModel();
         if (model == null) return null;
@@ -38,7 +42,7 @@ var FurnitureCreditWidgetHandler = class {
         this._container.events?.dispatchEvent?.(
           new RoomWidgetCreditFurniUpdateEvent(
             RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI,
-            t.id,
+            furniMessage.id,
             number,
             isNftCredit,
           ),
@@ -47,8 +51,8 @@ var FurnitureCreditWidgetHandler = class {
       }
       case RoomWidgetCreditFurniRedeemMessage.REDEEM: {
         if (!(roomWidgetMessage instanceof RoomWidgetCreditFurniRedeemMessage)) break;
-        let t = roomWidgetMessage;
-        this._container?.roomSession?.sendCreditFurniRedeemMessage(t.objectId);
+        let redeemMessage = roomWidgetMessage;
+        this._container?.roomSession?.sendCreditFurniRedeemMessage(redeemMessage.objectId);
         break;
       }
     }

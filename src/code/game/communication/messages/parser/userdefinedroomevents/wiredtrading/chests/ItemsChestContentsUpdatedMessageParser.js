@@ -17,8 +17,8 @@ var ItemsChestContentsUpdatedMessageParser = class {
     this._addedStorage = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this._removedIds.push(wrapper.readInteger());
-    let count2 = wrapper.readInteger();
-    for (let i = 0; i < count2; i++) this._addedStorage.push(new ChestStorage(wrapper));
+    let addedCount = wrapper.readInteger();
+    for (let i = 0; i < addedCount; i++) this._addedStorage.push(new ChestStorage(wrapper));
     return true;
   }
   get removedIds() {

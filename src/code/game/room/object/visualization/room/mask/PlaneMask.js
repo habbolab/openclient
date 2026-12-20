@@ -19,7 +19,7 @@ var PlaneMask = class {
     let planeMaskVisualization = new PlaneMaskVisualization();
     this._maskVisualizations.add(String(size), planeMaskVisualization);
     this._sizes.push(size);
-    this._sizes.sort((r, a) => r - a);
+    this._sizes.sort((sizeA, sizeB) => sizeA - sizeB);
     return planeMaskVisualization;
   }
   getGraphicAsset(size, vector3d) {

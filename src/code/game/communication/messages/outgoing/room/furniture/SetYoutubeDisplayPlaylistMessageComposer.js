@@ -3,8 +3,8 @@ var SetYoutubeDisplayPlaylistMessageComposer = class {
     __name(this, "SetYoutubeDisplayPlaylistMessageComposer");
   }
   _data;
-  constructor(e, t) {
-    this._data = [e, t];
+  constructor(furniId, playlistId) {
+    this._data = [furniId, playlistId];
   }
   getMessageArray() {
     return this._data ?? [];

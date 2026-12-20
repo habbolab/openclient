@@ -61,9 +61,9 @@ var PurseAreaExtension = class PurseAreaExtension {
     }
   }
   getIconLocation(iconName) {
-    let childByName = this._window?.findChildByName(iconName);
-    if (childByName != null && this._window != null) {
-      let rectangle = childByName.rectangle;
+    let icon = this._window?.findChildByName(iconName);
+    if (icon != null && this._window != null) {
+      let rectangle = icon.rectangle;
       rectangle.x += this._window.desktop.width - this._window.width;
       rectangle.y += this._window.y;
       return rectangle;

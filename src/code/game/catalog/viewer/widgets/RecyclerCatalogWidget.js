@@ -48,9 +48,9 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
       currentWindow.mouseThreshold = 0;
       currentWindow = currentWindow.parent;
     }
-    let childByName = this.window?.parent?.findChildByName(PageLocalization.HEADER_DESCRIPTION);
-    if (childByName != null) {
-      childByName.caption = "${recycler.info.ready}";
+    let descriptionHeader = this.window?.parent?.findChildByName(PageLocalization.HEADER_DESCRIPTION);
+    if (descriptionHeader != null) {
+      descriptionHeader.caption = "${recycler.info.ready}";
     }
     if (this.disabledBorder != null && this.recycler != null) {
       this.disabledBorder.visible = this.recycler.recyclerDisabled;
@@ -61,16 +61,16 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
     if (!(this.window == null || this.recycler == null)) {
       this._awaitingImages.clear();
       for (let i = 0; i < this.recycler.numberOfSlots; i++) {
-        let childByName = this.window.findChildByName(`slot_img_${i + 1}`);
-        if (childByName == null) continue;
+        let slotImage = this.window.findChildByName(`slot_img_${i + 1}`);
+        if (slotImage == null) continue;
         let slotContent = this.recycler.getSlotContent(i);
         if (slotContent == null) {
-          childByName.bitmap = new BitmapData(1, 1, true, 16777215);
+          slotImage.bitmap = new BitmapData(1, 1, true, 16777215);
           continue;
         }
         let furniImageResult = this.getFurniImageResult(slotContent);
         if (furniImageResult?.data != null) {
-          this.updateImage(furniImageResult.data, childByName);
+          this.updateImage(furniImageResult.data, slotImage);
         } else {
           if (furniImageResult != null) {
             this._awaitingImages.set(furniImageResult.id, i);
@@ -108,9 +108,9 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
     let slotIndex = this._awaitingImages.get(imageId);
     if (slotIndex == null) return;
     this._awaitingImages.delete(imageId);
-    let childByName = this.window?.findChildByName(`slot_img_${slotIndex + 1}`);
-    if (childByName != null) {
-      this.updateImage(bitmapData, childByName);
+    let slotImage = this.window?.findChildByName(`slot_img_${slotIndex + 1}`);
+    if (slotImage != null) {
+      this.updateImage(bitmapData, slotImage);
     }
   }
   imageFailed(imageId) {
@@ -120,48 +120,48 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
     let assetBitmapData = this.getAssetBitmapData("ctlg_recycler_slot_bg");
     if (!(assetBitmapData == null || this.recycler == null)) {
       for (let i = 1; i <= this.recycler.numberOfSlots; i++) {
-        let childByName = this.window?.findChildByName(`slot_bg_${i}`);
-        if (childByName != null) {
-          childByName.bitmap = assetBitmapData.clone();
-          childByName.procedure = this.onSlotMouseEvent;
-          childByName.mouseThreshold = 0;
+        let slotBackground = this.window?.findChildByName(`slot_bg_${i}`);
+        if (slotBackground != null) {
+          slotBackground.bitmap = assetBitmapData.clone();
+          slotBackground.procedure = this.onSlotMouseEvent;
+          slotBackground.mouseThreshold = 0;
         }
       }
       for (let i = 1; i <= this.recycler.numberOfSlots; i++) {
-        let childByName = this.window?.findChildByName(`slot_img_${i}`);
-        if (childByName != null) {
-          childByName.bitmap = assetBitmapData.clone();
-          childByName.procedure = this.onSlotMouseEvent;
-          childByName.mouseThreshold = 0;
+        let slotImage = this.window?.findChildByName(`slot_img_${i}`);
+        if (slotImage != null) {
+          slotImage.bitmap = assetBitmapData.clone();
+          slotImage.procedure = this.onSlotMouseEvent;
+          slotImage.mouseThreshold = 0;
         }
       }
     }
   }
   renderDucketCost() {
     if (this.window == null || this.recycler == null) return;
-    let ducketCost2 = this.window.findChildByName("ducket_cost");
+    let ducketCostLabel = this.window.findChildByName("ducket_cost");
     let ducketIcon = this.window.findChildByName("ducket_icon");
     let ducketCost = this.recycler.ducketCost;
-    if (!(ducketCost2 == null || ducketIcon == null)) {
+    if (!(ducketCostLabel == null || ducketIcon == null)) {
       if (ducketCost === 0) {
-        ducketCost2.visible = false;
+        ducketCostLabel.visible = false;
         ducketIcon.visible = false;
         return;
       }
-      ducketCost2.visible = true;
+      ducketCostLabel.visible = true;
       ducketIcon.visible = true;
-      ducketCost2.text = String(ducketCost);
+      ducketCostLabel.text = String(ducketCost);
     }
   }
   updateImage(bitmapData, bitmapWrapperController) {
-    let bitmapData2 = new BitmapData(bitmapWrapperController.width, bitmapWrapperController.height, true, 16777215);
-    bitmapData2.fillRect(bitmapData2.rect, 16777215);
+    let slotBitmap = new BitmapData(bitmapWrapperController.width, bitmapWrapperController.height, true, 16777215);
+    slotBitmap.fillRect(slotBitmap.rect, 16777215);
     let flashPoint = new FlashPoint(
       (bitmapWrapperController.width - bitmapData.width) / 2,
       (bitmapWrapperController.height - bitmapData.height) / 2,
     );
-    bitmapData2.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
-    bitmapWrapperController.bitmap = bitmapData2;
+    slotBitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
+    bitmapWrapperController.bitmap = slotBitmap;
     bitmapData.dispose();
   }
   getFurniImageResult(furniSlotItem) {

@@ -50,9 +50,9 @@ var FurnitureCustomStackHeightWidgetHandler = class {
             let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? 0;
             let isWalkMagicTile =
               this.container?.sessionDataManager?.getFloorItemData(number)?.className.indexOf("tile_walkmagic") === 0;
-            let d = (roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_EXTRA) ?? 0) === 1;
+            let isMultiWalk = (roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_EXTRA) ?? 0) === 1;
             let currentStackHeight = this.getCurrentStackHeight(roomObject);
-            this._widget?.open(this._stackHeightObjectId, currentStackHeight, isWalkMagicTile ?? false, d);
+            this._widget?.open(this._stackHeightObjectId, currentStackHeight, isWalkMagicTile ?? false, isMultiWalk);
             this._currentStackHeight = currentStackHeight;
           }
         }

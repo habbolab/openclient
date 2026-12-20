@@ -31,7 +31,7 @@ var DecorateModeView = class extends AvatarContextInfoButtonView {
       this._activeView.activate();
     }
   }
-  hide(e) {
+  hide(event) {
     if (this._activeView != null) {
       this._activeView.visible = false;
     }

@@ -4,8 +4,8 @@ var AchievementCategories = class AchievementCategories {
     let miscCategory = null;
     let achievementCategory = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED);
     this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED, achievementCategory);
-    let achievementCategory2 = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES);
-    this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES, achievementCategory2);
+    let wiredGamesCategory = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES);
+    this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES, wiredGamesCategory);
     let newAchievements = [];
     let newAchievementCodes = this.getNewAchievementCodes();
     for (let achievementData of achievementDataList) {
@@ -15,20 +15,20 @@ var AchievementCategories = class AchievementCategories {
           achievementData.category !== AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES)
       )
         continue;
-      let f =
+      let category =
         achievementData.state === AchievementCategories.ACHIEVEMENT_ARCHIVED
           ? (this._categoriesByCode.get(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED) ?? null)
           : (this._categoriesByCode.get(achievementData.category) ?? null);
-      if (f == null) {
-        f = new AchievementCategory(achievementData.category);
-        this._categoriesByCode.set(achievementData.category, f);
+      if (category == null) {
+        category = new AchievementCategory(achievementData.category);
+        this._categoriesByCode.set(achievementData.category, category);
         if (achievementData.category !== "misc") {
-          this._categoryList.push(f);
+          this._categoryList.push(category);
         } else {
-          miscCategory = f;
+          miscCategory = category;
         }
       }
-      f.add(achievementData);
+      category.add(achievementData);
       if (this.achievementIsNew(newAchievementCodes, achievementData)) {
         newAchievements.push(achievementData);
       }
@@ -37,12 +37,12 @@ var AchievementCategories = class AchievementCategories {
       this._categoryList.push(miscCategory);
     }
     this._categoryList.push(achievementCategory);
-    this._categoryList.push(achievementCategory2);
+    this._categoryList.push(wiredGamesCategory);
     if (newAchievements.length > 0) {
       let achievementCategory = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW);
       this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW, achievementCategory);
       this._categoryList.push(achievementCategory);
-      for (let f of newAchievements) achievementCategory.add(f);
+      for (let achievement of newAchievements) achievementCategory.add(achievement);
     }
   }
   static {

@@ -11,7 +11,7 @@ var initGlobalResourceRegistry = __esm(() => {
       this._registeredResources.delete(resource);
     },
     release() {
-      this._registeredResources.forEach((i) => i.clear());
+      this._registeredResources.forEach((resource) => resource.clear());
     },
     get registeredCount() {
       return this._registeredResources.size;

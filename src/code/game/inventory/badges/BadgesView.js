@@ -168,15 +168,15 @@ var BadgesView = class BadgesView {
   }
   setTextDetail(childName, text, visible, textColor = -1) {
     if (this._view == null || this._view.disposed) return;
-    let childByName = this._view.findChildByName(childName);
-    if (childByName != null) {
-      childByName.visible = visible;
-      childByName.text = "";
+    let textElement = this._view.findChildByName(childName);
+    if (textElement != null) {
+      textElement.visible = visible;
+      textElement.text = "";
       if (visible) {
         if (textColor >= 0) {
-          childByName.textColor = textColor;
+          textElement.textColor = textColor;
         }
-        childByName.text = text ?? "";
+        textElement.text = text ?? "";
       }
     }
   }

@@ -5,11 +5,11 @@ var FriendListLookAndFeel = class {
   getSelectedEntryBgColor() {
     return 4290306812;
   }
-  getFriendTextColor(e) {
+  getFriendTextColor(selected) {
     return 4278190080;
   }
-  getTabFooterTextColor(e) {
-    return e ? 4293848814 : 4289900703;
+  getTabFooterTextColor(selected) {
+    return selected ? 4293848814 : 4289900703;
   }
   getRowShadingColor(tabId, odd) {
     return tabId === FriendListTabId.TABID_FRIENDS || tabId === FriendListTabId.TABID_FRIEND_REQUESTS

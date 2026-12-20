@@ -113,26 +113,40 @@ var initRectangle = __esm(() => {
           Math.min(topLeft.y, bottomLeft.y, topRight.y, bottomRight.y) >= bottom)
       )
         return false;
-      let _ = determinantSign * (bottomLeft.y - topLeft.y);
-      let u = determinantSign * (topLeft.x - bottomLeft.x);
-      let p = _ * left + u * top;
-      let m = _ * right + u * top;
-      let v = _ * left + u * bottom;
-      let w = _ * right + u * bottom;
+      let normalX = determinantSign * (bottomLeft.y - topLeft.y);
+      let normalY = determinantSign * (topLeft.x - bottomLeft.x);
+      let projectedLeftTop = normalX * left + normalY * top;
+      let projectedRightTop = normalX * right + normalY * top;
+      let projectedLeftBottom = normalX * left + normalY * bottom;
+      let projectedRightBottom = normalX * right + normalY * bottom;
       if (
-        Math.max(p, m, v, w) <= _ * topLeft.x + u * topLeft.y ||
-        Math.min(p, m, v, w) >= _ * bottomRight.x + u * bottomRight.y
+        Math.max(projectedLeftTop, projectedRightTop, projectedLeftBottom, projectedRightBottom) <=
+          normalX * topLeft.x + normalY * topLeft.y ||
+        Math.min(projectedLeftTop, projectedRightTop, projectedLeftBottom, projectedRightBottom) >=
+          normalX * bottomRight.x + normalY * bottomRight.y
       )
         return false;
-      let I = determinantSign * (topLeft.y - topRight.y);
-      let C = determinantSign * (topRight.x - topLeft.x);
-      let W = I * left + C * top;
-      let T = I * right + C * top;
-      let k = I * left + C * bottom;
-      let S = I * right + C * bottom;
+      let secondNormalX = determinantSign * (topLeft.y - topRight.y);
+      let secondNormalY = determinantSign * (topRight.x - topLeft.x);
+      let secondProjectedLeftTop = secondNormalX * left + secondNormalY * top;
+      let secondProjectedRightTop = secondNormalX * right + secondNormalY * top;
+      let secondProjectedLeftBottom = secondNormalX * left + secondNormalY * bottom;
+      let secondProjectedRightBottom = secondNormalX * right + secondNormalY * bottom;
       return !(
-        Math.max(W, T, k, S) <= I * topLeft.x + C * topLeft.y ||
-        Math.min(W, T, k, S) >= I * bottomRight.x + C * bottomRight.y
+        Math.max(
+          secondProjectedLeftTop,
+          secondProjectedRightTop,
+          secondProjectedLeftBottom,
+          secondProjectedRightBottom,
+        ) <=
+          secondNormalX * topLeft.x + secondNormalY * topLeft.y ||
+        Math.min(
+          secondProjectedLeftTop,
+          secondProjectedRightTop,
+          secondProjectedLeftBottom,
+          secondProjectedRightBottom,
+        ) >=
+          secondNormalX * bottomRight.x + secondNormalY * bottomRight.y
       );
     }
     pad(paddingX = 0, paddingY = paddingX) {

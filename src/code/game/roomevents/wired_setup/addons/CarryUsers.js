@@ -25,7 +25,7 @@ var CarryUsers = class extends DefaultAddonType {
   onEditStart(triggerable) {
     this.carryUsersMode.selected = triggerable.intParams[0] ?? 0;
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.users.title.carry";
   }
   advancedAlwaysVisible() {

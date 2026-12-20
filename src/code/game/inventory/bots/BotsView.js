@@ -76,8 +76,8 @@ var BotsView = class BotsView {
       }
     }
   }
-  placeItemToRoom(botId, t = false) {
-    this._model?.placeItemToRoom(botId, t);
+  placeItemToRoom(botId, fromDrag = false) {
+    this._model?.placeItemToRoom(botId, fromDrag);
   }
   getWindowContainer() {
     if (!this._isInitialized) {
@@ -146,19 +146,19 @@ var BotsView = class BotsView {
   updateGrid() {
     let keys = this._gridItems.getKeys();
     let items = this._model?.items ?? new HabboMap();
-    let keys2 = items.getKeys();
-    for (let a of keys)
-      if (!keys2.includes(a)) {
-        this.removeItem(a);
+    let modelKeys = items.getKeys();
+    for (let key of keys)
+      if (!modelKeys.includes(key)) {
+        this.removeItem(key);
       }
-    for (let a of keys2) {
-      if (!keys.includes(a)) {
-        let value = items.getValue(a);
+    for (let key of modelKeys) {
+      if (!keys.includes(key)) {
+        let value = items.getValue(key);
         if (value != null) {
           this.addItem(value);
         }
       }
-      this._gridItems.getValue(a)?.setUnseen(this._model?.isUnseen(a) ?? false);
+      this._gridItems.getValue(key)?.setUnseen(this._model?.isUnseen(key) ?? false);
     }
   }
   startPlacingHandler = __name(() => {

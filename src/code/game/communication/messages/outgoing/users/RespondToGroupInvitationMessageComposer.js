@@ -3,8 +3,8 @@ var RespondToGroupInvitationMessageComposer = class {
     __name(this, "RespondToGroupInvitationMessageComposer");
   }
   _data;
-  constructor(groupId, t) {
-    this._data = [groupId | 0, t | 0];
+  constructor(groupId, response) {
+    this._data = [groupId | 0, response | 0];
   }
   getMessageArray() {
     return this._data;

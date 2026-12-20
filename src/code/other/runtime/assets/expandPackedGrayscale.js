@@ -5,14 +5,14 @@ function expandPackedGrayscale(packed, width, height, bitDepth) {
   let readIndex = 0;
   let writeIndex = 0;
   for (let i = 0; i < height; i++) {
-    let l = 0;
-    for (; l < width;) {
+    let x = 0;
+    for (; x < width;) {
       let packedByte = packed[readIndex++] ?? 0;
-      for (let _ = 0; _ < samplesPerByte && l < width; _++) {
-        let shift = 8 - (_ + 1) * bitDepth;
+      for (let sampleIndex = 0; sampleIndex < samplesPerByte && x < width; sampleIndex++) {
+        let shift = 8 - (sampleIndex + 1) * bitDepth;
         let sample = (packedByte >> shift) & maxValue;
         uint8Array[writeIndex++] = Math.round((sample / maxValue) * 255);
-        l++;
+        x++;
       }
     }
   }

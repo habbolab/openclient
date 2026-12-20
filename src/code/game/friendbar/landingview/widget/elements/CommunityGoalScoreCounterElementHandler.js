@@ -52,7 +52,7 @@ var CommunityGoalScoreCounterElementHandler = class {
     this._initialNumberSet = false;
     this._pollTimer?.start();
   }
-  isFloating(e) {
+  isFloating(isWideSlot) {
     return this._isFloating;
   }
   onCommunityGoalProgress(communityGoalProgressMessageEvent) {

@@ -293,15 +293,15 @@ var RoomToolsToolbarCtrl = class RoomToolsToolbarCtrl extends RoomToolsCtrlBase 
     this._lastCanZoomOut = canZoomOut;
   }
   _r822a618a8de08b(zoomText) {
-    let zoomText2 = this._window?.findChildByName("zoom_text");
-    if (zoomText2 == null) return;
+    let zoomTextElement = this._window?.findChildByName("zoom_text");
+    if (zoomTextElement == null) return;
     let re78453acfdd60e = RoomToolsToolbarCtrl._re78453acfdd60e;
     let localizations = this._widget?.localizations;
     let localizedText = localizations?._r3d86b014dec240(re78453acfdd60e, "");
     if (localizations != null && localizedText && localizedText !== re78453acfdd60e) {
       localizations.registerParameter(re78453acfdd60e, "zoom_level", zoomText);
     } else {
-      zoomText2.localization = zoomText;
+      zoomTextElement.localization = zoomText;
     }
   }
   applyExpandedBranchOffset(expandedBranchOffset) {

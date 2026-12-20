@@ -64,7 +64,7 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
   initEnvironmentImages() {
     this._environmentTypes = (this._context?.getProperty("live.environment.list") ?? "")
       .split("/")
-      .filter((t) => t !== "");
+      .filter((environmentType) => environmentType !== "");
     this._environmentImages.push(new Bitmap(getAirAssetBitmap("flag_icons_en_png")));
     this._environmentImages.push(new Bitmap(getAirAssetBitmap("flag_icons_pt_png")));
     this._environmentImages.push(new Bitmap(getAirAssetBitmap("flag_icons_de_png")));

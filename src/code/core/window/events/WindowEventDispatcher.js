@@ -56,12 +56,12 @@ var WindowEventDispatcher = class WindowEventDispatcher {
     let listeners = this._eventListenerTable.get(windowEvent.type);
     if (listeners) {
       let callbacks = [];
-      for (let a of listeners) callbacks.push(a.callback);
+      for (let listener of listeners) callbacks.push(listener.callback);
       for (; callbacks.length > 0;) {
-        let a = callbacks.shift();
-        if (a)
+        let callback = callbacks.shift();
+        if (callback)
           try {
-            a(windowEvent);
+            callback(windowEvent);
           } catch (error) {
             this._result = WindowEventDispatcher.EVENT_RESULT_ERROR;
             this._error = error instanceof Error ? error : new Error(String(error));

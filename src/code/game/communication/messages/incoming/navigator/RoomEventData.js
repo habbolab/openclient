@@ -25,17 +25,17 @@ var RoomEventData = class {
     let minutesUntilExpiration = wrapper.readInteger();
     let date = new Date();
     let creationTimestamp = date.getTime() - minutesSinceCreation * 60 * 1e3;
-    let date2 = new Date(creationTimestamp);
+    let creationDate = new Date(creationTimestamp);
     this._creationTime =
-      date2.getDate() +
+      creationDate.getDate() +
       "-" +
-      date2.getMonth() +
+      creationDate.getMonth() +
       "-" +
-      date2.getFullYear() +
+      creationDate.getFullYear() +
       " " +
-      date2.getHours() +
+      creationDate.getHours() +
       ":" +
-      date2.getMinutes();
+      creationDate.getMinutes();
     this._expirationDate = new Date(date.getTime() + minutesUntilExpiration * 60 * 1e3);
     this._categoryId = wrapper.readInteger();
   }

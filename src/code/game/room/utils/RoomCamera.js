@@ -139,7 +139,7 @@ var RoomCamera = class RoomCamera {
     }
     this._currentLoc.assign(vector3d);
   }
-  update(e, t) {
+  update(delta, snapDistance) {
     if (this._followDuration > 0 && this._targetLoc != null && this._currentLoc != null) {
       if (this._scaleChanged) {
         this._scaleChanged = false;
@@ -152,13 +152,13 @@ var RoomCamera = class RoomCamera {
       if (difference.length > this._moveDistance) {
         this._moveDistance = difference.length;
       }
-      if (difference.length <= t) {
+      if (difference.length <= snapDistance) {
         this._currentLoc = this._targetLoc;
         this._targetLoc = null;
         this._previousMoveSpeed = 0;
       } else {
         let easing = Math.sin((Math.PI * difference.length) / this._moveDistance);
-        let minSpeed = t * 0.5;
+        let minSpeed = snapDistance * 0.5;
         let maxSpeed = this._moveDistance / RoomCamera.MOVE_SPEED_DENOMINATOR;
         let moveSpeed = minSpeed + (maxSpeed - minSpeed) * easing;
         if (this._maintainPreviousMoveSpeed) {

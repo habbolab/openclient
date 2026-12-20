@@ -58,8 +58,8 @@ var RoomThumbnailCameraWidgetHandler = class {
       this._thumbnailStatusEvent = null;
     }
   }
-  collectPhotoData(e) {
-    return this._roomDesktop?.roomEngine?.getRenderRoomMessage(e, this._roomDesktop.roomBackgroundColor, true);
+  collectPhotoData(roomId) {
+    return this._roomDesktop?.roomEngine?.getRenderRoomMessage(roomId, this._roomDesktop.roomBackgroundColor, true);
   }
   sendPhotoData(renderRoomThumbnailMessageComposer) {
     this._container?.connection?.send(renderRoomThumbnailMessageComposer);

@@ -29,7 +29,7 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
     }
     return true;
   }
-  select(selectedGridItem, t) {
+  select(selectedGridItem, updateColours) {
     if (selectedGridItem == null) return;
     this._selectedGridItem?.deactivate();
     this._selectedGridItem = selectedGridItem;

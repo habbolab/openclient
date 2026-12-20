@@ -11,16 +11,16 @@ var SnowballVisualization = class SnowballVisualization extends RoomObjectSprite
     this._snowballData = snowballData;
     this.createSprites(2);
     let sprite = this.getSprite(0);
-    let sprite2 = this.getSprite(1);
-    let assetByName = snowballData.assets?.getAssetByName(SnowballVisualization.SNOWBALL_ASSET_NAME);
-    let assetByName2 = snowballData.assets?.getAssetByName(SnowballVisualization.SNOWBALL_SHADOW_ASSET_NAME);
-    if (sprite != null && assetByName?.content instanceof BitmapData) {
-      sprite.asset = assetByName.content;
+    let shadowSprite = this.getSprite(1);
+    let snowballAsset = snowballData.assets?.getAssetByName(SnowballVisualization.SNOWBALL_ASSET_NAME);
+    let shadowAsset = snowballData.assets?.getAssetByName(SnowballVisualization.SNOWBALL_SHADOW_ASSET_NAME);
+    if (sprite != null && snowballAsset?.content instanceof BitmapData) {
+      sprite.asset = snowballAsset.content;
     }
-    if (sprite2 != null && assetByName2?.content instanceof BitmapData) {
-      sprite2.asset = assetByName2.content;
-      sprite2.alpha = 100;
-      sprite2.relativeDepth = 1;
+    if (shadowSprite != null && shadowAsset?.content instanceof BitmapData) {
+      shadowSprite.asset = shadowAsset.content;
+      shadowSprite.alpha = 100;
+      shadowSprite.relativeDepth = 1;
     }
     return true;
   }
@@ -28,7 +28,7 @@ var SnowballVisualization = class SnowballVisualization extends RoomObjectSprite
     this._snowballData = null;
     super.dispose();
   }
-  update(roomGeometry, time, r, a) {
+  update(roomGeometry, time, update, skipUpdate) {
     let sprite = this.getSprite(1);
     let locationZ = this.object?.getLocation()?.z ?? 0;
     if (sprite != null) {

@@ -12,8 +12,8 @@ var VariableFxSegmentedProgress = class {
     let segments = segmentsNumber | 0;
     return segments <= this.NO_SEGMENTS ? null : Math.min(this.MAX_SEGMENTS, segments);
   }
-  static resolveSegmentCount(e, map, callback) {
+  static resolveSegmentCount(width, map, callback) {
     let segmentOverride = this.resolveSegmentOverride(map);
-    return (segmentOverride ?? callback(e)) | 0;
+    return (segmentOverride ?? callback(width)) | 0;
   }
 };

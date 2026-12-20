@@ -146,7 +146,7 @@ var CinematicController = class CinematicController {
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._messageEvents) this._desktop.connection?.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents) this._desktop.connection?.removeMessageEvent(messageEvent);
       if (this.engine != null) {
         this.engine.events?.removeEventListener?.(RoomEngineEvent._re358aef6c51284, this._rad117057120d8c);
         this.engine.events?.removeEventListener?.(RoomEngineObjectEvent.REMOVED, this._rf9f8b0b9fc5ca3);
@@ -160,7 +160,7 @@ var CinematicController = class CinematicController {
       }
       this._r71cded217e5ed8 = false;
       this.updateReservedCount();
-      for (let e of this._r5fbe704d1b0478) e.dispose();
+      for (let speech of this._r5fbe704d1b0478) speech.dispose();
       this._r5fbe704d1b0478.length = 0;
       if (this._view != null) {
         this._view.dispose();
@@ -526,13 +526,14 @@ var CinematicController = class CinematicController {
     this.engine._rcc45fc0daf7b74(this.roomId, new FlashPoint(), this.canvasId);
     if (this._r0e1f558123b178 > 0) {
       this._r3d0246a921758a += deltaMs;
-      let o = Math.min(1, this._r3d0246a921758a / this._r0e1f558123b178);
+      let zoomProgress = Math.min(1, this._r3d0246a921758a / this._r0e1f558123b178);
       this.setScale(
         Math.exp(
-          Math.log(this._ra07b5f8e530242) + (Math.log(this._r58cd6f0314f276) - Math.log(this._ra07b5f8e530242)) * o,
+          Math.log(this._ra07b5f8e530242) +
+            (Math.log(this._r58cd6f0314f276) - Math.log(this._ra07b5f8e530242)) * zoomProgress,
         ),
       );
-      if (o === 1) {
+      if (zoomProgress === 1) {
         this._r0e1f558123b178 = 0;
         if (this._r8eac5e02bf72f8) {
           this._r22b29300e3e2a3();
@@ -541,7 +542,7 @@ var CinematicController = class CinematicController {
     }
     if (this._r71cded217e5ed8 && this._moveTarget != null) {
       this._rfd154de74cd4b3 += deltaMs;
-      let o = this._r72b5aa8251d318 === 0 ? 1 : Math.min(1, this._rfd154de74cd4b3 / this._r72b5aa8251d318);
+      let moveProgress = this._r72b5aa8251d318 === 0 ? 1 : Math.min(1, this._rfd154de74cd4b3 / this._r72b5aa8251d318);
       let screenPoint = this.geometry.getScreenPoint(this._moveTarget);
       if (screenPoint != null) {
         if (this._refdf3d29979356 == null) {
@@ -557,7 +558,7 @@ var CinematicController = class CinematicController {
             this._refdf3d29979356.y * this.geometry.scale,
           );
         }
-        let easedProgress = this._r9b3acf91d61343(o);
+        let easedProgress = this._r9b3acf91d61343(moveProgress);
         this._rf2347a347fb053(
           new FlashPoint(
             this._r07f44386336ef2.x + (screenPoint.x - this._r07f44386336ef2.x) * easedProgress,
@@ -565,7 +566,7 @@ var CinematicController = class CinematicController {
           ),
         );
       }
-      if (o === 1) {
+      if (moveProgress === 1) {
         this._moveTarget = null;
       }
     }
@@ -577,9 +578,12 @@ var CinematicController = class CinematicController {
         this.canvasId,
       );
       if (roomObjectScreenLocation != null) {
-        let d = this._raf3ba81c4870e9(this._r6ac7361c2fc600, this._rae4e3dd02b9abb, true);
-        if (d != null) {
-          roomObjectScreenLocation.offset(d.x * this._r3739e2a3fdae6b, d.y * this._r3739e2a3fdae6b);
+        let followOffset = this._raf3ba81c4870e9(this._r6ac7361c2fc600, this._rae4e3dd02b9abb, true);
+        if (followOffset != null) {
+          roomObjectScreenLocation.offset(
+            followOffset.x * this._r3739e2a3fdae6b,
+            followOffset.y * this._r3739e2a3fdae6b,
+          );
         }
         let flashPoint = new FlashPoint(
           this._view.width / 2 - roomObjectScreenLocation.x,
@@ -603,11 +607,11 @@ var CinematicController = class CinematicController {
     let flashPoint = new FlashPoint();
     if (this._rab03bc42f055ef > 0) {
       this._r90fa7fefa032ef += deltaMs;
-      let o = Math.max(0, 1 - this._r90fa7fefa032ef / this._rab03bc42f055ef);
-      let d = this._r0878c10e958f5a * this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
-      flashPoint.x += Math.sin(this._r90fa7fefa032ef * 0.113) * d * o;
-      flashPoint.y += Math.sin(this._r90fa7fefa032ef * 0.157 + 1.3) * d * o;
-      if (o === 0) {
+      let shakeRemaining = Math.max(0, 1 - this._r90fa7fefa032ef / this._rab03bc42f055ef);
+      let shakeAmplitude = this._r0878c10e958f5a * this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
+      flashPoint.x += Math.sin(this._r90fa7fefa032ef * 0.113) * shakeAmplitude * shakeRemaining;
+      flashPoint.y += Math.sin(this._r90fa7fefa032ef * 0.157 + 1.3) * shakeAmplitude * shakeRemaining;
+      if (shakeRemaining === 0) {
         this._rab03bc42f055ef = 0;
       }
     }
@@ -637,10 +641,10 @@ var CinematicController = class CinematicController {
     );
     let occupiedRects = [];
     for (let i = this._r5fbe704d1b0478.length - 1; i >= 0; i--) {
-      let d = this._r5fbe704d1b0478[i];
-      d.update(deltaMs, flashRectangle, occupiedRects);
-      if (d.complete) {
-        d.dispose();
+      let speech = this._r5fbe704d1b0478[i];
+      speech.update(deltaMs, flashRectangle, occupiedRects);
+      if (speech.complete) {
+        speech.dispose();
         this._r5fbe704d1b0478.splice(i, 1);
       }
     }
@@ -681,8 +685,8 @@ var CinematicController = class CinematicController {
           effect.type === CinematicEffect.FLASH ||
           effect.type === CinematicEffect._rd822018db52fe0
         ) {
-          let c = effect.transition.totalTime * 1e3;
-          let fade = Math.max(0, (effect._r237ed42c1a2288 - c) / (effect.duration - c));
+          let transitionMs = effect.transition.totalTime * 1e3;
+          let fade = Math.max(0, (effect._r237ed42c1a2288 - transitionMs) / (effect.duration - transitionMs));
           effect.opacity = Math.pow(1 - fade, 2);
         } else if (effect.type === CinematicEffect._r94c38b025278c7) {
           effect.opacity = progress < 0.5 ? 1 : Math.sin(progress * Math.PI);
@@ -698,9 +702,9 @@ var CinematicController = class CinematicController {
       }
       let intensity = effect.opacity * effect.strength;
       if (effect.type === CinematicEffect._r961a17e22452af) {
-        let c = intensity * this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
-        offset.x += Math.sin(effect.elapsed * 0.0018) * 36 * c;
-        offset.y += Math.sin(effect.elapsed * 0.0024) * 18 * c;
+        let scaledIntensity = intensity * this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
+        offset.x += Math.sin(effect.elapsed * 0.0018) * 36 * scaledIntensity;
+        offset.y += Math.sin(effect.elapsed * 0.0024) * 18 * scaledIntensity;
       } else if (effect.type === CinematicEffect._rd822018db52fe0 && effect.shake) {
         offset.x += Math.sin(effect.elapsed * 0.13) * 12 * intensity;
         offset.y += Math.sin(effect.elapsed * 0.17) * 12 * intensity;
@@ -761,9 +765,9 @@ var CinematicController = class CinematicController {
     if (widget instanceof RoomToolsWidget) {
       widget._rcd3705bdcee63e = this._r71cded217e5ed8;
     }
-    let widget2 = this._desktop.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET);
-    if (widget2 instanceof RoomChatInputWidget) {
-      widget2._rb1dc90fce93111();
+    let chatInputWidget = this._desktop.getWidget(RoomWidgetEnum.CHAT_INPUT_WIDGET);
+    if (chatInputWidget instanceof RoomChatInputWidget) {
+      chatInputWidget._rb1dc90fce93111();
     }
   }
   get engine() {

@@ -54,13 +54,13 @@ var Scale9GridSprite = class extends FlashSprite {
     let destRight = sourceRight;
     let destBottom = sourceBottom;
     if (sourceLeft + sourceRight > targetWidth) {
-      let C = targetWidth / Math.max(1, sourceLeft + sourceRight);
-      destLeft = Math.round(sourceLeft * C);
+      let scaleX = targetWidth / Math.max(1, sourceLeft + sourceRight);
+      destLeft = Math.round(sourceLeft * scaleX);
       destRight = Math.max(0, targetWidth - destLeft);
     }
     if (sourceTop + sourceBottom > targetHeight) {
-      let C = targetHeight / Math.max(1, sourceTop + sourceBottom);
-      destTop = Math.round(sourceTop * C);
+      let scaleY = targetHeight / Math.max(1, sourceTop + sourceBottom);
+      destTop = Math.round(sourceTop * scaleY);
       destBottom = Math.max(0, targetHeight - destTop);
     }
     let sourceCenterWidth = Math.max(0, width - sourceLeft - sourceRight);

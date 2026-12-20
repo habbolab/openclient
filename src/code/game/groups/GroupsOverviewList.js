@@ -41,8 +41,8 @@ var GroupsOverviewList = class GroupsOverviewList {
     this._rows.forEach((row) => this.recycle(row));
     this._rows.length = 0;
   }
-  _rde1a57a0731286(e) {
-    let index = this._rows.findIndex((row) => row._reaf86645649809 === e);
+  _rde1a57a0731286(groupId) {
+    let index = this._rows.findIndex((row) => row._reaf86645649809 === groupId);
     if (!(index < 0)) {
       this.recycle(this._rows[index]);
       this._rows.splice(index, 1);
@@ -53,9 +53,9 @@ var GroupsOverviewList = class GroupsOverviewList {
     let rowWidth = this._template.width + (this.list.isScrollBarVisible ? 0 : 10);
     for (let row of this._rows) row.window.width = rowWidth;
   }
-  _rc89e32e6426729(e, disabled) {
+  _rc89e32e6426729(groupId, disabled) {
     this._rows
-      .find((row) => row._reaf86645649809 === e)
+      .find((row) => row._reaf86645649809 === groupId)
       ?._rc89e32e6426729(disabled || this._controller._re290057eafffdf);
   }
   _r4c8bc238756907() {

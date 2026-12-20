@@ -16,7 +16,7 @@ var PngBitmapDataDecoder = class {
     if (pixels.channels === 4 && (pixels.data instanceof Uint8Array || pixels.data instanceof Uint8ClampedArray))
       return BitmapData.fromRgbaBytes(png.width, png.height, pixels.data);
     let writeDecodedPixels = __name(
-      (s) => this.writeNativePixels(s, pixels.channels, pixels.data),
+      (targetPixels) => this.writeNativePixels(targetPixels, pixels.channels, pixels.data),
       "writeDecodedPixels",
     );
     return pixels.channels === 1 || pixels.channels === 3
@@ -62,8 +62,8 @@ var PngBitmapDataDecoder = class {
       let x = 0;
       for (; x < width;) {
         let byte = packed[readIndex++] ?? 0;
-        for (let u = 0; u < samplesPerByte && x < width; u++) {
-          let shift = 8 - (u + 1) * depth;
+        for (let sampleIndex = 0; sampleIndex < samplesPerByte && x < width; sampleIndex++) {
+          let shift = 8 - (sampleIndex + 1) * depth;
           let value = (byte >> shift) & maxValue;
           uint8Array[writeIndex++] = Math.round((value / maxValue) * 255);
           x++;
@@ -85,35 +85,36 @@ var PngBitmapDataDecoder = class {
   }
   applyTransparencyKey(data, channels, key) {
     if (channels === 1) {
-      let a = data.constructor;
-      let s = new a((data.length / channels) * 2);
-      let o = data instanceof Uint16Array ? 65535 : 255;
-      let d = key[0] ?? 0;
-      let c = 0;
-      let f = 0;
-      for (; c < data.length;) {
-        let l = data[c++] ?? 0;
-        s[f++] = l;
-        s[f++] = l === d ? 0 : o;
+      let arrayType = data.constructor;
+      let output = new arrayType((data.length / channels) * 2);
+      let opaqueAlpha = data instanceof Uint16Array ? 65535 : 255;
+      let keyValue = key[0] ?? 0;
+      let readIndex = 0;
+      let writeIndex = 0;
+      for (; readIndex < data.length;) {
+        let value = data[readIndex++] ?? 0;
+        output[writeIndex++] = value;
+        output[writeIndex++] = value === keyValue ? 0 : opaqueAlpha;
       }
-      return { channels: 2, data: s };
+      return { channels: 2, data: output };
     }
     if (channels === 3) {
-      let a = data.constructor;
-      let s = new a((data.length / channels) * 4);
-      let o = data instanceof Uint16Array ? 65535 : 255;
-      let d = 0;
-      let c = 0;
-      for (; d < data.length;) {
-        let f = data[d++] ?? 0;
-        let l = data[d++] ?? 0;
-        let b = data[d++] ?? 0;
-        s[c++] = f;
-        s[c++] = l;
-        s[c++] = b;
-        s[c++] = f === (key[0] ?? 0) && l === (key[1] ?? 0) && b === (key[2] ?? 0) ? 0 : o;
+      let arrayType = data.constructor;
+      let output = new arrayType((data.length / channels) * 4);
+      let opaqueAlpha = data instanceof Uint16Array ? 65535 : 255;
+      let readIndex = 0;
+      let writeIndex = 0;
+      for (; readIndex < data.length;) {
+        let red = data[readIndex++] ?? 0;
+        let green = data[readIndex++] ?? 0;
+        let blue = data[readIndex++] ?? 0;
+        output[writeIndex++] = red;
+        output[writeIndex++] = green;
+        output[writeIndex++] = blue;
+        output[writeIndex++] =
+          red === (key[0] ?? 0) && green === (key[1] ?? 0) && blue === (key[2] ?? 0) ? 0 : opaqueAlpha;
       }
-      return { channels: 4, data: s };
+      return { channels: 4, data: output };
     }
     return { channels, data };
   }

@@ -132,13 +132,13 @@ var NineSplitSprite = class NineSplitSprite {
         if (i !== 1 && j !== 1)
           bitmap.bitmapData?.copyPixels(this._bitmapData, flashRectangle, new FlashPoint(targetXs[i], targetYs[j]));
         else {
-          let flashRectangle2 = new FlashRectangle(targetXs[i], targetYs[j], targetWidths[i], targetHeights[j]);
+          let targetRectangle = new FlashRectangle(targetXs[i], targetYs[j], targetWidths[i], targetHeights[j]);
           bitmap.bitmapData?.draw(
             this._bitmapData,
-            MathUtil.rectangleTransformMatrix(flashRectangle, flashRectangle2),
+            MathUtil.rectangleTransformMatrix(flashRectangle, targetRectangle),
             null,
             null,
-            flashRectangle2,
+            targetRectangle,
             false,
           );
         }

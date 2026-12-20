@@ -51,16 +51,16 @@ var RadioGroupPreset = class extends WiredUIPreset {
     this.selected = 0;
     this._onChange = onChange;
   }
-  onSelectionChange = __name((...e) => {
+  onSelectionChange = __name((...args) => {
     this._onChange?.(this.selected);
   }, "onSelectionChange");
   get selected() {
     return this._container.getSelected().id;
   }
   set selected(id) {
-    let childByName = this._container.findChildByName(RadioButtonPreset.OPTION_PREFIX + id);
-    if (childByName != null) {
-      this._container.setSelected(childByName);
+    let optionButton = this._container.findChildByName(RadioButtonPreset.OPTION_PREFIX + id);
+    if (optionButton != null) {
+      this._container.setSelected(optionButton);
     }
   }
   setOptionDisabled(index, disabled) {
@@ -77,22 +77,23 @@ var RadioGroupPreset = class extends WiredUIPreset {
       (width - (this._columns - 1) * this._presetWiredStyle.genericHorizontalSpacing) / this._columns,
     );
     if (this._columns > 1)
-      for (let r of this._rowLists) {
-        r.height = 0;
-        r.width = width;
+      for (let rowList of this._rowLists) {
+        rowList.height = 0;
+        rowList.width = width;
       }
-    for (let r of this._radioButtons) {
+    for (let radioButton of this._radioButtons) {
       let buttonWidth = columnWidth;
-      if (this._columns > 1 && r.spanRemainingWidth) {
-        let s =
-          r.layoutColumnIndex * columnWidth + r.layoutColumnIndex * this._presetWiredStyle.genericHorizontalSpacing;
-        buttonWidth = Math.max(columnWidth, width - s);
+      if (this._columns > 1 && radioButton.spanRemainingWidth) {
+        let columnStart =
+          radioButton.layoutColumnIndex * columnWidth +
+          radioButton.layoutColumnIndex * this._presetWiredStyle.genericHorizontalSpacing;
+        buttonWidth = Math.max(columnWidth, width - columnStart);
       }
-      r.resizeToWidth(buttonWidth);
+      radioButton.resizeToWidth(buttonWidth);
       if (this._columns > 1) {
-        let s = this._rowLists[r.layoutRowIndex];
-        if (r.window.height > s.height) {
-          s.height = r.window.height;
+        let rowList = this._rowLists[radioButton.layoutRowIndex];
+        if (radioButton.window.height > rowList.height) {
+          rowList.height = radioButton.window.height;
         }
       }
     }

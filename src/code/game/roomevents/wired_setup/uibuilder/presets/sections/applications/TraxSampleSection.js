@@ -24,7 +24,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
   _picker = null;
   _r5b8a583818827b = [];
   _r314152d652f0d1 = new Map();
-  constructor(roomEvents, presetManager, wiredStyle, a, r2f585da5910233) {
+  constructor(roomEvents, presetManager, wiredStyle, sourceOptions, r2f585da5910233) {
     super(roomEvents, presetManager, wiredStyle);
     this._r2f585da5910233 = r2f585da5910233;
     this._icon = this._r21ba44619e7727();
@@ -38,7 +38,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     );
     this._r16b76f2246ad53 = presetManager.createValueOrVariableSection(
       0,
-      a,
+      sourceOptions,
       "${wiredfurni.params.trax_sound.sample}",
       1,
       TraxSamplePacks._r52c3981d5b80c0,
@@ -67,8 +67,8 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       simpleListView.spacing = 3;
       rowViews.push(simpleListView);
     }
-    let simpleListView2 = presetManager.createSimpleListView(true, rowViews);
-    simpleListView2.spacing = 3;
+    let sampleGrid = presetManager.createSimpleListView(true, rowViews);
+    sampleGrid.spacing = 3;
     this._r1ca0a07a8e7779 = presetManager.createButton(
       "${wiredfurni.params.trax_sound.use_sample}",
       this._r375c2022ecee4a.bind(this),
@@ -77,7 +77,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       simpleListView,
       presetManager.createText("${wiredfurni.params.trax_sound.sample}", new TextParam(TextParam.MODE_MULTILINE, true)),
       this._r16b76f2246ad53,
-      presetManager.createSimpleListView(false, [simpleListView2, this._r1ca0a07a8e7779], true),
+      presetManager.createSimpleListView(false, [sampleGrid, this._r1ca0a07a8e7779], true),
     ]);
     this.initializeSection(
       "",
@@ -92,15 +92,15 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     this.headerVisible = false;
     this._re05a3825282167();
   }
-  init(e) {
+  init(event) {
     this.close();
-    this._rce96c207c1abb9(e.getInt(0));
+    this._rce96c207c1abb9(event.getInt(0));
     this._r16b76f2246ad53.init(
-      e.wiredContext.roomVariablesList,
-      e.getInt(1) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : e.variableIds[0],
-      e.getInt(3),
-      e.getInt(1),
-      e.getInt(2),
+      event.wiredContext.roomVariablesList,
+      event.getInt(1) === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : event.variableIds[0],
+      event.getInt(3),
+      event.getInt(1),
+      event.getInt(2),
     );
   }
   get operand() {
@@ -140,7 +140,7 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
   }
   refreshButtons() {
     let content = this._roomEvents.windowManager.assets.getAssetByName("traxeditor_module").content;
-    let content2 = this._roomEvents.windowManager.assets.getAssetByName("traxeditor_module_icons").content;
+    let iconsContent = this._roomEvents.windowManager.assets.getAssetByName("traxeditor_module_icons").content;
     let index = TraxSampleSection._r668a869e599906.indexOf(this._rb2ac8e4d951ff2);
     let baseColor = TraxSampleSection._r010c1d777118b5[index] ?? 15708416;
     let highlightColor = baseColor === 0 ? 4473924 : RoomEventsUtil.lightenColor(baseColor, 1.4);
@@ -151,7 +151,14 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       bitmapData.fillRect(new FlashRectangle(0, 4, 21, 13), fillColor);
       bitmapData.fillRect(new FlashRectangle(2, 2, 17, 17), fillColor);
       bitmapData.copyPixels(content, content.rect, new FlashPoint(), null, null, true);
-      bitmapData.copyPixels(content2, new FlashRectangle(i * 19, 0, 19, 19), new FlashPoint(1, 1), null, null, true);
+      bitmapData.copyPixels(
+        iconsContent,
+        new FlashRectangle(i * 19, 0, 19, 19),
+        new FlashPoint(1, 1),
+        null,
+        null,
+        true,
+      );
       let button = this._buttons[i];
       if (button.bitmapWindow.bitmap != null) {
         button.bitmapWindow.bitmap.dispose();
@@ -243,8 +250,8 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
       let r668a869e599906 = TraxSampleSection._r668a869e599906;
       for (let i = 0; i < r668a869e599906.length; i += 3) {
         let rowItems = [];
-        for (let c = i; c < i + 3 && c < r668a869e599906.length; c++)
-          rowItems.push(this._r706b3997dc40d7(r668a869e599906[c]));
+        for (let packIndex = i; packIndex < i + 3 && packIndex < r668a869e599906.length; packIndex++)
+          rowItems.push(this._r706b3997dc40d7(r668a869e599906[packIndex]));
         let simpleListView = this._presetManager.createSimpleListView(false, rowItems);
         simpleListView.spacing = 6;
         let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(simpleListView, 0, 0, 6, 0);
@@ -276,9 +283,9 @@ var TraxSampleSection = class TraxSampleSection extends AbstractSectionPreset {
     text.text = packName;
     let simpleListView = this._presetManager.createSimpleListView(true, [iconPreset.alignCenter(), text]);
     simpleListView.spacing = 3;
-    let simpleListView2 = this._presetManager.createSimpleListView(false, [simpleListView], true);
-    simpleListView2.minHeight = 75;
-    let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(simpleListView2, 6, 6, 6, 6);
+    let centeredList = this._presetManager.createSimpleListView(false, [simpleListView], true);
+    centeredList.minHeight = 75;
+    let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(centeredList, 6, 6, 6, 6);
     paddedContainerPreset.window.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
     paddedContainerPreset.window.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
     paddedContainerPreset.window.setParamFlag(WindowParam.WINDOW_PARAM_FORCE_CLIPPING, true);

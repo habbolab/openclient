@@ -2,7 +2,7 @@ var ChatHistoryScrollBar = class {
   constructor(scrollView, freeFlowChat) {
     this._scrollView = scrollView;
     let content = freeFlowChat.assets?.getAssetByName("scrollbar_thumb")?.content;
-    let content2 = freeFlowChat.assets?.getAssetByName("scrollbar_back")?.content;
+    let backgroundContent = freeFlowChat.assets?.getAssetByName("scrollbar_back")?.content;
     this._thumbSprite = create9SliceSprite(
       new FlashRectangle(2, 2, 1, 1),
       content ?? new BitmapData(5, 5, true, 4294967295),
@@ -12,8 +12,8 @@ var ChatHistoryScrollBar = class {
     this._thumbSprite.y = 2;
     this._background = create9SliceSprite(
       new FlashRectangle(2, 2, 5, 5),
-      content2 ?? new BitmapData(9, 9, true, 4283782485),
-      content2 == null,
+      backgroundContent ?? new BitmapData(9, 9, true, 4283782485),
+      backgroundContent == null,
     );
     this._displayObject = new FlashSprite();
     this._displayObject.addChild(this._background);
@@ -87,7 +87,7 @@ var ChatHistoryScrollBar = class {
       this._thumbSprite.y = 2;
       return;
     }
-    let e = this._scrollView.topY + (this._scrollView.viewPort.height - this._background.height);
+    let scrollOffset = this._scrollView.topY + (this._scrollView.viewPort.height - this._background.height);
     this._thumbSprite.height = Math.min(
       this._background.height - 4,
       Math.max(
@@ -100,7 +100,7 @@ var ChatHistoryScrollBar = class {
       Math.max(
         2,
         Math.trunc(
-          (this._background.height - 4) * (Math.max(1, e) / this._scrollView.bufferHeight) -
+          (this._background.height - 4) * (Math.max(1, scrollOffset) / this._scrollView.bufferHeight) -
             this._thumbSprite.height / 2,
         ),
       ),

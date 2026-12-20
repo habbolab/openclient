@@ -27,7 +27,7 @@ var ProgressRewardTrack = class ProgressRewardTrack extends DefaultActionType {
     this._addToExistingScore = presetManager.createCheckboxOption(
       new CheckboxOptionParam("${wiredfurni.params.reward_track.add_to_existing_score}"),
     );
-    let section2 = presetManager.createSection(
+    let modeSection = presetManager.createSection(
       "${wiredfurni.params.reward_track.progress.mode}",
       this._addToExistingScore,
     );
@@ -38,7 +38,7 @@ var ProgressRewardTrack = class ProgressRewardTrack extends DefaultActionType {
       1,
       2147483647,
     );
-    wiredUIBuilder.addElements(section, section2, this._scoreSection);
+    wiredUIBuilder.addElements(section, modeSection, this._scoreSection);
   }
   readIntParamsFromForm() {
     return [
@@ -60,12 +60,12 @@ var ProgressRewardTrack = class ProgressRewardTrack extends DefaultActionType {
     this._addToExistingScore.selected = triggerable.getBoolean(0);
     let variableId = triggerable.variableIds[0];
     let int = triggerable.getInt(1);
-    let int2 = triggerable.getInt(2);
-    let int3 = triggerable.getInt(3);
+    let numberValue = triggerable.getInt(2);
+    let target = triggerable.getInt(3);
     if (int === 0) {
       variableId = WiredVariable.NO_VARIABLE_ID;
     }
-    this._scoreSection.init(triggerable.wiredContext.roomVariablesList, variableId, int3, int, int2);
+    this._scoreSection.init(triggerable.wiredContext.roomVariablesList, variableId, target, int, numberValue);
   }
   onEditInitialized() {
     this._scoreSection.onEditInitialized();

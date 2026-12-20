@@ -290,21 +290,21 @@ var PaidNameChangeView = class {
         : this._message || this.localize("avatareditor.name.cooldown", "You can change again in 30 days."),
     );
     let nameForm = window.findChildByName("name_form");
-    let requirements2 = window.findChildByName("requirements");
+    let requirementsPanel = window.findChildByName("requirements");
     let costs = window.findChildByName("costs");
     if (!(
       !WindowTypeGuards.isWindowContainer(nameForm) ||
-      !WindowTypeGuards.isWindowContainer(requirements2) ||
+      !WindowTypeGuards.isWindowContainer(requirementsPanel) ||
       !costs
     )) {
-      requirements2.visible = blocked && !loading && !this._showingReservations;
-      nameForm.visible = !requirements2.visible && !this._showingReservations;
+      requirementsPanel.visible = blocked && !loading && !this._showingReservations;
+      nameForm.visible = !requirementsPanel.visible && !this._showingReservations;
       this.setVisible("preview", !this._showingReservations);
       this.setVisible("reservations", this._showingReservations);
-      window.width = requirements2.visible ? 500 : 480;
-      if (requirements2.visible) {
-        requirements.render(requirements2, costs, this.price, this.localize.bind(this));
-        window.height = 46 + requirements2.height;
+      window.width = requirementsPanel.visible ? 500 : 480;
+      if (requirementsPanel.visible) {
+        requirements.render(requirementsPanel, costs, this.price, this.localize.bind(this));
+        window.height = 46 + requirementsPanel.height;
       } else {
         if (nameForm.visible) {
           if (costs.parent !== nameForm) {
@@ -339,17 +339,17 @@ var PaidNameChangeView = class {
       ["check_name", 197],
       ["purchase_name", 197],
     ]) {
-      let childByName = window.findChildByName(controlName);
-      if (childByName) {
-        childByName.y = baseY + extraHeight;
+      let control = window.findChildByName(controlName);
+      if (control) {
+        control.y = baseY + extraHeight;
       }
     }
     window.height = 270 + extraHeight;
   }
   setVisible(name, visible) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName) {
-      childByName.visible = visible;
+    let control = this._window?.findChildByName(name);
+    if (control) {
+      control.visible = visible;
     }
   }
   toggleRulesTip(anchor) {
@@ -416,17 +416,17 @@ var PaidNameChangeView = class {
     return this._input?.text.trim() ?? "";
   }
   setCaption(name, caption) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.caption = caption;
+    let control = this._window?.findChildByName(name);
+    if (control != null) {
+      control.caption = caption;
     }
   }
   setEnabled(name, enabled) {
-    let childByName = this._window?.findChildByName(name);
+    let control = this._window?.findChildByName(name);
     if (enabled) {
-      childByName?.enable();
+      control?.enable();
     } else {
-      childByName?.disable();
+      control?.disable();
     }
   }
   onWindowEvent = __name((event, target) => {

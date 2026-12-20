@@ -7,10 +7,10 @@ var TextSkinRenderer = class TextSkinRenderer extends SkinRenderer {
   constructor(name) {
     super(name);
   }
-  parse(soundAsset, t, assetLibraryCollection) {
+  parse(soundAsset, statesXml, assetLibraryCollection) {
     TextStyleManager.setStyles(TextStyleManager.parseCSS(String(soundAsset.content)));
   }
-  draw(windowModel, bitmapData, rect, a, s) {
+  draw(windowModel, bitmapData, rect, state, unused) {
     let textWindow = windowModel;
     let textStyleWindow = windowModel;
     let textField = textWindow.textField;

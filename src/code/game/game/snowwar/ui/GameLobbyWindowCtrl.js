@@ -154,9 +154,9 @@ var GameLobbyWindowCtrl = class {
         fallbackText = localizationKey;
       }
     }
-    let localization2 = localization.getLocalization(localizationKey);
-    waitText.caption = localization2 || fallbackText;
-    waitTextStroke.caption = localization2 || fallbackText;
+    let localizedText = localization.getLocalization(localizationKey);
+    waitText.caption = localizedText || fallbackText;
+    waitTextStroke.caption = localizedText || fallbackText;
     if (!updatePlayers) return;
     let playersGrid = this._modalDialog.findChildByName("players_grid");
     if (playersGrid == null) return;

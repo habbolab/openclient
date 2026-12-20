@@ -54,7 +54,7 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
   get isPlaying() {
     return this._isPlaying;
   }
-  set playPosition(e) {}
+  set playPosition(position) {}
   dispose() {
     if (!this._disposed) {
       if (this._isPlaying) {
@@ -133,11 +133,11 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
     this._musicController?.stop(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST);
   }
   updateVolume(volume) {}
-  addItem(songInfo, t = 0) {
+  addItem(songInfo, index = 0) {
     return -1;
   }
-  moveItem(e, t) {}
-  removeItem(e) {}
+  moveItem(fromIndex, toIndex) {}
+  removeItem(index) {}
   onSongFinishedPlayingEvent = __name((event) => {
     if (event.id === this._nowPlayingSongId) {
       this.playNextSong();
@@ -208,18 +208,18 @@ var SoundMachinePlayListController = class SoundMachinePlayListController {
     if (entries.length === 0) return;
     this._playListEntries = entries;
     let totalLength = 0;
-    for (let c of entries) totalLength += c.length;
+    for (let entry of entries) totalLength += entry.length;
     if (syncCount < 0) {
       syncCount = 0;
     }
     syncCount = syncCount % totalLength;
     let currentEntry = null;
-    for (let c of entries)
-      if (syncCount > c.length) syncCount -= c.length;
+    for (let entry of entries)
+      if (syncCount > entry.length) syncCount -= entry.length;
       else {
-        this._nowPlayingSongId = c.id;
-        c.startPlayHeadPos = syncCount / 1e3;
-        currentEntry = c;
+        this._nowPlayingSongId = entry.id;
+        entry.startPlayHeadPos = syncCount / 1e3;
+        currentEntry = entry;
         break;
       }
     this._events?.dispatchEvent?.(new PlayListStatusEvent(PlayListStatusEvent.PLAY_LIST_UPDATED));

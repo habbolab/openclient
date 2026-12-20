@@ -6,16 +6,16 @@ function buildVisualizationSizeXml(visualization) {
   ];
   let sections = [];
   if (visualization.layers != null && Object.keys(visualization.layers).length > 0) {
-    let s = sortedEntries(visualization.layers).map(
+    let layersXml = sortedEntries(visualization.layers).map(
       ([layerId, layer]) => `         <layer${buildLayerAttributes(layerId, layer)} />`,
     ).join(`
 `);
     sections.push(`      <layers>
-${s}
+${layersXml}
       </layers>`);
   }
   if (visualization.directions != null && Object.keys(visualization.directions).length > 0) {
-    let s = sortedEntries(visualization.directions).map(([directionId, direction]) => {
+    let directionsXml = sortedEntries(visualization.directions).map(([directionId, direction]) => {
       let directionLayersXml = sortedEntries(direction.layers ?? {}).map(
         ([layerId, layer]) => `            <layer${buildLayerAttributes(layerId, layer)} />`,
       ).join(`
@@ -28,11 +28,11 @@ ${directionLayersXml}
     }).join(`
 `);
     sections.push(`      <directions>
-${s}
+${directionsXml}
       </directions>`);
   }
   if (visualization.colors != null && Object.keys(visualization.colors).length > 0) {
-    let s = sortedEntries(visualization.colors).map(([colorId, color]) => {
+    let colorsXml = sortedEntries(visualization.colors).map(([colorId, color]) => {
       let colorLayersXml = sortedEntries(color.layers ?? {}).map(
         ([layerId, layer]) => `            <colorLayer${buildColorLayerAttributes(layerId, layer)} />`,
       ).join(`
@@ -45,7 +45,7 @@ ${colorLayersXml}
     }).join(`
 `);
     sections.push(`      <colors>
-${s}
+${colorsXml}
       </colors>`);
   }
   let posturesXml = buildPosturesXml(visualization);
@@ -57,12 +57,12 @@ ${s}
     sections.push(gesturesXml);
   }
   if (visualization.animations != null && Object.keys(visualization.animations).length > 0) {
-    let s = sortedEntries(visualization.animations).map(([animationId, animation]) =>
+    let animationsXml = sortedEntries(visualization.animations).map(([animationId, animation]) =>
       buildVisualizationAnimationXml(animationId, animation),
     ).join(`
 `);
     sections.push(`      <animations>
-${s}
+${animationsXml}
       </animations>`);
   }
   return `      <visualization ${attributes.join(" ")}>

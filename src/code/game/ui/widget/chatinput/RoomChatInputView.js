@@ -947,12 +947,12 @@ var RoomChatInputView = class RoomChatInputView {
     this.setHabbiconButtonSetIconBitmap(collectionId, outlinedCollectionIconBitmap);
   }
   setHabbiconButtonSetIconBitmap(habbiconButtonSetIconCollectionId, bitmapData) {
-    let bitmapData2 = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
-    bitmapData2.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(), null, null, true);
+    let iconBitmap = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
+    iconBitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(), null, null, true);
     this.clearHabbiconButtonSetIcon();
     this._habbiconButtonSetIconCollectionId = habbiconButtonSetIconCollectionId;
-    this._habbiconButtonSetIconBitmap = bitmapData2;
-    this._chatExtraSetIcon.bitmap = bitmapData2;
+    this._habbiconButtonSetIconBitmap = iconBitmap;
+    this._chatExtraSetIcon.bitmap = iconBitmap;
     this._chatExtraSetIcon.visible = true;
     this._chatExtraSetIcon.invalidate();
   }
@@ -1008,9 +1008,9 @@ var RoomChatInputView = class RoomChatInputView {
       this._habbiconUnseenCounter.x = chatExtraButton.width - this._habbiconUnseenCounter.width - 2;
       this._habbiconUnseenCounter.y = 2;
     }
-    let childByName = this._habbiconUnseenCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
-    if (childByName != null) {
-      childByName.caption = String(unseenHabbiconCount);
+    let valueElement = this._habbiconUnseenCounter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
+    if (valueElement != null) {
+      valueElement.caption = String(unseenHabbiconCount);
     }
     this._habbiconUnseenCounter.visible = unseenHabbiconCount > 0;
   }

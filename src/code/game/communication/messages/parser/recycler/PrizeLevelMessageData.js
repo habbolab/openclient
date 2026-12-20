@@ -11,7 +11,9 @@ var PrizeLevelMessageData = class {
     this._prizes = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this._prizes.push(new PrizeMessageData(wrapper));
-    this._prizes.sort((r, a) => r.productCode.localeCompare(a.productCode, void 0, { sensitivity: "accent" }));
+    this._prizes.sort((prizeA, prizeB) =>
+      prizeA.productCode.localeCompare(prizeB.productCode, void 0, { sensitivity: "accent" }),
+    );
   }
   get prizeLevelId() {
     return this._prizeLevelId;

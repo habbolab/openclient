@@ -225,18 +225,19 @@ var HabboNotifications = class extends Component {
     if (this.propertyExists(propertyKey))
       try {
         let storedParameters = JSON.parse(this.getProperty(propertyKey));
-        for (let [parameterKey, d] of Object.entries(storedParameters)) parameters.setProperty(parameterKey, d);
+        for (let [parameterKey, parameterValue] of Object.entries(storedParameters))
+          parameters.setProperty(parameterKey, parameterValue);
       } catch {}
     if (parameters.getValue("display") === "BUBBLE") {
       let notificationPart = this.getNotificationPart(parameters, notificationType, "message", true);
-      let notificationPart2 = this.getNotificationPart(parameters, notificationType, "linkUrl", false);
-      let d = notificationPart2 != null && notificationPart2.substring(0, 6) === "event:";
+      let linkUrl = this.getNotificationPart(parameters, notificationType, "linkUrl", false);
+      let isEventLink = linkUrl != null && linkUrl.substring(0, 6) === "event:";
       let imageUrl = this.getNotificationImageUrl(parameters, notificationType);
       let imageBitmap = null;
       if (imageUrl.length > 0 && !imageUrl.includes("${image.library.url}")) {
-        let assetByName = this.assets.getAssetByName(imageUrl);
-        if (assetByName?.content != null) {
-          imageBitmap = assetByName.content?.clone() ?? null;
+        let imageAsset = this.assets.getAssetByName(imageUrl);
+        if (imageAsset?.content != null) {
+          imageBitmap = imageAsset.content?.clone() ?? null;
           if (imageBitmap != null) {
             imageUrl = "";
           }
@@ -248,7 +249,7 @@ var HabboNotifications = class extends Component {
         imageBitmap,
         imageUrl.length > 0 ? imageUrl : null,
         null,
-        d ? notificationPart2.substring(6) : notificationPart2,
+        isEventLink ? linkUrl.substring(6) : linkUrl,
       );
     } else new NotificationPopup(this, notificationType, parameters);
   }

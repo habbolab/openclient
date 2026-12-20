@@ -62,18 +62,15 @@ var VariableFxIconOverlayLayout = class VariableFxIconOverlayLayout {
     return variableFxIconOverlayLayout;
   }
   static resolveDefaultIconPlacements(alignment, contentX, contentWidth, iconOffsetX, iconY, overlapPx) {
-    let variableFxIconOverlayPlacement = new VariableFxIconOverlayPlacement(iconOffsetX, iconY);
-    let variableFxIconOverlayPlacement2 = new VariableFxIconOverlayPlacement(
-      contentX + contentWidth - overlapPx - iconOffsetX,
-      iconY,
-    );
+    let leftPlacement = new VariableFxIconOverlayPlacement(iconOffsetX, iconY);
+    let rightPlacement = new VariableFxIconOverlayPlacement(contentX + contentWidth - overlapPx - iconOffsetX, iconY);
     switch (alignment) {
       case VariableFxIconAlignment.RIGHT:
-        return [variableFxIconOverlayPlacement2];
+        return [rightPlacement];
       case VariableFxIconAlignment.DOUBLE:
-        return [variableFxIconOverlayPlacement, variableFxIconOverlayPlacement2];
+        return [leftPlacement, rightPlacement];
       default:
-        return [variableFxIconOverlayPlacement];
+        return [leftPlacement];
     }
   }
   static minPlacementX(placements) {

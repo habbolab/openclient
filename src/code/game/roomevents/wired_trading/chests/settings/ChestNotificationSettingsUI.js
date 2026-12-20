@@ -43,20 +43,20 @@ var ChestNotificationSettingsUI = class extends AbstractUbuntuWiredUI {
     this._notificationMode = presetManager.createDropdown(
       new DropdownParam("${wiredchests.notification_settings.notification_mode.when}", modeOptions),
     );
-    let section2 = presetManager.createSection(
+    let notificationModeSection = presetManager.createSection(
       "${wiredchests.notification_settings.notification_mode.when}",
       this._notificationMode,
     );
-    section2.splitterVisible = false;
-    let borderSection2 = presetManager.createBorderSection(
+    notificationModeSection.splitterVisible = false;
+    let notificationModeBorderSection = presetManager.createBorderSection(
       "${wiredchests.notification_settings.notification_mode}",
-      section2,
+      notificationModeSection,
     );
     let minHeight = 320;
     let maxHeight = Capabilities.screenResolutionY / 2.4;
     let listScrollParams = new ListScrollParams(false, minHeight, maxHeight, true);
     this.framePreset = presetManager.createFramePreset(
-      [usageInfoSection, borderSection, borderSection2, this.footerPreset],
+      [usageInfoSection, borderSection, notificationModeBorderSection, this.footerPreset],
       this.onCloseClicked,
       null,
       -1,

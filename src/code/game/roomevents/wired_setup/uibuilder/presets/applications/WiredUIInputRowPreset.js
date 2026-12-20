@@ -27,8 +27,8 @@ var WiredUIInputRowPreset = class extends WiredUIPreset {
   close() {
     this._picker.close();
   }
-  set _r70f14ec26f52a7(e) {
-    this._r780cdba7cd895a.disabled = !e;
+  set _r70f14ec26f52a7(removable) {
+    this._r780cdba7cd895a.disabled = !removable;
   }
   get window() {
     return this._row.window;

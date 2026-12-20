@@ -22,12 +22,12 @@ var initGpuProgram = __esm(() => {
       this.fragment = fragment;
       this.vertex = vertex;
       if (fragment.source === vertex.source) {
-        let d = extractStructAndGroups(fragment.source);
-        this.structsAndGroups = d;
+        let sharedStructsAndGroups = extractStructAndGroups(fragment.source);
+        this.structsAndGroups = sharedStructsAndGroups;
       } else {
-        let d = extractStructAndGroups(vertex.source);
+        let vertexStructsAndGroups = extractStructAndGroups(vertex.source);
         let fragmentStructsAndGroups = extractStructAndGroups(fragment.source);
-        this.structsAndGroups = removeStructAndGroupDuplicates(d, fragmentStructsAndGroups);
+        this.structsAndGroups = removeStructAndGroupDuplicates(vertexStructsAndGroups, fragmentStructsAndGroups);
       }
       this.layout = layout ?? generateLayoutHash(this.structsAndGroups);
       this.gpuLayout = gpuLayout ?? generateGpuLayoutGroups(this.structsAndGroups);

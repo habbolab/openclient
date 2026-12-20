@@ -8,18 +8,18 @@ function convertChannelsToRgba(pixels, channelCount, width, height) {
   for (let i = 0; i < pixelCount; i++)
     switch (channelCount) {
       case 1: {
-        let f = pixels[readIndex++] ?? 0;
-        uint8Array[writeIndex++] = f;
-        uint8Array[writeIndex++] = f;
-        uint8Array[writeIndex++] = f;
+        let gray = pixels[readIndex++] ?? 0;
+        uint8Array[writeIndex++] = gray;
+        uint8Array[writeIndex++] = gray;
+        uint8Array[writeIndex++] = gray;
         uint8Array[writeIndex++] = 255;
         break;
       }
       case 2: {
-        let f = pixels[readIndex++] ?? 0;
-        uint8Array[writeIndex++] = f;
-        uint8Array[writeIndex++] = f;
-        uint8Array[writeIndex++] = f;
+        let gray = pixels[readIndex++] ?? 0;
+        uint8Array[writeIndex++] = gray;
+        uint8Array[writeIndex++] = gray;
+        uint8Array[writeIndex++] = gray;
         uint8Array[writeIndex++] = pixels[readIndex++] ?? 255;
         break;
       }

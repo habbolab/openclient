@@ -355,20 +355,23 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
       this._widgetRoot.width = this._widgetWindow.width;
       this._widgetRoot.height = this._widgetWindow.height;
     }
-    let childByName = this._children.getChildByName(this._contentChild);
-    if (childByName != null && this._widgetWindow != null) {
-      let s = Math.max(1, childByName.width + 2 * this._contentPadding);
-      let o = Math.max(1, childByName.height + 2 * this._contentPadding + this.topPadding + this.bottomPadding);
+    let contentChild = this._children.getChildByName(this._contentChild);
+    if (contentChild != null && this._widgetWindow != null) {
+      let contentWidth = Math.max(1, contentChild.width + 2 * this._contentPadding);
+      let contentHeight = Math.max(
+        1,
+        contentChild.height + 2 * this._contentPadding + this.topPadding + this.bottomPadding,
+      );
       this._isResizing = true;
       if (this._widgetWindow.testParamFlag(WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN)) {
-        this._widgetRoot.limits.minWidth = s;
-        this._widgetRoot.limits.minHeight = o;
+        this._widgetRoot.limits.minWidth = contentWidth;
+        this._widgetRoot.limits.minHeight = contentHeight;
       }
       if (this._widgetWindow.testParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN)) {
-        this._widgetRoot.limits.minWidth = s;
-        this._widgetRoot.limits.minHeight = o;
-        this._widgetRoot.limits.maxWidth = s;
-        this._widgetRoot.limits.maxHeight = o;
+        this._widgetRoot.limits.minWidth = contentWidth;
+        this._widgetRoot.limits.minHeight = contentHeight;
+        this._widgetRoot.limits.maxWidth = contentWidth;
+        this._widgetRoot.limits.maxHeight = contentHeight;
       }
       this._isResizing = false;
     }
@@ -390,21 +393,21 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
     canvasRectangle.height -= this.topPadding + this.bottomPadding;
     this._canvasBitmap.lock();
     this._canvasBitmap.fillRect(new FlashRectangle(0, 0, this._canvas.width, this._canvas.height), 0);
-    for (let s of IlluminaBorderWidget.BORDER_PIECES) {
-      let piece = this.getPiece(s);
+    for (let pieceType of IlluminaBorderWidget.BORDER_PIECES) {
+      let piece = this.getPiece(pieceType);
       if (
         piece == null ||
         (this._landingViewMode &&
-          (s === IlluminaBorderWidget.TOP_LEFT ||
-            s === IlluminaBorderWidget.LEFT ||
-            s === IlluminaBorderWidget.BOTTOM_LEFT))
+          (pieceType === IlluminaBorderWidget.TOP_LEFT ||
+            pieceType === IlluminaBorderWidget.LEFT ||
+            pieceType === IlluminaBorderWidget.BOTTOM_LEFT))
       )
         continue;
       let content = piece.content;
       let rectangle = piece.rectangle;
       if (content == null || rectangle.width <= 0 || rectangle.height <= 0) continue;
       let flashRectangle = new FlashRectangle(canvasRectangle.x, canvasRectangle.y, rectangle.width, rectangle.height);
-      switch (s) {
+      switch (pieceType) {
         case IlluminaBorderWidget.TOP_LEFT:
           break;
         case IlluminaBorderWidget.TOP:
@@ -471,42 +474,47 @@ var IlluminaBorderWidget = class IlluminaBorderWidget {
     ];
     let iterator = this._children.iterator;
     for (let i = 0; i < iterator.length; i += 1) {
-      let o = iterator[i] ?? null;
-      if (o != null)
-        if (o.name.length > 0) {
-          let index = childNames.indexOf(o.name);
+      let child = iterator[i] ?? null;
+      if (child != null)
+        if (child.name.length > 0) {
+          let index = childNames.indexOf(child.name);
           if (index < 0) {
-            if (o.name === this._contentChild) {
-              o.x = canvasRectangle.x + this._contentPadding;
-              o.y = canvasRectangle.y + this._contentPadding;
-              o.visible = true;
+            if (child.name === this._contentChild) {
+              child.x = canvasRectangle.x + this._contentPadding;
+              child.y = canvasRectangle.y + this._contentPadding;
+              child.visible = true;
             } else {
-              o.visible = false;
+              child.visible = false;
             }
           } else {
             switch (index % 3) {
               case 0:
-                o.x = Math.min(this._sidePadding, this._canvas.width - o.width);
+                child.x = Math.min(this._sidePadding, this._canvas.width - child.width);
                 break;
               case 1:
-                o.x = Math.trunc(Math.max(this._canvas.width - o.width, 0) / 2);
+                child.x = Math.trunc(Math.max(this._canvas.width - child.width, 0) / 2);
                 break;
               case 2:
-                o.x = Math.max(this._canvas.width - o.width - this._sidePadding, 0);
+                child.x = Math.max(this._canvas.width - child.width - this._sidePadding, 0);
                 break;
             }
             if (index < 3) {
-              o.y = this.topPadding - Math.trunc(o.height / 2);
+              child.y = this.topPadding - Math.trunc(child.height / 2);
             } else {
-              o.y = this._canvas.height - (this.bottomPadding + Math.trunc(o.height / 2));
+              child.y = this._canvas.height - (this.bottomPadding + Math.trunc(child.height / 2));
             }
-            o.visible = true;
+            child.visible = true;
             this._canvasBitmap.fillRect(
-              new FlashRectangle(o.x - this._childMargin, o.y, o.width + this._childMargin * 2, o.height),
+              new FlashRectangle(
+                child.x - this._childMargin,
+                child.y,
+                child.width + this._childMargin * 2,
+                child.height,
+              ),
               0,
             );
           }
-        } else o.visible = false;
+        } else child.visible = false;
     }
     this._canvasBitmap.unlock();
     this._canvas.invalidate();

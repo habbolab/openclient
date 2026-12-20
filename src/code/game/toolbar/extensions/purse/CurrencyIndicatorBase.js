@@ -71,11 +71,11 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
   registerUpdateEvents(eventDispatcher) {}
   onContainerClick(windowMouseEvent) {}
   createWindow(assetName, iconAssetUri) {
-    let assetByName = this._assets?.getAssetByName(assetName);
+    let asset = this._assets?.getAssetByName(assetName);
     if (
-      assetByName != null &&
+      asset != null &&
       this._windowManager != null &&
-      ((this._window = this._windowManager.buildFromXML(assetByName.content, 1)), this._window != null)
+      ((this._window = this._windowManager.buildFromXML(asset.content, 1)), this._window != null)
     ) {
       this._window.addEventListener(WindowMouseEvent.CLICK, this.onContainerClick.bind(this));
       this._window.addEventListener(WindowMouseEvent.OVER, this.onContainerMouseOver);
@@ -101,19 +101,19 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
       this.onAnimationTimer(null);
     }
   }
-  setAmount(amount, t = -1) {
+  setAmount(amount, unused = -1) {
     this.setText(amount.toString());
   }
   setText(text) {
-    let childByName = this._window?.findChildByName(this._textElementName);
-    if (childByName != null) {
-      childByName.caption = text;
+    let textElement = this._window?.findChildByName(this._textElementName);
+    if (textElement != null) {
+      textElement.caption = text;
     }
   }
   setTextUnderline(underline) {
-    let childByName = this._window?.findChildByName(this._textElementName);
-    if (childByName != null) {
-      childByName.underline = underline;
+    let textElement = this._window?.findChildByName(this._textElementName);
+    if (textElement != null) {
+      textElement.underline = underline;
     }
   }
   animateChange(overlayStartValue, overlayEndValue) {

@@ -30,7 +30,7 @@ var HabboGroupBrowserEntryData = class HabboGroupBrowserEntryData extends HabboG
           break;
       }
   }
-  static _rd98e549eaadd1c(summary, t, r = 0, a = "") {
+  static _rd98e549eaadd1c(summary, invitationId, inviterId = 0, inviterName = "") {
     let habboGroupBrowserEntryData = new HabboGroupBrowserEntryData();
     habboGroupBrowserEntryData.groupId = summary.groupId;
     habboGroupBrowserEntryData.name = summary.name;
@@ -39,9 +39,9 @@ var HabboGroupBrowserEntryData = class HabboGroupBrowserEntryData extends HabboG
     habboGroupBrowserEntryData._r752b05f5bffb75 = summary._r752b05f5bffb75;
     habboGroupBrowserEntryData._re057951240c6b4 = summary._re057951240c6b4;
     habboGroupBrowserEntryData.homeRoomId = summary.homeRoomId;
-    habboGroupBrowserEntryData._reaf86645649809 = t;
-    habboGroupBrowserEntryData._rb2032b854dff7d = r;
-    habboGroupBrowserEntryData._r1a3bb10bc46251 = a;
+    habboGroupBrowserEntryData._reaf86645649809 = invitationId;
+    habboGroupBrowserEntryData._rb2032b854dff7d = inviterId;
+    habboGroupBrowserEntryData._r1a3bb10bc46251 = inviterName;
     return habboGroupBrowserEntryData;
   }
 };

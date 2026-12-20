@@ -13,11 +13,11 @@ var FurnitureRecolorPaletteView = class FurnitureRecolorPaletteView {
   _disposed = false;
   setColors(colors) {
     let colorSet = new Set(colors.map((color) => color >>> 0));
-    for (let r of this._items.values())
-      if (!colorSet.has(r.color)) {
-        this.removeColor(r.color);
+    for (let item of this._items.values())
+      if (!colorSet.has(item.color)) {
+        this.removeColor(item.color);
       }
-    for (let r of colors) this.addColor(r >>> 0);
+    for (let color of colors) this.addColor(color >>> 0);
   }
   addColor(color) {
     if (this._items.has(color)) return;

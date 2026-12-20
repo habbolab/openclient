@@ -42,17 +42,25 @@ function round(centerX, centerY, startX, startY, endX, endY, vertices, clockwise
   if (clockwise) {
     vertices.push(centerX, centerY);
     vertices.push(startX, startY);
-    for (let I = 1, C = angle; I < segmentCount; I++, C += angleStep) {
+    for (
+      let segmentIndex = 1, segmentAngle = angle;
+      segmentIndex < segmentCount;
+      segmentIndex++, segmentAngle += angleStep
+    ) {
       vertices.push(centerX, centerY);
-      vertices.push(centerX + Math.sin(C) * radius, centerY + Math.cos(C) * radius);
+      vertices.push(centerX + Math.sin(segmentAngle) * radius, centerY + Math.cos(segmentAngle) * radius);
     }
     vertices.push(centerX, centerY);
     vertices.push(endX, endY);
   } else {
     vertices.push(startX, startY);
     vertices.push(centerX, centerY);
-    for (let I = 1, C = angle; I < segmentCount; I++, C += angleStep) {
-      vertices.push(centerX + Math.sin(C) * radius, centerY + Math.cos(C) * radius);
+    for (
+      let segmentIndex = 1, segmentAngle = angle;
+      segmentIndex < segmentCount;
+      segmentIndex++, segmentAngle += angleStep
+    ) {
+      vertices.push(centerX + Math.sin(segmentAngle) * radius, centerY + Math.cos(segmentAngle) * radius);
       vertices.push(centerX, centerY);
     }
     vertices.push(endX, endY);
@@ -60,49 +68,49 @@ function round(centerX, centerY, startX, startY, endX, endY, vertices, clockwise
   }
   return segmentCount * 2;
 }
-function buildLine(i, lineStyle, flipAlignment, closed, vertices, indices) {
+function buildLine(points, lineStyle, flipAlignment, closed, vertices, indices) {
   let epsilon = 1e-4;
-  if (i.length === 0) return;
+  if (points.length === 0) return;
   let strokeStyle = lineStyle;
   let alignment = strokeStyle.alignment;
   if (lineStyle.alignment !== 0.5) {
-    let q = getOrientationOfPoints(i);
+    let orientation = getOrientationOfPoints(points);
     if (flipAlignment) {
-      q *= -1;
+      orientation *= -1;
     }
-    alignment = (alignment - 0.5) * q + 0.5;
+    alignment = (alignment - 0.5) * orientation + 0.5;
   }
-  let point = new Point(i[0], i[1]);
-  let point2 = new Point(i[i.length - 2], i[i.length - 1]);
+  let point = new Point(points[0], points[1]);
+  let point2 = new Point(points[points.length - 2], points[points.length - 1]);
   let isClosed = closed;
   let startEqualsEnd = Math.abs(point.x - point2.x) < epsilon && Math.abs(point.y - point2.y) < epsilon;
   if (isClosed) {
-    i = i.slice();
+    points = points.slice();
     if (startEqualsEnd) {
-      i.pop();
-      i.pop();
-      point2.set(i[i.length - 2], i[i.length - 1]);
+      points.pop();
+      points.pop();
+      point2.set(points[points.length - 2], points[points.length - 1]);
     }
-    let q = (point.x + point2.x) * 0.5;
-    let pe = (point2.y + point.y) * 0.5;
-    i.unshift(q, pe);
-    i.push(q, pe);
+    let midX = (point.x + point2.x) * 0.5;
+    let midY = (point2.y + point.y) * 0.5;
+    points.unshift(midX, midY);
+    points.push(midX, midY);
   }
   let vertexBuffer = vertices;
-  let pointCount = i.length / 2;
-  let vertexCount = i.length;
+  let pointCount = points.length / 2;
+  let vertexCount = points.length;
   let vertexStart = vertexBuffer.length / 2;
   let halfWidth = strokeStyle.width / 2;
   let halfWidthSquared = halfWidth * halfWidth;
   let miterLimitSquared = strokeStyle.miterLimit * strokeStyle.miterLimit;
-  let x0 = i[0];
-  let y0 = i[1];
-  let x1 = i[2];
-  let y1 = i[3];
-  let x2 = 0;
-  let y2 = 0;
-  let normalX = -(y0 - y1);
-  let normalY = x0 - x1;
+  let prevX = points[0];
+  let prevY = points[1];
+  let currentX = points[2];
+  let currentY = points[3];
+  let nextX = 0;
+  let nextY = 0;
+  let normalX = -(prevY - currentY);
+  let normalY = prevX - currentX;
   let nextNormalX = 0;
   let nextNormalY = 0;
   let normalLength = Math.sqrt(normalX * normalX + normalY * normalY);
@@ -117,98 +125,100 @@ function buildLine(i, lineStyle, flipAlignment, closed, vertices, indices) {
     if (strokeStyle.cap === "round") {
       vertexCount +=
         round(
-          x0 - normalX * (innerWeight - outerWeight) * 0.5,
-          y0 - normalY * (innerWeight - outerWeight) * 0.5,
-          x0 - normalX * innerWeight,
-          y0 - normalY * innerWeight,
-          x0 + normalX * outerWeight,
-          y0 + normalY * outerWeight,
+          prevX - normalX * (innerWeight - outerWeight) * 0.5,
+          prevY - normalY * (innerWeight - outerWeight) * 0.5,
+          prevX - normalX * innerWeight,
+          prevY - normalY * innerWeight,
+          prevX + normalX * outerWeight,
+          prevY + normalY * outerWeight,
           vertexBuffer,
           true,
         ) + 2;
     } else {
       if (strokeStyle.cap === "square") {
-        vertexCount += square(x0, y0, normalX, normalY, innerWeight, outerWeight, true, vertexBuffer);
+        vertexCount += square(prevX, prevY, normalX, normalY, innerWeight, outerWeight, true, vertexBuffer);
       }
     }
   }
-  vertexBuffer.push(x0 - normalX * innerWeight, y0 - normalY * innerWeight);
-  vertexBuffer.push(x0 + normalX * outerWeight, y0 + normalY * outerWeight);
-  for (let q = 1; q < pointCount - 1; ++q) {
-    x0 = i[(q - 1) * 2];
-    y0 = i[(q - 1) * 2 + 1];
-    x1 = i[q * 2];
-    y1 = i[q * 2 + 1];
-    x2 = i[(q + 1) * 2];
-    y2 = i[(q + 1) * 2 + 1];
-    normalX = -(y0 - y1);
-    normalY = x0 - x1;
+  vertexBuffer.push(prevX - normalX * innerWeight, prevY - normalY * innerWeight);
+  vertexBuffer.push(prevX + normalX * outerWeight, prevY + normalY * outerWeight);
+  for (let pointIndex = 1; pointIndex < pointCount - 1; ++pointIndex) {
+    prevX = points[(pointIndex - 1) * 2];
+    prevY = points[(pointIndex - 1) * 2 + 1];
+    currentX = points[pointIndex * 2];
+    currentY = points[pointIndex * 2 + 1];
+    nextX = points[(pointIndex + 1) * 2];
+    nextY = points[(pointIndex + 1) * 2 + 1];
+    normalX = -(prevY - currentY);
+    normalY = prevX - currentX;
     normalLength = Math.sqrt(normalX * normalX + normalY * normalY);
     normalX /= normalLength;
     normalY /= normalLength;
     normalX *= halfWidth;
     normalY *= halfWidth;
-    nextNormalX = -(y1 - y2);
-    nextNormalY = x1 - x2;
+    nextNormalX = -(currentY - nextY);
+    nextNormalY = currentX - nextX;
     normalLength = Math.sqrt(nextNormalX * nextNormalX + nextNormalY * nextNormalY);
     nextNormalX /= normalLength;
     nextNormalY /= normalLength;
     nextNormalX *= halfWidth;
     nextNormalY *= halfWidth;
-    let pe = x1 - x0;
-    let dy1 = y0 - y1;
-    let dx2 = x1 - x2;
-    let dy2 = y2 - y1;
-    let dot = pe * dx2 + dy1 * dy2;
-    let cross = dy1 * dx2 - dy2 * pe;
+    let dx1 = currentX - prevX;
+    let dy1 = prevY - currentY;
+    let dx2 = currentX - nextX;
+    let dy2 = nextY - currentY;
+    let dot = dx1 * dx2 + dy1 * dy2;
+    let cross = dy1 * dx2 - dy2 * dx1;
     let clockwise = cross < 0;
     if (Math.abs(cross) < 0.001 * Math.abs(dot)) {
-      vertexBuffer.push(x1 - normalX * innerWeight, y1 - normalY * innerWeight);
-      vertexBuffer.push(x1 + normalX * outerWeight, y1 + normalY * outerWeight);
+      vertexBuffer.push(currentX - normalX * innerWeight, currentY - normalY * innerWeight);
+      vertexBuffer.push(currentX + normalX * outerWeight, currentY + normalY * outerWeight);
       if (dot >= 0) {
         if (strokeStyle.join === "round") {
           vertexCount +=
             round(
-              x1,
-              y1,
-              x1 - normalX * innerWeight,
-              y1 - normalY * innerWeight,
-              x1 - nextNormalX * innerWeight,
-              y1 - nextNormalY * innerWeight,
+              currentX,
+              currentY,
+              currentX - normalX * innerWeight,
+              currentY - normalY * innerWeight,
+              currentX - nextNormalX * innerWeight,
+              currentY - nextNormalY * innerWeight,
               vertexBuffer,
               false,
             ) + 4;
         } else {
           vertexCount += 2;
         }
-        vertexBuffer.push(x1 - nextNormalX * outerWeight, y1 - nextNormalY * outerWeight);
-        vertexBuffer.push(x1 + nextNormalX * innerWeight, y1 + nextNormalY * innerWeight);
+        vertexBuffer.push(currentX - nextNormalX * outerWeight, currentY - nextNormalY * outerWeight);
+        vertexBuffer.push(currentX + nextNormalX * innerWeight, currentY + nextNormalY * innerWeight);
       }
       continue;
     }
-    let miterCross1 = (-normalX + x0) * (-normalY + y1) - (-normalX + x1) * (-normalY + y0);
-    let miterCross2 = (-nextNormalX + x2) * (-nextNormalY + y1) - (-nextNormalX + x1) * (-nextNormalY + y2);
-    let intersectX = (pe * miterCross2 - dx2 * miterCross1) / cross;
+    let miterCross1 = (-normalX + prevX) * (-normalY + currentY) - (-normalX + currentX) * (-normalY + prevY);
+    let miterCross2 =
+      (-nextNormalX + nextX) * (-nextNormalY + currentY) - (-nextNormalX + currentX) * (-nextNormalY + nextY);
+    let intersectX = (dx1 * miterCross2 - dx2 * miterCross1) / cross;
     let intersectY = (dy2 * miterCross1 - dy1 * miterCross2) / cross;
-    let intersectDistanceSquared = (intersectX - x1) * (intersectX - x1) + (intersectY - y1) * (intersectY - y1);
-    let innerMiterX = x1 + (intersectX - x1) * innerWeight;
-    let innerMiterY = y1 + (intersectY - y1) * innerWeight;
-    let outerMiterX = x1 - (intersectX - x1) * outerWeight;
-    let outerMiterY = y1 - (intersectY - y1) * outerWeight;
-    let minSegmentLengthSquared = Math.min(pe * pe + dy1 * dy1, dx2 * dx2 + dy2 * dy2);
+    let intersectDistanceSquared =
+      (intersectX - currentX) * (intersectX - currentX) + (intersectY - currentY) * (intersectY - currentY);
+    let innerMiterX = currentX + (intersectX - currentX) * innerWeight;
+    let innerMiterY = currentY + (intersectY - currentY) * innerWeight;
+    let outerMiterX = currentX - (intersectX - currentX) * outerWeight;
+    let outerMiterY = currentY - (intersectY - currentY) * outerWeight;
+    let minSegmentLengthSquared = Math.min(dx1 * dx1 + dy1 * dy1, dx2 * dx2 + dy2 * dy2);
     let insideWeight = clockwise ? innerWeight : outerWeight;
     let insideLimit = minSegmentLengthSquared + insideWeight * insideWeight * halfWidthSquared;
     if (intersectDistanceSquared <= insideLimit) {
       if (strokeStyle.join === "bevel" || intersectDistanceSquared / halfWidthSquared > miterLimitSquared) {
         if (clockwise) {
           vertexBuffer.push(innerMiterX, innerMiterY);
-          vertexBuffer.push(x1 + normalX * outerWeight, y1 + normalY * outerWeight);
+          vertexBuffer.push(currentX + normalX * outerWeight, currentY + normalY * outerWeight);
           vertexBuffer.push(innerMiterX, innerMiterY);
-          vertexBuffer.push(x1 + nextNormalX * outerWeight, y1 + nextNormalY * outerWeight);
+          vertexBuffer.push(currentX + nextNormalX * outerWeight, currentY + nextNormalY * outerWeight);
         } else {
-          vertexBuffer.push(x1 - normalX * innerWeight, y1 - normalY * innerWeight);
+          vertexBuffer.push(currentX - normalX * innerWeight, currentY - normalY * innerWeight);
           vertexBuffer.push(outerMiterX, outerMiterY);
-          vertexBuffer.push(x1 - nextNormalX * innerWeight, y1 - nextNormalY * innerWeight);
+          vertexBuffer.push(currentX - nextNormalX * innerWeight, currentY - nextNormalY * innerWeight);
           vertexBuffer.push(outerMiterX, outerMiterY);
         }
         vertexCount += 2;
@@ -216,35 +226,35 @@ function buildLine(i, lineStyle, flipAlignment, closed, vertices, indices) {
         if (strokeStyle.join === "round") {
           if (clockwise) {
             vertexBuffer.push(innerMiterX, innerMiterY);
-            vertexBuffer.push(x1 + normalX * outerWeight, y1 + normalY * outerWeight);
+            vertexBuffer.push(currentX + normalX * outerWeight, currentY + normalY * outerWeight);
             vertexCount +=
               round(
-                x1,
-                y1,
-                x1 + normalX * outerWeight,
-                y1 + normalY * outerWeight,
-                x1 + nextNormalX * outerWeight,
-                y1 + nextNormalY * outerWeight,
+                currentX,
+                currentY,
+                currentX + normalX * outerWeight,
+                currentY + normalY * outerWeight,
+                currentX + nextNormalX * outerWeight,
+                currentY + nextNormalY * outerWeight,
                 vertexBuffer,
                 true,
               ) + 4;
             vertexBuffer.push(innerMiterX, innerMiterY);
-            vertexBuffer.push(x1 + nextNormalX * outerWeight, y1 + nextNormalY * outerWeight);
+            vertexBuffer.push(currentX + nextNormalX * outerWeight, currentY + nextNormalY * outerWeight);
           } else {
-            vertexBuffer.push(x1 - normalX * innerWeight, y1 - normalY * innerWeight);
+            vertexBuffer.push(currentX - normalX * innerWeight, currentY - normalY * innerWeight);
             vertexBuffer.push(outerMiterX, outerMiterY);
             vertexCount +=
               round(
-                x1,
-                y1,
-                x1 - normalX * innerWeight,
-                y1 - normalY * innerWeight,
-                x1 - nextNormalX * innerWeight,
-                y1 - nextNormalY * innerWeight,
+                currentX,
+                currentY,
+                currentX - normalX * innerWeight,
+                currentY - normalY * innerWeight,
+                currentX - nextNormalX * innerWeight,
+                currentY - nextNormalY * innerWeight,
                 vertexBuffer,
                 false,
               ) + 4;
-            vertexBuffer.push(x1 - nextNormalX * innerWeight, y1 - nextNormalY * innerWeight);
+            vertexBuffer.push(currentX - nextNormalX * innerWeight, currentY - nextNormalY * innerWeight);
             vertexBuffer.push(outerMiterX, outerMiterY);
           }
         } else {
@@ -253,30 +263,30 @@ function buildLine(i, lineStyle, flipAlignment, closed, vertices, indices) {
         }
       }
     } else {
-      vertexBuffer.push(x1 - normalX * innerWeight, y1 - normalY * innerWeight);
-      vertexBuffer.push(x1 + normalX * outerWeight, y1 + normalY * outerWeight);
+      vertexBuffer.push(currentX - normalX * innerWeight, currentY - normalY * innerWeight);
+      vertexBuffer.push(currentX + normalX * outerWeight, currentY + normalY * outerWeight);
       if (strokeStyle.join === "round") {
         if (clockwise) {
           vertexCount +=
             round(
-              x1,
-              y1,
-              x1 + normalX * outerWeight,
-              y1 + normalY * outerWeight,
-              x1 + nextNormalX * outerWeight,
-              y1 + nextNormalY * outerWeight,
+              currentX,
+              currentY,
+              currentX + normalX * outerWeight,
+              currentY + normalY * outerWeight,
+              currentX + nextNormalX * outerWeight,
+              currentY + nextNormalY * outerWeight,
               vertexBuffer,
               true,
             ) + 2;
         } else {
           vertexCount +=
             round(
-              x1,
-              y1,
-              x1 - normalX * innerWeight,
-              y1 - normalY * innerWeight,
-              x1 - nextNormalX * innerWeight,
-              y1 - nextNormalY * innerWeight,
+              currentX,
+              currentY,
+              currentX - normalX * innerWeight,
+              currentY - normalY * innerWeight,
+              currentX - nextNormalX * innerWeight,
+              currentY - nextNormalY * innerWeight,
               vertexBuffer,
               false,
             ) + 2;
@@ -293,52 +303,53 @@ function buildLine(i, lineStyle, flipAlignment, closed, vertices, indices) {
           vertexCount += 2;
         }
       }
-      vertexBuffer.push(x1 - nextNormalX * innerWeight, y1 - nextNormalY * innerWeight);
-      vertexBuffer.push(x1 + nextNormalX * outerWeight, y1 + nextNormalY * outerWeight);
+      vertexBuffer.push(currentX - nextNormalX * innerWeight, currentY - nextNormalY * innerWeight);
+      vertexBuffer.push(currentX + nextNormalX * outerWeight, currentY + nextNormalY * outerWeight);
       vertexCount += 2;
     }
   }
-  x0 = i[(pointCount - 2) * 2];
-  y0 = i[(pointCount - 2) * 2 + 1];
-  x1 = i[(pointCount - 1) * 2];
-  y1 = i[(pointCount - 1) * 2 + 1];
-  normalX = -(y0 - y1);
-  normalY = x0 - x1;
+  prevX = points[(pointCount - 2) * 2];
+  prevY = points[(pointCount - 2) * 2 + 1];
+  currentX = points[(pointCount - 1) * 2];
+  currentY = points[(pointCount - 1) * 2 + 1];
+  normalX = -(prevY - currentY);
+  normalY = prevX - currentX;
   normalLength = Math.sqrt(normalX * normalX + normalY * normalY);
   normalX /= normalLength;
   normalY /= normalLength;
   normalX *= halfWidth;
   normalY *= halfWidth;
-  vertexBuffer.push(x1 - normalX * innerWeight, y1 - normalY * innerWeight);
-  vertexBuffer.push(x1 + normalX * outerWeight, y1 + normalY * outerWeight);
+  vertexBuffer.push(currentX - normalX * innerWeight, currentY - normalY * innerWeight);
+  vertexBuffer.push(currentX + normalX * outerWeight, currentY + normalY * outerWeight);
   if (!isClosed) {
     if (strokeStyle.cap === "round") {
       vertexCount +=
         round(
-          x1 - normalX * (innerWeight - outerWeight) * 0.5,
-          y1 - normalY * (innerWeight - outerWeight) * 0.5,
-          x1 - normalX * innerWeight,
-          y1 - normalY * innerWeight,
-          x1 + normalX * outerWeight,
-          y1 + normalY * outerWeight,
+          currentX - normalX * (innerWeight - outerWeight) * 0.5,
+          currentY - normalY * (innerWeight - outerWeight) * 0.5,
+          currentX - normalX * innerWeight,
+          currentY - normalY * innerWeight,
+          currentX + normalX * outerWeight,
+          currentY + normalY * outerWeight,
           vertexBuffer,
           false,
         ) + 2;
     } else {
       if (strokeStyle.cap === "square") {
-        vertexCount += square(x1, y1, normalX, normalY, innerWeight, outerWeight, false, vertexBuffer);
+        vertexCount += square(currentX, currentY, normalX, normalY, innerWeight, outerWeight, false, vertexBuffer);
       }
     }
   }
   let minArea = 1e-4 * 1e-4;
   for (let i = vertexStart; i < vertexCount + vertexStart - 2; ++i) {
-    x0 = vertexBuffer[i * 2];
-    y0 = vertexBuffer[i * 2 + 1];
-    x1 = vertexBuffer[(i + 1) * 2];
-    y1 = vertexBuffer[(i + 1) * 2 + 1];
-    x2 = vertexBuffer[(i + 2) * 2];
-    y2 = vertexBuffer[(i + 2) * 2 + 1];
-    !(Math.abs(x0 * (y1 - y2) + x1 * (y2 - y0) + x2 * (y0 - y1)) < minArea) && indices.push(i, i + 1, i + 2);
+    prevX = vertexBuffer[i * 2];
+    prevY = vertexBuffer[i * 2 + 1];
+    currentX = vertexBuffer[(i + 1) * 2];
+    currentY = vertexBuffer[(i + 1) * 2 + 1];
+    nextX = vertexBuffer[(i + 2) * 2];
+    nextY = vertexBuffer[(i + 2) * 2 + 1];
+    !(Math.abs(prevX * (currentY - nextY) + currentX * (nextY - prevY) + nextX * (prevY - currentY)) < minArea) &&
+      indices.push(i, i + 1, i + 2);
   }
 }
 var initBuildLine = __esm(() => {

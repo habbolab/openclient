@@ -200,11 +200,11 @@ var FurniView = class FurniView {
         this.populateTypeFilterOptions(selectedFilterId, this._selectedTypeFilter);
       }
     }
-    let selectedFilterId2 = this.getSelectedFilterId(placementOptions, this._typeFilterIds);
+    let selectedTypeFilterId = this.getSelectedFilterId(placementOptions, this._typeFilterIds);
     let sortMenu = this._view.findChildByName("sort.options");
     let sortOrder = sortMenu instanceof DropMenuController ? furniSortOptions[sortMenu.selection]?.[0] : void 0;
     this._selectedMainFilter = selectedFilterId;
-    this._selectedTypeFilter = selectedFilterId2;
+    this._selectedTypeFilter = selectedTypeFilterId;
     if (
       this._model.controller.view?.getSubCategoryViewId() === InventorySubCategory.WIRED_TRADING &&
       this._model.controller.wiredTradingModel?.running &&
@@ -212,14 +212,14 @@ var FurniView = class FurniView {
     ) {
       this._grid?.setFilterByWired(
         selectedFilterId,
-        selectedFilterId2,
+        selectedTypeFilterId,
         filter?.caption ?? "",
         this._model.controller.wiredTradeRequirementsModel,
       );
     } else {
       this._grid?.setFilter(
         selectedFilterId,
-        selectedFilterId2,
+        selectedTypeFilterId,
         this._model.showingRentedItems,
         this._model.controller.mergeRentFurni,
         filter?.caption ?? "",
@@ -307,18 +307,18 @@ var FurniView = class FurniView {
           this._model.roomEngine.activeRoomId,
           RoomObjectVariableEnum.ROOM_WALL_TYPE,
         ) || "101";
-      let roomStringValue2 =
+      let roomFloorType =
         this._model?.roomEngine?.getRoomStringValue(
           this._model.roomEngine.activeRoomId,
           RoomObjectVariableEnum.ROOM_FLOOR_TYPE,
         ) || "101";
-      let roomStringValue3 =
+      let roomLandscapeType =
         this._model?.roomEngine?.getRoomStringValue(
           this._model.roomEngine.activeRoomId,
           RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE,
         ) || "1.1";
       let floorType =
-        furnitureItem.category === FurniCategory.FLOOR ? selectedItem.stuffData.getLegacyString() : roomStringValue2;
+        furnitureItem.category === FurniCategory.FLOOR ? selectedItem.stuffData.getLegacyString() : roomFloorType;
       let wallType =
         furnitureItem.category === FurniCategory.WALL_PAPER
           ? selectedItem.stuffData.getLegacyString()
@@ -326,7 +326,7 @@ var FurniView = class FurniView {
       let landscapeType =
         furnitureItem.category === FurniCategory.LANDSCAPE
           ? selectedItem.stuffData.getLegacyString()
-          : roomStringValue3;
+          : roomLandscapeType;
       this._roomPreviewer?.updateRoomWallsAndFloorVisibility(true, true);
       this._roomPreviewer?.updateObjectRoom(floorType, wallType, landscapeType);
       if (furnitureItem.category === FurniCategory.LANDSCAPE) {
@@ -714,11 +714,11 @@ var FurniView = class FurniView {
           this._model.requestSelectedFurniSelling();
           break;
         case "offertotrade_btn": {
-          let a = Math.max(1, Number.parseInt(offertotradeCnt?.caption ?? "1", 10) || 1);
-          if (offertotradeCnt != null && a !== Number.parseInt(offertotradeCnt.caption, 10)) {
-            offertotradeCnt.caption = String(a);
+          let amount = Math.max(1, Number.parseInt(offertotradeCnt?.caption ?? "1", 10) || 1);
+          if (offertotradeCnt != null && amount !== Number.parseInt(offertotradeCnt.caption, 10)) {
+            offertotradeCnt.caption = String(amount);
           }
-          this._model.requestSelectedFurniToTrading(a, offertotradeCnt);
+          this._model.requestSelectedFurniToTrading(amount, offertotradeCnt);
           break;
         }
         case "extendrent_btn":
@@ -740,31 +740,31 @@ var FurniView = class FurniView {
       }
     else if (windowEvent.type === WindowMouseEvent.DOWN) {
       if (windowModel.name === "furni_preview_region") {
-        let a = this._model.getSelectedItem()?.peek() ?? null;
+        let selectedItem = this._model.getSelectedItem()?.peek() ?? null;
         if (
-          a == null ||
-          a.category === FurniCategory.WALL_PAPER ||
-          a.category === FurniCategory.FLOOR ||
-          a.category === FurniCategory.LANDSCAPE
+          selectedItem == null ||
+          selectedItem.category === FurniCategory.WALL_PAPER ||
+          selectedItem.category === FurniCategory.FLOOR ||
+          selectedItem.category === FurniCategory.LANDSCAPE
         )
           return;
         this._model.requestSelectedFurniPlacement(false);
       }
     } else if (windowEvent.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
-      let a = windowEvent;
+      let keyboardEvent = windowEvent;
       if (windowModel.name === "filter") {
         let clearFilterButton = this._view?.findChildByName("clear_filter_button");
         if (clearFilterButton != null) {
           clearFilterButton.visible = windowModel.caption.length > 0;
         }
-        if (a.keyCode === 27) {
+        if (keyboardEvent.keyCode === 27) {
           windowModel.caption = "";
           if (clearFilterButton != null) {
             clearFilterButton.visible = false;
           }
           this.updateGridFilters();
         } else {
-          if (a.keyCode === 13) {
+          if (keyboardEvent.keyCode === 13) {
             this.updateGridFilters();
           }
         }
@@ -913,14 +913,14 @@ var FurniView = class FurniView {
     if (typeFilter !== InventoryFilterTypeHelper.FILTER_TYPE_ANY) {
       let localization = this._model?.controller.localization;
       if (mainFilter === InventoryFilterTypeHelper.MAIN_OTHERS) {
-        let a =
+        let defaultLabel =
           InventoryFilterTypeHelper.OTHER_FILTER_OPTIONS.find(([optionId]) => optionId === typeFilter)?.[1] ??
           typeFilter;
-        return localization?._r3d86b014dec240(`inventory.filter.others.${typeFilter}`, a) ?? a;
+        return localization?._r3d86b014dec240(`inventory.filter.others.${typeFilter}`, defaultLabel) ?? defaultLabel;
       }
       if (InventoryFilterTypeHelper.isAttributeFilter(mainFilter)) {
-        let a = typeFilter.replaceAll("_", " ");
-        let capitalizedLabel = a.charAt(0).toUpperCase() + a.slice(1);
+        let displayName = typeFilter.replaceAll("_", " ");
+        let capitalizedLabel = displayName.charAt(0).toUpperCase() + displayName.slice(1);
         let keyPrefix =
           mainFilter === InventoryFilterTypeHelper.MAIN_DESIGN
             ? "product.design"

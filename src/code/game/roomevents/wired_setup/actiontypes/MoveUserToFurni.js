@@ -24,10 +24,10 @@ var MoveUserToFurni = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [this._modeGroup.selected];
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.mv.1";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.mv_user2";
   }
   advancedAlwaysVisible() {

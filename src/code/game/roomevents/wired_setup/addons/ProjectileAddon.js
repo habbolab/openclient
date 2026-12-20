@@ -110,7 +110,7 @@ var ProjectileAddon = class extends DefaultAddonType {
         this._trajectoryExtraInput,
       ),
     ]);
-    let section2 = presetManager.createSection(
+    let trajectorySection = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_trajectory.trajectory}",
       this._trajectoryGroup,
     );
@@ -122,7 +122,7 @@ var ProjectileAddon = class extends DefaultAddonType {
       ],
       this.animationDistanceModeChanged,
     );
-    let section3 = presetManager.createSection(
+    let distanceSection = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_trajectory.distance}",
       this._animationDistanceGroup,
     );
@@ -133,14 +133,14 @@ var ProjectileAddon = class extends DefaultAddonType {
       -64,
       64,
     );
-    let simpleListView2 = presetManager.createSimpleListView(true, [
-      section2,
-      section3,
+    let animationTrajectoryList = presetManager.createSimpleListView(true, [
+      trajectorySection,
+      distanceSection,
       this._distanceSelectionSection,
     ]);
     let animationTrajectorySection = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_trajectory}",
-      simpleListView2,
+      animationTrajectoryList,
       SectionParam.COLLAPSED,
     );
     this._animationTime = presetManager.createValueOrVariableSection(
@@ -167,14 +167,16 @@ var ProjectileAddon = class extends DefaultAddonType {
       "${wiredfurni.params.projectile.increase_speed.title}",
       this._increaseSpeedInput,
     );
-    let simpleListView3 = presetManager.createSimpleListView(true, [
+    let customAnimationTimeList = presetManager.createSimpleListView(true, [
       this._animationTime,
       distanceOptionsSection,
       increaseSpeedSection,
     ]);
-    let checkboxOptionParam2 = new CheckboxOptionParam("${wiredfurni.params.projectile.override_animation_time}");
-    checkboxOptionParam2.extra2 = simpleListView3;
-    this._enableCustomAnimationTime = presetManager.createCheckboxGroup([checkboxOptionParam2]);
+    let overrideAnimationTimeOption = new CheckboxOptionParam(
+      "${wiredfurni.params.projectile.override_animation_time}",
+    );
+    overrideAnimationTimeOption.extra2 = customAnimationTimeList;
+    this._enableCustomAnimationTime = presetManager.createCheckboxGroup([overrideAnimationTimeOption]);
     let animationTimeSection = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_time}",
       this._enableCustomAnimationTime,
@@ -224,11 +226,11 @@ var ProjectileAddon = class extends DefaultAddonType {
     let distanceVariableId = triggerable.variableIds[1];
     let boolean = triggerable.getBoolean(0);
     let int = triggerable.getInt(1);
-    let boolean2 = triggerable.getBoolean(2);
-    let int2 = triggerable.getInt(3);
-    let int3 = triggerable.getInt(4);
+    let customAnimationTimeEnabled = triggerable.getBoolean(2);
+    let animationTimeOption = triggerable.getInt(3);
+    let animationTimeNumberValue = triggerable.getInt(4);
     let animationTimeTarget = triggerable.getInt(5);
-    let boolean3 = triggerable.getBoolean(6);
+    let distanceXSelected = triggerable.getBoolean(6);
     let distanceYSelected = triggerable.getBoolean(7);
     let distanceZSelected = triggerable.getBoolean(8);
     let increaseSpeed = triggerable.getInt(9);
@@ -243,15 +245,15 @@ var ProjectileAddon = class extends DefaultAddonType {
     let trajectoryExtra = triggerable.getInt(18);
     this._newDirectionCheckbox.get(0).selected = boolean;
     this._directionalSystemDropdown.selectedId = int;
-    this._enableCustomAnimationTime.get(0).selected = boolean2;
+    this._enableCustomAnimationTime.get(0).selected = customAnimationTimeEnabled;
     this._animationTime.init(
       triggerable.wiredContext.roomVariablesList,
       animationTimeVariableId,
       animationTimeTarget,
-      int2,
-      int3,
+      animationTimeOption,
+      animationTimeNumberValue,
     );
-    this._distanceOptions.get(0).selected = boolean3;
+    this._distanceOptions.get(0).selected = distanceXSelected;
     this._distanceOptions.get(1).selected = distanceYSelected;
     this._distanceOptions.get(2).selected = distanceZSelected;
     this._increaseSpeedInput.value = increaseSpeed;

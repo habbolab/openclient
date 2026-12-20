@@ -20,11 +20,11 @@ async function autoDetectRenderer(options) {
   for (let index = 0; index < preferences.length; index++) {
     let rendererName = preferences[index];
     if (rendererName === "webgpu" && (await isWebGPUSupported())) {
-      let { WebGPURenderer: d } = await Promise.resolve().then(() => {
+      let { WebGPURenderer: webGPURenderer } = await Promise.resolve().then(() => {
         initWebGPURenderer();
         return WebGPURendererModule;
       });
-      RendererClass = d;
+      RendererClass = webGPURenderer;
       rendererOptions = { ...options, ...options.webgpu };
       break;
     } else if (
@@ -33,19 +33,19 @@ async function autoDetectRenderer(options) {
         options.failIfMajorPerformanceCaveat ?? AbstractRendererExport.defaultOptions.failIfMajorPerformanceCaveat,
       )
     ) {
-      let { WebGLRenderer: d } = await Promise.resolve().then(() => {
+      let { WebGLRenderer: webGLRenderer } = await Promise.resolve().then(() => {
         initWebGLRenderer();
         return webGLRendererModule;
       });
-      RendererClass = d;
+      RendererClass = webGLRenderer;
       rendererOptions = { ...options, ...options.webgl };
       break;
     } else if (rendererName === "canvas") {
-      let { CanvasRenderer: d } = await Promise.resolve().then(() => {
+      let { CanvasRenderer: canvasRenderer } = await Promise.resolve().then(() => {
         initCanvasRenderer();
         return canvasRendererModule;
       });
-      RendererClass = d;
+      RendererClass = canvasRenderer;
       rendererOptions = { ...options, ...options.canvasOptions };
       break;
     }

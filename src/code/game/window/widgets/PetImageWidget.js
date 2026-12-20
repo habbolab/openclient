@@ -213,11 +213,11 @@ var PetImageWidget = class PetImageWidget {
     }
   }
   zoomBitmapData(bitmapData, zoomX, zoomY) {
-    let bitmapData2 = new BitmapData(bitmapData.width * zoomX, bitmapData.height * zoomY, true, 0);
+    let zoomedBitmapData = new BitmapData(bitmapData.width * zoomX, bitmapData.height * zoomY, true, 0);
     let flashMatrix = new FlashMatrix();
     flashMatrix.scale(zoomX, zoomY);
-    bitmapData2.draw(bitmapData, flashMatrix);
-    return bitmapData2;
+    zoomedBitmapData.draw(bitmapData, flashMatrix);
+    return zoomedBitmapData;
   }
   static cleanupAvatarString(figure) {
     return figure == null ? String(PetImageWidget.FIGURE_DEFAULT.value) : figure.replace(/NaN/g, "");

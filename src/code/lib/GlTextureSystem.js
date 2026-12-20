@@ -40,14 +40,14 @@ var initGlTextureSystem = __esm(() => {
         onUnload: this.onSourceUnload.bind(this),
         name: "glTexture",
       });
-      let t = {
+      let uploads = {
         image: ___ne,
         buffer: glUploadBufferImageResource,
         video: glUploadVideoResource,
         compressed: glUploadCompressedTextureResource,
         ...GlTextureSystem.uploadExtensions,
       };
-      this._uploads = { ...t, cube: createGlUploadCubeTextureResource(t) };
+      this._uploads = { ...uploads, cube: createGlUploadCubeTextureResource(uploads) };
     }
     get managedTextures() {
       return Object.values(this._managedTextures.items);
@@ -127,8 +127,8 @@ var initGlTextureSystem = __esm(() => {
         gl.bindSampler(location, glSampler);
       }
     }
-    unbind(e) {
-      let source = e.source;
+    unbind(texture) {
+      let source = texture.source;
       let boundTextures = this._boundTextures;
       let gl = this._gl;
       for (let i = 0; i < boundTextures.length; i++)
@@ -157,8 +157,8 @@ var initGlTextureSystem = __esm(() => {
           `Unsupported view dimension: ${source.viewDimension} with this webgl version: ${this._renderer.context.webGLVersion}`,
         );
       if (source.autoGenerateMipmaps && (this._renderer.context.supports.nonPowOf2mipmaps || source.isPowerOfTwo)) {
-        let s = Math.max(source.width, source.height, source.depth);
-        source.mipLevelCount = Math.floor(Math.log2(s)) + 1;
+        let maxSize = Math.max(source.width, source.height, source.depth);
+        source.mipLevelCount = Math.floor(Math.log2(maxSize)) + 1;
       }
       source._gpuData[this._renderer.uid] = glTexture;
       if (this._managedTextures.add(source)) {
@@ -358,13 +358,13 @@ var initGlTextureSystem = __esm(() => {
       return source._gpuData[this._renderer.uid] || this._initSource(source);
     }
     generateCanvas(texture) {
-      let { pixels, width: pixels2, height: pixels3 } = this.getPixels(texture);
+      let { pixels, width: pixelWidth, height: pixelHeight } = this.getPixels(texture);
       let canvas = DOMAdapter.get().createCanvas();
-      canvas.width = pixels2;
-      canvas.height = pixels3;
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
       let context = canvas.getContext("2d");
       if (context) {
-        let imageData = context.createImageData(pixels2, pixels3);
+        let imageData = context.createImageData(pixelWidth, pixelHeight);
         imageData.data.set(pixels);
         context.putImageData(imageData, 0, 0);
       }

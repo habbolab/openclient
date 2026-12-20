@@ -1,8 +1,8 @@
 var RenderDropShadowFilter = DropShadowFilter;
 var BitmapDataChannel = { ALPHA: 8, BLUE: 4, GREEN: 2, RED: 1 };
-function blurCanvasPixels(i, blurSettings) {
-  let { width, height } = i;
-  let canvasContext2d = getCanvasContext2d(i);
+function blurCanvasPixels(canvas, blurSettings) {
+  let { width, height } = canvas;
+  let canvasContext2d = getCanvasContext2d(canvas);
   let canvasSurface = createCanvasSurface(width, height);
   let canvasContext2d2 = getCanvasContext2d(canvasSurface);
   if (!canvasContext2d || !canvasContext2d2 || !canvasSurface) return null;

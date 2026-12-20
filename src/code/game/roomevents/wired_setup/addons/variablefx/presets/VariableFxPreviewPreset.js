@@ -100,7 +100,7 @@ var VariableFxPreviewPreset = class VariableFxPreviewPreset extends WiredUIPrese
       this._animationTimer.stop();
     }
   }
-  onAnimationTimer = __name((e) => {
+  onAnimationTimer = __name((event) => {
     if (this._visualizer == null) {
       this.stopAnimation();
       return;

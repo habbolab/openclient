@@ -112,14 +112,14 @@ var FurniAreaMenu = class FurniAreaMenu {
     if (isUserAvatar) {
       let string = roomObject.getModel()?.getString(RoomObjectVariableEnum.AVATAR_FIGURE);
       if (!string || avatarRenderManager == null) return;
-      let p = {
+      let avatarListener = {
         get disposed() {
           return furniIcon.disposed;
         },
         dispose() {},
         avatarImageReady() {
           if (furniIcon.disposed) return;
-          let avatarImage = avatarRenderManager.createAvatarImage(string, AvatarScaleType.LARGE, null, p);
+          let avatarImage = avatarRenderManager.createAvatarImage(string, AvatarScaleType.LARGE, null, avatarListener);
           if (avatarImage != null) {
             if (!avatarImage.isPlaceholder()) {
               paint(HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, ImageDirectionEnum.SOUTH, 1));
@@ -128,11 +128,11 @@ var FurniAreaMenu = class FurniAreaMenu {
           }
         },
       };
-      p.avatarImageReady();
+      avatarListener.avatarImageReady();
       return;
     }
     let imageListener = {
-      imageReady: __name((u, bitmap) => paint(bitmap), "imageReady"),
+      imageReady: __name((imageId, bitmap) => paint(bitmap), "imageReady"),
       imageFailed: __name(() => {}, "imageFailed"),
     };
     let imageResult;
@@ -160,11 +160,11 @@ var FurniAreaMenu = class FurniAreaMenu {
     }
   }
   remove(objectId, category) {
-    let listItemByName = this._list.getListItemByName(`${category}-${objectId}`);
-    if (listItemByName != null) {
+    let listItem = this._list.getListItemByName(`${category}-${objectId}`);
+    if (listItem != null) {
       this.clearHover();
-      this._list.removeListItem(listItemByName);
-      listItemByName.dispose();
+      this._list.removeListItem(listItem);
+      listItem.dispose();
       if (this._list.numListItems === 0) {
         this._widget.closeAreaMenu();
       } else {

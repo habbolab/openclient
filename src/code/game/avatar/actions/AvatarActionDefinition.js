@@ -41,18 +41,18 @@ var AvatarActionDefinition = class AvatarActionDefinition {
     if (xmlAttribute !== "") {
       this._prevents = xmlAttribute.split(",");
     }
-    for (let r of getXmlChildren(xml, "param")) {
-      let xmlAttribute = getXmlAttribute(r, "id");
-      let xmlAttribute2 = getXmlAttribute(r, "value");
+    for (let paramXml of getXmlChildren(xml, "param")) {
+      let xmlAttribute = getXmlAttribute(paramXml, "id");
+      let paramValue = getXmlAttribute(paramXml, "value");
       if (xmlAttribute === "default") {
-        this._defaultParameterValue = xmlAttribute2;
+        this._defaultParameterValue = paramValue;
       } else {
-        this._params.set(xmlAttribute, xmlAttribute2);
+        this._params.set(xmlAttribute, paramValue);
       }
     }
-    for (let r of getXmlChildren(xml, "type")) {
-      let xmlAttribute = getXmlAttribute(r, "id");
-      this._types.set(xmlAttribute, new ActionType(r));
+    for (let typeXml of getXmlChildren(xml, "type")) {
+      let xmlAttribute = getXmlAttribute(typeXml, "id");
+      this._types.set(xmlAttribute, new ActionType(typeXml));
     }
   }
   setOffsets(size, direction, offset) {

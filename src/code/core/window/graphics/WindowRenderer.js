@@ -37,26 +37,31 @@ var WindowRenderer = class WindowRenderer {
       this._renderQueueRegions = [];
     }
   }
-  purge(windowModel = null, t = true) {
+  purge(windowModel = null, parentVisible = true) {
     if (windowModel != null) {
-      if (!windowModel.visible || !t) {
-        let s = this._rendererItemsByWindow.get(windowModel);
-        if (s != null) {
-          s.dispose();
+      if (!windowModel.visible || !parentVisible) {
+        let rendererItem = this._rendererItemsByWindow.get(windowModel);
+        if (rendererItem != null) {
+          rendererItem.dispose();
           this._rendererItemsByWindow.delete(windowModel);
         }
-        t = false;
+        parentVisible = false;
       }
-      let a = windowModel;
-      if (a.children != null) for (let s of a.children) this.purge(s, t);
+      let branchWindow = windowModel;
+      if (branchWindow.children != null)
+        for (let childWindow of branchWindow.children) this.purge(childWindow, parentVisible);
       return;
     }
     let windowsToPurge = [];
-    for (let a of this._rendererItemsByWindow.keys())
-      if (!a.visible || !t || (a.parent == null && !(a instanceof Object && "numChildren" in a))) {
-        windowsToPurge.push(a);
+    for (let trackedWindow of this._rendererItemsByWindow.keys())
+      if (
+        !trackedWindow.visible ||
+        !parentVisible ||
+        (trackedWindow.parent == null && !(trackedWindow instanceof Object && "numChildren" in trackedWindow))
+      ) {
+        windowsToPurge.push(trackedWindow);
       }
-    for (; windowsToPurge.length > 0;) this.purge(windowsToPurge.pop() ?? null, t);
+    for (; windowsToPurge.length > 0;) this.purge(windowsToPurge.pop() ?? null, parentVisible);
   }
   addToRenderQueue(windowModel, region, redrawFlag) {
     if (region == null) {
@@ -124,20 +129,24 @@ var WindowRenderer = class WindowRenderer {
       let regions = this._renderQueueRegions[index] ?? [];
       let mergedRegion = this._dirtyRegion;
       if (regions.length > WindowRenderer.MAX_DIRTY_REGIONS_PER_WINDOW) {
-        let c = regions.pop();
-        if (c != null) {
-          mergedRegion = mergedRegion.union(c);
+        let lastRegion = regions.pop();
+        if (lastRegion != null) {
+          mergedRegion = mergedRegion.union(lastRegion);
         }
       }
       let regionIndex = 0;
       for (; regionIndex < regions.length;) {
-        let c = regions[regionIndex];
+        let existingRegion = regions[regionIndex];
         if (
-          c != null &&
-          WindowRenderer.areRectanglesCloseEnough(c, mergedRegion, WindowRenderer.MAX_DISTANCE_BEFORE_COMBINE)
+          existingRegion != null &&
+          WindowRenderer.areRectanglesCloseEnough(
+            existingRegion,
+            mergedRegion,
+            WindowRenderer.MAX_DISTANCE_BEFORE_COMBINE,
+          )
         ) {
           regions.splice(regionIndex, 1);
-          mergedRegion = mergedRegion.union(c);
+          mergedRegion = mergedRegion.union(existingRegion);
           regionIndex = 0;
           continue;
         }
@@ -159,7 +168,7 @@ var WindowRenderer = class WindowRenderer {
     this._renderQueueWindows = [];
     this._renderQueueRegions = [];
   }
-  invalidate(context, t) {
+  invalidate(context, unused) {
     let desktopWindow = context.getDesktopWindow();
     let index = desktopWindow.numChildren;
     for (; index-- > 0;) {
@@ -334,8 +343,8 @@ var WindowRenderer = class WindowRenderer {
           this.renderWindowBranch(child, clippedRegion, renderingRect, child.fetchDrawBuffer());
           clippedRegion.offset(child.x, child.y);
         } else if (child.visible) {
-          let f = child;
-          if (f.hasGraphicsContext()) {
+          let contextWindow = child;
+          if (contextWindow.hasGraphicsContext()) {
             let rendererItem = this._rendererItemsByWindow.get(child) ?? null;
             if (rendererItem == null || rendererItem.needsRedraw(child)) {
               this.renderWindowBranch(
@@ -345,14 +354,14 @@ var WindowRenderer = class WindowRenderer {
                 child.fetchDrawBuffer(),
               );
             } else {
-              f.getGraphicContext(true).visible = true;
+              contextWindow.getGraphicContext(true).visible = true;
             }
           }
         }
       } else if (!WindowRenderer.RECT.intersects(renderingRect)) {
-        let f = child;
-        if (f.hasGraphicsContext()) {
-          f.getGraphicContext(true).visible = false;
+        let contextWindow = child;
+        if (contextWindow.hasGraphicsContext()) {
+          contextWindow.getGraphicContext(true).visible = false;
         }
       }
     if (graphicContext instanceof GraphicContext) {
@@ -385,16 +394,16 @@ var WindowRenderer = class WindowRenderer {
       }
     }
     if (dirtyRegion.x > clipRegion.x) {
-      let o = dirtyRegion.x - clipRegion.x;
-      drawLocation.x += o;
-      clipRegion.x += o;
-      clipRegion.width -= o;
+      let offsetX = dirtyRegion.x - clipRegion.x;
+      drawLocation.x += offsetX;
+      clipRegion.x += offsetX;
+      clipRegion.width -= offsetX;
     }
     if (dirtyRegion.y > clipRegion.y) {
-      let o = dirtyRegion.y - clipRegion.y;
-      drawLocation.y += o;
-      clipRegion.y += o;
-      clipRegion.height -= o;
+      let offsetY = dirtyRegion.y - clipRegion.y;
+      drawLocation.y += offsetY;
+      clipRegion.y += offsetY;
+      clipRegion.height -= offsetY;
     }
     if (dirtyRegion.right < clipRegion.right) {
       clipRegion.width -= clipRegion.right - dirtyRegion.right;
@@ -411,9 +420,9 @@ var WindowRenderer = class WindowRenderer {
       childRect.offset(renderingX, renderingY);
       if (windowModel.clipping) {
         if (childRect.x < renderingX) {
-          let o = renderingX - childRect.x;
-          drawRegion.x += o;
-          drawRegion.width -= o;
+          let offsetX = renderingX - childRect.x;
+          drawRegion.x += offsetX;
+          drawRegion.width -= offsetX;
           childRect.x = renderingX;
         }
         if (childRect.x < 0) {
@@ -422,9 +431,9 @@ var WindowRenderer = class WindowRenderer {
           childRect.x = 0;
         }
         if (childRect.y < renderingY) {
-          let o = renderingY - childRect.y;
-          drawRegion.y += o;
-          drawRegion.height -= o;
+          let offsetY = renderingY - childRect.y;
+          drawRegion.y += offsetY;
+          drawRegion.height -= offsetY;
           childRect.y = renderingY;
         }
         if (childRect.y < 0) {
@@ -444,15 +453,15 @@ var WindowRenderer = class WindowRenderer {
       }
     } else if (windowModel.clipping) {
       if (childRect.x < 0) {
-        let a = childRect.x;
-        drawRegion.x -= a;
-        drawRegion.width += a;
+        let negativeX = childRect.x;
+        drawRegion.x -= negativeX;
+        drawRegion.width += negativeX;
         childRect.x = 0;
       }
       if (childRect.y < 0) {
-        let a = childRect.y;
-        drawRegion.y -= a;
-        drawRegion.height += a;
+        let negativeY = childRect.y;
+        drawRegion.y -= negativeY;
+        drawRegion.height += negativeY;
         childRect.y = 0;
       }
     }

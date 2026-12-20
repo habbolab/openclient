@@ -26,26 +26,26 @@ var BoxSizerController = class extends ContainerController {
     let spaceForRelatives = this.calculateSpaceForRelatives();
     let relativeValuesSum = this.getRelativeValuesSum();
     if (this._vertical)
-      for (let a of this._children ?? []) {
-        if (!a.visible) continue;
-        a.y = previous === null ? this._paddingVertical : previous.y + previous.height + this._spacing;
-        a.x = this._paddingHorizontal;
-        let relativeValue = this.getRelativeValue(a);
+      for (let child of this._children ?? []) {
+        if (!child.visible) continue;
+        child.y = previous === null ? this._paddingVertical : previous.y + previous.height + this._spacing;
+        child.x = this._paddingHorizontal;
+        let relativeValue = this.getRelativeValue(child);
         if (relativeValue > 0 && relativeValuesSum > 0) {
-          a.height = (spaceForRelatives * relativeValue) / relativeValuesSum;
+          child.height = (spaceForRelatives * relativeValue) / relativeValuesSum;
         }
-        previous = a;
+        previous = child;
       }
     else
-      for (let a of this._children ?? []) {
-        if (!a.visible) continue;
-        a.x = previous === null ? this._paddingHorizontal : previous.x + previous.width + this._spacing;
-        a.y = this._paddingVertical;
-        let relativeValue = this.getRelativeValue(a);
+      for (let child of this._children ?? []) {
+        if (!child.visible) continue;
+        child.x = previous === null ? this._paddingHorizontal : previous.x + previous.width + this._spacing;
+        child.y = this._paddingVertical;
+        let relativeValue = this.getRelativeValue(child);
         if (relativeValue > 0 && relativeValuesSum > 0) {
-          a.width = (spaceForRelatives * relativeValue) / relativeValuesSum;
+          child.width = (spaceForRelatives * relativeValue) / relativeValuesSum;
         }
-        previous = a;
+        previous = child;
       }
   }
   getRelativeValue(windowModel) {

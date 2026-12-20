@@ -46,21 +46,21 @@ var initCanvasFilterSystem = __esm(() => {
       frame.filters = filters;
       frame.container = instruction.container;
       frame.cssFilterString = "";
-      if (filters.every((c) => !c.enabled)) {
+      if (filters.every((currentFilter) => !currentFilter.enabled)) {
         frame.skip = true;
         return;
       }
       let cssFilters = [];
       let filterAlpha = 1;
-      for (let c of filters) {
-        if (!c.enabled) continue;
-        if (!isCanvasFilterCapable(c)) {
-          this._warnUnsupportedFilter(c);
+      for (let currentFilter of filters) {
+        if (!currentFilter.enabled) continue;
+        if (!isCanvasFilterCapable(currentFilter)) {
+          this._warnUnsupportedFilter(currentFilter);
           continue;
         }
-        let canvasFilterString = c.getCanvasFilterString();
+        let canvasFilterString = currentFilter.getCanvasFilterString();
         if (canvasFilterString === null) {
-          this._warnUnsupportedFilter(c);
+          this._warnUnsupportedFilter(currentFilter);
           continue;
         }
         if (canvasFilterString) {
@@ -117,18 +117,18 @@ var initCanvasFilterSystem = __esm(() => {
       this._alphaMultiplier = savedState.alphaMultiplier;
     }
     generateFilteredTexture({ texture, filters }) {
-      if (!filters?.length || filters.every((w) => !w.enabled)) return texture;
+      if (!filters?.length || filters.every((currentFilter) => !currentFilter.enabled)) return texture;
       let cssFilters = [];
       let alpha = 1;
-      for (let w of filters) {
-        if (!w.enabled) continue;
-        if (!isCanvasFilterCapable(w)) {
-          this._warnUnsupportedFilter(w);
+      for (let currentFilter of filters) {
+        if (!currentFilter.enabled) continue;
+        if (!isCanvasFilterCapable(currentFilter)) {
+          this._warnUnsupportedFilter(currentFilter);
           continue;
         }
-        let canvasFilterString = w.getCanvasFilterString();
+        let canvasFilterString = currentFilter.getCanvasFilterString();
         if (canvasFilterString === null) {
-          this._warnUnsupportedFilter(w);
+          this._warnUnsupportedFilter(currentFilter);
           continue;
         }
         if (canvasFilterString) {

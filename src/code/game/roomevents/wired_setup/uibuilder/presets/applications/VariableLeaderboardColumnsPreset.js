@@ -30,11 +30,11 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
       new DropdownParam("", [], (event) => this.onCountChanged(event)),
       "${wiredfurni.params.variable_leaderboard.columns.count}",
     );
-    let textParam2 = new TextParam(TextParam.MODE_MULTILINE);
-    textParam2.textColor = this._presetWiredStyle.softTextColor;
+    let guidanceTextParam = new TextParam(TextParam.MODE_MULTILINE);
+    guidanceTextParam.textColor = this._presetWiredStyle.softTextColor;
     this._valueGuidance = presetManager.createText(
       "${wiredfurni.params.variable_leaderboard.value_unavailable}",
-      textParam2,
+      guidanceTextParam,
     );
     let presets = [this._countDropdown, this._valueGuidance];
     for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++) {

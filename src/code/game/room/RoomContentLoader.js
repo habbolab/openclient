@@ -108,7 +108,7 @@ var RoomContentLoader = class RoomContentLoader {
   }
   dispose() {
     if (!this._previewerDisposed) {
-      for (let e of this._libraries.getValues()) e.dispose();
+      for (let library of this._libraries.getValues()) library.dispose();
       this._libraries.dispose();
       this._events.dispose();
       this._activeObjectTypes.dispose();
@@ -122,12 +122,12 @@ var RoomContentLoader = class RoomContentLoader {
       this._objectAliases.dispose();
       this._objectOriginalNames.dispose();
       this._objectAdUrls.dispose();
-      for (let e of this._graphicAssetCollections.getValues()) e.dispose();
+      for (let collection of this._graphicAssetCollections.getValues()) collection.dispose();
       this._graphicAssetCollections.dispose();
       this._additionalObjectTypeLibraries.dispose();
-      for (let e of Object.keys(this._activeObjects)) delete this._activeObjects[e];
-      for (let e of Object.keys(this._wallItems)) delete this._wallItems[e];
-      for (let e of Object.keys(this._pets)) delete this._pets[e];
+      for (let key of Object.keys(this._activeObjects)) delete this._activeObjects[key];
+      for (let key of Object.keys(this._wallItems)) delete this._wallItems[key];
+      for (let key of Object.keys(this._pets)) delete this._pets[key];
       this._stateEvents = null;
       this._sessionDataManager = null;
       this._configuration = null;
@@ -506,12 +506,12 @@ var RoomContentLoader = class RoomContentLoader {
   onContentLoaded = __name((event) => {
     if (this.disposed || !(event instanceof FlashEvent)) return;
     if (event.target instanceof AssetLoaderStruct) {
-      let { assetLoader: target, assetName: target2 } = event.target;
+      let { assetLoader: target, assetName } = event.target;
       let iconId = target.id;
       if (event.type === AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR) {
-        queueMicrotask(() => this._iconListener?.iconLoaded(iconId, target2, false));
+        queueMicrotask(() => this._iconListener?.iconLoaded(iconId, assetName, false));
       } else {
-        this._iconListener?.iconLoaded(iconId, target2, true);
+        this._iconListener?.iconLoaded(iconId, assetName, true);
       }
       return;
     }
@@ -665,8 +665,8 @@ var RoomContentLoader = class RoomContentLoader {
     if (assetLibrary == null) return null;
     let contentType = this.getContentType(type);
     let roomObjectAlias = this.getRoomObjectAlias(contentType);
-    let assetByName = assetLibrary.getAssetByName(`${roomObjectAlias}${suffix}`);
-    return this.asXmlOrNull(assetByName?.content);
+    let asset = assetLibrary.getAssetByName(`${roomObjectAlias}${suffix}`);
+    return this.asXmlOrNull(asset?.content);
   }
   hasXML(type, suffix) {
     let assetLibrary = this.getAssetLibrary(type);
@@ -682,12 +682,12 @@ var RoomContentLoader = class RoomContentLoader {
     let graphicAssetCollection = this.getGraphicAssetCollection(type);
     if (graphicAssetCollection != null) return graphicAssetCollection;
     if (this._visualizationFactory == null) return null;
-    let graphicAssetCollection2 = this._visualizationFactory.createGraphicAssetCollection();
-    if (graphicAssetCollection2 != null) {
-      graphicAssetCollection2.assetLibrary = assetLibraryCollection;
-      this._graphicAssetCollections.add(type, graphicAssetCollection2);
+    let newCollection = this._visualizationFactory.createGraphicAssetCollection();
+    if (newCollection != null) {
+      newCollection.assetLibrary = assetLibraryCollection;
+      this._graphicAssetCollections.add(type, newCollection);
     }
-    return graphicAssetCollection2;
+    return newCollection;
   }
   getGraphicAssetCollection(type) {
     return this._graphicAssetCollections.getValue(this.getContentType(type)) ?? null;
@@ -735,10 +735,10 @@ var RoomContentLoader = class RoomContentLoader {
         this._graphicAssetCollections.remove(key);
         value.dispose();
         let assetLibraryName = this.getAssetLibraryName(key);
-        let value2 = this._libraries.getValue(assetLibraryName) ?? null;
-        if (value2 != null) {
+        let library = this._libraries.getValue(assetLibraryName) ?? null;
+        if (library != null) {
           this._libraries.remove(assetLibraryName);
-          value2.dispose();
+          library.dispose();
         }
       }
     }

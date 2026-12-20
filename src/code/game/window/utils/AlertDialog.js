@@ -23,16 +23,16 @@ var AlertDialog = class AlertDialog {
     if (flags === HabboAlertDialogFlag.NULL) {
       flags = HabboAlertDialogFlag.BUTTON_OK | HabboAlertDialogFlag.TEXT_TITLE | HabboAlertDialogFlag.TEXT_SUMMARY;
     }
-    let childByName = this._window?.findChildByName(AlertDialog.LIST_BUTTONS);
-    if (childByName != null) {
+    let buttonList = this._window?.findChildByName(AlertDialog.LIST_BUTTONS);
+    if (buttonList != null) {
       if ((flags & HabboAlertDialogFlag.BUTTON_OK) === 0) {
-        childByName.getListItemByName(AlertDialog.BUTTON_OK)?.dispose();
+        buttonList.getListItemByName(AlertDialog.BUTTON_OK)?.dispose();
       }
       if ((flags & HabboAlertDialogFlag.BUTTON_CANCEL) === 0) {
-        childByName.getListItemByName(AlertDialog.BUTTON_CANCEL)?.dispose();
+        buttonList.getListItemByName(AlertDialog.BUTTON_CANCEL)?.dispose();
       }
       if ((flags & HabboAlertDialogFlag.BUTTON_CUSTOM) === 0) {
-        childByName.getListItemByName(AlertDialog.BUTTON_CUSTOM)?.dispose();
+        buttonList.getListItemByName(AlertDialog.BUTTON_CUSTOM)?.dispose();
       }
     }
     if (this._window != null) {

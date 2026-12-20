@@ -25,11 +25,11 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
     this.clickArea.toolTipCaption = toolTipCaption;
     this.updateUI();
   }
-  onHoverEnd = __name((...e) => {
+  onHoverEnd = __name((...eventArgs) => {
     this._hovered = false;
     this.updateUI();
   }, "onHoverEnd");
-  onHoverStart = __name((...e) => {
+  onHoverStart = __name((...eventArgs) => {
     this._hovered = true;
     this.updateUI();
   }, "onHoverStart");
@@ -55,7 +55,7 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
         : 16777215;
   }
   updateUI() {}
-  iconClicked = __name((...e) => {
+  iconClicked = __name((...eventArgs) => {
     if (this._onClick != null && !this._selected) {
       this._onClick();
     }
@@ -63,9 +63,9 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
   }
   hasStaticWidth() {
     return true;

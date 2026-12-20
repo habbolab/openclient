@@ -8,8 +8,8 @@ var ConfirmDialog = class extends AlertDialog {
   _r2bd26f38bb7373(assetUri) {
     let window = this._window;
     let description = window?.findChildByTag("DESCRIPTION");
-    let childByName = window?.findChildByName(AlertDialog.BUTTON_OK);
-    if (!window?.content || !description || !childByName || window.findChildByName("_alert_illustration")) return;
+    let okButton = window?.findChildByName(AlertDialog.BUTTON_OK);
+    if (!window?.content || !description || !okButton || window.findChildByName("_alert_illustration")) return;
     let illustration = window.context?.create(
       "_alert_illustration",
       "",
@@ -23,28 +23,28 @@ var ConfirmDialog = class extends AlertDialog {
     );
     if (!illustration) return;
     window.content.addChild(illustration);
-    let o = __name(() => {
+    let onIllustrationResized = __name(() => {
       if (!(!illustration.bitmapData || !illustration.width || !illustration.height)) {
-        illustration.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, o);
+        illustration.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, onIllustrationResized);
         queueMicrotask(() => {
           if (window.disposed || illustration.disposed) return;
           illustration.fitSizeToContents = false;
-          let d = Math.min(72, childByName.y - description.y - 8);
-          let c = Math.min(1, 96 / illustration.width, d / illustration.height);
+          let maxHeight = Math.min(72, okButton.y - description.y - 8);
+          let scale = Math.min(1, 96 / illustration.width, maxHeight / illustration.height);
           illustration.stretchedX = illustration.stretchedY = true;
-          illustration.width = Math.max(1, Math.round(illustration.width * c));
-          illustration.height = Math.max(1, Math.round(illustration.height * c));
-          let f = illustration.width + 12;
-          window.width += f;
+          illustration.width = Math.max(1, Math.round(illustration.width * scale));
+          illustration.height = Math.max(1, Math.round(illustration.height * scale));
+          let offsetX = illustration.width + 12;
+          window.width += offsetX;
           illustration.x = description.x;
-          illustration.y = description.y + Math.floor((d - illustration.height) / 2);
-          description.x += f;
-          childByName.x += f;
+          illustration.y = description.y + Math.floor((maxHeight - illustration.height) / 2);
+          description.x += offsetX;
+          okButton.x += offsetX;
           window.center();
         });
       }
     }, "_iecce6ced6c1fb8");
-    illustration.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, o);
+    illustration.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, onIllustrationResized);
     illustration.fitSizeToContents = true;
     illustration.assetUri = assetUri;
   }

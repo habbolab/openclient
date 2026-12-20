@@ -38,16 +38,16 @@ var RadioButtonController = class RadioButtonController extends SelectableContro
   }
   set caption(caption) {
     super.caption = caption;
-    let childByName = this.getChildByName(RadioButtonController.TEXT_FIELD_NAME);
-    if (childByName !== null) {
-      childByName.caption = this.caption;
+    let textField = this.getChildByName(RadioButtonController.TEXT_FIELD_NAME);
+    if (textField !== null) {
+      textField.caption = this.caption;
     }
   }
   setRectangle(x, y, width, height) {
     super.setRectangle(x, y, width, height);
-    let childByName = this.getChildByName(RadioButtonController.TEXT_FIELD_NAME);
-    if (childByName !== null) {
-      childByName.width = width;
+    let textField = this.getChildByName(RadioButtonController.TEXT_FIELD_NAME);
+    if (textField !== null) {
+      textField.width = width;
     }
   }
 };

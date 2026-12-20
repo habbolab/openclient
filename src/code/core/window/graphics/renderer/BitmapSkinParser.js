@@ -15,30 +15,30 @@ var BitmapSkinParser = class BitmapSkinParser {
     if (rootElement == null) return;
     let variables = this.parseVariables(this.getFirstChildElement(rootElement, "variables"));
     let map = new Map();
-    let map2 = new Map();
+    let layouts = new Map();
     let firstChildElement = this.getFirstChildElement(rootElement, "templates");
     if (firstChildElement != null) {
       this.parseSkinTemplateList(skinRenderer, firstChildElement, map, variables, assetLibraryCollection);
     }
-    let firstChildElement2 = this.getFirstChildElement(rootElement, "layouts");
-    if (firstChildElement2 != null) {
-      if (layoutName == null) this.parseSkinLayoutList(skinRenderer, firstChildElement2, map2, variables);
+    let layoutsElement = this.getFirstChildElement(rootElement, "layouts");
+    if (layoutsElement != null) {
+      if (layoutName == null) this.parseSkinLayoutList(skinRenderer, layoutsElement, layouts, variables);
       else
-        for (let u of this.getChildren(firstChildElement2, "layout"))
-          if (this.resolveSkinVariable(this.getAttribute(u, "name"), variables) === layoutName) {
-            this.parseSkinLayout(skinRenderer, u, map2, variables);
+        for (let layoutElement of this.getChildren(layoutsElement, "layout"))
+          if (this.resolveSkinVariable(this.getAttribute(layoutElement, "name"), variables) === layoutName) {
+            this.parseSkinLayout(skinRenderer, layoutElement, layouts, variables);
             break;
           }
     }
     let statesElement = this.findStatesElement(rootElement, statesSource);
     if (statesElement != null) {
       if (layoutName == null) {
-        this.parseSkinRenderStateList(skinRenderer, statesElement, map2, variables);
+        this.parseSkinRenderStateList(skinRenderer, statesElement, layouts, variables);
         return;
       }
-      for (let u of this.getChildren(statesElement, "state"))
-        if (this.resolveSkinVariable(this.getAttribute(u, "layout"), variables) === layoutName) {
-          this.parseSkinRenderState(skinRenderer, u, map2, variables);
+      for (let stateElement of this.getChildren(statesElement, "state"))
+        if (this.resolveSkinVariable(this.getAttribute(stateElement, "layout"), variables) === layoutName) {
+          this.parseSkinRenderState(skinRenderer, stateElement, layouts, variables);
         }
     }
   }
@@ -62,8 +62,8 @@ var BitmapSkinParser = class BitmapSkinParser {
     let id = Number(this.getAttribute(entityElement, "id") || 0);
     let attribute = this.getAttribute(entityElement, "name");
     let skinLayoutEntity = new SkinLayoutEntity(id, attribute);
-    let attribute2 = this.getAttribute(entityElement, "colorize");
-    skinLayoutEntity.colorize = attribute2 === "" ? true : attribute2 === "true";
+    let colorizeAttribute = this.getAttribute(entityElement, "colorize");
+    skinLayoutEntity.colorize = colorizeAttribute === "" ? true : colorizeAttribute === "true";
     let colorizeMethod = this.resolveSkinVariable(this.getAttribute(entityElement, "colorizeMethod"), variables);
     skinLayoutEntity.colorizeMethod =
       colorizeMethod === "" ? SkinLayoutEntity.COLORIZE_METHOD_MULTIPLY : colorizeMethod;
@@ -100,11 +100,11 @@ var BitmapSkinParser = class BitmapSkinParser {
     for (let templateElement of this.getChildren(templatesElement, "template")) {
       let templateName = this.resolveSkinVariable(this.getAttribute(templateElement, "name"), variables);
       let assetName = this.resolveSkinVariable(this.getAttribute(templateElement, "asset"), variables);
-      let assetByName = assetLibraryCollection.getAssetByName(assetName);
-      if (assetByName == null) {
+      let asset = assetLibraryCollection.getAssetByName(assetName);
+      if (asset == null) {
         assetName.length > 0;
       }
-      let bitmapSkinTemplate = new BitmapSkinTemplate(templateName, assetByName);
+      let bitmapSkinTemplate = new BitmapSkinTemplate(templateName, asset);
       let firstChildElement = this.getFirstChildElement(templateElement, "entities");
       if (firstChildElement != null) {
         this.parseSkinTemplateEntityList(bitmapSkinTemplate, this.getChildren(firstChildElement, "entity"), variables);

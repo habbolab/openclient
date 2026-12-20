@@ -35,8 +35,8 @@ var ResourceManager = class {
             receivers.push(unknownICoreAssets1);
           }
           this._assetReceivers.set(resolvedName, receivers);
-          assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...d) => {
-            this.passAssetToCallback(d[0] ?? null);
+          assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...args) => {
+            this.passAssetToCallback(args[0] ?? null);
           });
         }
       } catch {

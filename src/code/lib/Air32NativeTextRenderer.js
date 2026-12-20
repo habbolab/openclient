@@ -41,32 +41,32 @@ var Air32NativeTextRenderer = class {
     }
     if (isNormal) {
       if (resolved.stageQuality === "low") {
-        let p = rasterizeLowNormalRun(this.font, layout, lineMetrics, resolved, width, height);
+        let coverage = rasterizeLowNormalRun(this.font, layout, lineMetrics, resolved, width, height);
         if (isRetained) {
-          compositeLowNormalRetainedCoverage(p, retainedBitmap, resolved.color);
+          compositeLowNormalRetainedCoverage(coverage, retainedBitmap, resolved.color);
         } else {
-          compositeLowNormalCoverage(p, pixels, resolved.color);
+          compositeLowNormalCoverage(coverage, pixels, resolved.color);
         }
       } else {
-        let p = rasterizeNormalRun(this.font, layout, lineMetrics, resolved, width, height);
+        let coverage = rasterizeNormalRun(this.font, layout, lineMetrics, resolved, width, height);
         if (isRetained) {
-          compositeNormalRetainedCoverage(p, retainedBitmap, resolved.color);
+          compositeNormalRetainedCoverage(coverage, retainedBitmap, resolved.color);
         } else {
-          compositeNormalCoverage(p, pixels, resolved.color);
+          compositeNormalCoverage(coverage, pixels, resolved.color);
         }
       }
     } else {
-      let p = air32ColorType(resolved.color, resolved.transformedGlyphColor?.[3] ?? resolved.color[3]);
+      let colorType = air32ColorType(resolved.color, resolved.transformedGlyphColor?.[3] ?? resolved.color[3]);
       let csm = resolveAir32TextFieldCsm(
         size,
         resolved.thickness,
         resolved.sharpness,
-        p,
+        colorType,
         this.font.swfFont.alignmentZones?.csmTableHint ?? 0,
       );
       if (isRetained) {
         if (resolved.etching) {
-          let v = resolveAir32TextFieldCsm(
+          let etchingCsm = resolveAir32TextFieldCsm(
             size,
             resolved.thickness,
             resolved.sharpness,
@@ -81,7 +81,7 @@ var Air32NativeTextRenderer = class {
             width,
             height,
             retainedBitmap,
-            v,
+            etchingCsm,
             resolved.etching.glyphColor,
             resolved.etching.offset.x,
             resolved.etching.offset.y,
@@ -105,37 +105,37 @@ var Air32NativeTextRenderer = class {
       } else {
         if (this.font.swfFont.alignmentZones != null)
           for (let i = layout.placements.length - 1; i >= 0; i--) {
-            let w = layout.placements[i];
-            if (!w.hasInk) continue;
-            let I = requireNativeGlyph(this.font, w.codepoint);
-            let C = prepareOccurrence(I, w, lineMetrics, resolved.padding, resolved.textAlign);
-            let W = glyphRunCacheKey(w.codepoint, w.phaseIndex, C.setup, csm);
-            if (this.glyphRunCache.has(W)) continue;
-            let T = rasterizeOccurrence(I, C.setup, csm);
-            this.glyphRunCache.set(W, {
-              ...T,
-              originOffsetX: T.originX - C.deviceAnchorX,
-              originOffsetY: T.originY - C.deviceAnchorY,
+            let placement = layout.placements[i];
+            if (!placement.hasInk) continue;
+            let glyph = requireNativeGlyph(this.font, placement.codepoint);
+            let occurrence = prepareOccurrence(glyph, placement, lineMetrics, resolved.padding, resolved.textAlign);
+            let cacheKey = glyphRunCacheKey(placement.codepoint, placement.phaseIndex, occurrence.setup, csm);
+            if (this.glyphRunCache.has(cacheKey)) continue;
+            let rasterized = rasterizeOccurrence(glyph, occurrence.setup, csm);
+            this.glyphRunCache.set(cacheKey, {
+              ...rasterized,
+              originOffsetX: rasterized.originX - occurrence.deviceAnchorX,
+              originOffsetY: rasterized.originY - occurrence.deviceAnchorY,
             });
           }
-        for (let v of layout.placements) {
-          if (!v.hasInk) continue;
-          let w = requireNativeGlyph(this.font, v.codepoint);
-          let I = prepareOccurrence(w, v, lineMetrics, resolved.padding, resolved.textAlign);
-          let C = glyphRunCacheKey(v.codepoint, v.phaseIndex, I.setup, csm);
-          let W = this.glyphRunCache.get(C);
-          if (!W) {
-            let rasterized = rasterizeOccurrence(w, I.setup, csm);
-            W = {
+        for (let placement of layout.placements) {
+          if (!placement.hasInk) continue;
+          let glyph = requireNativeGlyph(this.font, placement.codepoint);
+          let occurrence = prepareOccurrence(glyph, placement, lineMetrics, resolved.padding, resolved.textAlign);
+          let cacheKey = glyphRunCacheKey(placement.codepoint, placement.phaseIndex, occurrence.setup, csm);
+          let cachedRun = this.glyphRunCache.get(cacheKey);
+          if (!cachedRun) {
+            let rasterized = rasterizeOccurrence(glyph, occurrence.setup, csm);
+            cachedRun = {
               ...rasterized,
-              originOffsetX: rasterized.originX - I.deviceAnchorX,
-              originOffsetY: rasterized.originY - I.deviceAnchorY,
+              originOffsetX: rasterized.originX - occurrence.deviceAnchorX,
+              originOffsetY: rasterized.originY - occurrence.deviceAnchorY,
             };
-            this.glyphRunCache.set(C, W);
+            this.glyphRunCache.set(cacheKey, cachedRun);
           }
-          let T = I.deviceAnchorX + W.originOffsetX;
-          let glyphY = I.deviceAnchorY + W.originOffsetY;
-          compositeNativeGlyph(W, pixels, width, height, T, glyphY, resolved.color);
+          let glyphX = occurrence.deviceAnchorX + cachedRun.originOffsetX;
+          let glyphY = occurrence.deviceAnchorY + cachedRun.originOffsetY;
+          compositeNativeGlyph(cachedRun, pixels, width, height, glyphX, glyphY, resolved.color);
         }
       }
     }

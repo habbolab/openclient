@@ -3,9 +3,9 @@ var AddJukeboxDiskComposer = class {
     __name(this, "AddJukeboxDiskComposer");
   }
   _array = [];
-  constructor(e, t) {
-    this._array.push(e);
-    this._array.push(t);
+  constructor(diskId, slotNumber) {
+    this._array.push(diskId);
+    this._array.push(slotNumber);
   }
   getMessageArray() {
     return this._array ?? [];

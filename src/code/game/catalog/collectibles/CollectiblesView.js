@@ -23,18 +23,18 @@ var CollectiblesView = class CollectiblesView {
     this.refresh();
     this.requestWalletAddresses();
     this.showWindow();
-    let childByName = this.window.findChildByName(CollectiblesView.TAB_MINT);
-    let childByName2 = this.window.findChildByName(CollectiblesView.TAB_TRANSFER);
-    let childByName3 = this.window.findChildByName(CollectiblesView.TAB_SHOP);
-    if (childByName != null) {
-      childByName.visible = this._controller.context.configuration?.getBoolean("nft.minting.enabled") ?? false;
+    let mintTab = this.window.findChildByName(CollectiblesView.TAB_MINT);
+    let transferTab = this.window.findChildByName(CollectiblesView.TAB_TRANSFER);
+    let shopTab = this.window.findChildByName(CollectiblesView.TAB_SHOP);
+    if (mintTab != null) {
+      mintTab.visible = this._controller.context.configuration?.getBoolean("nft.minting.enabled") ?? false;
     }
-    if (childByName2 != null) {
-      childByName2.visible =
+    if (transferTab != null) {
+      transferTab.visible =
         this._controller.context.configuration?.getBoolean("collectibles.transfer.enabled") ?? false;
     }
-    if (childByName3 != null) {
-      childByName3.visible = this._controller.context.configuration?.getBoolean("nft.shop.enabled") ?? false;
+    if (shopTab != null) {
+      shopTab.visible = this._controller.context.configuration?.getBoolean("nft.shop.enabled") ?? false;
     }
     if (this.levelTitle != null) {
       this.levelTitle.caption = this._controller.localizationManager
@@ -164,15 +164,15 @@ var CollectiblesView = class CollectiblesView {
     }
   }
   initTabButton(tabName) {
-    let childByName = this._window?.findChildByName(tabName);
-    if (childByName != null) {
-      childByName.procedure = this.onTab;
+    let tabButton = this._window?.findChildByName(tabName);
+    if (tabButton != null) {
+      tabButton.procedure = this.onTab;
     }
   }
   setTabCaption(tabName, caption) {
-    let childByName = this._window?.findChildByName(tabName);
-    if (childByName != null) {
-      childByName.caption = caption;
+    let tabButton = this._window?.findChildByName(tabName);
+    if (tabButton != null) {
+      tabButton.caption = caption;
     }
   }
   onWindowClose = __name((event) => {
@@ -345,9 +345,9 @@ var CollectiblesView = class CollectiblesView {
       "shopContainer",
       "rewardsContainer",
     ]) {
-      let childByName = this._window?.findChildByName(containerName);
-      if (childByName != null) {
-        childByName.visible = false;
+      let container = this._window?.findChildByName(containerName);
+      if (container != null) {
+        container.visible = false;
       }
     }
   }

@@ -8,25 +8,25 @@ var codeLengthOrder = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 1
 var codeTree = new Tree();
 var codeLengths = new Uint8Array(320);
 function tinf_build_bits_base(bits, base, delta, firstValue) {
-  var a;
+  var index;
   var baseValue;
-  for (a = 0; a < delta; ++a) bits[a] = 0;
-  for (a = 0; a < 30 - delta; ++a) bits[a + delta] = (a / delta) | 0;
-  for (baseValue = firstValue, a = 0; a < 30; ++a) {
-    base[a] = baseValue;
-    baseValue += 1 << bits[a];
+  for (index = 0; index < delta; ++index) bits[index] = 0;
+  for (index = 0; index < 30 - delta; ++index) bits[index + delta] = (index / delta) | 0;
+  for (baseValue = firstValue, index = 0; index < 30; ++index) {
+    base[index] = baseValue;
+    baseValue += 1 << bits[index];
   }
 }
 __name(tinf_build_bits_base, "tinf_build_bits_base");
 function tinf_build_fixed_trees(lengthTree, distTree) {
-  var t;
-  for (t = 0; t < 7; ++t) lengthTree.table[t] = 0;
-  for (lengthTree.table[7] = 24, lengthTree.table[8] = 152, lengthTree.table[9] = 112, t = 0; t < 24; ++t)
-    lengthTree.trans[t] = 256 + t;
-  for (t = 0; t < 144; ++t) lengthTree.trans[24 + t] = t;
-  for (t = 0; t < 8; ++t) lengthTree.trans[168 + t] = 280 + t;
-  for (t = 0; t < 112; ++t) lengthTree.trans[176 + t] = 144 + t;
-  for (t = 0; t < 5; ++t) distTree.table[t] = 0;
-  for (distTree.table[5] = 32, t = 0; t < 32; ++t) distTree.trans[t] = t;
+  var index;
+  for (index = 0; index < 7; ++index) lengthTree.table[index] = 0;
+  for (lengthTree.table[7] = 24, lengthTree.table[8] = 152, lengthTree.table[9] = 112, index = 0; index < 24; ++index)
+    lengthTree.trans[index] = 256 + index;
+  for (index = 0; index < 144; ++index) lengthTree.trans[24 + index] = index;
+  for (index = 0; index < 8; ++index) lengthTree.trans[168 + index] = 280 + index;
+  for (index = 0; index < 112; ++index) lengthTree.trans[176 + index] = 144 + index;
+  for (index = 0; index < 5; ++index) distTree.table[index] = 0;
+  for (distTree.table[5] = 32, index = 0; index < 32; ++index) distTree.trans[index] = index;
 }
 __name(tinf_build_fixed_trees, "tinf_build_fixed_trees");

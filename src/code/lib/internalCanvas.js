@@ -14,7 +14,8 @@ function ensureInternalCanvas(width, height) {
 }
 __name(ensureInternalCanvas, "ensureInternalCanvas");
 function checkRow(data, width, row) {
-  for (let r = 0, a = 4 * row * width; r < width; ++r, a += 4) if (data[a + 3] !== 0) return false;
+  for (let column = 0, offset = 4 * row * width; column < width; ++column, offset += 4)
+    if (data[offset + 3] !== 0) return false;
   return true;
 }
 __name(checkRow, "checkRow");

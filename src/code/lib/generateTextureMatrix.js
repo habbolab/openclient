@@ -1,7 +1,7 @@
-function generateTextureMatrix(matrix, fillStyle, t, r) {
+function generateTextureMatrix(matrix, fillStyle, shape, transform) {
   let textureMatrix = fillStyle.matrix ? matrix.copyFrom(fillStyle.matrix).invert() : matrix.identity();
   if (fillStyle.textureSpace === "local") {
-    let bounds = t.getBounds(__p_r);
+    let bounds = shape.getBounds(__p_r);
     if (fillStyle.width) {
       bounds.pad(fillStyle.width);
     }
@@ -21,8 +21,8 @@ function generateTextureMatrix(matrix, fillStyle, t, r) {
     textureMatrix.tx = offsetX * originalA + offsetY * originalC + textureMatrix.tx;
     textureMatrix.ty = offsetX * originalB + offsetY * originalD + textureMatrix.ty;
   } else if (fillStyle.texture.rotate) {
-    let { uvs: texture, orig: texture2 } = fillStyle.texture;
-    textureMatrix.scale(1 / texture2.width, 1 / texture2.height);
+    let { uvs: texture, orig } = fillStyle.texture;
+    textureMatrix.scale(1 / orig.width, 1 / orig.height);
     textureMatrix.prepend(
       __m_r.set(
         texture.x1 - texture.x0,
@@ -42,8 +42,8 @@ function generateTextureMatrix(matrix, fillStyle, t, r) {
     style.addressMode = "repeat";
     style.update();
   }
-  if (r) {
-    textureMatrix.append(__h_r.copyFrom(r).invert());
+  if (transform) {
+    textureMatrix.append(__h_r.copyFrom(transform).invert());
   }
   return textureMatrix;
 }

@@ -32,7 +32,7 @@ var VariableTypePicker = class VariableTypePicker {
       }
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (this._container != null)
       for (let type of VariableTypePicker.SELECTION_TYPES) {
         let button = this.getButton(type);
@@ -68,8 +68,8 @@ var VariableTypePicker = class VariableTypePicker {
       }
     }
   }, "maybeCancelEvent");
-  getButtonTypeName(unknownICoreWindowComponents4) {
-    return unknownICoreWindowComponents4.name.split("_")[1] ?? "";
+  getButtonTypeName(button) {
+    return button.name.split("_")[1] ?? "";
   }
   setMode(selected, silent = false) {
     this._selected = selected;

@@ -51,9 +51,9 @@ var WebCaptchaView = class WebCaptchaView extends FlashSprite {
     this._overlayElement.appendChild(this._captchaFrame);
     document.body.appendChild(this._overlayElement);
     this._pollId = window.setInterval(() => {
-      let a = this.resolveToken();
-      if (a != null && this._controller != null) {
-        this._controller.handleCaptchaResult(a);
+      let token = this.resolveToken();
+      if (token != null && this._controller != null) {
+        this._controller.handleCaptchaResult(token);
       }
     }, 250);
   }, "onAddedToStage");

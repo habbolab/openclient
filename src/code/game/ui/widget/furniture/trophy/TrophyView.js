@@ -43,15 +43,15 @@ var TrophyView = class {
     if (nameText != null && this._widget != null) {
       nameText.text = this._widget.name;
     }
-    let assetByName2 = this._widget?.assets?.getAssetByName(
+    let backgroundAsset = this._widget?.assets?.getAssetByName(
       TrophyTheme.getBackgroundAssetName(this._widget?.backgroundTheme ?? TrophyTheme.GOLD),
     );
     let backgroundImage = this._window?.findChildByName("trophy_bg");
     if (backgroundImage != null && this._widget != null) {
       backgroundImage.color = this._widget.color;
     }
-    if (assetByName2 != null && backgroundImage != null) {
-      let content = assetByName2.content;
+    if (backgroundAsset != null && backgroundImage != null) {
+      let content = backgroundAsset.content;
       if (content != null) {
         backgroundImage.bitmap = content;
       }

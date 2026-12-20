@@ -69,10 +69,10 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
   get view() {
     return super.view;
   }
-  imageReady(t, bitmapData) {
+  imageReady(imageId, bitmapData) {
     this.setIconImage(bitmapData, true);
   }
-  imageFailed(t) {}
+  imageFailed(imageId) {}
   setClubIconLevel(clubLevel) {
     if (this.view == null) return;
     let clubLevelIcon = this.view.findChildByName("clubLevelIcon");
@@ -112,33 +112,37 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
       }
     }
     if (this._offer.priceInActivityPoints > 0) {
-      let childByName = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
-      if (childByName != null) {
-        let childByName2 = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
-        if (childByName2 != null) {
-          childByName2.style = ActivityPointTypeEnum.getIconStyleFor(this._offer.activityPointType, catalog, false);
+      let amountTextRight = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
+      if (amountTextRight != null) {
+        let currencyIndicator = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
+        if (currencyIndicator != null) {
+          currencyIndicator.style = ActivityPointTypeEnum.getIconStyleFor(
+            this._offer.activityPointType,
+            catalog,
+            false,
+          );
         }
-        childByName.text = `${this._offer.priceInActivityPoints}`;
+        amountTextRight.text = `${this._offer.priceInActivityPoints}`;
       }
     } else if (this._offer.priceInSilver > 0) {
-      let childByName = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
-      if (childByName != null) {
-        let childByName2 = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
-        if (childByName2 != null) {
-          childByName2.style = ActivityPointTypeEnum.getIconStyleFor(ActivityPointTypeEnum.SILVER, catalog, false);
+      let amountTextRight = this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
+      if (amountTextRight != null) {
+        let currencyIndicator = this._view?.findChildByName(ProductContainer.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
+        if (currencyIndicator != null) {
+          currencyIndicator.style = ActivityPointTypeEnum.getIconStyleFor(ActivityPointTypeEnum.SILVER, catalog, false);
         }
-        childByName.text = `${this._offer.priceInSilver}`;
+        amountTextRight.text = `${this._offer.priceInSilver}`;
       }
     }
     this._view?.findChildByName(ProductContainer.ELEMENT_TOTAL_PRICE_CONTAINER)?.arrangeListItems();
   }
   setAddOnIcon(assetName) {
-    let childByName = this._view?.findChildByName("badge_add_on");
+    let addOnIcon = this._view?.findChildByName("badge_add_on");
     let content = this.catalog?.assets.getAssetByName(assetName)?.content;
-    if (!(childByName == null || content == null)) {
-      childByName.bitmap = content;
-      childByName.width = content.width;
-      childByName.height = content.height;
+    if (!(addOnIcon == null || content == null)) {
+      addOnIcon.bitmap = content;
+      addOnIcon.width = content.width;
+      addOnIcon.height = content.height;
     }
   }
 };

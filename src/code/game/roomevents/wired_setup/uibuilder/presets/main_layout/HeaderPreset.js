@@ -17,7 +17,7 @@ var HeaderPreset = class HeaderPreset extends WiredUIPreset {
   }
   setupPreset(
     name,
-    t,
+    holder,
     buttonMode,
     onApplySnapshot,
     onViewInMenu,
@@ -27,7 +27,7 @@ var HeaderPreset = class HeaderPreset extends WiredUIPreset {
   ) {
     this._container = this._presetManager.createLayout("container_view");
     let headerElements = [];
-    let topHeaderElement = this.createTopHeaderElement_(name, t);
+    let topHeaderElement = this.createTopHeaderElement_(name, holder);
     if (sourceTypeSelectorParam != null) {
       this._headerSourceTypeSelector = this._presetManager.createSourceTypeSelector(sourceTypeSelectorParam);
       topHeaderElement = this._presetManager.createSimpleListView(
@@ -70,7 +70,7 @@ var HeaderPreset = class HeaderPreset extends WiredUIPreset {
     this._listViewPreset.window.x = this._presetWiredStyle.headerMargin;
     this._listViewPreset.window.y = this._presetWiredStyle.headerMargin;
   }
-  createTopHeaderElement_(name, t) {
+  createTopHeaderElement_(name, holder) {
     throw new Error("HeaderPreset.createTopHeaderElement must be overridden");
   }
   updateName(name) {

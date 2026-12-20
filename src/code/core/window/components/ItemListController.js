@@ -417,16 +417,16 @@ var ItemListController = class extends WindowController {
       this._scrollAreaHeight = this._modelHeight;
       requiredSize = 0;
       for (let i = 0; i < numChildren; i++) {
-        let o = this._container.getChildAt(i);
-        if (o?.visible) {
-          o.x = this._scrollAreaWidth;
-          this._scrollAreaWidth += o.width + this._spacing;
+        let child = this._container.getChildAt(i);
+        if (child?.visible) {
+          child.x = this._scrollAreaWidth;
+          this._scrollAreaWidth += child.width + this._spacing;
           if (this._scaleToFitItems) {
-            let d = o.height + o.y;
-            this._scrollAreaHeight = d > this._scrollAreaHeight ? d : this._scrollAreaHeight;
+            let childBottom = child.height + child.y;
+            this._scrollAreaHeight = childBottom > this._scrollAreaHeight ? childBottom : this._scrollAreaHeight;
           }
           if (this._inverseResizeOnItemUpdate) {
-            let childRequiredVerticalSpace = this.getChildRequiredVerticalSpace(o);
+            let childRequiredVerticalSpace = this.getChildRequiredVerticalSpace(child);
             requiredSize = childRequiredVerticalSpace > requiredSize ? childRequiredVerticalSpace : requiredSize;
           }
         }
@@ -439,16 +439,16 @@ var ItemListController = class extends WindowController {
       this._scrollAreaHeight = 0;
       requiredSize = 0;
       for (let i = 0; i < numChildren; i++) {
-        let o = this._container.getChildAt(i);
-        if (o?.visible) {
-          o.y = this._scrollAreaHeight;
-          this._scrollAreaHeight += o.height + this._spacing;
+        let child = this._container.getChildAt(i);
+        if (child?.visible) {
+          child.y = this._scrollAreaHeight;
+          this._scrollAreaHeight += child.height + this._spacing;
           if (this._scaleToFitItems) {
-            let d = o.width + o.x;
-            this._scrollAreaWidth = d > this._scrollAreaWidth ? d : this._scrollAreaWidth;
+            let childRight = child.width + child.x;
+            this._scrollAreaWidth = childRight > this._scrollAreaWidth ? childRight : this._scrollAreaWidth;
           }
           if (this._inverseResizeOnItemUpdate) {
-            let childRequiredHorizontalSpace = this.getChildRequiredHorizontalSpace(o);
+            let childRequiredHorizontalSpace = this.getChildRequiredHorizontalSpace(child);
             requiredSize = childRequiredHorizontalSpace > requiredSize ? childRequiredHorizontalSpace : requiredSize;
           }
         }

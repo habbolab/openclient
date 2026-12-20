@@ -37,9 +37,9 @@ var HabboPagesViewer = class {
     if (this._windowManager == null) return;
     let pageUrl = `${this._windowManager.getProperty("habbopages.url")}${pagePath}`;
     if (this._windowManager.assets.hasAsset(pageUrl)) {
-      let assetByName = this._windowManager.assets.getAssetByName(pageUrl);
-      if (assetByName != null) {
-        this._windowManager.assets.removeAsset(assetByName);
+      let existingAsset = this._windowManager.assets.getAssetByName(pageUrl);
+      if (existingAsset != null) {
+        this._windowManager.assets.removeAsset(existingAsset);
       }
     }
     let assetFromFile = this._windowManager.assets.loadAssetFromFile(pageUrl, new URLRequest(pageUrl), "text/plain");
@@ -72,9 +72,9 @@ var HabboPagesViewer = class {
         let [windowEvent, windowModel] = args;
         this.windowProcedure(windowEvent, windowModel);
       };
-      let content2 = this._window.findChildByName("content");
-      content2.styleSheet = this._styleSheet;
-      content2?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...args) => {
+      let contentWindow = this._window.findChildByName("content");
+      contentWindow.styleSheet = this._styleSheet;
+      contentWindow?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...args) => {
         this.onChanged(args[0]);
       });
     }

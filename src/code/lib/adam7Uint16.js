@@ -1,8 +1,8 @@
 var adam7Uint16 = new Uint16Array([255]);
 var adam7Uint8 = new Uint8Array(adam7Uint16.buffer);
 var adam7IsLittleEndian = adam7Uint8[0] === 255;
-function decodeInterlaceAdam7(i) {
-  let { data, width, height, channels, depth } = i;
+function decodeInterlaceAdam7(image) {
+  let { data, width, height, channels, depth } = image;
   let passes = [
     { x: 0, y: 0, xStep: 8, yStep: 8 },
     { x: 4, y: 0, xStep: 8, yStep: 8 },

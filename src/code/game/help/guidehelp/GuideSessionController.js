@@ -1264,9 +1264,9 @@ var GuideSessionController = class GuideSessionController {
     }
   }
   setCaption(name, caption) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.caption = caption;
+    let captionWindow = this._window?.findChildByName(name);
+    if (captionWindow != null) {
+      captionWindow.caption = caption;
     }
   }
   setOnDutyStatus(onDuty) {
@@ -1286,9 +1286,9 @@ var GuideSessionController = class GuideSessionController {
     }
   }
   setCheckBoxValue(name, selected) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.isSelected = selected;
+    let checkBox = this._window?.findChildByName(name);
+    if (checkBox != null) {
+      checkBox.isSelected = selected;
     }
   }
   getRequestTypeCaption(requestType) {
@@ -1347,32 +1347,41 @@ var GuideSessionController = class GuideSessionController {
     if (!(!this._sessionData.isOnGoingSession() || message.length === 0))
       switch (messageType) {
         case GuideSessionController.SYSTEM_MSG_NOTIFICATION: {
-          let r = this._chatMsgNotificationTemplate?.clone();
-          let content = r?.findChildByName("content");
-          if (r != null && content != null) {
+          let notificationItem = this._chatMsgNotificationTemplate?.clone();
+          let content = notificationItem?.findChildByName("content");
+          if (notificationItem != null && content != null) {
             content.caption = message;
-            this.addItemAndUpdateChatList(r);
+            this.addItemAndUpdateChatList(notificationItem);
           }
           break;
         }
         case GuideSessionController.SYSTEM_MSG_REMINDER: {
-          let r = this._chatMsgReminderTemplate?.clone();
-          let content = r?.findChildByName("content");
-          if (r != null && content != null) {
+          let reminderItem = this._chatMsgReminderTemplate?.clone();
+          let content = reminderItem?.findChildByName("content");
+          if (reminderItem != null && content != null) {
             content.caption = message;
-            this.addItemAndUpdateChatList(r);
+            this.addItemAndUpdateChatList(reminderItem);
           }
           break;
         }
         default: {
-          let r = this._sessionData.isActiveGuideSession() ? this._sessionData.guideId : this._sessionData.userId;
+          let senderId = this._sessionData.isActiveGuideSession()
+            ? this._sessionData.guideId
+            : this._sessionData.userId;
           let userName = this._sessionData.isActiveGuideSession()
             ? this._sessionData.guideName
             : this._sessionData.userName;
           let userFigure = this._sessionData.isActiveGuideSession()
             ? this._sessionData.guideFigure
             : this._sessionData.userFigure;
-          this.addChatMessageItem(r, userName, userFigure, message, true, GuideSessionController.CHAT_MSG_SYSTEM);
+          this.addChatMessageItem(
+            senderId,
+            userName,
+            userFigure,
+            message,
+            true,
+            GuideSessionController.CHAT_MSG_SYSTEM,
+          );
           break;
         }
       }
@@ -1493,9 +1502,9 @@ var GuideSessionController = class GuideSessionController {
       let speakerId = Number(fields[1]);
       let message = String(fields[2]).replace("<", "&lt;").replace(">", "&gt;");
       if (speakerId === lastUserId && lastItem != null) {
-        let message2 = lastItem.findChildByName("message");
-        if (message2 != null) {
-          message2.caption += `
+        let messageText = lastItem.findChildByName("message");
+        if (messageText != null) {
+          messageText.caption += `
 ${message}`;
         }
         continue;
@@ -1511,9 +1520,9 @@ ${message}`;
             "id",
             `${speakerId}`,
           ) ?? "");
-      let message2 = lastItem.findChildByName("message");
-      if (message2 != null) {
-        message2.caption = `<b>${speakerLabel}:</b> ${message}`;
+      let messageText = lastItem.findChildByName("message");
+      if (messageText != null) {
+        messageText.caption = `<b>${speakerLabel}:</b> ${message}`;
       }
       chatlog.addListItem(lastItem);
       lastUserId = speakerId;

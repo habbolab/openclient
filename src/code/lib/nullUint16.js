@@ -2,8 +2,8 @@ var nullUint16 = new Uint16Array([255]);
 var nullUint8 = new Uint8Array(nullUint16.buffer);
 var pngIsLittleEndian = nullUint8[0] === 255;
 var emptyRow = new Uint8Array(0);
-function decodeInterlaceNull(i) {
-  let { data, width, height, channels, depth } = i;
+function decodeInterlaceNull(image) {
+  let { data, width, height, channels, depth } = image;
   let bytesPerPixel = Math.ceil(depth / 8) * channels;
   let bytesPerRow = Math.ceil((depth / 8) * channels * width);
   let uint8Array = new Uint8Array(height * bytesPerRow);

@@ -27,17 +27,17 @@ var BigInteger = class BigInteger {
   _value = 0n;
   constructor(value = null, radix = 0, unsigned = false) {
     if (typeof value == "string") {
-      let a = value.trim();
+      let trimmedValue = value.trim();
       this.setValue(
-        (radix === 0 || radix === 16) && !a.startsWith("-")
+        (radix === 0 || radix === 16) && !trimmedValue.startsWith("-")
           ? bigIntFromBytes(Hex.toArray(value).toUint8Array(), unsigned)
           : parseBigIntRadix(value, radix || 10),
       );
       return;
     }
     if (value instanceof ByteArray) {
-      let a = radix || value.length - value.position;
-      let bytes = value.readBytes(a);
+      let byteCount = radix || value.length - value.position;
+      let bytes = value.readBytes(byteCount);
       this.setValue(bytes instanceof ByteArray ? bigIntFromBytes(bytes.toUint8Array(), unsigned) : 0n);
       return;
     }
@@ -127,9 +127,9 @@ var BigInteger = class BigInteger {
     let magnitude = this._value < 0n ? -this._value : this._value;
     if (magnitude < 2n) return false;
     for (let prime of BigInteger.lowprimes) {
-      let d = BigInt(prime);
-      if (magnitude === d) return true;
-      if (magnitude % d === 0n) return false;
+      let smallPrime = BigInt(prime);
+      if (magnitude === smallPrime) return true;
+      if (magnitude % smallPrime === 0n) return false;
     }
     if ((magnitude & 1n) === 0n) return false;
     let nMinusOne = magnitude - 1n;
@@ -140,9 +140,9 @@ var BigInteger = class BigInteger {
       twoPower++;
     }
     for (let i = 0; i < Math.min(BigInteger.lowprimes.length, Math.max(1, (certainty + 1) >> 1)); i++) {
-      let d = BigInt(BigInteger.lowprimes[i] ?? 2);
-      if (d >= magnitude) continue;
-      let witnessPower = bigIntModPow(d, oddPart, magnitude);
+      let witness = BigInt(BigInteger.lowprimes[i] ?? 2);
+      if (witness >= magnitude) continue;
+      let witnessPower = bigIntModPow(witness, oddPart, magnitude);
       if (witnessPower === 1n || witnessPower === nMinusOne) continue;
       let composite = true;
       for (let j = 1; j < twoPower; j++) {

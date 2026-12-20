@@ -498,12 +498,12 @@ var HabboToolbar = class extends Component {
     let localizationKey = "";
     let iconType = "";
     let alignment = WelcomeScreenAlignmentEnum.LEFT;
-    let o = null;
+    let toolbarWindowId = null;
     switch (property) {
       case NewUserPromoTypeEnum.SOCIAL:
         localizationKey = "new.user.promo.social";
         iconType = HabboToolbarIconEnum.NAVIGATOR;
-        o = "NAVIGATOR";
+        toolbarWindowId = "NAVIGATOR";
         break;
       case NewUserPromoTypeEnum.GROUP:
         localizationKey = "new.user.promo.group";
@@ -513,18 +513,18 @@ var HabboToolbar = class extends Component {
       case NewUserPromoTypeEnum.QUEST:
         localizationKey = "new.user.promo.quest";
         iconType = HabboToolbarIconEnum.PROGRESSION;
-        o = "QUESTS";
+        toolbarWindowId = "QUESTS";
         break;
       case NewUserPromoTypeEnum.GAME:
         localizationKey = "new.user.promo.game";
         iconType = HabboToolbarIconEnum.GAMES;
-        o = "GAMES";
+        toolbarWindowId = "GAMES";
         break;
       default:
         return;
     }
     if (this.getIconLocation(iconType) != null) {
-      this._habboHelp?.showWelcomeScreen(iconType, localizationKey, alignment, o);
+      this._habboHelp?.showWelcomeScreen(iconType, localizationKey, alignment, toolbarWindowId);
     }
   }, "showClientPromo");
   showOwnRoomPromo = __name((event) => {
@@ -538,14 +538,14 @@ var HabboToolbar = class extends Component {
   }, "showOwnRoomPromo");
   initRoomEnterEffect() {
     if (this.isNewIdentity() && this.getBoolean("room.enter.effect.enabled")) {
-      let integer = this.getInteger("room.enter.effect.delay", 4e3);
-      let integer2 = this.getInteger("room.enter.effect.duration", 2e3);
-      RoomEnterEffect.init(integer, integer2);
+      let effectDelay = this.getInteger("room.enter.effect.delay", 4e3);
+      let effectDuration = this.getInteger("room.enter.effect.duration", 2e3);
+      RoomEnterEffect.init(effectDelay, effectDuration);
       if (this._view != null) {
         this.createAndAttachDimmerWindow(this._view.window);
       }
       if (this._removeDimmerTimer == null) {
-        this._removeDimmerTimer = new Timer(integer + integer2, 1);
+        this._removeDimmerTimer = new Timer(effectDelay + effectDuration, 1);
         this._removeDimmerTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this._removeDimmerListener);
         this._removeDimmerTimer.start();
       }

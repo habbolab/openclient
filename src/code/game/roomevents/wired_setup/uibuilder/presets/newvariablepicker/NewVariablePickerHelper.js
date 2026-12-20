@@ -21,14 +21,14 @@ var NewVariablePickerHelper = class NewVariablePickerHelper {
     if (!value.hasKey(variableTarget)) {
       value.add(variableTarget, []);
     }
-    let value2 = value.getValue(variableTarget);
-    let index = value2.indexOf(variableId);
+    let targetHistory = value.getValue(variableTarget);
+    let index = targetHistory.indexOf(variableId);
     if (index >= 0) {
-      value2.splice(index, 1);
+      targetHistory.splice(index, 1);
     }
-    value2.splice(0, 0, variableId);
-    if (value2.length > NewVariablePickerHelper.MAX_HISTORY) {
-      value2.pop();
+    targetHistory.splice(0, 0, variableId);
+    if (targetHistory.length > NewVariablePickerHelper.MAX_HISTORY) {
+      targetHistory.pop();
     }
   }
   getHistory(variableTarget) {

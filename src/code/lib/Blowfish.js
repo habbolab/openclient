@@ -63,10 +63,10 @@ var Blowfish = class {
         this.s[i][j + 1] = right;
       }
   }
-  setIv(iv) {
-    if (!blowfishIsStringOrBuffer(iv)) throw new Error("IV should be a string or an ArrayBuffer / Buffer");
-    if ((iv = blowfishToUint8Array(iv)).length !== 8) throw new Error("IV should be 8 byte length");
-    this.iv = iv;
+  setIv(ivData) {
+    if (!blowfishIsStringOrBuffer(ivData)) throw new Error("IV should be a string or an ArrayBuffer / Buffer");
+    if ((ivData = blowfishToUint8Array(ivData)).length !== 8) throw new Error("IV should be 8 byte length");
+    this.iv = ivData;
   }
   encode(data) {
     if (!blowfishIsStringOrBuffer(data)) throw new Error("Encode data should be a string or an ArrayBuffer / Buffer");
@@ -125,35 +125,35 @@ var Blowfish = class {
         switch (padding) {
           case BlowfishPadding.LAST_BYTE:
           case BlowfishPadding.PKCS5: {
-            let o = data[data.length - 1];
-            if (o <= 8) {
-              padLength = o;
+            let lastByte = data[data.length - 1];
+            if (lastByte <= 8) {
+              padLength = lastByte;
             }
             break;
           }
           case BlowfishPadding.ONE_AND_ZEROS: {
-            let o = 1;
-            for (; o <= 8;) {
-              let d = data[data.length - o];
-              if (d === 128) {
-                padLength = o;
+            let position = 1;
+            for (; position <= 8;) {
+              let currentByte = data[data.length - position];
+              if (currentByte === 128) {
+                padLength = position;
                 break;
               }
-              if (d !== 0) break;
-              o++;
+              if (currentByte !== 0) break;
+              position++;
             }
             break;
           }
           case BlowfishPadding.NULL:
           case BlowfishPadding.SPACES: {
-            let o = padding === BlowfishPadding.SPACES ? 32 : 0;
-            let d = 1;
-            for (; d <= 8;) {
-              if (data[data.length - d] !== o) {
-                padLength = d - 1;
+            let fillByte = padding === BlowfishPadding.SPACES ? 32 : 0;
+            let position = 1;
+            for (; position <= 8;) {
+              if (data[data.length - position] !== fillByte) {
+                padLength = position - 1;
                 break;
               }
-              d++;
+              position++;
             }
             break;
           }

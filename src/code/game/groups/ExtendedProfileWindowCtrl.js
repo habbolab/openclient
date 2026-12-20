@@ -79,7 +79,7 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
       groupContainer.invalidate?.();
     }
   }
-  onRelationshipStatusInfo(e, map) {
+  onRelationshipStatusInfo(userId, map) {
     if (!(this._data == null || !this._relationshipUpdateExpected || map == null)) {
       this._relationshipStatusInfo.dispose();
       this._relationshipStatusInfo = map.clone();
@@ -177,9 +177,9 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     this._window.findChildByName("user_activity_points").visible = this._manager.isActivityDisplayEnabled;
     this._window.findChildByName("block_button").procedure = this.onBlock;
     for (let i = 0; i < 5; i++) {
-      let childByName = this._window.findChildByName(`badge_${i}`);
-      childByName?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
-      childByName?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
+      let badgeWindow = this._window.findChildByName(`badge_${i}`);
+      badgeWindow?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
+      badgeWindow?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
     }
     for (let status of RelationshipStatusEnum.displayableStatuses)
       this._window.findChildByName(
@@ -353,22 +353,22 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
     if (this._window == null || this._manager == null) return;
     let value = this._relationshipStatusInfo.getValue(status) ?? null;
     let statusName = RelationshipStatusEnum.statusAsString(status);
-    let childByName = this._window.findChildByName(`${statusName}_txt`);
-    let childByName2 = this._window.findChildByName(`${statusName}_friend_name_link_text`);
-    let childByName3 = this._window.findChildByName(`${statusName}_head`);
+    let othersText = this._window.findChildByName(`${statusName}_txt`);
+    let friendNameText = this._window.findChildByName(`${statusName}_friend_name_link_text`);
+    let friendHead = this._window.findChildByName(`${statusName}_head`);
     if (value != null && value.friendCount > 0) {
-      if (childByName2 != null) {
-        childByName2.caption = value.randomFriendName;
+      if (friendNameText != null) {
+        friendNameText.caption = value.randomFriendName;
       }
-      if (childByName3 != null) {
-        childByName3.visible = true;
-        childByName3.widget.figure = value.randomFriendFigure;
+      if (friendHead != null) {
+        friendHead.visible = true;
+        friendHead.widget.figure = value.randomFriendFigure;
       }
       if (value.friendCount > 1) {
-        if (childByName != null) {
-          childByName.visible = true;
-          childByName.invalidate?.();
-          childByName.caption = this._manager.localization.getLocalizationWithParams(
+        if (othersText != null) {
+          othersText.visible = true;
+          othersText.invalidate?.();
+          othersText.caption = this._manager.localization.getLocalizationWithParams(
             `extendedprofile.relstatus.others.${statusName}`,
             "",
             "count",
@@ -376,21 +376,21 @@ var ExtendedProfileWindowCtrl = class ExtendedProfileWindowCtrl {
           );
         }
       } else {
-        if (childByName != null) {
-          childByName.visible = false;
+        if (othersText != null) {
+          othersText.visible = false;
         }
       }
       return;
     }
-    if (childByName3 != null) {
-      childByName3.visible = false;
+    if (friendHead != null) {
+      friendHead.visible = false;
     }
-    if (childByName2 != null) {
-      childByName2.caption = "${extendedprofile.add.friends}";
+    if (friendNameText != null) {
+      friendNameText.caption = "${extendedprofile.add.friends}";
     }
-    if (childByName != null) {
-      childByName.caption = "${extendedprofile.no.friends.in.this.category}";
-      childByName.visible = true;
+    if (othersText != null) {
+      othersText.caption = "${extendedprofile.no.friends.in.this.category}";
+      othersText.visible = true;
     }
   }
   refreshAvatarImage() {

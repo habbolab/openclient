@@ -35,14 +35,14 @@ var ThirdPartyLicensesView = class {
   }
   async load() {
     try {
-      let e = await fetch(new URL("./third-party-licenses.json", import.meta.url));
-      if (!e.ok) throw new Error("License request failed.");
-      let t = parseThirdPartyLicenses(await e.json());
+      let response = await fetch(new URL("./third-party-licenses.json", import.meta.url));
+      if (!response.ok) throw new Error("License request failed.");
+      let licenses = parseThirdPartyLicenses(await response.json());
       if (this._window == null) return;
-      this._licenses = t;
+      this._licenses = licenses;
       let licensesMenu = this._window.findChildByName("licenses_menu");
-      licensesMenu?.populate(t.map(([a, s, o]) => `${a} ${s} - ${o}`));
-      if (licensesMenu != null && t.length > 0) {
+      licensesMenu?.populate(licenses.map(([name, version, license]) => `${name} ${version} - ${license}`));
+      if (licensesMenu != null && licenses.length > 0) {
         licensesMenu.selection = 0;
       }
       this.showSelectedLicense();
@@ -62,11 +62,11 @@ var ThirdPartyLicensesView = class {
         this.localize("memenu.settings.licenses.empty", "No licenses available."),
     );
   }
-  setLicenseText(e) {
+  setLicenseText(text) {
     let licenseText = this._window?.findChildByName("license_text");
     let licenseScroll = this._window?.findChildByName("license_scroll");
     if (!(licenseText == null || licenseScroll == null)) {
-      licenseText.text = e;
+      licenseText.text = text;
       licenseText.height = licenseText.textHeight + 10;
       licenseScroll.arrangeListItems();
       licenseScroll.scrollV = 0;
@@ -75,11 +75,11 @@ var ThirdPartyLicensesView = class {
   onSelectionChanged = __name(() => {
     this.showSelectedLicense();
   }, "onSelectionChanged");
-  localize(e, t) {
-    return this._toolbar.localization?.getLocalization(e, t) ?? t;
+  localize(key, fallback) {
+    return this._toolbar.localization?.getLocalization(key, fallback) ?? fallback;
   }
-  onWindowEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && t.name === "header_button_close") {
+  onWindowEvent = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && target.name === "header_button_close") {
       this.dispose();
     }
   }, "onWindowEvent");

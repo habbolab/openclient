@@ -16,9 +16,9 @@ var HabboTracking = class HabboTracking extends Component {
   static getInstance() {
     return this._instance;
   }
-  constructor(context, t = 0, assetLibraryCollection = null) {
+  constructor(context, flags = 0, assetLibraryCollection = null) {
     let isFirstInstance = HabboTracking._instance == null;
-    (super(context, t, assetLibraryCollection), isFirstInstance && (HabboTracking._instance = this));
+    (super(context, flags, assetLibraryCollection), isFirstInstance && (HabboTracking._instance = this));
     let userAgent = "development";
     (context.root.events?.addEventListener?.(Component.COMPONENT_EVENT_ERROR, this._onError),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CLIENT_START_TIME, Date.now().toString()),

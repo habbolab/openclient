@@ -84,17 +84,17 @@ var BotsModel = class {
   }
   updateItems(map) {
     let keys = map.getKeys();
-    let keys2 = this._items.getKeys();
-    for (let a of keys2)
-      if (!keys.includes(a)) {
-        this._items.remove(a);
-        this._view?.removeItem(a);
+    let currentKeys = this._items.getKeys();
+    for (let key of currentKeys)
+      if (!keys.includes(key)) {
+        this._items.remove(key);
+        this._view?.removeItem(key);
       }
-    for (let a of keys)
-      if (!keys2.includes(a)) {
-        let value = map.getValue(a);
+    for (let key of keys)
+      if (!currentKeys.includes(key)) {
+        let value = map.getValue(key);
         if (value != null) {
-          this._items.add(a, value);
+          this._items.add(key, value);
           this._view?.addItem(value);
         }
       }
@@ -104,7 +104,7 @@ var BotsModel = class {
     this._view?.removeItem(botId);
     this._view?.updateState();
   }
-  placeItemToRoom(botId, t = false) {
+  placeItemToRoom(botId, fromDrag = false) {
     let itemById = this.getItemById(botId);
     if (itemById == null || !this._controller?.roomSession?.areBotsAllowed) return false;
     if (this._controller.roomSession.isRoomOwner) {
@@ -120,7 +120,7 @@ var BotsModel = class {
       this._controller.closeView();
       return this._isPlacing;
     }
-    if (!t) {
+    if (!fromDrag) {
       this._communication?.connection.send(new PlaceBotMessageComposer(itemById.id, 0, 0));
     }
     return true;

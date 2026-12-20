@@ -54,13 +54,13 @@ var Localization = class {
     let text = this._currentValue;
     if (text == null) return null;
     if (parameters != null)
-      for (let [parameterName, o] of parameters) {
-        let d = `${o.id}${parameterName}${o.id}`;
-        let regExp = new RegExp(d, "gim");
-        text = text.replace(regExp, o.value);
-        if (text.toLowerCase().includes(`${o.id}{${parameterName}`)) {
+      for (let [parameterName, parameter] of parameters) {
+        let pattern = `${parameter.id}${parameterName}${parameter.id}`;
+        let regExp = new RegExp(pattern, "gim");
+        text = text.replace(regExp, parameter.value);
+        if (text.toLowerCase().includes(`${parameter.id}{${parameterName}`)) {
           let pluralForm = 3;
-          switch (Number.parseInt(o.value, 10)) {
+          switch (Number.parseInt(parameter.value, 10)) {
             case 0:
               pluralForm = 1;
               break;
@@ -68,19 +68,19 @@ var Localization = class {
               pluralForm = 2;
               break;
           }
-          let regExp = new RegExp(`${o.id}\\{${parameterName}\\|([^|]*)\\|([^|]*)\\|([^}]*)\\}`, "gim");
-          let regExp2 = new RegExp(`${o.id}${o.id}`, "gim");
+          let regExp = new RegExp(`${parameter.id}\\{${parameterName}\\|([^|]*)\\|([^|]*)\\|([^}]*)\\}`, "gim");
+          let doubledIdPattern = new RegExp(`${parameter.id}${parameter.id}`, "gim");
           text = text.replace(regExp, `$${pluralForm}`);
-          text = text.replace(regExp2, o.value);
+          text = text.replace(doubledIdPattern, parameter.value);
         }
       }
     let placeholderPattern = /%%%([A-Za-z0-9_])+%%%/g;
     let placeholders = text.match(placeholderPattern);
     if (placeholders != null)
       for (let i = placeholders.length - 1; i >= 0; i--) {
-        let o = placeholders[i].substring(3, placeholders[i].length - 3);
-        let d = `${this._key}.${o}`;
-        let localization = this._manager.getLocalization(d, o);
+        let placeholderName = placeholders[i].substring(3, placeholders[i].length - 3);
+        let placeholderKey = `${this._key}.${placeholderName}`;
+        let localization = this._manager.getLocalization(placeholderKey, placeholderName);
         text = text.replace(placeholders[i], localization);
       }
     return text;

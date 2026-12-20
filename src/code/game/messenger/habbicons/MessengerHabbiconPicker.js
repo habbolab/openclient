@@ -232,17 +232,17 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
         if (collection == null) continue;
         let entries = [];
         if (collection.habbicons != null)
-          for (let r of collection.habbicons) {
-            if (r == null) continue;
-            let ownedEntry = this._ownedEntriesById.get(r.habbiconId);
+          for (let habbicon of collection.habbicons) {
+            if (habbicon == null) continue;
+            let ownedEntry = this._ownedEntriesById.get(habbicon.habbiconId);
             if (ownedEntry != null) {
               entries.push(ownedEntry);
             }
           }
         if (collection.rewardHabbiconId > 0) {
-          let r = this._ownedEntriesById.get(collection.rewardHabbiconId);
-          if (r != null) {
-            entries.push(r);
+          let rewardEntry = this._ownedEntriesById.get(collection.rewardHabbiconId);
+          if (rewardEntry != null) {
+            entries.push(rewardEntry);
           }
         }
         if (entries.length > 0) {
@@ -432,14 +432,10 @@ var MessengerHabbiconPicker = class MessengerHabbiconPicker {
       ? this.localize("habbicon_" + habbiconNameKey + "_name", habbiconNameKey)
       : "Habbicon";
   }
-  resolveCollectionTitle(unknownHabboCommunicationMessagesParserHabbicons3) {
-    return unknownHabboCommunicationMessagesParserHabbicons3.name == null ||
-      unknownHabboCommunicationMessagesParserHabbicons3.name.length === 0
+  resolveCollectionTitle(collection) {
+    return collection.name == null || collection.name.length === 0
       ? "Habbicons"
-      : this.localize(
-          "habbicon_collection_" + unknownHabboCommunicationMessagesParserHabbicons3.name + "_name",
-          unknownHabboCommunicationMessagesParserHabbicons3.name,
-        );
+      : this.localize("habbicon_collection_" + collection.name + "_name", collection.name);
   }
   refresh(query) {
     let sectionCount = 0;

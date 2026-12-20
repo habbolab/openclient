@@ -30,23 +30,23 @@ var FurnitureDimmerWidgetHandler = class {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_DIMMER_WIDGET: {
         if (this.validateRights()) {
           if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
-          let t = roomWidgetMessage;
-          this._container?.roomSession?.sendRoomDimmerGetPresetsMessage(t.id);
+          let furniMessage = roomWidgetMessage;
+          this._container?.roomSession?.sendRoomDimmerGetPresetsMessage(furniMessage.id);
         }
         break;
       }
       case RoomWidgetDimmerSavePresetMessage.WIDGET_MESSAGE_SAVE_DIMMER_PRESET: {
         if (this.validateRights()) {
           if (!(roomWidgetMessage instanceof RoomWidgetDimmerSavePresetMessage)) break;
-          let t = roomWidgetMessage;
+          let savePresetMessage = roomWidgetMessage;
           this._container?.roomSession?.sendRoomDimmerSavePresetMessage(
-            t.presetNumber,
-            t.effectTypeId,
-            t.color,
-            t.brightness,
-            t.apply,
-            t.objectId,
-            t.dimmerLighting,
+            savePresetMessage.presetNumber,
+            savePresetMessage.effectTypeId,
+            savePresetMessage.color,
+            savePresetMessage.brightness,
+            savePresetMessage.apply,
+            savePresetMessage.objectId,
+            savePresetMessage.dimmerLighting,
           );
         }
         break;
@@ -54,8 +54,8 @@ var FurnitureDimmerWidgetHandler = class {
       case RoomWidgetDimmerChangeStateMessage.CHANGE_STATE: {
         if (this.validateRights()) {
           if (!(roomWidgetMessage instanceof RoomWidgetDimmerChangeStateMessage)) break;
-          let t = roomWidgetMessage;
-          this._container?.roomSession?.sendRoomDimmerChangeStateMessage(t.objectId);
+          let changeStateMessage = roomWidgetMessage;
+          this._container?.roomSession?.sendRoomDimmerChangeStateMessage(changeStateMessage.objectId);
         }
         break;
       }
@@ -94,13 +94,13 @@ var FurnitureDimmerWidgetHandler = class {
     if (this._container?.events != null)
       switch (event.type) {
         case RoomSessionDimmerPresetsEvent.ROOM_DIMMER_PRESETS: {
-          let t = event;
+          let presetsEvent = event;
           let roomWidgetDimmerUpdateEvent = new RoomWidgetDimmerUpdateEvent(RoomWidgetDimmerUpdateEvent.PRESETS);
-          roomWidgetDimmerUpdateEvent.selectedPresetId = t.selectedPresetId;
-          roomWidgetDimmerUpdateEvent.itemId = t.itemId;
-          roomWidgetDimmerUpdateEvent.isOn = t.isOn;
-          for (let i = 0; i < t.presetCount; i++) {
-            let preset = t.getPreset(i);
+          roomWidgetDimmerUpdateEvent.selectedPresetId = presetsEvent.selectedPresetId;
+          roomWidgetDimmerUpdateEvent.itemId = presetsEvent.itemId;
+          roomWidgetDimmerUpdateEvent.isOn = presetsEvent.isOn;
+          for (let i = 0; i < presetsEvent.presetCount; i++) {
+            let preset = presetsEvent.getPreset(i);
             if (preset != null) {
               roomWidgetDimmerUpdateEvent.storePreset(
                 preset.id,
@@ -115,23 +115,23 @@ var FurnitureDimmerWidgetHandler = class {
           break;
         }
         case RoomEngineDimmerStateEvent.DIMMER_STATE: {
-          let t = event;
+          let stateEvent = event;
           let roomWidgetDimmerStateUpdateEvent = new RoomWidgetDimmerStateUpdateEvent(
-            t.objectId,
-            t.state,
-            t.presetId,
-            t.effectId,
-            t.color,
-            t.brightness,
-            t.dimmerLighting,
+            stateEvent.objectId,
+            stateEvent.state,
+            stateEvent.presetId,
+            stateEvent.effectId,
+            stateEvent.color,
+            stateEvent.brightness,
+            stateEvent.dimmerLighting,
           );
           this._container.events.dispatchEvent?.(roomWidgetDimmerStateUpdateEvent);
           break;
         }
         case RoomEngineToWidgetEvent.REMOVE_DIMMER: {
-          let t = event;
+          let removeEvent = event;
           let roomWidgetDimmerUpdateEvent = new RoomWidgetDimmerUpdateEvent(RoomWidgetDimmerUpdateEvent.DIMMER_HIDE);
-          roomWidgetDimmerUpdateEvent.itemId = t.objectId;
+          roomWidgetDimmerUpdateEvent.itemId = removeEvent.objectId;
           this._container.events.dispatchEvent?.(roomWidgetDimmerUpdateEvent);
           break;
         }

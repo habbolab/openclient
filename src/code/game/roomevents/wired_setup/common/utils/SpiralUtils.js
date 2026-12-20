@@ -69,19 +69,20 @@ var SpiralUtils = class SpiralUtils {
     let bitIndex = 0;
     let byteIndex = 0;
     for (; bitIndex < mask.length;) {
-      let f = 0;
+      let byteValue = 0;
       for (let j = 0; j < 8; j++) {
         if (bitIndex < mask.length && mask[bitIndex]) {
-          f |= 1 << j;
+          byteValue |= 1 << j;
         }
         bitIndex += 1;
       }
-      uint8Array[byteIndex] = f;
+      uint8Array[byteIndex] = byteValue;
       byteIndex += 1;
     }
     let dataView = new DataView(uint8Array.buffer);
     let intParams = [];
-    for (let f = 0; f + 4 <= uint8Array.byteLength; f += 4) intParams.push(dataView.getInt32(f, true));
+    for (let offset = 0; offset + 4 <= uint8Array.byteLength; offset += 4)
+      intParams.push(dataView.getInt32(offset, true));
     return intParams;
   }
 };

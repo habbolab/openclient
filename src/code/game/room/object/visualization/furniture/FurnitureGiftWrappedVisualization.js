@@ -4,9 +4,9 @@ var FurnitureGiftWrappedVisualization = class extends FurnitureVisualization {
   }
   _packetType = 0;
   _ribbonType = 0;
-  update(roomGeometry, time, r, a) {
+  update(roomGeometry, time, needsUpdate, skipUpdate) {
     this.updateTypes();
-    super.update(roomGeometry, time, r, a);
+    super.update(roomGeometry, time, needsUpdate, skipUpdate);
   }
   getFrameNumber(scale, layerId) {
     return layerId <= 1 ? this._packetType : this._ribbonType;

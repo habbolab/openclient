@@ -27,7 +27,7 @@ var ChatMarkup = class ChatMarkup {
     ["purple", 12688127],
     ["pink", 16745919],
   ];
-  static _ra9d7927d45928c = ChatMarkup.COLOUR_ARRAY.map(([e]) => e);
+  static _ra9d7927d45928c = ChatMarkup.COLOUR_ARRAY.map(([tag]) => tag);
   static getColourArray(color) {
     return color === 16777215 ? ChatMarkup.COLOUR_ARRAY_FOR_WHITE : ChatMarkup.COLOUR_ARRAY;
   }

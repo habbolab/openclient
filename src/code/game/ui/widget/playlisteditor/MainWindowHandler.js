@@ -177,12 +177,12 @@ var MainWindowHandler = class MainWindowHandler {
     }
   }
   assignWindowBitmapByAsset(border, childName, assetName) {
-    let childByName = border?.getChildByName(childName);
+    let element = border?.getChildByName(childName);
     let imageGalleryAssetBitmap = this._widget.getImageGalleryAssetBitmap(assetName);
-    if (childByName != null && imageGalleryAssetBitmap != null) {
-      childByName.bitmap = imageGalleryAssetBitmap;
-      childByName.width = imageGalleryAssetBitmap.width;
-      childByName.height = imageGalleryAssetBitmap.height;
+    if (element != null && imageGalleryAssetBitmap != null) {
+      element.bitmap = imageGalleryAssetBitmap;
+      element.width = imageGalleryAssetBitmap.width;
+      element.height = imageGalleryAssetBitmap.height;
     }
   }
   createWindow() {

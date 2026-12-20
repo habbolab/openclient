@@ -270,13 +270,13 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
     let height = this._sizeY + 2;
     let areaData = [];
     for (let i = 0; i < height; i++) {
-      let s = [];
-      for (let j = width - 1; j >= 0; j--) s.push(false);
-      areaData.push(s);
+      let row = [];
+      for (let j = width - 1; j >= 0; j--) row.push(false);
+      areaData.push(row);
     }
     for (let i = 1; i < height - 1; i++) {
-      let s = areaData[i];
-      for (let j = 1; j < width - 1; j++) s[j] = true;
+      let row = areaData[i];
+      for (let j = 1; j < width - 1; j++) row[j] = true;
     }
     return areaData;
   }
@@ -326,16 +326,16 @@ var FurnitureWaterAreaVisualization = class FurnitureWaterAreaVisualization exte
     let bitmapData = new BitmapData(shoreMask.width, shoreMask.height, true, 0);
     let content = this.getShoreAssetLayerB(scale)?.asset?.content;
     let shoreAssetLayerA = this.getShoreAssetLayerA(scale);
-    let content2 = shoreAssetLayerA?.asset?.content;
+    let shoreLayerAContent = shoreAssetLayerA?.asset?.content;
     if (content != null && content.width > 0 && content.height > 0) {
       bitmapData.fillRect(bitmapData.rect, content.getPixel32(0, 0));
     }
-    if (content2 != null) {
+    if (shoreLayerAContent != null) {
       let flashPoint = new FlashPoint(
         Math.trunc((shoreAssetLayerA?.offsetX ?? 0) - shoreAsset.offsetX),
         Math.trunc((shoreAssetLayerA?.offsetY ?? 0) - shoreAsset.offsetY),
       );
-      bitmapData.copyPixels(content2, content2.rect, flashPoint, null, null, true);
+      bitmapData.copyPixels(shoreLayerAContent, shoreLayerAContent.rect, flashPoint, null, null, true);
     }
     bitmapData.copyPixels(shoreContent, shoreContent.rect, new FlashPoint(0, 0), null, null, true);
     return bitmapData;

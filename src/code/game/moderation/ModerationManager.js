@@ -56,8 +56,8 @@ var ModerationManager = class extends Component {
       super.dispose();
     }
   }
-  userSelected(e, t) {
-    this._startPanel.userSelected(e, t);
+  userSelected(userId, userName) {
+    this._startPanel.userSelected(userId, userName);
   }
   get windowManager() {
     return this._windowManager;
@@ -101,10 +101,10 @@ var ModerationManager = class extends Component {
   set cfhTopics(cfhTopics) {
     this._issueManager?.setCfhTopics(cfhTopics);
   }
-  getXmlWindow(assetName, suffix = "_xml", r = 1) {
+  getXmlWindow(assetName, suffix = "_xml", layer = 1) {
     try {
-      let assetByName = this.assets.getAssetByName(assetName + suffix);
-      return assetByName != null ? (this._windowManager?.buildFromXML(assetByName.content, r) ?? null) : null;
+      let asset = this.assets.getAssetByName(assetName + suffix);
+      return asset != null ? (this._windowManager?.buildFromXML(asset.content, layer) ?? null) : null;
     } catch {
       return null;
     }
@@ -121,10 +121,10 @@ var ModerationManager = class extends Component {
   openThreadMessage(groupId, threadId, messageId) {
     this.context.createLinkEvent(`groupforum/${groupId}/${threadId}/${messageId}`);
   }
-  logEvent(e, t) {
-    this._tracking?.trackEventLog("Moderation", t, e);
+  logEvent(action, type) {
+    this._tracking?.trackEventLog("Moderation", type, action);
   }
-  trackGoogle(e, t = -1) {
-    this._tracking?.trackGoogle("moderationManager", e, t);
+  trackGoogle(action, value = -1) {
+    this._tracking?.trackGoogle("moderationManager", action, value);
   }
 };

@@ -4,8 +4,8 @@ var CollapseExpandSectionButtonPreset = class extends WiredUIPreset {
   }
   _region;
   _callback = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(callback, expanded) {
     this._callback = callback;
@@ -29,7 +29,7 @@ var CollapseExpandSectionButtonPreset = class extends WiredUIPreset {
   get isExpanded() {
     return this.upArrow.visible;
   }
-  onButtonClicked = __name((...e) => {
+  onButtonClicked = __name((...args) => {
     let expanded = !this.isExpanded;
     this.upArrow.visible = expanded;
     this.downArrow.visible = !expanded;

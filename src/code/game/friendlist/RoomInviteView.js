@@ -20,12 +20,12 @@ var RoomInviteView = class extends AlertView {
       this._inputMessage.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onMessageInput);
     }
     let cancel = window.findChildByName("cancel");
-    let childByName2 = window.findChildByName("ok");
+    let okButton = window.findChildByName("ok");
     if (cancel != null) {
       cancel.procedure = this.onClose.bind(this);
     }
-    if (childByName2 != null) {
-      childByName2.procedure = this.onInvite.bind(this);
+    if (okButton != null) {
+      okButton.procedure = this.onInvite.bind(this);
     }
   }
   onInvite(windowEvent, windowModel) {
@@ -34,8 +34,8 @@ var RoomInviteView = class extends AlertView {
       this.dispose();
     }
   }
-  onMessageInput = __name((...e) => {
-    this.handleMessageInput(e[0]);
+  onMessageInput = __name((...args) => {
+    this.handleMessageInput(args[0]);
   }, "onMessageInput");
   handleMessageInput(event) {
     if (event.keyCode === 13) {

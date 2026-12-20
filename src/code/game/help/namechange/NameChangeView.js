@@ -115,21 +115,21 @@ var NameChangeView = class NameChangeView {
           infoText.text = this._controller?.localization?.getLocalization("help.tutorial.name.merge_hotel_down") ?? "";
           break;
       }
-    let suggestions2 = this._window.findChildByName("suggestions");
-    if (suggestions2 != null) {
+    let suggestionsList = this._window.findChildByName("suggestions");
+    if (suggestionsList != null) {
       if (
         resultCode === ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN ||
         resultCode === ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED
       ) {
-        suggestions2.visible = false;
+        suggestionsList.visible = false;
         return;
       }
-      suggestions2.visible = true;
+      suggestionsList.visible = true;
       this._nameSuggestionListRenderer?.dispose();
       this._nameSuggestionListRenderer = new NameSuggestionListRenderer(this._controller);
-      this._nameSuggestionListRenderer.render(suggestions ?? [], suggestions2);
-      for (let i = 0; i < suggestions2.numChildren; i += 1) {
-        let suggestionItem = suggestions2.getChildAt(i);
+      this._nameSuggestionListRenderer.render(suggestions ?? [], suggestionsList);
+      for (let i = 0; i < suggestionsList.numChildren; i += 1) {
+        let suggestionItem = suggestionsList.getChildAt(i);
         if (suggestionItem != null) {
           suggestionItem.color = NameChangeView.NAME_SUGGESTION_BG_COLOR;
           suggestionItem.addEventListener(WindowMouseEvent.CLICK, this.nameSelected);

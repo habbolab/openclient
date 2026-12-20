@@ -54,9 +54,9 @@ var SynchronizedGameStage = class extends DefaultGameStage {
     return this._gameObjects.getValues();
   }
   subturn() {
-    for (let e of this._gameObjects.getValues()) e.subturn(this);
+    for (let gameObject of this._gameObjects.getValues()) gameObject.subturn(this);
     if (this._gameObjectsToBeDeleted.length > 0) {
-      for (let e of this._gameObjectsToBeDeleted) this.removeGameObject(e.gameObjectId);
+      for (let gameObject of this._gameObjectsToBeDeleted) this.removeGameObject(gameObject.gameObjectId);
       this._gameObjectsToBeDeleted = [];
     }
   }

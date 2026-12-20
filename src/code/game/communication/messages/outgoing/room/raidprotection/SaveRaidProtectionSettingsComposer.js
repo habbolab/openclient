@@ -3,16 +3,26 @@ var SaveRaidProtectionSettingsComposer = class {
     __name(this, "SaveRaidProtectionSettingsComposer");
   }
   _array = [];
-  constructor(e, t, r, a, s, o, d, c, f) {
-    this._array.push(e);
-    this._array.push(t);
-    this._array.push(r);
-    this._array.push(a);
-    this._array.push(s);
-    this._array.push(o);
-    this._array.push(d);
-    this._array.push(c);
-    this._array.push(f);
+  constructor(
+    roomId,
+    enabled,
+    detectionSensitivity,
+    actionType,
+    banDurationSeconds,
+    guardEnabled,
+    guardDurationSeconds,
+    guardSensitivity,
+    confirmed,
+  ) {
+    this._array.push(roomId);
+    this._array.push(enabled);
+    this._array.push(detectionSensitivity);
+    this._array.push(actionType);
+    this._array.push(banDurationSeconds);
+    this._array.push(guardEnabled);
+    this._array.push(guardDurationSeconds);
+    this._array.push(guardSensitivity);
+    this._array.push(confirmed);
   }
   getMessageArray() {
     return this._array;

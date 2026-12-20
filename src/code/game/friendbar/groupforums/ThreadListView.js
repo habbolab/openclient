@@ -257,10 +257,10 @@ var ThreadListView = class ThreadListView {
   }
   updateElement(threadData) {
     let threadId = threadData.threadId;
-    let listItemByName = this._list.getListItemByName("thread_" + threadId);
-    let listItemIndex = this._list.getListItemIndex(listItemByName);
-    if (listItemByName != null) {
-      this.updateListItem(listItemByName, threadData, listItemIndex);
+    let listItem = this._list.getListItemByName("thread_" + threadId);
+    let listItemIndex = this._list.getListItemIndex(listItem);
+    if (listItem != null) {
+      this.updateListItem(listItem, threadData, listItemIndex);
     }
   }
   onToggleLock = __name((event) => {

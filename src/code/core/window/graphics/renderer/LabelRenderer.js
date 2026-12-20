@@ -9,7 +9,7 @@ var LabelRenderer = class LabelRenderer extends SkinRenderer {
   constructor(name) {
     super(name);
   }
-  draw(windowModel, bitmapData, rect, a, s) {
+  draw(windowModel, bitmapData, rect, state, unused) {
     let labelWindow = windowModel;
     let textStyle = labelWindow.textStyle;
     if (textStyle !== this._cachedTextStyle || this._cachedTextField == null) {

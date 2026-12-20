@@ -32,11 +32,11 @@ var HotLooksModel = class HotLooksModel extends CategoryBaseModel {
   get hotLooks() {
     return this._hotLooks.get(this.controller.gender) ?? [];
   }
-  switchCategory(e = "") {}
-  getCategoryData(e) {
+  switchCategory(categoryId = "") {}
+  getCategoryData(categoryId) {
     return null;
   }
-  selectPart(e, t) {}
+  selectPart(categoryId, partIndex) {}
   init() {
     if (this._view == null) {
       this._view = new HotLooksView(this);
@@ -54,11 +54,11 @@ var HotLooksModel = class HotLooksModel extends CategoryBaseModel {
     getHotLooksMessageComposer.dispose();
   }
   onHotLooksMessageEvent = __name((event) => {
-    for (let t of this._hotLooks.values()) {
-      for (let outfit of t) outfit.dispose();
-      t.length = 0;
+    for (let outfits of this._hotLooks.values()) {
+      for (let outfit of outfits) outfit.dispose();
+      outfits.length = 0;
     }
-    for (let t of event.getParser().hotLooks) this.onHotLooksMessage(t);
+    for (let hotLook of event.getParser().hotLooks) this.onHotLooksMessage(hotLook);
     this._view?.update();
   }, "onHotLooksMessageEvent");
   onHotLooksMessage(hotLooksMessageEvent) {

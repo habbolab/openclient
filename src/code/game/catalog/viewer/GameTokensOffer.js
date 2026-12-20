@@ -64,7 +64,7 @@ var GameTokensOffer = class GameTokensOffer {
   get previewCallbackId() {
     return 0;
   }
-  set previewCallbackId(e) {}
+  set previewCallbackId(callbackId) {}
   get bundlePurchaseAllowed() {
     return false;
   }

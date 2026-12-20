@@ -39,7 +39,7 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
       "wiredfurni.params.time_util.subvariable.",
       subVariableParams,
     );
-    let section2 = presetManager.createSection(
+    let subVariableSection = presetManager.createSection(
       this.loc("wiredfurni.params.create_subvariables"),
       this._subVariableCreator,
       SectionParam.EXPANDED,
@@ -57,7 +57,7 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
       "wiredfurni.params.time_util.subvariable.",
       advancedSubVariableParams,
     );
-    let section3 = presetManager.createSection(
+    let advancedSubVariableSection = presetManager.createSection(
       this.l("create_subvariables.advanced"),
       presetManager.createSimpleListView(true, [
         presetManager.createText(this.l("time_util.advanced_info")),
@@ -65,27 +65,27 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
       ]),
       SectionParam.COLLAPSED,
     );
-    wiredUIBuilder.addElements(section, section2, section3);
+    wiredUIBuilder.addElements(section, subVariableSection, advancedSubVariableSection);
   }
   onEditStart(triggerable) {
     let int = triggerable.getInt(0);
-    let int2 = triggerable.getInt(1);
+    let mode = triggerable.getInt(1);
     this._subVariableCreator.mask = int & 65535;
     this._advancedSubVariableCreator.mask = int & 4294901760;
     let variables = triggerable.wiredContext.rulesetVariables?.variables ?? [];
     let options = [];
-    if (this.showValue(variables, int2)) {
+    if (this.showValue(variables, mode)) {
       options.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_VALUE, this.l("time_util.mode.0")));
     }
-    if (this.showCreationTime(variables, int2)) {
+    if (this.showCreationTime(variables, mode)) {
       options.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_CREATION_TIME, this.l("time_util.mode.1")));
     }
-    if (this.showLastUpdateTime(variables, int2)) {
+    if (this.showLastUpdateTime(variables, mode)) {
       options.push(
         new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_LAST_UPDATE_TIME, this.l("time_util.mode.2")),
       );
     }
-    this._modeDropdown.reinit(options, int2);
+    this._modeDropdown.reinit(options, mode);
   }
   readIntParamsFromForm() {
     return [this._subVariableCreator.mask | this._advancedSubVariableCreator.mask, this._modeDropdown.selectedId];

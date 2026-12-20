@@ -33,10 +33,10 @@ var MovePhysics = class extends DefaultAddonType {
       this._options.get(3).selected ? 1 : 0,
     ];
   }
-  furniSelectionTitle(e) {
-    return `wiredfurni.params.sources.furni.title.physics.${e}`;
+  furniSelectionTitle(physicsId) {
+    return `wiredfurni.params.sources.furni.title.physics.${physicsId}`;
   }
-  userSelectionTitle(e) {
-    return `wiredfurni.params.sources.users.title.physics.${e}`;
+  userSelectionTitle(physicsId) {
+    return `wiredfurni.params.sources.users.title.physics.${physicsId}`;
   }
 };

@@ -83,7 +83,7 @@ var WardrobeSlot = class WardrobeSlot {
       getButton.visible = this._isEnabled && this._figure != null;
     }
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     this.updateView();
   }
   get id() {
@@ -108,9 +108,9 @@ var WardrobeSlot = class WardrobeSlot {
     this._view.visible = false;
     this._avatarImageWrapper = this._view.findChildByName("image");
   }
-  eventHandler = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._controller == null) && this._controller.verifyClubLevel())
-      switch (t.name) {
+  eventHandler = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || this._controller == null) && this._controller.verifyClubLevel())
+      switch (target.name) {
         case "set_button":
           this._figure = this._controller.figureData.getFigureString();
           this._gender = this._controller.gender;
@@ -126,8 +126,8 @@ var WardrobeSlot = class WardrobeSlot {
           break;
       }
   }, "eventHandler");
-  static normalizeGender(e) {
-    switch (e) {
+  static normalizeGender(gender) {
+    switch (gender) {
       case FigureData.MALE:
       case "m":
       case "M":
@@ -137,7 +137,7 @@ var WardrobeSlot = class WardrobeSlot {
       case "F":
         return FigureData.FEMALE;
       default:
-        return e;
+        return gender;
     }
   }
 };

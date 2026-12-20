@@ -83,17 +83,17 @@ var LevelBadgePainter = class LevelBadgePainter {
     let frameWidth = this.resolveFrameWidth(digitCount);
     let height = this._normalizedLayers.frame.height;
     let transparentBitmap = this.createTransparentBitmap(frameWidth, height);
-    let transparentBitmap2 = this.createTransparentBitmap(frameWidth, height);
-    let transparentBitmap3 = this.createTransparentBitmap(frameWidth, height);
+    let frameBitmap = this.createTransparentBitmap(frameWidth, height);
+    let darkeningBitmap = this.createTransparentBitmap(frameWidth, height);
     let lightingBitmap = this.createTransparentBitmap(frameWidth, height);
     this.drawBackgroundAndFramePrebake(transparentBitmap);
-    this.drawFramePrebake(transparentBitmap2);
-    this.drawOverlayPrebake(transparentBitmap3, this._normalizedLayers.darkening);
+    this.drawFramePrebake(frameBitmap);
+    this.drawOverlayPrebake(darkeningBitmap, this._normalizedLayers.darkening);
     this.drawOverlayPrebake(lightingBitmap, this._normalizedLayers.lighting);
     return {
       backgroundAndFrame: transparentBitmap,
-      darkening: transparentBitmap3,
-      frame: transparentBitmap2,
+      darkening: darkeningBitmap,
+      frame: frameBitmap,
       lighting: lightingBitmap,
     };
   }

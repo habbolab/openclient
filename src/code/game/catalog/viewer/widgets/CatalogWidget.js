@@ -39,9 +39,9 @@ var CatalogWidget = class {
   }
   closed() {}
   getAssetXML(assetName) {
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(assetName) ?? null;
-    if (!(assetByName instanceof XmlAsset)) return null;
-    let content = assetByName.content;
+    let asset = this.page?.viewer.catalog?.assets.getAssetByName(assetName) ?? null;
+    if (!(asset instanceof XmlAsset)) return null;
+    let content = asset.content;
     return content instanceof xmlFactory ? content : null;
   }
   attachWidgetView(assetName) {
@@ -55,9 +55,9 @@ var CatalogWidget = class {
     }
   }
   getAssetBitmapData(assetName) {
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(assetName) ?? null;
-    if (!(assetByName instanceof BitmapDataAsset)) return null;
-    let content = assetByName.content;
+    let asset = this.page?.viewer.catalog?.assets.getAssetByName(assetName) ?? null;
+    if (!(asset instanceof BitmapDataAsset)) return null;
+    let content = asset.content;
     return content instanceof BitmapData ? content : null;
   }
 };

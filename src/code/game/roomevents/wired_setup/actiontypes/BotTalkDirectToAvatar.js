@@ -90,7 +90,7 @@ var BotTalkDirectToAvatar = class BotTalkDirectToAvatar extends DefaultBotAction
     super.onEditEnd();
     this._chatMessage.hideEditor();
   }
-  onPreviewSettingsChanged = __name((...e) => {
+  onPreviewSettingsChanged = __name((...args) => {
     this._chatMessage.refreshPreview();
   }, "onPreviewSettingsChanged");
 };

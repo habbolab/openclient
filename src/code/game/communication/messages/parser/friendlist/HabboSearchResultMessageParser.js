@@ -18,8 +18,8 @@ var HabboSearchResultMessageParser = class {
   parse(wrapper) {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this._friends.push(new HabboSearchResultData(wrapper));
-    let count2 = wrapper.readInteger();
-    for (let i = 0; i < count2; i++) this._others_.push(new HabboSearchResultData(wrapper));
+    let othersCount = wrapper.readInteger();
+    for (let i = 0; i < othersCount; i++) this._others_.push(new HabboSearchResultData(wrapper));
     return true;
   }
 };

@@ -133,9 +133,9 @@ var InfoStandBotView = class {
     this._widget?.mainContainer.addChild(this._window);
     this._border?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     for (let i = 0; i < 5; i++) {
-      let childByName = this._border?.findChildByName(`badge_${i}`);
-      childByName?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
-      childByName?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
+      let badgeImage = this._border?.findChildByName(`badge_${i}`);
+      badgeImage?.addEventListener(WindowMouseEvent.OVER, this.showBadgeInfo);
+      badgeImage?.addEventListener(WindowMouseEvent.OUT, this.hideBadgeInfo);
     }
   }
   createBadgeDetails() {

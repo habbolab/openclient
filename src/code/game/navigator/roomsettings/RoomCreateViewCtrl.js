@@ -355,7 +355,7 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
     )
       return;
     let text = this._roomNameInput?.getText() ?? "";
-    let text2 = this._roomDescInput?.getText() ?? "";
+    let description = this._roomDescInput?.getText() ?? "";
     let modelName = `model_${this._selectedLayout.name}`;
     let selectedVisitors = this._maxVisitors.enumerateSelection()[this._maxVisitors.selection];
     let maxVisitorCount = parseInt(typeof selectedVisitors == "string" ? selectedVisitors : "10", 10);
@@ -368,7 +368,9 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
       }
     }
     let selection = this._tradeSettings.selection;
-    this._navigator.send(new CreateFlatMessageComposer(text, text2, modelName, categoryId, maxVisitorCount, selection));
+    this._navigator.send(
+      new CreateFlatMessageComposer(text, description, modelName, categoryId, maxVisitorCount, selection),
+    );
   }, "onCreateButtonClick");
   close() {
     if (this._content != null) {

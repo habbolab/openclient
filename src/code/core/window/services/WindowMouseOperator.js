@@ -65,7 +65,7 @@ var WindowMouseOperator = class {
   }
   begin(window, flags = 0) {
     this._flags = flags;
-    let window2 = this._window;
+    let previousWindow = this._window;
     if (this._window !== null) {
       this.end(this._window);
     }
@@ -80,7 +80,7 @@ var WindowMouseOperator = class {
       this._window.addEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this.clientWindowDestroyed);
       this._working = true;
     }
-    return window2;
+    return previousWindow;
   }
   end(windowModel) {
     let window = this._window;

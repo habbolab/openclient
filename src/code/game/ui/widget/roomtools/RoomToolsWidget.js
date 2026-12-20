@@ -89,12 +89,12 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     RoomToolsWidget.ROOM_VISIT_HISTORY.onRoomEntered(guestRoomData.flatId, guestRoomData.roomName);
     this._toolbarView?.setLikeButton(this.handler.canRate);
   }
-  showRoomInfo(e, currentRoomName, ownerName, roomTags) {
+  showRoomInfo(enterRoom, currentRoomName, ownerName, roomTags) {
     this._currentRoomName = currentRoomName;
     !(this.isRoomEnterInfoEnabled || !this._r1dd1a30bcbefe5()) &&
-      this._roomInfoCtrl?.showRoomInfo(e, currentRoomName, ownerName, roomTags);
+      this._roomInfoCtrl?.showRoomInfo(enterRoom, currentRoomName, ownerName, roomTags);
   }
-  enterNewRoom(e) {
+  enterNewRoom(flatId) {
     if (!(this._toolbarView == null || this._roomInfoCtrl == null)) {
       this._toolbarView.disableRoomHistoryButtons();
       this._roomButtonTimer?.stop();

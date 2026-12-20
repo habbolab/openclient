@@ -3,8 +3,8 @@ var GetTalentTrackMessageComposer = class {
     __name(this, "GetTalentTrackMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(talentTrack) {
+    this._data.push(talentTrack);
   }
   getMessageArray() {
     return this._data;

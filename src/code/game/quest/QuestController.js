@@ -110,11 +110,11 @@ var QuestController = class {
   }
   cleanTrackers(disposeAll) {
     let expiredCodes = [];
-    for (let [r, tracker] of this._questTrackers.entries())
+    for (let [code, tracker] of this._questTrackers.entries())
       if (tracker.canBeDisposed || disposeAll) {
         tracker.dispose();
-        expiredCodes.push(r);
+        expiredCodes.push(code);
       }
-    for (let r of expiredCodes) this._questTrackers.delete(r);
+    for (let expiredCode of expiredCodes) this._questTrackers.delete(expiredCode);
   }
 };

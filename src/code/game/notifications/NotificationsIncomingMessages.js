@@ -157,12 +157,12 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       String(respectEvent.respectTotal),
     );
     let localizationRaw = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.1");
-    let localizationRaw2 = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.2");
+    let respectCountText = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.2");
     if (localizationRaw?.value != null) {
       this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.RESPECT, null);
     }
-    if (localizationRaw2?.value != null) {
-      this._notifications.singularController?.addItem(localizationRaw2.value, NotificationType.RESPECT, null);
+    if (respectCountText?.value != null) {
+      this._notifications.singularController?.addItem(respectCountText.value, NotificationType.RESPECT, null);
     }
   }, "onRespectNotification");
   onRecyclerFinished = notificationsIncomingMessagesSetName((event) => {

@@ -17,9 +17,9 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
     let recycledTab = NewFriendRequestTab._recycledTab ?? new NewFriendRequestTab();
     recycledTab._recycled = false;
     if (recycledTab.friend != null && recycledTab.friend.figure !== friendRequest.figure) {
-      let childByName = recycledTab._window?.findChildByName(NewFriendEntityTab.CANVAS);
-      if (childByName != null) {
-        childByName.bitmap = Tab.VIEW.getAvatarFaceBitmap(friendRequest.figure);
+      let canvas = recycledTab._window?.findChildByName(NewFriendEntityTab.CANVAS);
+      if (canvas != null) {
+        canvas.bitmap = Tab.VIEW.getAvatarFaceBitmap(friendRequest.figure);
       }
     }
     recycledTab.friend = new FriendEntity(
@@ -39,9 +39,9 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
   constructor() {
     super();
     this._window = this.allocateRequestTabWindow();
-    let childByName = this._window?.findChildByName(NewFriendRequestTab.BUBBLE);
-    if (childByName != null) {
-      childByName.visible = false;
+    let bubble = this._window?.findChildByName(NewFriendRequestTab.BUBBLE);
+    if (bubble != null) {
+      bubble.visible = false;
     }
   }
   dispose() {
@@ -60,20 +60,20 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
   }
   select(animate) {
     if (!this.selected) {
-      let childByName = this._window?.findChildByName(NewFriendRequestTab.BUBBLE);
-      if (childByName != null) {
-        childByName.visible = true;
+      let bubble = this._window?.findChildByName(NewFriendRequestTab.BUBBLE);
+      if (bubble != null) {
+        bubble.visible = true;
       }
       super.select(animate);
     }
   }
-  deselect(e) {
+  deselect(animate) {
     if (this.selected) {
-      let childByName = this._window?.findChildByName(NewFriendRequestTab.BUBBLE);
-      if (childByName != null) {
-        childByName.visible = false;
+      let bubble = this._window?.findChildByName(NewFriendRequestTab.BUBBLE);
+      if (bubble != null) {
+        bubble.visible = false;
       }
-      super.deselect(e);
+      super.deselect(animate);
     }
   }
   expose() {
@@ -90,12 +90,12 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
   }
   avatarImageReady(friendRequest, bitmapData) {
     if (this.disposed || this.friend == null || this.friend.figure !== friendRequest.figure) return;
-    let childByName = this._window?.findChildByName(NewFriendEntityTab.CANVAS);
+    let canvas = this._window?.findChildByName(NewFriendEntityTab.CANVAS);
     let avatarFaceBitmap = Tab.VIEW.getAvatarFaceBitmap(friendRequest.figure);
-    if (childByName != null && avatarFaceBitmap != null) {
-      childByName.bitmap = avatarFaceBitmap;
-      childByName.width = avatarFaceBitmap.width;
-      childByName.height = avatarFaceBitmap.height;
+    if (canvas != null && avatarFaceBitmap != null) {
+      canvas.bitmap = avatarFaceBitmap;
+      canvas.width = avatarFaceBitmap.width;
+      canvas.height = avatarFaceBitmap.height;
     }
   }
   allocateRequestTabWindow() {
@@ -103,9 +103,9 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
       Tab.ASSETS.getAssetByName(NewFriendRequestTab.REQUEST_WINDOW_RESOURCE)?.content,
     );
     if (requestWindow == null) return null;
-    let childByName = requestWindow.findChildByName(NewFriendEntityTab.CANVAS);
-    let childByName2 = requestWindow.findChildByName(NewFriendEntityTab.HEADER);
-    let childByName3 = requestWindow.findChildByName(NewFriendEntityTab.PROFILE);
+    let canvas = requestWindow.findChildByName(NewFriendEntityTab.CANVAS);
+    let header = requestWindow.findChildByName(NewFriendEntityTab.HEADER);
+    let profileRegion = requestWindow.findChildByName(NewFriendEntityTab.PROFILE);
     let icons = requestWindow.findChildByName(NewFriendEntityTab.ICONS);
     let bubble = requestWindow.findChildByName(NewFriendRequestTab.BUBBLE);
     requestWindow.x = 0;
@@ -115,19 +115,19 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
     requestWindow.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     requestWindow.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     requestWindow.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    childByName2?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    childByName2?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    if (childByName3 != null) {
-      childByName3.addEventListener(WindowMouseEvent.CLICK, this.onProfileMouseEvent);
-      childByName3.toolTipCaption = Tab.LOCALIZATION.getLocalization("infostand.profile.link.tooltip", "");
-      childByName3.toolTipDelay = 100;
+    header?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    header?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    header?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    if (profileRegion != null) {
+      profileRegion.addEventListener(WindowMouseEvent.CLICK, this.onProfileMouseEvent);
+      profileRegion.toolTipCaption = Tab.LOCALIZATION.getLocalization("infostand.profile.link.tooltip", "");
+      profileRegion.toolTipDelay = 100;
     }
     icons?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     icons?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     icons?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    if (childByName != null) {
-      childByName.disposesBitmap = true;
+    if (canvas != null) {
+      canvas.disposesBitmap = true;
     }
     if (bubble != null) {
       bubble.procedure = this.bubbleEventProc;
@@ -143,7 +143,7 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
     );
     if (window != null) {
       window.mouseThreshold = 0;
-      let window2 = Tab.WINDOWING.createWindow(
+      let bitmapWindow = Tab.WINDOWING.createWindow(
         "BITMAP",
         "",
         WindowType.WINDOW_TYPE_BITMAP_WRAPPER,
@@ -151,10 +151,10 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
         WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT,
         new FlashRectangle(0, 0, 25, 25),
       );
-      if (window2 != null) {
-        window2.disposesBitmap = false;
-        window2.bitmap = Tab.ASSETS.getAssetByName("plus_friend_icon_png")?.content;
-        window.addChild(window2);
+      if (bitmapWindow != null) {
+        bitmapWindow.disposesBitmap = false;
+        bitmapWindow.bitmap = Tab.ASSETS.getAssetByName("plus_friend_icon_png")?.content;
+        window.addChild(bitmapWindow);
       }
       requestWindow.findChildByName(NewFriendEntityTab.ICONS)?.addListItemAt(window, 0);
     }
@@ -166,27 +166,27 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
     requestWindow.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     requestWindow.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     requestWindow.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let childByName = requestWindow.findChildByName(NewFriendEntityTab.HEADER);
-    childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    childByName?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    childByName?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let childByName2 = requestWindow.findChildByName(NewFriendEntityTab.ICONS);
-    childByName2?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    childByName2?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    childByName2?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let header = requestWindow.findChildByName(NewFriendEntityTab.HEADER);
+    header?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    header?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    header?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let icons = requestWindow.findChildByName(NewFriendEntityTab.ICONS);
+    icons?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    icons?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    icons?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     requestWindow
       .findChildByName(NewFriendEntityTab.PROFILE)
       ?.removeEventListener(WindowMouseEvent.CLICK, this.onProfileMouseEvent);
     requestWindow.width = NewFriendRequestTab.WIDTH;
     requestWindow.height = NewFriendRequestTab.HEIGHT;
     requestWindow.color = NewFriendRequestTab.DEFAULT_COLOR;
-    let childByName3 = requestWindow.findChildByName(NewFriendEntityTab.CANVAS);
-    if (childByName3 != null) {
-      childByName3.bitmap = null;
+    let canvas = requestWindow.findChildByName(NewFriendEntityTab.CANVAS);
+    if (canvas != null) {
+      canvas.bitmap = null;
     }
-    let childByTag = requestWindow.findChildByTag(NewFriendEntityTab.LABEL);
-    if (childByTag != null) {
-      childByTag.underline = false;
+    let label = requestWindow.findChildByTag(NewFriendEntityTab.LABEL);
+    if (label != null) {
+      label.underline = false;
     }
   }
   bubbleEventProc = __name((event, target) => {
@@ -211,9 +211,9 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
         }
       else if (event.type === WindowMouseEvent.OVER) {
         if (target.name === NewFriendRequestTab.REGION_REJECT) {
-          let childByName = target.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
-          if (childByName != null) {
-            childByName.textColor = NewFriendRequestTab.REGION_REJECT_COLOR_EXPOSED;
+          let rejectText = target.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
+          if (rejectText != null) {
+            rejectText.textColor = NewFriendRequestTab.REGION_REJECT_COLOR_EXPOSED;
           }
         }
         if (target.name === NewFriendEntityTab.BTN_PROFILE) {
@@ -230,9 +230,9 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
         }
       } else if (event.type === WindowMouseEvent.OUT) {
         if (target.name === NewFriendRequestTab.REGION_REJECT) {
-          let childByName = target.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
-          if (childByName != null) {
-            childByName.textColor = NewFriendRequestTab.REGION_REJECT_COLOR_NORMAL;
+          let rejectText = target.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
+          if (rejectText != null) {
+            rejectText.textColor = NewFriendRequestTab.REGION_REJECT_COLOR_NORMAL;
           }
         }
         if (target.name === NewFriendEntityTab.BTN_PROFILE) {

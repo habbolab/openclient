@@ -1,10 +1,10 @@
 function getTextureSampleType(type) {
   return type.endsWith("<u32>") ? "uint" : type.endsWith("<i32>") ? "sint" : "float";
 }
-function generateGpuLayoutGroups({ groups: i }) {
+function generateGpuLayoutGroups({ groups: bindingEntries }) {
   let layoutGroups = [];
-  for (let t = 0; t < i.length; t++) {
-    let entry = i[t];
+  for (let index = 0; index < bindingEntries.length; index++) {
+    let entry = bindingEntries[index];
     if (!layoutGroups[entry.group]) {
       layoutGroups[entry.group] = [];
     }

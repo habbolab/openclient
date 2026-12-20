@@ -1,5 +1,5 @@
-function createPaletteCanvas(palette, e) {
-  if (palette == null || palette.length === 0) return getIdentityPaletteCanvas(e);
+function createPaletteCanvas(palette, channel) {
+  if (palette == null || palette.length === 0) return getIdentityPaletteCanvas(channel);
   if (isZeroPalette(palette)) return getTransparentPaletteCanvas();
   let canvasSurface = createCanvasSurface(256, 1);
   let canvasContext2d = getCanvasContext2d(canvasSurface);

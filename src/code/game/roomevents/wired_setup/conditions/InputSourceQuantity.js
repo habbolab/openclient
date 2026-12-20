@@ -39,10 +39,10 @@ var InputSourceQuantity = class extends DefaultConditionType {
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, mergedType) {
+  setMergedType(selectionIndex, mergedType) {
     this._userSourceSelected = mergedType === WiredInputSourcePicker.USER_SOURCE;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._userSourceSelected ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;
   }
   advancedAlwaysVisible() {

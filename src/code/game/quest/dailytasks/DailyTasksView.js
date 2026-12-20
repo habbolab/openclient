@@ -107,11 +107,11 @@ var DailyTasksView = class DailyTasksView {
     return this._taskViews.find((taskView) => taskView.dailyTask.taskId === taskId) ?? null;
   }
   update(delta) {
-    for (let a of this._taskViews) a.update(delta);
+    for (let taskView of this._taskViews) taskView.update(delta);
     let maxSecondsLeft = 0;
-    for (let a of this._controller.tasks)
-      if (a.secondsLeft > maxSecondsLeft) {
-        maxSecondsLeft = a.secondsLeft;
+    for (let task of this._controller.tasks)
+      if (task.secondsLeft > maxSecondsLeft) {
+        maxSecondsLeft = task.secondsLeft;
       }
     let titleDue = getTimer() > this._lastTitleUpdateTime + DailyTasksView.TITLE_UPDATE_INTERVAL_MS;
     if (this.isShowing() && titleDue && this._window != null) {

@@ -128,12 +128,12 @@ var HabboWebApiSession = class {
     }
     let errorMessage = status.toString();
     if (typeof data == "object" && data != null) {
-      let f = data;
-      if (f.error == null) {
-        errors = Array.isArray(f.errors) ? f.errors.map(String) : null;
-        errorMessage = errors != null && errors.length > 0 ? errors[0] : String(f.message ?? "");
+      let errorObject = data;
+      if (errorObject.error == null) {
+        errors = Array.isArray(errorObject.errors) ? errorObject.errors.map(String) : null;
+        errorMessage = errors != null && errors.length > 0 ? errors[0] : String(errorObject.message ?? "");
       } else {
-        errorMessage = String(f.error);
+        errorMessage = String(errorObject.error);
       }
     }
     switch (errorMessage) {
@@ -145,9 +145,9 @@ var HabboWebApiSession = class {
         }
         break;
     }
-    for (let f of this._listeners)
-      if (!f.disposed) {
-        f.habboWebApiError(captchaRequiredUri, status, error, data, captcha);
+    for (let listener of this._listeners)
+      if (!listener.disposed) {
+        listener.habboWebApiError(captchaRequiredUri, status, error, data, captcha);
       }
   }
   dispose() {

@@ -19,7 +19,7 @@ var RelationshipStatusSelector = class {
   get disposed() {
     return this._disposed;
   }
-  appearAt(target, t) {
+  appearAt(target, mainWindow) {
     let flashPoint = new FlashPoint();
     target.getGlobalPosition(flashPoint);
     if (this._window != null) {

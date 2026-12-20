@@ -21,20 +21,20 @@ var SimpleListViewPreset = class extends WiredUIPreset {
       ? this._presetWiredStyle.genericHorizontalSpacing
       : this._presetWiredStyle.genericVerticalSpacing;
     this._elements = [];
-    for (let a of elements) {
-      this._elements.push(a);
-      this._container.addListItem(a.window);
-      a.invisibilityListener = this;
+    for (let element of elements) {
+      this._elements.push(element);
+      this._container.addListItem(element.window);
+      element.invisibilityListener = this;
     }
     if (!vertical) {
       this._allChildrenStaticWidth = true;
       this._staticWidth = 0;
-      for (let a of this._elements) {
-        if (!a.hasStaticWidth()) {
+      for (let element of this._elements) {
+        if (!element.hasStaticWidth()) {
           this._allChildrenStaticWidth = false;
           break;
         }
-        this._staticWidth += a.staticWidth;
+        this._staticWidth += element.staticWidth;
       }
       if (this._allChildrenStaticWidth && this._elements.length > 1) {
         this._staticWidth += this._container.spacing * (this._elements.length - 1);
@@ -44,7 +44,7 @@ var SimpleListViewPreset = class extends WiredUIPreset {
       }
     }
   }
-  onInvisibilityChanged(wiredUIPreset, t) {
+  onInvisibilityChanged(wiredUIPreset, visible) {
     this._container.arrangeListItems();
     this.resize();
   }
@@ -63,23 +63,23 @@ var SimpleListViewPreset = class extends WiredUIPreset {
   resizeToWidth(width) {
     super.resizeToWidth(width);
     let visibleCount = 0;
-    for (let f of this._elements)
-      if (f.visible) {
+    for (let element of this._elements)
+      if (element.visible) {
         visibleCount += 1;
       }
     if (this._vertical) {
       this._container.width = width;
-      for (let f of this._elements) f.resizeToWidth(width);
+      for (let element of this._elements) element.resizeToWidth(width);
       if (this._center) throw new Error("Centering vertical lists not implemented yet");
       return;
     }
     let totalWidth = this._allChildrenStaticWidth ? this._staticWidth : width;
     let remainingWidth = totalWidth - (visibleCount - 1) * this._container.spacing;
     let flexibleCount = 0;
-    for (let f of this._elements)
-      if (f.visible) {
-        if (f.hasStaticWidth()) {
-          remainingWidth -= f.staticWidth;
+    for (let element of this._elements)
+      if (element.visible) {
+        if (element.hasStaticWidth()) {
+          remainingWidth -= element.staticWidth;
         } else {
           flexibleCount += 1;
         }
@@ -87,17 +87,17 @@ var SimpleListViewPreset = class extends WiredUIPreset {
     let flexibleWidth = flexibleCount > 0 ? Math.max(0, Math.trunc(remainingWidth / flexibleCount)) : 0;
     let maxHeight = this._container.limits.minHeight;
     let lastFlexibleElement = null;
-    for (let f of this._elements)
-      if (f.visible) {
-        if (f.hasStaticWidth()) {
-          f.resizeToWidth(f.staticWidth);
+    for (let element of this._elements)
+      if (element.visible) {
+        if (element.hasStaticWidth()) {
+          element.resizeToWidth(element.staticWidth);
         } else {
-          lastFlexibleElement = f;
-          f.resizeToWidth(flexibleWidth);
+          lastFlexibleElement = element;
+          element.resizeToWidth(flexibleWidth);
           remainingWidth -= flexibleWidth;
         }
-        if (f.window.height > maxHeight) {
-          maxHeight = f.window.height;
+        if (element.window.height > maxHeight) {
+          maxHeight = element.window.height;
         }
       }
     if (remainingWidth > 0 && lastFlexibleElement != null) {
@@ -106,7 +106,7 @@ var SimpleListViewPreset = class extends WiredUIPreset {
         maxHeight = lastFlexibleElement.window.height;
       }
     }
-    if (this._center) for (let f of this._elements) f.window.y = maxHeight / 2 - f.window.height / 2;
+    if (this._center) for (let element of this._elements) element.window.y = maxHeight / 2 - element.window.height / 2;
     this._container.width = totalWidth;
     this._container.height = maxHeight;
   }

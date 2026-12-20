@@ -2,8 +2,8 @@ var MultiProductContainer = class extends SingleProductContainer {
   static {
     __name(this, "MultiProductContainer");
   }
-  constructor(unknownIHabboCatalog1, t, catalog) {
-    super(unknownIHabboCatalog1, t, catalog);
+  constructor(unknownIHabboCatalog1, products, catalog) {
+    super(unknownIHabboCatalog1, products, catalog);
   }
   initProductIcon(roomEngine, stuffData = null) {
     super.initProductIcon(roomEngine, stuffData);

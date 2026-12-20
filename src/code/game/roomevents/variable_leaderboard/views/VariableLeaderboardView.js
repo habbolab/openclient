@@ -111,13 +111,13 @@ var VariableLeaderboardView = class VariableLeaderboardView {
     let labels = [];
     let widths = [];
     let sortMode = this._editDraft == null ? this._descriptor.sortMode : this._editDraft.sortMode;
-    for (let c of this._editDraft == null ? this._descriptor.columns : this._editDraft.columns) {
-      columnTypes.push(c.type);
-      labels.push(c.label);
-      widths.push(c.pixelWidth);
+    for (let column of this._editDraft == null ? this._descriptor.columns : this._editDraft.columns) {
+      columnTypes.push(column.type);
+      labels.push(column.label);
+      widths.push(column.pixelWidth);
     }
     let totalWidth = VariableLeaderboardView.RANK_GUTTER_WIDTH;
-    for (let c of widths) totalWidth += c;
+    for (let columnWidth of widths) totalWidth += columnWidth;
     this._window.width = Math.max(VariableLeaderboardView.MIN_WINDOW_WIDTH, totalWidth + this._windowExtraWidth);
     let entriesPerPage = this._editDraft == null ? this._descriptor.entriesPerPage : this._editDraft.entriesPerPage;
     this.rowsList.height = entriesPerPage * this._rowTemplate.height;
@@ -131,7 +131,7 @@ var VariableLeaderboardView = class VariableLeaderboardView {
       this._headerViews[i].setColumn(columnTypes[i], labels[i], sortMode, columnX, widths[i]);
       columnX += widths[i];
     }
-    for (let c of this._rowViews) c.configureColumns(columnTypes, widths, this.rowsList.width);
+    for (let rowView of this._rowViews) rowView.configureColumns(columnTypes, widths, this.rowsList.width);
     this.refreshChoiceRows();
     this.updateTitle();
   }
@@ -196,7 +196,7 @@ var VariableLeaderboardView = class VariableLeaderboardView {
       this.hideChoiceDropdown();
     }
   }
-  onToggleChoices = __name((...e) => {
+  onToggleChoices = __name((...args) => {
     this.choiceDropdown.visible = !this.choiceDropdown.visible;
   }, "onToggleChoices");
   onChoiceSelected(event) {
@@ -256,10 +256,10 @@ var VariableLeaderboardView = class VariableLeaderboardView {
       this.nextButton.disable();
     }
   }
-  onPreviousPage = __name((...e) => {
+  onPreviousPage = __name((...args) => {
     this._controller.showPreviousPage(this._overlayInstanceId);
   }, "onPreviousPage");
-  onNextPage = __name((...e) => {
+  onNextPage = __name((...args) => {
     this._controller.showNextPage(this._overlayInstanceId);
   }, "onNextPage");
   setAnchor(anchor, scale) {
@@ -277,7 +277,7 @@ var VariableLeaderboardView = class VariableLeaderboardView {
       this._applyingAnchor = false;
     }
   }
-  onWindowRelocated = __name((...e) => {
+  onWindowRelocated = __name((...args) => {
     if (this._locationEditActive && this._scaledWindow.dragging && !this._applyingAnchor) {
       this._controller.updateDraggedWindowPosition(
         this._overlayInstanceId,
@@ -308,8 +308,8 @@ var VariableLeaderboardView = class VariableLeaderboardView {
         choiceToggle?.removeEventListener(WindowMouseEvent.CLICK, this.onToggleChoices);
       }
       this.clearChoiceViews();
-      for (let e of this._rowViews) e.dispose();
-      for (let e of this._headerViews) e.dispose();
+      for (let rowView of this._rowViews) rowView.dispose();
+      for (let headerView of this._headerViews) headerView.dispose();
       if (this._headerTemplate != null && !this._headerTemplate.disposed) {
         this._headerTemplate.dispose();
       }

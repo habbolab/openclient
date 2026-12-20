@@ -87,13 +87,13 @@ var HabboNotificationViewManager = class HabboNotificationViewManager {
   }
   update(deltaTime) {
     this.updateVerticalTargets();
-    for (let t of this._viewItems) t.update(deltaTime);
-    for (let t = 0; t < this._viewItems.length; t++) {
-      let viewItem = this._viewItems[t];
+    for (let viewItem of this._viewItems) viewItem.update(deltaTime);
+    for (let index = 0; index < this._viewItems.length; index++) {
+      let viewItem = this._viewItems[index];
       if (viewItem?.ready) {
         viewItem.dispose();
-        this._viewItems.splice(t, 1);
-        t--;
+        this._viewItems.splice(index, 1);
+        index--;
       }
     }
   }

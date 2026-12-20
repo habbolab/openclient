@@ -38,9 +38,9 @@ var initTexture = __esm(() => {
       this.noFrame = !frame;
       if (frame) this.frame.copyFrom(frame);
       else {
-        let { width: source, height: source2 } = this._source;
-        this.frame.width = source;
-        this.frame.height = source2;
+        let { width: sourceWidth, height: sourceHeight } = this._source;
+        this.frame.width = sourceWidth;
+        this.frame.height = sourceHeight;
       }
       this.orig = orig || this.frame;
       this.trim = trim;
@@ -76,11 +76,11 @@ var initTexture = __esm(() => {
     }
     updateUvs() {
       let { uvs, frame } = this;
-      let { width: source, height: source2 } = this._source;
-      let frameX = frame.x / source;
-      let frameY = frame.y / source2;
-      let frameWidth = frame.width / source;
-      let frameHeight = frame.height / source2;
+      let { width: sourceWidth, height: sourceHeight } = this._source;
+      let frameX = frame.x / sourceWidth;
+      let frameY = frame.y / sourceHeight;
+      let frameWidth = frame.width / sourceWidth;
+      let frameHeight = frame.height / sourceHeight;
       let rotate = this.rotate;
       if (rotate) {
         let halfWidth = frameWidth / 2;

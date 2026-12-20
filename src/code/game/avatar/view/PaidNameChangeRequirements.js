@@ -89,9 +89,9 @@ var PaidNameChangeRequirements = class {
     let blockingReason = this.blockingReason;
     if (!blockingReason || blockingReason === "loading") return;
     let findControl = __name((controlName) => {
-      let childByName = panel.findChildByName(controlName);
-      if (!childByName) throw new Error(`Missing name change requirements control: ${controlName}`);
-      return childByName;
+      let control = panel.findChildByName(controlName);
+      if (!control) throw new Error(`Missing name change requirements control: ${controlName}`);
+      return control;
     }, "find");
     let [titleText, detailText] = this.notice(blockingReason, localize, price);
     let requirementsTitle = findControl("requirements_title");

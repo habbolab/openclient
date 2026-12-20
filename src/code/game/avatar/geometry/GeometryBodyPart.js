@@ -15,46 +15,50 @@ var GeometryBodyPart = class extends Node3D {
       this._parts.set(getXmlAttribute(itemElement, "id"), geometryItem);
     }
   }
-  getDynamicParts(e) {
-    return e == null ? [] : Array.from(this._dynamicParts.get(e)?.values() ?? []);
+  getDynamicParts(avatarImage) {
+    return avatarImage == null ? [] : Array.from(this._dynamicParts.get(avatarImage)?.values() ?? []);
   }
-  getPartIds(e) {
+  getPartIds(avatarImage) {
     let ids = Array.from(this._parts.values()).map((part) => part.id);
-    if (e != null) {
-      ids.push(...Array.from(this._dynamicParts.get(e)?.values() ?? []).map((part) => part.id));
+    if (avatarImage != null) {
+      ids.push(...Array.from(this._dynamicParts.get(avatarImage)?.values() ?? []).map((part) => part.id));
     }
     return ids;
   }
-  removeDynamicParts(e) {
-    if (e != null) {
-      this._dynamicParts.delete(e);
+  removeDynamicParts(avatarImage) {
+    if (avatarImage != null) {
+      this._dynamicParts.delete(avatarImage);
     }
     return true;
   }
-  addPart(element, t) {
-    if (t == null) return false;
+  addPart(element, avatarImage) {
+    if (avatarImage == null) return false;
     let xmlAttribute = getXmlAttribute(element, "id");
-    if (this.hasPart(xmlAttribute, t)) return false;
-    let dynamicParts = this._dynamicParts.get(t);
+    if (this.hasPart(xmlAttribute, avatarImage)) return false;
+    let dynamicParts = this._dynamicParts.get(avatarImage);
     if (dynamicParts == null) {
       dynamicParts = new Map();
-      this._dynamicParts.set(t, dynamicParts);
+      this._dynamicParts.set(avatarImage, dynamicParts);
     }
     dynamicParts.set(xmlAttribute, new GeometryItem(element, true));
     return true;
   }
-  hasPart(partId, t) {
-    return this._parts.has(partId) ? true : t == null ? false : (this._dynamicParts.get(t)?.has(partId) ?? false);
+  hasPart(partId, avatarImage) {
+    return this._parts.has(partId)
+      ? true
+      : avatarImage == null
+        ? false
+        : (this._dynamicParts.get(avatarImage)?.has(partId) ?? false);
   }
-  getParts(matrix4x4, vector3D, r, a) {
+  getParts(matrix4x4, vector3D, activeParts, avatarImage) {
     let partDistances = [];
-    for (let o of this._parts.values()) {
-      o.applyTransform(matrix4x4);
-      partDistances.push([o.getDistance(vector3D), o]);
+    for (let part of this._parts.values()) {
+      part.applyTransform(matrix4x4);
+      partDistances.push([part.getDistance(vector3D), part]);
     }
-    for (let o of this.getDynamicParts(a)) {
-      o.applyTransform(matrix4x4);
-      partDistances.push([o.getDistance(vector3D), o]);
+    for (let dynamicPart of this.getDynamicParts(avatarImage)) {
+      dynamicPart.applyTransform(matrix4x4);
+      partDistances.push([dynamicPart.getDistance(vector3D), dynamicPart]);
     }
     partDistances.sort((left, right) => left[0] - right[0]);
     return partDistances.map(([, part]) => part.id);

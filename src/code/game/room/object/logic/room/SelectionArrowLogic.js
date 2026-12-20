@@ -2,7 +2,7 @@ var SelectionArrowLogic = class extends ObjectLogicBase {
   static {
     __name(this, "SelectionArrowLogic");
   }
-  initialize(e) {
+  initialize(xml) {
     let modelController = this.object?.getModelController();
     if (this.object != null && modelController != null) {
       modelController.setNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER, 1);

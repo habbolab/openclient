@@ -5,8 +5,8 @@ var MoveFurniToFurni = class extends DefaultActionType {
   get code() {
     return ActionTypeCodes.MOVE_FURNI_TO_FURNI;
   }
-  furniSelectionTitle(e) {
-    return `wiredfurni.params.sources.furni.title.mv.${e}`;
+  furniSelectionTitle(selectionIndex) {
+    return `wiredfurni.params.sources.furni.title.mv.${selectionIndex}`;
   }
   advancedAlwaysVisible() {
     return true;

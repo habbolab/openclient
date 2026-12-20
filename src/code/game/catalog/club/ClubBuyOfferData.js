@@ -152,7 +152,7 @@ var ClubBuyOfferData = class ClubBuyOfferData {
   get pricingModel() {
     return "";
   }
-  set previewCallbackId(e) {}
+  set previewCallbackId(callbackId) {}
   get previewCallbackId() {
     return 0;
   }

@@ -22,9 +22,9 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
     ExtraDataManager.furnitureDisposed(this);
     super.dispose();
   }
-  getImage(e, t) {
+  getImage(fillColor, objectId) {
     if (this.assetCollection == null) return new BitmapData(1, 1, true, 0);
-    let assetName = this.getFullThumbnailAssetName(t, 32);
+    let assetName = this.getFullThumbnailAssetName(objectId, 32);
     if (this.assetCollection.getAsset(assetName) == null && this.object != null) {
       assetName = `${this.object.getType()}_icon_a`;
     }
@@ -63,8 +63,8 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
         }
         return null;
       }
-      let jsonValue2 = this.getJsonValue(string, "w", "url");
-      this._url = this.buildThumbnailUrl(jsonValue2, this._thumbnailPathPrefix);
+      let urlValue = this.getJsonValue(string, "w", "url");
+      this._url = this.buildThumbnailUrl(urlValue, this._thumbnailPathPrefix);
       return this._url;
     } catch {
       return null;

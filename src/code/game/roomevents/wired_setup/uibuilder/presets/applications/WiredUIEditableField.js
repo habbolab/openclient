@@ -72,12 +72,12 @@ var WiredUIEditableField = class {
       this._hovered = false;
     }
     let flashPoint = new FlashPoint();
-    let flashPoint2 = new FlashPoint();
+    let parentPoint = new FlashPoint();
     this._target.getGlobalPosition(flashPoint);
-    this._parent.getGlobalPosition(flashPoint2);
+    this._parent.getGlobalPosition(parentPoint);
     this._region.rectangle = new FlashRectangle(
-      flashPoint.x - flashPoint2.x,
-      flashPoint.y - flashPoint2.y,
+      flashPoint.x - parentPoint.x,
+      flashPoint.y - parentPoint.y,
       this._target.width,
       Math.max(22, this._target.height),
     );
@@ -223,10 +223,10 @@ var WiredUIEditableField = class {
     let closeButton = this._target.tags.includes("_TITLE") ? this._parent.findChildByTag("close") : null;
     if (closeButton) {
       let flashPoint = new FlashPoint();
-      let flashPoint2 = new FlashPoint();
+      let parentPoint = new FlashPoint();
       closeButton.getGlobalPosition(flashPoint);
-      this._parent.getGlobalPosition(flashPoint2);
-      maxRight = Math.min(maxRight, flashPoint.x - flashPoint2.x - 6);
+      this._parent.getGlobalPosition(parentPoint);
+      maxRight = Math.min(maxRight, flashPoint.x - parentPoint.x - 6);
     }
     return Math.min(desiredWidth, maxRight - this._region.x);
   }

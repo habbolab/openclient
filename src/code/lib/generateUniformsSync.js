@@ -1,4 +1,4 @@
-function generateUniformsSync(i, syncData) {
+function generateUniformsSync(uniformGroup, syncData) {
   let sourceLines = [
     `
         var v = null;
@@ -9,10 +9,10 @@ function generateUniformsSync(i, syncData) {
         var name = null;
     `,
   ];
-  for (let uniformName in i.uniforms) {
+  for (let uniformName in uniformGroup.uniforms) {
     if (!syncData[uniformName]) {
-      if (i.uniforms[uniformName] instanceof UniformGroupExport) {
-        if (i.uniforms[uniformName].ubo) {
+      if (uniformGroup.uniforms[uniformName] instanceof UniformGroupExport) {
+        if (uniformGroup.uniforms[uniformName].ubo) {
           sourceLines.push(`
                         renderer.shader.bindUniformBlock(uv.${uniformName}, "${uniformName}");
                     `);
@@ -22,7 +22,7 @@ function generateUniformsSync(i, syncData) {
                     `);
         }
       } else {
-        if (i.uniforms[uniformName] instanceof BufferResource) {
+        if (uniformGroup.uniforms[uniformName] instanceof BufferResource) {
           sourceLines.push(`
                         renderer.shader.bindBufferResource(uv.${uniformName}, "${uniformName}");
                     `);
@@ -30,25 +30,25 @@ function generateUniformsSync(i, syncData) {
       }
       continue;
     }
-    let uniformStructure = i.uniformStructures[uniformName];
+    let uniformStructure = uniformGroup.uniformStructures[uniformName];
     let parserFound = false;
     for (let i = 0; i < uniformParsers.length; i++) {
-      let d = uniformParsers[i];
-      if (uniformStructure.type === d.type && d.test(uniformStructure)) {
+      let parser = uniformParsers[i];
+      if (uniformStructure.type === parser.type && parser.test(uniformStructure)) {
         sourceLines.push(`name = "${uniformName}";`, uniformParsers[i].uniform);
         parserFound = true;
         break;
       }
     }
     if (!parserFound) {
-      let d = (uniformStructure.size === 1 ? uniformToSingleSetters : uniformToArraySetters)[
+      let setter = (uniformStructure.size === 1 ? uniformToSingleSetters : uniformToArraySetters)[
         uniformStructure.type
       ].replace("location", `ud["${uniformName}"].location`);
       sourceLines.push(`
             cu = ud["${uniformName}"];
             cv = cu.value;
             v = uv["${uniformName}"];
-            ${d};`);
+            ${setter};`);
     }
   }
   return new Function(

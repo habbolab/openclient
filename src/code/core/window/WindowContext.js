@@ -35,7 +35,7 @@ var WindowContext = class WindowContext {
   _rendering = false;
   _name;
   _configuration;
-  stageResizedHandler = __name((...e) => {
+  stageResizedHandler = __name((...args) => {
     if (this._desktopWindow === null || this._desktopWindow.disposed || this._rootDisplayObject === null) return;
     let width;
     let height;

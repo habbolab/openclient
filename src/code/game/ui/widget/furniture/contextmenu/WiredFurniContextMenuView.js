@@ -17,7 +17,7 @@ var WiredFurniContextMenuView = class extends FurnitureContextInfoView {
   updateWindow() {
     this.activeView = this._window;
   }
-  hide(e) {
+  hide(useDelay) {
     super.hide(false);
     this._contents?.clear();
   }

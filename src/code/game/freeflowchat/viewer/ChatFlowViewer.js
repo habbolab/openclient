@@ -48,24 +48,24 @@ var ChatFlowViewer = class ChatFlowViewer {
     let roomCanvasScreenOffset = this._component?.getRoomCanvasScreenOffset(this._viewerRoomId) ?? null;
     if (roomCanvasScreenOffset != null) {
       if (roomCanvasScreenOffset.x !== this._lastRoomPanOffsetX && this._bubbles.length > 0)
-        for (let r of this._bubbles) r.roomPanOffsetX = roomCanvasScreenOffset.x;
+        for (let bubble of this._bubbles) bubble.roomPanOffsetX = roomCanvasScreenOffset.x;
       this._lastRoomPanOffsetX = roomCanvasScreenOffset.x;
     }
-    for (let r of this._bubbles) {
-      r.update(deltaTime);
-      if (r.readyToRecycle) {
-        this._toRemove.push(r);
+    for (let bubble of this._bubbles) {
+      bubble.update(deltaTime);
+      if (bubble.readyToRecycle) {
+        this._toRemove.push(bubble);
       }
     }
     if (this._toRemove.length > 0) {
-      for (let r of this._toRemove) {
-        this._rootDisplayObject?.removeChild(r);
-        let index = this._bubbles.indexOf(r);
+      for (let bubble of this._toRemove) {
+        this._rootDisplayObject?.removeChild(bubble);
+        let index = this._bubbles.indexOf(bubble);
         if (index >= 0) {
           this._bubbles.splice(index, 1);
         }
-        r.unregister();
-        this._component?.recycleChatBubble(r);
+        bubble.unregister();
+        this._component?.recycleChatBubble(bubble);
       }
       this._toRemove = [];
     }

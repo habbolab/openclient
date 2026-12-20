@@ -109,25 +109,25 @@ var BitmapFillController = class BitmapFillController extends StaticBitmapWrappe
     for (let property of properties)
       switch (property.key) {
         case PropertyKeys.BITMAP_FILL_MODE: {
-          let a = BitmapFillController.normalizeFillMode(String(property.value));
-          if (this._fillMode !== a) {
-            this._fillMode = a;
+          let fillMode = BitmapFillController.normalizeFillMode(String(property.value));
+          if (this._fillMode !== fillMode) {
+            this._fillMode = fillMode;
             changed = true;
           }
           break;
         }
         case PropertyKeys.TINT: {
-          let a = BitmapFillController.parseBoolean(property.value);
-          if (this._tint !== a) {
-            this._tint = a;
+          let tint = BitmapFillController.parseBoolean(property.value);
+          if (this._tint !== tint) {
+            this._tint = tint;
             changed = true;
           }
           break;
         }
         case PropertyKeys.ITEM_SPACING: {
-          let a = BitmapFillController.normalizeSpacing(Number(property.value));
-          if (this._spacing !== a) {
-            this._spacing = a;
+          let spacing = BitmapFillController.normalizeSpacing(Number(property.value));
+          if (this._spacing !== spacing) {
+            this._spacing = spacing;
             changed = true;
           }
           break;

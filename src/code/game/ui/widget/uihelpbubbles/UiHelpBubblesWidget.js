@@ -96,18 +96,18 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
     let length = parts.length;
     if (!(length < 3))
       if (parts[1] === "add") {
-        let s = 0;
+        let itemPartCount = 0;
         let helpBubbleItem = null;
         for (let i = 2; i < length; i++)
-          if ((s++, s === 1)) {
+          if ((itemPartCount++, itemPartCount === 1)) {
             helpBubbleItem = new HelpBubbleItem();
             let rawName = parts[i];
             let iconName = UiHelpBubbleIconEnum[rawName];
             helpBubbleItem.name = iconName ?? rawName;
             helpBubbleItem.modal = true;
-          } else if (s === 2 && helpBubbleItem != null) {
+          } else if (itemPartCount === 2 && helpBubbleItem != null) {
             helpBubbleItem.text = this.localizations?.getLocalization(parts[i], parts[i]) ?? parts[i];
-            s = 0;
+            itemPartCount = 0;
             this._bubbleDataList.push(helpBubbleItem);
           }
         this.addNextBubble();
@@ -151,13 +151,13 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
     }
     if (rectangle == null && this._chatInput != null && name === UiHelpBubbleIconEnum.CHAT_INPUT) {
       let chatInputElements = this._chatInput.getChatInputElements();
-      let _ = null;
+      let firstElement = null;
       let secondElement = null;
       if (chatInputElements.length > 1) {
-        _ = chatInputElements[0];
+        firstElement = chatInputElements[0];
         secondElement = chatInputElements[1];
       }
-      rectangle = _?.rectangle ?? null;
+      rectangle = firstElement?.rectangle ?? null;
       if (rectangle != null) {
         if (!forModal) {
           rectangle.y -= height - 40;
@@ -173,15 +173,15 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
     if (rectangle != null) {
       if (forModal) return rectangle;
       let flashRectangle = new FlashRectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-      let _ = 15;
-      let width2 = window.desktop.width;
-      if (rectangle.y - (height + _) < 50) {
-        _ = 0;
+      let bubbleGap = 15;
+      let desktopWidth = window.desktop.width;
+      if (rectangle.y - (height + bubbleGap) < 50) {
+        bubbleGap = 0;
       }
       direction = Direction.DOWN;
       pointerOffset = 0;
       rectangle.x += rectangle.width / 2;
-      rectangle.y -= height + _;
+      rectangle.y -= height + bubbleGap;
       let rightOffset = rectangle.right - flashRectangle.right;
       if (rightOffset >= width / 2) {
         rightOffset = width / 2 - 25;
@@ -201,8 +201,8 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
         uiHelpBubble.setArrowPos(direction, pointerOffset);
         return rectangle;
       }
-      if (rectangle.x + width / 2 > width2) {
-        rectangle.x = width2 - width / 2;
+      if (rectangle.x + width / 2 > desktopWidth) {
+        rectangle.x = desktopWidth - width / 2;
         pointerOffset = width / 4;
         uiHelpBubble.setArrowPos(direction, pointerOffset);
         return rectangle;

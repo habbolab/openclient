@@ -29,12 +29,12 @@ var TilingSpritePipe = class {
     let data = this._getTilingSpriteData(tilingSprite);
     let canBatch = data.canBatch;
     this._updateCanBatch(tilingSprite);
-    let canBatch2 = data.canBatch;
-    if (canBatch2 && canBatch2 === canBatch) {
+    let canBatchNow = data.canBatch;
+    if (canBatchNow && canBatchNow === canBatch) {
       let { batchableMesh } = data;
       return !batchableMesh._batcher.checkAndUpdateTexture(batchableMesh, tilingSprite.texture);
     }
-    return canBatch !== canBatch2;
+    return canBatch !== canBatchNow;
   }
   addRenderable(tilingSprite, instructionSet) {
     let batch = this._renderer.renderPipes.batch;
@@ -79,14 +79,14 @@ var TilingSpritePipe = class {
     let data = this._getTilingSpriteData(tilingSprite);
     let { canBatch } = data;
     if (canBatch) {
-      let { batchableMesh: a } = data;
+      let { batchableMesh } = data;
       if (tilingSprite.didViewUpdate) {
         this._updateBatchableMesh(tilingSprite);
       }
-      a._batcher.updateElement(a);
+      batchableMesh._batcher.updateElement(batchableMesh);
     } else if (tilingSprite.didViewUpdate) {
-      let { shader: a } = data;
-      a.updateUniforms(
+      let { shader } = data;
+      shader.updateUniforms(
         tilingSprite.width,
         tilingSprite.height,
         tilingSprite._tileTransform.matrix,

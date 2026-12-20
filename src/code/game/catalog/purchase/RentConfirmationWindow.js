@@ -32,7 +32,7 @@ var RentConfirmationWindow = class RentConfirmationWindow {
   get disposed() {
     return this._disposed;
   }
-  show(furniData, t, rentRoomObjectId = -1, stripId = -1, fromCatalogue = false) {
+  show(furniData, isBuyout, rentRoomObjectId = -1, stripId = -1, fromCatalogue = false) {
     this.close();
     this._furniData = furniData;
     this._rentRoomObjectId = rentRoomObjectId;
@@ -44,7 +44,7 @@ var RentConfirmationWindow = class RentConfirmationWindow {
         this._rentRoomObjectId > -1 ? RentConfirmationWindow.MODE_INFOSTAND : RentConfirmationWindow.MODE_INVENTORY;
     }
     let isItem = furniData.type === ProductTypeEnum.PRODUCT_TYPE_ITEM;
-    this._catalog.connection?.send(new GetRentOrBuyoutOfferMessageComposer(isItem, furniData.fullName, t));
+    this._catalog.connection?.send(new GetRentOrBuyoutOfferMessageComposer(isItem, furniData.fullName, isBuyout));
   }
   imageReady(imageId, bitmapData) {
     if (this._window != null && imageId === this._id) {

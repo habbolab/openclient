@@ -83,9 +83,9 @@ var SoundSettingsItem = class SoundSettingsItem {
     }
   }, "onButtonClicked");
   setBitmap(name, iconName) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.assetUri = `toolbar_memenu_settings_${iconName}`;
+    let icon = this._window?.findChildByName(name);
+    if (icon != null) {
+      icon.assetUri = `toolbar_memenu_settings_${iconName}`;
     }
   }
 };

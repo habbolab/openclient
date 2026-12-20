@@ -13,8 +13,8 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
   static VARIABLE_FX_STACK_GAP = 4;
   static VARIABLE_FX_MANAGER_UPDATE_ID_UNSET = -2;
   static _assetNameBuffer = null;
-  static toInt(e) {
-    return Number.isFinite(e) ? e | 0 : 0;
+  static toInt(value) {
+    return Number.isFinite(value) ? value | 0 : 0;
   }
   lastUpdateTime = -1e3;
   _alphaChanged = true;
@@ -138,7 +138,7 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
       ? ((this._data = data), (this._type = data.getType()), true)
       : false;
   }
-  update(roomGeometry, time, r, a) {
+  update(roomGeometry, time, needsUpdate, skipUpdate) {
     if (roomGeometry == null || time < this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS) return;
     this.lastUpdateTime += FurnitureVisualization.UPDATE_INTERVAL_MS;
     if (this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS < time) {
@@ -163,7 +163,7 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
       this._spriteFiltersChanged = false;
     }
     let animatedLayers = 0;
-    if (a && this._updatedLayers === 0) {
+    if (skipUpdate && this._updatedLayers === 0) {
       this._updatedLayers |= this.updateAnimation(forcedScale);
     } else {
       animatedLayers = this.updateAnimation(forcedScale) | this._updatedLayers;
@@ -716,8 +716,8 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
     let highlightStrength = FurnitureHighlightFilterFactory.quantizeStrength(
       roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_STRENGTH),
     );
-    let number2 = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR);
-    let highlightColor = Number.isNaN(number2) ? 16777215 : (number2 | 0) & 16777215;
+    let colorNumber = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR);
+    let highlightColor = Number.isNaN(colorNumber) ? 16777215 : (colorNumber | 0) & 16777215;
     if (!(
       highlightType === this._wiredHighlightType &&
       highlightStrength === this._wiredHighlightStrength &&

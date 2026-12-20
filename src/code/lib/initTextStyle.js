@@ -13,12 +13,13 @@ function convertV7Tov8Style(style) {
   if (legacyStyle.strokeThickness !== void 0) {
     deprecation(v8_0_0, "strokeThickness is now a part of stroke");
     let stroke = legacyStyle.stroke;
-    let r = {};
-    if (___a.isColorLike(stroke)) r.color = stroke;
-    else if (stroke instanceof PixiFillGradient || stroke instanceof FillPattern) r.fill = stroke;
-    else if (Object.hasOwnProperty.call(stroke, "color") || Object.hasOwnProperty.call(stroke, "fill")) r = stroke;
+    let strokeStyle = {};
+    if (___a.isColorLike(stroke)) strokeStyle.color = stroke;
+    else if (stroke instanceof PixiFillGradient || stroke instanceof FillPattern) strokeStyle.fill = stroke;
+    else if (Object.hasOwnProperty.call(stroke, "color") || Object.hasOwnProperty.call(stroke, "fill"))
+      strokeStyle = stroke;
     else throw new Error("Invalid stroke value.");
-    style.stroke = { ...r, width: legacyStyle.strokeThickness };
+    style.stroke = { ...strokeStyle, width: legacyStyle.strokeThickness };
   }
   if (Array.isArray(legacyStyle.fillGradientStops)) {
     deprecation(v8_0_0, "gradient fill is now a fill pattern: `new FillGradient(...)`");
@@ -28,10 +29,10 @@ function convertV7Tov8Style(style) {
       warn("The number of fill colors must match the number of fill gradient stops.");
     }
     let pixiFillGradient = new PixiFillGradient({ start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: "local" });
-    let r = legacyStyle.fillGradientStops.slice();
-    let a = legacyStyle.fill.map((s) => ___a.shared.setValue(s).toNumber());
-    r.forEach((s, o) => {
-      pixiFillGradient.addColorStop(s, a[o]);
+    let stopOffsets = legacyStyle.fillGradientStops.slice();
+    let stopColors = legacyStyle.fill.map((color) => ___a.shared.setValue(color).toNumber());
+    stopOffsets.forEach((stopOffset, stopIndex) => {
+      pixiFillGradient.addColorStop(stopOffset, stopColors[stopIndex]);
     });
     style.fill = { fill: pixiFillGradient };
   }
@@ -343,21 +344,21 @@ var initTextStyle = __esm(() => {
       if (this._filters) for (let i = 0; i < this._filters.length; i++) filterPadding += this._filters[i].padding;
       return Math.max(this._padding, filterPadding);
     }
-    destroy(e = false) {
+    destroy(options = false) {
       this.removeAllListeners();
-      if (typeof e == "boolean" ? e : e?.texture) {
-        let r = typeof e == "boolean" ? e : e?.textureSource;
+      if (typeof options == "boolean" ? options : options?.texture) {
+        let destroySource = typeof options == "boolean" ? options : options?.textureSource;
         if (this._fill?.texture) {
-          this._fill.texture.destroy(r);
+          this._fill.texture.destroy(destroySource);
         }
         if (this._originalFill?.texture) {
-          this._originalFill.texture.destroy(r);
+          this._originalFill.texture.destroy(destroySource);
         }
         if (this._stroke?.texture) {
-          this._stroke.texture.destroy(r);
+          this._stroke.texture.destroy(destroySource);
         }
         if (this._originalStroke?.texture) {
-          this._originalStroke.texture.destroy(r);
+          this._originalStroke.texture.destroy(destroySource);
         }
       }
       this._fill = null;

@@ -63,9 +63,9 @@ var CatalogPromoWidget = class {
   setCustomLocalization(elementName, keyPrefix, pageName) {
     let localizationRaw =
       this._landingView?.localizationManager?.getLocalizationRaw?.(`${keyPrefix}.${pageName}`) ?? null;
-    let childByName = this._container?.findChildByName(elementName);
-    if (localizationRaw != null && childByName != null) {
-      childByName.caption = `\${${keyPrefix}.${pageName}}`;
+    let element = this._container?.findChildByName(elementName);
+    if (localizationRaw != null && element != null) {
+      element.caption = `\${${keyPrefix}.${pageName}}`;
     }
   }
 };

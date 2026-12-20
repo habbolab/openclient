@@ -8,9 +8,9 @@ var RoomObjectVisualizationFactory = class extends Component {
   _variableFxAssetProvider;
   _variableFxRendererRegistry;
   _cacheVisualizationDatas;
-  constructor(context, t = 0, assetLibraryCollection = null) {
-    super(context, t, assetLibraryCollection);
-    this._cacheVisualizationDatas = t === 0;
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
+    this._cacheVisualizationDatas = flags === 0;
     this._visualizationDatas = new HabboMap();
     this._variableFxAssetProvider = new AssetLibraryVariableFxAssetProvider(this.assets);
     this._variableFxRendererRegistry = VariableFxRendererRegistry.createDefault(this._variableFxAssetProvider);
@@ -31,12 +31,12 @@ var RoomObjectVisualizationFactory = class extends Component {
       for (let i = 0; i < this._visualizationDatas.length; i++) this._visualizationDatas.getWithIndex(i)?.dispose();
       this._visualizationDatas.dispose();
       if (this._avatarVisualizationRoomDatas != null) {
-        for (let e of this._avatarVisualizationRoomDatas.getValues()) e.dispose();
+        for (let roomData of this._avatarVisualizationRoomDatas.getValues()) roomData.dispose();
         this._avatarVisualizationRoomDatas.dispose();
         this._avatarVisualizationRoomDatas = null;
       }
       if (this._furnitureVisualizationRoomDatas != null) {
-        for (let e of this._furnitureVisualizationRoomDatas.getValues()) e.dispose();
+        for (let roomData of this._furnitureVisualizationRoomDatas.getValues()) roomData.dispose();
         this._furnitureVisualizationRoomDatas.dispose();
         this._furnitureVisualizationRoomDatas = null;
       }

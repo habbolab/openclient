@@ -123,11 +123,11 @@ var HabboNotificationItemView = class HabboNotificationItemView {
         break;
       case HabboNotificationItemView.STATE_FADE_IN: {
         this._fadeInElapsed += deltaTime;
-        let t = this._fadeInElapsed / Number(this._viewConfig.getValue("time_fade_in") ?? 1);
+        let fadeInProgress = this._fadeInElapsed / Number(this._viewConfig.getValue("time_fade_in") ?? 1);
         if (this._fadeInElapsed > Number(this._viewConfig.getValue("time_fade_in") ?? 0)) {
           this.startDisplay();
         }
-        this.adjustBlend(t);
+        this.adjustBlend(fadeInProgress);
         break;
       }
       case HabboNotificationItemView.STATE_DISPLAY:
@@ -138,8 +138,8 @@ var HabboNotificationItemView = class HabboNotificationItemView {
         break;
       case HabboNotificationItemView.STATE_FADE_OUT: {
         this._fadeOutElapsed += deltaTime;
-        let t = 1 - this._fadeOutElapsed / Number(this._viewConfig.getValue("time_fade_out") ?? 1);
-        this.adjustBlend(t);
+        let fadeOutProgress = 1 - this._fadeOutElapsed / Number(this._viewConfig.getValue("time_fade_out") ?? 1);
+        this.adjustBlend(fadeOutProgress);
         if (this._fadeOutElapsed > Number(this._viewConfig.getValue("time_fade_out") ?? 0)) {
           this.startIdling();
         }
@@ -147,8 +147,8 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       }
       case HabboNotificationItemView.STATE_SWIPE_OUT: {
         this._swipeOutElapsed += deltaTime;
-        let t = this._swipeOutElapsed / Number(this._viewConfig.getValue("time_swipe_out") ?? 1);
-        this.adjustSwipeOut(t);
+        let swipeOutProgress = this._swipeOutElapsed / Number(this._viewConfig.getValue("time_swipe_out") ?? 1);
+        this.adjustSwipeOut(swipeOutProgress);
         if (this._swipeOutElapsed > Number(this._viewConfig.getValue("time_swipe_out") ?? 0)) {
           this.startIdling();
         }
@@ -277,17 +277,17 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     let paddedIcon;
     if (bitmapData.width < notificationIcon.width && bitmapData.height < notificationIcon.height) {
       paddedIcon = new BitmapData(notificationIcon.width, notificationIcon.height, true, 0);
-      let a = (notificationIcon.width - bitmapData.width) / 2;
+      let offsetX = (notificationIcon.width - bitmapData.width) / 2;
       let offsetY = (notificationIcon.height - bitmapData.height) / 2;
-      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, offsetY));
+      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(offsetX, offsetY));
     } else if (bitmapData.width < bitmapData.height) {
       paddedIcon = new BitmapData(bitmapData.height, bitmapData.height, true, 0);
-      let a = (bitmapData.height - bitmapData.width) / 2;
-      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, 0));
+      let offsetX = (bitmapData.height - bitmapData.width) / 2;
+      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(offsetX, 0));
     } else if (bitmapData.width > bitmapData.height) {
       paddedIcon = new BitmapData(bitmapData.width, bitmapData.width, true, 0);
-      let a = (bitmapData.width - bitmapData.height) / 2;
-      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, a));
+      let offsetY = (bitmapData.width - bitmapData.height) / 2;
+      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, offsetY));
     } else {
       paddedIcon = new BitmapData(bitmapData.width, bitmapData.height);
       paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));

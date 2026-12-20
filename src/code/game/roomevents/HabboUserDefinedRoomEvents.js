@@ -280,8 +280,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
   get variablePickerHelper() {
     return this._variablePickerHelper;
   }
-  _r34a86366c3aa03(e) {
-    return this._wiredEnvironment?._r34a86366c3aa03(e) ?? false;
+  _r34a86366c3aa03(inputKey) {
+    return this._wiredEnvironment?._r34a86366c3aa03(inputKey) ?? false;
   }
   get achievementsInRoom() {
     return this._wiredEnvironment == null ? [] : this._wiredEnvironment.achievements;
@@ -301,11 +301,11 @@ var HabboUserDefinedRoomEvents = class extends Component {
     this._wiredCtrl.stuffSelected(stuffId);
     this._wiredMenu.furniSelected(stuffId);
   }
-  userSelected(e) {
+  userSelected(roomObjectId) {
     if (this.hasClickUserWired()) {
-      this.send(new WiredClickUserMessageComposer(e));
+      this.send(new WiredClickUserMessageComposer(roomObjectId));
     }
-    this._wiredMenu.userSelected(e);
+    this._wiredMenu.userSelected(roomObjectId);
   }
   showInspectButton() {
     return this._wiredMenu.isEnabled && this._wiredMenu.hasReadPermission && this.wiredMenu.wiredInspectButton;
@@ -313,8 +313,8 @@ var HabboUserDefinedRoomEvents = class extends Component {
   showToolbarMenuButton() {
     return this._wiredMenu.isEnabled && this._wiredMenu.hasReadPermission && this.wiredMenu.wiredMenuButton;
   }
-  _r245e8ba13f7abd(e, t, r) {
-    this.send(new WiredContextMenuOptionSelectedMessageComposer(e, t, r));
+  _r245e8ba13f7abd(isUser, targetId, optionId) {
+    this.send(new WiredContextMenuOptionSelectedMessageComposer(isUser, targetId, optionId));
   }
   enabledAchievements() {
     return this.hasClickUserWired();
@@ -340,21 +340,21 @@ var HabboUserDefinedRoomEvents = class extends Component {
   getXmlWindow(assetName) {
     let window = null;
     try {
-      let assetByName = this.assets.getAssetByName(`${assetName}_xml`);
-      window = this._windowManager.buildFromXML(assetByName?.content);
+      let asset = this.assets.getAssetByName(`${assetName}_xml`);
+      window = this._windowManager.buildFromXML(asset?.content);
     } catch {}
     return window;
   }
   refreshButton(container, buttonName, visible, callback, buttonId, imageNameOverride = null) {
     let imageName = imageNameOverride ?? buttonName;
-    let childByName = container.findChildByName(buttonName);
-    if (childByName != null) {
+    let button = container.findChildByName(buttonName);
+    if (button != null) {
       if (!visible) {
-        childByName.visible = false;
+        button.visible = false;
         return;
       }
-      this.prepareButton(childByName, imageName, callback, buttonId);
-      childByName.visible = true;
+      this.prepareButton(button, imageName, callback, buttonId);
+      button.visible = true;
     }
   }
   getButtonImage(name, suffix = "_png") {

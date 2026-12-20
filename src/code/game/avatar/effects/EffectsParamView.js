@@ -90,15 +90,15 @@ var EffectsParamView = class {
     } else if (secondsLeft > 3600 * 24) {
       effectTimeLeft.caption = "${avatareditor.effects.active.daysleft}";
       label = effectTimeLeft.text;
-      let b = Math.floor(secondsLeft / (3600 * 24));
-      label = label.replace("%days_left%", b.toString());
+      let daysLeft = Math.floor(secondsLeft / (3600 * 24));
+      label = label.replace("%days_left%", daysLeft.toString());
     } else {
       effectTimeLeft.caption = "${avatareditor.effects.active.timeleft}";
       label = effectTimeLeft.text;
-      let b = secondsLeft;
-      let hours = Math.floor(b / 3600);
-      let minutes = Math.floor(b / 60) % 60;
-      let seconds = b % 60;
+      let remainingSeconds = secondsLeft;
+      let hours = Math.floor(remainingSeconds / 3600);
+      let minutes = Math.floor(remainingSeconds / 60) % 60;
+      let seconds = remainingSeconds % 60;
       let hoursPad = hours < 10 ? "0" : "";
       let minutesPad = minutes < 10 ? "0" : "";
       let secondsPad = seconds < 10 ? "0" : "";

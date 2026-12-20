@@ -45,10 +45,10 @@ var RoomEventsUtil = class RoomEventsUtil {
   }
   static moveChildrenToColumn(container, names, y, gap) {
     for (let name of names) {
-      let childByName = container.getChildByName(name);
-      if (childByName != null && childByName.visible && childByName.height > 0) {
-        childByName.y = y;
-        y += childByName.height + gap;
+      let child = container.getChildByName(name);
+      if (child != null && child.visible && child.height > 0) {
+        child.y = y;
+        y += child.height + gap;
       }
     }
   }
@@ -135,14 +135,14 @@ var RoomEventsUtil = class RoomEventsUtil {
     let storedBlend = -1;
     if (window.isEnabled() && disabled) {
       storedBlend = RoomEventsUtil.getBlend(window);
-      let o = `BLEND=${storedBlend}`;
-      if (window.tags.indexOf(o) === -1) {
-        window.tags.push(o);
+      let blendTag = `BLEND=${storedBlend}`;
+      if (window.tags.indexOf(blendTag) === -1) {
+        window.tags.push(blendTag);
       }
     } else if (!window.isEnabled() && !disabled)
-      for (let o of window.tags)
-        if (o.indexOf("BLEND=") === 0) {
-          storedBlend = Number(o.substring(6));
+      for (let tag of window.tags)
+        if (tag.indexOf("BLEND=") === 0) {
+          storedBlend = Number(tag.substring(6));
         }
     let targetBlend = storedBlend === -1 ? RoomEventsUtil.getBlend(window) : disabled ? storedBlend / 2 : storedBlend;
     let isIcon = window.tags.indexOf("#icon") !== -1;
@@ -153,7 +153,7 @@ var RoomEventsUtil = class RoomEventsUtil {
         RoomEventsUtil.isSelectorWindow(window)
       ) {
         if (RoomEventsUtil.hasChildren(window))
-          for (let o of window.children) RoomEventsUtil.disableSection(o, disabled);
+          for (let childWindow of window.children) RoomEventsUtil.disableSection(childWindow, disabled);
         else if (RoomEventsUtil.isWindowContainer(window))
           for (let i = 0; i < window.numChildren; i += 1) {
             let child = window.getChildAt(i);

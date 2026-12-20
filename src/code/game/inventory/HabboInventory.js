@@ -338,9 +338,9 @@ var HabboInventory = class extends Component {
       this._view.hideInventory();
     }
   }
-  toggleInventoryPage(currentCategoryId, itemId = null, r = false) {
+  toggleInventoryPage(currentCategoryId, itemId = null, forceCategorySwitch = false) {
     this._currentCategoryId = currentCategoryId;
-    if (this._view?.toggleCategoryView(currentCategoryId, false, r) ?? false) {
+    if (this._view?.toggleCategoryView(currentCategoryId, false, forceCategorySwitch) ?? false) {
       this.inventoryViewOpened(currentCategoryId);
       if (itemId != null) {
         this._inventories?.getValue(this._currentCategoryId)?.selectItemById?.(itemId);
@@ -374,7 +374,7 @@ var HabboInventory = class extends Component {
   inventoryViewOpened(categoryId) {
     for (let inventory of this._inventories?.getValues() ?? []) inventory?.categorySwitch?.(categoryId);
   }
-  setupTrading(userId, t) {
+  setupTrading(userId, userName) {
     if (!this._isInitialized) {
       this.init();
     }
@@ -416,19 +416,19 @@ var HabboInventory = class extends Component {
   }
   setInventoryCategoryInit(categoryId, init = true) {
     if (init) {
-      let r = this.resolveInventoryCategory(categoryId);
-      if (!this._initedInventoryCategories.includes(r)) {
-        this._initedInventoryCategories.push(r);
+      let category = this.resolveInventoryCategory(categoryId);
+      if (!this._initedInventoryCategories.includes(category)) {
+        this._initedInventoryCategories.push(category);
         return true;
       }
     } else {
-      let r = this.resolveInventoryCategory(categoryId);
-      let index = this._initedInventoryCategories.indexOf(r);
+      let category = this.resolveInventoryCategory(categoryId);
+      let index = this._initedInventoryCategories.indexOf(category);
       if (index >= 0) {
         this._initedInventoryCategories.splice(index, 1);
       }
       if (this._view?.isVisible ?? false) {
-        this.requestInventoryCategoryInit(r);
+        this.requestInventoryCategoryInit(category);
       }
     }
     return false;
@@ -483,11 +483,11 @@ var HabboInventory = class extends Component {
     }
     return null;
   }
-  getNonRentedInventoryIds(e, typeId, isWallItem) {
+  getNonRentedInventoryIds(categoryId, typeId, isWallItem) {
     return (this.furniModel?.getGroupItemByItemTypeId(typeId, isWallItem) ?? null)?.getNonRentedFurnitureIds() ?? null;
   }
-  placePetToRoom(petId, t = false) {
-    return this.petsModel?.placePetToRoom(petId, t) ?? false;
+  placePetToRoom(petId, fromDrag = false) {
+    return this.petsModel?.placePetToRoom(petId, fromDrag) ?? false;
   }
   updateUnseenItemCounts() {
     this._view?.updateUnseenFurniCount(this._unseenItemTracker?.getCount(UnseenItemCategoryEnum.OWNED_FURNI) ?? 0);

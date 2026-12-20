@@ -83,7 +83,7 @@ var PerformanceTracker = class PerformanceTracker {
   }
   sendReport(currentTime) {
     let timeSeconds = Math.trunc(currentTime / 1e3);
-    let r = -1;
+    let reservedValue = -1;
     let totalMemoryKb = Math.trunc(System.totalMemory / 1024);
     this._habboTracking.send(
       new PerformanceLogMessageComposer(
@@ -94,7 +94,7 @@ var PerformanceTracker = class PerformanceTracker {
         this._browser,
         this._isDebugger,
         totalMemoryKb,
-        r,
+        reservedValue,
         this._garbageCollectionCount,
         this._averageUpdateInterval,
         this._slowUpdateCount,

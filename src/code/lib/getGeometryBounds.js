@@ -1,5 +1,5 @@
-function getGeometryBounds(i, attributeId, bounds) {
-  let attribute = i.getAttribute(attributeId);
+function getGeometryBounds(geometry, attributeId, bounds) {
+  let attribute = geometry.getAttribute(attributeId);
   if (!attribute) {
     bounds.minX = 0;
     bounds.minY = 0;

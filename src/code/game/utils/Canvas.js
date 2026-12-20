@@ -5,7 +5,7 @@ var Canvas = class Canvas extends BitmapData {
   constructor(width, height, transparent = true, fillColor = 0) {
     super(width, height, transparent, fillColor);
   }
-  drawQuad(points, bitmapData, r = 4294967295) {
+  drawQuad(points, bitmapData, tint = 4294967295) {
     if (points.length !== 4) return;
     let origin;
     let sampler;
@@ -17,8 +17,8 @@ var Canvas = class Canvas extends BitmapData {
       origin = points[3] ?? new FlashPoint();
       sampler = Canvas.sampleFloorTexture;
     }
-    this.fillTriangle(points.slice(0, 3), bitmapData, origin, sampler, r);
-    this.fillTriangle(points.slice(1, 4), bitmapData, origin, sampler, r);
+    this.fillTriangle(points.slice(0, 3), bitmapData, origin, sampler, tint);
+    this.fillTriangle(points.slice(1, 4), bitmapData, origin, sampler, tint);
   }
   fillTriangle(points, bitmapData, origin, callback, color) {
     if (points.length !== 3) return;
@@ -28,25 +28,22 @@ var Canvas = class Canvas extends BitmapData {
       (sorted[1]?.x ?? 0) - (sorted[0]?.x ?? 0),
       (sorted[1]?.y ?? 0) - (sorted[0]?.y ?? 0),
     );
-    let flashPoint2 = new FlashPoint(
-      (sorted[2]?.x ?? 0) - (sorted[0]?.x ?? 0),
-      (sorted[2]?.y ?? 0) - (sorted[0]?.y ?? 0),
-    );
-    let flashPoint3 = new FlashPoint(
+    let longEdge = new FlashPoint((sorted[2]?.x ?? 0) - (sorted[0]?.x ?? 0), (sorted[2]?.y ?? 0) - (sorted[0]?.y ?? 0));
+    let lowerEdge = new FlashPoint(
       (sorted[2]?.x ?? 0) - (sorted[1]?.x ?? 0),
       (sorted[2]?.y ?? 0) - (sorted[1]?.y ?? 0),
     );
-    if (flashPoint.y !== 0 && flashPoint2.y !== 0)
+    if (flashPoint.y !== 0 && longEdge.y !== 0)
       for (let i = 0; i < flashPoint.y; i++) {
-        let b = (sorted[0]?.x ?? 0) + (flashPoint.x / flashPoint.y) * i;
-        let _ = (sorted[0]?.x ?? 0) + (flashPoint2.x / flashPoint2.y) * i;
-        this.drawHorizontalLine(b, _, (sorted[0]?.y ?? 0) + i, bitmapData, origin, callback, color);
+        let startX = (sorted[0]?.x ?? 0) + (flashPoint.x / flashPoint.y) * i;
+        let endX = (sorted[0]?.x ?? 0) + (longEdge.x / longEdge.y) * i;
+        this.drawHorizontalLine(startX, endX, (sorted[0]?.y ?? 0) + i, bitmapData, origin, callback, color);
       }
-    if (flashPoint2.y !== 0 && flashPoint3.y !== 0)
-      for (let i = 0; i < flashPoint3.y; i++) {
-        let b = (sorted[1]?.x ?? 0) + (flashPoint3.x / flashPoint3.y) * i;
-        let _ = (sorted[0]?.x ?? 0) + (flashPoint2.x / flashPoint2.y) * ((flashPoint.y ?? 0) + i);
-        this.drawHorizontalLine(b, _, (sorted[1]?.y ?? 0) + i, bitmapData, origin, callback, color);
+    if (longEdge.y !== 0 && lowerEdge.y !== 0)
+      for (let i = 0; i < lowerEdge.y; i++) {
+        let startX = (sorted[1]?.x ?? 0) + (lowerEdge.x / lowerEdge.y) * i;
+        let endX = (sorted[0]?.x ?? 0) + (longEdge.x / longEdge.y) * ((flashPoint.y ?? 0) + i);
+        this.drawHorizontalLine(startX, endX, (sorted[1]?.y ?? 0) + i, bitmapData, origin, callback, color);
       }
   }
   static colorize(color, tint) {

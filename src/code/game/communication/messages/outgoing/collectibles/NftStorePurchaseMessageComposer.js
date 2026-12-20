@@ -3,9 +3,9 @@ var NftStorePurchaseMessageComposer = class {
     __name(this, "NftStorePurchaseMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(productCode, extraParameter) {
+    this._data.push(productCode);
+    this._data.push(extraParameter);
   }
   getMessageArray() {
     return this._data;

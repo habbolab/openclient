@@ -96,20 +96,20 @@ var FurnitureLogic = class FurnitureLogic extends MovingObjectLogic {
     this._centerZ = centerZ.length > 0 ? Number(centerZ) : this._sizeZ / 2;
     let requiredAttributes = ["id"];
     let directionNodes = xml.child("model").child("directions").child("direction");
-    for (let b of directionNodes.toArray())
-      if (!(!(b instanceof Object) || !("attribute" in b))) {
-        if (XMLValidator.checkRequiredAttributes(b, requiredAttributes)) {
-          this._directions.push(Number.parseInt(String(b.attribute("id")), 10));
+    for (let directionNode of directionNodes.toArray())
+      if (!(!(directionNode instanceof Object) || !("attribute" in directionNode))) {
+        if (XMLValidator.checkRequiredAttributes(directionNode, requiredAttributes)) {
+          this._directions.push(Number.parseInt(String(directionNode.attribute("id")), 10));
         }
       }
-    this._directions.sort((b, _) => b - _);
+    this._directions.sort((directionA, directionB) => directionA - directionB);
     let modelController = this.object?.getModelController();
     if (this.object == null || modelController == null) return;
     let variableNodes = xml.child("customvars").child("variable");
     let variableNames = [];
-    for (let b of variableNodes.toArray())
-      if (b instanceof Object && "attribute" in b) {
-        variableNames.push(String(b.attribute("name")));
+    for (let variableNode of variableNodes.toArray())
+      if (variableNode instanceof Object && "attribute" in variableNode) {
+        variableNames.push(String(variableNode.attribute("name")));
       }
     modelController.setStringArray(RoomObjectVariableEnum.FURNITURE_CUSTOM_VARIABLES, variableNames, true);
     modelController.setNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X, this._sizeX, true);

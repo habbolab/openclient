@@ -1,5 +1,5 @@
-function findDeepestDisplayObjectAtPoint(i, stageX, stageY) {
-  let displayChildren = i.getDisplayChildren?.() ?? [];
+function findDeepestDisplayObjectAtPoint(container, stageX, stageY) {
+  let displayChildren = container.getDisplayChildren?.() ?? [];
   for (let i = displayChildren.length - 1; i >= 0; i--) {
     let child = displayChildren[i];
     if (!(!isDisplayObjectVisible(child) || !displayObjectContainsStagePoint(child, stageX, stageY))) {
@@ -13,7 +13,17 @@ function findDeepestDisplayObjectAtPoint(i, stageX, stageY) {
   return null;
 }
 __name(findDeepestDisplayObjectAtPoint, "findDeepestDisplayObjectAtPoint");
-function dispatchDisplayObjectMouseEventToTarget(target, type, stageX, stageY, domEvent, buttonDown, delta, d, c) {
+function dispatchDisplayObjectMouseEventToTarget(
+  target,
+  type,
+  stageX,
+  stageY,
+  domEvent,
+  buttonDown,
+  delta,
+  reportStoppedOrRoot,
+  root,
+) {
   let flashMouseEvent = new FlashMouseEvent(
     type,
     false,
@@ -33,29 +43,39 @@ function dispatchDisplayObjectMouseEventToTarget(target, type, stageX, stageY, d
   flashMouseEvent.target = target;
   let currentTarget = target;
   let propagationStopped = false;
-  let _ = false;
+  let reachedRoot = false;
   for (; currentTarget != null;) {
     currentTarget.dispatchEvent?.(flashMouseEvent);
-    _ ||= currentTarget === c;
+    reachedRoot ||= currentTarget === root;
     if (flashMouseEvent.isPropagationStopped || flashMouseEvent.isImmediatePropagationStopped) {
       propagationStopped = true;
       break;
     }
     currentTarget = currentTarget.parent ?? null;
   }
-  return d ? propagationStopped || _ : true;
+  return reportStoppedOrRoot ? propagationStopped || reachedRoot : true;
 }
 __name(dispatchDisplayObjectMouseEventToTarget, "dispatchDisplayObjectMouseEventToTarget");
-function findDisplayMouseTarget(i, stageX, stageY, eventType, a, clickBridgedOnly = false) {
-  let displayChildren = i.getDisplayChildren?.() ?? [];
+function findDisplayMouseTarget(container, stageX, stageY, eventType, matchAnyMouseListener, clickBridgedOnly = false) {
+  let displayChildren = container.getDisplayChildren?.() ?? [];
   for (let i = displayChildren.length - 1; i >= 0; i--) {
     let child = displayChildren[i];
     if (!(!isDisplayObjectVisible(child) || !displayObjectContainsStagePoint(child, stageX, stageY))) {
       if (child.mouseChildren !== false) {
-        let displayMouseTarget = findDisplayMouseTarget(child, stageX, stageY, eventType, a, clickBridgedOnly);
+        let displayMouseTarget = findDisplayMouseTarget(
+          child,
+          stageX,
+          stageY,
+          eventType,
+          matchAnyMouseListener,
+          clickBridgedOnly,
+        );
         if (displayMouseTarget != null) return displayMouseTarget;
       }
-      if ((child.mouseEnabled ?? true) && hasDisplayMouseInteraction(child, eventType, a, clickBridgedOnly))
+      if (
+        (child.mouseEnabled ?? true) &&
+        hasDisplayMouseInteraction(child, eventType, matchAnyMouseListener, clickBridgedOnly)
+      )
         return child;
     }
   }
@@ -74,12 +94,12 @@ function shouldDispatchExclusiveDisplayMouseEvent(eventType) {
   );
 }
 __name(shouldDispatchExclusiveDisplayMouseEvent, "shouldDispatchExclusiveDisplayMouseEvent");
-function hasDisplayMouseInteraction(displayObject, eventType, t, clickBridgedOnly) {
+function hasDisplayMouseInteraction(displayObject, eventType, matchAnyMouseListener, clickBridgedOnly) {
   return clickBridgedOnly && displayObject.isClickBridged?.() !== true
     ? false
     : displayObject.hasEventListener?.(eventType) === true
       ? true
-      : t
+      : matchAnyMouseListener
         ? displayObject.hasEventListener?.(FlashMouseEvent.CLICK) === true ||
           displayObject.hasEventListener?.(FlashMouseEvent.DOUBLE_CLICK) === true ||
           displayObject.hasEventListener?.(FlashMouseEvent.MOUSE_DOWN) === true ||

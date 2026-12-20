@@ -62,14 +62,14 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       super.dispose();
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (!this.isViewing) return;
-    this._typePicker.update(e);
+    this._typePicker.update(deltaTime);
     let timer = getTimer();
     if (this._lastDataRequestTime < timer - WiredMenuInspectionTab.POLL_VARIABLES_MS && this.isDataReady()) {
       this.maybePollNewVariables();
     }
-    this._highlighter.update(e);
+    this._highlighter.update(deltaTime);
   }
   inspectFurni(objectId, force = false) {
     if (
@@ -206,7 +206,7 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       );
     }
   }, "onCellEdit");
-  onAddVariableClicked = __name((e) => {
+  onAddVariableClicked = __name((event) => {
     if (this.createVariableBubble.visible) {
       this.createVariableBubble.visible = false;
     } else {
@@ -228,7 +228,7 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     RoomEventsUtil.disableSection(this.createVariableButton, true);
     this.createVariableBubble.visible = true;
   }, "initializeCreateVariableBubble");
-  onDeleteVariableClicked = __name((e) => {
+  onDeleteVariableClicked = __name((event) => {
     if (this._data == null) return;
     let selected = this._variableValuesTableView.selected;
     if (selected == null) return;
@@ -246,7 +246,7 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       );
     }
   }, "onDeleteVariableClicked");
-  onCreateVariableClicked = __name((e) => {
+  onCreateVariableClicked = __name((event) => {
     if (this._data == null) return;
     let selected = this._newVariablePicker.selected;
     if (selected == null) return;
@@ -275,9 +275,9 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       return;
     let data = wiredVariablesForObjectEvent.getParser().data;
     if (data == null || data.type !== this._typePicker.selectedType) return;
-    let data2 = this._data;
+    let previousData = this._data;
     this._data = data;
-    this.onDataChanged(data2, this._data);
+    this.onDataChanged(previousData, this._data);
     this._state = WiredMenuInspectionTab.STATE_AWAITING_VARIABLES;
     if (!this.controller.variablesSynchronizer.getAllVariables(this.onAllVariables, !this.allVariablesAvailable)) {
       this.updateLoadingState();
@@ -340,7 +340,7 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       }
     }
   }
-  onHighlightWiredsClicked = __name((e) => {
+  onHighlightWiredsClicked = __name((event) => {
     this._highlighter.clear();
     if (
       this._highlightingForFurni === -1 &&
@@ -388,8 +388,8 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       }
       let variableValues = this._data.variableValues;
       let variables = [];
-      for (let s of variableValues.getKeys()) {
-        let variable = this._variablesById[s];
+      for (let variableId of variableValues.getKeys()) {
+        let variable = this._variablesById[variableId];
         if (variable != null) {
           variables.push(variable);
         }
@@ -398,12 +398,12 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       let highlightChanges =
         this.getObjectIdForType() === this._previousObjectId && this._data.type === this._previousDataType;
       let tableObjects = [];
-      for (let s of variables)
-        if (!s.isInvisible) {
+      for (let variable of variables)
+        if (!variable.isInvisible) {
           tableObjects.push(
             new VariableValueTableObject(
-              s,
-              variableValues.getValue(s.variableId),
+              variable,
+              variableValues.getValue(variable.variableId),
               this.controller.hasWritePermission,
               highlightChanges,
               this.localization,

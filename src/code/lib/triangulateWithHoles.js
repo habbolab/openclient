@@ -1,5 +1,5 @@
-function triangulateWithHoles(i, holeIndices, vertexBuffer, vertexStride, vertexOffset, indexBuffer, indexOffset) {
-  let triangles = earcutDefault(i, holeIndices, 2);
+function triangulateWithHoles(points, holeIndices, vertexBuffer, vertexStride, vertexOffset, indexBuffer, indexOffset) {
+  let triangles = earcutDefault(points, holeIndices, 2);
   if (!triangles) return;
   for (let i = 0; i < triangles.length; i += 3) {
     indexBuffer[indexOffset++] = triangles[i] + vertexOffset;
@@ -7,9 +7,9 @@ function triangulateWithHoles(i, holeIndices, vertexBuffer, vertexStride, vertex
     indexBuffer[indexOffset++] = triangles[i + 2] + vertexOffset;
   }
   let vertexIndex = vertexOffset * vertexStride;
-  for (let pointIndex = 0; pointIndex < i.length; pointIndex += 2) {
-    vertexBuffer[vertexIndex] = i[pointIndex];
-    vertexBuffer[vertexIndex + 1] = i[pointIndex + 1];
+  for (let pointIndex = 0; pointIndex < points.length; pointIndex += 2) {
+    vertexBuffer[vertexIndex] = points[pointIndex];
+    vertexBuffer[vertexIndex + 1] = points[pointIndex + 1];
     vertexIndex += vertexStride;
   }
 }

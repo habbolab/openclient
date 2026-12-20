@@ -203,17 +203,17 @@ var NameChangeDialog = class NameChangeDialog {
     this._dialogFrame.addChild(flashSprite);
     flashSprite.x = margin;
     flashSprite.y = textField.y + textField.height + 25;
-    let textField2 = LoaderUI.createTextField(
+    let acceptedField = LoaderUI.createTextField(
       this._context?.getLocalization("rename.accepted", "WE ACCEPT LETTERS AND NUMBERS. NOT VISA OR MASTERCARD.") ?? "",
       9,
       4342338,
       true,
     );
-    this._dialogFrame.addChild(textField2);
-    textField2.x = margin + 5;
-    textField2.y = flashSprite.y + flashSprite.height + 8;
-    LoaderUI.addEtching(textField2);
-    let textField3 = LoaderUI.createTextField(
+    this._dialogFrame.addChild(acceptedField);
+    acceptedField.x = margin + 5;
+    acceptedField.y = flashSprite.y + flashSprite.height + 8;
+    LoaderUI.addEtching(acceptedField);
+    let warningField = LoaderUI.createTextField(
       this._context?.getLocalization(
         "rename.warning",
         "Once you've selected a name for your character, you can't change it anymore, so please pay a bit of attention to your selection.",
@@ -223,16 +223,16 @@ var NameChangeDialog = class NameChangeDialog {
       false,
       true,
     );
-    textField3.width = contentWidth - 66;
-    let warningBackground = NineSplitSprite.BORDER_SUNK.render(contentWidth, textField3.height + 24);
+    warningField.width = contentWidth - 66;
+    let warningBackground = NineSplitSprite.BORDER_SUNK.render(contentWidth, warningField.height + 24);
     this._errorContainer = new FlashSprite();
     this._errorContainer.addChild(warningBackground);
-    this._errorContainer.addChild(textField3);
-    textField3.x = 50;
-    textField3.y = 12;
+    this._errorContainer.addChild(warningField);
+    warningField.x = 50;
+    warningField.y = 12;
     this._dialogFrame.addChild(this._errorContainer);
     this._errorContainer.x = margin;
-    this._errorContainer.y = textField2.y + textField2.height + 12;
+    this._errorContainer.y = acceptedField.y + acceptedField.height + 12;
     this._inputDefaultString =
       this._context?.getLocalization("name", "Click here to type a name") ?? "Click here to type a name";
     this._inputField = LoaderUI.createTextField(this._inputDefaultString, 14, 8947848, true, false, true);

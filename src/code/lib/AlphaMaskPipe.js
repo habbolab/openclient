@@ -107,9 +107,9 @@ var initAlphaMaskPipe = __esm(() => {
       let renderer = this._renderer;
       let renderMaskToTexture = instruction.mask.renderMaskToTexture;
       if (instruction.action === "pushMaskBegin") {
-        let a = BigPool.get(AlphaMaskEffect);
-        a.inverse = instruction.inverse;
-        a.channel = instruction.mask.channel;
+        let maskEffect = BigPool.get(AlphaMaskEffect);
+        maskEffect.inverse = instruction.inverse;
+        maskEffect.channel = instruction.mask.channel;
         if (renderMaskToTexture) {
           instruction.mask.mask.measurable = true;
           let globalBounds = getGlobalBounds(instruction.mask.mask, true, alphaMaskTempBounds);
@@ -124,21 +124,21 @@ var initAlphaMaskPipe = __esm(() => {
           });
           renderer.renderTarget.push({ target: optimalTexture, clear: true });
           renderer.globalUniforms.push({ offset: globalBounds, worldColor: 4294967295 });
-          let sprite = a.sprite;
+          let sprite = maskEffect.sprite;
           sprite.texture = optimalTexture;
           sprite.worldTransform.tx = globalBounds.minX;
           sprite.worldTransform.ty = globalBounds.minY;
           this._activeMaskStage.push({
-            filterEffect: a,
+            filterEffect: maskEffect,
             maskedContainer: instruction.maskedContainer,
             filterTexture: optimalTexture,
           });
         } else {
-          a.sprite = instruction.mask.mask;
-          this._activeMaskStage.push({ filterEffect: a, maskedContainer: instruction.maskedContainer });
+          maskEffect.sprite = instruction.mask.mask;
+          this._activeMaskStage.push({ filterEffect: maskEffect, maskedContainer: instruction.maskedContainer });
         }
       } else if (instruction.action === "pushMaskEnd") {
-        let a = this._activeMaskStage[this._activeMaskStage.length - 1];
+        let activeStage = this._activeMaskStage[this._activeMaskStage.length - 1];
         if (renderMaskToTexture) {
           if (renderer.type === RendererType.WEBGL) {
             renderer.renderTarget.finishRenderPass();
@@ -149,17 +149,17 @@ var initAlphaMaskPipe = __esm(() => {
         renderer.filter.push({
           renderPipeId: "filter",
           action: "pushFilter",
-          container: a.maskedContainer,
-          filterEffect: a.filterEffect,
+          container: activeStage.maskedContainer,
+          filterEffect: activeStage.filterEffect,
           canBundle: false,
         });
       } else if (instruction.action === "popMaskEnd") {
         renderer.filter.pop();
-        let a = this._activeMaskStage.pop();
+        let activeStage = this._activeMaskStage.pop();
         if (renderMaskToTexture) {
-          TexturePool.returnTexture(a.filterTexture);
+          TexturePool.returnTexture(activeStage.filterTexture);
         }
-        this._usedEffects.push(a.filterEffect);
+        this._usedEffects.push(activeStage.filterEffect);
       }
     }
     postrender() {

@@ -48,17 +48,17 @@ var OfferingRuleView = class OfferingRuleView {
     this._parentView = null;
     this._rule = null;
     this._i_ = 0;
-    for (let e of this._nodes) {
-      let parent = e.window?.parent;
-      if (parent != null && e.window != null) {
-        parent.removeChild(e.window);
+    for (let nodeView of this._nodes) {
+      let parent = nodeView.window?.parent;
+      if (parent != null && nodeView.window != null) {
+        parent.removeChild(nodeView.window);
       }
-      OfferingRuleView.releaseNodeView(e);
+      OfferingRuleView.releaseNodeView(nodeView);
     }
     for (this._nodes = []; (this.rows?.numListItems ?? 0) > 0;) {
-      let e = this.rows?.removeListItemAt(0);
-      e?.removeListItems();
-      e?.dispose();
+      let row = this.rows?.removeListItemAt(0);
+      row?.removeListItems();
+      row?.dispose();
     }
   }
   center(width) {

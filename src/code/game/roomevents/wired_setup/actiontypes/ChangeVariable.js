@@ -123,10 +123,10 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
   getMergedType(mergedIndex) {
     return mergedIndex === 0 ? this._variableTarget : this._section3.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(mergedIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(mergedIndex) {
     return true;
   }
   advancedAlwaysVisible() {
@@ -141,7 +141,7 @@ var ChangeVariable = class ChangeVariable extends DefaultActionType {
   static _rcb04905972033c(operationId) {
     return operationId !== 103 && operationId !== 60 && operationId !== 110;
   }
-  onChangeOperator = __name((...e) => {
+  onChangeOperator = __name((...args) => {
     this._section3.disabled = !this.requiresOperand();
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }, "onChangeOperator");

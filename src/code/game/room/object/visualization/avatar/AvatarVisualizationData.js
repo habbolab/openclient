@@ -15,12 +15,12 @@ var AvatarVisualizationData = class {
   dispose() {
     this._avatarRenderer = null;
   }
-  getAvatar(figure, scale, gender = null, unknownIHabboAvatar1 = null, s = null, isBlocked = false) {
+  getAvatar(figure, scale, gender = null, unknownIHabboAvatar1 = null, effectListener = null, isBlocked = false) {
     if (this._avatarRenderer == null) return null;
     let avatarScaleType = scale > 48 ? AvatarScaleType.LARGE : AvatarScaleType.LARGE_TO_SMALL;
     return isBlocked
       ? this._avatarRenderer.createBlockedAvatarImage(figure, avatarScaleType)
-      : this._avatarRenderer.createAvatarImage(figure, avatarScaleType, gender, unknownIHabboAvatar1, s);
+      : this._avatarRenderer.createAvatarImage(figure, avatarScaleType, gender, unknownIHabboAvatar1, effectListener);
   }
   getLayerCount(scale) {
     return 0;

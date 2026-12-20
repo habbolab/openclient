@@ -51,12 +51,12 @@ var NameChangeController = class {
     this._nameChangeView.showMainView();
     this.prepareForTutorial();
   }
-  buildXmlWindow(assetName, t = 1) {
+  buildXmlWindow(assetName, layer = 1) {
     let assets = this._habboHelp?.assets;
     let windowManager = this._habboHelp?.windowManager;
     if (assets == null || windowManager == null) return null;
     let content = assets.getAssetByName(`${assetName}_xml`)?.content;
-    return content == null ? null : windowManager.buildFromXML(content, t);
+    return content == null ? null : windowManager.buildFromXML(content, layer);
   }
   disposeView() {
     this._nameChangeView?.dispose();
@@ -65,8 +65,8 @@ var NameChangeController = class {
   hideView() {
     this.disposeView();
   }
-  setRoomSessionStatus(e) {
-    if (!e) {
+  setRoomSessionStatus(inRoom) {
+    if (!inRoom) {
       this.disposeView();
     }
   }

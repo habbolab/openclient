@@ -46,12 +46,12 @@ var QuickLinksView = class {
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel instanceof RegionController) {
         if (this._linkSearches.length > windowModel.id) {
-          let r = this._linkSearches[windowModel.id];
-          this._navigator.performSearchByContext(r);
+          let linkSearch = this._linkSearches[windowModel.id];
+          this._navigator.performSearchByContext(linkSearch);
           this._navigator.trackEventLog(
             "savedsearch.execute",
             "SavedSearch",
-            HabboNewNavigator.getEventLogExtraStringFromSearch(r.searchCode, r.filtering),
+            HabboNewNavigator.getEventLogExtraStringFromSearch(linkSearch.searchCode, linkSearch.filtering),
           );
         }
       } else if (windowModel instanceof ContainerButtonController) {
@@ -60,12 +60,12 @@ var QuickLinksView = class {
       return;
     }
     if (windowEvent.type === WindowMouseEvent.OVER || windowEvent.type === WindowMouseEvent.OUT) {
-      let r = windowEvent.type === WindowMouseEvent.OVER;
+      let isOver = windowEvent.type === WindowMouseEvent.OVER;
       if (windowModel instanceof RegionController) {
-        windowModel.getChildAt(1).visible = r;
+        windowModel.getChildAt(1).visible = isOver;
       } else {
         if (windowModel instanceof ContainerButtonController) {
-          windowModel.visible = r;
+          windowModel.visible = isOver;
         }
       }
     }

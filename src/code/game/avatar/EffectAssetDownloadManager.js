@@ -117,16 +117,16 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
       this._avatarStructure.registerAnimation(animationElement);
     }
     let readyEffectIds = [];
-    for (let [s, libraries] of this._pendingLibrariesByEffectId.entries())
+    for (let [effectId, libraries] of this._pendingLibrariesByEffectId.entries())
       if (libraries.every((library) => library.isReady)) {
-        readyEffectIds.push(s);
-        for (let c of this._listeners.get(s) ?? [])
-          if (c != null && !c.disposed) {
-            c.avatarEffectReady(Number.parseInt(s, 10));
+        readyEffectIds.push(effectId);
+        for (let listener of this._listeners.get(effectId) ?? [])
+          if (listener != null && !listener.disposed) {
+            listener.avatarEffectReady(Number.parseInt(effectId, 10));
           }
-        this._listeners.delete(s);
+        this._listeners.delete(effectId);
       }
-    for (let s of readyEffectIds) this._pendingLibrariesByEffectId.delete(s);
+    for (let effectId of readyEffectIds) this._pendingLibrariesByEffectId.delete(effectId);
     this._currentDownloads = this._currentDownloads.filter((library) => library.name !== target.name);
     if (readyEffectIds.length > 0) {
       this.dispatchEvent(new LibraryLoadedEvent(EffectAssetDownloadManager.LIBRARY_LOADED, target.name));
@@ -146,12 +146,12 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
     let libsToDownload = this.getLibsToDownload(effectId);
     if (libsToDownload.length > 0) {
       if (listener != null && !listener.disposed) {
-        let a = this._listeners.get(String(effectId)) ?? [];
-        a.push(listener);
-        this._listeners.set(String(effectId), a);
+        let effectListeners = this._listeners.get(String(effectId)) ?? [];
+        effectListeners.push(listener);
+        this._listeners.set(String(effectId), effectListeners);
       }
       this._pendingLibrariesByEffectId.set(String(effectId), libsToDownload);
-      for (let a of libsToDownload) this.addToQueue(a);
+      for (let library of libsToDownload) this.addToQueue(library);
     } else if (listener != null && !listener.disposed) {
       listener.avatarEffectReady(effectId);
     }

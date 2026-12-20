@@ -3,11 +3,11 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     this._layout = layout;
     this._commonWidgetSettings = commonWidgetSettings;
     this._window = this._layout.landingView.getXmlWindow("dynamic_widget_grid");
-    let childByName = this._layout.window?.findChildByName(DynamicLayoutManager.PLACEHOLDER_NAME);
-    let parent = childByName?.parent;
-    if (parent != null && childByName != null) {
-      parent.addChildAt(this._window, parent.getChildIndex(childByName));
-      parent.removeChild(childByName);
+    let placeholder = this._layout.window?.findChildByName(DynamicLayoutManager.PLACEHOLDER_NAME);
+    let parent = placeholder?.parent;
+    if (parent != null && placeholder != null) {
+      parent.addChildAt(this._window, parent.getChildIndex(placeholder));
+      parent.removeChild(placeholder);
     }
     this._widgetlistFromtop = this._window.findChildByName("widgetlist_fromtop");
     this._centerSlotsContainer = this._window.findChildByName("center_slots_container");
@@ -19,9 +19,9 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     this._widgetSlot5Root = this._window.findChildByName("widget_slot_5_root");
     this._separatorTemplate = this._layout.landingView.getXmlWindow("dynamic_widget_grid_separator");
     for (let i = 0; i < 6; i++) {
-      let childByName = this._window.findChildByName(`widget_slot_${i + 1}`);
-      this._slots[i] = childByName;
-      childByName?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.contractCenterContainer);
+      let slot = this._window.findChildByName(`widget_slot_${i + 1}`);
+      this._slots[i] = slot;
+      slot?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.contractCenterContainer);
     }
     let dynamicLayoutLeftPaneWidth = this._layout.landingView.dynamicLayoutLeftPaneWidth;
     let dynamicLayoutRightPaneWidth = this._layout.landingView.dynamicLayoutRightPaneWidth;
@@ -184,16 +184,16 @@ var DynamicLayoutManager = class DynamicLayoutManager {
         }
       }
       if (this.isSlotOccupied(1) && this._slots[1] != null) {
-        let t = this._slots[1].getChildAt(0);
-        if (t != null) {
-          t.y = 0;
+        let slotContent = this._slots[1].getChildAt(0);
+        if (slotContent != null) {
+          slotContent.y = 0;
           this._slots[1].width = this._layout.landingView.dynamicLayoutLeftPaneWidth;
         }
       }
       if (this.isSlotOccupied(2) && this._slots[2] != null) {
-        let t = this._slots[2].getChildAt(0);
-        if (t != null) {
-          t.y = 0;
+        let slotContent = this._slots[2].getChildAt(0);
+        if (slotContent != null) {
+          slotContent.y = 0;
           this._slots[2].width = this._layout.landingView.dynamicLayoutRightPaneWidth;
         }
       }

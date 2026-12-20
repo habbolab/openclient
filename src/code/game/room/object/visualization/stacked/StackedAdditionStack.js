@@ -144,32 +144,32 @@ var StackedAdditionStack = class StackedAdditionStack {
       return roomObjectSprite.visible ? ((roomObjectSprite.visible = false), true) : false;
     }
     this.sortEntriesIfNeeded();
-    for (let u of this._entries)
-      if (u.sprite.visible && u.sprite.asset != null && u.sprite.alpha > 0) {
-        if (u.addition.contributesToStackLayout) {
-          u.contributesToLayout = true;
+    for (let entry of this._entries)
+      if (entry.sprite.visible && entry.sprite.asset != null && entry.sprite.alpha > 0) {
+        if (entry.addition.contributesToStackLayout) {
+          entry.contributesToLayout = true;
           let targetY =
             lastLayoutEntry == null
               ? 0
               : lastTargetY - lastLayoutEntry.sprite.asset.height - StackedAdditionStack.STACK_SPACING;
-          if (u.setTarget(targetY, currentTime)) {
+          if (entry.setTarget(targetY, currentTime)) {
             changed = true;
           }
-          if (animating && u.y.update(currentTime)) {
+          if (animating && entry.y.update(currentTime)) {
             changed = true;
           }
-          if (u.needsAnimationTick(currentTime)) {
+          if (entry.needsAnimationTick(currentTime)) {
             stillAnimating = true;
           }
           lastTargetY = targetY;
-          lastLayoutEntry = u;
-        } else if (u.contributesToLayout) {
-          u.contributesToLayout = false;
-          if (u.freezePosition(currentTime)) {
+          lastLayoutEntry = entry;
+        } else if (entry.contributesToLayout) {
+          entry.contributesToLayout = false;
+          if (entry.freezePosition(currentTime)) {
             changed = true;
           }
         }
-        visibleEntries.push(u);
+        visibleEntries.push(entry);
       }
     if (visibleEntries.length === 0) {
       this._layoutDirty = false;
@@ -177,19 +177,19 @@ var StackedAdditionStack = class StackedAdditionStack {
       this._lastHadVisibleEntries = false;
       return roomObjectSprite.visible ? ((roomObjectSprite.visible = false), true) : false;
     }
-    for (let u of visibleEntries)
+    for (let entry of visibleEntries)
       stackedAdditionsBounds.add(
-        u.sprite.offsetX,
-        u.sprite.offsetY + Math.round(u.y.value) - u.sprite.asset.height,
-        u.sprite.asset.width,
-        u.sprite.asset.height,
+        entry.sprite.offsetX,
+        entry.sprite.offsetY + Math.round(entry.y.value) - entry.sprite.asset.height,
+        entry.sprite.asset.width,
+        entry.sprite.asset.height,
       );
     this.ensureBitmap(stackedAdditionsBounds.width, stackedAdditionsBounds.height);
     let bitmap_ = this._bitmap_;
     bitmap_.lock();
     try {
       bitmap_.fillRect(bitmap_.rect, 0);
-      for (let u of visibleEntries) this.drawEntry(u, stackedAdditionsBounds);
+      for (let entry of visibleEntries) this.drawEntry(entry, stackedAdditionsBounds);
     } finally {
       bitmap_.unlock();
     }

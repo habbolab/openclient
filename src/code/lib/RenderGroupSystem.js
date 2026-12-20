@@ -116,15 +116,14 @@ var initRenderGroupSystem = __esm(() => {
           this._updateRenderGroups(renderGroup.renderGroupChildren[i]);
     }
     _updateRenderables(renderGroup) {
-      let { list: childrenRenderablesToUpdate, index: childrenRenderablesToUpdate2 } =
-        renderGroup.childrenRenderablesToUpdate;
-      for (let i = 0; i < childrenRenderablesToUpdate2; i++) {
+      let { list: childrenRenderablesToUpdate, index: renderableCount } = renderGroup.childrenRenderablesToUpdate;
+      for (let i = 0; i < renderableCount; i++) {
         let renderable = childrenRenderablesToUpdate[i];
         if (renderable.didViewUpdate) {
           renderGroup.updateRenderable(renderable);
         }
       }
-      clearList(childrenRenderablesToUpdate, childrenRenderablesToUpdate2);
+      clearList(childrenRenderablesToUpdate, renderableCount);
     }
     _buildInstructions(renderGroup, rendererOrPipes) {
       let root = renderGroup.root;

@@ -96,21 +96,21 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
         infoText.text = this._manager?.localization?.getLocalization("help.tutorial.name.merge_hotel_down") ?? "";
         break;
     }
-    let suggestions2 = this._window.findChildByName("suggestions");
-    if (suggestions2 != null) {
+    let suggestionsPanel = this._window.findChildByName("suggestions");
+    if (suggestionsPanel != null) {
       if (
         resultCode === ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN ||
         resultCode === ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED
       ) {
-        suggestions2.visible = false;
+        suggestionsPanel.visible = false;
         return;
       }
-      suggestions2.visible = true;
+      suggestionsPanel.visible = true;
       this._nameSuggestionListRenderer?.dispose();
       this._nameSuggestionListRenderer = new AvatarEditorNameSuggestionListRenderer(this._manager);
-      this._nameSuggestionListRenderer.render(suggestions, suggestions2);
-      for (let i = 0; i < suggestions2.numChildren; i++) {
-        let suggestionWindow = suggestions2.getChildAt(i);
+      this._nameSuggestionListRenderer.render(suggestions, suggestionsPanel);
+      for (let i = 0; i < suggestionsPanel.numChildren; i++) {
+        let suggestionWindow = suggestionsPanel.getChildAt(i);
         if (suggestionWindow != null) {
           suggestionWindow.color = AvatarEditorNameChangeView.NAME_SUGGESTION_BG_COLOR;
           suggestionWindow.addEventListener(WindowMouseEvent.CLICK, this.nameSelected);

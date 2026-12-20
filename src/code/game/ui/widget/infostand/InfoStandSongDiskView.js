@@ -48,10 +48,10 @@ var InfoStandSongDiskView = class extends InfoStandFurniView {
     ownerRegion?.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
   }
   setIconBitmapAsset(elementName, assetName) {
-    let childByName = this._border?.findChildByName(elementName);
+    let icon = this._border?.findChildByName(elementName);
     let content = this._widget?.assets?.getAssetByName(assetName)?.content;
-    if (childByName != null && content != null) {
-      childByName.bitmap = content.clone();
+    if (icon != null && content != null) {
+      icon.bitmap = content.clone();
     }
   }
   set trackName(trackName) {

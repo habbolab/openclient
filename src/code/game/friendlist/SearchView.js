@@ -28,7 +28,7 @@ var SearchView = class {
     }
     this._friendList?.refreshButton(container, "search", true, null, 0);
   }
-  tabClicked(e) {}
+  tabClicked(tabId) {}
   refreshList() {
     if (this._list == null || this._friendList == null) return;
     this._list.autoArrangeItems = false;
@@ -37,30 +37,31 @@ var SearchView = class {
       let persisted = this._friendList.isMessagesPersisted();
       if (index === 0) this.refreshEntry(true, index, null, null, this.getFriendsCaption(), false, false, 0);
       else if (index <= searchResults.friends.length) {
-        let a = searchResults.friends[index - 1];
+        let friend = searchResults.friends[index - 1];
         this.refreshEntry(
           true,
           index,
-          a.avatarFigure,
-          a.avatarName,
+          friend.avatarFigure,
+          friend.avatarName,
           null,
-          a.isAvatarOnline || persisted,
+          friend.isAvatarOnline || persisted,
           false,
-          a.avatarId,
+          friend.avatarId,
         );
       } else if (index === searchResults.friends.length + 1)
         this.refreshEntry(true, index, null, null, this.getOthersCaption(), false, false, 0);
       else if (index <= searchResults.friends.length + searchResults.others.length + 1) {
-        let a = searchResults.others[index - 2 - searchResults.friends.length];
+        let other = searchResults.others[index - 2 - searchResults.friends.length];
         this.refreshEntry(
           true,
           index,
-          a.avatarFigure,
-          a.avatarName,
+          other.avatarFigure,
+          other.avatarName,
           null,
           false,
-          a.avatarId !== this._friendList.avatarId && !this._friendList.searchResults.isFriendRequestSent(a.avatarId),
-          a.avatarId,
+          other.avatarId !== this._friendList.avatarId &&
+            !this._friendList.searchResults.isFriendRequestSent(other.avatarId),
+          other.avatarId,
         );
       } else if (this.refreshEntry(false, index, null, null, null, false, false, 0)) break;
     }
@@ -219,8 +220,8 @@ var SearchView = class {
   onSearchInput(windowEvent, windowModel) {
     this._friendList?.view.showInfo(windowEvent, "${friendlist.tip.searchstr}");
   }
-  onSearchStrInput = __name((...e) => {
-    this.handleSearchStrInput(e[0]);
+  onSearchStrInput = __name((...args) => {
+    this.handleSearchStrInput(args[0]);
   }, "onSearchStrInput");
   handleSearchStrInput(event) {
     if (event.keyCode === 13) {

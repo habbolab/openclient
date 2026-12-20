@@ -60,13 +60,13 @@ var initGpuMipmapGenerator = __esm(() => {
       let depthOrArrayLayers = texture.depthOrArrayLayers || 1;
       let isRenderAttachment = texture.usage & GPUTextureUsage.RENDER_ATTACHMENT;
       if (!isRenderAttachment) {
-        let c = {
+        let textureDescriptor = {
           size: { width: Math.ceil(texture.width / 2), height: Math.ceil(texture.height / 2), depthOrArrayLayers },
           format: texture.format,
           usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.RENDER_ATTACHMENT,
           mipLevelCount: texture.mipLevelCount - 1,
         };
-        targetTexture = this._device.createTexture(c);
+        targetTexture = this._device.createTexture(textureDescriptor);
       }
       let commandEncoder = this._device.createCommandEncoder({});
       let bindGroupLayout = pipeline.getBindGroupLayout(0);
@@ -105,11 +105,19 @@ var initGpuMipmapGenerator = __esm(() => {
         }
       }
       if (!isRenderAttachment) {
-        let c = { width: Math.ceil(texture.width / 2), height: Math.ceil(texture.height / 2), depthOrArrayLayers };
+        let copySize = {
+          width: Math.ceil(texture.width / 2),
+          height: Math.ceil(texture.height / 2),
+          depthOrArrayLayers,
+        };
         for (let i = 1; i < texture.mipLevelCount; ++i) {
-          commandEncoder.copyTextureToTexture({ texture: targetTexture, mipLevel: i - 1 }, { texture, mipLevel: i }, c);
-          c.width = Math.ceil(c.width / 2);
-          c.height = Math.ceil(c.height / 2);
+          commandEncoder.copyTextureToTexture(
+            { texture: targetTexture, mipLevel: i - 1 },
+            { texture, mipLevel: i },
+            copySize,
+          );
+          copySize.width = Math.ceil(copySize.width / 2);
+          copySize.height = Math.ceil(copySize.height / 2);
         }
       }
       this._device.queue.submit([commandEncoder.finish()]);

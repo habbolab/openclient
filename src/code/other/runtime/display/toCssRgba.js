@@ -9,13 +9,13 @@ __name(toCssRgba, "toCssRgba");
 function assignStage(displayObject, newStage, silent = false) {
   let stage = displayObject.stage;
   if (!silent && newStage == null && stage != null && stage.focus != null) {
-    let a = stage.focus;
-    for (; a != null;) {
-      if (a === displayObject) {
+    let focusedObject = stage.focus;
+    for (; focusedObject != null;) {
+      if (focusedObject === displayObject) {
         stage.focus = null;
         break;
       }
-      a = a.parent;
+      focusedObject = focusedObject.parent;
     }
   }
   displayObject.stage = newStage;
@@ -28,6 +28,6 @@ function assignStage(displayObject, newStage, silent = false) {
       }
     }
   }
-  for (let a of displayObject.getDisplayChildren()) assignStage(a, newStage, silent);
+  for (let child of displayObject.getDisplayChildren()) assignStage(child, newStage, silent);
 }
 __name(assignStage, "assignStage");

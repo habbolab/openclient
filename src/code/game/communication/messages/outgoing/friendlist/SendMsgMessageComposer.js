@@ -3,8 +3,8 @@ var SendMsgMessageComposer = class {
     __name(this, "SendMsgMessageComposer");
   }
   _array;
-  constructor(e, t, r) {
-    this._array = [e, t, r];
+  constructor(conversationId, text, confirmationId) {
+    this._array = [conversationId, text, confirmationId];
   }
   get disposed() {
     return false;

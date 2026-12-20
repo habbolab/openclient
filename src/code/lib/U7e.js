@@ -1,5 +1,5 @@
 function __U7e() {
-  var i = [
+  var stringTable = [
     "ntaYnJi0vvHHr01t",
     "y29TCgfYzvrV",
     "x3jHyMu2mZqZzwy4ote1yW",
@@ -32,42 +32,51 @@ function __U7e() {
     "x3jKzJfMzJGYnMyWnwfMyG",
   ];
   __U7e = __name(function () {
-    return i;
+    return stringTable;
   }, "_0x9364");
   return __U7e();
 }
 __name(__U7e, "_0x9364");
-function __xc(i, e) {
-  i = i - 497;
-  var t = __U7e();
-  var r = t[i];
+function __xc(index, key) {
+  index = index - 497;
+  var strings = __U7e();
+  var encoded = strings[index];
   if (__xc.dFocqn === void 0) {
-    var a = __name(function (d) {
+    var decoder = __name(function (input) {
       for (
-        var c = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=", f = "", l = "", b = 0, _, u, p = 0;
-        (u = d.charAt(p++));
-        ~u && ((_ = b % 4 ? _ * 64 + u : u), b++ % 4) ? (f += String.fromCharCode(255 & (_ >> ((-2 * b) & 6)))) : 0
+        var alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=",
+          decoded = "",
+          percentEncoded = "",
+          charCount = 0,
+          buffer,
+          char,
+          position = 0;
+        (char = input.charAt(position++));
+        ~char && ((buffer = charCount % 4 ? buffer * 64 + char : char), charCount++ % 4)
+          ? (decoded += String.fromCharCode(255 & (buffer >> ((-2 * charCount) & 6))))
+          : 0
       )
-        u = c.indexOf(u);
-      for (var i = 0, length = f.length; i < length; i++) l += "%" + ("00" + f.charCodeAt(i).toString(16)).slice(-2);
-      return decodeURIComponent(l);
+        char = alphabet.indexOf(char);
+      for (var i = 0, length = decoded.length; i < length; i++)
+        percentEncoded += "%" + ("00" + decoded.charCodeAt(i).toString(16)).slice(-2);
+      return decodeURIComponent(percentEncoded);
     }, "_0x4b87fc");
-    __xc.NmZDry = a;
+    __xc.NmZDry = decoder;
     __xc.VvOSbp = {};
     __xc.dFocqn = true;
   }
-  var s = t[0];
-  if (__xc.weeIPt !== s) {
+  var firstString = strings[0];
+  if (__xc.weeIPt !== firstString) {
     __xc.VvOSbp = {};
-    __xc.weeIPt = s;
+    __xc.weeIPt = firstString;
   }
-  var o = __xc.VvOSbp[i];
-  if (o === void 0) {
-    r = __xc.NmZDry(r);
-    __xc.VvOSbp[i] = r;
+  var cached = __xc.VvOSbp[index];
+  if (cached === void 0) {
+    encoded = __xc.NmZDry(encoded);
+    __xc.VvOSbp[index] = encoded;
   } else {
-    r = o;
+    encoded = cached;
   }
-  return r;
+  return encoded;
 }
 __name(__xc, "_0x2346");

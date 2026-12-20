@@ -264,11 +264,11 @@ var uniformParserSetters = [
     }
   },
 ];
-function generateUniformsSyncPolyfill(i, uniformData) {
+function generateUniformsSyncPolyfill(uniformGroup, uniformData) {
   let syncFunctions = {};
-  for (let name in i.uniformStructures) {
+  for (let name in uniformGroup.uniformStructures) {
     if (!uniformData[name]) continue;
-    let uniformStructure = i.uniformStructures[name];
+    let uniformStructure = uniformGroup.uniformStructures[name];
     let found = false;
     for (let i = 0; i < uniformParsers.length; i++) {
       let parser = uniformParsers[i];

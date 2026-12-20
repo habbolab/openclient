@@ -19,7 +19,7 @@ var PaymentContract = class PaymentContract extends AbstractContract {
     );
     let section = presetManager.createSection("${wiredcontracts.payment_contract.mode}", this._paymentModeGroup);
     this._receiveTextInput = presetManager.createTextInput(new TextInputParam("", 60));
-    let section2 = presetManager.createSection(
+    let receiveTextSection = presetManager.createSection(
       "${wiredcontracts.payment_contract.receive_text}",
       this._receiveTextInput,
     );
@@ -38,13 +38,13 @@ var PaymentContract = class PaymentContract extends AbstractContract {
     this._layoutTypeDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredcontracts.payment_contract.layout_type}", layoutOptions),
     );
-    let section3 = presetManager.createSection(
+    let layoutTypeSection = presetManager.createSection(
       "${wiredcontracts.payment_contract.layout_type}",
       this._layoutTypeDropdown,
       SectionParam.COLLAPSED,
     );
     this.framePreset = presetManager.createFramePreset(
-      [section, section2, this._requirementsSection, section3, this.footerPreset],
+      [section, receiveTextSection, this._requirementsSection, layoutTypeSection, this.footerPreset],
       this.onCloseClicked,
     );
     this.framePreset.resizeToWidth(262);

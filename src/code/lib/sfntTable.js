@@ -204,14 +204,22 @@ Position.prototype.init = function () {
 };
 Position.prototype.getKerningValue = function (kerningLookups, leftGlyph, rightGlyph) {
   for (var i = 0; i < kerningLookups.length; i++)
-    for (var subtables = kerningLookups[i].subtables, s = 0; s < subtables.length; s++) {
-      var subtable = subtables[s];
+    for (
+      var subtables = kerningLookups[i].subtables, subtableIndex = 0;
+      subtableIndex < subtables.length;
+      subtableIndex++
+    ) {
+      var subtable = subtables[subtableIndex];
       var coverageIndex = this.getCoverageIndex(subtable.coverage, leftGlyph);
       if (!(coverageIndex < 0))
         switch (subtable.posFormat) {
           case 1:
-            for (var pairSet = subtable.pairSets[coverageIndex], f = 0; f < pairSet.length; f++) {
-              var pair = pairSet[f];
+            for (
+              var pairSet = subtable.pairSets[coverageIndex], pairIndex = 0;
+              pairIndex < pairSet.length;
+              pairIndex++
+            ) {
+              var pair = pairSet[pairIndex];
               if (pair.secondGlyph === rightGlyph) return (pair.value1 && pair.value1.xAdvance) || 0;
             }
             break;
@@ -269,19 +277,24 @@ Substitution.prototype.getSingle = function (featureTag, scriptTag, langTag) {
     i < lookupTables.length;
     i++
   )
-    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++) {
-      var subtable = subtables[d];
+    for (
+      var subtables = lookupTables[i].subtables, subtableIndex = 0;
+      subtableIndex < subtables.length;
+      subtableIndex++
+    ) {
+      var subtable = subtables[subtableIndex];
       var glyphs = this.expandCoverage(subtable.coverage);
-      var l = void 0;
+      var glyphIndex = void 0;
       if (subtable.substFormat === 1) {
         var deltaGlyphId = subtable.deltaGlyphId;
-        for (l = 0; l < glyphs.length; l++) {
-          var glyphId = glyphs[l];
+        for (glyphIndex = 0; glyphIndex < glyphs.length; glyphIndex++) {
+          var glyphId = glyphs[glyphIndex];
           substitutions.push({ sub: glyphId, by: glyphId + deltaGlyphId });
         }
       } else {
         var substitute = subtable.substitute;
-        for (l = 0; l < glyphs.length; l++) substitutions.push({ sub: glyphs[l], by: substitute[l] });
+        for (glyphIndex = 0; glyphIndex < glyphs.length; glyphIndex++)
+          substitutions.push({ sub: glyphs[glyphIndex], by: substitute[glyphIndex] });
       }
     }
   return substitutions;
@@ -292,13 +305,17 @@ Substitution.prototype.getMultiple = function (featureTag, scriptTag, langTag) {
     i < lookupTables.length;
     i++
   )
-    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++) {
-      var subtable = subtables[d];
+    for (
+      var subtables = lookupTables[i].subtables, subtableIndex = 0;
+      subtableIndex < subtables.length;
+      subtableIndex++
+    ) {
+      var subtable = subtables[subtableIndex];
       var glyphs = this.expandCoverage(subtable.coverage);
-      var l = void 0;
-      for (l = 0; l < glyphs.length; l++) {
-        var glyphId = glyphs[l];
-        var sequence = subtable.sequences[l];
+      var glyphIndex = void 0;
+      for (glyphIndex = 0; glyphIndex < glyphs.length; glyphIndex++) {
+        var glyphId = glyphs[glyphIndex];
+        var sequence = subtable.sequences[glyphIndex];
         substitutions.push({ sub: glyphId, by: sequence });
       }
     }
@@ -310,16 +327,20 @@ Substitution.prototype.getAlternates = function (featureTag, scriptTag, langTag)
     i < lookupTables.length;
     i++
   )
-    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++)
+    for (
+      var subtables = lookupTables[i].subtables, subtableIndex = 0;
+      subtableIndex < subtables.length;
+      subtableIndex++
+    )
       for (
-        var subtable = subtables[d],
+        var subtable = subtables[subtableIndex],
           glyphs = this.expandCoverage(subtable.coverage),
           alternateSets = subtable.alternateSets,
-          b = 0;
-        b < glyphs.length;
-        b++
+          glyphIndex = 0;
+        glyphIndex < glyphs.length;
+        glyphIndex++
       )
-        substitutions.push({ sub: glyphs[b], by: alternateSets[b] });
+        substitutions.push({ sub: glyphs[glyphIndex], by: alternateSets[glyphIndex] });
   return substitutions;
 };
 Substitution.prototype.getLigatures = function (featureTag, scriptTag, langTag) {
@@ -328,17 +349,25 @@ Substitution.prototype.getLigatures = function (featureTag, scriptTag, langTag) 
     i < lookupTables.length;
     i++
   )
-    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++)
+    for (
+      var subtables = lookupTables[i].subtables, subtableIndex = 0;
+      subtableIndex < subtables.length;
+      subtableIndex++
+    )
       for (
-        var subtable = subtables[d],
+        var subtable = subtables[subtableIndex],
           glyphs = this.expandCoverage(subtable.coverage),
           ligatureSets = subtable.ligatureSets,
-          b = 0;
-        b < glyphs.length;
-        b++
+          glyphIndex = 0;
+        glyphIndex < glyphs.length;
+        glyphIndex++
       )
-        for (var firstGlyph = glyphs[b], ligatureSet = ligatureSets[b], p = 0; p < ligatureSet.length; p++) {
-          var ligature = ligatureSet[p];
+        for (
+          var firstGlyph = glyphs[glyphIndex], ligatureSet = ligatureSets[glyphIndex], ligatureIndex = 0;
+          ligatureIndex < ligatureSet.length;
+          ligatureIndex++
+        ) {
+          var ligature = ligatureSet[ligatureIndex];
           substitutions.push({ sub: [firstGlyph].concat(ligature.components), by: ligature.ligGlyph });
         }
   return substitutions;
@@ -526,36 +555,37 @@ function parseGlyph(glyph, data, start) {
       endPointIndices.push(parser.parseUShort());
     glyph.instructionLength = parser.parseUShort();
     glyph.instructions = [];
-    for (var c = 0; c < glyph.instructionLength; c += 1) glyph.instructions.push(parser.parseByte());
+    for (var instructionIndex = 0; instructionIndex < glyph.instructionLength; instructionIndex += 1)
+      glyph.instructions.push(parser.parseByte());
     var numberOfCoordinates = endPointIndices[endPointIndices.length - 1] + 1;
     flags = [];
-    for (var l = 0; l < numberOfCoordinates; l += 1)
+    for (var flagIndex = 0; flagIndex < numberOfCoordinates; flagIndex += 1)
       if (((flag = parser.parseByte()), flags.push(flag), (flag & 8) > 0))
-        for (var repeatCount = parser.parseByte(), _ = 0; _ < repeatCount; _ += 1) {
+        for (var repeatCount = parser.parseByte(), repeatIndex = 0; repeatIndex < repeatCount; repeatIndex += 1) {
           flags.push(flag);
-          l += 1;
+          flagIndex += 1;
         }
     check.argument(flags.length === numberOfCoordinates, "Bad flags.");
     if (endPointIndices.length > 0) {
       var points = [];
       var point;
       if (numberOfCoordinates > 0) {
-        for (var m = 0; m < numberOfCoordinates; m += 1) {
-          flag = flags[m];
+        for (var pointIndex = 0; pointIndex < numberOfCoordinates; pointIndex += 1) {
+          flag = flags[pointIndex];
           point = {};
           point.onCurve = !!(flag & 1);
-          point.lastPointOfContour = endPointIndices.indexOf(m) >= 0;
+          point.lastPointOfContour = endPointIndices.indexOf(pointIndex) >= 0;
           points.push(point);
         }
-        for (var currentX = 0, w = 0; w < numberOfCoordinates; w += 1) {
-          flag = flags[w];
-          point = points[w];
+        for (var currentX = 0, xIndex = 0; xIndex < numberOfCoordinates; xIndex += 1) {
+          flag = flags[xIndex];
+          point = points[xIndex];
           point.x = parseGlyphCoordinate(parser, flag, currentX, 2, 16);
           currentX = point.x;
         }
-        for (var currentY = 0, C = 0; C < numberOfCoordinates; C += 1) {
-          flag = flags[C];
-          point = points[C];
+        for (var currentY = 0, yIndex = 0; yIndex < numberOfCoordinates; yIndex += 1) {
+          flag = flags[yIndex];
+          point = points[yIndex];
           point.y = parseGlyphCoordinate(parser, flag, currentY, 4, 32);
           currentY = point.y;
         }
@@ -652,14 +682,16 @@ function getPath(points) {
       var midPoint = { x: (current.x + next.x) * 0.5, y: (current.y + next.y) * 0.5 };
       path.moveTo(midPoint.x, midPoint.y);
     }
-    for (var f = 0; f < contour.length; ++f)
-      if (((previous = current), (current = next), (next = contour[(f + 1) % contour.length]), current.onCurve))
+    for (var pointIndex = 0; pointIndex < contour.length; ++pointIndex)
+      if (
+        ((previous = current), (current = next), (next = contour[(pointIndex + 1) % contour.length]), current.onCurve)
+      )
         path.lineTo(current.x, current.y);
       else {
-        var l = previous;
+        var startPoint = previous;
         var endPoint = next;
         if (!previous.onCurve) {
-          l = { x: (current.x + previous.x) * 0.5, y: (current.y + previous.y) * 0.5 };
+          startPoint = { x: (current.x + previous.x) * 0.5, y: (current.y + previous.y) * 0.5 };
         }
         if (!next.onCurve) {
           endPoint = { x: (current.x + next.x) * 0.5, y: (current.y + next.y) * 0.5 };

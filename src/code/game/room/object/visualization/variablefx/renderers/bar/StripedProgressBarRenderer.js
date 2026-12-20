@@ -167,11 +167,11 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
     let overlays = this.resolveOverlays(assets);
     let isDynamic = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color);
     let transparentBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
-    let transparentBitmap2 = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let barShapeBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
     let foregroundPrebake = iconLayout.hasIcon
       ? this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight)
       : null;
-    let transparentBitmap3 = this.createTransparentBitmap(
+    let stripesOverlayShapeBitmap = this.createTransparentBitmap(
       iconLayout.frameWidth + StripedProgressBarRenderer.STRIPE_PERIOD_PX + assets.stripe.width,
       iconLayout.frameHeight,
     );
@@ -181,17 +181,17 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       : this.createTransparentBitmap(StripedProgressBarRenderer.BAR_END_WIDTH, iconLayout.frameHeight);
     let stripesOverlayPrebake = isDynamic
       ? null
-      : this.createTransparentBitmap(transparentBitmap3.width, transparentBitmap3.height);
+      : this.createTransparentBitmap(stripesOverlayShapeBitmap.width, stripesOverlayShapeBitmap.height);
     this.prebakeBackground(transparentBitmap, assets, layout, iconLayout);
-    this.prebakeBarShape(transparentBitmap2, assets, layout, iconLayout);
+    this.prebakeBarShape(barShapeBitmap, assets, layout, iconLayout);
     this.prebakeForeground(foregroundPrebake, icon, iconLayout);
-    this.prebakeStripesOverlayShape(transparentBitmap3, assets, layout, iconLayout);
+    this.prebakeStripesOverlayShape(stripesOverlayShapeBitmap, assets, layout, iconLayout);
     if (barPrebake != null && barEndPrebake != null && stripesOverlayPrebake != null) {
       this.drawBarBitmap(
         barPrebake,
         barEndPrebake,
         (4278190080 | paintColor.rgb) >>> 0,
-        transparentBitmap2,
+        barShapeBitmap,
         assets,
         overlays,
         layout,
@@ -200,7 +200,7 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       this.drawStripesOverlayBitmap(
         stripesOverlayPrebake,
         (4278190080 | this.resolveStripeRgb(paintColor.rgb)) >>> 0,
-        transparentBitmap3,
+        stripesOverlayShapeBitmap,
       );
     }
     return new VariableFxGenericRendererPrebake(
@@ -209,18 +209,18 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
         backgroundPrebake: transparentBitmap,
         barEndPrebake,
         barPrebake,
-        barShapePrebake: transparentBitmap2,
+        barShapePrebake: barShapeBitmap,
         foregroundPrebake,
         iconLayout,
         layout,
         overlays,
         stripesOverlayPrebake,
-        stripesOverlayShapePrebake: transparentBitmap3,
+        stripesOverlayShapePrebake: stripesOverlayShapeBitmap,
       },
       () => {
         transparentBitmap.dispose();
-        transparentBitmap2.dispose();
-        transparentBitmap3.dispose();
+        barShapeBitmap.dispose();
+        stripesOverlayShapeBitmap.dispose();
         barPrebake?.dispose();
         barEndPrebake?.dispose();
         foregroundPrebake?.dispose();

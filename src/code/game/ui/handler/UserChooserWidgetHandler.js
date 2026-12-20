@@ -13,10 +13,10 @@ var UserChooserWidgetHandler = class {
   }
   set container(container) {
     if (this._container?.connection != null)
-      for (let t of this._messageEvents) this._container.connection.removeMessageEvent(t);
+      for (let messageEvent of this._messageEvents) this._container.connection.removeMessageEvent(messageEvent);
     this._container = container;
     if (this._container?.connection != null)
-      for (let t of this._messageEvents) this._container.connection.addMessageEvent(t);
+      for (let messageEvent of this._messageEvents) this._container.connection.addMessageEvent(messageEvent);
   }
   dispose() {
     if (!this.disposed) {

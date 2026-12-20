@@ -81,10 +81,10 @@ var ExtensionView = class ExtensionView {
       this._disposed = true;
     }
   }
-  attachExtension(extensionId, windowModel, index = -1, a = null) {
+  attachExtension(extensionId, windowModel, index = -1, insertBeforeNames = null) {
     if (!(this._disposed || this._items.getValue(extensionId) != null)) {
       this._items.add(extensionId, windowModel);
-      index = a != null ? this.resolveIndex(a) : index;
+      index = insertBeforeNames != null ? this.resolveIndex(insertBeforeNames) : index;
       if (index === -1) {
         this._extensionWindows.push(windowModel);
       } else {
@@ -190,8 +190,9 @@ var ExtensionView = class ExtensionView {
     let index = this._items.getValues().indexOf(windowModel);
     return index >= 0 ? (this._items.getKeys()[index] ?? "") : "";
   }
-  resolveIndex(e) {
-    for (let i = 0; i < this._extensionWindows.length; i++) if (e.includes(this._extensionWindows[i].name)) return i;
+  resolveIndex(insertBeforeNames) {
+    for (let i = 0; i < this._extensionWindows.length; i++)
+      if (insertBeforeNames.includes(this._extensionWindows[i].name)) return i;
     return -1;
   }
   queueResizeEvent() {

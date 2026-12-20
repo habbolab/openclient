@@ -24,31 +24,31 @@ var RoomPlaneData = class RoomPlaneData {
     this._rightSide.assign(rightSide);
     this._type = type;
     if (leftSide != null && rightSide != null) {
-      let o = Vector3d.crossProduct(leftSide, rightSide);
-      if (o != null) {
-        this._normal = o;
+      let normal = Vector3d.crossProduct(leftSide, rightSide);
+      if (normal != null) {
+        this._normal = normal;
         let directionX = 0;
         let directionY = 0;
         let directionZ = 0;
-        if (o.x !== 0 || o.y !== 0) {
-          directionX = 360 + (Math.atan2(o.y, o.x) / Math.PI) * 180;
+        if (normal.x !== 0 || normal.y !== 0) {
+          directionX = 360 + (Math.atan2(normal.y, normal.x) / Math.PI) * 180;
           if (directionX >= 360) {
             directionX -= 360;
           }
-          let horizontalLength = Math.sqrt(o.x * o.x + o.y * o.y);
-          directionY = 360 + (Math.atan2(o.z, horizontalLength) / Math.PI) * 180;
+          let horizontalLength = Math.sqrt(normal.x * normal.x + normal.y * normal.y);
+          directionY = 360 + (Math.atan2(normal.z, horizontalLength) / Math.PI) * 180;
           if (directionY >= 360) {
             directionY -= 360;
           }
-        } else directionY = o.z < 0 ? 90 : 270;
+        } else directionY = normal.z < 0 ? 90 : 270;
         this._normalDirection = new Vector3d(directionX, directionY, directionZ);
       }
     }
     if (secondaryNormals != null && secondaryNormals.length > 0) {
-      for (let o of secondaryNormals)
-        if (o != null && o.length > 0) {
+      for (let secondaryNormal of secondaryNormals)
+        if (secondaryNormal != null && secondaryNormal.length > 0) {
           let vector3d = new Vector3d();
-          vector3d.assign(o);
+          vector3d.assign(secondaryNormal);
           vector3d.mul(1 / vector3d.length);
           this._secondaryNormals.push(vector3d);
         }

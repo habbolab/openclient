@@ -87,9 +87,9 @@ var TalentPromoCtrl = class TalentPromoCtrl {
     }
   }
   setText(textName) {
-    let childByName = this._window?.findChildByName(textName + "_txt");
-    if (childByName != null) {
-      childByName.caption = "${talentpromo." + this.promotedTalentTrack + "." + textName + "}";
+    let textField = this._window?.findChildByName(textName + "_txt");
+    if (textField != null) {
+      textField.caption = "${talentpromo." + this.promotedTalentTrack + "." + textName + "}";
     }
   }
   prepareWindow() {

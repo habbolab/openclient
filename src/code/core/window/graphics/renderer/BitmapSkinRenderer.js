@@ -23,15 +23,15 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
   constructor(name) {
     super(name);
   }
-  parse(soundAsset, t, assetLibraryCollection) {
-    BitmapSkinParser.parseSkinDescription(soundAsset.content, t, this, this.name, assetLibraryCollection);
+  parse(soundAsset, statesXml, assetLibraryCollection) {
+    BitmapSkinParser.parseSkinDescription(soundAsset.content, statesXml, this, this.name, assetLibraryCollection);
   }
   dispose() {
     if (!this.disposed) {
       super.dispose();
-      for (let e of this._templateBitmapCache.values()) e.dispose();
+      for (let templateBitmap of this._templateBitmapCache.values()) templateBitmap.dispose();
       this._templateBitmapCache.clear();
-      for (let e of this._bitmapCache.values()) e.dispose();
+      for (let bitmap of this._bitmapCache.values()) bitmap.dispose();
       this._bitmapCache.clear();
       this._renderKeyUseCounts.clear();
     }
@@ -39,7 +39,7 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
   isStateDrawable(state) {
     return this.getTemplateByState(state) != null;
   }
-  draw(windowModel, bitmapData, rectangle, state, s) {
+  draw(windowModel, bitmapData, rectangle, state, unused) {
     measureResizeProfile("BitmapSkinRenderer.draw", () => {
       let skinLayout = this.getLayoutByState(state);
       let skinTemplate = this.getTemplateByState(state);
@@ -145,20 +145,25 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
       let cacheKey = `${entityName}@${skinTemplate.name}`;
       let cachedBitmap = this._templateBitmapCache.get(cacheKey);
       if (cachedBitmap != null) return cachedBitmap;
-      let childByName = skinTemplate.getChildByName(entityName);
-      if (childByName == null) throw new Error(`Template entity ${entityName} not found!`);
+      let templateEntity = skinTemplate.getChildByName(entityName);
+      if (templateEntity == null) throw new Error(`Template entity ${entityName} not found!`);
       let asset = skinTemplate.asset;
       if (asset == null) throw new Error(`Template ${skinTemplate.name} has no asset!`);
       let content = asset.content;
       if (!(content instanceof BitmapData)) throw new Error(`Asset ${asset} not found or not bitmap data!`);
-      let trackedBitmapData = new TrackedBitmapData(this, childByName.region.width, childByName.region.height, true);
+      let trackedBitmapData = new TrackedBitmapData(
+        this,
+        templateEntity.region.width,
+        templateEntity.region.height,
+        true,
+      );
       recordResizeProfileSample(
         "BitmapSkinRenderer.getBitmapFromCache.bytes",
         trackedBitmapData.width * trackedBitmapData.height * 4,
         "byAllocationOwner",
         this.constructor.name,
       );
-      trackedBitmapData.copyPixels(content, childByName.region, BitmapSkinRenderer.TOP_LEFT);
+      trackedBitmapData.copyPixels(content, templateEntity.region, BitmapSkinRenderer.TOP_LEFT);
       this._templateBitmapCache.set(cacheKey, trackedBitmapData);
       return trackedBitmapData;
     });
@@ -180,22 +185,22 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
         layoutEntity.colorize &&
         layoutEntity.colorizeMethod === SkinLayoutEntity.COLORIZE_METHOD_HSV_LAYER
       ) {
-        let v = entityBitmap.clone();
+        let colorizedBitmap = entityBitmap.clone();
         HsvLayerColor.configureTransform(this._colorTransform, windowModel.color, layoutEntity.shade);
-        v.colorTransform(v.rect, this._colorTransform);
-        entityBitmap = v;
+        colorizedBitmap.colorTransform(colorizedBitmap.rect, this._colorTransform);
+        entityBitmap = colorizedBitmap;
         ownsBitmap = true;
         if (colorizeWindow) {
           this.configureWindowColorTransform(windowModel.color);
         }
       } else if (colorizeWindow && layoutEntity.colorize) {
-        let v = entityBitmap.clone();
-        v.colorTransform(v.rect, this._colorTransform);
-        entityBitmap = v;
+        let colorizedBitmap = entityBitmap.clone();
+        colorizedBitmap.colorTransform(colorizedBitmap.rect, this._colorTransform);
+        entityBitmap = colorizedBitmap;
         ownsBitmap = true;
       }
       try {
-        let v = false;
+        let stretchesHorizontally = false;
         let stretchesVertically = false;
         BitmapSkinRenderer.REGION.x = (layoutEntity.region?.x ?? 0) + rectangle.x;
         BitmapSkinRenderer.REGION.y = (layoutEntity.region?.y ?? 0) + rectangle.y;
@@ -208,7 +213,7 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
             layoutEntity.scaleH === SkinLayoutEntity.SCALE_TYPE_STRECH ||
             layoutEntity.scaleH === SkinLayoutEntity.SCALE_TYPE_TILED
           ) {
-            v = true;
+            stretchesHorizontally = true;
             BitmapSkinRenderer.REGION.right += widthDelta;
           } else {
             if (layoutEntity.scaleH === SkinLayoutEntity.SCALE_TYPE_CENTER) {
@@ -232,40 +237,40 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
           }
         }
         if (BitmapSkinRenderer.REGION.width < 1 || BitmapSkinRenderer.REGION.height < 1) continue;
-        if (!v && !stretchesVertically) {
-          let I = __name(() => {
+        if (!stretchesHorizontally && !stretchesVertically) {
+          let copyStatic = __name(() => {
             bitmapData.copyPixels(entityBitmap, entityBitmap.rect, BitmapSkinRenderer.REGION.topLeft, null, null, true);
           }, "copyTopLeftRegion");
           if (withNameSuffix != null) {
             measureResizeProfile(
               "BitmapSkinRenderer.draw.copyStatic",
-              I,
+              copyStatic,
               "byPhaseWindow",
               withNameSuffix(`BitmapSkinRenderer.draw.copyStatic.${layoutEntity.name}`),
             );
           } else {
-            I();
+            copyStatic();
           }
         } else if (
           layoutEntity.scaleV === SkinLayoutEntity.SCALE_TYPE_TILED ||
           layoutEntity.scaleH === SkinLayoutEntity.SCALE_TYPE_TILED
         ) {
-          let I = __name(
+          let drawTiledEntity = __name(
             () => this.drawTiled(entityBitmap, bitmapData, BitmapSkinRenderer.REGION, null),
             "drawTiledEntity",
           );
           if (withNameSuffix != null) {
             measureResizeProfile(
               "BitmapSkinRenderer.draw.drawTiledEntity",
-              I,
+              drawTiledEntity,
               "byPhaseWindow",
               withNameSuffix(`BitmapSkinRenderer.draw.drawTiledEntity.${scaleKey}.${layoutEntity.name}`),
             );
           } else {
-            I();
+            drawTiledEntity();
           }
         } else if (entityBitmap.width === 1 && entityBitmap.height === 1) {
-          let I = __name(() => {
+          let scaleSinglePixel = __name(() => {
             this._transform.a = BitmapSkinRenderer.REGION.width;
             this._transform.b = 0;
             this._transform.c = 0;
@@ -277,27 +282,27 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
           if (withNameSuffix != null) {
             measureResizeProfile(
               "BitmapSkinRenderer.draw.scaleSinglePixel",
-              I,
+              scaleSinglePixel,
               "byPhaseWindow",
               withNameSuffix(`BitmapSkinRenderer.draw.scaleSinglePixel.${scaleKey}.${layoutEntity.name}`),
             );
           } else {
-            I();
+            scaleSinglePixel();
           }
         } else {
-          let I = __name(
+          let drawScaledEntity = __name(
             () => this.drawScaled(entityBitmap, bitmapData, BitmapSkinRenderer.REGION, null),
             "drawScaledEntity",
           );
           if (withNameSuffix != null) {
             measureResizeProfile(
               "BitmapSkinRenderer.draw.drawScaledEntity",
-              I,
+              drawScaledEntity,
               "byPhaseWindow",
               withNameSuffix(`BitmapSkinRenderer.draw.drawScaledEntity.${scaleKey}.${layoutEntity.name}`),
             );
           } else {
-            I();
+            drawScaledEntity();
           }
         }
       } finally {
@@ -368,7 +373,7 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
       let remainderHeight = region.height % height;
       let flashPoint = new FlashPoint(region.x, region.y);
       let flashRectangle = new FlashRectangle(0, 0, remainderWidth, bitmap.height);
-      let flashRectangle2 = new FlashRectangle(0, 0, bitmap.width, remainderHeight);
+      let bottomRemainderRect = new FlashRectangle(0, 0, bitmap.width, remainderHeight);
       for (let i = 0; i < rowCount; i++) {
         flashPoint.x = region.x;
         for (let j = 0; j < columnCount; j++) {
@@ -408,7 +413,7 @@ var BitmapSkinRenderer = class BitmapSkinRenderer extends SkinRenderer {
               new FlashRectangle(flashPoint.x, flashPoint.y, bitmap.width, remainderHeight),
             );
           } else {
-            bitmapData.copyPixels(bitmap, flashRectangle2, flashPoint, null, null, true);
+            bitmapData.copyPixels(bitmap, bottomRemainderRect, flashPoint, null, null, true);
           }
           flashPoint.x += width;
         }

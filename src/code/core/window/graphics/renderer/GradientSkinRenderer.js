@@ -33,7 +33,7 @@ var GradientSkinRenderer = class GradientSkinRenderer extends SkinRenderer {
     let alpha = (color >>> 24) & 255;
     return alpha === 0 ? 1 : alpha / 255;
   }
-  draw(windowModel, bitmapData, rectangle, state, s) {
+  draw(windowModel, bitmapData, rectangle, state, unused) {
     if (!(!(windowModel instanceof GradientController) || rectangle.width <= 0 || rectangle.height <= 0)) {
       GradientSkinRenderer.drawGradient(
         bitmapData,

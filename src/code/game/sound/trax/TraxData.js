@@ -10,19 +10,19 @@ var TraxData = class {
     let channelParts;
     if (lastPart.indexOf("meta") !== -1) {
       let metaEntries = lastPart.split(";");
-      for (let o of metaEntries) {
-        let [d = "", c = ""] = String(o).split(",");
-        this._metaData.add(d, c);
+      for (let metaEntry of metaEntries) {
+        let [metaKey = "", metaValue = ""] = String(metaEntry).split(",");
+        this._metaData.add(metaKey, metaValue);
       }
       channelParts = parts.slice(0, parts.length - 1);
     } else channelParts = parts;
     for (let i = 0; i < channelParts.length / 2; i++) {
-      let o = channelParts[i * 2]?.toString() ?? "";
-      if (o.length === 0) continue;
-      let d = Number.parseInt(o, 10);
-      let c = (channelParts[i * 2 + 1]?.toString() ?? "").split(";");
-      let traxChannel = new TraxChannel(d);
-      for (let itemString of c) {
+      let channelIdText = channelParts[i * 2]?.toString() ?? "";
+      if (channelIdText.length === 0) continue;
+      let channelId = Number.parseInt(channelIdText, 10);
+      let itemStrings = (channelParts[i * 2 + 1]?.toString() ?? "").split(";");
+      let traxChannel = new TraxChannel(channelId);
+      for (let itemString of itemStrings) {
         let itemParts = itemString.toString().split(",");
         if (itemParts.length !== 2) return;
         let sampleId = Number.parseInt(itemParts[0] ?? "0", 10);

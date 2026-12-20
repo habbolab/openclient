@@ -96,23 +96,23 @@ var SeparatorWidget = class SeparatorWidget {
     }
     this._canvasBitmap.lock();
     this._canvasBitmap.fillRect(new FlashRectangle(0, 0, this._canvas.width, this._canvas.height), 0);
-    let assetByName = this._windowManager?.assets.getAssetByName(
+    let borderAsset = this._windowManager?.assets.getAssetByName(
       this._vertical ? SeparatorWidget.BORDER_IMAGE_VERTICAL : SeparatorWidget.BORDER_IMAGE_HORIZONTAL,
     );
-    let content = assetByName?.content;
-    if (assetByName != null && content != null) {
+    let content = borderAsset?.content;
+    if (borderAsset != null && content != null) {
       let position = this._vertical
         ? new FlashPoint(Math.trunc(this._canvas.width / 2) - 1, 0)
         : new FlashPoint(0, Math.trunc(this._canvas.height / 2) - 1);
       if (this._vertical)
         for (; position.y < this._canvas.height;) {
-          this._canvasBitmap.copyPixels(content, assetByName.rectangle, position);
-          position.y += assetByName.rectangle.height;
+          this._canvasBitmap.copyPixels(content, borderAsset.rectangle, position);
+          position.y += borderAsset.rectangle.height;
         }
       else
         for (; position.x < this._canvas.width;) {
-          this._canvasBitmap.copyPixels(content, assetByName.rectangle, position);
-          position.x += assetByName.rectangle.width;
+          this._canvasBitmap.copyPixels(content, borderAsset.rectangle, position);
+          position.x += borderAsset.rectangle.width;
         }
     }
     for (let i = 0; i < this._children.numChildren; i++) {

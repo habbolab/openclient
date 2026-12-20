@@ -51,8 +51,8 @@ var GuildMemberData = class GuildMemberData {
     GuildMemberData.removeFromArray(userId, this.entries);
     this._entriesByUserId.delete(userId);
   }
-  _rde1a57a0731286(e) {
-    let member = this.entries.find((entry) => entry.invited && entry._reaf86645649809 === e);
+  _rde1a57a0731286(invitationId) {
+    let member = this.entries.find((entry) => entry.invited && entry._reaf86645649809 === invitationId);
     return member == null
       ? false
       : (this.remove(member.userId), (this._totalEntries = Math.max(0, this._totalEntries - 1)), true);

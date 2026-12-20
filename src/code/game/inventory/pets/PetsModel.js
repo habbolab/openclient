@@ -104,19 +104,19 @@ var PetsModel = class {
       this.requestPetInventory();
       return;
     }
-    for (let t of this._pets.getKeys())
-      if (map.getValue(t) == null) {
-        this._pets.remove(t);
-        this._cachedPetRooms.delete(t);
-        this._view?.removePet(t);
+    for (let petId of this._pets.getKeys())
+      if (map.getValue(petId) == null) {
+        this._pets.remove(petId);
+        this._cachedPetRooms.delete(petId);
+        this._view?.removePet(petId);
       }
-    for (let t of map.getValues()) {
-      if (t.room == null) {
-        t.room = this.resolveCurrentRoom(t) ?? this._cachedPetRooms.get(t.id) ?? null;
+    for (let pet of map.getValues()) {
+      if (pet.room == null) {
+        pet.room = this.resolveCurrentRoom(pet) ?? this._cachedPetRooms.get(pet.id) ?? null;
       } else {
-        this._cachedPetRooms.delete(t.id);
+        this._cachedPetRooms.delete(pet.id);
       }
-      this.addOrUpdatePet(t);
+      this.addOrUpdatePet(pet);
     }
     this._controller?.setInventoryCategoryInit(InventoryCategory.PETS);
     this.setListInitialized();

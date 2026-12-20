@@ -9,10 +9,10 @@ var ParticleBuffer = class {
     let properties = options.properties;
     let staticStrideBytes = 0;
     let dynamicStrideBytes = 0;
-    for (let l in properties) {
-      let b = properties[l];
-      let attributeInfoFromFormat = getAttributeInfoFromFormat(b.format);
-      if (b.dynamic) {
+    for (let propertyName in properties) {
+      let property = properties[propertyName];
+      let attributeInfoFromFormat = getAttributeInfoFromFormat(property.format);
+      if (property.dynamic) {
         dynamicStrideBytes += attributeInfoFromFormat.stride;
       } else {
         staticStrideBytes += attributeInfoFromFormat.stride;
@@ -38,23 +38,23 @@ var ParticleBuffer = class {
       shrinkToFit: false,
       usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
     });
-    for (let l in properties) {
-      let b = properties[l];
-      let attributeInfoFromFormat = getAttributeInfoFromFormat(b.format);
-      if (b.dynamic) {
-        geometry.addAttribute(b.attributeName, {
+    for (let propertyName in properties) {
+      let property = properties[propertyName];
+      let attributeInfoFromFormat = getAttributeInfoFromFormat(property.format);
+      if (property.dynamic) {
+        geometry.addAttribute(property.attributeName, {
           buffer: this._dynamicBuffer,
           stride: this._dynamicStride * 4,
           offset: dynamicOffset * 4,
-          format: b.format,
+          format: property.format,
         });
         dynamicOffset += attributeInfoFromFormat.size;
       } else {
-        geometry.addAttribute(b.attributeName, {
+        geometry.addAttribute(property.attributeName, {
           buffer: this._staticBuffer,
           stride: this._staticStride * 4,
           offset: staticOffset * 4,
-          format: b.format,
+          format: property.format,
         });
         staticOffset += attributeInfoFromFormat.size;
       }

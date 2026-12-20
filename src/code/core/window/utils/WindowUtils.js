@@ -23,15 +23,15 @@ var WindowUtils = class {
   static disableSection(windowModel, disable = true, disabledBlend = 0.5) {
     if (windowModel.tags.indexOf("DO_NOT_DISABLE") !== -1) return;
     let originalBlend = -1;
-    for (let c of windowModel.tags)
-      if (c.startsWith("BLEND=")) {
-        originalBlend = Number(c.substring(6));
+    for (let tag of windowModel.tags)
+      if (tag.startsWith("BLEND=")) {
+        originalBlend = Number(tag.substring(6));
       }
     if (originalBlend === -1) {
       originalBlend = this.getBlend(windowModel);
-      let c = `BLEND=${originalBlend}`;
-      if (windowModel.tags.indexOf(c) === -1) {
-        windowModel.tags.push(c);
+      let blendTag = `BLEND=${originalBlend}`;
+      if (windowModel.tags.indexOf(blendTag) === -1) {
+        windowModel.tags.push(blendTag);
       }
     }
     let targetBlend =
@@ -49,7 +49,8 @@ var WindowUtils = class {
         this.isSelectorWindow(windowModel)
       ) {
         if (this.hasChildren(windowModel))
-          for (let c of windowModel.children) this.disableSection(c, disable, hasOwnGraphicContext ? 1 : disabledBlend);
+          for (let child of windowModel.children)
+            this.disableSection(child, disable, hasOwnGraphicContext ? 1 : disabledBlend);
         else if (this.isWindowContainer(windowModel))
           for (let i = 0; i < windowModel.numChildren; i++) {
             let child = windowModel.getChildAt(i);

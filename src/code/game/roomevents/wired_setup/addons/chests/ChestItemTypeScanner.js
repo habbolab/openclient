@@ -46,8 +46,8 @@ var ChestItemTypeScanner = class ChestItemTypeScanner extends DefaultAddonType {
   readIntParamsFromForm() {
     return [this._scanningMode.selected];
   }
-  furniSelectionTitle(e) {
-    return e === 0
+  furniSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.sources.furni.title.item_types"
       : "wiredfurni.params.sources.furni.title.chests";
   }

@@ -62,9 +62,9 @@ var RoomObjectModel = class RoomObjectModel {
   getStringToStringMap(mapName) {
     let habboMap = new HabboMap();
     let stringArray = this.getStringArray(RoomObjectModel.MAP_KEYS_PREFIX + mapName);
-    let stringArray2 = this.getStringArray(RoomObjectModel.MAP_VALUES_PREFIX + mapName);
-    if (stringArray != null && stringArray2 != null && stringArray.length === stringArray2.length)
-      for (let i = 0; i < stringArray.length; i++) habboMap.add(stringArray[i], stringArray2[i]);
+    let valueArray = this.getStringArray(RoomObjectModel.MAP_VALUES_PREFIX + mapName);
+    if (stringArray != null && valueArray != null && stringArray.length === valueArray.length)
+      for (let i = 0; i < stringArray.length; i++) habboMap.add(stringArray[i], valueArray[i]);
     return habboMap;
   }
   setNumber(key, value, readOnly = false) {

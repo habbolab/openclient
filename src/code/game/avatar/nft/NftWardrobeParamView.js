@@ -29,9 +29,9 @@ var NftWardrobeParamView = class {
     }
     this._container.visible = true;
   }
-  getLocalizedCollectionName(e) {
+  getLocalizedCollectionName(contractKey) {
     let localizationKey = null;
-    switch (e) {
+    switch (contractKey) {
       case NftOutfit.collectionAvatar:
         localizationKey = "wardrobe.token.avatar.name";
         break;
@@ -46,8 +46,8 @@ var NftWardrobeParamView = class {
     }
     return this._model?.controller.manager.localization?.getLocalization(localizationKey) ?? null;
   }
-  getCollectionTextColor(e) {
-    switch (e) {
+  getCollectionTextColor(contractKey) {
+    switch (contractKey) {
       case NftOutfit.collectionAvatar:
         return 4294936611;
       case NftOutfit.collectionClothes:

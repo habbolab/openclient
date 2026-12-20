@@ -87,27 +87,27 @@ var initFillGradient = __esm(() => {
       let isReversed = deltaX < 0 || deltaY < 0;
       if (this._wrapMode === "clamp-to-edge") {
         if (deltaX < 0) {
-          let v = startX;
+          let previousStartX = startX;
           startX = endX;
-          endX = v;
+          endX = previousStartX;
           deltaX *= -1;
         }
         if (deltaY < 0) {
-          let v = startY;
+          let previousStartY = startY;
           startY = endY;
-          endY = v;
+          endY = previousStartY;
           deltaY *= -1;
         }
       }
       let colorStops = this.colorStops.length ? this.colorStops : emptyColorStops;
       let textureSize = this._textureSize;
-      let { canvas, context: canvas2 } = getCanvas(textureSize, 1);
+      let { canvas, context } = getCanvas(textureSize, 1);
       let gradient = isReversed
-        ? canvas2.createLinearGradient(this._textureSize, 0, 0, 0)
-        : canvas2.createLinearGradient(0, 0, this._textureSize, 0);
+        ? context.createLinearGradient(this._textureSize, 0, 0, 0)
+        : context.createLinearGradient(0, 0, this._textureSize, 0);
       addColorStops(gradient, colorStops);
-      canvas2.fillStyle = gradient;
-      canvas2.fillRect(0, 0, textureSize, 1);
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, textureSize, 1);
       this.texture = new Texture({ source: new ImageSource({ resource: canvas, addressMode: this._wrapMode }) });
       let length = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
       let angle = Math.atan2(deltaY, deltaX);
@@ -134,33 +134,33 @@ var initFillGradient = __esm(() => {
       if (this.texture) return;
       let colorStops = this.colorStops.length ? this.colorStops : emptyColorStops;
       let textureSize = this._textureSize;
-      let { canvas, context: canvas2 } = getCanvas(textureSize, textureSize);
-      let { x: center, y: center2 } = this.center;
-      let { x: outerCenter, y: outerCenter2 } = this.outerCenter;
+      let { canvas, context } = getCanvas(textureSize, textureSize);
+      let { x: center, y: centerY } = this.center;
+      let { x: outerCenter, y: outerCenterY } = this.outerCenter;
       let innerRadius = this.innerRadius;
       let outerRadius = this.outerRadius;
       let outerLeft = outerCenter - outerRadius;
-      let outerTop = outerCenter2 - outerRadius;
+      let outerTop = outerCenterY - outerRadius;
       let textureScale = textureSize / (outerRadius * 2);
       let scaledCenterX = (center - outerLeft) * textureScale;
-      let scaledCenterY = (center2 - outerTop) * textureScale;
-      let radialGradient = canvas2.createRadialGradient(
+      let scaledCenterY = (centerY - outerTop) * textureScale;
+      let radialGradient = context.createRadialGradient(
         scaledCenterX,
         scaledCenterY,
         innerRadius * textureScale,
         (outerCenter - outerLeft) * textureScale,
-        (outerCenter2 - outerTop) * textureScale,
+        (outerCenterY - outerTop) * textureScale,
         outerRadius * textureScale,
       );
       addColorStops(radialGradient, colorStops);
-      canvas2.fillStyle = colorStops[colorStops.length - 1].color;
-      canvas2.fillRect(0, 0, textureSize, textureSize);
-      canvas2.fillStyle = radialGradient;
-      canvas2.translate(scaledCenterX, scaledCenterY);
-      canvas2.rotate(this.rotation);
-      canvas2.scale(1, this.scale);
-      canvas2.translate(-scaledCenterX, -scaledCenterY);
-      canvas2.fillRect(0, 0, textureSize, textureSize);
+      context.fillStyle = colorStops[colorStops.length - 1].color;
+      context.fillRect(0, 0, textureSize, textureSize);
+      context.fillStyle = radialGradient;
+      context.translate(scaledCenterX, scaledCenterY);
+      context.rotate(this.rotation);
+      context.scale(1, this.scale);
+      context.translate(-scaledCenterX, -scaledCenterY);
+      context.fillRect(0, 0, textureSize, textureSize);
       this.texture = new Texture({ source: new ImageSource({ resource: canvas, addressMode: this._wrapMode }) });
       let matrix = new Matrix();
       if (this.textureSpace === "local") {

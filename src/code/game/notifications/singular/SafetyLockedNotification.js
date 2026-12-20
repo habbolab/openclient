@@ -9,7 +9,7 @@ var SafetyLockedNotification = class SafetyLockedNotification {
   _catalog;
   _toolbar;
   _linkText = null;
-  constructor(e, assetLibraryCollection, windowManagerComponent, catalog, toolbar) {
+  constructor(userId, assetLibraryCollection, windowManagerComponent, catalog, toolbar) {
     if (assetLibraryCollection == null || windowManagerComponent == null || catalog == null) {
       this._catalog = null;
       this._toolbar = null;

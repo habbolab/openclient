@@ -2,7 +2,7 @@ var BlankStyle = class {
   static {
     __name(this, "BlankStyle");
   }
-  getNewBackgroundSprite(e = 16777215) {
+  getNewBackgroundSprite(tintColor = 16777215) {
     let flashSprite = new FlashSprite();
     flashSprite.graphics.clear();
     flashSprite.graphics.beginFill(0, 0);
@@ -36,10 +36,10 @@ var BlankStyle = class {
   get faceOffset() {
     return null;
   }
-  getEmblem(e = false) {
+  getEmblem(isMultiline = false) {
     return null;
   }
-  getEmblemOffset(e = false) {
+  getEmblemOffset(isMultiline = false) {
     return null;
   }
   get isAnonymous() {

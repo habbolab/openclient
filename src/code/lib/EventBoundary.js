@@ -284,32 +284,32 @@ var initEventBoundary = __esm(() => {
       let trackedData = this.trackingData(from.pointerId);
       let mountedTarget = this.findMountedTarget(trackedData.overTargets);
       if (trackedData.overTargets?.length > 0 && mountedTarget !== pointerEvent.target) {
-        let c = from.type === "mousemove" ? "mouseout" : "pointerout";
-        let pointerEvent2 = this.createPointerEvent(from, c, mountedTarget);
-        this.dispatchEvent(pointerEvent2, "pointerout");
+        let outType = from.type === "mousemove" ? "mouseout" : "pointerout";
+        let outEvent = this.createPointerEvent(from, outType, mountedTarget);
+        this.dispatchEvent(outEvent, "pointerout");
         if (isMouseOrPen) {
-          this.dispatchEvent(pointerEvent2, "mouseout");
+          this.dispatchEvent(outEvent, "mouseout");
         }
         if (!pointerEvent.composedPath().includes(mountedTarget)) {
-          let pointerEvent2 = this.createPointerEvent(from, "pointerleave", mountedTarget);
+          let leaveEvent = this.createPointerEvent(from, "pointerleave", mountedTarget);
           for (
-            pointerEvent2.eventPhase = pointerEvent2.AT_TARGET;
-            pointerEvent2.target && !pointerEvent.composedPath().includes(pointerEvent2.target);
+            leaveEvent.eventPhase = leaveEvent.AT_TARGET;
+            leaveEvent.target && !pointerEvent.composedPath().includes(leaveEvent.target);
           ) {
-            pointerEvent2.currentTarget = pointerEvent2.target;
-            this.notifyTarget(pointerEvent2);
+            leaveEvent.currentTarget = leaveEvent.target;
+            this.notifyTarget(leaveEvent);
             if (isMouseOrPen) {
-              this.notifyTarget(pointerEvent2, "mouseleave");
+              this.notifyTarget(leaveEvent, "mouseleave");
             }
-            pointerEvent2.target = pointerEvent2.target.parent;
+            leaveEvent.target = leaveEvent.target.parent;
           }
-          this.freeEvent(pointerEvent2);
+          this.freeEvent(leaveEvent);
         }
-        this.freeEvent(pointerEvent2);
+        this.freeEvent(outEvent);
       }
       if (mountedTarget !== pointerEvent.target) {
-        let c = from.type === "mousemove" ? "mouseover" : "pointerover";
-        let overEvent = this.clonePointerEvent(pointerEvent, c);
+        let overType = from.type === "mousemove" ? "mouseover" : "pointerover";
+        let overEvent = this.clonePointerEvent(pointerEvent, overType);
         this.dispatchEvent(overEvent, "pointerover");
         if (isMouseOrPen) {
           this.dispatchEvent(overEvent, "mouseover");
@@ -418,21 +418,21 @@ var initEventBoundary = __esm(() => {
         if (isMouseOrPen) {
           this.dispatchEvent(pointerEvent, "mouseout");
         }
-        let pointerEvent2 = this.createPointerEvent(from, "pointerleave", mountedTarget);
+        let leaveEvent = this.createPointerEvent(from, "pointerleave", mountedTarget);
         for (
-          pointerEvent2.eventPhase = pointerEvent2.AT_TARGET;
-          pointerEvent2.target && pointerEvent2.target !== this.rootTarget.parent;
+          leaveEvent.eventPhase = leaveEvent.AT_TARGET;
+          leaveEvent.target && leaveEvent.target !== this.rootTarget.parent;
         ) {
-          pointerEvent2.currentTarget = pointerEvent2.target;
-          this.notifyTarget(pointerEvent2);
+          leaveEvent.currentTarget = leaveEvent.target;
+          this.notifyTarget(leaveEvent);
           if (isMouseOrPen) {
-            this.notifyTarget(pointerEvent2, "mouseleave");
+            this.notifyTarget(leaveEvent, "mouseleave");
           }
-          pointerEvent2.target = pointerEvent2.target.parent;
+          leaveEvent.target = leaveEvent.target.parent;
         }
         trackedData.overTargets = null;
         this.freeEvent(pointerEvent);
-        this.freeEvent(pointerEvent2);
+        this.freeEvent(leaveEvent);
       }
       this.cursor = null;
     }
@@ -446,51 +446,51 @@ var initEventBoundary = __esm(() => {
       this.dispatchEvent(pointerEvent, "pointerup");
       if (pointerEvent.pointerType === "touch") this.dispatchEvent(pointerEvent, "touchend");
       else if (pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen") {
-        let d = pointerEvent.button === 2;
-        this.dispatchEvent(pointerEvent, d ? "rightup" : "mouseup");
+        let isRightButton = pointerEvent.button === 2;
+        this.dispatchEvent(pointerEvent, isRightButton ? "rightup" : "mouseup");
       }
       let trackedData = this.trackingData(from.pointerId);
       let mountedTarget = this.findMountedTarget(trackedData.pressTargetsByButton[from.button]);
       let clickTarget = mountedTarget;
       if (mountedTarget && !pointerEvent.composedPath().includes(mountedTarget)) {
-        let d = mountedTarget;
-        for (; d && !pointerEvent.composedPath().includes(d);) {
-          pointerEvent.currentTarget = d;
+        let outsideTarget = mountedTarget;
+        for (; outsideTarget && !pointerEvent.composedPath().includes(outsideTarget);) {
+          pointerEvent.currentTarget = outsideTarget;
           this.notifyTarget(pointerEvent, "pointerupoutside");
           if (pointerEvent.pointerType === "touch") this.notifyTarget(pointerEvent, "touchendoutside");
           else if (pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen") {
-            let c = pointerEvent.button === 2;
-            this.notifyTarget(pointerEvent, c ? "rightupoutside" : "mouseupoutside");
+            let isRightButtonOutside = pointerEvent.button === 2;
+            this.notifyTarget(pointerEvent, isRightButtonOutside ? "rightupoutside" : "mouseupoutside");
           }
-          d = d.parent;
+          outsideTarget = outsideTarget.parent;
         }
         delete trackedData.pressTargetsByButton[from.button];
-        clickTarget = d;
+        clickTarget = outsideTarget;
       }
       if (clickTarget) {
-        let d = this.clonePointerEvent(pointerEvent, "click");
-        d.target = clickTarget;
-        d.path = null;
+        let clickEvent = this.clonePointerEvent(pointerEvent, "click");
+        clickEvent.target = clickTarget;
+        clickEvent.path = null;
         if (!trackedData.clicksByButton[from.button]) {
-          trackedData.clicksByButton[from.button] = { clickCount: 0, target: d.target, timeStamp: now };
+          trackedData.clicksByButton[from.button] = { clickCount: 0, target: clickEvent.target, timeStamp: now };
         }
-        let c = trackedData.clicksByButton[from.button];
-        if (c.target === d.target && now - c.timeStamp < 200) {
-          ++c.clickCount;
+        let clickRecord = trackedData.clicksByButton[from.button];
+        if (clickRecord.target === clickEvent.target && now - clickRecord.timeStamp < 200) {
+          ++clickRecord.clickCount;
         } else {
-          c.clickCount = 1;
+          clickRecord.clickCount = 1;
         }
-        c.target = d.target;
-        c.timeStamp = now;
-        d.detail = c.clickCount;
-        if (d.pointerType === "mouse") {
-          let isRightButton = d.button === 2;
-          this.dispatchEvent(d, isRightButton ? "rightclick" : "click");
-        } else if (d.pointerType === "touch") {
-          this.dispatchEvent(d, "tap");
+        clickRecord.target = clickEvent.target;
+        clickRecord.timeStamp = now;
+        clickEvent.detail = clickRecord.clickCount;
+        if (clickEvent.pointerType === "mouse") {
+          let isRightButton = clickEvent.button === 2;
+          this.dispatchEvent(clickEvent, isRightButton ? "rightclick" : "click");
+        } else if (clickEvent.pointerType === "touch") {
+          this.dispatchEvent(clickEvent, "tap");
         }
-        this.dispatchEvent(d, "pointertap");
-        this.freeEvent(d);
+        this.dispatchEvent(clickEvent, "pointertap");
+        this.freeEvent(clickEvent);
       }
       this.freeEvent(pointerEvent);
     }

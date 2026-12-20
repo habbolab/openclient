@@ -56,10 +56,10 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     this.requestCommunityGoalProgress();
     this.refreshContent();
   }
-  update(e) {
-    this._meterDelayElapsedMs += e;
+  update(elapsedMs) {
+    this._meterDelayElapsedMs += elapsedMs;
     if (this._meterDelayElapsedMs > CommunityGoalWidget.METER_INITIAL_DELAY_MS) {
-      this._buildupProgress += e / CommunityGoalWidget.METER_BUILDUP_TIME_MS;
+      this._buildupProgress += elapsedMs / CommunityGoalWidget.METER_BUILDUP_TIME_MS;
       if (this._buildupProgress > 1) {
         this._buildupProgress = 1;
         this._landingView?.removeUpdateReceiver(this);
@@ -99,9 +99,9 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     }
   }
   setCampaignLocalization(elementName, keyPrefix) {
-    let childByName = this._goalContainer?.findChildByName(elementName);
-    if (childByName != null && this._communityProgress != null) {
-      childByName.caption = "${" + keyPrefix + "." + this._communityProgress.goalCode + "}";
+    let element = this._goalContainer?.findChildByName(elementName);
+    if (element != null && this._communityProgress != null) {
+      element.caption = "${" + keyPrefix + "." + this._communityProgress.goalCode + "}";
     }
   }
   campaignizeMeterElementAssetUri(windowModel) {

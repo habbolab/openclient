@@ -41,14 +41,14 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
       new RadioButtonParam(0, "${wiredfurni.params.set_furni_transparency.visible}"),
       new RadioButtonParam(100, "${wiredfurni.params.set_furni_transparency.invisible}"),
     ]);
-    let section2 = presetManager.createSection(
+    let visibilitySection = presetManager.createSection(
       "${wiredfurni.params.set_furni_transparency.visibility}",
       this._visibilityGroup,
     );
     this._allowClickThrough = presetManager.createCheckboxOption(
       new CheckboxOptionParam("${wiredfurni.params.set_furni_transparency.allow_click_through}"),
     );
-    let section3 = presetManager.createSection(
+    let clickHandlingSection = presetManager.createSection(
       "${wiredfurni.params.set_furni_transparency.click_handling}",
       this._allowClickThrough,
     );
@@ -78,8 +78,8 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
     );
     wiredUIBuilder.addElements(
       section,
-      section2,
-      section3,
+      visibilitySection,
+      clickHandlingSection,
       presetManager.createSection("${wiredfurni.params.set_furni_transparency.easing}", this._easingDropdown),
     );
   }

@@ -150,34 +150,40 @@ function namesPlugin(colordClass, parsers) {
     olive: "#808000",
   };
   var hexToName = {};
-  for (var a in namedColors) hexToName[namedColors[a]] = a;
+  for (var colorName in namedColors) hexToName[namedColors[colorName]] = colorName;
   var rgbCache = {};
-  colordClass.prototype.toName = function (o) {
+  colordClass.prototype.toName = function (options) {
     if (!(this.rgba.a || this.rgba.r || this.rgba.g || this.rgba.b)) return "transparent";
-    var d;
-    var c;
-    var f = hexToName[this.toHex()];
-    if (f) return f;
-    if (o?.closest) {
-      var l = this.toRgb();
-      var b = 1 / 0;
-      var _ = "black";
-      if (!rgbCache.length) for (var u in namedColors) rgbCache[u] = new colordClass(namedColors[u]).toRgb();
-      for (var p in namedColors) {
-        var m = ((d = l), (c = rgbCache[p]), Math.pow(d.r - c.r, 2) + Math.pow(d.g - c.g, 2) + Math.pow(d.b - c.b, 2));
-        if (m < b) {
-          b = m;
-          _ = p;
+    var currentRgb;
+    var candidateRgb;
+    var exactName = hexToName[this.toHex()];
+    if (exactName) return exactName;
+    if (options?.closest) {
+      var rgb = this.toRgb();
+      var minDistance = 1 / 0;
+      var closestName = "black";
+      if (!rgbCache.length)
+        for (var nameKey in namedColors) rgbCache[nameKey] = new colordClass(namedColors[nameKey]).toRgb();
+      for (var candidateName in namedColors) {
+        var distance =
+          ((currentRgb = rgb),
+          (candidateRgb = rgbCache[candidateName]),
+          Math.pow(currentRgb.r - candidateRgb.r, 2) +
+            Math.pow(currentRgb.g - candidateRgb.g, 2) +
+            Math.pow(currentRgb.b - candidateRgb.b, 2));
+        if (distance < minDistance) {
+          minDistance = distance;
+          closestName = candidateName;
         }
       }
-      return _;
+      return closestName;
     }
   };
   parsers.string.push([
-    function (o) {
-      var d = o.toLowerCase();
-      var c = d === "transparent" ? "#0000" : namedColors[d];
-      return c ? new colordClass(c).toRgb() : null;
+    function (input) {
+      var lowerInput = input.toLowerCase();
+      var hex = lowerInput === "transparent" ? "#0000" : namedColors[lowerInput];
+      return hex ? new colordClass(hex).toRgb() : null;
     },
     "name",
   ]);

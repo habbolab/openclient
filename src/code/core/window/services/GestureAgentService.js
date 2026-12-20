@@ -39,7 +39,7 @@ var GestureAgentService = class {
   }
   begin(window, callback, flags, deltaX, deltaY) {
     this._flags = flags;
-    let window2 = this._window;
+    let previousWindow = this._window;
     if (this._window !== null) {
       this.end(this._window);
     }
@@ -54,7 +54,7 @@ var GestureAgentService = class {
       this._timer.addEventListener(TimerEvent.TIMER, this.operate);
       this._timer.start();
     }
-    return window2;
+    return previousWindow;
   }
   end(windowModel) {
     let window = this._window;

@@ -379,8 +379,8 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       this.leaderboard.showFriendsAllTime();
     }
   }
-  static playSound(soundId, r = 0) {
-    SnowWarEngine._sharedSoundManager?.playSound(soundId, r);
+  static playSound(soundId, loopCount = 0) {
+    SnowWarEngine._sharedSoundManager?.playSound(soundId, loopCount);
   }
   send(messageComposer) {
     this._communication?.connection?.send(messageComposer);
@@ -469,7 +469,7 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     }
     if (this._gameState === SnowWarEngine.STATE_REJOIN_GAME && this._gameEndingView != null) {
       this._gameEndingView.changeToLobbyState(gameLobbyData);
-      for (let r of gameLobbyData.players) this._gameEndingView.playerJoined(r);
+      for (let player of gameLobbyData.players) this._gameEndingView.playerJoined(player);
       return;
     }
     this._gameState = SnowWarEngine.STATE_INACTIVE;
@@ -478,7 +478,7 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       gameLobbyData.teamCount,
       gameLobbyData.maximumPlayers,
     );
-    for (let r of gameLobbyData.players) this.lobbyView?.playerJoined(r);
+    for (let player of gameLobbyData.players) this.lobbyView?.playerJoined(player);
   }
   userJoined(gameLobbyPlayerData) {
     if (this._gameState === SnowWarEngine.STATE_REJOIN_GAME && this._gameEndingView != null) {
@@ -541,9 +541,9 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     }
     this._gameLoadingView.show(gameLobbyData);
   }
-  gameCancelled(t) {
+  gameCancelled(notifyManager) {
     this.resetSession();
-    if (t) {
+    if (notifyManager) {
       this._gameManager?.onSnowWarArenaSessionEnded();
     }
   }
@@ -581,10 +581,10 @@ var SnowWarEngine = class SnowWarEngine extends Component {
     this._rematchWaitState = true;
     this.send(new Game2PlayAgainMessageComposer());
   }
-  addChatMessage(userId, chatMessage, a = false) {
+  addChatMessage(userId, chatMessage, notify = false) {
     let player = this._players.get(userId) ?? null;
     if (player == null) return;
-    let o = player.teamId === 1 ? -300 : 300;
+    let locX = player.teamId === 1 ? -300 : 300;
     let color = player.teamId === 1 ? 255 : 16711680;
     let events = this._gameManager?.events;
     if (events?.dispatchEvent != null) {
@@ -593,13 +593,13 @@ var SnowWarEngine = class SnowWarEngine extends Component {
           GameChatEvent.GAME_CHAT,
           userId,
           chatMessage,
-          o,
+          locX,
           color,
           player.figure,
           player.gender,
           player.name,
           player.teamId,
-          a,
+          notify,
         ),
       );
     }
@@ -625,12 +625,12 @@ var SnowWarEngine = class SnowWarEngine extends Component {
       this._gameArenaView.stopWaitingForSnowball();
     }
   }
-  registerHit(t, r) {
+  registerHit(hitHuman, throwingHuman) {
     if (this._gameArenaView != null) {
-      if (this._ownId === t.gameObjectId) {
+      if (this._ownId === hitHuman.gameObjectId) {
         this._gameArenaView.flashOwnScore(false);
       } else {
-        if (this._ownId === r.gameObjectId) {
+        if (this._ownId === throwingHuman.gameObjectId) {
           this._gameArenaView.flashOwnScore(true);
         }
       }

@@ -59,14 +59,14 @@ var ChatlogCtrl = class ChatlogCtrl {
   }
   onChatlog(caption, type, id, rooms, hilitedUsers) {
     if (!(type !== this._type || id !== this._id || this._disposed)) {
-      for (let o of this._contentLines) this.recycleContentLine(o);
-      for (let o of this._headers) o.dispose();
+      for (let contentLine of this._contentLines) this.recycleContentLine(contentLine);
+      for (let header of this._headers) header.dispose();
       this._contentLines = [];
       this._headers = [];
       this._main.messageHandler.removeChatlogListener(this);
       this._rooms = rooms;
       this._hilitedUserIds = new Map();
-      for (let [o, hiliteType] of hilitedUsers) this._hilitedUserIds.set(Number(o), Number(hiliteType));
+      for (let [userId, hiliteType] of hilitedUsers) this._hilitedUserIds.set(Number(userId), Number(hiliteType));
       this.populate();
       this.onResizeTimer();
       if (!this._embedded && this._frame != null) {
@@ -103,8 +103,8 @@ var ChatlogCtrl = class ChatlogCtrl {
       this._resizeTimer?.removeEventListener(TimerEvent.TIMER, this.onResizeTimer);
       this._resizeTimer = null;
       if (!this._embedded) {
-        for (let e of this._contentLines) this.recycleContentLine(e);
-        for (let e of this._headers) e.dispose();
+        for (let contentLine of this._contentLines) this.recycleContentLine(contentLine);
+        for (let header of this._headers) header.dispose();
       }
       this._contentLines = [];
       this._headers = [];
@@ -226,12 +226,12 @@ var ChatlogCtrl = class ChatlogCtrl {
         if (buttonHeaderAction2 != null) {
           buttonHeaderAction2.visible = true;
           buttonHeaderAction2.caption = "Moderate photo";
-          let c = this._main.getProperty("stories.admin.tool.base.url");
-          if (StringUtil.isEmpty(c)) {
-            c = "https://theallseeingeye.sulake.com/habbo-stories-admin/#/photos/";
+          let photoUrl = this._main.getProperty("stories.admin.tool.base.url");
+          if (StringUtil.isEmpty(photoUrl)) {
+            photoUrl = "https://theallseeingeye.sulake.com/habbo-stories-admin/#/photos/";
           }
-          c += chatRecordData.extraDataId;
-          new OpenExternalLink(buttonHeaderAction2, c);
+          photoUrl += chatRecordData.extraDataId;
+          new OpenExternalLink(buttonHeaderAction2, photoUrl);
         }
         if (buttonHeaderAction != null) {
           buttonHeaderAction.visible = true;
@@ -256,9 +256,9 @@ var ChatlogCtrl = class ChatlogCtrl {
       this._list != null &&
       ((this._list.autoArrangeItems = true), this._list.maxScrollV > 0)
     ) {
-      let c = this._list.getListItemAt(firstHighlightIndex);
-      if (c != null) {
-        this._list.scrollV = c.y / this._list.maxScrollV;
+      let listItem = this._list.getListItemAt(firstHighlightIndex);
+      if (listItem != null) {
+        this._list.scrollV = listItem.y / this._list.maxScrollV;
       }
     }
   }

@@ -23,9 +23,9 @@ var HabboWebTools = class HabboWebTools {
   static get baseUrl() {
     return this._baseUrl;
   }
-  static logEventLog(e) {
+  static logEventLog(message) {
     try {
-      this.callExternalInterface("FlashExternalInterface.logEventLog", e);
+      this.callExternalInterface("FlashExternalInterface.logEventLog", message);
     } catch {}
   }
   static openWebPage(url, target = "") {
@@ -82,10 +82,10 @@ var HabboWebTools = class HabboWebTools {
       }
     } catch {}
   }
-  static openWebHabblet(habbletName, t = null) {
+  static openWebHabblet(habbletName, parameter = null) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.openHabblet", habbletName, t);
+        this.callExternalInterface("FlashExternalInterface.openHabblet", habbletName, parameter);
         return;
       }
       let url = "";
@@ -107,24 +107,24 @@ var HabboWebTools = class HabboWebTools {
       }
     } catch {}
   }
-  static closeWebHabblet(habbletName, t = null) {
+  static closeWebHabblet(habbletName, parameter = null) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.closeHabblet", habbletName, t);
+        this.callExternalInterface("FlashExternalInterface.closeHabblet", habbletName, parameter);
       }
     } catch {}
   }
-  static sendDisconnectToWeb(e, t) {
+  static sendDisconnectToWeb(reason, reasonString) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.disconnect", e, t);
+        this.callExternalInterface("FlashExternalInterface.disconnect", reason, reasonString);
       }
     } catch {}
   }
-  static showGame(e) {
+  static showGame(gameName) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalGameInterface.showGame", e);
+        this.callExternalInterface("FlashExternalGameInterface.showGame", gameName);
       }
     } catch {}
   }
@@ -149,23 +149,23 @@ var HabboWebTools = class HabboWebTools {
       }
     } catch {}
   }
-  static roomVisited(e) {
+  static roomVisited(roomId) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.roomVisited", e);
+        this.callExternalInterface("FlashExternalInterface.roomVisited", roomId);
       }
     } catch {}
   }
-  static openMinimail(e) {
+  static openMinimail(path) {
     try {
       if (this.isExternalInterfaceAvailable()) {
         if (this._isSpaWeb) {
-          this.callExternalInterface("FlashExternalInterface.openMinimail", e);
+          this.callExternalInterface("FlashExternalInterface.openMinimail", path);
         } else {
-          this.openWebHabblet(HabboWebTools.HABBLET_MINI_MAIL, e);
+          this.openWebHabblet(HabboWebTools.HABBLET_MINI_MAIL, path);
         }
       } else {
-        this.openWebHabblet(HabboWebTools.HABBLET_MINI_MAIL, e);
+        this.openWebHabblet(HabboWebTools.HABBLET_MINI_MAIL, path);
       }
     } catch {}
   }

@@ -107,27 +107,31 @@ function layoutZonedNativeText(font, text, size, useKerning = true, letterSpacin
     let scale = size / 1024;
     let residualX = 0;
     if (hasInk) {
-      let k = `${codepoint}:${size}:${maskPenX}`;
-      let S = advanceCache.get(k);
-      if (S) advanceCache.delete(k);
+      let cacheKey = `${codepoint}:${size}:${maskPenX}`;
+      let cachedSetup = advanceCache.get(cacheKey);
+      if (cachedSetup) advanceCache.delete(cacheKey);
       else {
-        let V = requireNativeGlyph(font, codepoint);
-        let z = deriveAir32AdvancedPixelSetup(V.imp1, { pointSize: size, fittedPenX: maskPenX + 0.5, fittedPenY: 0 });
-        S = [z.normalizedScaleX, z.residualX];
+        let nativeGlyph = requireNativeGlyph(font, codepoint);
+        let pixelSetup = deriveAir32AdvancedPixelSetup(nativeGlyph.imp1, {
+          pointSize: size,
+          fittedPenX: maskPenX + 0.5,
+          fittedPenY: 0,
+        });
+        cachedSetup = [pixelSetup.normalizedScaleX, pixelSetup.residualX];
       }
-      advanceCache.set(k, S);
+      advanceCache.set(cacheKey, cachedSetup);
       if (advanceCache.size > maxAdvanceCacheEntries) {
         advanceCache.delete(advanceCache.keys().next().value);
       }
-      scale = S[0];
-      residualX = S[1];
+      scale = cachedSetup[0];
+      residualX = cachedSetup[1];
     }
-    let T = glyph.advance;
+    let advanceUnits = glyph.advance;
     if (useKerning && stringIndex + 1 < text.length) {
-      let k = text.charCodeAt(stringIndex + 1);
-      T += font.kerning.get(`${codepoint},${k}`) ?? 0;
+      let nextCodepoint = text.charCodeAt(stringIndex + 1);
+      advanceUnits += font.kerning.get(`${codepoint},${nextCodepoint}`) ?? 0;
     }
-    pen += (T / 20) * scale + residualX + letterSpacing;
+    pen += (advanceUnits / 20) * scale + residualX + letterSpacing;
   }
   let rawTextWidth = pen;
   let textWidth = Math.floor(rawTextWidth * 20) / 20;

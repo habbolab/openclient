@@ -41,20 +41,20 @@ var NavigatorUtil = class NavigatorUtil {
   }
   static moveChildrenToRow(container, names, x, y, gap) {
     for (let name of names) {
-      let childByName = container.getChildByName(name);
-      if (childByName?.visible) {
-        childByName.x = x;
-        childByName.y = y;
-        x += childByName.width + gap;
+      let child = container.getChildByName(name);
+      if (child?.visible) {
+        child.x = x;
+        child.y = y;
+        x += child.width + gap;
       }
     }
   }
   static moveChildrenToColumn(container, names, y, gap) {
     for (let name of names) {
-      let childByName = container.getChildByName(name);
-      if (childByName?.visible && childByName.height > 0) {
-        childByName.y = y;
-        y += childByName.height + gap;
+      let child = container.getChildByName(name);
+      if (child?.visible && child.height > 0) {
+        child.y = y;
+        y += child.height + gap;
       }
     }
   }
@@ -75,10 +75,10 @@ var NavigatorUtil = class NavigatorUtil {
     }
   }
   static setProc(container, name, procedure) {
-    let childByName = container.findChildByName(name);
-    if (childByName != null) {
-      childByName.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-      childByName.procedure = procedure;
+    let child = container.findChildByName(name);
+    if (child != null) {
+      child.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
+      child.procedure = procedure;
     }
   }
   static setProcDirectly(window, procedure) {

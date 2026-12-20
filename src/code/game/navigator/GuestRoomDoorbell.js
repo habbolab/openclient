@@ -62,9 +62,9 @@ var GuestRoomDoorbell = class {
     }
   }
   showButton(name, visible) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.visible = visible;
+    let button = this._window?.findChildByName(name);
+    if (button != null) {
+      button.visible = visible;
     }
   }
   createWindow() {
@@ -80,9 +80,9 @@ var GuestRoomDoorbell = class {
     close?.addEventListener(WindowMouseEvent.CLICK, this.close);
   }
   setText(name, text) {
-    let childByName = this._window?.findChildByName(name);
-    if (childByName != null) {
-      childByName.caption = text;
+    let textWindow = this._window?.findChildByName(name);
+    if (textWindow != null) {
+      textWindow.caption = text;
     }
   }
   ringDoorbell = __name((event) => {

@@ -3,9 +3,9 @@ var FriendFurniConfirmLockMessageComposer = class {
     __name(this, "FriendFurniConfirmLockMessageComposer");
   }
   _array = [];
-  constructor(stuffId, t) {
+  constructor(stuffId, confirmed) {
     this._array.push(stuffId);
-    this._array.push(t);
+    this._array.push(confirmed);
   }
   getMessageArray() {
     return this._array ?? [];

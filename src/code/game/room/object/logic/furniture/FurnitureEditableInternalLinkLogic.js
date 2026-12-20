@@ -18,8 +18,8 @@ var FurnitureEditableInternalLinkLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.INTERNAL_LINK]);
   }
-  update(e) {
-    super.update(e);
+  update(time) {
+    super.update(time);
     if (this._showStateOnceRendered) {
       this._updateCount++;
       if (this._updateCount > 20) {

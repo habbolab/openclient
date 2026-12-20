@@ -65,7 +65,7 @@ var SendLinkMessage = class SendLinkMessage extends DefaultActionType {
       ? this.roomEvents.localization.getLocalization("wiredfurni.params.link.message_too_large")
       : null;
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(index) {
     return "wiredfurni.params.link.endpoints";
   }
   get forceHidePickFurniInstructions() {

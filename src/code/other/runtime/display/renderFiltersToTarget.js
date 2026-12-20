@@ -31,15 +31,15 @@ function renderFilteredCanvas(texture, filters, alpha = 1, trackDisplayAlpha = t
   let { filterPaddingX: paddingX, filterPaddingY: paddingY } = measureFilterPadding(filters);
   let sprite = null;
   let alphaSource = { getGlobalAlpha: __name(() => sprite?.getGlobalAlpha() ?? alpha, "getGlobalAlpha") };
-  for (let u of filters) {
-    let renderFilter = createRenderFilter(u, trackDisplayAlpha ? alphaSource : void 0);
+  for (let filter of filters) {
+    let renderFilter = createRenderFilter(filter, trackDisplayAlpha ? alphaSource : void 0);
     if (renderFilter instanceof FilterExport) {
       renderFilters.push(renderFilter);
       ownedFilters.push(renderFilter);
       continue;
     }
-    if (isRenderFilter(u)) {
-      renderFilters.push(u);
+    if (isRenderFilter(filter)) {
+      renderFilters.push(filter);
       continue;
     }
     for (let ownedFilter of ownedFilters) ownedFilter.destroy();
@@ -52,7 +52,8 @@ function renderFilteredCanvas(texture, filters, alpha = 1, trackDisplayAlpha = t
     sprite.position.set(paddingX, paddingY);
     sprite.alpha = Math.max(0, Math.min(1, alpha));
     sprite.filters = renderFilters;
-    if (trackDisplayAlpha) for (let u of renderFilters) u.habboUpdateDisplayAlpha?.(sprite.alpha);
+    if (trackDisplayAlpha)
+      for (let appliedFilter of renderFilters) appliedFilter.habboUpdateDisplayAlpha?.(sprite.alpha);
     renderTexture = RenderTexture.create({
       width: Math.max(1, Math.round(texture.orig.width) + paddingX * 2),
       height: Math.max(1, Math.round(texture.orig.height) + paddingY * 2),
@@ -68,7 +69,7 @@ function renderFilteredCanvas(texture, filters, alpha = 1, trackDisplayAlpha = t
   } finally {
     sprite?.destroy();
     renderTexture?.destroy(true);
-    for (let u of ownedFilters) u.destroy();
+    for (let ownedFilter of ownedFilters) ownedFilter.destroy();
   }
 }
 __name(renderFilteredCanvas, "renderFilteredCanvas");
@@ -77,9 +78,9 @@ function measureFilterPadding(filters) {
   let paddingY = 0;
   for (let filter of filters) {
     if (filter instanceof FlashDropShadowFilter && isPlainDropShadow(filter)) {
-      let a = (filter.angle * Math.PI) / 180;
-      paddingX += Math.ceil(Math.abs(Math.cos(a) * filter.distance));
-      paddingY += Math.ceil(Math.abs(Math.sin(a) * filter.distance));
+      let angleRadians = (filter.angle * Math.PI) / 180;
+      paddingX += Math.ceil(Math.abs(Math.cos(angleRadians) * filter.distance));
+      paddingY += Math.ceil(Math.abs(Math.sin(angleRadians) * filter.distance));
       continue;
     }
     if (filter instanceof GlowFilter) {
@@ -89,9 +90,9 @@ function measureFilterPadding(filters) {
       continue;
     }
     if (isRenderFilter(filter)) {
-      let a = Number(filter.padding ?? 0);
-      if (Number.isFinite(a) && a > 0) {
-        let roundedPadding = Math.ceil(a);
+      let filterPadding = Number(filter.padding ?? 0);
+      if (Number.isFinite(filterPadding) && filterPadding > 0) {
+        let roundedPadding = Math.ceil(filterPadding);
         paddingX += roundedPadding;
         paddingY += roundedPadding;
       }

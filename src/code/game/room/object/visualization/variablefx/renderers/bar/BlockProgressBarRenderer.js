@@ -108,12 +108,12 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
       variableFxRendererContext.config.extra,
     );
     let transparentBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
-    let transparentBitmap2 = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let foregroundBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
     let barPrebake = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color)
       ? null
       : this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
     this.prebakeBackground(transparentBitmap, assets, layout, iconLayout);
-    this.prebakeForeground(transparentBitmap2, assets, layout, iconLayout, icon);
+    this.prebakeForeground(foregroundBitmap, assets, layout, iconLayout, icon);
     if (barPrebake != null) {
       this.drawBarBitmap(barPrebake, (4278190080 | paintColor.rgb) >>> 0, assets, layout, iconLayout);
     }
@@ -122,13 +122,13 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
         assets,
         backgroundPrebake: transparentBitmap,
         barPrebake,
-        foregroundPrebake: transparentBitmap2,
+        foregroundPrebake: foregroundBitmap,
         iconLayout,
         layout,
       },
       () => {
         transparentBitmap.dispose();
-        transparentBitmap2.dispose();
+        foregroundBitmap.dispose();
         barPrebake?.dispose();
       },
     );
@@ -288,7 +288,7 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
     ).isMetallic;
     let BLOCK_BAR_ASSET_NAMES = BlockProgressBarRenderer.BLOCK_BAR_ASSET_NAMES;
     let layer = this.getLayer(BLOCK_BAR_ASSET_NAMES.darkening);
-    let layer2 = this.getLayer(BLOCK_BAR_ASSET_NAMES.lighting);
+    let lightingLayer = this.getLayer(BLOCK_BAR_ASSET_NAMES.lighting);
     return {
       background: this.getLayer(BLOCK_BAR_ASSET_NAMES.background),
       bar: this.getLayer(BLOCK_BAR_ASSET_NAMES.bar),
@@ -296,14 +296,14 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
       splitters: this.getLayer(BLOCK_BAR_ASSET_NAMES.splitters),
       overlays: isMetallic
         ? [
-            { blendMode: BlendMode.ADD, layer: layer2 },
+            { blendMode: BlendMode.ADD, layer: lightingLayer },
             { blendMode: BlendMode.MULTIPLY, layer },
-            { blendMode: BlendMode.ADD, layer: layer2 },
+            { blendMode: BlendMode.ADD, layer: lightingLayer },
             { blendMode: BlendMode.MULTIPLY, layer },
           ]
         : [
             { blendMode: BlendMode.MULTIPLY, layer },
-            { blendMode: BlendMode.ADD, layer: layer2 },
+            { blendMode: BlendMode.ADD, layer: lightingLayer },
           ],
     };
   }

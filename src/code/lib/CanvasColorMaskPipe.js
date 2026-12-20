@@ -39,7 +39,7 @@ var initCanvasColorMaskPipe = __esm(() => {
         instructionSet.add({ renderPipeId: "colorMask", colorMask: nextColor, canBundle: false });
       }
     }
-    execute(e) {}
+    execute(instruction) {}
     destroy() {
       this._renderer = null;
       this._colorStack = null;

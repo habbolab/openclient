@@ -44,8 +44,8 @@ var RewardTrackTaskDetailsView = class {
   refresh(shouldAnimate) {
     for (let levelView of this._levelViews) levelView.refresh(shouldAnimate);
   }
-  update(e) {
-    for (let levelView of this._levelViews) levelView.update(e);
+  update(deltaMs) {
+    for (let levelView of this._levelViews) levelView.update(deltaMs);
   }
   rebuildLevels(shouldAnimate) {
     this.levelsList.removeListItems();

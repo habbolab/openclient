@@ -205,32 +205,32 @@ var IssueHandler = class IssueHandler {
     let numListItems = issuesItemList.numListItems;
     let length = issues.length;
     if (numListItems < length) {
-      let f = this._issueItemTemplate.clone();
-      issuesItemList.addListItem(f);
+      let newListItem = this._issueItemTemplate.clone();
+      issuesItemList.addListItem(newListItem);
       for (let i = 1; i < length - numListItems; i++) {
-        f = f.clone();
-        issuesItemList.addListItem(f);
+        newListItem = newListItem.clone();
+        issuesItemList.addListItem(newListItem);
       }
     } else if (numListItems > length)
       for (let i = 0; i < numListItems - length; i++) issuesItemList.removeListItemAt(0)?.dispose();
     let issueId = this._issueBundle.getHighestPriorityIssue()?.issueId ?? 0;
     let timer = getTimer();
     let index = 0;
-    for (let f of issues) {
+    for (let issue of issues) {
       let listItem = issuesItemList.getListItemAt(index);
       if (listItem == null) continue;
       listItem.background = index % 2 === 0;
-      listItem.id = f.issueId;
+      listItem.id = issue.issueId;
       listItem.removeEventListener(WindowMouseEvent.CLICK, this.onIssueClicked);
       listItem.addEventListener(WindowMouseEvent.CLICK, this.onIssueClicked);
-      this.setCaption(listItem.findChildByName("reporter"), f.reporterUserName ?? "");
-      this.setCaption(listItem.findChildByName("type"), IssueCategoryNames.getSourceName(f.categoryId));
+      this.setCaption(listItem.findChildByName("reporter"), issue.reporterUserName ?? "");
+      this.setCaption(listItem.findChildByName("type"), IssueCategoryNames.getSourceName(issue.categoryId));
       this.setCaption(
         listItem.findChildByName("category"),
-        IssueCategoryNames.getCategoryName(f.reportedCategoryId) ?? "",
+        IssueCategoryNames.getCategoryName(issue.reportedCategoryId) ?? "",
       );
-      this.setCaption(listItem.findChildByName("time_open"), f.getOpenTime(timer));
-      let fontFace = f.issueId === issueId && length > 1 ? "Volter Bold" : "Volter";
+      this.setCaption(listItem.findChildByName("time_open"), issue.getOpenTime(timer));
+      let fontFace = issue.issueId === issueId && length > 1 ? "Volter Bold" : "Volter";
       let category = listItem.findChildByName("category");
       if (category != null) {
         category.fontFace = fontFace;
@@ -246,23 +246,23 @@ var IssueHandler = class IssueHandler {
     let numListItems = messageItemList.numListItems;
     let length = issues.length;
     if (numListItems < length) {
-      let o = this._msgItemTemplate.clone();
-      o.selectable = true;
-      o.editable = false;
-      messageItemList.addListItem(o);
+      let newListItem = this._msgItemTemplate.clone();
+      newListItem.selectable = true;
+      newListItem.editable = false;
+      messageItemList.addListItem(newListItem);
       for (let i = 1; i < length - numListItems; i++) {
-        o = o.clone();
-        messageItemList.addListItem(o);
+        newListItem = newListItem.clone();
+        messageItemList.addListItem(newListItem);
       }
     } else if (numListItems > length)
       for (let i = 0; i < numListItems - length; i++) messageItemList.removeListItemAt(0)?.dispose();
     let index = 0;
-    for (let o of issues) {
+    for (let issue of issues) {
       let listItem = messageItemList.getListItemAt(index);
       if (listItem != null) {
         listItem.width = messageItemList.width;
         listItem.background = index % 2 === 0;
-        listItem.caption = `${o.reporterUserName}: ${o.message}`;
+        listItem.caption = `${issue.reporterUserName}: ${issue.message}`;
         listItem.height = listItem.textHeight + 10;
       }
       index++;

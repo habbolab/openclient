@@ -44,8 +44,8 @@ var UiHelpBubble = class {
   setModal(rectangle) {
     if (this._bitmap_3 == null || this._modal == null || rectangle == null) return;
     let bitmapData = new BitmapData(this._modal.width, this._modal.height, true, 4292870144);
-    let bitmapData2 = new BitmapData(rectangle.width, rectangle.height, true, 16777215);
-    bitmapData.copyPixels(bitmapData2, bitmapData2.rect, new FlashPoint(rectangle.x, rectangle.y));
+    let holeBitmapData = new BitmapData(rectangle.width, rectangle.height, true, 16777215);
+    bitmapData.copyPixels(holeBitmapData, holeBitmapData.rect, new FlashPoint(rectangle.x, rectangle.y));
     this._bitmap_3.bitmap = bitmapData;
     this._bitmap_3.invalidate();
   }

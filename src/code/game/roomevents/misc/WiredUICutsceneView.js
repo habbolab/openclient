@@ -19,8 +19,8 @@ var WiredUICutsceneView = class extends WiredUICutsceneBaseView {
     this._r797845b6f7611b = 0;
     this._page = 0;
     this.initialize(
-      (r) => this._rf7c1d7a0791d24(r._rae37d8d4b335ac, ""),
-      (r) => this._re6a33c3fdb8a02(r),
+      (option) => this._rf7c1d7a0791d24(option._rae37d8d4b335ac, ""),
+      (page) => this._re6a33c3fdb8a02(page),
     );
     if (!this._desktop) {
       this._desktop = this.window.desktop;
@@ -66,15 +66,15 @@ var WiredUICutsceneView = class extends WiredUICutsceneBaseView {
   _r3e23d925cd6b52() {
     return false;
   }
-  _r2f6d5f4740ea8a(r797845b6f7611b, r) {
+  _r2f6d5f4740ea8a(r797845b6f7611b, input) {
     return !this.window?.visible || this._r797845b6f7611b !== 0
       ? false
       : ((this._r797845b6f7611b = r797845b6f7611b), true);
   }
-  _r1cc67b248d60eb(t, r, a, s) {
-    if (this._r797845b6f7611b === t) {
+  _r1cc67b248d60eb(requestId, input, accepted, value) {
+    if (this._r797845b6f7611b === requestId) {
       this._r797845b6f7611b = 0;
-      if (a) {
+      if (accepted) {
         this.hide();
       }
     }

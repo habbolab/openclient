@@ -18,28 +18,28 @@ var Base64 = class Base64 {
     let remainder = bytes.length % 3;
     let fullLength = bytes.length - remainder;
     for (; index < fullLength;) {
-      let d = ((bytes[index++] ?? 0) << 16) | ((bytes[index++] ?? 0) << 8) | (bytes[index++] ?? 0);
+      let chunk = ((bytes[index++] ?? 0) << 16) | ((bytes[index++] ?? 0) << 8) | (bytes[index++] ?? 0);
       encoded += String.fromCharCode(
-        Base64._encodeChars[(d >>> 18) & 63] ?? 0,
-        Base64._encodeChars[(d >>> 12) & 63] ?? 0,
-        Base64._encodeChars[(d >>> 6) & 63] ?? 0,
-        Base64._encodeChars[d & 63] ?? 0,
+        Base64._encodeChars[(chunk >>> 18) & 63] ?? 0,
+        Base64._encodeChars[(chunk >>> 12) & 63] ?? 0,
+        Base64._encodeChars[(chunk >>> 6) & 63] ?? 0,
+        Base64._encodeChars[chunk & 63] ?? 0,
       );
     }
     if (remainder === 1) {
-      let d = bytes[index] ?? 0;
+      let chunk = bytes[index] ?? 0;
       encoded += String.fromCharCode(
-        Base64._encodeChars[(d >>> 2) & 63] ?? 0,
-        Base64._encodeChars[(d & 3) << 4] ?? 0,
+        Base64._encodeChars[(chunk >>> 2) & 63] ?? 0,
+        Base64._encodeChars[(chunk & 3) << 4] ?? 0,
         61,
         61,
       );
     } else if (remainder === 2) {
-      let d = ((bytes[index++] ?? 0) << 8) | (bytes[index] ?? 0);
+      let chunk = ((bytes[index++] ?? 0) << 8) | (bytes[index] ?? 0);
       encoded += String.fromCharCode(
-        Base64._encodeChars[(d >>> 10) & 63] ?? 0,
-        Base64._encodeChars[(d >>> 4) & 63] ?? 0,
-        Base64._encodeChars[(d & 15) << 2] ?? 0,
+        Base64._encodeChars[(chunk >>> 10) & 63] ?? 0,
+        Base64._encodeChars[(chunk >>> 4) & 63] ?? 0,
+        Base64._encodeChars[(chunk & 15) << 2] ?? 0,
         61,
       );
     }

@@ -20,8 +20,8 @@ var AbstractSubMenuController = class {
       HabboToolbarEvent.TOOLBAR_CLICK,
       this._abstractSubMenuControllerToolbarClickListener,
     );
-    let assetByName = this._toolbar.assets.getAssetByName(assetName);
-    this._window = this._toolbar.windowManager.buildFromXML(assetByName?.content, 2);
+    let asset = this._toolbar.assets.getAssetByName(assetName);
+    this._window = this._toolbar.windowManager.buildFromXML(asset?.content, 2);
     if (this._window == null) throw new Error(`Failed to construct toolbar submenu window "${assetName}".`);
     this._window.visible = false;
     this._window.procedure = this.windowProcedure;
@@ -67,29 +67,29 @@ var AbstractSubMenuController = class {
     this.window.y = this.toolbarView.window.top - this.window.height;
   }
   getIconPosition(iconName) {
-    let childByName = this.window.findChildByName(iconName);
-    if (childByName == null) return null;
-    let rectangle = childByName.rectangle;
-    rectangle.x += this.window.x + childByName.width / 2;
-    rectangle.y += this.window.y + childByName.height / 2;
+    let icon = this.window.findChildByName(iconName);
+    if (icon == null) return null;
+    let rectangle = icon.rectangle;
+    rectangle.x += this.window.x + icon.width / 2;
+    rectangle.y += this.window.y + icon.height / 2;
     this.window.visible = true;
     return rectangle;
   }
   getIcon(iconName) {
-    let childByName = this.window.findChildByName(iconName);
-    if (childByName != null) {
+    let icon = this.window.findChildByName(iconName);
+    if (icon != null) {
       this.window.visible = true;
     }
-    return childByName;
+    return icon;
   }
   getUnseenItemCounter(iconName) {
     let unseenItemCounter = this._unseenItemCounters.getValue(iconName) ?? null;
     if (unseenItemCounter != null) return unseenItemCounter;
     unseenItemCounter = this.toolbar.windowManager.createUnseenItemCounter();
-    let childByName = this.window.findChildByName(iconName);
-    if (unseenItemCounter != null && childByName != null) {
-      childByName.addChild(unseenItemCounter);
-      unseenItemCounter.x = childByName.width - unseenItemCounter.width - 5;
+    let iconWindow = this.window.findChildByName(iconName);
+    if (unseenItemCounter != null && iconWindow != null) {
+      iconWindow.addChild(unseenItemCounter);
+      unseenItemCounter.x = iconWindow.width - unseenItemCounter.width - 5;
       unseenItemCounter.y = 5;
       this._unseenItemCounters.add(iconName, unseenItemCounter);
     }
@@ -98,17 +98,17 @@ var AbstractSubMenuController = class {
   setUnseenItemCount(iconName, count) {
     let unseenItemCounter = this.getUnseenItemCounter(iconName);
     if (unseenItemCounter == null) return;
-    let count2 = unseenItemCounter.findChildByName("count");
+    let countField = unseenItemCounter.findChildByName("count");
     if (count < 0) {
       unseenItemCounter.visible = true;
-      if (count2 != null) {
-        count2.caption = " ";
+      if (countField != null) {
+        countField.caption = " ";
       }
     } else {
       if (count > 0) {
         unseenItemCounter.visible = true;
-        if (count2 != null) {
-          count2.caption = `${count}`;
+        if (countField != null) {
+          countField.caption = `${count}`;
         }
       } else {
         unseenItemCounter.visible = false;
@@ -127,24 +127,24 @@ var AbstractSubMenuController = class {
   }, "onToolbarClick");
   windowProcedure = __name((event, window) => {
     if (!window) return;
-    let r = window;
-    let childByName = r.findChildByName(`${window.name}_icon_color`);
-    let childByName2 = r.findChildByName(`${window.name}_icon_grey`);
-    let fieldText = r.findChildByName("field_text");
+    let itemWindow = window;
+    let colorIcon = itemWindow.findChildByName(`${window.name}_icon_color`);
+    let greyIcon = itemWindow.findChildByName(`${window.name}_icon_grey`);
+    let fieldText = itemWindow.findChildByName("field_text");
     switch (event.type) {
       case WindowMouseEvent.OVER:
-        if (childByName != null && childByName2 != null) {
-          childByName.visible = true;
-          childByName2.visible = false;
+        if (colorIcon != null && greyIcon != null) {
+          colorIcon.visible = true;
+          greyIcon.visible = false;
           if (fieldText != null) {
             fieldText.textColor = 2215924;
           }
         }
         break;
       case WindowMouseEvent.OUT:
-        if (childByName != null && childByName2 != null) {
-          childByName.visible = false;
-          childByName2.visible = true;
+        if (colorIcon != null && greyIcon != null) {
+          colorIcon.visible = false;
+          greyIcon.visible = true;
           if (fieldText != null) {
             fieldText.textColor = 16777215;
           }

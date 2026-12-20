@@ -144,13 +144,13 @@ var RoomPlaneParser = class RoomPlaneParser {
       }
     } else {
       if (x === this._minX || x === this._maxX) {
-        let s = false;
+        let hasTile = false;
         for (let i = this._minY; i < this._maxY; i++)
           if (this.getTileHeightInternal(x, i) >= 0) {
-            s = true;
+            hasTile = true;
             break;
           }
-        if (!s) {
+        if (!hasTile) {
           if (x === this._minX) {
             this._minX++;
           }
@@ -160,13 +160,13 @@ var RoomPlaneParser = class RoomPlaneParser {
         }
       }
       if (y === this._minY || y === this._maxY) {
-        let s = false;
+        let hasTile = false;
         for (let i = this._minX; i < this._maxX; i++)
           if (this.getTileHeight(i, y) >= 0) {
-            s = true;
+            hasTile = true;
             break;
           }
-        if (!s) {
+        if (!hasTile) {
           if (y === this._minY) {
             this._minY++;
           }
@@ -232,11 +232,11 @@ var RoomPlaneParser = class RoomPlaneParser {
     this.initializeTileMap(width, height);
     let tileRows = tileMap.child("tileRow").toArray();
     for (let i = 0; i < tileRows.length; i++) {
-      let _ = tileRows[i];
-      if (_ == null || typeof _ == "string") continue;
-      let u = _.child("tile").toArray();
-      for (let j = 0; j < u.length; j++) {
-        let tile = u[j];
+      let tileRow = tileRows[i];
+      if (tileRow == null || typeof tileRow == "string") continue;
+      let tileXmls = tileRow.child("tile").toArray();
+      for (let j = 0; j < tileXmls.length; j++) {
+        let tile = tileXmls[j];
         if (tile == null || typeof tile == "string") continue;
         let tileHeight = Number.parseFloat(String(tile.attribute("height")));
         this.setTileHeight(j, i, tileHeight);
@@ -246,20 +246,20 @@ var RoomPlaneParser = class RoomPlaneParser {
     if (holeMaps.length > 0) {
       let holeMap = holeMaps[0];
       if (holeMap != null && typeof holeMap != "string") {
-        let _ = holeMap.child("hole").toArray();
-        for (let u of _)
+        let holeXmls = holeMap.child("hole").toArray();
+        for (let holeXml of holeXmls)
           if (!(
-            u == null ||
-            typeof u == "string" ||
-            !XMLValidator.checkRequiredAttributes(u, ["id", "x", "y", "width", "height", "invert"])
+            holeXml == null ||
+            typeof holeXml == "string" ||
+            !XMLValidator.checkRequiredAttributes(holeXml, ["id", "x", "y", "width", "height", "invert"])
           )) {
             this.addFloorHole(
-              Number.parseInt(String(u.attribute("id")), 10),
-              Number.parseInt(String(u.attribute("x")), 10),
-              Number.parseInt(String(u.attribute("y")), 10),
-              Number.parseInt(String(u.attribute("width")), 10),
-              Number.parseInt(String(u.attribute("height")), 10),
-              String(u.attribute("invert")) === "true",
+              Number.parseInt(String(holeXml.attribute("id")), 10),
+              Number.parseInt(String(holeXml.attribute("x")), 10),
+              Number.parseInt(String(holeXml.attribute("y")), 10),
+              Number.parseInt(String(holeXml.attribute("width")), 10),
+              Number.parseInt(String(holeXml.attribute("height")), 10),
+              String(holeXml.attribute("invert")) === "true",
             );
           }
         this.initializeHoleMap();
@@ -276,7 +276,7 @@ var RoomPlaneParser = class RoomPlaneParser {
   }
   getXML() {
     let xmlElement = createXmlElement("roomData");
-    let xmlElement2 = createXmlElement("tileMap", {
+    let tileMapElement = createXmlElement("tileMap", {
       width: this._width,
       height: this._height,
       wallHeight: this._wallHeightValue,
@@ -287,14 +287,14 @@ var RoomPlaneParser = class RoomPlaneParser {
       let heights = this._tileMatrixOriginal[i] ?? [];
       for (let j = 0; j < this._width; j++)
         xmlElement.appendChildElement("tile", { height: heights[j] ?? RoomPlaneParser.TILE_BLOCKED });
-      xmlElement2.appendChild(xmlElement);
+      tileMapElement.appendChild(xmlElement);
     }
-    let xmlElement3 = createXmlElement("holeMap");
+    let holeMapElement = createXmlElement("holeMap");
     for (let i = 0; i < this._floorHoles.length; i++) {
       let withIndex = this._floorHoles.getWithIndex(i);
       let key = this._floorHoles.getKey(i);
       if (withIndex != null && key != null) {
-        xmlElement3.appendChildElement("hole", {
+        holeMapElement.appendChildElement("hole", {
           id: key,
           x: withIndex.x,
           y: withIndex.y,
@@ -308,7 +308,7 @@ var RoomPlaneParser = class RoomPlaneParser {
       let withIndex = this._floorHolesInverted.getWithIndex(i);
       let key = this._floorHolesInverted.getKey(i);
       if (withIndex != null && key != null) {
-        xmlElement3.appendChildElement("hole", {
+        holeMapElement.appendChildElement("hole", {
           id: key,
           x: withIndex.x,
           y: withIndex.y,
@@ -318,8 +318,8 @@ var RoomPlaneParser = class RoomPlaneParser {
         });
       }
     }
-    xmlElement.appendChild(xmlElement2);
-    xmlElement.appendChild(xmlElement3);
+    xmlElement.appendChild(tileMapElement);
+    xmlElement.appendChild(holeMapElement);
     xmlElement.appendChildElement("dimensions", { minX: this.minX, maxX: this.maxX, minY: this.minY, maxY: this.maxY });
     return xmlElement;
   }
@@ -405,7 +405,7 @@ var RoomPlaneParser = class RoomPlaneParser {
     }
     this._floorHeight = RoomPlaneParser.getMaxTileHeight(this._tileMatrix);
     this.createWallPlanes();
-    let heightMap = this._tileMatrix.map((a) => a.slice());
+    let heightMap = this._tileMatrix.map((row) => row.slice());
     RoomPlaneParser.padHeightMap(heightMap);
     RoomPlaneParser.addTileTypes(heightMap);
     RoomPlaneParser.unpadHeightMap(heightMap);
@@ -438,22 +438,23 @@ var RoomPlaneParser = class RoomPlaneParser {
     if (heightMap == null || heightMap.length === 0) return null;
     let firstTileColumns = [];
     for (let i = 0; i < heightMap.length; i++) {
-      let a = heightMap[i];
-      if (a == null || a.length === 0) return null;
-      for (let j = 0; j < a.length; j++)
-        if ((a[j] ?? RoomPlaneParser.TILE_BLOCKED) >= 0) {
+      let row = heightMap[i];
+      if (row == null || row.length === 0) return null;
+      for (let j = 0; j < row.length; j++)
+        if ((row[j] ?? RoomPlaneParser.TILE_BLOCKED) >= 0) {
           firstTileColumns.push(j);
           break;
         }
       if (firstTileColumns.length < i + 1) {
-        firstTileColumns.push(a.length + 1);
+        firstTileColumns.push(row.length + 1);
       }
     }
     for (let i = 1; i < firstTileColumns.length - 1; i++) {
-      let a = Math.trunc(firstTileColumns[i] ?? 0);
-      let s = Math.trunc(firstTileColumns[i - 1] ?? 0);
-      let o = Math.trunc(firstTileColumns[i + 1] ?? 0);
-      if (a <= s - 1 && a <= o - 1) return new FlashPoint(a, i);
+      let firstTileColumn = Math.trunc(firstTileColumns[i] ?? 0);
+      let previousColumn = Math.trunc(firstTileColumns[i - 1] ?? 0);
+      let nextColumn = Math.trunc(firstTileColumns[i + 1] ?? 0);
+      if (firstTileColumn <= previousColumn - 1 && firstTileColumn <= nextColumn - 1)
+        return new FlashPoint(firstTileColumn, i);
     }
     return null;
   }
@@ -562,14 +563,14 @@ var RoomPlaneParser = class RoomPlaneParser {
       let endPoint = roomWallData.getEndPoint(i);
       if (start.x === end.x) {
         if (corner.x === start.x && endPoint.x === start.x) {
-          let b = Math.min(corner.y, endPoint.y);
-          let _ = Math.max(corner.y, endPoint.y);
-          if (b <= minY && maxY <= _) return i;
+          let wallMinY = Math.min(corner.y, endPoint.y);
+          let wallMaxY = Math.max(corner.y, endPoint.y);
+          if (wallMinY <= minY && maxY <= wallMaxY) return i;
         }
       } else if (start.y === end.y && corner.y === start.y && endPoint.y === start.y) {
-        let b = Math.min(corner.x, endPoint.x);
-        let _ = Math.max(corner.x, endPoint.x);
-        if (b <= minX && maxX <= _) return i;
+        let wallMinX = Math.min(corner.x, endPoint.x);
+        let wallMaxX = Math.max(corner.x, endPoint.x);
+        if (wallMinX <= minX && maxX <= wallMaxX) return i;
       }
     }
     return -1;
@@ -600,7 +601,7 @@ var RoomPlaneParser = class RoomPlaneParser {
   }
   addWalls(wallData, originalWallData) {
     let count = wallData.count;
-    let count2 = originalWallData.count;
+    let originalCount = originalWallData.count;
     for (let i = 0; i < count; i++) {
       if (wallData.getHideWall(i)) continue;
       let corner = wallData.getCorner(i);
@@ -629,11 +630,11 @@ var RoomPlaneParser = class RoomPlaneParser {
       let originalIndex = this.resolveOriginalWallIndex(corner, wallData.getEndPoint(i), originalWallData);
       let nextDirection =
         originalIndex >= 0
-          ? originalWallData.getDirection((originalIndex + 1) % count2)
+          ? originalWallData.getDirection((originalIndex + 1) % originalCount)
           : wallData.getDirection((i + 1) % count);
       let previousDirection =
         originalIndex >= 0
-          ? originalWallData.getDirection((originalIndex - 1 + count2) % count2)
+          ? originalWallData.getDirection((originalIndex - 1 + originalCount) % originalCount)
           : wallData.getDirection((i - 1 + count) % count);
       let cornerNormal = null;
       if ((nextDirection - direction + 4) % 4 === 3) {
@@ -644,7 +645,7 @@ var RoomPlaneParser = class RoomPlaneParser {
         }
       }
       let leftTurn = wallData.getLeftTurn(i);
-      let leftTurn2 = wallData.getLeftTurn((i - 1 + count) % count);
+      let previousLeftTurn = wallData.getLeftTurn((i - 1 + count) % count);
       let hideWall = wallData.getHideWall((i + 1) % count);
       let manuallyLeftCut = wallData.getManuallyLeftCut(i);
       let manuallyRightCut = wallData.getManuallyRightCut(i);
@@ -653,7 +654,7 @@ var RoomPlaneParser = class RoomPlaneParser {
         wallSide,
         vector3d,
         cornerNormal,
-        !leftTurn2 || manuallyLeftCut,
+        !previousLeftTurn || manuallyLeftCut,
         !leftTurn || manuallyRightCut,
         !hideWall,
       );
@@ -782,15 +783,24 @@ var RoomPlaneParser = class RoomPlaneParser {
       );
     }
   }
-  addFloor(loc, leftSide, rightSide, a, s, o, d, highlight = false) {
+  addFloor(
+    loc,
+    leftSide,
+    rightSide,
+    hasColumnEndEdge,
+    hasColumnStartEdge,
+    hasRowEndEdge,
+    hasRowStartEdge,
+    highlight = false,
+  ) {
     if (this.addPlane(RoomPlaneData.PLANE_FLOOR, loc, leftSide, rightSide, null, highlight) == null) return;
     let thickness = RoomPlaneParser.FLOOR_THICKNESS * this._floorThicknessMultiplier;
     let vector3d = new Vector3d(0, 0, thickness);
     let lowerLoc = Vector3d.dif(loc, vector3d);
-    if (o) {
+    if (hasRowEndEdge) {
       this.addPlane(RoomPlaneData.PLANE_FLOOR, lowerLoc, leftSide, vector3d, null, highlight);
     }
-    if (d) {
+    if (hasRowStartEdge) {
       this.addPlane(
         RoomPlaneData.PLANE_FLOOR,
         Vector3d.sum(lowerLoc, Vector3d.sum(leftSide, rightSide)),
@@ -800,7 +810,7 @@ var RoomPlaneParser = class RoomPlaneParser {
         highlight,
       );
     }
-    if (a) {
+    if (hasColumnEndEdge) {
       this.addPlane(
         RoomPlaneData.PLANE_FLOOR,
         Vector3d.sum(lowerLoc, rightSide),
@@ -810,7 +820,7 @@ var RoomPlaneParser = class RoomPlaneParser {
         highlight,
       );
     }
-    if (s) {
+    if (hasColumnStartEdge) {
       this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(lowerLoc, leftSide), rightSide, vector3d, null, highlight);
     }
   }
@@ -853,9 +863,9 @@ var RoomPlaneParser = class RoomPlaneParser {
   }
   extractPlanes(heightMap, startX = 0, startY = 0, width = -1, height = -1, highlight = false) {
     let length = heightMap.length;
-    let length2 = heightMap[0]?.length ?? 0;
+    let columnCount = heightMap[0]?.length ?? 0;
     let endY = height === -1 ? length : Math.min(length, startY + height);
-    let endX = width === -1 ? length2 : Math.min(length2, startX + width);
+    let endX = width === -1 ? columnCount : Math.min(columnCount, startX + width);
     let visited = Array.from({ length: endY }, () => Array(endX).fill(false));
     for (let i = startY; i < endY; i++)
       for (let j = startX; j < endX; j++) {
@@ -863,95 +873,97 @@ var RoomPlaneParser = class RoomPlaneParser {
         if (tileHeight < 0 || visited[i]?.[j]) continue;
         let columnEnd;
         let rowEnd;
-        let w = j === 0 || heightMap[i]?.[j - 1] !== tileHeight;
-        let I = i === 0 || heightMap[i - 1]?.[j] !== tileHeight;
-        let C;
-        let W = false;
+        let isColumnStartEdge = j === 0 || heightMap[i]?.[j - 1] !== tileHeight;
+        let isRowStartEdge = i === 0 || heightMap[i - 1]?.[j] !== tileHeight;
+        let isColumnEndEdge;
+        let isRowEndEdge = false;
         for (
           columnEnd = j + 1;
           columnEnd < endX &&
           !(
             heightMap[i]?.[columnEnd] !== tileHeight ||
             visited[i]?.[columnEnd] ||
-            (i > 0 && (heightMap[i - 1]?.[columnEnd] === tileHeight) === I)
+            (i > 0 && (heightMap[i - 1]?.[columnEnd] === tileHeight) === isRowStartEdge)
           );
           columnEnd++
         );
-        C = columnEnd === length2 || heightMap[i]?.[columnEnd] !== tileHeight;
-        let T = false;
+        isColumnEndEdge = columnEnd === columnCount || heightMap[i]?.[columnEnd] !== tileHeight;
+        let isRowDone = false;
         for (
           rowEnd = i + 1;
           rowEnd <= endY &&
-          !T &&
-          ((W = rowEnd === length || heightMap[rowEnd]?.[j] !== tileHeight),
-          (T =
+          !isRowDone &&
+          ((isRowEndEdge = rowEnd === length || heightMap[rowEnd]?.[j] !== tileHeight),
+          (isRowDone =
             rowEnd === endY ||
-            W ||
-            (j > 0 && (heightMap[rowEnd]?.[j - 1] === tileHeight) === w) ||
-            (columnEnd < length2 && (heightMap[rowEnd]?.[columnEnd] === tileHeight) === C)),
+            isRowEndEdge ||
+            (j > 0 && (heightMap[rowEnd]?.[j - 1] === tileHeight) === isColumnStartEdge) ||
+            (columnEnd < columnCount && (heightMap[rowEnd]?.[columnEnd] === tileHeight) === isColumnEndEdge)),
           rowEnd !== length);
           rowEnd++
         ) {
-          for (let X = j; X < columnEnd; X++)
-            if ((heightMap[rowEnd]?.[X] === tileHeight) === W) {
-              T = true;
-              columnEnd = X;
+          for (let column = j; column < columnEnd; column++)
+            if ((heightMap[rowEnd]?.[column] === tileHeight) === isRowEndEdge) {
+              isRowDone = true;
+              columnEnd = column;
               break;
             }
-          if (T) break;
+          if (isRowDone) break;
         }
-        W ||= rowEnd === length;
-        C = columnEnd === length2 || heightMap[i]?.[columnEnd] !== tileHeight;
+        isRowEndEdge ||= rowEnd === length;
+        isColumnEndEdge = columnEnd === columnCount || heightMap[i]?.[columnEnd] !== tileHeight;
         for (let k = i; k < rowEnd; k++)
-          for (let Y = j; Y < columnEnd; Y++)
+          for (let column = j; column < columnEnd; column++)
             if (visited[k] != null) {
-              visited[k][Y] = true;
+              visited[k][column] = true;
             }
-        let k = j / 4 - 0.5;
-        let S = i / 4 - 0.5;
-        let V = (columnEnd - j) / 4;
+        let originX = j / 4 - 0.5;
+        let originY = i / 4 - 0.5;
+        let sizeX = (columnEnd - j) / 4;
         let z = (rowEnd - i) / 4;
         this.addFloor(
-          new Vector3d(k + V, S + z, tileHeight / 4),
-          new Vector3d(-V, 0, 0),
+          new Vector3d(originX + sizeX, originY + z, tileHeight / 4),
+          new Vector3d(-sizeX, 0, 0),
           new Vector3d(0, -z, 0),
-          C,
-          w,
-          W,
-          I,
+          isColumnEndEdge,
+          isColumnStartEdge,
+          isRowEndEdge,
+          isRowStartEdge,
           highlight,
         );
       }
   }
   static expandFloorTiles(heightMap) {
     let length = heightMap.length;
-    let length2 = heightMap[0]?.length ?? 0;
-    let expanded = Array.from({ length: length * 4 }, () => Array(length2 * 4).fill(0));
+    let columnCount = heightMap[0]?.length ?? 0;
+    let expanded = Array.from({ length: length * 4 }, () => Array(columnCount * 4).fill(0));
     let rowOffset = 0;
     for (let i = 0; i < length; i++) {
       let columnOffset = 0;
-      for (let j = 0; j < length2; j++) {
+      for (let j = 0; j < columnCount; j++) {
         let tile = heightMap[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
         if (tile < 0 || tile <= 255)
           for (let k = 0; k < 4; k++)
-            for (let b = 0; b < 4; b++) expanded[rowOffset + k][columnOffset + b] = tile < 0 ? tile : tile * 4;
+            for (let subColumn = 0; subColumn < 4; subColumn++)
+              expanded[rowOffset + k][columnOffset + subColumn] = tile < 0 ? tile : tile * 4;
         else {
           let baseHeight = (tile & 255) * 4;
-          let b = baseHeight + ((tile >> 11) & 1) * 3;
-          let _ = baseHeight + ((tile >> 10) & 1) * 3;
-          let u = baseHeight + ((tile >> 9) & 1) * 3;
-          let p = baseHeight + ((tile >> 8) & 1) * 3;
+          let topLeft = baseHeight + ((tile >> 11) & 1) * 3;
+          let topRight = baseHeight + ((tile >> 10) & 1) * 3;
+          let bottomLeft = baseHeight + ((tile >> 9) & 1) * 3;
+          let bottomRight = baseHeight + ((tile >> 8) & 1) * 3;
           for (let k = 0; k < 3; k++) {
-            let v = k + 1;
-            expanded[rowOffset][columnOffset + k] = (b * (3 - k) + _ * k) / 3;
-            expanded[rowOffset + 3][columnOffset + v] = (u * (3 - v) + p * v) / 3;
-            expanded[rowOffset + v][columnOffset] = (b * (3 - v) + u * v) / 3;
-            expanded[rowOffset + k][columnOffset + 3] = (_ * (3 - k) + p * k) / 3;
+            let nextOffset = k + 1;
+            expanded[rowOffset][columnOffset + k] = (topLeft * (3 - k) + topRight * k) / 3;
+            expanded[rowOffset + 3][columnOffset + nextOffset] =
+              (bottomLeft * (3 - nextOffset) + bottomRight * nextOffset) / 3;
+            expanded[rowOffset + nextOffset][columnOffset] = (topLeft * (3 - nextOffset) + bottomLeft * nextOffset) / 3;
+            expanded[rowOffset + k][columnOffset + 3] = (topRight * (3 - k) + bottomRight * k) / 3;
           }
-          expanded[rowOffset + 1][columnOffset + 1] = b > baseHeight ? baseHeight + 2 : baseHeight + 1;
-          expanded[rowOffset + 1][columnOffset + 2] = _ > baseHeight ? baseHeight + 2 : baseHeight + 1;
-          expanded[rowOffset + 2][columnOffset + 1] = u > baseHeight ? baseHeight + 2 : baseHeight + 1;
-          expanded[rowOffset + 2][columnOffset + 2] = p > baseHeight ? baseHeight + 2 : baseHeight + 1;
+          expanded[rowOffset + 1][columnOffset + 1] = topLeft > baseHeight ? baseHeight + 2 : baseHeight + 1;
+          expanded[rowOffset + 1][columnOffset + 2] = topRight > baseHeight ? baseHeight + 2 : baseHeight + 1;
+          expanded[rowOffset + 2][columnOffset + 1] = bottomLeft > baseHeight ? baseHeight + 2 : baseHeight + 1;
+          expanded[rowOffset + 2][columnOffset + 2] = bottomRight > baseHeight ? baseHeight + 2 : baseHeight + 1;
         }
         columnOffset += 4;
       }

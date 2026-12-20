@@ -1,8 +1,6 @@
 function buildMarketplaceOfferRow(catalog, isEmbedded) {
-  let assetByName = catalog.assets.getAssetByName(
-    isEmbedded ? "marketplace_offer_row" : "marketplace_offer_row_legacy",
-  );
-  let xml = assetByName instanceof XmlAsset ? assetByName.content : null;
+  let rowAsset = catalog.assets.getAssetByName(isEmbedded ? "marketplace_offer_row" : "marketplace_offer_row_legacy");
+  let xml = rowAsset instanceof XmlAsset ? rowAsset.content : null;
   let row = xml == null ? null : catalog.windowManager.buildFromXML(xml);
   return row instanceof ContainerController
     ? (row.parent instanceof ContainerController && row.parent.removeChild(row), row)

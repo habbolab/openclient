@@ -45,7 +45,7 @@ fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
   return vec4(vec3<f32>(packed) / 255.0, 1.0);
 }
 `;
-function extractAlphaHitMask(i, texture) {
+function extractAlphaHitMask(renderer, texture) {
   let pixelWidth = texture.source.pixelWidth;
   let pixelHeight = texture.source.pixelHeight;
   if (
@@ -84,8 +84,8 @@ function extractAlphaHitMask(i, texture) {
   });
   let canvas = null;
   try {
-    i.render({ container: sprite, target: renderTexture, clear: true });
-    let rendererCanvas = extractRendererCanvas(i, {
+    renderer.render({ container: sprite, target: renderTexture, clear: true });
+    let rendererCanvas = extractRendererCanvas(renderer, {
       target: renderTexture,
       resolution: 1,
       antialias: false,

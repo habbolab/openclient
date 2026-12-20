@@ -22,8 +22,8 @@ var RemoteSelector = class extends DefaultSelectorType {
       new RadioButtonParam(0, this.l("remote_selection.filter.0")),
       new RadioButtonParam(1, this.l("remote_selection.filter.1"), this._valueInput),
     ]);
-    let section2 = presetManager.createSection(this.l("remote_selection.filter"), this._remoteFilterGroup);
-    wiredUIBuilder.addElements(section, section2);
+    let filterSection = presetManager.createSection(this.l("remote_selection.filter"), this._remoteFilterGroup);
+    wiredUIBuilder.addElements(section, filterSection);
   }
   onEditStart(triggerable) {
     this.previewBubbleWidth.selected = triggerable.intParams[0];

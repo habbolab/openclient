@@ -101,8 +101,8 @@ var VariableHolderPreviewer = class VariableHolderPreviewer {
     this.clearPreviewer();
     this.previewGlobalPlaceholder.visible = true;
   }
-  imageReady(e, bitmapData) {}
-  imageFailed(e) {}
+  imageReady(imageId, bitmapData) {}
+  imageFailed(imageId) {}
   dispose() {
     if (!this._disposed) {
       this._imageRequestId = -1;

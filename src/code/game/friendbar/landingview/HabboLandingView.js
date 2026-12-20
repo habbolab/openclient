@@ -237,23 +237,23 @@ var HabboLandingView = class extends AbstractView {
     return this.getInteger("landing.view.dynamic.rightPaneWidth", 250);
   }
   static positionAfterAndStretch(window, firstName, secondName) {
-    let childByName = window.findChildByName(firstName);
-    let childByName2 = window.findChildByName(secondName);
-    if (childByName == null || childByName2 == null) return;
-    let previousX = childByName2.x;
-    childByName2.x = childByName.x + childByName.width + 5;
-    childByName2.width += previousX - childByName2.x;
+    let firstWindow = window.findChildByName(firstName);
+    let secondWindow = window.findChildByName(secondName);
+    if (firstWindow == null || secondWindow == null) return;
+    let previousX = secondWindow.x;
+    secondWindow.x = firstWindow.x + firstWindow.width + 5;
+    secondWindow.width += previousX - secondWindow.x;
   }
   send(messageComposer) {
     this._communicationManager?.connection.send(messageComposer);
   }
-  requestCurrentTimingCode(e) {
-    this.send(new GetCurrentTimingCodeMessageComposer(e));
+  requestCurrentTimingCode(schedulingStr) {
+    this.send(new GetCurrentTimingCodeMessageComposer(schedulingStr));
   }
-  getXmlWindow(name, t = 1) {
-    let assetByName = this.assets.getAssetByName(`${name}_xml`);
-    let content = assetByName?.content ?? assetByName?.content ?? null;
-    return content == null || this._windowManager == null ? null : this._windowManager.buildFromXML(content, t);
+  getXmlWindow(name, layer = 1) {
+    let asset = this.assets.getAssetByName(`${name}_xml`);
+    let content = asset?.content ?? asset?.content ?? null;
+    return content == null || this._windowManager == null ? null : this._windowManager.buildFromXML(content, layer);
   }
   goToRoom(roomCategoryOverride = null) {
     let roomCategory = roomCategoryOverride ?? this.getProperty("landing.view.roomcategory");
@@ -261,16 +261,16 @@ var HabboLandingView = class extends AbstractView {
       this.send(new ForwardToARandomPromotedRoomMessageComposer(roomCategory));
     }
   }
-  getProductData(e, unknownIHabboSessionProduct1) {
+  getProductData(productCode, unknownIHabboSessionProduct1) {
     return this._sessionDataManager?.loadProductData(unknownIHabboSessionProduct1)
-      ? this._sessionDataManager.getProductData(e)
+      ? this._sessionDataManager.getProductData(productCode)
       : null;
   }
   requestBadge(badgeCode) {
     this.send(new RequestABadgeComposer(badgeCode));
   }
-  communityGoalVote(e) {
-    this.send(new CommunityGoalVoteMessageComposer(e));
+  communityGoalVote(voteOption) {
+    this.send(new CommunityGoalVoteMessageComposer(voteOption));
   }
   tryInitialize() {
     try {

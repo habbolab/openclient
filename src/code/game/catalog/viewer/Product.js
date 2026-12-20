@@ -191,12 +191,12 @@ var Product = class Product extends ProductGridItem {
     }
     return iconImage;
   }
-  imageReady(t, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (!this.disposed) {
       this.setIconImage(bitmapData, true);
     }
   }
-  onProductHabbiconAssetsLoaded = __name((t) => {
+  onProductHabbiconAssetsLoaded = __name((event) => {
     if (this.disposed || this._productType !== ProductTypeEnum.PRODUCT_TYPE_HABBICON) return;
     let habbiconPreviewBitmap = this.getHabbiconPreviewBitmap();
     if (habbiconPreviewBitmap != null) {
@@ -208,7 +208,7 @@ var Product = class Product extends ProductGridItem {
     let previewBitmap = HabbiconAssetManager.getPreviewBitmap(Number(this._extraParam) | 0, false);
     return previewBitmap != null ? previewBitmap.clone() : null;
   }
-  imageFailed(t) {}
+  imageFailed(imageId) {}
   get isColorable() {
     return (this._furnitureData?.fullName?.indexOf("*") ?? -1) !== -1;
   }

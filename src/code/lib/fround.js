@@ -23,8 +23,8 @@ function rasterizeAir32AdfDistancesAtScale(lines, setup, scale) {
   float32Array.fill(farDistance);
   let grid = { width, height, stepX, stepY, inverseX, inverseY, values: float32Array };
   if (maxCutoff !== 0) {
-    for (let _ of lines) rasterizeLineRectangle(_, maxCutoff, grid);
-    for (let _ of lines) rasterizeEndpoint(_.to, maxCutoff, grid);
+    for (let line of lines) rasterizeLineRectangle(line, maxCutoff, grid);
+    for (let line of lines) rasterizeEndpoint(line.to, maxCutoff, grid);
   }
   applyWindingSigns(lines, grid);
   return { width, height, values: float32Array };
@@ -66,9 +66,9 @@ function rasterizeLineRectangle(line, cutoff, grid) {
   rasterizePolygonRows(edges, distanceStepX, grid);
 }
 __name(rasterizeLineRectangle, "rasterizeLineRectangle");
-function makeEdge(i, end, xStep, distanceStep) {
-  let top = i.y <= end.y ? i : end;
-  let bottom = top === i ? end : i;
+function makeEdge(start, end, xStep, distanceStep) {
+  let top = start.y <= end.y ? start : end;
+  let bottom = top === start ? end : start;
   let firstRow = Math.max(0, Math.ceil(top.y));
   let lastRow = Math.floor(bottom.y);
   let gap = fround(firstRow - top.y);
@@ -86,14 +86,14 @@ __name(makeEdge, "makeEdge");
 function rasterizePolygonRows(edges, distanceStep, grid) {
   for (let row = 0; row < grid.height; row++) {
     let crossings = [];
-    for (let b of edges) {
-      let _ = b.get(row);
-      if (_) {
-        crossings.push(_);
+    for (let edge of edges) {
+      let crossing = edge.get(row);
+      if (crossing) {
+        crossings.push(crossing);
       }
     }
     if (crossings.length < 2) continue;
-    crossings.sort((b, _) => b.x - _.x);
+    crossings.sort((a, b) => a.x - b.x);
     let leftCrossing = crossings[0];
     let rightCrossing = crossings.at(-1);
     let startX = Math.max(0, Math.ceil(leftCrossing.x));
@@ -101,29 +101,29 @@ function rasterizePolygonRows(edges, distanceStep, grid) {
     if (startX > endX) continue;
     let distance = fround((startX - leftCrossing.x) * distanceStep + leftCrossing.distance);
     let index = row * grid.width + startX;
-    for (let b = startX; b <= endX; b++, index++) {
-      let _ = -Math.abs(distance);
-      if (Math.abs(_) <= Math.abs(grid.values[index])) {
-        grid.values[index] = _;
+    for (let column = startX; column <= endX; column++, index++) {
+      let signedDistance = -Math.abs(distance);
+      if (Math.abs(signedDistance) <= Math.abs(grid.values[index])) {
+        grid.values[index] = signedDistance;
       }
       distance = fround(distance + distanceStep);
     }
   }
 }
 __name(rasterizePolygonRows, "rasterizePolygonRows");
-function rasterizeEndpoint(i, cutoff, grid) {
-  let minX = Math.max(0, Math.ceil((i.x - cutoff) * grid.inverseX));
-  let maxX = Math.min(grid.width - 1, Math.ceil((i.x + cutoff) * grid.inverseX) - 1);
-  let minY = Math.max(0, Math.ceil((i.y - cutoff) * grid.inverseY));
-  let maxY = Math.min(grid.height - 1, Math.ceil((i.y + cutoff) * grid.inverseY) - 1);
+function rasterizeEndpoint(point, cutoff, grid) {
+  let minX = Math.max(0, Math.ceil((point.x - cutoff) * grid.inverseX));
+  let maxX = Math.min(grid.width - 1, Math.ceil((point.x + cutoff) * grid.inverseX) - 1);
+  let minY = Math.max(0, Math.ceil((point.y - cutoff) * grid.inverseY));
+  let maxY = Math.min(grid.height - 1, Math.ceil((point.y + cutoff) * grid.inverseY) - 1);
   if (minX > maxX || minY > maxY) return;
   let float32Array = new Float32Array(maxX - minX + 1);
-  let xOffset = fround(minX * grid.stepX - i.x);
+  let xOffset = fround(minX * grid.stepX - point.x);
   for (let i = 0; i < float32Array.length; i++) {
     float32Array[i] = xOffset;
     xOffset = fround(xOffset + grid.stepX);
   }
-  let yOffset = fround(minY * grid.stepY - i.y);
+  let yOffset = fround(minY * grid.stepY - point.y);
   for (let i = minY; i <= maxY; i++) {
     let index = i * grid.width + minX;
     for (let column = minX; column <= maxX; column++, index++) {
@@ -137,47 +137,47 @@ function rasterizeEndpoint(i, cutoff, grid) {
   }
 }
 __name(rasterizeEndpoint, "rasterizeEndpoint");
-function rasterizeAxisLine(i, cutoff, normalX, normalY, grid) {
+function rasterizeAxisLine(line, cutoff, normalX, normalY, grid) {
   let isVertical = normalX !== 0;
-  let minX = fround((isVertical ? i.from.x - cutoff : Math.min(i.from.x, i.to.x)) * grid.inverseX);
-  let maxX = fround((isVertical ? i.from.x + cutoff : Math.max(i.from.x, i.to.x)) * grid.inverseX);
-  let minY = fround((isVertical ? Math.min(i.from.y, i.to.y) : i.from.y - cutoff) * grid.inverseY);
-  let maxY = fround((isVertical ? Math.max(i.from.y, i.to.y) : i.from.y + cutoff) * grid.inverseY);
+  let minX = fround((isVertical ? line.from.x - cutoff : Math.min(line.from.x, line.to.x)) * grid.inverseX);
+  let maxX = fround((isVertical ? line.from.x + cutoff : Math.max(line.from.x, line.to.x)) * grid.inverseX);
+  let minY = fround((isVertical ? Math.min(line.from.y, line.to.y) : line.from.y - cutoff) * grid.inverseY);
+  let maxY = fround((isVertical ? Math.max(line.from.y, line.to.y) : line.from.y + cutoff) * grid.inverseY);
   let firstColumn = Math.max(0, Math.ceil(minX));
   let lastColumn = Math.min(grid.width - 1, Math.ceil(maxX) - 1);
   let firstRow = Math.max(0, Math.ceil(minY));
   let lastRow = Math.min(grid.height - 1, Math.ceil(maxY) - 1);
   if (!(firstColumn > lastColumn || firstRow > lastRow))
     if (isVertical) {
-      let p = fround(i.from.x - firstColumn * grid.stepX);
+      let startDistance = fround(line.from.x - firstColumn * grid.stepX);
       for (let i = firstRow; i <= lastRow; i++) {
-        let v = p;
-        let w = i * grid.width + firstColumn;
-        for (let I = firstColumn; I <= lastColumn; I++, w++) {
-          let C = -Math.abs(v);
-          if (Math.abs(C) <= Math.abs(grid.values[w])) {
-            grid.values[w] = C;
+        let columnDistance = startDistance;
+        let index = i * grid.width + firstColumn;
+        for (let column = firstColumn; column <= lastColumn; column++, index++) {
+          let signedDistance = -Math.abs(columnDistance);
+          if (Math.abs(signedDistance) <= Math.abs(grid.values[index])) {
+            grid.values[index] = signedDistance;
           }
-          v = fround(v - grid.stepX);
+          columnDistance = fround(columnDistance - grid.stepX);
         }
       }
     } else {
-      let p = fround(i.from.y - firstRow * grid.stepY);
+      let rowDistance = fround(line.from.y - firstRow * grid.stepY);
       for (let i = firstRow; i <= lastRow; i++) {
-        let v = -Math.abs(p);
-        let w = i * grid.width + firstColumn;
-        for (let I = firstColumn; I <= lastColumn; I++, w++)
-          if (Math.abs(v) <= Math.abs(grid.values[w])) {
-            grid.values[w] = v;
+        let signedDistance = -Math.abs(rowDistance);
+        let index = i * grid.width + firstColumn;
+        for (let column = firstColumn; column <= lastColumn; column++, index++)
+          if (Math.abs(signedDistance) <= Math.abs(grid.values[index])) {
+            grid.values[index] = signedDistance;
           }
-        p = fround(p - grid.stepY);
+        rowDistance = fround(rowDistance - grid.stepY);
       }
     }
 }
 __name(rasterizeAxisLine, "rasterizeAxisLine");
-function applyWindingSigns(i, grid) {
+function applyWindingSigns(lines, grid) {
   let int8Array = new Int8Array(grid.width * grid.height);
-  for (let line of i) rasterizeWindingLine(line, int8Array, grid);
+  for (let line of lines) rasterizeWindingLine(line, int8Array, grid);
   for (let i = 0; i < grid.height; i++) {
     let winding = 0;
     let index = i * grid.width;

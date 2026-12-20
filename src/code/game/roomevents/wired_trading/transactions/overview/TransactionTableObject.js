@@ -52,10 +52,10 @@ var TransactionTableObject = class {
         return null;
     }
   }
-  isPropertyUpdated(e, t) {
+  isPropertyUpdated(propertyName, value) {
     return false;
   }
-  isUpdated(e) {
+  isUpdated(other) {
     return false;
   }
   onClickUsername = __name(() => {

@@ -10,7 +10,7 @@ var EnforceCategoryCtrl = class {
   _categorySelection = 0;
   _tradeModeSelection = 0;
   _visibleAndSelectableCategories = [];
-  show(e) {
+  show(selectionType) {
     if (this._navigator == null) return;
     this.close();
     let content = this._navigator.assets.getAssetByName("enforce_category_xml")?.content;

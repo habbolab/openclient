@@ -1,5 +1,5 @@
-function createUboElementsSTD40(i) {
-  let uboElements = i.map((data) => ({ data, offset: 0, size: 0 }));
+function createUboElementsSTD40(uniformData) {
+  let uboElements = uniformData.map((data) => ({ data, offset: 0, size: 0 }));
   let alignment = 16;
   let size = 0;
   let offset = 0;
